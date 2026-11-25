@@ -1910,6 +1910,19 @@ const IN_FLIGHT_RESULT_STATUSES = new Set([
   'ACCEPTED', 'DISPATCH_STARTED', 'DISPATCH_ALREADY_RUNNING', 'SIGNOFF_STARTED', 'SIGNOFF_ALREADY_RUNNING',
 ]);
 
+// Registry scripts may declare their own budget via parameters.timeoutSeconds
+// (handlers validate 60..7200). The executor honours it up to a 60-minute cap so
+// long-running builds/rollouts are not killed by the legacy 30-minute default,
+// while still bounding runaway handlers. Non-numeric/missing values fall back
+// to the historical 1_800_000ms default.
+function scriptRunbookTimeoutMs(parameters: Record<string, unknown>): number {
+  const t = parameters['timeoutSeconds'];
+  if (typeof t === 'number' && Number.isFinite(t)) {
+    return Math.min(Math.max(Math.trunc(t), 60), 3600) * 1000;
+  }
+  return 1_800_000;
+}
+
 function dispatchSimplePythonRunbook(
   scriptRelPath: string,
   correlationId: string,
@@ -1953,11 +1966,12 @@ async function dispatchSimplePythonRunbookAsync(
   runbookId: string,
   parameters: Record<string, unknown>,
   timeoutMs = 1_800_000,
-  approvalContext?: string | { expiresAt: string; authorityId: string; authorityRole: string; sourceChannel: string; publicKeySha256: string; envelopeJson?: string }
+  approvalContext?: string | { expiresAt: string; authorityId: string; authorityRole: string; sourceChannel: string; publicKeySha256: string; envelopeJson?: string },
+  cliArgs: string[] = []
 ): Promise<{ status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }> {
   const approvalEnvelopeJson = typeof approvalContext === 'string' ? approvalContext : undefined;
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
-  return normalizeGadgetGrantDispatch(runbookId, correlationId, await runAsyncProcess('python', [scriptPath], {
+  return normalizeGadgetGrantDispatch(runbookId, correlationId, await runAsyncProcess('python', [scriptPath, ...cliArgs], {
     cwd: REPO_ROOT,
     timeoutMs,
     env: {
@@ -17762,8 +17776,9 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${runbookId} live execution runs only in .github/workflows/${liveWorkflow}; the executor runs its dry run`
         );
       }
-      const dispatched = dispatchSimplePythonRunbook(
+      const dispatched = await dispatchSimplePythonRunbookAsync(
         SCRIPT_RUNBOOK_SCRIPTS[runbookId]!, corrId, confirmationPhrase, runbookId, parameters,
+        scriptRunbookTimeoutMs(parameters), undefined,
         scriptRunbookCliArgs(runbookId, corrId, confirmationPhrase, parameters)
       );
       result = {
