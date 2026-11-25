@@ -529,7 +529,7 @@ class FNBTreasuryTransfer:
                 "bank": self.beneficiary["bank"],
                 "account": self.beneficiary["account"],
                 "holder": self.beneficiary["holder"],
-                "spendable": True,
+                "spendable": False,
             },
         }
         print(f"Phase 7: Monitoring {trace_id} - ACTIVE")

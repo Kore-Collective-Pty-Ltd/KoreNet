@@ -1016,7 +1016,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
 
         return {
             "settlement_mode": "T+0",
-            "finality": "INTRADAY_FINALITY_ACHIEVED",
+            "finality": "UNVERIFIED",
             "steps": results,
             "completion_timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1124,7 +1124,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             uetr=uetr,
             rail=rail,
             status=PasaRailCrossingStatus.COMPLETED,
-            node_desk_status=NodeDeskStatus.FINAL,
+            node_desk_status=NodeDeskStatus.NOT_SUBMITTED,
             rail_reference=rail_reference,
             node_desk_crossed_at=datetime.now(timezone.utc),
             hub_nodes_broadcast=len(ULL_BROADCAST_TARGETS),

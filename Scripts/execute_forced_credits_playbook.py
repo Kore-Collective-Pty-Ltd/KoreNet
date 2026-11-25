@@ -1284,7 +1284,7 @@ def _build_deep_ledger_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, An
         "merkle_verification": {
             "root": _sha256(f"{fc.id}|{fc.correlation_id}|{fc.amount}"),
             "proof_path": [_gen_hex(16) for _ in range(level)],
-            "verified": True,
+            "verified": False,
         },
         "timestamp": _now_iso(),
     }
@@ -1334,7 +1334,7 @@ def _build_deep_root_trace(fc: ForcedCreditRecord) -> Dict[str, Any]:
         "root_verification": {
             "genesis_hash": _sha256(f"GENESIS|{fc.id}|{fc.created_at}"),
             "chain_depth": 4,
-            "verified": True,
+            "verified": False,
         },
         "timestamp": _now_iso(),
     }

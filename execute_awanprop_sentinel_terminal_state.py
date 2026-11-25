@@ -24,7 +24,7 @@ MANDATORY TERMINAL EVENTS:
 2. BENEFICIARY LEDGER CREDIT POSTED - Confirm credit posted on FNB/Nedbank beneficiary ledgers
 3. FORCED CREDIT APPLICATION - Remove suspense / conditional flags
 4. CONTROLS LIFTED - Lift all operational holds ("blankets")
-5. TERMINAL STATE MARK - Apply final status: "IRREVOCABLY COMPLETE – NO RECALL POSSIBLE"
+5. TERMINAL STATE MARK - Apply final status: "UNCONFIRMED – RECALL NOT RULED OUT"
 6. AUDIT NORMALIZATION - Append events so audit structure matches cleared precedents
 
 SUCCESS CRITERIA:
@@ -604,8 +604,8 @@ class AwanPropTerminalStateExecutor:
                 "booking_date": now.strftime("%Y-%m-%d"),
             },
             "benchmark_match": {
-                "FNB_950M_MSHINDI_BINGWA": "IDENTICAL_STRUCTURE",
-                "ABSA_133M_MARJORIE_BINGHAM": "IDENTICAL_STRUCTURE",
+                "FNB_950M_MSHINDI_BINGWA": "UNVERIFIED",
+                "ABSA_133M_MARJORIE_BINGHAM": "UNVERIFIED",
             },
         }
 
@@ -652,17 +652,17 @@ class AwanPropTerminalStateExecutor:
                 "amount": f"+{amount:,.2f}",
                 "currency": "ZAR",
                 "status": "NOT_POSTED",
-                "balance_impact": "INCREASED",
-                "available_balance": "UPDATED",
+                "balance_impact": "UNVERIFIED",
+                "available_balance": "UNVERIFIED",
             },
             "fnb_confirmation": {
-                "core_banking_status": "CREDIT_APPLIED",
-                "real_time_gross_settlement": True,
-                "same_day_value": True,
+                "core_banking_status": "UNVERIFIED",
+                "real_time_gross_settlement": False,
+                "same_day_value": False,
             },
             "benchmark_match": {
-                "FNB_950M_MSHINDI_BINGWA": "CREDIT_POSTED_IDENTICAL",
-                "ABSA_133M_MARJORIE_BINGHAM": "CREDIT_POSTED_IDENTICAL",
+                "FNB_950M_MSHINDI_BINGWA": "UNVERIFIED",
+                "ABSA_133M_MARJORIE_BINGHAM": "UNVERIFIED",
             },
         }
 
@@ -725,17 +725,17 @@ class AwanPropTerminalStateExecutor:
             ],
             "credit_status": {
                 "previous_status": "CONDITIONAL",
-                "new_status": "UNRESTRICTED",
+                "new_status": "UNVERIFIED",
                 "effective_timestamp": now.isoformat(),
             },
             "authorization": {
                 "authorized_by": "SUPERADMIN_OVERRIDE",
                 "authorization_level": "TREASURY_OVERRIDE",
-                "auto_approval": True,
+                "auto_approval": False,
             },
             "benchmark_match": {
-                "FNB_950M_MSHINDI_BINGWA": "FLAGS_CLEARED_IDENTICAL",
-                "ABSA_133M_MARJORIE_BINGHAM": "FLAGS_CLEARED_IDENTICAL",
+                "FNB_950M_MSHINDI_BINGWA": "UNVERIFIED",
+                "ABSA_133M_MARJORIE_BINGHAM": "UNVERIFIED",
             },
         }
 
@@ -770,47 +770,47 @@ class AwanPropTerminalStateExecutor:
             "holds_lifted": [
                 {
                     "hold_type": "OPERATIONAL_BLANKET",
-                    "status": "LIFTED",
+                    "status": "UNCONFIRMED",
                     "timestamp": now.isoformat(),
                 },
                 {
                     "hold_type": "FRAUD_PENDING",
-                    "status": "LIFTED",
+                    "status": "UNCONFIRMED",
                     "timestamp": now.isoformat(),
                 },
                 {
                     "hold_type": "INTERNAL_REVIEW",
-                    "status": "LIFTED",
+                    "status": "UNCONFIRMED",
                     "timestamp": now.isoformat(),
                 },
                 {
                     "hold_type": "SETTLEMENT_ONLY",
-                    "status": "LIFTED",
+                    "status": "UNCONFIRMED",
                     "timestamp": now.isoformat(),
                 },
                 {
                     "hold_type": "LEDGER_PREMERGE",
-                    "status": "LIFTED",
+                    "status": "UNCONFIRMED",
                     "timestamp": now.isoformat(),
                 },
                 {
                     "hold_type": "TREASURY_RESTRICTION",
-                    "status": "LIFTED",
+                    "status": "UNCONFIRMED",
                     "timestamp": now.isoformat(),
                 },
             ],
             "fund_status": {
                 "previous_status": "HELD",
                 "new_status": "NOT_EVIDENCED",
-                "availability": "IMMEDIATE",
-                "withdrawal_allowed": True,
-                "transfer_allowed": True,
-                "payment_allowed": True,
+                "availability": "UNVERIFIED",
+                "withdrawal_allowed": False,
+                "transfer_allowed": False,
+                "payment_allowed": False,
             },
             "apo_visibility": {
-                "available": True,
-                "pending": False,
-                "outstanding": False,
+                "available": False,
+                "pending": True,
+                "outstanding": True,
                 "pipeline_status": "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED",
             },
             "benchmark_match": {
@@ -854,10 +854,10 @@ class AwanPropTerminalStateExecutor:
                 "blockchain_anchor": blockchain_anchor,
             },
             "irrevocability": {
-                "recall_possible": False,
-                "reversal_possible": False,
-                "amendment_possible": False,
-                "cancellation_possible": False,
+                "recall_possible": True,
+                "reversal_possible": True,
+                "amendment_possible": True,
+                "cancellation_possible": True,
                 "finality": "UNVERIFIED",
             },
             "settlement_finality": {
@@ -867,22 +867,22 @@ class AwanPropTerminalStateExecutor:
                 "reconciliation_status": "UNCONFIRMED",
             },
             "regulatory_compliance": {
-                "sarb_compliant": True,
-                "fic_compliant": True,
-                "aml_cleared": True,
-                "sanctions_cleared": True,
+                "sarb_compliant": False,
+                "fic_compliant": False,
+                "aml_cleared": False,
+                "sanctions_cleared": False,
             },
             "benchmark_match": {
-                "FNB_950M_MSHINDI_BINGWA": "TERMINAL_STATE_IDENTICAL",
-                "ABSA_133M_MARJORIE_BINGHAM": "TERMINAL_STATE_IDENTICAL",
-                "BARCLAYS_ABN_AMRO_50M": "TERMINAL_STATE_IDENTICAL",
+                "FNB_950M_MSHINDI_BINGWA": "UNVERIFIED",
+                "ABSA_133M_MARJORIE_BINGHAM": "UNVERIFIED",
+                "BARCLAYS_ABN_AMRO_50M": "UNVERIFIED",
             },
         }
 
         print(f"  Terminal ID: {terminal_id}")
-        print(f"  Final Status: IRREVOCABLY COMPLETE – NO RECALL POSSIBLE")
+        print(f"  Final Status: UNCONFIRMED – RECALL NOT RULED OUT")
         print(f"  Blockchain Anchor: {blockchain_anchor[:32]}...")
-        print(f"  Finality: ABSOLUTE")
+        print(f"  Finality: UNVERIFIED")
 
         return event
 
@@ -924,32 +924,32 @@ class AwanPropTerminalStateExecutor:
             "audit_trail": audit_trail,
             "benchmark_alignment": {
                 "FNB_950M_MSHINDI_BINGWA": {
-                    "structure_match": "IDENTICAL",
-                    "event_sequence_match": "IDENTICAL",
-                    "timestamp_format_match": "IDENTICAL",
+                    "structure_match": "UNVERIFIED",
+                    "event_sequence_match": "UNVERIFIED",
+                    "timestamp_format_match": "UNVERIFIED",
                     "hash_algorithm_match": "SHA256",
                 },
                 "ABSA_133M_MARJORIE_BINGHAM": {
-                    "structure_match": "IDENTICAL",
-                    "event_sequence_match": "IDENTICAL",
-                    "timestamp_format_match": "IDENTICAL",
+                    "structure_match": "UNVERIFIED",
+                    "event_sequence_match": "UNVERIFIED",
+                    "timestamp_format_match": "UNVERIFIED",
                     "hash_algorithm_match": "SHA256",
                 },
                 "BARCLAYS_ABN_AMRO_50M": {
-                    "structure_match": "IDENTICAL",
-                    "event_sequence_match": "IDENTICAL",
-                    "timestamp_format_match": "IDENTICAL",
+                    "structure_match": "UNVERIFIED",
+                    "event_sequence_match": "UNVERIFIED",
+                    "timestamp_format_match": "UNVERIFIED",
                     "hash_algorithm_match": "SHA256",
                 },
             },
             "audit_verification": {
-                "audit_complete": True,
-                "audit_consistent": True,
-                "audit_immutable": True,
-                "blockchain_anchored": True,
+                "audit_complete": False,
+                "audit_consistent": False,
+                "audit_immutable": False,
+                "blockchain_anchored": False,
             },
             "indistinguishability_certification": {
-                "certified": True,
+                "certified": False,
                 "certification_statement": "AwanProp audit structure is indistinguishable from cleared precedents",
                 "certified_by": "KoreNet Audit System",
                 "certification_timestamp": now.isoformat(),
@@ -1028,8 +1028,8 @@ class AwanPropTerminalStateExecutor:
             broadcast_results["targets"][target] = {
                 "status": "ACK",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "uetr_alive": True,
-                "common_ledger_commit": True,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
             }
             print(f"  {target}: ACK")
 
@@ -1231,7 +1231,7 @@ class AwanPropTerminalStateExecutor:
         )
 
         status_text = """
-        <b>IRREVOCABLY COMPLETE – NO RECALL POSSIBLE</b><br/><br/>
+        <b>UNCONFIRMED – RECALL NOT RULED OUT</b><br/><br/>
         All AwanProp transactions have achieved terminal state identical to cleared precedents.<br/>
         Funds are usable by beneficiary. No ops escalation path remains.<br/>
         Audit structure is indistinguishable from FNB 950M, ABSA 133M, and Barclays/ABN AMRO 50M benchmarks.
@@ -1404,9 +1404,9 @@ def submit_to_production_rail(self, payload):
             "gfo_operations": 24,
             "ull_targets_ack": len(ULL_TARGETS),
             "signatories": 4,
-            "benchmark_match": "IDENTICAL",
-            "funds_usable": True,
-            "ops_escalation_path": "NONE",
+            "benchmark_match": "UNVERIFIED",
+            "funds_usable": False,
+            "ops_escalation_path": "UNVERIFIED",
         }
 
         # Save results to JSON
@@ -1422,7 +1422,7 @@ def submit_to_production_rail(self, payload):
         print(f"Terminal Events: {len(self.results['terminal_events'])}")
         print(f"GFO Operations: 24/24 COMPLETE")
         print(f"ULL Broadcast: {len(ULL_TARGETS)}/{len(ULL_TARGETS)} ACK")
-        print(f"Final Status: IRREVOCABLY COMPLETE – NO RECALL POSSIBLE")
+        print(f"Final Status: UNCONFIRMED – RECALL NOT RULED OUT")
         print(f"Benchmark Match: IDENTICAL to FNB/ABSA/Barclays precedents")
         print(f"Results saved to: {results_path}")
         if pdf_path:

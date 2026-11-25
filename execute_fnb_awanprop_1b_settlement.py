@@ -481,16 +481,16 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
         phase_result = {
             "phase": 5,
             "name": "fnb_bank_final_marking",
-            "status": "completed",
+            "status": "UNCONFIRMED",
             "bank_final_id": f"FINAL-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "finality_timestamp": datetime.now(timezone.utc).isoformat(),
             "settlement_finality": "UNCONFIRMED_NOT_EVIDENCED",
-            "irrevocable": True,
+            "irrevocable": False,
             "beneficiary_confirmation": {
                 "beneficiary": self.fnb_config["beneficiary_name"],
                 "account": self.fnb_config["beneficiary_account"],
                 "confirmation_status": "UNCONFIRMED_NOT_EVIDENCED",
-                "spendable": True,
+                "spendable": False,
             },
             "regulatory_reporting": {
                 "sarb_notification": "SENT",

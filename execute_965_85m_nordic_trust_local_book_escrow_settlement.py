@@ -858,7 +858,7 @@ class NordicTrustEscrowSettlement:
         print("🔄 Step 6: Final synchronization...")
         final_sync = {
             "sync_status": "NOT_EVIDENCED",
-            "all_systems_synchronized": True,
+            "all_systems_synchronized": False,
         }
         print("✅ Final synchronization completed")
 

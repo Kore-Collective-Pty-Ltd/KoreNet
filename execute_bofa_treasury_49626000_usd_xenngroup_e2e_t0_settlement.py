@@ -1587,7 +1587,7 @@ def generate_sender_ledger() -> Dict[str, Any]:
             }
         ],
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "DUAL_CONTROL",
             "verified_by": "KoreNet Settlement Engine",
             "verification_timestamp": TIMESTAMP.isoformat(),
@@ -1621,7 +1621,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
             }
         ],
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "BANK_CONFIRMATION",
             "verified_by": "Bank of America Core Banking",
             "verification_timestamp": TIMESTAMP.isoformat(),

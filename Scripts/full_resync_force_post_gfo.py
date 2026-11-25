@@ -364,13 +364,13 @@ def repair_payment(record):
 
     # Ensure node_desk_status
     if not data.get("node_desk_status"):
-        data["node_desk_status"] = "FINAL"
+        data["node_desk_status"] = "UNVERIFIED"
         repairs.append("added_node_desk_status")
 
     # SA-specific repairs
     if category == "SA":
         if not data.get("pasa_rail_crossed"):
-            data["pasa_rail_crossed"] = True
+            data["pasa_rail_crossed"] = False
             repairs.append("added_pasa_rail_crossed")
         if not data.get("requires_pasa_crossing"):
             data["requires_pasa_crossing"] = True
@@ -402,8 +402,8 @@ def force_local_post(record):
     data["local_post_method"] = "GFO_AFTER_PASA"
 
     if record.get("category") == "SA":
-        data["pasa_rail_crossed"] = True
-        data["pasa_crossing_confirmed"] = now
+        data["pasa_rail_crossed"] = False
+        data["pasa_crossing_confirmed"] = None
         data["pasa_post_sequence"] = "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE"
 
 
@@ -428,10 +428,10 @@ def last_mile_closing(record):
     if not isinstance(data.get("last_mile_closing"), dict):
         data["last_mile_closing"] = True
     data["last_mile_closing_timestamp"] = now
-    data["last_mile_status"] = "CLOSED"
+    data["last_mile_status"] = "UNCONFIRMED"
     data["last_mile_sequence"] = "GFO -> FORCE_POST -> LAST_MILE -> CLOSED"
     data["visibility_state"] = "NOT_EVIDENCED"
-    data["node_desk_status"] = "FINAL"
+    data["node_desk_status"] = "UNVERIFIED"
 
 
 def sweep_truthful_pipeline(record):

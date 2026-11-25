@@ -726,7 +726,7 @@ def execute_global_settlement(bank: dict) -> dict:
         "swift": bank["swift"],
         "settlement_id": settlement_id,
         "gl_posted": True,
-        "reconciled": True,
+        "reconciled": False,
         "status": "UNCONFIRMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

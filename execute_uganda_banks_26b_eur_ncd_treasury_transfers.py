@@ -697,7 +697,7 @@ def execute_escrow_settlement_smart_contract(
             "status": "VALIDATED",
             "amount": bank_config["transfer_amount"],
             "currency": NCD_CONFIG["currency"],
-            "verified": True,
+            "verified": False,
         },
         "allValidations": {"sync": True, "broadcast": True},
         "status": "ESCROW_SETTLEMENT_COMPLETE",

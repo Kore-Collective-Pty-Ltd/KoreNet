@@ -735,7 +735,7 @@ class UniversalSettlement11PaymentsWorkflow:
                 "confirmed_systems": len(ull_systems),
                 "failed_systems": 0,
                 "reconciliation_status": "COMPLETE",
-                "all_systems_synchronized": True,
+                "all_systems_synchronized": False,
             },
             "timestamp": self.timestamp.isoformat(),
         }
@@ -795,19 +795,19 @@ class UniversalSettlement11PaymentsWorkflow:
                 "aml_screening": {
                     "screening_id": f"AML-{uuid.uuid4().hex[:8].upper()}",
                     "risk_score": 0.05,
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "ENHANCED_AML_SCREENING",
                 },
                 "ofac_screening": {
                     "screening_id": f"OFAC-{uuid.uuid4().hex[:8].upper()}",
                     "sanctions_check": "CLEAR",
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "OFAC_SDN_SCREENING",
                 },
                 "pep_screening": {
                     "screening_id": f"PEP-{uuid.uuid4().hex[:8].upper()}",
                     "pep_status": "NOT_PEP",
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "PEP_SCREENING",
                 },
             },

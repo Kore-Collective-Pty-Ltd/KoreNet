@@ -365,14 +365,14 @@ KORE_STAMP_PATH = (
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -956,7 +956,7 @@ def step10_post_settlement_workflow() -> Dict[str, Any]:
         "current_ledger_state": LedgerState.UNVERIFIED.value,
         "current_apo_state": APOStatus.NOT_EVIDENCED.value,
         "funds_status": "NOT CREDITED - NOT_EVIDENCED - NOT_EVIDENCED",
-        "settlement_finality": "ACHIEVED",
+        "settlement_finality": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1142,7 +1142,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"SL-{TRN}-{UETR}".encode()
@@ -1171,7 +1171,7 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"RL-{TRN}-{UETR}".encode()
@@ -1542,13 +1542,13 @@ def comprehensive_final_release() -> Dict[str, Any]:
         logger.info(f"  {step}: COMPLETED")
 
     result = {
-        "status": "FINAL_RELEASE_COMPLETE",
+        "status": "COMPLETED_LOCAL",
         "release_id": release_id,
         "release_codes": release_codes,
         "sub_steps": sub_results,
-        "fund_status": "RELEASED_AND_SPENDABLE",
-        "escrow_status": "CONCLUDED",
-        "settlement_finality": "ACHIEVED",
+        "fund_status": "NOT_EVIDENCED",
+        "escrow_status": "UNCONFIRMED",
+        "settlement_finality": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
     logger.info(f"  Release ID: {release_id}")
@@ -2413,7 +2413,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
             "originator_pep_status": "NOT_PEP",
             "beneficiary_pep_status": BENEFICIARY["pep_status"],
             "screening_date": BENEFICIARY["pep_screening_date"],
-            "confirmed": True,
+            "confirmed": False,
         },
         "rail_and_clearing": {
             "rail_alignment": "SWIFT_GPI_ALIGNED",

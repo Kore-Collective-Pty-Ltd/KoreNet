@@ -15356,9 +15356,9 @@ def fund_card_via_pasa(card_id: str):
                     "card_balance_after": card_balance_before + amount,
                     "vault_balance_before": vault_balance_before,
                     "vault_balance_after": vault_balance_before - amount,
-                    "pasa_rail_crossed": True,
+                    "pasa_rail_crossed": False,
                     "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
-                    "node_desk_status": "FINAL",
+                    "node_desk_status": "UNVERIFIED",
                     "apo_state": "NOT_EVIDENCED",
                     "apo_transitions": {
                         "VISIBLE": apo_visible_at.isoformat(),
