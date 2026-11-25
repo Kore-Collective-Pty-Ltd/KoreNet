@@ -29,16 +29,17 @@ public sealed class TeamsApprovalDbContext(DbContextOptions<TeamsApprovalDbConte
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonType = Database.IsSqlServer() ? "nvarchar(max)" : "jsonb";
         var approvals = modelBuilder.Entity<TeamsApprovalEntity>();
         approvals.HasOne(approval => approval.Case).WithMany().HasForeignKey(approval => approval.CaseId);
         approvals.Ignore(approval => approval.RowVersion);
-        approvals.Property(approval => approval.ContextJson).HasColumnType("jsonb");
+        approvals.Property(approval => approval.ContextJson).HasColumnType(jsonType);
         var audit = modelBuilder.Entity<TeamsAuditLogEntity>();
         audit.HasOne(entry => entry.Case).WithMany().HasForeignKey(entry => entry.CaseId);
-        audit.Property(entry => entry.PayloadJson).HasColumnType("jsonb");
-        audit.Property(entry => entry.ResponseJson).HasColumnType("jsonb");
+        audit.Property(entry => entry.PayloadJson).HasColumnType(jsonType);
+        audit.Property(entry => entry.ResponseJson).HasColumnType(jsonType);
         modelBuilder.Entity<TeamsCaseEntity>().Ignore(entry => entry.RowVersion);
-        modelBuilder.Entity<TeamsCaseEntity>().Property(entry => entry.MetadataJson).HasColumnType("jsonb");
+        modelBuilder.Entity<TeamsCaseEntity>().Property(entry => entry.MetadataJson).HasColumnType(jsonType);
         var decisions = modelBuilder.Entity<TeamsApprovalDecisionEntity>();
         decisions.Ignore(decision => decision.RowVersion);
         decisions.HasOne(decision => decision.Approval).WithMany()
@@ -65,17 +66,17 @@ public sealed class TeamsApprovalDbContext(DbContextOptions<TeamsApprovalDbConte
         m365Requests.HasIndex(request => request.Reference).IsUnique();
         m365Requests.HasIndex(request => request.DedupKey).IsUnique();
         m365Requests.Ignore(request => request.RowVersion);
-        m365Requests.Property(request => request.SpecJson).HasColumnType("jsonb");
+        m365Requests.Property(request => request.SpecJson).HasColumnType(jsonType);
         var m365Stages = modelBuilder.Entity<TeamsM365ApprovalStageEntity>();
-        m365Stages.Property(stage => stage.ApproversJson).HasColumnType("jsonb");
-        m365Stages.Property(stage => stage.ConditionJson).HasColumnType("jsonb");
+        m365Stages.Property(stage => stage.ApproversJson).HasColumnType(jsonType);
+        m365Stages.Property(stage => stage.ConditionJson).HasColumnType(jsonType);
         m365Stages.HasOne(stage => stage.Request).WithMany()
             .HasForeignKey(stage => stage.RequestId);
         var m365Decisions = modelBuilder.Entity<TeamsM365ApprovalDecisionEntity>();
         m365Decisions.HasOne(decision => decision.Stage).WithMany()
             .HasForeignKey(decision => decision.StageId);
         var m365Audit = modelBuilder.Entity<TeamsM365ApprovalAuditEntity>();
-        m365Audit.Property(entry => entry.PayloadJson).HasColumnType("jsonb");
+        m365Audit.Property(entry => entry.PayloadJson).HasColumnType(jsonType);
         m365Audit.HasOne(entry => entry.Request).WithMany()
             .HasForeignKey(entry => entry.RequestId);
     }
