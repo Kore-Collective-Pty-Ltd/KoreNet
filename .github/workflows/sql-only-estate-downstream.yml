@@ -2,7 +2,7 @@ name: SQL-only downstream dependency regeneration
 
 on:
   pull_request:
-    branches: [fix/omega777-sql-only-common-fabric-pilot]
+    branches: [fix/omega777-node-desk-finality-integrity]
     paths:
       - '.github/workflows/sql-only-estate-downstream.yml'
       - 'Common.Fabric/**'
@@ -60,8 +60,12 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - shard: cards
-            directories: 'KoreCard.Module KoreCardGateway.Module KoreVirtualCardManager.Module'
+          - shard: korecard
+            directories: 'KoreCard.Module'
+          - shard: korecard-gateway
+            directories: 'KoreCardGateway.Module'
+          - shard: virtual-card-manager
+            directories: 'KoreVirtualCardManager.Module'
           - shard: rails
             directories: 'FX.Module GSSC.Module CryptoHostService.Module'
           - shard: fabric
@@ -95,6 +99,7 @@ jobs:
               if len(projects) != 1:
                   raise SystemExit(f"Expected one project in {root}, found {len(projects)}")
               project = str(projects[0])
+              print(f"Validating {project}", flush=True)
               subprocess.run(["dotnet", "restore", project, "--force-evaluate"], check=True)
               lock = root / "packages.lock.json"
               data = json.loads(lock.read_text(encoding="utf-8-sig"))
@@ -108,7 +113,7 @@ jobs:
               target = output / lock
               target.parent.mkdir(parents=True, exist_ok=True)
               shutil.copyfile(lock, target)
-              print(f"Regenerated, validated and compiled {project}")
+              print(f"Regenerated, validated and compiled {project}", flush=True)
           PY
       - name: Upload generated lockfiles for review
         uses: actions/upload-artifact@v4
