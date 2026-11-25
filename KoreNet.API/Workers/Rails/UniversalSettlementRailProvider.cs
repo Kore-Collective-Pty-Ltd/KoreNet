@@ -34,9 +34,8 @@ namespace KoreNet.API.Workers.Rails;
 /// an explicit DLQ + alert instead of silently marking the transfer dispatched.
 ///
 /// Idempotency: instruction mint is keyed on <c>idempotency_key = TransferId</c>
-/// (unique index UX_payment_instructions_idempotency). A retry replays the bus
-/// publish with the same instruction identifiers — delivery is idempotent, never
-/// a second posting.
+/// (unique index UX_payment_instructions_idempotency). An existing instruction is held for reconciliation rather than republished
+/// from mutable recipient details.
 /// </summary>
 public sealed class UniversalSettlementRailProvider : IMovementRailProvider
 {
@@ -117,7 +116,13 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         creditorBic = creditorBic!.Trim().ToUpperInvariant();
 
         var agent = await FindBankAgentAsync(creditorBic, ct);
-        var postboxDelivery = agent is null;
+        if (agent is null)
+            return Hold("No production-enabled bank-facing node is registered. Authorized institutional delivery must be independently established; no automatic internal or postbox substitution.");
+
+        // An existing instruction may already have been delivered. Do not reserve,
+        // mint, or rebuild its envelope from the current mutable recipient.
+        if (await InstructionExistsAsync(transfer.TransferId, ct))
+            return Hold("Existing instruction requires read-only reconciliation before any further delivery; do not redispatch.");
 
         var uetr = string.IsNullOrWhiteSpace(transfer.Uetr)
             ? Guid.NewGuid().ToString("D")
@@ -188,45 +193,6 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
             transfer, instructionId, uetr, creditorBic,
             ReadMetadata(transfer.Metadata, "koreId"), ct);
 
-        if (postboxDelivery)
-        {
-            // No bank-agent node for this BIC — the NOMFC postbox is the delivery
-            // boundary (bank picks up from kv-nomfc-<bic>). The instruction row
-            // is already minted; postman deposits the envelope. Fail-closed when
-            // postman cannot deliver: the row is tagged NOMFC_POSTBOX so the
-            // pull-mode sweep still owns the retry.
-            var postman = await DeliverViaPostmanAsync(
-                transfer, recipient, creditorBic, uetr, instructionId, ct);
-            if (!postman.Success)
-            {
-                await MarkInstructionRailAsync(instructionId, NomfcRail, ct);
-                _logger.LogError(
-                    "Transfer {TransferId}: no bank-agent node AND postman delivery failed for BIC {Bic}: {Error}",
-                    transfer.TransferId, creditorBic, postman.Error);
-                return new RailDispatchResult
-                {
-                    Success = false,
-                    SafeToRetry = postman.Retryable,
-                    Provider = ProviderKey,
-                    Rail = NomfcRail,
-                    Error = postman.Error
-                };
-            }
-
-            await MarkInstructionRailAsync(instructionId, NomfcRail, ct);
-            _logger.LogInformation(
-                "Transfer {TransferId}: instruction {InstructionId} delivered to NOMFC postbox for BIC {Bic}, uetr={Uetr}.",
-                transfer.TransferId, instructionId, creditorBic, uetr);
-            return new RailDispatchResult
-            {
-                Success = true,
-                Uetr = uetr,
-                ProviderRef = instructionId,
-                Rail = NomfcRail,
-                Provider = ProviderKey
-            };
-        }
-
         await PublishInstructionAsync(transfer, recipient, agent!.Value, creditorBic, uetr, instructionId, ct);
 
         _logger.LogInformation(
@@ -241,6 +207,33 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
             Rail = "UNIVERSAL_SETTLEMENT",
             Provider = ProviderKey
         };
+    }
+
+    private RailDispatchResult Hold(string error) => new()
+    {
+        Success = false,
+        SafeToRetry = false,
+        Provider = ProviderKey,
+        Rail = "UNIVERSAL_SETTLEMENT",
+        Error = error
+    };
+
+    private async Task<bool> InstructionExistsAsync(string transferId, CancellationToken ct)
+    {
+        var conn = _context.Database.GetDbConnection();
+        var openedHere = conn.State != ConnectionState.Open;
+        if (openedHere) await conn.OpenAsync(ct);
+        try
+        {
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT_BIG(*) FROM payments.payment_instructions WHERE idempotency_key = @key";
+            AddParam(cmd, "@key", transferId);
+            return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct)) != 0;
+        }
+        finally
+        {
+            if (openedHere) await conn.CloseAsync();
+        }
     }
 
     // ── Instruction mint (idempotent on TransferId) ──────────────────────────
@@ -259,8 +252,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
 
         try
         {
-            // Replay: an existing instruction for this transfer returns its stored
-            // UETR so a retried dispatch can never mint a second cheque.
+            // Existing instructions are held for reconciliation; never rebuild the outbound envelope.
             string? existingUetr;
             await using (var sel = conn.CreateCommand())
             {
@@ -271,12 +263,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
             }
 
             if (existingUetr is not null)
-            {
-                _logger.LogInformation(
-                    "Instruction for transfer {TransferId} already exists (uetr={Uetr}); replaying publish only.",
-                    transfer.TransferId, existingUetr);
-                return (true, false, existingUetr, null);
-            }
+                return (false, false, existingUetr, "Existing instruction requires reconciliation; redispatch blocked.");
 
             await using (var ins = conn.CreateCommand())
             {
@@ -310,18 +297,18 @@ VALUES
         }
         catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number is 2601 or 2627)
         {
-            // Lost an idempotency race — the stored row is the cheque; reuse its UETR.
+            // Lost an idempotency race — do not republish; reconcile the existing row.
             await using var sel = conn.CreateCommand();
             sel.CommandText =
                 "SELECT uetr FROM payments.payment_instructions WHERE idempotency_key = @key";
             AddParam(sel, "@key", transfer.TransferId);
             var stored = (await sel.ExecuteScalarAsync(ct)) as string;
-            return (true, false, stored ?? uetr, null);
+            return (false, false, stored ?? uetr, "Concurrent instruction registration; reconcile stored instruction and do not redispatch.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Instruction mint failed for transfer {TransferId}", transfer.TransferId);
-            return (false, true, uetr, $"Instruction mint failed: {ex.Message}");
+            return (false, false, uetr, "Instruction persistence outcome unknown; reconcile and do not redispatch.");
         }
         finally
         {
@@ -596,7 +583,7 @@ VALUES
             cmd.CommandText = @"
 SELECT TOP 1 bank_id, node_id, [namespace]
 FROM railsync.bank_agent_node
-WHERE bank_swift = @bic AND node_side = 'BANK_FACING' AND enabled = 1
+WHERE bank_swift = @bic AND node_side = 'BANK_FACING' AND enabled = 1 AND production_enabled = 1
 ORDER BY production_enabled DESC, registered_at DESC";
             AddParam(cmd, "@bic", bic);
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -608,23 +595,7 @@ ORDER BY production_enabled DESC, registered_at DESC";
                     reader.IsDBNull(2) ? null : reader.GetString(2));
             }
 
-            // A KORENET-side node without a bank-facing twin can still carry the
-            // subscription; accept it as the delivery scope.
-            await reader.CloseAsync();
-            await using var fallback = conn.CreateCommand();
-            fallback.CommandText = @"
-SELECT TOP 1 bank_id, node_id, [namespace]
-FROM railsync.bank_agent_node
-WHERE bank_swift = @bic AND enabled = 1
-ORDER BY production_enabled DESC, registered_at DESC";
-            AddParam(fallback, "@bic", bic);
-            await using var fbReader = await fallback.ExecuteReaderAsync(ct);
-            return await fbReader.ReadAsync(ct)
-                ? new BankAgentNode(
-                    fbReader.GetString(0),
-                    fbReader.GetString(1),
-                    fbReader.IsDBNull(2) ? null : fbReader.GetString(2))
-                : null;
+            return null;
         }
         finally
         {
