@@ -15,12 +15,10 @@ namespace PaymentFinality.Module.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<PaymentFinalityDbContext>();
 
-            // Design-time tooling requires an explicit SQL Server target.
-            var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION")
-                ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("An explicit Payment Finality SQL Server connection is required.");
-
-            optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlserverOptions =>
+            // The shared resolver selects the configured SQL Server target and
+            // fails closed if no supported connection is configured. Do not
+            // supply a legacy positional connection argument that it ignores.
+            optionsBuilder.UseKoreDb(null, csName: "PaymentFinality", sqlserver: sqlserverOptions =>
             {
                 sqlserverOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
             });
