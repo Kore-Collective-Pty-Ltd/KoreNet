@@ -17,6 +17,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/global-payment-escrow")]
+    [Authorize]
     public class GlobalPaymentEscrowOpsController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Route("api/v1/ull-broadcast")]
+[Authorize]
 public class UllBroadcastController : ControllerBase
 {
     private static readonly string[] Hubs = new[]
