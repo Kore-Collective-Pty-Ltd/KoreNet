@@ -28,6 +28,18 @@ spec:
         - name: grpc
           containerPort: 50051
           protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
         env:
 {{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true}}
             {{- range $item := .Values.env }}
