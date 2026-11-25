@@ -3233,6 +3233,22 @@ var app = builder.Build();
 // surface at startup rather than as continuous query errors.
 await app.Services.EnsureLedgerFinalityDatabaseAsync();
 
+// Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
+// SentinelTimers). The EF migrations were previously never invoked, so the
+// tables could be absent. Non-fatal on failure: the schema may already exist
+// without migration history (baseline CREATE would conflict), and the API must
+// not crash-loop over an already-working schema — Sentinel endpoints surface
+// any genuine gap at request time.
+try
+{
+    await app.Services.ApplySentinelMigrationsAsync();
+}
+catch (Exception sentinelMigrationEx)
+{
+    app.Logger.LogError(sentinelMigrationEx,
+        "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+}
+
 app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
 
 app.Use(async (context, next) =>
