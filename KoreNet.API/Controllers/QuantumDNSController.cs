@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/quantum-dns")]
+    [Authorize]
     public class QuantumDNSController : ControllerBase
         {
             private readonly ILogger<QuantumDNSController> _logger;

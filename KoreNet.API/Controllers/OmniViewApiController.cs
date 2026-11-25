@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
     /// OmniView API Controller - Provides transaction tracing and visibility endpoints
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class OmniViewApiController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -159,6 +159,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
+    [AllowAnonymous]
     public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// Metrics.
@@ -169,6 +170,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("api/omniview/metrics")]
+    [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "OmniViewApi", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
     /// <summary>
     /// Lick Authenticate.

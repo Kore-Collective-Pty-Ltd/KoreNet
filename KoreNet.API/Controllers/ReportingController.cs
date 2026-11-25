@@ -15,6 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/reporting")]
+    [Authorize]
     public class ReportingController : ControllerBase
     {
         private readonly IReportingPlatformService _reportingService;

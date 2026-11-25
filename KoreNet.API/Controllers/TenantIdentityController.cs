@@ -14,6 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/identity")]
+    [Authorize]
     public class TenantIdentityController : ControllerBase
     {
         private readonly ITenantIdentityService _identityService;

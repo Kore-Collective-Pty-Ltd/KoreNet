@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/world-expert")]
+    [Authorize]
     public class WorldExpertController : ControllerBase
     {
         private readonly WorldExpertService _worldExpertService;

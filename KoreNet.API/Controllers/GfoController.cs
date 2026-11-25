@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
@@ -6,9 +7,15 @@ using global::Common.Fabric.Services;
 namespace KoreNet.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/v1/gfo")]
 public class GfoController : ControllerBase
 {
+    // NOTE(directive-2026-11-25): every action on this controller returns a
+    // canned COMPLETE payload - it is a stub surface with no settlement
+    // effect. The real GFO execution path is GfoForcedOperationsController.
+    // Responses are NOT settlement evidence; treat status fields as
+    // unverified placeholders until replaced by real orchestration calls.
     private readonly IUniversalLickService _lickService;
     private readonly IUniversalVisibilityService _visibilityService;
     private readonly ILogger<GfoController> _logger;

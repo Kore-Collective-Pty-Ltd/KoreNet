@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/playbook")]
+    [Authorize]
     public class PlaybookController : ControllerBase
     {
         private readonly IPlaybookService _playbookService;
