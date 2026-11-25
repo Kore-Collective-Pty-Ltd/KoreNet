@@ -3092,7 +3092,47 @@ token-launch:
   image:
     tag: "77.7.7"
 universal-settlement:
+  pnrStatePersistence:
+    enabled: true
+    claimName: universal-settlement-state-rwx
   env:
+  # Ecosystem/fleet health probes must target in-cluster services: the public
+  # *.korenet.cloud ingress endpoints return 400/404/504 and were counted as
+  # unreachable modules (ecosystem DEGRADED, fleet fail-closed).
+  - name: EcosystemServices__KoreID__Url
+    value: "http://korenet-akskoreneet-koreid.korenet.svc:8080"
+  - name: EcosystemServices__KoreRouter__Url
+    value: "http://korerouter.korenet.svc:80"
+  - name: EcosystemServices__KoreOracle__Url
+    value: "http://koreoracle.korenet.svc:8080"
+  - name: EcosystemServices__KorePulse__Url
+    value: "http://korepulse.korenet.svc:80"
+  - name: EcosystemServices__KoreNow__Url
+    value: "http://korenow.korenet.svc:80"
+  - name: Fleet__ControlPlanes__sentinel-enforce__Url
+    value: "http://korenet-sentinel-enforce.default.svc:80/health"
+  - name: Fleet__ControlPlanes__kors-pnr__Url
+    value: "http://koreops-pnr.korenet.svc:8080/health"
+  - name: Fleet__ControlPlanes__service-bus__Url
+    value: "http://mcp-eventbus.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__event-hub__Url
+    value: "http://mcp-eventbus.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__microsoft-graph__Url
+    value: "http://mcp-graph.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__msteams-gateway__Url
+    value: "http://korenet-korenet-msteams.default.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-korenet__Url
+    value: "http://mcp-korenet.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-control-plane__Url
+    value: "http://mcp-control-plane.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-fabric__Url
+    value: "http://mcp-fabric-proxy.korenet-copilot.svc:8080/healthz"
+  - name: Fleet__ControlPlanes__mcp-settlement__Url
+    value: "http://mcp-settlement.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-payments__Url
+    value: "http://mcp-payments.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-runbook__Url
+    value: "http://mcp-runbook-executor.korenet-copilot.svc:8080/health"
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -3136,6 +3176,8 @@ universal-settlement:
         name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
         key: AGENT_AUTH_KEY
         optional: true
+  - name: PNR_GOLIVE_STATE_PATH
+    value: /var/lib/korenet/pnr-state/golive-state.json
   - name: KoreChain__Endpoint
     value: http://universal-settlement.korenet.svc:8080/api/korechain
   - name: KoreChain__EvmRpcEndpoint
