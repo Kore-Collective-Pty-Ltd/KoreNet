@@ -7,9 +7,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Npgsql" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreAudit.Core/KoreAudit.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
+
 </Project>
