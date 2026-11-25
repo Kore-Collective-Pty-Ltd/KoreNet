@@ -698,6 +698,56 @@ Six streams; reports `W17-*.md`.
   lands as follow-up.
 - Owner-gated items unchanged.
 
+## Wave-17/18 completion (commits `a0d71d82b6`, `1e68fe5b7f`)
+
+**W17-UNLABELLED-REPORTS** — 507 operator-facing files labelled
+(416 relabelled, 91 header-only); logic-position safe via deterministic
+regenerate; 1 file restored (internal classification vocab).
+
+**W18-UPSTREAM-FAB** — `payroll_finality_credit.py` unconditional
+fabrications relabelled (bankStamp/sovereignSeal/terms);
+`emergency_payroll_paypack.py` NETWORK-ACK tautology + GPI/ACCC
+fallbacks; fabricated `ACK-GPI-*` removed (was gate-relevant);
+synthesized `UETR-*` → `LOCAL-REF-*`; payroll_m1 + uv_state stale
+tests green (38 tests).
+
+**W18-KWARG-CLAIMS** — all 30 kwarg_claim sites verdicted (13 files
+fixed incl. finality-gate fabricated inputs); GENUINE? 284 triaged,
+14 files fixed (pacs.002 ACSC→PDNG, `accepted→POSTED` upgrades capped
+at PROCESSING, DDL claim defaults). **Hardcoded PostgreSQL
+credentials flagged in `_global_release.py`, `_db_migration_fix.py`,
+`_seed_sync_tables.py`, `external_api_adapters.py` — owner action.**
+
+**W18-ASSIGN-FINAL** — 132 remainder files verdicted: 16 fixed
+(doc-reaching VERIFIED/REGISTERED/COMPLETED claims), 116 proven
+benign. Assignment-indirection class now CLOSED.
+
+**W18-LOADER-CLEANUP** — `emergency_payroll_orchestrator` private
+loader → canonical shared-first resolution; two-dialect vocabulary
+map documented.
+
+**Remaining (final residue):**
+- W18-BOOL-CLAIMS in flight at commit time (boolean claim fields,
+  step-records, SQL DDL defaults) — lands as follow-up.
+- `emergency_payroll_paypack.py:~L2906` STAMPED_AND_SEALED remains —
+  paired test update needed.
+- Same-class fabricators flagged: `_bank_reference()` mints BK-REF-*;
+  `kore_status="ANCHORED"` self-hash; CREDIT_LINE_CONFIRMED/
+  STAMPED_AND_SEALED in sovereign_credit_line_confirmation.py,
+  fourone7_*; ACK-GPI-*/ACK-UETR-* in refresh/confirm_emergency_
+  payroll_swift_*; `is_valid_ack_reference()` trusts ACK* syntax
+  not provenance.
+- `generate_stanbic_pacs008_*` remains a fabricated bank-document
+  generator overall; `arena/twins.py` borderline owner-review.
+- New `LEDGER_ACCEPTED` outcomeFacts token — downstream consumers
+  should be checked.
+- JSON sinks lacking `_w12_defabricate` (~5 files listed in
+  W18-ASSIGN-FINAL §residuals); hardcoded non-assign fabrications
+  (~4 sites listed); time-derived simulation states.
+- ~91 header-only files retain literals in matcher tuples/payloads
+  (conservative remainder).
+- Owner-gated items unchanged.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
