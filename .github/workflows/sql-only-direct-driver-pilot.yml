@@ -1,0 +1,69 @@
+name: SQL-only direct driver pilot
+
+on:
+  pull_request:
+    branches: [fix/omega777-node-desk-finality-integrity]
+    paths:
+      - 'KoreIdBankSettlement.Module/**'
+      - 'KoreNet.Topology/**'
+      - '.github/workflows/sql-only-direct-driver-pilot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - KoreIdBankSettlement.Module/KoreIdBankSettlement.Module.csproj
+          - KoreNet.Topology/KoreNet.Topology.csproj
+          - KoreNet.GovernanceDashboard/KoreNet.GovernanceDashboard.csproj
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Regenerate locks, verify provider removal and compile
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          project = Path(os.environ["PROJECT"])
+          lock = project.parent / "packages.lock.json"
+          subprocess.run(["dotnet", "restore", str(project), "--force-evaluate"], check=True)
+          packages_by_framework = json.loads(lock.read_text(encoding="utf-8-sig"))["dependencies"]
+          for framework, packages in packages_by_framework.items():
+              for name, package in packages.items():
+                  names = [name, *package.get("dependencies", {})]
+                  if any(n.lower().startswith("npgsql") for n in names):
+                      raise SystemExit(f"Legacy provider remains: {lock} {framework} {name}")
+          subprocess.run(["dotnet", "restore", str(project), "--locked-mode"], check=True)
+          subprocess.run(["dotnet", "build", str(project), "-c", "Release", "--no-restore"], check=True)
+          output = Path("sql-generated") / lock
+          output.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile(lock, output)
+          print(f"Verified dependency removal and compilation: {project}", flush=True)
+          PY
+      - name: Upload generated dependency lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: sql-direct-driver-${{ strategy.job-index }}
+          path: sql-generated/
+          if-no-files-found: error
+          retention-days: 7
