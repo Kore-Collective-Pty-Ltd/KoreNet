@@ -65,7 +65,15 @@ public static class DependencyInjection
         });
         services.AddSingleton<IEvidenceContradictionDetector, EvidenceContradictionDetector>();
         services.AddSingleton<IFinalityConsensusEngine, FinalityConsensusEngine>();
-        services.AddSingleton<ICanonicalTransactionIdentityService, CanonicalTransactionIdentityService>();
+        services.AddSingleton<ICanonicalTransactionIdentityService>(sp => registryFactory switch
+        {
+            Persistence.MssqlKsscpRegistryFactory sql => new MssqlCanonicalTransactionIdentityService(
+                sql, sp.GetRequiredService<IKsscpEventSink>()),
+            Persistence.InMemoryKsscpRegistryFactory => new CanonicalTransactionIdentityService(
+                sp.GetRequiredService<IKsscpEventSink>()),
+            _ => throw new InvalidOperationException(
+                "Canonical identity requires versioned SQL persistence; the selected registry provider is not supported.")
+        });
         services.AddSingleton<IMultiPathReconciliationEngine, MultiPathReconciliationEngine>();
         services.AddSingleton<IFinalityCertificateService, FinalityCertificateService>();
         services.AddSingleton<ITruthFeedService, TruthFeedService>();
