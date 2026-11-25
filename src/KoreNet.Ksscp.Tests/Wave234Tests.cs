@@ -334,6 +334,31 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
         (await svc.CorrelateAsync("unknown")).Should().BeNull();
     }
 
+    [Fact]
+    public async Task Canonical_identifiers_cannot_be_reassigned_or_changed()
+    {
+        var svc = _f.Get<ICanonicalTransactionIdentityService>();
+        var corr = KsscpFixture.Correlation();
+        var a = Guid.NewGuid().ToString();
+        var b = Guid.NewGuid().ToString();
+        var first = new CanonicalTransactionIdentity { KoreId = "KORE-" + a, Uetr = a };
+        var second = new CanonicalTransactionIdentity { KoreId = "KORE-" + b, Uetr = b };
+        await svc.RegisterAsync(first, corr);
+        await svc.RegisterAsync(second, corr);
+
+        Func<Task> duplicate = async () => { await svc.RegisterAsync(second with { Uetr = a }, corr); };
+        await duplicate.Should().ThrowAsync<InvalidOperationException>();
+        Func<Task> collision = async () => { await svc.AmendAsync(second.KoreId,
+            x => x with { ExternalReference = a }, corr); };
+        await collision.Should().ThrowAsync<InvalidOperationException>();
+        Func<Task> changed = async () => { await svc.AmendAsync(first.KoreId,
+            x => x with { Uetr = Guid.NewGuid().ToString() }, corr); };
+        await changed.Should().ThrowAsync<InvalidOperationException>();
+
+        (await svc.CorrelateAsync(a))!.Should().Be(first);
+        (await svc.CorrelateAsync(b))!.Should().Be(second);
+    }
+
     // --- §43 Suspense + §46 contradiction + §47 certificate -----------------------------
 
     [Fact]
