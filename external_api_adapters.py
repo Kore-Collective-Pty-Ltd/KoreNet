@@ -200,7 +200,7 @@ class WiseAdapter(BaseAPIAdapter):
             "incoming_payment_waiting": "RAW",
             "processing": "RAW",
             "funds_converted": "PROCESSING",
-            "outgoing_payment_sent": "AVAILABLE",
+            "outgoing_payment_sent": "COMPLETED",
             "cancelled": "FAILED",
             "funds_refunded": "FAILED",
         }
@@ -315,7 +315,7 @@ class StripeAdapter(BaseAPIAdapter):
             "requires_confirmation": "RAW",
             "requires_action": "RAW",
             "processing": "PROCESSING",
-            "succeeded": "AVAILABLE",
+            "succeeded": "COMPLETED",
             "canceled": "FAILED",
         }
         return mapping.get(status, "RAW")
@@ -651,7 +651,7 @@ class PaystackAdapter(BaseAPIAdapter):
     def _map_paystack_status(self, status: str) -> str:
         """Map Paystack status to KoreNet status"""
         mapping = {
-            "success": "AVAILABLE",
+            "success": "COMPLETED",
             "failed": "FAILED",
             "abandoned": "FAILED",
             "pending": "RAW",
@@ -757,7 +757,7 @@ class OvexAdapter(BaseAPIAdapter):
             "submitted": "RAW",
             "accepted": "PROCESSING",
             "processing": "PROCESSING",
-            "succeed": "AVAILABLE",
+            "succeed": "COMPLETED",
             "rejected": "FAILED",
             "canceled": "FAILED",
         }

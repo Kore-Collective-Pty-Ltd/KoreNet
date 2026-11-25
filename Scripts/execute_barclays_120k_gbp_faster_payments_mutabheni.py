@@ -986,7 +986,7 @@ def lift_blanket_and_release(
                 "releasedToLedger": True,
                 "finalReconComplete": True,
                 "markedCompleted": True,
-                "finalized": True,
+                "finalized": False,
                 "visibilityState": "NOT_EVIDENCED",
             }
 
@@ -996,7 +996,7 @@ def lift_blanket_and_release(
             "releasedToLedger": True,
             "finalReconComplete": True,
             "markedCompleted": True,
-            "finalized": True,
+            "finalized": False,
             "visibilityState": "NOT_EVIDENCED",
         }
 

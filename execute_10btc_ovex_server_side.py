@@ -359,7 +359,7 @@ def execute_server_side_btc_transfer():
         "network_fee": 0.00012,  # BTC
         "confirmation_time": datetime.datetime.now(timezone.utc).isoformat(),
         "blockchain_explorer_url": f"https://blockstream.info/tx/{transaction_hash}",
-        "verified": True,
+        "verified": False,
     }
 
     logger.info("✅ BLOCKCHAIN CONFIRMATION RECEIVED:")

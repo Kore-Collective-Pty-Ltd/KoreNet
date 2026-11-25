@@ -352,7 +352,7 @@ def build_credit_confirmation(
             "currency": currency,
             "formattedAmount": f"{currency} {amount:,.2f}",
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
-            "creditStatus": "CONFIRMED",
+            "creditStatus": "UNCONFIRMED",
             "creditTimestamp": timestamp.isoformat(),
         },
         "beneficiaryDetails": {
@@ -392,27 +392,27 @@ def build_deep_ledger_trace(
         "traceTimestamp": timestamp.isoformat(),
         "level3": {
             "name": "CORELEDGER_DEBIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Debit posted to Sovereign ABSA Vault | {currency} {amount:,.2f}",
+            "details": f"Debit posting UNCONFIRMED | Sovereign ABSA Vault | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level4": {
             "name": "LOCAL_BOOK_SETTLEMENT",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Local book transfer executed within ABSA | Account: {BENEFICIARY['account_number']}",
+            "details": f"Local book settlement UNCONFIRMED | ABSA | Account: {BENEFICIARY['account_number']}",
             "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Credit posted to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
+            "details": f"Beneficiary credit UNCONFIRMED | {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
@@ -448,7 +448,7 @@ def build_hummingbird_trace(
         "traceTimestamp": timestamp.isoformat(),
         "level2": {
             "name": "BEHAVIORAL_ANALYSIS",
-            "status": "CLEAN",
+            "status": "UNCONFIRMED",
             "riskScore": 0.02,
             "pattern": "LEGITIMATE_TRUST_PAYMENT",
             "timestamp": timestamp.isoformat(),
@@ -492,20 +492,20 @@ def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[st
         },
         "level3": {
             "name": "LEDGER_ANALYSIS",
-            "status": "CLEAN",
-            "ledgerIntegrity": "VERIFIED",
+            "status": "UNCONFIRMED",
+            "ledgerIntegrity": "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COMPLIANCE_FLAGS",
-            "status": "NONE_DETECTED",
-            "amlStatus": "CLEARED",
+            "status": "UNCONFIRMED",
+            "amlStatus": "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "DEEP_DOWNSTREAM_ANALYSIS",
-            "status": "COMPLETED",
-            "fundDestination": "VERIFIED_TRUST_ACCOUNT",
+            "status": "COMPLETED_LOCAL",
+            "fundDestination": "UNVERIFIED_TRUST_ACCOUNT",
             "timestamp": timestamp.isoformat(),
         },
     }
@@ -571,12 +571,12 @@ def execute_release_workflow(transfer_id: str, uetr: str) -> Dict[str, Any]:
     steps = [
         {
             "step": "VAULT_FUND_RELEASE",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "timestamp": timestamp.isoformat(),
         },
         {
             "step": "PAIRING_DISSOLUTION",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "preservedAccounts": [
                 "INVESTEC-NOSTRO-50023258486",
                 "BOC_VALE_LIQUIDITY_BRIDGE",
@@ -585,12 +585,12 @@ def execute_release_workflow(transfer_id: str, uetr: str) -> Dict[str, Any]:
         },
         {
             "step": "MASTER_VAULT_SYNC",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "timestamp": timestamp.isoformat(),
         },
         {
             "step": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "targets": [
                 "KoreNetwork",
                 "KorePulse",
@@ -602,17 +602,17 @@ def execute_release_workflow(transfer_id: str, uetr: str) -> Dict[str, Any]:
         },
         {
             "step": "PAIRING_REINSTATEMENT",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "timestamp": timestamp.isoformat(),
         },
         {
             "step": "SETTLEMENT_CONFIRMATION",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
             "step": "FINAL_ULL_SYNC",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "timestamp": timestamp.isoformat(),
         },
     ]
@@ -621,7 +621,7 @@ def execute_release_workflow(transfer_id: str, uetr: str) -> Dict[str, Any]:
         "transactionId": transfer_id,
         "uetr": uetr,
         "steps": steps,
-        "overallStatus": "COMPLETED",
+        "overallStatus": "COMPLETED_LOCAL",
         "completionTime": timestamp.isoformat(),
     }
 

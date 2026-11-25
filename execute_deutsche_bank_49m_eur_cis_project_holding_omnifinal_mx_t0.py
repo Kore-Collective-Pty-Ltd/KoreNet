@@ -2037,9 +2037,9 @@ def execute_payment(payment_number: int = 1) -> Dict[str, Any]:
             "ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
             "apo_state": "NOT_EVIDENCED",
             "visibility": "FULL",
-            "credited": True,
-            "released": True,
-            "spendable": True,
+            "credited": False,
+            "released": False,
+            "spendable": False,
         },
         "timestamp": get_timestamp().isoformat() + "Z",
     }

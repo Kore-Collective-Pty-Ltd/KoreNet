@@ -398,7 +398,7 @@ def generate_lick_signature(payload: dict, lick_type: str) -> dict:
         "domain": config["domain"],
         "expires_at": timestamp.replace(hour=(timestamp.hour + 24) % 24).isoformat(),
         "status": "VALID",
-        "verified": True,
+        "verified": False,
     }
 
 
@@ -559,8 +559,8 @@ def generate_validation_documents() -> List[dict]:
         "document_id": f"UIL-{TRN}-{ts_str}",
         "issuer": SOURCE_ACCOUNT_NAME,
         "instruction": "POST_AND_CREDIT",
-        "irrevocable": True,
-        "effective_immediately": True,
+        "irrevocable": False,
+        "effective_immediately": False,
         "payment": {
             "trn": TRN,
             "uetr": UETR,

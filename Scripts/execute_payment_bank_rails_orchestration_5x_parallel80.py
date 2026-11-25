@@ -1442,8 +1442,8 @@ def process_payment_processor(
     state.uetr_tracking = {
         "kore_id": kore_id,
         "uetr": uetr,
-        "status": "APPROVED",
-        "pasa_rail_crossed": True,
+        "status": "UNCONFIRMED",
+        "pasa_rail_crossed": False,
         "settlement_status": "NOT_EVIDENCED",
     }
 

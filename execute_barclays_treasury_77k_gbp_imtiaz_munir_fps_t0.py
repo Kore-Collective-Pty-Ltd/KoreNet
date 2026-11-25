@@ -754,7 +754,7 @@ class POPOSTSettlementMonitor:
             "gpi_status_description": "Accepted Credited to Creditor",
             "fund_availability": {
                 "status": "IMMEDIATELY_AVAILABLE",
-                "spendable": True,
+                "spendable": False,
                 "holds": "NONE",
                 "restrictions": "NONE",
             },
@@ -1299,7 +1299,7 @@ UNITED KINGDOM
             "posting_time": datetime.now(timezone.utc).strftime("%H:%M:%S"),
             "status": "NOT_POSTED",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verification_hash": generate_certificate_hash(
                     f"DEBIT-{transfer_data.get('uetr')}-{TRANSFER_AMOUNT}"
                 ),
@@ -1329,7 +1329,7 @@ UNITED KINGDOM
             "status": "NOT_POSTED",
             "availability": "IMMEDIATELY_AVAILABLE",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verification_hash": generate_certificate_hash(
                     f"CREDIT-{transfer_data.get('uetr')}-{TRANSFER_AMOUNT}"
                 ),
@@ -1434,9 +1434,9 @@ UNITED KINGDOM
                 "anchored_at": datetime.now(timezone.utc).isoformat(),
             },
             "compliance_certification": {
-                "aml_cleared": True,
+                "aml_cleared": False,
                 "kyc_verified": True,
-                "sanctions_cleared": True,
+                "sanctions_cleared": False,
                 "regulatory_compliance": ["FCA", "PRA", "FATF"],
             },
             "release_timestamp": datetime.now(timezone.utc).isoformat(),

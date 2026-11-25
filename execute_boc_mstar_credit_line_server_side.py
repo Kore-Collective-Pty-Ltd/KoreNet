@@ -185,7 +185,7 @@ def register_credit_line_server_side(jwt_token, hmac_key_bytes):
             "active": True,
             "usable": True,
             "transactable": True,
-            "spendable": True,
+            "spendable": False,
             "available": True,
             "callable": True,
             "monetisable": True,
