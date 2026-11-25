@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using KoreNet.API.Models;
@@ -10,6 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
+    [Authorize]
     public class BondManagementController : ControllerBase
     {
         private readonly IAcquisitionSuretyBondService _bondService;

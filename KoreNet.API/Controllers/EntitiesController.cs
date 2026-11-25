@@ -18,6 +18,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/entities")]
+    [Authorize]
     public class EntitiesController : ControllerBase
     {
         private readonly ILogger<EntitiesController> _logger;
@@ -212,7 +213,6 @@ namespace KoreNet.API.Controllers
         /// Create a new entity (generic upsert).
         /// </summary>
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> CreateEntity([FromBody] Dictionary<string, object> payload)
         {
             var entityType = payload.GetValueOrDefault("entity_type")?.ToString();
@@ -282,7 +282,6 @@ namespace KoreNet.API.Controllers
         /// Update an existing entity.
         /// </summary>
         [HttpPut("{entityType}/{entityId}")]
-        [AllowAnonymous]
         public async Task<IActionResult> UpdateEntity(
             string entityType, string entityId, [FromBody] Dictionary<string, object> payload)
         {
