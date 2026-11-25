@@ -1,0 +1,119 @@
+name: SQL-only downstream dependency regeneration
+
+on:
+  pull_request:
+    branches: [fix/omega777-sql-only-common-fabric-pilot]
+    paths:
+      - '.github/workflows/sql-only-estate-downstream.yml'
+      - 'Common.Fabric/**'
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - name: Inventory all tracked legacy provider package edges
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          results = []
+          for raw in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0"):
+              path = Path(raw.decode("utf-8"))
+              if path.name != "packages.lock.json" or not path.is_file():
+                  continue
+              data = json.loads(path.read_text(encoding="utf-8-sig"))
+              for framework, packages in data["dependencies"].items():
+                  for name, package in packages.items():
+                      refs = [name, *package.get("dependencies", {})]
+                      if any(ref.lower().startswith("npgsql") for ref in refs):
+                          results.append({"path": str(path), "framework": framework,
+                                          "package": name, "type": package.get("type"),
+                                          "legacyEdges": [ref for ref in refs if ref.lower().startswith("npgsql")]})
+          Path("sql-legacy-dependency-inventory.json").write_text(
+              json.dumps(results, indent=2) + "\n", encoding="utf-8")
+          print(f"Inventoried {len(results)} package entries; this is not a release pass.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sql-legacy-dependency-inventory
+          path: sql-legacy-dependency-inventory.json
+          if-no-files-found: error
+          retention-days: 7
+
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - shard: cards
+            directories: 'KoreCard.Module KoreCardGateway.Module KoreVirtualCardManager.Module'
+          - shard: rails
+            directories: 'FX.Module GSSC.Module CryptoHostService.Module'
+          - shard: fabric
+            directories: 'MicrosoftFabric.Integration.Module Watchdog.Module KoreNow.Module.Tests'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Regenerate and validate downstream locks
+        env:
+          DIRECTORIES: ${{ matrix.directories }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          output = Path("sql-generated")
+          for directory in os.environ["DIRECTORIES"].split():
+              root = Path(directory)
+              projects = list(root.glob("*.csproj"))
+              if len(projects) != 1:
+                  raise SystemExit(f"Expected one project in {root}, found {len(projects)}")
+              project = str(projects[0])
+              subprocess.run(["dotnet", "restore", project, "--force-evaluate"], check=True)
+              lock = root / "packages.lock.json"
+              data = json.loads(lock.read_text(encoding="utf-8-sig"))
+              for framework, packages in data["dependencies"].items():
+                  for name, package in packages.items():
+                      refs = [name, *package.get("dependencies", {})]
+                      if any(ref.lower().startswith("npgsql") for ref in refs):
+                          raise SystemExit(f"Unresolved legacy provider: {lock} {framework} {name}")
+              subprocess.run(["dotnet", "restore", project, "--locked-mode"], check=True)
+              subprocess.run(["dotnet", "build", project, "-c", "Release", "--no-restore"], check=True)
+              target = output / lock
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(lock, target)
+              print(f"Regenerated, validated and compiled {project}")
+          PY
+      - name: Upload generated lockfiles for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: sql-downstream-locks-${{ matrix.shard }}
+          path: sql-generated/
+          if-no-files-found: error
+          retention-days: 7
