@@ -128,7 +128,11 @@ def test_write_payment_folder_includes_mt910_mt950_artifacts(
     assert manifest["mt950Ref"]
     assert "mt910PayrollConfirmation" in manifest["documents"]
     assert "mt950PayrollStatement" in manifest["documents"]
-    assert manifest["sovereignStackRefs"]["status"] == "STAMPED_AND_SEALED"
+    # W19-MICRO truthNote: manifest sovereignStackRefs.status was relabelled
+    # STAMPED_AND_SEALED -> SELF_SEALED (locally assembled manifest, no
+    # external stamp/seal evidence — fail-closed semantics).
+    assert manifest["sovereignStackRefs"]["status"] == "SELF_SEALED"
+    assert manifest["sovereignStackRefs"]["status"] != "STAMPED_AND_SEALED"
     assert (folder / "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json").is_file()
     assert (folder / "MT950_Payroll_Statement_STAMPED_SEALED.json").is_file()
     assert (folder / "MT950_Payroll_Statement_FIN.txt").is_file()

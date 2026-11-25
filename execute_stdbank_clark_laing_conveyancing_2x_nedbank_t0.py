@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 STANDARD BANK OPERATIONAL -> CLARK LAING INC (NEDBANK) - 2x CONVEYANCING INVOICES T+0
 ======================================================================================
@@ -1523,7 +1529,7 @@ def execute_gfo_operations(payment: dict, execution_id: str) -> Dict[str, Any]:
             "index": i,
             "hash": op_hash,
             "api_response": resp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         }
     return {
         "gfo_session": GFO_SESSION,

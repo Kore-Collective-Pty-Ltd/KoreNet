@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 ABSA Uganda Treasury Transfer Execution Script
 Transfer: USD 150,000.00 to Joel Cox Advocates
@@ -512,7 +518,7 @@ def execute_korerouter_routing():
     return {
         "router_id": router_id,
         "route_type": "INTERNATIONAL_SWIFT_GPI",
-        "routing_status": "COMPLETED",
+        "routing_status": "UNCONFIRMED",
         "routing_timestamp": base_time.isoformat(),
         "routing_path": [
             {
@@ -521,7 +527,7 @@ def execute_korerouter_routing():
                 "swift": "SBZAZAJJ",
                 "country": "ZA",
                 "action": "DEBIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
             {
@@ -530,7 +536,7 @@ def execute_korerouter_routing():
                 "swift": "CITIUS33",
                 "country": "US",
                 "action": "NOSTRO_TRANSFER",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
             {
@@ -539,7 +545,7 @@ def execute_korerouter_routing():
                 "swift": "ABSAZAJJ",
                 "country": "ZA",
                 "action": "TRANSIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
             {
@@ -548,7 +554,7 @@ def execute_korerouter_routing():
                 "swift": "BARCUGKX",
                 "country": "UG",
                 "action": "CREDIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
         ],
@@ -566,8 +572,8 @@ def execute_koreorchestrator_workflow():
     base_time = datetime.now(timezone.utc)
 
     stages = [
-        {"stage": "INITIATION", "status": "COMPLETED"},
-        {"stage": "VALIDATION", "status": "COMPLETED"},
+        {"stage": "INITIATION", "status": "UNCONFIRMED"},
+        {"stage": "VALIDATION", "status": "UNCONFIRMED"},
         {"stage": "COMPLIANCE_CHECK", "status": "PASSED"},
         {"stage": "LICK_AUTHENTICATION", "status": "AUTHENTICATED"},
         {"stage": "ESCROW_LOCK", "status": "LOCKED"},
@@ -584,7 +590,7 @@ def execute_koreorchestrator_workflow():
 
     return {
         "workflow_id": workflow_id,
-        "workflow_status": "COMPLETED",
+        "workflow_status": "UNCONFIRMED",
         "stages": stages,
         "escrow_contract": {
             "contract_id": f"ESC-{uuid.uuid4().hex[:12].upper()}",
@@ -660,7 +666,7 @@ def execute_forced_release():
     return {
         "release_id": release_id,
         "release_type": "FORCED_IMMEDIATE",
-        "release_status": "COMPLETED",
+        "release_status": "UNCONFIRMED",
         "release_timestamp": base_time.isoformat(),
         "beneficiary_notified": True,
         "funds_status": {
@@ -688,7 +694,7 @@ def execute_ledger_operations():
         "ledger_session_id": ledger_session,
         "operations": {
             "sync": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "sync_timestamp": base_time.isoformat(),
                 "ledgers_synced": [
                     "KORENET_MASTER_LEDGER",
@@ -698,7 +704,7 @@ def execute_ledger_operations():
                 ],
             },
             "merge": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "merge_timestamp": base_time.isoformat(),
                 "merged_entries": 4,
                 "merge_hash": hashlib.sha256(
@@ -706,7 +712,7 @@ def execute_ledger_operations():
                 ).hexdigest()[:32],
             },
             "integrate": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "integrate_timestamp": base_time.isoformat(),
                 "integration_points": [
                     "GL_DEBIT_ENTRY",
@@ -716,7 +722,7 @@ def execute_ledger_operations():
                 ],
             },
             "broadcast": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "broadcast_timestamp": base_time.isoformat(),
                 "broadcast_scope": "ALL_LEDGERS",
             },
@@ -746,7 +752,7 @@ def execute_ull_broadcast():
     return {
         "ull_broadcast_id": broadcast_id,
         "broadcast_scope": "GLOBAL_ALL_HUBS",
-        "broadcast_status": "COMPLETED",
+        "broadcast_status": "UNCONFIRMED",
         "hubs_broadcasted": hubs,
         "verification": {
             "all_hubs_confirmed": True,
