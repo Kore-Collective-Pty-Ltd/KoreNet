@@ -635,9 +635,9 @@ CREDIT LINE - COURTESY DEPOSIT
                 print(f"  Status: {response.status_code}")
 
                 if response.status_code == 200:
-                    results["executionStatus"] = "SUBMITTED"
+                    results["executionStatus"] = "DISPATCHED_UNCONFIRMED"
                     results["successfulEndpoint"] = endpoint
-                    print(f"  [SUCCESS] Transfer submitted via {name}")
+                    print(f"  [DISPATCHED] Transfer acknowledged via {name} (settlement unconfirmed)")
                     break
                 elif response.status_code == 401:
                     print(f"  [AUTH] Authentication required - trying next endpoint")
@@ -700,7 +700,7 @@ CREDIT LINE - COURTESY DEPOSIT
 
         # Execution Status
         status = self.execution_results.get("executionStatus", "PENDING")
-        status_color = "#28a745" if status == "SUBMITTED" else "#ffc107"
+        status_color = "#28a745" if status == "DISPATCHED_UNCONFIRMED" else "#ffc107"
         story.append(
             Paragraph(
                 f"<b>EXECUTION STATUS: {status}</b>", self.styles["SectionHeader"]
@@ -955,13 +955,13 @@ CREDIT LINE - COURTESY DEPOSIT
         story.append(Paragraph("8. AML/KYC COMPLIANCE", self.styles["SectionHeader"]))
 
         compliance_items = [
-            "Beneficiary KYC: Verified via CIS Document",
-            "AML Screening: Passed - No adverse findings",
-            "Sanctions Check: Cleared - OFAC, EU, UN lists",
-            "PEP Screening: No PEP associations identified",
-            "Source of Funds: Kore Collective Treasury - Verified",
-            "Purpose Verification: Credit Line Activation - Legitimate",
-            "Risk Classification: INTERNATIONAL - Standard Due Diligence",
+            "Beneficiary KYC: NOT_ASSESSED - no verification performed by this script",
+            "AML Screening: NOT_ASSESSED",
+            "Sanctions Check: NOT_ASSESSED",
+            "PEP Screening: NOT_ASSESSED",
+            "Source of Funds: UNVERIFIED - asserted only",
+            "Purpose Verification: Credit Line Activation - asserted only",
+            "Risk Classification: UNASSESSED",
         ]
 
         for item in compliance_items:
@@ -1179,11 +1179,11 @@ def submit_to_production_rail(self, payload):
                     "uetr": getattr(self, "uetr", ""),
                     "amount": getattr(self, "amount", 0),
                     "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
+                    "status": "DISPATCHED_UNCONFIRMED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
             )
-            print(f"Production rail settlement: {rail_result}")
+            print(f"Production rail submission result: {rail_result}")
         except Exception as e:
             print(f"Production rail submission failed: {e}")
             raise

@@ -273,7 +273,11 @@ async def open_banking_sync_accounts(
         "bank_swift": swift,
         "accounts": accounts,
         "sync_timestamp": _utc_now(),
+        # W12: header presence is not signature verification — report the
+        # honest posture alongside the compat key.
         "lick_validated": bool(lick_sig and lick_ts),
+        "lick_signature_verified": False,
+        "lick_note": "LICK headers presence checked only; signature not verified on this surface",
         **sovereign_override_payload(override),
         "overrideSoftPass": override.active,
     }
@@ -494,12 +498,21 @@ async def onboard_verify(application_id: str, request: Request) -> Dict[str, Any
     app = store.get_application(application_id)
     if app is None:
         raise HTTPException(status_code=404, detail=f"Application not found: {application_id}")
+    # W12 de-fabrication: .NET returns isValid = (ValidationResult == "pass")
+    # derived from stored state. The previous unconditional verified:True /
+    # checks-passed was fabricated — derive from the recorded validation
+    # gate, else report not_evaluated.
+    gate = store.get_validation_gate(application_id)
+    gate_passed = bool(gate and gate.get("overallResult") == "pass")
     return {
         "success": True,
         "applicationId": application_id,
-        "verified": True,
+        "verified": gate_passed,
+        "isValid": gate_passed,
         "status": app.status,
-        "checks": [{"name": "institutional_submit", "passed": True}],
+        "validationResult": (gate or {}).get("overallResult", "not_evaluated"),
+        "checks": (gate or {}).get("checks", []),
+        "detail": None if gate else "No validation gate has been executed for this application",
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
@@ -532,7 +545,12 @@ async def enhanced_lick_generate(
     variant = str(body.get("lickVariant") or "omega")
     store = get_bank_onboarding_compat_store()
     store.record_event(app_id, "lick_signature_generated", "info", f"LICK {variant} signature generated")
-    return {**lick_signature_payload(app_id, variant), **_override_from_request(request)}
+    payload = lick_signature_payload(app_id, variant)
+    # W12: persist real signatures so /lick/verify derives from records
+    # (.NET parity) instead of asserting valid:True unconditionally.
+    if payload.get("status") == "active" and payload.get("signature"):
+        store.record_lick_signature(app_id, payload)
+    return {**payload, **_override_from_request(request)}
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/lick/generate-all")
@@ -541,6 +559,10 @@ async def enhanced_lick_generate_all(
 ) -> Dict[str, Any]:
     app_id = str(body.get("applicationId") or "")
     signatures = [lick_signature_payload(app_id, v) for v in LICK_VARIANTS]
+    store = get_bank_onboarding_compat_store()
+    for sig in signatures:
+        if sig.get("status") == "active" and sig.get("signature"):
+            store.record_lick_signature(app_id, sig)
     return {
         "applicationId": app_id,
         "generatedCount": len(signatures),
@@ -554,45 +576,46 @@ async def enhanced_lick_generate_all(
 async def enhanced_lick_verify(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
-    return {
-        "valid": True,
-        "applicationId": body.get("applicationId"),
-        "lickVariant": body.get("lickVariant") or "omega",
-        **_override_from_request(request),
-        "timestamp": _utc_now(),
-    }
+    # W12 de-fabrication: .NET VerifySignatureAsync derives validity from
+    # persisted signature records (lookup + 24h expiry). The previous
+    # unconditional ``valid: True`` was not parity — derive-or-false now.
+    store = get_bank_onboarding_compat_store()
+    result = store.verify_lick_signature(
+        str(body.get("applicationId") or ""),
+        str(body.get("signature") or ""),
+        str(body.get("lickVariant") or "omega"),
+    )
+    return {**result, **_override_from_request(request), "timestamp": _utc_now()}
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/lick/verify-all/{{application_id}}")
 async def enhanced_lick_verify_all(application_id: str, request: Request) -> Dict[str, Any]:
-    return {
-        "applicationId": application_id,
-        "verifiedCount": len(LICK_VARIANTS),
-        "allValid": True,
-        "variants": LICK_VARIANTS,
-        **_override_from_request(request),
-        "timestamp": _utc_now(),
-    }
+    # W12: derived from stored signature records (.NET VerifyAllVariantsAsync
+    # parity: AllValid = no invalid AND at least one valid).
+    store = get_bank_onboarding_compat_store()
+    result = store.verify_all_lick_signatures(application_id)
+    return {**result, **_override_from_request(request), "timestamp": _utc_now()}
 
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/lick/lifecycle")
 async def enhanced_lick_lifecycle(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
-    return {
-        "success": True,
-        "applicationId": body.get("applicationId"),
-        "operationId": body.get("operationId"),
-        "action": body.get("action"),
-        "status": "active",
-        **_override_from_request(request),
-        "timestamp": _utc_now(),
-    }
+    store = get_bank_onboarding_compat_store()
+    result = store.apply_lick_lifecycle(
+        str(body.get("applicationId") or ""), str(body.get("action") or "")
+    )
+    result["operationId"] = body.get("operationId")
+    return {**result, "success": True, **_override_from_request(request), "timestamp": _utc_now()}
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/lick/signatures/{{application_id}}")
 async def enhanced_lick_signatures(application_id: str, request: Request) -> Dict[str, Any]:
-    signatures = [lick_signature_payload(application_id, v) for v in LICK_VARIANTS[:4]]
+    # W12: return persisted signature records (.NET GetSignaturesAsync
+    # parity) — empty list when none were generated, not freshly minted
+    # payloads that look like stored signatures.
+    store = get_bank_onboarding_compat_store()
+    signatures = store.get_lick_signatures(application_id)
     return {
         "applicationId": application_id,
         "signatures": signatures,
@@ -607,16 +630,48 @@ async def enhanced_lick_variants(request: Request) -> Dict[str, Any]:
     return {"variants": LICK_VARIANTS, "count": len(LICK_VARIANTS), **_override_from_request(request)}
 
 
+def _uv_not_evaluated(app_id: str) -> Dict[str, Any]:
+    """Honest UV response when no verification engine is wired.
+
+    W12 de-fabrication: the previous all-"pass" results were fabricated —
+    the .NET side runs real per-variant checks and can return reject /
+    manual_review. With no engine here, every variant reports not_run and
+    the aggregate is UNVERIFIED, never pass.
+    """
+    results = [
+        {
+            "variant": v,
+            "result": "not_run",
+            "riskContribution": None,
+            "detail": "no UV verification engine wired to this compat surface",
+        }
+        for v in UV_VARIANTS
+    ]
+    return {
+        "applicationId": app_id,
+        "results": results,
+        "overallResult": "UNVERIFIED",
+        "allPassed": False,
+        "totalChecks": len(results),
+        "passedCount": 0,
+        "detail": "UV checks were not executed — no verification engine is wired to this endpoint.",
+    }
+
+
 @onboard_router.post(f"{_ENHANCED_PREFIX}/uv/run-all")
 async def enhanced_uv_run_all(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
     app_id = str(body.get("applicationId") or "")
-    results = [{"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS]
+    store = get_bank_onboarding_compat_store()
+    store.record_event(
+        app_id,
+        "uv_checks_not_evaluated",
+        "warning",
+        "UV run-all requested but no verification engine is wired — results UNVERIFIED",
+    )
     return {
-        "applicationId": app_id,
-        "results": results,
-        "overallResult": "pass",
+        **_uv_not_evaluated(app_id),
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
@@ -624,34 +679,38 @@ async def enhanced_uv_run_all(
 
 @onboard_router.post(f"{_ENHANCED_PREFIX}/uv/run/{{application_id}}")
 async def enhanced_uv_run(application_id: str, request: Request) -> Dict[str, Any]:
-    results = [{"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS]
+    store = get_bank_onboarding_compat_store()
+    # .NET parity: RunAllUvChecksForApp returns NotFound for unknown apps.
+    if store.get_application(application_id) is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+    store.record_event(
+        application_id,
+        "uv_checks_not_evaluated",
+        "warning",
+        "UV run requested but no verification engine is wired — results UNVERIFIED",
+    )
     return {
-        "applicationId": application_id,
-        "results": results,
-        "overallResult": "pass",
+        **_uv_not_evaluated(application_id),
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/results/{{application_id}}")
-async def enhanced_uv_results(application_id: str, request: Request) -> Dict[str, Any]:
-    results = [{"variant": v, "result": "pass", "riskContribution": 0} for v in UV_VARIANTS]
-    return {
-        "applicationId": application_id,
-        "results": results,
-        **_override_from_request(request),
-        "timestamp": _utc_now(),
-    }
+async def enhanced_uv_results(application_id: str, request: Request) -> List[Dict[str, Any]]:
+    # .NET GetUvResults returns the persisted check list — empty when no
+    # checks have genuinely run. Never fabricate pass rows.
+    store = get_bank_onboarding_compat_store()
+    return store.get_uv_results(application_id)
 
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/uv/compliance/{{application_id}}")
 async def enhanced_uv_compliance(application_id: str, request: Request) -> Dict[str, Any]:
+    # Derived from persisted UV results — with none recorded this reports
+    # all flags False / score 0 / not_ready, matching .NET for zero checks.
+    store = get_bank_onboarding_compat_store()
     return {
-        "applicationId": application_id,
-        "compliant": True,
-        "overallResult": "pass",
-        "aggregateRiskScore": 0,
+        **store.get_uv_compliance_summary(application_id),
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
@@ -702,12 +761,13 @@ async def enhanced_monitoring_alerts(request: Request) -> Dict[str, Any]:
 
 @onboard_router.get(f"{_ENHANCED_PREFIX}/monitoring/pipeline")
 async def enhanced_monitoring_pipeline(request: Request) -> Dict[str, Any]:
+    # W12: pipeline health is derived from recorded store state —
+    # NOT_EVALUATED/DEGRADED, never an unconditional HEALTHY.
+    store = get_bank_onboarding_compat_store()
     return {
-        "pipelineHealth": "HEALTHY",
-        "stages": ["intake", "orchestration", "treasury", "activation"],
-        "allStagesHealthy": True,
+        **store.pipeline_health(),
+        "success": True,
         **_override_from_request(request),
-        "timestamp": _utc_now(),
     }
 
 
@@ -838,10 +898,15 @@ async def open_banking_webhook_settlement(
 
 @open_banking_router.get("/api/open-banking/regions/{region}/compliance")
 async def open_banking_region_compliance(region: str, request: Request) -> Dict[str, Any]:
+    # W12 de-fabrication: .NET resolves real compliance info per region
+    # (404/null when unknown). No compliance service is wired here —
+    # report UNVERIFIED, never compliant:True.
     return {
         "region": region.upper(),
-        "compliant": True,
-        "frameworks": ["PCI-DSS", "GDPR"],
+        "compliant": "UNVERIFIED",
+        "complianceStatus": "NOT_EVALUATED",
+        "frameworks": [],
+        "detail": "No regional compliance service wired to this endpoint; compliance was not evaluated.",
         **_override_from_request(request),
         "timestamp": _utc_now(),
     }
@@ -942,9 +1007,13 @@ async def bank_registration_sovereign_vault(
 async def bank_registration_validate_compliance(
     request: Request, body: Dict[str, Any] = Body(default_factory=dict)
 ) -> Dict[str, Any]:
+    # W12 de-fabrication: .NET delegates to a real jurisdiction-compliance
+    # handler; no such engine is wired here, so report UNVERIFIED rather
+    # than an unconditional PASS.
     return {
-        "valid": True,
-        "complianceStatus": "PASS",
+        "valid": "UNVERIFIED",
+        "complianceStatus": "UNVERIFIED",
+        "detail": "No jurisdiction compliance engine wired to this endpoint; compliance was not evaluated.",
         "service": "BankRegistration",
         **_override_from_request(request),
         "timestamp": _utc_now(),

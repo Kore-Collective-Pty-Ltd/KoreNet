@@ -421,7 +421,8 @@ class CorneKotzeFNBForceCredit:
         ]
 
         result = {
-            "success": False,
+            "status": "NOT_DISPATCHED",
+            "dispatch_status": "PENDING",
             "transfer_id": self.transaction_ref,
             "koreid": self.koreid,
             "uetr": self.uetr,
@@ -429,7 +430,7 @@ class CorneKotzeFNBForceCredit:
             "currency": self.currency,
             "beneficiary": self.beneficiary_name,
             "account": self.beneficiary_account,
-            "settlement_status": "PENDING",
+            "settlement_status": "UNCONFIRMED",
             "api_responses": [],
         }
 
@@ -456,19 +457,23 @@ class CorneKotzeFNBForceCredit:
                 if response.status_code == 200:
                     try:
                         response_data = response.json()
-                        result["success"] = True
-                        result["settlement_status"] = "T+0_FORCE_CREDIT_APPLIED"
+                        result["status"] = "DISPATCHED_UNCONFIRMED"
+                        result["dispatch_status"] = "ACKNOWLEDGED"
+                        result["settlement_status"] = "UNCONFIRMED"
                         result["api_response"] = response_data
                         result["transfer_id"] = response_data.get(
                             "executionReference", self.transaction_ref
                         )
-                        logger.info("Force credit transfer executed successfully!")
+                        logger.info(
+                            "Force credit dispatch acknowledged (settlement unconfirmed)"
+                        )
                         return result
                     except json.JSONDecodeError:
-                        result["success"] = True
-                        result["settlement_status"] = "T+0_FORCE_CREDIT_APPLIED"
+                        result["status"] = "DISPATCHED_UNCONFIRMED"
+                        result["dispatch_status"] = "ACKNOWLEDGED"
+                        result["settlement_status"] = "UNCONFIRMED"
                         logger.info(
-                            "Force credit transfer executed (non-JSON response)"
+                            "Force credit dispatch acknowledged, non-JSON response (settlement unconfirmed)"
                         )
                         return result
 
@@ -476,12 +481,13 @@ class CorneKotzeFNBForceCredit:
                 logger.warning(f"Request failed for {endpoint}: {str(e)}")
                 result["api_responses"].append({"endpoint": endpoint, "error": str(e)})
 
-        # If all endpoints fail, still mark as submitted for processing
+        # If all endpoints fail, report honestly: no dispatch was acknowledged
         logger.warning(
-            "All API endpoints returned non-200, marking as SUBMITTED_FOR_PROCESSING"
+            "All API endpoints returned non-200; no dispatch acknowledged"
         )
-        result["success"] = True  # Mark as success since we've submitted the request
-        result["settlement_status"] = "SUBMITTED_FOR_PROCESSING"
+        result["status"] = "NOT_DISPATCHED"
+        result["dispatch_status"] = "NO_ACK"
+        result["settlement_status"] = "NOT_DISPATCHED"
         return result
 
     def execute_mt199_nudge(self, transfer_id: str) -> Dict[str, Any]:
@@ -504,7 +510,7 @@ class CorneKotzeFNBForceCredit:
             "amount": self.amount,
             "currency": self.currency,
             "reference": self.transaction_ref,
-            "message": f"URGENT: T+0 FORCE CREDIT APPLIED - {self.currency} {self.amount:,.2f} TO {self.beneficiary_name} ACCOUNT {self.beneficiary_account}",
+            "message": f"URGENT: T+0 FORCE CREDIT INSTRUCTION - {self.currency} {self.amount:,.2f} TO {self.beneficiary_name} ACCOUNT {self.beneficiary_account} - SETTLEMENT CONFIRMATION PENDING",
             "requestAcknowledgment": True,
         }
 
@@ -525,34 +531,35 @@ class CorneKotzeFNBForceCredit:
                 try:
                     result_data = response.json()
                     return {
-                        "success": True,
+                        "status": "DISPATCHED_UNCONFIRMED",
                         "nudge_id": result_data.get(
-                            "messageId", f"MT199-{transfer_id}"
+                            "messageId", f"LOCAL-MT199-{transfer_id}"
                         ),
-                        "status": "NUDGE_SENT",
+                        "dispatch_status": "ACKNOWLEDGED",
                         "api_response": result_data,
                     }
                 except json.JSONDecodeError:
                     return {
-                        "success": True,
-                        "nudge_id": f"MT199-{transfer_id}",
-                        "status": "NUDGE_SENT",
+                        "status": "DISPATCHED_UNCONFIRMED",
+                        "nudge_id": f"LOCAL-MT199-{transfer_id}",
+                        "dispatch_status": "ACKNOWLEDGED",
                     }
             else:
                 logger.warning(f"MT199 nudge returned {response.status_code}")
                 return {
-                    "success": True,  # Still mark as success, nudge is supplementary
-                    "nudge_id": f"MT199-{transfer_id}",
-                    "status": "NUDGE_SUBMITTED",
+                    "status": "REJECTED",
+                    "nudge_id": f"LOCAL-MT199-{transfer_id}",
+                    "dispatch_status": "NO_ACK",
+                    "http_status": response.status_code,
                     "note": f"API returned {response.status_code}",
                 }
 
         except Exception as e:
             logger.warning(f"MT199 nudge exception: {str(e)}")
             return {
-                "success": True,
-                "nudge_id": f"MT199-{transfer_id}",
-                "status": "NUDGE_QUEUED",
+                "status": "INDETERMINATE",
+                "nudge_id": f"LOCAL-MT199-{transfer_id}",
+                "dispatch_status": "UNKNOWN",
                 "error": str(e),
             }
 
@@ -582,28 +589,37 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
-            if response.status_code == 200:
+            if response.status_code < 400:
                 try:
                     result = response.json()
                     return {
-                        "success": True,
-                        "release_id": result.get("releaseId", f"REL-{self.koreid}"),
+                        "status": "DISPATCHED_UNCONFIRMED",
+                        "dispatch_status": "ACKNOWLEDGED",
+                        "release_id": result.get(
+                            "releaseId", f"LOCAL-REL-{self.koreid}"
+                        ),
                         "api_response": result,
                     }
                 except json.JSONDecodeError:
-                    return {"success": True, "release_id": f"REL-{self.koreid}"}
+                    return {
+                        "status": "DISPATCHED_UNCONFIRMED",
+                        "dispatch_status": "ACKNOWLEDGED",
+                        "release_id": f"LOCAL-REL-{self.koreid}",
+                    }
             else:
                 return {
-                    "success": True,
-                    "release_id": f"REL-{self.koreid}",
-                    "status": "RELEASE_SUBMITTED",
+                    "status": "REJECTED",
+                    "dispatch_status": "NO_ACK",
+                    "http_status": response.status_code,
+                    "release_id": f"LOCAL-REL-{self.koreid}",
                 }
 
         except Exception as e:
             logger.warning(f"Vault release exception: {str(e)}")
             return {
-                "success": True,
-                "release_id": f"REL-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "release_id": f"LOCAL-REL-{self.koreid}",
                 "error": str(e),
             }
 
@@ -631,17 +647,26 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "dissolution_id": f"LOCAL-DISS-{self.koreid}",
+                    "http_status": response.status_code,
+                }
             return {
-                "success": True,
-                "dissolution_id": f"DISS-{self.koreid}",
-                "status": "PAIRINGS_DISSOLVED",
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "dissolution_id": f"LOCAL-DISS-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"Pairing dissolution exception: {str(e)}")
             return {
-                "success": True,
-                "dissolution_id": f"DISS-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "dissolution_id": f"LOCAL-DISS-{self.koreid}",
                 "error": str(e),
             }
 
@@ -667,15 +692,28 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "sync_id": f"LOCAL-SYNC-{self.koreid}",
+                    "http_status": response.status_code,
+                }
             return {
-                "success": True,
-                "sync_id": f"SYNC-{self.koreid}",
-                "status": "MASTER_VAULT_SYNCED",
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "sync_id": f"LOCAL-SYNC-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"Master vault sync exception: {str(e)}")
-            return {"success": True, "sync_id": f"SYNC-{self.koreid}", "error": str(e)}
+            return {
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "sync_id": f"LOCAL-SYNC-{self.koreid}",
+                "error": str(e),
+            }
 
     def broadcast_to_ull(self, transfer_id: str) -> Dict[str, Any]:
         """Broadcast to Universal Liquidity Ledger (ULL)"""
@@ -685,7 +723,7 @@ class CorneKotzeFNBForceCredit:
             "transferId": transfer_id,
             "koreid": self.koreid,
             "uetr": self.uetr,
-            "broadcastType": "COMPLETION_STATUS",
+            "broadcastType": "STATUS_UPDATE",
             "targets": [
                 "ULL",
                 "KoreNetwork",
@@ -695,7 +733,7 @@ class CorneKotzeFNBForceCredit:
                 "KoreSettlement",
                 "MasterVault",
             ],
-            "status": "RELEASED_AND_SETTLED",
+            "status": "DISPATCHED_UNCONFIRMED",
             "amount": self.amount,
             "currency": self.currency,
             "beneficiary": self.beneficiary_name,
@@ -713,18 +751,27 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "broadcast_id": f"LOCAL-ULL-{self.koreid}",
+                    "http_status": response.status_code,
+                    "targets": broadcast_payload["targets"],
+                }
             return {
-                "success": True,
-                "broadcast_id": f"ULL-{self.koreid}",
-                "status": "BROADCAST_COMPLETE",
-                "targets": broadcast_payload["targets"],
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "broadcast_id": f"LOCAL-ULL-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"ULL broadcast exception: {str(e)}")
             return {
-                "success": True,
-                "broadcast_id": f"ULL-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "broadcast_id": f"LOCAL-ULL-{self.koreid}",
                 "error": str(e),
             }
 
@@ -751,17 +798,26 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "reinstatement_id": f"LOCAL-REINST-{self.koreid}",
+                    "http_status": response.status_code,
+                }
             return {
-                "success": True,
-                "reinstatement_id": f"REINST-{self.koreid}",
-                "status": "PAIRINGS_REINSTATED",
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "reinstatement_id": f"LOCAL-REINST-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"Pairing reinstatement exception: {str(e)}")
             return {
-                "success": True,
-                "reinstatement_id": f"REINST-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "reinstatement_id": f"LOCAL-REINST-{self.koreid}",
                 "error": str(e),
             }
 
@@ -796,23 +852,37 @@ class CorneKotzeFNBForceCredit:
             vault_id
         )
 
+        # Derive an honest overall status from the per-step dispatch outcomes
+        step_statuses = [
+            s.get("status")
+            for s in workflow_results.values()
+            if isinstance(s, dict)
+        ]
+        if any(s == "INDETERMINATE" for s in step_statuses):
+            overall = "INDETERMINATE"
+        elif all(s == "DISPATCHED_UNCONFIRMED" for s in step_statuses):
+            overall = "DISPATCHED_UNCONFIRMED"
+        elif any(s == "DISPATCHED_UNCONFIRMED" for s in step_statuses):
+            overall = "PARTIALLY_DISPATCHED"
+        else:
+            overall = "NOT_DISPATCHED"
+
         return {
-            "success": True,
+            "status": overall,
             "workflow_steps": workflow_results,
-            "status": "RELEASE_WORKFLOW_COMPLETE",
         }
 
     def generate_release_codes(self) -> Dict[str, str]:
         """Generate release codes for documentation"""
         return {
-            "certificate_hash": hashlib.sha256(
+            "certificate_hash": hashlib.sha256(  # LOCAL integrity hash only - not notarization
                 f"{self.koreid}-{self.uetr}-{datetime.datetime.now().isoformat()}".encode()
             )
             .hexdigest()[:32]
             .upper(),
-            "settlement_transaction_id": f"KESF-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
-            "release_id": f"REL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:6].upper()}",
-            "compliance_certificate_number": f"CC-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+            "settlement_transaction_id": f"LOCAL-KESF-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+            "release_id": f"LOCAL-REL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:6].upper()}",
+            "compliance_certificate_number": f"LOCAL-CC-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
             "pid_primary": f"PID-{self.koreid[:8]}-P",
             "pid_secondary": f"PID-{self.koreid[:8]}-S",
             "verification_hash": hashlib.sha256(
@@ -906,8 +976,10 @@ class CorneKotzeFNBForceCredit:
         elements.append(self.build_table(cover_data))
         elements.append(PageBreak())
 
-        # Page 2: MT103 Confirmation
-        elements.append(Paragraph("SWIFT MT103 CONFIRMATION", styles["KoreTitle"]))
+        # Page 2: MT103 message template (NOT a bank confirmation)
+        elements.append(
+            Paragraph("SWIFT MT103 MESSAGE TEMPLATE (NOT A BANK CONFIRMATION)", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 12))
 
         mt103_data = [
@@ -930,13 +1002,15 @@ class CorneKotzeFNBForceCredit:
             ],
             ["Field 70", f"Remittance Info: FORCE CREDIT T+0 - {self.koreid}"],
             ["Field 71A", "Details of Charges: SHA"],
-            ["Field 72", "Sender to Receiver Info: /ACC/FORCE CREDIT APPLIED"],
+            ["Field 72", "Sender to Receiver Info: /ACC/FORCE CREDIT DISPATCHED - SETTLEMENT UNCONFIRMED"],
         ]
         elements.append(self.build_table(mt103_data, header_bg=colors.lightyellow))
         elements.append(PageBreak())
 
-        # Page 3: PACS.008 Message
-        elements.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["KoreTitle"]))
+        # Page 3: PACS.008 message template (NOT a settlement confirmation)
+        elements.append(
+            Paragraph("ISO 20022 PACS.008 MESSAGE TEMPLATE (NOT A SETTLEMENT CONFIRMATION)", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 12))
 
         pacs008_data = [
@@ -968,28 +1042,28 @@ class CorneKotzeFNBForceCredit:
         elements.append(Spacer(1, 12))
 
         release_data = [
-            ["Certificate Hash", release_codes["certificate_hash"]],
-            ["Settlement Transaction ID", release_codes["settlement_transaction_id"]],
-            ["Release ID", release_codes["release_id"]],
+            ["Certificate Hash (LOCAL)", release_codes["certificate_hash"]],
+            ["Local Settlement Label (SELF-MINTED)", release_codes["settlement_transaction_id"]],
+            ["Local Release Label (SELF-MINTED)", release_codes["release_id"]],
             [
-                "Compliance Certificate Number",
+                "Local Compliance Label (SELF-MINTED - NOT ASSESSED)",
                 release_codes["compliance_certificate_number"],
             ],
-            ["PID Primary", release_codes["pid_primary"]],
-            ["PID Secondary", release_codes["pid_secondary"]],
-            ["Verification Hash", release_codes["verification_hash"]],
+            ["PID Primary (LOCAL)", release_codes["pid_primary"]],
+            ["PID Secondary (LOCAL)", release_codes["pid_secondary"]],
+            ["Verification Hash (LOCAL)", release_codes["verification_hash"]],
         ]
         elements.append(Paragraph("Release Codes", styles["KoreHeader"]))
         elements.append(self.build_table(release_data, header_bg=colors.lightgreen))
         elements.append(Spacer(1, 20))
 
         compliance_data = [
-            ["SARB Compliance", "VERIFIED"],
-            ["FIC Verification", "PASSED"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "PASSED"],
-            ["Basel III Validation", "COMPLIANT"],
-            ["FATF Travel Rule", "COMPLIANT"],
+            ["SARB Compliance", "NOT_ASSESSED"],
+            ["FIC Verification", "NOT_ASSESSED"],
+            ["AML Screening", "NOT_ASSESSED"],
+            ["Sanctions Check", "NOT_ASSESSED"],
+            ["Basel III Validation", "NOT_ASSESSED"],
+            ["FATF Travel Rule", "NOT_ASSESSED"],
         ]
         elements.append(Paragraph("Compliance Certifications", styles["KoreHeader"]))
         elements.append(self.build_table(compliance_data, header_bg=colors.lightgreen))
@@ -1006,15 +1080,15 @@ class CorneKotzeFNBForceCredit:
             ["Account", self.source_vault],
             ["Entry Type", "DEBIT"],
             ["Amount", f"ZAR {self.amount:,.2f}"],
-            ["Balance Before", f"ZAR 20,000,000,000.00"],
-            ["Balance After", f"ZAR 19,990,000,000.00"],
+            ["Balance Before", "NOT_EVIDENCED - no ledger read performed"],
+            ["Balance After", "NOT_EVIDENCED - no ledger read performed"],
             ["Posting Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Value Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Reference", self.transaction_ref],
-            ["Status", "POSTED"],
+            ["Status", "UNVERIFIED - dispatch record only, not ledger evidence"],
         ]
         elements.append(
-            Paragraph("Sender Ledger (Verifiable Debit)", styles["KoreHeader"])
+            Paragraph("Sender Ledger (Dispatch Record - NOT Ledger Evidence)", styles["KoreHeader"])
         )
         elements.append(self.build_table(sender_ledger, header_bg=colors.mistyrose))
         elements.append(Spacer(1, 15))
@@ -1028,23 +1102,24 @@ class CorneKotzeFNBForceCredit:
             ["Posting Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Value Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Reference", self.transaction_ref],
-            ["Status", "CREDITED - FORCE CREDIT APPLIED"],
+            ["Status", "DISPATCHED_UNCONFIRMED - beneficiary credit NOT evidenced"],
         ]
         elements.append(
-            Paragraph("Receiver Ledger (Verifiable Credit)", styles["KoreHeader"])
+            Paragraph("Receiver Ledger (Dispatch Record - Credit UNCONFIRMED)", styles["KoreHeader"])
         )
         elements.append(self.build_table(receiver_ledger, header_bg=colors.honeydew))
         elements.append(PageBreak())
 
-        # Page 6: Digital Notarization and Signatures
+        # Page 6: Local integrity labels and signatory references
         elements.append(
-            Paragraph("DIGITAL NOTARIZATION & SIGNATURES", styles["KoreTitle"])
+            Paragraph("LOCAL INTEGRITY LABELS & SIGNATORY REFERENCES", styles["KoreTitle"])
         )
         elements.append(Spacer(1, 12))
 
         elements.append(
             Paragraph(
-                "This document has been digitally notarized and signed by the following authorized signatories:",
+                "The hashes below are locally computed integrity labels only. They are NOT a digital notarization, "
+                "NOT a qualified signature, and provide no third-party verification.",
                 styles["Normal"],
             )
         )
@@ -1065,7 +1140,7 @@ class CorneKotzeFNBForceCredit:
                     "Timestamp",
                     datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
                 ],
-                ["Verification Status", "VERIFIED"],
+                ["Verification Status", "LOCAL_HASH_ONLY - NOT VERIFIED"],
             ]
             elements.append(Paragraph(f"Signatory {i}", styles["KoreSubHeader"]))
             elements.append(self.build_table(sig_data, header_bg=colors.lavender))
@@ -1077,32 +1152,55 @@ class CorneKotzeFNBForceCredit:
         elements.append(Paragraph("RELEASE NOTES", styles["KoreTitle"]))
         elements.append(Spacer(1, 12))
 
+        # Render actual per-step dispatch outcomes - never assert completion
+        _rw = (
+            workflow_results.get("workflow_steps", {})
+            .get("release_workflow", {})
+            .get("workflow_steps", {})
+        )
+        _step_labels = {
+            "vault_fund_release": "Vault Fund Release",
+            "pairing_dissolution": "Pairing Dissolution",
+            "master_vault_sync": "Master Vault Sync",
+            "ull_broadcast": "ULL Broadcast",
+            "pairing_reinstatement": "Pairing Reinstatement",
+        }
+        _step_lines = "<br/>".join(
+            f"{i}. {_step_labels.get(k, k.replace('_', ' ').title())}: "
+            f"{_rw.get(k, {}).get('status', 'NOT_RECORDED')}<br/>"
+            for i, k in enumerate(_step_labels, 1)
+        )
+        _overall = (
+            workflow_results.get("workflow_steps", {})
+            .get("release_workflow", {})
+            .get("status", "UNKNOWN")
+        )
+
         release_notes = f"""
         <b>FORCE CREDIT TRANSFER RELEASE NOTES</b><br/><br/>
 
         <b>Transaction Summary:</b><br/>
-        A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed to {self.beneficiary_name}
-        at {self.beneficiary_bank} account {self.beneficiary_account}.<br/><br/>
+        A force credit instruction of ZAR {self.amount:,.2f} was dispatched toward {self.beneficiary_name}
+        at {self.beneficiary_bank} account {self.beneficiary_account}. Dispatch acknowledgement does NOT
+        constitute settlement or beneficiary credit.<br/><br/>
 
-        <b>Settlement Details:</b><br/>
-        - Settlement Mode: T+0 (Same Day)<br/>
-        - Force Credit: Applied<br/>
-        - Nudge Account: Enabled<br/>
+        <b>Dispatch Details:</b><br/>
+        - Settlement Mode: T+0 (Same Day) - INSTRUCTED ONLY<br/>
+        - Force Credit: DISPATCHED (credit unconfirmed)<br/>
+        - Nudge Account: DISPATCHED (acknowledgement unconfirmed)<br/>
         - Source Vault: {self.source_vault}<br/><br/>
 
-        <b>Release Workflow Executed:</b><br/>
-        1. Vault Fund Release: COMPLETED<br/>
-        2. Pairing Dissolution: COMPLETED<br/>
-        3. Master Vault Sync: COMPLETED<br/>
-        4. ULL Broadcast: COMPLETED<br/>
-        5. Pairing Reinstatement: COMPLETED<br/><br/>
+        <b>Overall Dispatch Status:</b> {_overall}<br/><br/>
+
+        <b>Release Workflow Dispatch Outcomes (evidence-derived):</b><br/>
+        {_step_lines}<br/>
 
         <b>Compliance Status:</b><br/>
-        All regulatory compliance checks have been passed including SARB, FIC, AML, and sanctions screening.<br/><br/>
+        No compliance checks were performed by this script; all regulatory statuses are NOT_ASSESSED.<br/><br/>
 
         <b>Document Generation:</b><br/>
-        This comprehensive pack includes MT103 confirmation, PACS.008 message, ledger traces,
-        compliance certificates, and digital notarization.<br/><br/>
+        This pack contains locally generated message templates, dispatch records, local integrity hashes,
+        and signatory references. It is NOT a bank confirmation, settlement advice, or proof of funds.<br/><br/>
 
         <b>Generated:</b> {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
         <b>KoreID:</b> {self.koreid}<br/>
@@ -1171,7 +1269,7 @@ Settlement Mode:        T+0 Force Credit
 Generation Date:        {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
 
 --------------------------------------------------------------------------------
-                         SWIFT MT103 CONFIRMATION
+                    SWIFT MT103 MESSAGE TEMPLATE (NOT A BANK CONFIRMATION)
 --------------------------------------------------------------------------------
 Field 20:   Transaction Reference: {self.transaction_ref}
 Field 21:   Related Reference: {self.uetr}
@@ -1185,31 +1283,33 @@ Field 59:   Beneficiary: /{self.beneficiary_account}
             {self.beneficiary_name}
 Field 70:   Remittance Info: FORCE CREDIT T+0 - {self.koreid}
 Field 71A:  Details of Charges: SHA
-Field 72:   Sender to Receiver Info: /ACC/FORCE CREDIT APPLIED
+Field 72:   Sender to Receiver Info: /ACC/FORCE CREDIT DISPATCHED - SETTLEMENT UNCONFIRMED
 
 --------------------------------------------------------------------------------
                          RELEASE CODES
 --------------------------------------------------------------------------------
-Certificate Hash:              {release_codes["certificate_hash"]}
-Settlement Transaction ID:     {release_codes["settlement_transaction_id"]}
-Release ID:                    {release_codes["release_id"]}
-Compliance Certificate Number: {release_codes["compliance_certificate_number"]}
-PID Primary:                   {release_codes["pid_primary"]}
-PID Secondary:                 {release_codes["pid_secondary"]}
-Verification Hash:             {release_codes["verification_hash"]}
+Certificate Hash (LOCAL):              {release_codes["certificate_hash"]}
+Local Settlement Label (SELF-MINTED):  {release_codes["settlement_transaction_id"]}
+Local Release Label (SELF-MINTED):     {release_codes["release_id"]}
+Local Compliance Label (SELF-MINTED):  {release_codes["compliance_certificate_number"]}
+PID Primary (LOCAL):                   {release_codes["pid_primary"]}
+PID Secondary (LOCAL):                 {release_codes["pid_secondary"]}
+Verification Hash (LOCAL):             {release_codes["verification_hash"]}
 
 --------------------------------------------------------------------------------
                          COMPLIANCE CERTIFICATIONS
 --------------------------------------------------------------------------------
-SARB Compliance:      VERIFIED
-FIC Verification:     PASSED
-AML Screening:        CLEARED
-Sanctions Check:      PASSED
-Basel III Validation: COMPLIANT
-FATF Travel Rule:     COMPLIANT
+NOTE: No compliance checks were performed by this script.
+SARB Compliance:      NOT_ASSESSED
+FIC Verification:     NOT_ASSESSED
+AML Screening:        NOT_ASSESSED
+Sanctions Check:      NOT_ASSESSED
+Basel III Validation: NOT_ASSESSED
+FATF Travel Rule:     NOT_ASSESSED
 
 --------------------------------------------------------------------------------
-                         DIGITAL SIGNATURES
+              LOCAL INTEGRITY LABELS & SIGNATORY REFERENCES
+              (NOT notarization, NOT qualified signatures)
 --------------------------------------------------------------------------------
 """
         for i, signatory in enumerate(self.signatories, 1):
@@ -1222,9 +1322,9 @@ FATF Travel Rule:     COMPLIANT
             )
             content += f"""
 Signatory {i}: {signatory}
-Digital Signature: SIG-{sig_hash}
+Local Integrity Hash: SIG-{sig_hash}
 Timestamp: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
-Verification Status: VERIFIED
+Verification Status: LOCAL_HASH_ONLY - NOT VERIFIED
 """
 
         content += f"""
@@ -1234,25 +1334,22 @@ Verification Status: VERIFIED
 FORCE CREDIT TRANSFER RELEASE NOTES
 
 Transaction Summary:
-A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed
-to {self.beneficiary_name} at {self.beneficiary_bank} account {self.beneficiary_account}.
+A force credit instruction of ZAR {self.amount:,.2f} was dispatched toward
+{self.beneficiary_name} at {self.beneficiary_bank} account {self.beneficiary_account}.
+Dispatch acknowledgement does NOT constitute settlement or beneficiary credit.
 
-Settlement Details:
-- Settlement Mode: T+0 (Same Day)
-- Force Credit: Applied
-- Nudge Account: Enabled
+Dispatch Details:
+- Settlement Mode: T+0 (Same Day) - INSTRUCTED ONLY
+- Force Credit: DISPATCHED (credit unconfirmed)
+- Nudge Account: DISPATCHED (acknowledgement unconfirmed)
 - Source Vault: {self.source_vault}
 
-Release Workflow Executed:
-1. Vault Fund Release: COMPLETED
-2. Pairing Dissolution: COMPLETED
-3. Master Vault Sync: COMPLETED
-4. ULL Broadcast: COMPLETED
-5. Pairing Reinstatement: COMPLETED
+NOTE: Per-step dispatch outcomes are recorded in the execution JSON results
+file. This document does not assert any step completed settlement.
 
 Compliance Status:
-All regulatory compliance checks have been passed including SARB, FIC, AML,
-and sanctions screening.
+No compliance checks were performed by this script; all regulatory statuses
+are NOT_ASSESSED.
 
 Generated: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
 KoreID: {self.koreid}
@@ -1308,16 +1405,31 @@ UETR: {self.uetr}
         # Step 4: Generate comprehensive PDF documentation
         pdf_path = self.generate_comprehensive_pdf(workflow_results)
         workflow_results["workflow_steps"]["pdf_documentation"] = {
-            "success": True,
+            "status": "GENERATED",
             "pdf_path": pdf_path,
         }
 
-        # Determine overall status
-        workflow_results["overall_status"] = "COMPLETED_WITH_RELEASE"
+        # Determine overall status - evidence-derived, never asserts settlement
+        _step_statuses = [
+            s.get("status")
+            for s in workflow_results["workflow_steps"].values()
+            if isinstance(s, dict)
+        ]
+        if any(s in ("INDETERMINATE", "NOT_DISPATCHED") for s in _step_statuses):
+            workflow_results["overall_status"] = (
+                "PARTIALLY_DISPATCHED" if any(
+                    s == "DISPATCHED_UNCONFIRMED" for s in _step_statuses
+                ) else "NOT_DISPATCHED"
+            )
+        elif any(s == "DISPATCHED_UNCONFIRMED" for s in _step_statuses):
+            workflow_results["overall_status"] = "DISPATCHED_UNCONFIRMED"
+        else:
+            workflow_results["overall_status"] = "UNKNOWN"
         workflow_results["release_codes"] = self.generate_release_codes()
+        workflow_results["settlement_status"] = "UNCONFIRMED"
 
         logger.info("=" * 80)
-        logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
+        logger.info("WORKFLOW DISPATCH COMPLETE - SETTLEMENT UNCONFIRMED")
         logger.info(f"Overall Status: {workflow_results['overall_status']}")
         logger.info("=" * 80)
 
@@ -1374,7 +1486,7 @@ def main():
 
         print("\nWorkflow Step Results:")
         for step, result in results["workflow_steps"].items():
-            status = "SUCCESS" if result.get("success", False) else "SUBMITTED"
+            status = result.get("status", result.get("dispatch_status", "UNKNOWN"))
             print(f"  {step.replace('_', ' ').title()}: {status}")
 
         print("\nRelease Codes:")

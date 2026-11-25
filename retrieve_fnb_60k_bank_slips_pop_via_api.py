@@ -172,9 +172,9 @@ def get_lick_headers(payload_json: str) -> Dict[str, str]:
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv("LICK_HMAC_SECRET", "")
     if not lick_key:
         from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-    lick_key = _lick_shim()
-    if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if not jwt_token:
         raise RuntimeError(
             "Production enforcement: KORENET_PROD_TOKEN or KORENET_JWT_SECRET required "
