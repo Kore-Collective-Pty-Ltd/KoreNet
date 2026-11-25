@@ -8,6 +8,8 @@ Defines the core abstractions for all banking rail connectors:
 - SlipCapture: Bank confirmation slip artifact
 """
 
+import contextvars
+import functools
 import hashlib
 import logging
 import os
@@ -398,6 +400,256 @@ class SlipCapture:
         }
 
 
+# ---------------------------------------------------------------------------
+# Durable per-leg payment idempotency for connector-level dispatch
+# (W12-BANKING-RAILS)
+#
+# ``RailDispatcher.dispatch_payment`` claims a leg before calling
+# ``connector.initiate_payment`` (W10-INFRA-ORCH), but connectors are also
+# reachable directly — ``dispatcher.get_connector(bic).initiate_payment()``,
+# Scripts rail dispatchers, the sovereign payout adapter. This wrapper gives
+# EVERY concrete connector the same durable ``(payment_id, instruction_hash)``
+# claim so a direct double-call, a caller retry, or an internal re-entry can
+# never produce a second bank submission.
+#
+# Identity doctrine (mirrors W10):
+#   * ``payment_id`` = stable economic identity only — UETR / kore_id, else a
+#     hash of sender/beneficiary accounts+BICs, amount, currency, references
+#     and rail. Generated ids (``idempotency_key`` UUID, ``rail_payment_id``),
+#     timestamps and metadata are NEVER part of it.
+#   * Namespaced ``RDC:`` so connector claims never collide with the
+#     dispatcher's ``RDP:`` records for the same payment.
+#   * Re-entrant: a connector delegating via ``super().initiate_payment()``
+#     (StandardBank / Stanlib / ABN Amro) claims once at the outermost frame.
+#   * Outcomes: explicit rejection -> ``rejected`` (safe retry); rail-accepted
+#     statuses -> ``acknowledged``; everything else (transport errors, 5xx,
+#     ambiguous statuses, unexpected exceptions) -> ``indeterminate`` — never
+#     auto-resubmit.
+# ---------------------------------------------------------------------------
+
+# Set while a wrapped initiate_payment is executing so nested super() calls
+# do not double-claim the same leg.
+_RAIL_INITIATE_ACTIVE: contextvars.ContextVar = contextvars.ContextVar(
+    "korenet_rail_initiate_active", default=False
+)
+
+_IDEM = None
+_IDEM_LOADED = False
+
+# PaymentResponse.status values that mean the rail ACCEPTED the instruction.
+# Anything else after a completed exchange is ambiguous -> indeterminate.
+_RAIL_ACCEPTED_STATUSES = frozenset(
+    {
+        "CREATED",
+        "VALIDATING",
+        "AUTHORIZED",
+        "SUBMITTED",
+        "DISPATCHED",
+        "ACKNOWLEDGED",
+        "PROCESSING",
+        "SETTLING",
+        "SETTLED",
+        "CONFIRMED",
+        "COMPLETED",
+    }
+)
+
+
+def _connector_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception:  # noqa: BLE001 - try package-relative fallback
+        try:
+            from ..payment import idempotency as _idem_mod  # type: ignore
+
+            _IDEM = _idem_mod
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("payment idempotency helpers unavailable: %s", exc)
+            _IDEM = None
+    return _IDEM
+
+
+def _rail_enum_value(value: Any) -> str:
+    return value.value if hasattr(value, "value") else str(value or "")
+
+
+def _request_amount_str(request: Any) -> str:
+    try:
+        return f"{float(getattr(request, 'amount', 0.0) or 0.0):.2f}"
+    except (TypeError, ValueError):
+        return str(getattr(request, "amount", "") or "")
+
+
+def _connector_leg_payment_id(connector: "BankingRailConnector", request: Any) -> str:
+    """Stable economic identity for a connector-level dispatch leg."""
+    uetr = str(getattr(request, "uetr", "") or "").strip()
+    kore_id = str(getattr(request, "kore_id", "") or "").strip()
+    if uetr or kore_id:
+        return f"RDC:{uetr or kore_id}"
+    eco = "|".join(
+        [
+            str(getattr(connector, "bic", "") or getattr(connector, "_bic", "") or ""),
+            str(getattr(request, "sender_bic", "") or ""),
+            str(getattr(request, "beneficiary_bic", "") or ""),
+            str(getattr(request, "sender_account", "") or ""),
+            str(getattr(request, "beneficiary_account", "") or ""),
+            str(getattr(request, "beneficiary_name", "") or ""),
+            _request_amount_str(request),
+            str(getattr(request, "currency", "") or ""),
+            str(getattr(request, "payment_reference", "") or ""),
+            str(getattr(request, "remittance_info", "") or ""),
+            _rail_enum_value(getattr(request, "rail_type", "")),
+            str(getattr(request, "urgency", "") or ""),
+        ]
+    )
+    return "RDC-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+
+
+def _connector_leg_instruction(connector: Any, request: Any) -> Dict[str, Any]:
+    """Full economic content claimed for the leg — any mutation fails closed."""
+    return {
+        "rail": f"banking_rails.connector:{type(connector).__name__}",
+        "rail_type": _rail_enum_value(getattr(request, "rail_type", "")),
+        "bic": str(getattr(connector, "bic", "") or getattr(connector, "_bic", "") or ""),
+        "sender_bic": str(getattr(request, "sender_bic", "") or ""),
+        "sender_account": str(getattr(request, "sender_account", "") or ""),
+        "sender_name": str(getattr(request, "sender_name", "") or ""),
+        "beneficiary_bic": str(getattr(request, "beneficiary_bic", "") or ""),
+        "beneficiary_account": str(getattr(request, "beneficiary_account", "") or ""),
+        "beneficiary_name": str(getattr(request, "beneficiary_name", "") or ""),
+        "beneficiary_branch": str(getattr(request, "beneficiary_branch", "") or ""),
+        "amount": _request_amount_str(request),
+        "currency": str(getattr(request, "currency", "") or ""),
+        "payment_reference": str(getattr(request, "payment_reference", "") or ""),
+        "remittance_info": str(getattr(request, "remittance_info", "") or ""),
+        "urgency": str(getattr(request, "urgency", "") or ""),
+    }
+
+
+def _connector_refusal_response(
+    request: Any,
+    rail_status: str,
+    status_message: str,
+    error_code: str,
+    error_message: str,
+) -> "PaymentResponse":
+    """Fail-closed PaymentResponse for a blocked connector dispatch."""
+    rail = getattr(request, "rail_type", None)
+    return PaymentResponse(
+        kore_id=str(getattr(request, "kore_id", "") or ""),
+        uetr=str(getattr(request, "uetr", "") or ""),
+        status=PaymentStatus.FAILED,
+        rail_status=rail_status,
+        status_message=status_message,
+        error_code=error_code,
+        error_message=error_message,
+        rail_type=rail
+        if isinstance(rail, BankingRailType)
+        else BankingRailType.PASA_EFT,
+    )
+
+
+def _guarded_connector_initiate(
+    connector: "BankingRailConnector",
+    impl: Any,
+    request: Any,
+    args: tuple,
+    kwargs: Dict[str, Any],
+) -> "PaymentResponse":
+    """Claim -> dispatch -> finish around a connector's initiate_payment."""
+    if _RAIL_INITIATE_ACTIVE.get():
+        # Nested delegation via super().initiate_payment — the outermost
+        # frame already holds the durable claim for this economic leg.
+        return impl(connector, request, *args, **kwargs)
+
+    idem = _connector_idempotency()
+    if idem is None:
+        return _connector_refusal_response(
+            request,
+            "IDEMPOTENCY_GUARD_UNAVAILABLE",
+            "Durable payment idempotency guard unavailable; refusing dispatch",
+            "IDEMPOTENCY_UNAVAILABLE",
+            "payment_idempotency module could not be loaded (Scripts/ absent or opted out)",
+        )
+
+    payment_id = _connector_leg_payment_id(connector, request)
+    instruction = _connector_leg_instruction(connector, request)
+    guard = idem.new_payment_guard()
+    claim, claim_err = idem.claim_or_none(
+        guard, payment_id, instruction, channel="rail_connector"
+    )
+    if claim is None or getattr(claim, "status", None) != "proceed":
+        cstatus = (
+            getattr(claim, "status", "error") if claim is not None else "error"
+        )
+        detail = (
+            (getattr(claim, "detail", "") or claim_err or "")
+            if claim is not None
+            else (claim_err or "")
+        )
+        return _connector_refusal_response(
+            request,
+            f"IDEMPOTENT_{str(cstatus).upper()}",
+            f"Payment leg {payment_id} not dispatched: {detail}",
+            "IDEMPOTENT_BLOCKED",
+            f"claim status={cstatus} {detail}",
+        )
+
+    token = _RAIL_INITIATE_ACTIVE.set(True)
+    try:
+        response = impl(connector, request, *args, **kwargs)
+    except (ValueError, PermissionError) as exc:
+        # Local validation/gate refusal BEFORE transport — nothing was sent;
+        # a corrected resubmission is safe.
+        idem.finish_leg(
+            guard,
+            payment_id,
+            instruction,
+            idem.STATUS_REJECTED,
+            detail=f"{type(exc).__name__}: {exc}",
+        )
+        raise
+    except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
+        idem.finish_leg(
+            guard,
+            payment_id,
+            instruction,
+            idem.STATUS_INDETERMINATE,
+            detail=f"initiate_payment raised {type(exc).__name__}: {exc}",
+        )
+        raise
+    finally:
+        _RAIL_INITIATE_ACTIVE.reset(token)
+
+    status = getattr(response, "status", None)
+    status_v = status.value if hasattr(status, "value") else str(status or "")
+    if status_v == PaymentStatus.REJECTED.value:
+        outcome = idem.STATUS_REJECTED
+    elif status_v in _RAIL_ACCEPTED_STATUSES:
+        outcome = idem.STATUS_ACKNOWLEDGED
+    else:
+        # FAILED / TIMEOUT / CANCELLED / unknown — ambiguous post-submit.
+        outcome = idem.STATUS_INDETERMINATE
+    idem.finish_leg(
+        guard,
+        payment_id,
+        instruction,
+        outcome,
+        detail=(
+            f"status={status_v} "
+            f"rail_status={getattr(response, 'rail_status', '')}"
+        ),
+    )
+    return response
+
+
 class BankingRailConnector(ABC):
     """
     Abstract base class for all banking rail connectors.
@@ -409,6 +661,31 @@ class BankingRailConnector(ABC):
     - Return truthful status labels (INTEGRATION_READY if not yet verified)
     - Enforce FAIL CLOSED on any validation failure
     """
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Wrap every concrete ``initiate_payment`` with the durable
+        idempotency guard (W12-BANKING-RAILS).
+
+        Only methods defined in the subclass's own ``__dict__`` are wrapped;
+        inherited implementations are already wrapped at the parent. Connectors
+        delegating via ``super().initiate_payment()`` are protected by the
+        re-entrancy token in ``_guarded_connector_initiate``. Read-only methods
+        (``get_payment_status``, ``capture_slip``, ``fetch_statement``) are
+        never wrapped — they cannot move money.
+        """
+        super().__init_subclass__(**kwargs)
+        impl = cls.__dict__.get("initiate_payment")
+        if impl is None or getattr(impl, "_korenet_idem_wrapped", False):
+            return
+
+        @functools.wraps(impl)
+        def _wrapped_initiate_payment(self, request, *args, **kwargs):
+            return _guarded_connector_initiate(
+                self, impl, request, args, kwargs
+            )
+
+        _wrapped_initiate_payment._korenet_idem_wrapped = True  # type: ignore[attr-defined]
+        cls.initiate_payment = _wrapped_initiate_payment
 
     def __init__(self, bank_name: str, bic: str, rail_type: BankingRailType) -> None:
         self._bank_name = bank_name
@@ -733,34 +1010,51 @@ class BankingRailConnector(ABC):
         _proxies = self._resolve_egress_proxy()
         try:
             import requests as _req
-
-            _kwargs: Dict[str, Any] = {
-                "json": payload,
-                "headers": headers,
-                "timeout": timeout,
-                "verify": self._resolve_tls_verify(),
-            }
-            if _proxies:
-                _kwargs["proxies"] = _proxies
-            if mtls_cert:
-                _kwargs["cert"] = mtls_cert
-            r = _req.post(url, **_kwargs)
-            if r.status_code == 401:
+        except Exception:
+            _req = None  # requests unavailable — urllib path below (nothing sent)
+        if _req is not None:
+            try:
+                _kwargs: Dict[str, Any] = {
+                    "json": payload,
+                    "headers": headers,
+                    "timeout": timeout,
+                    "verify": self._resolve_tls_verify(),
+                }
+                if _proxies:
+                    _kwargs["proxies"] = _proxies
+                if mtls_cert:
+                    _kwargs["cert"] = mtls_cert
+                r = _req.post(url, **_kwargs)
+                if r.status_code == 401:
+                    logger.warning(
+                        "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
+                        "canonical_payload_hash=%s ts=%s "
+                        "(signature and key not logged for security).",
+                        self._bank_name,
+                        url,
+                        _canonical_hash,
+                        ts,
+                    )
+                return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
+            except Exception as _req_exc:
+                # W12-BANKING-RAILS: the request may already have reached the
+                # bank (e.g. ReadTimeout after the bank processed it).
+                # Re-POSTing the same payment via urllib would double-dispatch.
+                # Report the ambiguous failure — the durable idempotency guard
+                # records the leg indeterminate; never auto-resubmit.
                 logger.warning(
-                    "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
-                    "canonical_payload_hash=%s ts=%s "
-                    "(signature and key not logged for security).",
-                    self._bank_name,
+                    "HTTP POST %s transport failure (%s) — outcome ambiguous; "
+                    "NOT re-posting via urllib (double-dispatch guard)",
                     url,
-                    _canonical_hash,
-                    ts,
+                    _req_exc,
                 )
-            return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
-        except Exception as _req_exc:
-            logger.warning(
-                "HTTP request via requests failed, falling through to urllib: %s",
-                _req_exc,
-            )
+                return {
+                    "status_code": 0,
+                    "ok": False,
+                    "body": f"{type(_req_exc).__name__}: {_req_exc}",
+                }
+        # requests is not installed — no prior attempt was made, so the
+        # urllib fallback below cannot double-dispatch.
         try:
             import ssl as _ssl
             import urllib.request as _ur

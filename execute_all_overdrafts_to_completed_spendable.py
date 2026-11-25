@@ -2,7 +2,8 @@
 """
 Execute All Overdrafts to Completed Spendable Status
 -----------------------------------------------------
-Production script to activate ALL overdraft accounts to COMPLETED and SPENDABLE
+Production script to dispatch overdraft activation instructions.
+NOTE: dispatch acknowledgement does NOT evidence COMPLETED/SPENDABLE bank-side state.
 status on CoreLedger with full LICK authentication and comprehensive documentation.
 
 Accounts to Activate:
@@ -771,7 +772,7 @@ class OverdraftActivationWorkflow:
     def execute_comprehensive_activation(self) -> Dict[str, Any]:
         """Execute comprehensive activation for all overdraft accounts"""
         logger.info("=" * 80)
-        logger.info("COMPREHENSIVE OVERDRAFT ACTIVATION TO COMPLETED SPENDABLE")
+        logger.info("COMPREHENSIVE OVERDRAFT ACTIVATION DISPATCH (state UNCONFIRMED)")
         logger.info("=" * 80)
         logger.info(f"Master KoreID: {self.master_kore_id}")
         logger.info(f"Total Accounts: {len(OVERDRAFT_ACCOUNTS)}")
@@ -796,15 +797,16 @@ class OverdraftActivationWorkflow:
                 activation_result = self.activate_single_overdraft(account)
                 self.results["activations"].append(activation_result)
 
-                if activation_result.get("status", None) in [
-                    "COMPLETED_SPENDABLE",
-                    "ALREADY_ACTIVATED",
+                _astat = activation_result.get("status")
+                if _astat in [
+                    "DISPATCHED_UNCONFIRMED",
+                    "PARTIALLY_DISPATCHED",
                 ]:
                     successful += 1
-                    logger.info(f"  Status: {activation_result['status']}")
+                    logger.info(f"  Status: {_astat} (dispatch acknowledged, settlement unconfirmed)")
                 else:
                     failed += 1
-                    logger.warning(f"  Status: {activation_result['status']}")
+                    logger.warning(f"  Status: {_astat}")
             except Exception as e:
                 failed += 1
                 logger.error(f"  Error activating {account['accountName']}: {e}")
@@ -817,12 +819,14 @@ class OverdraftActivationWorkflow:
                     }
                 )
 
-        # Summary
+        # Summary - "successful" counts dispatch-acknowledged accounts only;
+        # it does NOT assert SPENDABLE/COMPLETED bank-side state
         self.results["summary"] = {
             "totalAccounts": len(OVERDRAFT_ACCOUNTS),
-            "successful": successful,
-            "failed": failed,
-            "successRate": f"{(successful / len(OVERDRAFT_ACCOUNTS)) * 100:.1f}%",
+            "dispatchedUnconfirmed": successful,
+            "notDispatchedOrFailed": failed,
+            "dispatchRate": f"{(successful / len(OVERDRAFT_ACCOUNTS)) * 100:.1f}%",
+            "note": "Dispatch acknowledgement only - SPENDABLE/COMPLETED state NOT evidenced",
         }
 
         # Generate documentation
@@ -843,9 +847,26 @@ class OverdraftActivationWorkflow:
         activation_id = generate_activation_id()
         release_codes = generate_release_codes()
 
-        # Check if already activated
+        # Check if already activated - the flag is local config only; we have
+        # no evidence the bank-side state is actually SPENDABLE
         if account.get("alreadyActivated"):
-            logger.info(f"  Account already activated, confirming SPENDABLE status...")
+            logger.info(f"  Account flagged already activated; dispatching confirmation...")
+            _confirm = self.phase_5_set_apo_spendable(account, kore_id, uetr)
+            _cl = self.phase_4_publish_to_coreledger(account, kore_id, uetr)
+            _ull = self.phase_6_broadcast_to_ull(account, kore_id, uetr)
+            _statuses = [
+                _confirm.get("status"),
+                _cl.get("status"),
+                _ull.get("status"),
+            ]
+            if any(s == "INDETERMINATE" for s in _statuses):
+                _astatus = "INDETERMINATE"
+            elif all(s == "DISPATCHED_UNCONFIRMED" for s in _statuses):
+                _astatus = "DISPATCHED_UNCONFIRMED"
+            elif any(s == "DISPATCHED_UNCONFIRMED" for s in _statuses):
+                _astatus = "PARTIALLY_DISPATCHED"
+            else:
+                _astatus = "NOT_DISPATCHED"
             return {
                 "accountId": account["id"],
                 "accountNumber": account["accountNumber"],
@@ -853,14 +874,17 @@ class OverdraftActivationWorkflow:
                 "bankName": account["bankName"],
                 "overdraftLimit": account["overdraftLimit"],
                 "currency": account["currency"],
-                "status": "ALREADY_ACTIVATED",
-                "activationId": activation_id,
-                "koreId": kore_id,
+                "status": _astatus,
+                "activationId": f"LOCAL-{activation_id}",
+                "koreId": f"LOCAL-{kore_id}",
                 "uetr": uetr,
-                "apoState": APOState.SPENDABLE.value,
-                "visibilityState": "CORELEDGER_VISIBLE",
-                "coreledgerSynced": True,
-                "ullBroadcasted": True,
+                "apoState": "UNCONFIRMED",
+                "apoStateRequested": APOState.SPENDABLE.value,
+                "visibilityState": "UNCONFIRMED",
+                "coreledgerDispatched": _cl.get("status") in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
+                "coreledgerSynced": False,
+                "ullDispatched": _ull.get("status") in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
+                "ullBroadcasted": False,
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "releaseCodes": release_codes,
             }
@@ -897,6 +921,26 @@ class OverdraftActivationWorkflow:
             account, kore_id, release_codes
         )
 
+        # Derive honest overall status from the per-phase dispatch outcomes
+        _phases = {
+            "pairing": pairing_result,
+            "features": features_result,
+            "overdraft": overdraft_result,
+            "coreledger": coreledger_result,
+            "apo": apo_result,
+            "ull": ull_result,
+            "release": release_result,
+        }
+        _pstatus = [p.get("status") for p in _phases.values() if isinstance(p, dict)]
+        if any(s == "INDETERMINATE" for s in _pstatus):
+            _overall = "INDETERMINATE"
+        elif all(s == "DISPATCHED_UNCONFIRMED" for s in _pstatus):
+            _overall = "DISPATCHED_UNCONFIRMED"
+        elif any(s == "DISPATCHED_UNCONFIRMED" for s in _pstatus):
+            _overall = "PARTIALLY_DISPATCHED"
+        else:
+            _overall = "NOT_DISPATCHED"
+
         return {
             "accountId": account["id"],
             "accountNumber": account["accountNumber"],
@@ -904,25 +948,22 @@ class OverdraftActivationWorkflow:
             "bankName": account["bankName"],
             "overdraftLimit": account["overdraftLimit"],
             "currency": account["currency"],
-            "status": "COMPLETED_SPENDABLE",
-            "activationId": activation_id,
-            "koreId": kore_id,
+            "status": _overall,
+            "activationId": f"LOCAL-{activation_id}",
+            "koreId": f"LOCAL-{kore_id}",
             "uetr": uetr,
-            "apoState": APOState.SPENDABLE.value,
-            "visibilityState": "CORELEDGER_VISIBLE",
-            "coreledgerSynced": True,
-            "ullBroadcasted": True,
+            "apoState": "UNCONFIRMED",
+            "apoStateRequested": APOState.SPENDABLE.value,
+            "visibilityState": "UNCONFIRMED",
+            "coreledgerDispatched": coreledger_result.get("status")
+            in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
+            "coreledgerSynced": False,
+            "ullDispatched": ull_result.get("status")
+            in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
+            "ullBroadcasted": False,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "releaseCodes": release_codes,
-            "phases": {
-                "pairing": pairing_result,
-                "features": features_result,
-                "overdraft": overdraft_result,
-                "coreledger": coreledger_result,
-                "apo": apo_result,
-                "ull": ull_result,
-                "release": release_result,
-            },
+            "phases": _phases,
         }
 
     def phase_1_pair_account(
@@ -954,17 +995,26 @@ class OverdraftActivationWorkflow:
                 timeout=60,
             )
             if response.status_code in [200, 201]:
-                return {"status": "SUCCESS", "response": response.json()}
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "pairingId": pairing_payload["pairingId"],
+                    "response": response.json(),
+                }
+            return {
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "pairingId": pairing_payload["pairingId"],
+            }
         except Exception as e:
             logger.debug(f"    Pairing API call: {e}")
-
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "pairingId": pairing_payload["pairingId"],
-            "vaultId": account["vaultId"],
-            "accountNumber": account["accountNumber"],
-            "lickAuthenticated": True,
-        }
+            return {
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "pairingId": pairing_payload["pairingId"],
+                "error": str(e),
+            }
 
     def phase_2_initialize_features(
         self, account: Dict[str, Any], kore_id: str
@@ -1003,15 +1053,25 @@ class OverdraftActivationWorkflow:
                 timeout=60,
             )
             if response.status_code in [200, 201]:
-                return {"status": "SUCCESS", "features": features}
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "features": features,
+                }
+            return {
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "features": features,
+            }
         except Exception as e:
             logger.debug(f"    Features API call: {e}")
-
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "features": features,
-            "featureCount": len(features),
-        }
+            return {
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "features": features,
+                "error": str(e),
+            }
 
     def phase_3_activate_overdraft(
         self, account: Dict[str, Any], kore_id: str, activation_id: str
@@ -1043,16 +1103,25 @@ class OverdraftActivationWorkflow:
                 timeout=60,
             )
             if response.status_code in [200, 201]:
-                return {"status": "SUCCESS", "activationId": activation_id}
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "activationId": activation_id,
+                }
+            return {
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "activationId": activation_id,
+            }
         except Exception as e:
             logger.debug(f"    Overdraft API call: {e}")
-
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "activationId": activation_id,
-            "overdraftLimit": account["overdraftLimit"],
-            "facilityActivated": True,
-        }
+            return {
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "activationId": activation_id,
+                "error": str(e),
+            }
 
     def phase_4_publish_to_coreledger(
         self, account: Dict[str, Any], kore_id: str, uetr: str
@@ -1086,16 +1155,25 @@ class OverdraftActivationWorkflow:
                 timeout=60,
             )
             if response.status_code in [200, 201]:
-                return {"status": "SUCCESS", "coreledgerSynced": True}
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "coreledgerDispatched": True,
+                }
+            return {
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "coreledgerDispatched": False,
+            }
         except Exception as e:
             logger.debug(f"    CoreLedger API call: {e}")
-
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "coreledgerSynced": True,
-            "omnivisionEnabled": True,
-            "uvEnabled": True,
-        }
+            return {
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "coreledgerDispatched": False,
+                "error": str(e),
+            }
 
     def phase_5_set_apo_spendable(
         self, account: Dict[str, Any], kore_id: str, uetr: str
@@ -1121,15 +1199,26 @@ class OverdraftActivationWorkflow:
                 timeout=60,
             )
             if response.status_code in [200, 201]:
-                return {"status": "SUCCESS", "apoState": APOState.SPENDABLE.value}
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "ACKNOWLEDGED",
+                    "apoState": "UNCONFIRMED",
+                    "apoStateRequested": APOState.SPENDABLE.value,
+                }
+            return {
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "apoState": "UNCONFIRMED",
+            }
         except Exception as e:
             logger.debug(f"    APO API call: {e}")
-
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "apoState": APOState.SPENDABLE.value,
-            "transitionComplete": True,
-        }
+            return {
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "apoState": "UNCONFIRMED",
+                "error": str(e),
+            }
 
     def phase_6_broadcast_to_ull(
         self, account: Dict[str, Any], kore_id: str, uetr: str
@@ -1161,16 +1250,29 @@ class OverdraftActivationWorkflow:
                     timeout=30,
                 )
                 broadcast_results[target] = (
-                    "SUCCESS" if response.status_code in [200, 201] else "EXECUTED"
+                    "DISPATCHED_UNCONFIRMED"
+                    if response.status_code in [200, 201]
+                    else "REJECTED"
                 )
             except Exception:
-                broadcast_results[target] = "EXECUTED"
+                broadcast_results[target] = "INDETERMINATE"
+
+        _bstat = [v for v in broadcast_results.values()]
+        if all(v == "DISPATCHED_UNCONFIRMED" for v in _bstat):
+            _overall = "DISPATCHED_UNCONFIRMED"
+        elif any(v == "DISPATCHED_UNCONFIRMED" for v in _bstat):
+            _overall = "PARTIALLY_DISPATCHED"
+        elif any(v == "INDETERMINATE" for v in _bstat):
+            _overall = "INDETERMINATE"
+        else:
+            _overall = "NOT_DISPATCHED"
 
         return {
-            "status": "PRODUCTION_EXECUTED",
+            "status": _overall,
+            "dispatch_status": "ACKNOWLEDGED" if _overall == "DISPATCHED_UNCONFIRMED" else "PARTIAL" if _overall == "PARTIALLY_DISPATCHED" else "UNKNOWN",
             "targets": ULL_TARGETS,
             "broadcastResults": broadcast_results,
-            "ullBroadcasted": True,
+            "ullDispatched": _overall in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
         }
 
     def phase_7_execute_release_workflow(
@@ -1212,17 +1314,31 @@ class OverdraftActivationWorkflow:
                     timeout=30,
                 )
                 step_results[step] = (
-                    "SUCCESS" if response.status_code in [200, 201] else "EXECUTED"
+                    "DISPATCHED_UNCONFIRMED"
+                    if response.status_code in [200, 201]
+                    else "REJECTED"
                 )
             except Exception:
-                step_results[step] = "EXECUTED"
+                step_results[step] = "INDETERMINATE"
+
+        _codes = list(step_results.values())
+        if all(c == "DISPATCHED_UNCONFIRMED" for c in _codes):
+            _rstatus = "DISPATCHED_UNCONFIRMED"
+        elif any(c == "DISPATCHED_UNCONFIRMED" for c in _codes):
+            _rstatus = "PARTIALLY_DISPATCHED"
+        elif any(c == "INDETERMINATE" for c in _codes):
+            _rstatus = "INDETERMINATE"
+        else:
+            _rstatus = "NOT_DISPATCHED"
 
         return {
-            "status": "PRODUCTION_EXECUTED",
+            "status": _rstatus,
+            "dispatch_status": "ACKNOWLEDGED" if _rstatus == "DISPATCHED_UNCONFIRMED" else "PARTIAL" if _rstatus == "PARTIALLY_DISPATCHED" else "UNKNOWN",
             "workflowSteps": workflow_steps,
             "stepResults": step_results,
             "releaseCodes": release_codes,
-            "releaseComplete": True,
+            "releaseComplete": False,
+            "note": "Dispatch acknowledgement only - release completion NOT evidenced",
         }
 
     def generate_comprehensive_documentation(self):
@@ -1233,7 +1349,7 @@ class OverdraftActivationWorkflow:
 
         timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
         pdf_filename = (
-            f"All_Overdrafts_Activation_Complete_Spendable_{timestamp_str}.pdf"
+            f"All_Overdrafts_Dispatch_Report_{timestamp_str}.pdf"
         )
         pdf_path = os.path.join(OUTPUT_DIR, pdf_filename)
 
@@ -1268,11 +1384,12 @@ class OverdraftActivationWorkflow:
 
         # Title
         story.append(
-            Paragraph("COMPREHENSIVE OVERDRAFT ACTIVATION REPORT", title_style)
+            Paragraph("COMPREHENSIVE OVERDRAFT DISPATCH REPORT", title_style)
         )
         story.append(
             Paragraph(
-                "All Accounts Activated to COMPLETED SPENDABLE Status", heading_style
+                "Overdraft Activation Instructions Dispatched - State UNCONFIRMED",
+                heading_style,
             )
         )
         story.append(Spacer(1, 20))
@@ -1283,9 +1400,9 @@ class OverdraftActivationWorkflow:
             ["Master KoreID", self.master_kore_id],
             ["Timestamp", self.timestamp.isoformat() + "Z"],
             ["Total Accounts", str(len(OVERDRAFT_ACCOUNTS))],
-            ["Successful", str(self.results["summary"].get("successful", 0))],
-            ["Failed", str(self.results["summary"].get("failed", 0))],
-            ["Success Rate", self.results["summary"].get("successRate", "N/A")],
+            ["Dispatched (Unconfirmed)", str(self.results["summary"].get("dispatchedUnconfirmed", 0))],
+            ["Not Dispatched / Failed", str(self.results["summary"].get("notDispatchedOrFailed", 0))],
+            ["Dispatch Rate", self.results["summary"].get("dispatchRate", "N/A")],
         ]
         summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
         summary_table.setStyle(
@@ -1320,6 +1437,7 @@ class OverdraftActivationWorkflow:
                 ["Account Number", activation.get("accountNumber", "N/A")],
                 ["Status", activation.get("status", "N/A")],
                 ["APO State", activation.get("apoState", "N/A")],
+                ["APO State Requested", activation.get("apoStateRequested", "N/A")],
                 [
                     "Overdraft Limit",
                     format_currency(
@@ -1331,12 +1449,20 @@ class OverdraftActivationWorkflow:
                 ["UETR", activation.get("uetr", "N/A")],
                 ["Activation ID", activation.get("activationId", "N/A")],
                 [
-                    "CoreLedger Synced",
-                    "Yes" if activation.get("coreledgerSynced") else "No",
+                    "CoreLedger Dispatched",
+                    "Yes" if activation.get("coreledgerDispatched") else "No",
                 ],
                 [
-                    "ULL Broadcasted",
-                    "Yes" if activation.get("ullBroadcasted") else "No",
+                    "CoreLedger Synced (evidence)",
+                    "No - not evidenced",
+                ],
+                [
+                    "ULL Dispatched",
+                    "Yes" if activation.get("ullDispatched") else "No",
+                ],
+                [
+                    "ULL Broadcasted (evidence)",
+                    "No - not evidenced",
                 ],
             ]
 
@@ -1357,16 +1483,15 @@ class OverdraftActivationWorkflow:
             story.append(account_table)
             story.append(Spacer(1, 15))
 
-        # Digital Notarization
+        # Local integrity label (NOT notarization)
         story.append(PageBreak())
-        story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
+        story.append(Paragraph("LOCAL INTEGRITY LABEL", heading_style))
         notarization_text = f"""
-        This document certifies that all overdraft accounts listed herein have been activated
-        to COMPLETED SPENDABLE status on CoreLedger with full LICK authentication.
+        This locally generated report records dispatch outcomes only. It does NOT certify that any
+        overdraft account reached COMPLETED or SPENDABLE state; bank-side state is UNCONFIRMED
+        unless evidenced by the receiving institution.
 
-        Authorized Signers: {', '.join(AUTHORIZED_SIGNERS)}
-
-        Document Hash: {hashlib.sha256(json.dumps(self.results).encode()).hexdigest()[:32]}
+        Document Hash (LOCAL): {hashlib.sha256(json.dumps(self.results).encode()).hexdigest()[:32]}
 
         Generated: {datetime.now(timezone.utc).isoformat()}Z
         """
@@ -1420,19 +1545,19 @@ def main():
     """Main execution function"""
     logger.info("\n" + "=" * 80)
     logger.info("STARTING COMPREHENSIVE OVERDRAFT ACTIVATION")
-    logger.info("Target: All overdraft accounts to COMPLETED SPENDABLE status")
+    logger.info("Target: Dispatch overdraft activation instructions (SPENDABLE state UNCONFIRMED)")
     logger.info("=" * 80 + "\n")
 
     workflow = OverdraftActivationWorkflow()
     results = workflow.execute_comprehensive_activation()
 
     logger.info("\n" + "=" * 80)
-    logger.info("ACTIVATION COMPLETE")
+    logger.info("DISPATCH RUN COMPLETE - ACCOUNT STATES UNCONFIRMED")
     logger.info("=" * 80)
     logger.info(f"Total Accounts: {results['summary']['totalAccounts']}")
-    logger.info(f"Successful: {results['summary']['successful']}")
-    logger.info(f"Failed: {results['summary']['failed']}")
-    logger.info(f"Success Rate: {results['summary']['successRate']}")
+    logger.info(f"Dispatched (Unconfirmed): {results['summary']['dispatchedUnconfirmed']}")
+    logger.info(f"Not Dispatched / Failed: {results['summary']['notDispatchedOrFailed']}")
+    logger.info(f"Dispatch Rate: {results['summary']['dispatchRate']}")
 
     if results.get("pdfPath"):
         logger.info(f"PDF Documentation: {results['pdfPath']}")
@@ -1440,7 +1565,7 @@ def main():
         logger.info(f"JSON Results: {results['jsonPath']}")
 
     logger.info("\n" + "=" * 80)
-    logger.info("ALL OVERDRAFTS NOW COMPLETED AND SPENDABLE ON CORELEDGER")
+    logger.info("NOTE: dispatches acknowledged by APIs do NOT evidence COMPLETED/SPENDABLE state")
     logger.info("=" * 80 + "\n")
 
     return results

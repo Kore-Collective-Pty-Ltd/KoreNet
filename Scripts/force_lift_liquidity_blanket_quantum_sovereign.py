@@ -98,16 +98,25 @@ RUNBOOK_ID = "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"
 CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 
 # Production KoreNet API (same base used by the governed execute_* scripts).
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip("/")
+# KORENET_API_URL may be the bare host (https://api.korenet.cloud) —
+# normalize to the /api/v1 surface the controllers are mapped under.
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+if not API_BASE.endswith("/api/v1"):
+    API_BASE = f"{API_BASE}/api/v1"
+API_ORIGIN = (
+    API_BASE[: -len("/api/v1")] if API_BASE.endswith("/api/v1") else API_BASE
+)
 PNR_PREFLIGHT_URL = os.getenv("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 TRANSFER_PATH = "/transfer/domestic-eft"
-LEDGER_SYNC_PATH = "/system/sync"
+# /api/v1/ledger/sync is on the internal-treasury LICK-bypass list in
+# KoreNet.API Program.cs — /system/sync is not a mapped route.
+LEDGER_SYNC_PATH = "/ledger/sync"
 
 # Source treasury account per blanket bank — the Kore Collective account the
 # blanket restricts. Funds are released FROM this account TO the beneficiary.
 BLANKET_SOURCE_ACCOUNTS = {
     "ABSA": {
-        "vault_id": "VAULT-ABSA-TREASURY-ZAR-01",
+        "vault_id": "ABSAZAJJ_CORRIDOR",
         "account_number": "4104081883",
         "account_name": "Kore Collective Commercial Treasury",
         "bank_name": "ABSA Bank",
@@ -115,7 +124,7 @@ BLANKET_SOURCE_ACCOUNTS = {
         "branch_code": "632005",
     },
     "FNB": {
-        "vault_id": "VAULT-FNB-TREASURY-ZAR-01",
+        "vault_id": "FIRNZAJJ_CORRIDOR",
         "account_number": "62792142095",
         "account_name": "Kore Collective Pty Ltd Treasury",
         "bank_name": "First National Bank",
@@ -230,6 +239,18 @@ def _lick_signing_key() -> str:
     )
 
 
+def _lick_key_bytes() -> bytes:
+    """Decode the LICK key exactly like the server (Common.Fabric
+    LickKeyService.DecodeKey): base64 first, UTF-8 fallback. Signing
+    with the wrong byte representation produces invalid signatures.
+    """
+    key = _lick_signing_key()
+    try:
+        return base64.b64decode(key, validate=True)
+    except Exception:
+        return key.encode("utf-8")
+
+
 def _auth_headers(
     idempotency_key: str,
     payload: Dict[str, Any],
@@ -245,7 +266,7 @@ def _auth_headers(
     ts = str(int(datetime.now(timezone.utc).timestamp()))
     canonical = json.dumps(payload, separators=(",", ":")) + "\n" + ts
     sig = hmac.new(
-        _lick_signing_key().encode(), canonical.encode(), hashlib.sha256
+        _lick_key_bytes(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return {
         "Authorization": f"Bearer {token}",
@@ -1015,6 +1036,52 @@ class ForceLiftLiquidityBlanket:
             },
         }
 
+    def _build_bank_dispatch(
+        self, blanket: Dict[str, Any]
+    ) -> "tuple[str, Dict[str, Any]]":
+        """Route each blanket to the real bank rail endpoint.
+
+        FNB -> /api/v1/fnb/eft/payments (FNB payment rail; Program.cs grants a
+        Bearer-only LICK bypass for /api/v1/fnb/*). ABSA ->
+        /api/Transfer/absa-settlement (vault-to-bank settlement trigger; the
+        /api/transfer prefix is on the internal-treasury LICK early-bypass
+        list, which requires lick-ts/sig headers present — _auth_headers
+        supplies them). Both legs still carry JWT + LICK headers.
+        """
+        bank = blanket["bank"]
+        source = BLANKET_SOURCE_ACCOUNTS[bank]
+        if bank == "FNB":
+            return (
+                f"{API_BASE}/payment/execute",
+                {
+                    "sourceVaultId": source["vault_id"],
+                    "beneficiaryName": blanket["beneficiary"],
+                    "beneficiaryAccount": blanket["beneficiary_account"],
+                    "amount": blanket["amount"],
+                    "currency": blanket["currency"],
+                    "paymentType": "DOMESTIC_EFT",
+                    "reference": (
+                        f"BLANKET-RELEASE {blanket['blanket_id']} "
+                        f"{blanket['uetr']}"
+                    ),
+                    "signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
+                },
+            )
+        return (
+            f"{API_ORIGIN}/api/Transfer/absa-settlement",
+            {
+                "vaultId": source["vault_id"],
+                "amount": blanket["amount"],
+                "currency": blanket["currency"],
+                "settlementType": (
+                    f"LIQUIDITY_BLANKET_RELEASE {blanket['blanket_id']}"
+                ),
+                "authorizedSigners": [
+                    s["name"] for s in AUTHORIZED_SIGNATORIES
+                ],
+            },
+        )
+
     def _release_instruction(self, blanket: Dict[str, Any]) -> Dict[str, Any]:
         """Stable instruction identity for idempotency — business fields only."""
         source = BLANKET_SOURCE_ACCOUNTS[blanket["bank"]]
@@ -1041,7 +1108,7 @@ class ForceLiftLiquidityBlanket:
         """
         payment_id = f"fllb-blanket-{blanket['blanket_id']}"
         instruction = self._release_instruction(blanket)
-        payload = self._build_release_payload(blanket)
+        dispatch_url, payload = self._build_bank_dispatch(blanket)
 
         try:
             headers = _auth_headers(
@@ -1056,7 +1123,7 @@ class ForceLiftLiquidityBlanket:
 
         try:
             resp = payment_post(
-                f"{API_BASE}{TRANSFER_PATH}",
+                dispatch_url,
                 payment_id=payment_id,
                 instruction=instruction,
                 json=payload,

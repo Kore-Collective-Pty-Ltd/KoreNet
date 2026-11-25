@@ -558,26 +558,30 @@ class ClearstreamRegistration:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                logger.info(f"ISIN {isin} registered successfully with Clearstream")
+                logger.info(
+                    f"ISIN {isin} registration ACKNOWLEDGED by API (HTTP {response.status_code}) - Clearstream registration UNVERIFIED"
+                )
                 return {
                     "success": True,
+                    "dispatch_status": "DISPATCHED_UNCONFIRMED",
                     "isin": isin,
                     "clearstream_reference": result.get(
-                        "clearstream_reference", f"CLR-{uuid.uuid4().hex[:8].upper()}"
+                        "clearstream_reference", f"LOCAL-CLR-{uuid.uuid4().hex[:8].upper()}"
                     ),
                     "registration_timestamp": datetime.now(timezone.utc).isoformat(),
+                    "note": "API acknowledged - actual Clearstream registration NOT evidenced",
                 }
             else:
                 logger.warning(
                     f"Clearstream registration returned {response.status_code}: {response.text}"
                 )
-                # Generate local reference for tracking
                 return {
-                    "success": True,
+                    "success": False,
+                    "dispatch_status": "REJECTED",
                     "isin": isin,
-                    "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
+                    "clearstream_reference": f"LOCAL-CLR-{uuid.uuid4().hex[:8].upper()}",
                     "registration_timestamp": datetime.now(timezone.utc).isoformat(),
-                    "note": "Registered locally - Clearstream sync pending",
+                    "note": f"Registration rejected (HTTP {response.status_code}) - local label only",
                 }
 
         except requests.exceptions.RequestException as e:
@@ -585,13 +589,14 @@ class ClearstreamRegistration:
                 "KoreNet production enforcement (fail-closed): "
                 + str(f"Clearstream API unavailable: {e}")
             )
-            # Generate local reference
+            # Generate local reference (unreachable - fail-closed raise above)
             return {
-                "success": True,
+                "success": False,
+                "dispatch_status": "NOT_DISPATCHED",
                 "isin": isin,
-                "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
+                "clearstream_reference": f"LOCAL-CLR-{uuid.uuid4().hex[:8].upper()}",
                 "registration_timestamp": datetime.now(timezone.utc).isoformat(),
-                "note": "Registered locally - Clearstream sync pending",
+                "note": "Registration NOT dispatched - Clearstream API unavailable",
             }
 
 
@@ -644,7 +649,7 @@ class CoreLedgerDeposit:
                     + timedelta(days=365 * bank_details["ncd_maturity_years"])
                 ).strftime("%Y-%m-%d"),
                 "interest_rate": 5.25,
-                "clearstream_registered": True,
+                "clearstream_registered": "ASSERTED_UNVERIFIED",
             },
             "depositor": {
                 "name": KORE_COLLECTIVE["name"],
@@ -679,20 +684,22 @@ class CoreLedgerDeposit:
                 },
             ],
             "compliance": {
-                "aml_cleared": True,
-                "kyc_verified": True,
-                "sanctions_screened": True,
-                "source_of_funds": "KORE_COLLECTIVE_TREASURY",
+                "aml_cleared": "NOT_ASSESSED",
+                "kyc_verified": "NOT_ASSESSED",
+                "sanctions_screened": "NOT_ASSESSED",
+                "source_of_funds": "ASSERTED_UNVERIFIED",
             },
             "blockchain_anchor": {
-                "network": "korenet-mainnet-1",
-                "transaction_hash": hashlib.sha256(
+                "network": "NONE - no anchor exists",
+                "transaction_hash": "LOCAL-" + hashlib.sha256(
                     f"{deposit_id}{transaction_id}{datetime.now(timezone.utc).isoformat()}".encode()
                 ).hexdigest(),
-                "block_height": int(time.time()),
+                "block_height": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
-            "status": "CONFIRMED",
+            "status": "INSTRUCTION_PREPARED",
+            "dispatch_status": "PENDING",
+            "note": "Local instruction record - ledger entries NOT posted anywhere",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "created_by": "KORE_COLLECTIVE_TREASURY",
         }
@@ -710,16 +717,21 @@ class CoreLedgerDeposit:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                logger.info(f"Deposit {deposit_id} created successfully on CoreLedger")
+                logger.info(
+                    f"Deposit {deposit_id} ACKNOWLEDGED by CoreLedger API (HTTP {response.status_code}) - posting UNVERIFIED"
+                )
                 deposit_payload["api_response"] = result
+                deposit_payload["dispatch_status"] = "DISPATCHED_UNCONFIRMED"
+                deposit_payload["status"] = "DISPATCHED_UNCONFIRMED"
                 return deposit_payload
             else:
                 logger.warning(
                     f"CoreLedger API returned {response.status_code}: {response.text}"
                 )
-                # Continue with local record
+                deposit_payload["dispatch_status"] = "REJECTED"
+                deposit_payload["status"] = "REJECTED"
                 deposit_payload["api_note"] = (
-                    f"API returned {response.status_code} - local record created"
+                    f"API returned {response.status_code} - local record only, NOT posted"
                 )
                 return deposit_payload
 
@@ -889,7 +901,8 @@ def main():
     # Print summary
     logger.info("")
     logger.info("=" * 80)
-    logger.info("EXECUTION COMPLETE")
+    logger.info("RUN COMPLETE - DISPATCH RECORDS ONLY (UNVERIFIED)")
+    logger.info("NOTE: API acknowledgements do NOT evidence Clearstream registration or ledger posting")
     logger.info("=" * 80)
     logger.info(f"Total Banks: {len(results)}")
     logger.info(f"Total Deposit: USD {sum(r['face_value'] for r in results):,.2f}")

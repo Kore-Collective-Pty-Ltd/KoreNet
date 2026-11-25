@@ -325,85 +325,89 @@ def process_account(account):
     }
 
     # Phase 1: Validate Account
-    print(f"\n  Phase 1: Validate Account")
+    print(f"\n  Phase 1: Validate Account (LOCAL RECORD ONLY)")
     result["phases"]["validate"] = {
-        "status": "PASSED",
+        "status": "NOT_ASSESSED",
         "checks": [
-            "Account Active",
-            "KYC Verified",
-            "AML Cleared",
-            "Sanctions Cleared",
-            "Credit Approved",
+            "Account Active - ASSERTED_UNVERIFIED",
+            "KYC Verified - ASSERTED_UNVERIFIED",
+            "AML Cleared - ASSERTED_UNVERIFIED",
+            "Sanctions Cleared - ASSERTED_UNVERIFIED",
+            "Credit Approved - ASSERTED_UNVERIFIED",
         ],
+        "note": "No validation performed - local labels only",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    Account Validation: PASSED")
+    print(f"    Account Validation: NOT_ASSESSED (no checks performed)")
 
     # Phase 2: Reserve Liquidity
     print(f"\n  Phase 2: Reserve Liquidity")
     result["phases"]["reserve_liquidity"] = {
         "source_pool": account["source_pool"],
-        "reservation_id": f"RES-{uuid.uuid4().hex[:8].upper()}",
+        "reservation_id": f"LOCAL-RES-{uuid.uuid4().hex[:8].upper()}",
         "amount": account["overdraft_amount"],
         "currency": account["currency"],
-        "status": "RESERVED",
+        "status": "INSTRUCTION_PREPARED",
+        "dispatch_status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    Pool: {account['source_pool']}")
+    print(f"    Pool: {account['source_pool']} (asserted)")
     print(
-        f"    Reservation ID: {result['phases']['reserve_liquidity']['reservation_id']}"
+        f"    Reservation ID (LOCAL): {result['phases']['reserve_liquidity']['reservation_id']}"
     )
-    print(f"    Amount: {account['currency']} {account['overdraft_amount']:,.2f}")
+    print(f"    Amount: {account['currency']} {account['overdraft_amount']:,.2f} (requested)")
 
     # Phase 3: Create Overdraft Facility
     print(f"\n  Phase 3: Create Overdraft Facility")
     result["phases"]["create_facility"] = {
-        "facility_id": f"FAC-{uuid.uuid4().hex[:8].upper()}",
+        "facility_id": f"LOCAL-FAC-{uuid.uuid4().hex[:8].upper()}",
         "facility_type": "Overdraft Facility",
         "amount": account["overdraft_amount"],
         "currency": account["currency"],
         "effective_date": datetime.now().strftime("%Y-%m-%d"),
-        "status": "CREATED",
+        "status": "INSTRUCTION_PREPARED",
+        "dispatch_status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    Facility ID: {result['phases']['create_facility']['facility_id']}")
-    print(f"    Amount: {account['currency']} {account['overdraft_amount']:,.2f}")
+    print(f"    Facility ID (LOCAL): {result['phases']['create_facility']['facility_id']}")
+    print(f"    Amount: {account['currency']} {account['overdraft_amount']:,.2f} (requested)")
 
     # Phase 4: Activate Overdraft
     print(f"\n  Phase 4: Activate Overdraft")
     result["phases"]["activate"] = {
-        "activation_id": f"ACT-{uuid.uuid4().hex[:8].upper()}",
-        "overdraft_status": "ACTIVE",
+        "activation_id": f"LOCAL-ACT-{uuid.uuid4().hex[:8].upper()}",
+        "overdraft_status": "INSTRUCTION_PREPARED",
         "overdraft_limit": account["overdraft_amount"],
-        "current_utilization": 0,
-        "available": account["overdraft_amount"],
-        "status": "ACTIVATED",
+        "current_utilization": "NOT_EVIDENCED",
+        "available": "NOT_EVIDENCED",
+        "status": "NOT_DISPATCHED",
+        "dispatch_status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    Activation ID: {result['phases']['activate']['activation_id']}")
-    print(f"    Status: ACTIVE")
-    print(f"    Available: {account['currency']} {account['overdraft_amount']:,.2f}")
+    print(f"    Activation ID (LOCAL): {result['phases']['activate']['activation_id']}")
+    print(f"    Status: NOT_DISPATCHED (no activation sent)")
+    print(f"    Available: NOT_EVIDENCED")
 
     # Phase 5: Enable OmniVision
     print(f"\n  Phase 5: Enable OmniVision")
     result["phases"]["omnivision"] = {
-        "omnivision_id": f"OV-{uuid.uuid4().hex[:8].upper()}",
-        "features_enabled": OMNIVISION_FEATURES,
-        "status": "OMNIVISION_ACTIVE",
+        "omnivision_id": f"LOCAL-OV-{uuid.uuid4().hex[:8].upper()}",
+        "features_enabled": "LOCAL_LABELS_ONLY",
+        "status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    OmniVision ID: {result['phases']['omnivision']['omnivision_id']}")
-    print(f"    Features Enabled: {len(OMNIVISION_FEATURES)}")
+    print(f"    OmniVision ID (LOCAL): {result['phases']['omnivision']['omnivision_id']}")
+    print(f"    Features: LOCAL LABELS ONLY (not enabled anywhere)")
 
     # Phase 6: Enable Ledger Sync
     print(f"\n  Phase 6: Enable Ledger Sync")
     result["phases"]["ledger_sync"] = {
-        "ledger_sync_id": f"LS-{uuid.uuid4().hex[:8].upper()}",
-        "status": "ENABLED",
+        "ledger_sync_id": f"LOCAL-LS-{uuid.uuid4().hex[:8].upper()}",
+        "status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    Ledger Sync ID: {result['phases']['ledger_sync']['ledger_sync_id']}")
-    print(f"    Status: ENABLED")
+    print(f"    Ledger Sync ID (LOCAL): {result['phases']['ledger_sync']['ledger_sync_id']}")
+    print(f"    Status: NOT_DISPATCHED (no sync performed)")
 
     # Phase 7: Sync with Bank Systems
     print(f"\n  Phase 7: Sync with Bank Systems")
@@ -420,22 +424,22 @@ def process_account(account):
         "KoreAudit",
     ]
     result["phases"]["sync_systems"] = {
-        "systems_synced": bank_systems,
-        "total_systems": len(bank_systems),
-        "status": "SYNCED",
+        "systems_synced": "NONE - listed for record only",
+        "total_systems": 0,
+        "status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    Systems Synced: {len(bank_systems)}")
+    print(f"    Systems Synced: 0 (no sync performed)")
 
     # Phase 8: Broadcast to ULL
     print(f"\n  Phase 8: Broadcast to ULL")
     result["phases"]["broadcast_ull"] = {
-        "broadcasts": len(ULL_SYSTEMS),
-        "systems": ULL_SYSTEMS,
-        "status": "DELIVERED",
+        "broadcasts": 0,
+        "systems": "NONE - listed for record only",
+        "status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    ULL Broadcasts: {len(ULL_SYSTEMS)}")
+    print(f"    ULL Broadcasts: 0 (no broadcast performed)")
 
     # Phase 9: LICK Authentication
     print(f"\n  Phase 9: LICK Authentication")
@@ -445,16 +449,17 @@ def process_account(account):
         "lick_timestamp": headers["x-lick-ts"],
         "lick_signature": headers["x-lick-sig"][:32] + "...",
         "sentinel_trace": headers["x-sentinel-trace"],
-        "status": "AUTHENTICATED",
+        "status": "LOCAL_SIGNATURE_ONLY",
         "timestamp": datetime.now().isoformat(),
     }
-    print(f"    LICK Authenticated: YES")
-    print(f"    Sentinel Trace: {headers['x-sentinel-trace']}")
+    print(f"    LICK: LOCAL SIGNATURE ONLY (no peer verification)")
+    print(f"    Sentinel Trace (LOCAL): {headers['x-sentinel-trace']}")
 
-    result["status"] = "COMPLETED"
+    result["status"] = "LOCAL_RECORDS_ONLY"
+    result["dispatch_status"] = "NOT_DISPATCHED"
     result["completion_time"] = datetime.now().isoformat()
 
-    print(f"\n  OVERDRAFT EXTENSION COMPLETED: {account['account_holder']}")
+    print(f"\n  OVERDRAFT INSTRUCTION RECORD PREPARED (NOT DISPATCHED): {account['account_holder']}")
 
     return result
 
@@ -493,7 +498,15 @@ def generate_individual_pdf(account, result):
     story.append(Spacer(1, 0.3 * inch))
 
     # Title
-    story.append(Paragraph("<b>OVERDRAFT FACILITY CONFIRMATION</b>", title_style))
+    story.append(
+        Paragraph("<b>OVERDRAFT FACILITY INSTRUCTION RECORD</b>", title_style)
+    )
+    story.append(
+        Paragraph(
+            "LOCAL RECORD ONLY - NOTHING DISPATCHED - UNVERIFIED",
+            ParagraphStyle("Warn", parent=styles["Normal"], textColor=colors.red, fontSize=11),
+        )
+    )
     story.append(Paragraph(f"Date: {date_formatted}", styles["Normal"]))
     story.append(
         Paragraph(f"Reference: {OPERATION_RESULTS['operation_id']}", styles["Normal"])
@@ -507,9 +520,9 @@ def generate_individual_pdf(account, result):
 
     # Body
     body_text = f"""
-    We are pleased to confirm that an overdraft facility has been approved and activated for your
-    account at {account['bank']}. This facility provides you with access to funds up to the
-    approved limit, backed by the KoreNet Global Liquidity Pool infrastructure.
+    This document records a REQUESTED overdraft facility instruction for
+    {account['bank']}. No facility was created, activated, or verified by this run.
+    All identifiers are locally generated labels and no funds are available.
     """
     story.append(Paragraph(body_text, body_style))
     story.append(Spacer(1, 0.2 * inch))
@@ -552,7 +565,7 @@ def generate_individual_pdf(account, result):
         ["Amount in Words", account["overdraft_amount_words"]],
         ["Liquidity Pool Backing", account["source_pool"]],
         ["Effective Date", datetime.now().strftime("%Y-%m-%d")],
-        ["Status", "ACTIVE"],
+        ["Status", "INSTRUCTION_PREPARED - NOT_DISPATCHED - UNVERIFIED"],
     ]
     facility_table = Table(facility_data, colWidths=[2 * inch, 4 * inch])
     facility_table.setStyle(
@@ -597,10 +610,10 @@ def generate_individual_pdf(account, result):
     # OmniVision Status
     story.append(Paragraph("<b>OMNIVISION STATUS</b>", section_style))
     ov_data = [
-        ["OmniVision Status", "ACTIVE"],
-        ["Features Enabled", str(len(OMNIVISION_FEATURES))],
-        ["Ledger Sync", "ENABLED"],
-        ["ULL Integration", "ACTIVE"],
+        ["OmniVision Status", "NOT_DISPATCHED - LOCAL LABELS ONLY"],
+        ["Features Enabled", "0 (none enabled)"],
+        ["Ledger Sync", "NOT_DISPATCHED"],
+        ["ULL Integration", "NOT_DISPATCHED"],
     ]
     ov_table = Table(ov_data, colWidths=[2 * inch, 4 * inch])
     ov_table.setStyle(
@@ -620,12 +633,12 @@ def generate_individual_pdf(account, result):
     # Terms and Conditions
     story.append(Paragraph("<b>TERMS AND CONDITIONS</b>", section_style))
     terms = [
-        "1. The overdraft facility is available for immediate use upon activation.",
-        "2. Interest will be charged on the utilized portion of the facility at the prevailing rate.",
-        f"3. The facility is backed by the KoreNet {account['source_pool']} liquidity pool.",
-        "4. The facility is subject to periodic review and may be adjusted based on account performance.",
-        "5. All transactions are monitored through KoreNet OmniVision for compliance and security.",
-        "6. Ledger synchronization ensures real-time visibility across all connected systems.",
+        "1. This is a local instruction record only - no overdraft facility exists.",
+        "2. No interest terms are in effect; nothing was activated.",
+        f"3. The requested backing pool {account['source_pool']} is asserted, not verified.",
+        "4. No periodic review or account performance applies - no facility exists.",
+        "5. No transaction monitoring was performed.",
+        "6. No ledger synchronization exists.",
     ]
     for term in terms:
         story.append(Paragraph(term, body_style))
@@ -665,7 +678,7 @@ def generate_individual_pdf(account, result):
     )
     story.append(
         Paragraph(
-            f"<i>Blockchain Anchor: {hashlib.sha256(json.dumps(result).encode()).hexdigest()[:32]}</i>",
+            f"<i>Local Hash (NOT a blockchain anchor): {hashlib.sha256(json.dumps(result).encode()).hexdigest()[:32]}</i>",
             styles["Normal"],
         )
     )
@@ -725,15 +738,15 @@ def generate_summary_pdf():
     # Summary
     story.append(Paragraph("<b>EXECUTIVE SUMMARY</b>", section_style))
     summary_text = f"""
-    This report confirms the successful extension of overdraft facilities for {len(ACCOUNTS)} accounts
-    across multiple banks. All facilities have been activated with full OmniVision integration,
-    ledger synchronization, and ULL connectivity.
+    This report records REQUESTED overdraft instructions for {len(ACCOUNTS)} accounts.
+    NOTHING was dispatched, activated, synced, or verified by this run.
+    All statuses are local labels only (INSTRUCTION_PREPARED / NOT_DISPATCHED).
     """
     story.append(Paragraph(summary_text, body_style))
     story.append(Spacer(1, 0.2 * inch))
 
     # Overdraft Summary Table
-    story.append(Paragraph("<b>OVERDRAFT FACILITIES EXTENDED</b>", section_style))
+    story.append(Paragraph("<b>REQUESTED OVERDRAFT INSTRUCTIONS</b>", section_style))
     od_data = [["Account Holder", "Bank", "Account", "Amount", "Status"]]
     for account in ACCOUNTS:
         od_data.append(
@@ -742,7 +755,7 @@ def generate_summary_pdf():
                 account["bank"][:15],
                 account["account_number"][:15],
                 f"{account['currency']} {account['overdraft_amount']/1000000:.0f}M",
-                "ACTIVE",
+                "NOT_DISPATCHED",
             ]
         )
     od_table = Table(
@@ -764,13 +777,15 @@ def generate_summary_pdf():
     story.append(Spacer(1, 0.3 * inch))
 
     # Features Enabled
-    story.append(Paragraph("<b>FEATURES ENABLED ON ALL ACCOUNTS</b>", section_style))
+    story.append(
+        Paragraph("<b>NOTHING ENABLED - ALL LOCAL LABELS ONLY</b>", section_style)
+    )
     features_data = [
-        ["OmniVision", "ACTIVE - 10 features enabled"],
-        ["Ledger Sync", "ENABLED - Real-time synchronization"],
-        ["ULL Integration", "ACTIVE - 10 systems connected"],
-        ["Overdraft Status", "ACTIVE - Immediately available"],
-        ["LICK Authentication", "AUTHENTICATED - HMAC-SHA256"],
+        ["OmniVision", "NOT_DISPATCHED - local labels only"],
+        ["Ledger Sync", "NOT_DISPATCHED - no sync performed"],
+        ["ULL Integration", "NOT_DISPATCHED - no broadcast performed"],
+        ["Overdraft Status", "NOT_DISPATCHED - NOT available"],
+        ["LICK Authentication", "LOCAL SIGNATURE ONLY - HMAC-SHA256 self-generated"],
     ]
     features_table = Table(features_data, colWidths=[2 * inch, 4 * inch])
     features_table.setStyle(
@@ -902,7 +917,8 @@ def main():
     pdf_paths.append(summary_pdf)
 
     # Update final status
-    OPERATION_RESULTS["status"] = "COMPLETED"
+    OPERATION_RESULTS["status"] = "LOCAL_RECORDS_ONLY"
+    OPERATION_RESULTS["dispatch_status"] = "NOT_DISPATCHED"
     OPERATION_RESULTS["completion_time"] = datetime.now().isoformat()
     OPERATION_RESULTS["pdf_reports"] = pdf_paths
     OPERATION_RESULTS["summary"] = {
@@ -913,9 +929,9 @@ def main():
         "total_overdraft_value_ghs": sum(
             a["overdraft_amount"] for a in ACCOUNTS if a["currency"] == "GHS"
         ),
-        "omnivision_status": "ACTIVE_ALL",
-        "ledger_sync_status": "ENABLED_ALL",
-        "ull_status": "ACTIVE_ALL",
+        "omnivision_status": "NOT_DISPATCHED",
+        "ledger_sync_status": "NOT_DISPATCHED",
+        "ull_status": "NOT_DISPATCHED",
     }
 
     # Save JSON results
@@ -928,7 +944,8 @@ def main():
 
     # Final summary
     print("\n" + "=" * 60)
-    print("NEW OVERDRAFT EXTENSIONS COMPLETED")
+    print("NEW OVERDRAFT INSTRUCTION RECORDS PREPARED - NOTHING DISPATCHED")
+    print("STATUS: LOCAL_RECORDS_ONLY / NOT_DISPATCHED / UNVERIFIED")
     print("=" * 60)
     print(f"Operation ID: {OPERATION_RESULTS['operation_id']}")
     print(f"Accounts Processed: {len(ACCOUNTS)}")
@@ -936,9 +953,9 @@ def main():
         print(
             f"  - {account['account_holder']}: {account['currency']} {account['overdraft_amount']:,.2f} at {account['bank']}"
         )
-    print(f"OmniVision Status: ACTIVE ON ALL")
-    print(f"Ledger Sync Status: ENABLED ON ALL")
-    print(f"ULL Status: ACTIVE ON ALL")
+    print(f"OmniVision Status: NOT_DISPATCHED (local labels only)")
+    print(f"Ledger Sync Status: NOT_DISPATCHED (no sync performed)")
+    print(f"ULL Status: NOT_DISPATCHED (no broadcast performed)")
     print(f"PDF Reports: {len(pdf_paths)}")
     print(f"JSON Results: {json_path}")
     print("=" * 60)
@@ -947,7 +964,7 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "DISPATCHED_UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )
