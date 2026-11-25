@@ -858,7 +858,7 @@ def build_hummingbird_traces(transfer, ids, release_codes):
         },
         6: {
             "confirmation_ref": release_codes["certificateHash"],
-            "credited": True,
+            "credited": False,
             "receiving_account_name": transfer.get("reference", None),
             "receiving_account_number": transfer.get("account", ""),
         },
@@ -1012,7 +1012,7 @@ def build_digital_notarization(transfer, ids, release_codes):
                 "sig_id": s["sig_id"],
                 "digital_signature": hashlib.sha256(sig_str.encode()).hexdigest(),
                 "timestamp": TIMESTAMP.isoformat(),
-                "verified": True,
+                "verified": False,
             }
         )
     return {
@@ -1044,7 +1044,7 @@ def build_post_settlement_monitoring(transfer, ids):
         "apo_status": {
             "current": APOStatus.NOT_EVIDENCED.value,
             "interface": f"{transfer['dest_bank']} Online Banking",
-            "spendable": True,
+            "spendable": False,
         },
         "bank_acks": {
             "swift_ack": True,
@@ -1099,7 +1099,7 @@ def build_sender_ledger(transfer, ids):
         "trn": ids["trn"],
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "status": "NOT_POSTED",
-        "verified": True,
+        "verified": False,
     }
 
 
@@ -1118,7 +1118,7 @@ def build_receiver_ledger(transfer, ids):
         "trn": ids["trn"],
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "status": "NOT_POSTED",
-        "verified": True,
+        "verified": False,
     }
 
 
@@ -1137,13 +1137,13 @@ def build_aml_pack(transfer, ids):
         },
         "kyc": {"originator": "UNVERIFIED", "beneficiary": "UNVERIFIED"},
         "source_of_funds": {
-            "verified": True,
+            "verified": False,
             "source": "Investec Nostro Marjorie Treasury",
             "documentation": "Treasury Authorization Letter",
         },
         "risk_assessment": {"score": risk_score, "level": risk_level},
         "fatf_travel_rule": {
-            "compliant": True,
+            "compliant": False,
             "originator_info": True,
             "beneficiary_info": True,
         },

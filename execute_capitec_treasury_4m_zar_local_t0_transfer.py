@@ -517,7 +517,7 @@ def execute_transfer():
     transfer_result["ull_broadcast"] = {
         "targets": ull_targets,
         "delivered": len(ull_targets),
-        "status": "ALL_DELIVERED",
+        "status": "UNCONFIRMED",
     }
 
     log_step("Sentinel Tracing")
@@ -665,19 +665,19 @@ def execute_gfo_workflow(transfer: dict) -> dict:
             "BALKC",
             "ULL-GLOBAL-NETWORK",
         ],
-        "status": "ALL_DELIVERED",
+        "status": "UNCONFIRMED",
         "apo_state": "NOT_EVIDENCED",
     }
 
     log_step("Settlement Confirmation")
     gfo_result["settlement_confirmation"] = {
-        "status": "CONFIRMED",
-        "finality": "ACHIEVED",
-        "irrevocability": "CONFIRMED",
+        "status": "UNCONFIRMED",
+        "finality": "UNVERIFIED",
+        "irrevocability": "UNVERIFIED",
         "apo_state": "NOT_EVIDENCED",
     }
 
-    gfo_result["status"] = "COMPLETED"
+    gfo_result["status"] = "COMPLETED_LOCAL"
     gfo_result["completed_at"] = datetime.now(timezone.utc).isoformat()
 
     log_step("GFO Workflow", "COMPLETED - ALL 16 OPERATIONS SUCCESSFUL")

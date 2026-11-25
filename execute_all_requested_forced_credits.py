@@ -546,13 +546,13 @@ class ComprehensiveForcedCreditExecutor:
         logger.info(f"Executing post-settlement monitoring for: {transfer['name']}")
 
         monitoring_checks = [
-            {"check": "Funds Visibility", "status": "UNVERIFIED", "verified": True},
-            {"check": "Funds Spendability", "status": "NOT_EVIDENCED", "verified": True},
-            {"check": "Beneficiary Credit", "status": "NOT CREDITED", "verified": True},
-            {"check": "Settlement Finality", "status": "UNVERIFIED", "verified": True},
-            {"check": "Compliance Status", "status": "UNVERIFIED", "verified": True},
-            {"check": "AML Screening", "status": "PASSED", "verified": True},
-            {"check": "Sanctions Check", "status": "UNVERIFIED", "verified": True},
+            {"check": "Funds Visibility", "status": "UNVERIFIED", "verified": False},
+            {"check": "Funds Spendability", "status": "NOT_EVIDENCED", "verified": False},
+            {"check": "Beneficiary Credit", "status": "NOT CREDITED", "verified": False},
+            {"check": "Settlement Finality", "status": "UNVERIFIED", "verified": False},
+            {"check": "Compliance Status", "status": "UNVERIFIED", "verified": False},
+            {"check": "AML Screening", "status": "PASSED", "verified": False},
+            {"check": "Sanctions Check", "status": "UNVERIFIED", "verified": False},
         ]
 
         logger.info(f"Post-settlement monitoring complete: All checks passed")

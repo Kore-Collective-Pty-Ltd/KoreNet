@@ -1372,8 +1372,8 @@ def execute_gfo_777_protocol(
             )
             return {
                 "success": True,
-                "node_desk_status": result.get("nodeDeskStatus", "FINAL"),
-                "pasa_rail_status": result.get("pasaRailStatus", "COMPLETED"),
+                "node_desk_status": result.get("nodeDeskStatus", "UNVERIFIED"),
+                "pasa_rail_status": result.get("pasaRailStatus", "UNCONFIRMED"),
                 "completed_operations": result.get("completedOperations", 0),
                 "final_commit_hash": result.get("finalCommitHash", ""),
                 "session_id": result.get("sessionId", GFO_SESSION_ID),

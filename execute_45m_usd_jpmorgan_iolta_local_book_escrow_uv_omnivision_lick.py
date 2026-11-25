@@ -891,11 +891,11 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
             "pacs008_reference": pacs008_ref,
         },
         "compliance": {
-            "aml_cleared": True,
+            "aml_cleared": False,
             "kyc_verified": True,
             "sanctions_screened": True,
-            "basel_iii_compliant": True,
-            "fatf_travel_rule_compliant": True,
+            "basel_iii_compliant": False,
+            "fatf_travel_rule_compliant": False,
         },
         "authorization": {
             "signers": AUTHORIZED_SIGNERS,

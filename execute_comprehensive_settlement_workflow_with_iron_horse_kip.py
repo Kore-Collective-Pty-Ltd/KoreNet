@@ -1096,7 +1096,7 @@ class ComprehensiveSettlementWorkflow:
                     "confirmed_systems": 6,
                     "failed_systems": 0,
                     "reconciliation_status": "COMPLETE",
-                    "all_systems_synchronized": True,
+                    "all_systems_synchronized": False,
                 },
             }
 

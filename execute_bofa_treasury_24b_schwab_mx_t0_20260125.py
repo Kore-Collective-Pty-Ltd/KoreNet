@@ -921,7 +921,7 @@ class BofATreasury24BSettlementWorkflow:
                 "visible": True,
                 "dependable": True,
                 "available": True,
-                "spendable": True,
+                "spendable": False,
             },
             "fund_status": "NOT CREDITED",
             "beneficiary_notification": "SENT",

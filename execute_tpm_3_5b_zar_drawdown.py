@@ -838,7 +838,7 @@ def submit_to_production_rail(self, payload):
                 f"Ref: {self.drawdown_id}"
             ),
             "confirmation": {
-                "credited": True,
+                "credited": False,
                 "credit_confirmed_at": self.datetime_utc.isoformat() + "Z",
                 "available_balance_updated": True,
                 "ledger_balance_updated": True,
