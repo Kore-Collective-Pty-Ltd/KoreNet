@@ -2170,6 +2170,14 @@ def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
 # ---------------------------------------------------------------- Q.U.E.S.T. Part 3 — Diagnostics
 
 
+# ── QUEST Liquidity providers (read-only, sql-mcp gate) ──────────────────────
+# Chain-vs-bank balance probes backed by exchange.verified_balances through the
+# sql-mcp SELECT-only gate (see qd.verified_balance_providers). The sentinel
+# account aggregates estate-wide; named accounts scope to custody_account_id.
+# Unconfigured reader / missing rows fail closed inside the Liquidity layer.
+_QUEST_CHAIN_BALANCE, _QUEST_BANK_BALANCE = qd.verified_balance_providers(PGREAD)
+
+
 class QuestDiagReq(BaseModel):
     account: str = "QUEST_DIAGNOSTIC"
     corridors: Optional[List[str]] = None
@@ -2203,6 +2211,8 @@ def quest_diagnose(req: QuestDiagReq) -> Dict[str, Any]:
         corridors=req.corridors,
         account=req.account,
         fail_fast=req.fail_fast,
+        get_chain_balance=_QUEST_CHAIN_BALANCE,
+        get_bank_balance=_QUEST_BANK_BALANCE,
     )
     return result.to_dict()
 
@@ -2222,6 +2232,8 @@ def quest_diagnose_quick() -> Dict[str, Any]:
         notify_failure=_alert_diagnostic_failure,
         chain=CHAIN,
         mesh=MESH,
+        get_chain_balance=_QUEST_CHAIN_BALANCE,
+        get_bank_balance=_QUEST_BANK_BALANCE,
     )
     # return 503 if any layer failed so k8s probes can act on it
     if not result.passed:

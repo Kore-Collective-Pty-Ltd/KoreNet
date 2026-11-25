@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: honest enum members added for referenced UNVERIFIED/NOT_* labels; residual claim literals are internal phase bookkeeping (docs/omega-master-directive/fleet/W16-ASSIGN-TAIL.md).
 """
 Execute R950,000,000 ZAR Payment from Nedbank Treasury T+0 to FNB Farouk Mowzer and Associates
 with OmniFinalStateOrchestration, MX Messaging, and Post-Transfer Completion Workflow
@@ -455,6 +456,7 @@ class VisibilityState(Enum):
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
+    NOT_EVIDENCED = "NOT_EVIDENCED"  # W16: honest label — no spendability evidence
 
 
 # =============================================================================
