@@ -401,7 +401,7 @@ def execute_settlement_via_grpcurl():
         try:
             response = json.loads(result.stdout)
             if isinstance(response, dict):
-                response["dispatch_status"] = "ACKNOWLEDGED"
+                response["dispatch_status"] = "NOT_EVIDENCED"
                 response["canonicalEvidenceClass"] = "CONNECTOR_DISPATCH_RECORD"
                 response["truthNote"] = (
                     "gRPC ProcessSettlement response is dispatch-level "
@@ -415,7 +415,7 @@ def execute_settlement_via_grpcurl():
             return {
                 "status": "ACKNOWLEDGED_UNPARSED",
                 "raw_response": result.stdout,
-                "dispatch_status": "ACKNOWLEDGED",
+                "dispatch_status": "NOT_EVIDENCED",
                 "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
             }
 
@@ -620,7 +620,7 @@ def submit_to_production_rail(payload):
         f"key:{result.get('paymentId') or result.get('payment_id') or result.get('id') or transfer_id}",
     )
     if isinstance(result, dict):
-        result["dispatch_status"] = "ACKNOWLEDGED"
+        result["dispatch_status"] = "NOT_EVIDENCED"
         result["canonicalEvidenceClass"] = "CONNECTOR_DISPATCH_RECORD"
         result["truthNote"] = (
             "HTTP <400 acknowledgement from /v1/payments/settle is "

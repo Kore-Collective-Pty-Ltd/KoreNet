@@ -1188,7 +1188,7 @@ def generate_sniffsniff_trace(
             },
             "downstreamAnalysis": {
                 "clearingHouseStatus": "PROCESSED",
-                "settlementConfirmation": "RECEIVED",
+                "settlementConfirmation": "UNCONFIRMED",
                 "finalityStatus": "ACHIEVED" if level >= 4 else "IN_PROGRESS",
             },
             "verificationHash": hashlib.sha256(

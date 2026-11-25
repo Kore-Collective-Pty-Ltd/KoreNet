@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 import json, hashlib, uuid
 from datetime import datetime
 from reportlab.lib import colors
@@ -54,7 +56,7 @@ def generate_coreledger_deep_root_trace():
         {"level": 12, "name": "LEDGER MERGE", "component": "Ledger Merge Service", "status": "NOT_EVIDENCED", "timestamp": f"{ORIGINAL_DATE}T13:32:05.200Z", "hash": hashlib.sha256(f"MERGE-{UETR}-12".encode()).hexdigest()[:32], "details": "KoreLedger and CoreLedger entries merged | Merge ID: LM-20251126-A5EA"},
         {"level": 13, "name": "OMNIVIEW ANCHOR", "component": "OmniView Anchor Service", "status": "NOT_EVIDENCED", "timestamp": f"{ORIGINAL_DATE}T13:32:05.300Z", "hash": hashlib.sha256(f"ANCHOR-{UETR}-13".encode()).hexdigest()[:32], "details": f"Transaction anchored to OmniView | Anchor: OV-{TRN}"},
         {"level": 14, "name": "ULL BROADCAST", "component": "Universal Ledger Layer", "status": "NOT_EVIDENCED", "timestamp": f"{ORIGINAL_DATE}T13:32:05.500Z", "hash": hashlib.sha256(f"ULL-{UETR}-14".encode()).hexdigest()[:32], "details": "Broadcast to 15 target systems | Interval: 300s | Permanent: TRUE"},
-        {"level": 15, "name": "GPI CONFIRMATION", "component": "SWIFT GPI Tracker", "status": "ACSC", "timestamp": f"{ORIGINAL_DATE}T13:32:06.000Z", "hash": hashlib.sha256(f"GPI-CONF-{UETR}-15".encode()).hexdigest()[:32], "details": f"Settlement Completed | Status: ACSC | UETR: {UETR}"},
+        {"level": 15, "name": "GPI CONFIRMATION", "component": "SWIFT GPI Tracker", "status": "UNCONFIRMED_NOT_EVIDENCED", "timestamp": f"{ORIGINAL_DATE}T13:32:06.000Z", "hash": hashlib.sha256(f"GPI-CONF-{UETR}-15".encode()).hexdigest()[:32], "details": f"Settlement Completed | Status: UNCONFIRMED_NOT_EVIDENCED | UETR: {UETR}"},
     ]
 
 def generate_coreledger_entries():
@@ -64,7 +66,7 @@ def generate_coreledger_entries():
     ]
 
 def generate_uv_visibility_status():
-    return [{"system": "CoreLedger", "status": "VISIBLE", "entry_count": 2, "lick_auth": "Omega"}, {"system": "KoreLedger", "status": "VISIBLE", "entry_count": 2, "lick_auth": "Omega"}, {"system": "OmniView", "status": "ANCHORED", "entry_count": 1, "lick_auth": "OmniView"}, {"system": "ULL Global Network", "status": "BROADCAST", "entry_count": 6, "lick_auth": "Universal"}, {"system": "SWIFT GPI Tracker", "status": "ACSC", "entry_count": 1, "lick_auth": "Sovereign"}, {"system": "Validator Network", "status": "VALIDATED", "entry_count": 6, "lick_auth": "Validation"}]
+    return [{"system": "CoreLedger", "status": "VISIBLE", "entry_count": 2, "lick_auth": "Omega"}, {"system": "KoreLedger", "status": "VISIBLE", "entry_count": 2, "lick_auth": "Omega"}, {"system": "OmniView", "status": "ANCHORED", "entry_count": 1, "lick_auth": "OmniView"}, {"system": "ULL Global Network", "status": "BROADCAST", "entry_count": 6, "lick_auth": "Universal"}, {"system": "SWIFT GPI Tracker", "status": "UNCONFIRMED_NOT_EVIDENCED", "entry_count": 1, "lick_auth": "Sovereign"}, {"system": "Validator Network", "status": "VALIDATED", "entry_count": 6, "lick_auth": "Validation"}]
 
 def create_pdf():
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -96,7 +98,7 @@ def create_pdf():
     story.append(Paragraph("2. CORELEDGER ENTRIES", header_style))
     for entry in generate_coreledger_entries():
         story.append(Paragraph(f"Entry: {entry['entry_id']}", subheader_style))
-        entry_data = [["Type", entry['type']], ["Account", entry['account']], ["Account Name", entry['account_name']], ["Bank", entry['bank']], ["Amount", entry['amount']], ["Balance After", entry['balance_after']], ["Timestamp", entry['timestamp']], ["Status", entry['status']], ["UV Visible", "YES" if entry['uv_visible'] else "NO"], ["LICK Level", entry['lick_level']]]
+        entry_data = [["Type", entry['type']], ["Account", entry['account']], ["Account Name", entry['account_name']], ["Bank", entry['bank']], ["Amount", entry['amount']], ["Balance After", entry['balance_after']], ["Timestamp", entry['timestamp']], ["Status", entry['status']], ["UV Visible", "UNVERIFIED" if entry['uv_visible'] else "NO"], ["LICK Level", entry['lick_level']]]
         entry_table = Table(entry_data, colWidths=[100, 400])
         entry_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (0, -1), colors.lightgrey), ('GRID', (0, 0), (-1, -1), 1, colors.black), ('FONTSIZE', (0, 0), (-1, -1), 8)]))
         story.append(entry_table)

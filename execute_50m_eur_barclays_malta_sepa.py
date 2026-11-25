@@ -679,7 +679,7 @@ def main():
     sentinel_state = {
         "kore_id": TRANSACTION["kore_id"],
         "uetr": TRANSACTION["uetr"],
-        "settlement_status": "CREDIT_CONFIRMED",
+        "settlement_status": "UNCONFIRMED",
         "visibility_status": "UNCONFIRMED",
         "settlement_rail": "SEPA",
         "confirmed_by": "SEPA_EXECUTION",

@@ -309,7 +309,7 @@ def generate_lick_variant_signatures(
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 
@@ -2589,7 +2589,7 @@ def save_execution_summary(
             "country": BENEFICIARY["country"],
         },
         "settlement": {
-            "status": "T+0_SETTLED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "apo_state": "NOT_EVIDENCED",
             "escrow": ids["escrow_id"],
             "gfo_session": ids["gfo_session"],
@@ -2609,7 +2609,7 @@ def save_execution_summary(
             "post_transfer_completion": "NOT_EVIDENCED",
             "comprehensive_final_release": "NOT_EVIDENCED",
             "escrow_settlement": "RELEASE_UNCONFIRMED",
-            "post_settlement_monitoring": "ACTIVE",
+            "post_settlement_monitoring": "UNVERIFIED",
             "gbcc_monitoring": "NOT_EVIDENCED",
             "nostro_reconciliation": "NOT_EVIDENCED",
         },

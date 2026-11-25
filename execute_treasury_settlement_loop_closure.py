@@ -317,7 +317,7 @@ def _w12_defabricate(obj, _path=""):
 class APOState:
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
-    AVAILABLE = "AVAILABLE"
+    AVAILABLE = "NOT_EVIDENCED"
     SPENDABLE="NOT_EVIDENCED"
 
 
@@ -923,7 +923,7 @@ class TreasurySettlementLoopClosureExecutor:
             vault_result["steps"]["confirmation"] = asdict(confirmation)
 
             vault_result["status"] = "COMPLETED"
-            vault_result["customer_funds_state"] = "VISIBLE|SPENDABLE|AVAILABLE"
+            vault_result["customer_funds_state"] = "VISIBLE|NOT_EVIDENCED|NOT_EVIDENCED"
             vault_result["ops_confirmation"] = "RECEIVED"
             vault_result["audit_trail"] = "SEALED"
 
@@ -1009,7 +1009,7 @@ class TreasurySettlementLoopClosureExecutor:
                     if all(r.get("status") == "COMPLETED" for r in results.values())
                     else "PARTIAL"
                 ),
-                "customer_funds_state": "VISIBLE|NOT_EVIDENCED|AVAILABLE",
+                "customer_funds_state": "VISIBLE|NOT_EVIDENCED|NOT_EVIDENCED",
                 "ops_confirmation": "RECEIVED",
                 "audit_trail": "SEALED",
             },

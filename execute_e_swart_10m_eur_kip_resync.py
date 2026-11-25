@@ -620,7 +620,7 @@ def submit_to_production_rail(self, payload):
                 "sepa_confirmation": {
                     "confirmation_id": f"SEPA-CONF-ES-{timestamp}",
                     "sepa_reference": f"SEPA-INST-{timestamp}",
-                    "settlement_status": "SETTLED",
+                    "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                 },
                 "payment_slip": {
                     "slip_id": f"PAY-SLIP-ES-{timestamp}",

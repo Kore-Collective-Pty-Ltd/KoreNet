@@ -670,7 +670,7 @@ def build_pdf():
         f"    PID-S:  {SECONDARY_PID}",
         "-" * 80,
         "  APO STATUS: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
-        "  SETTLEMENT: T+0 | GFO COMPLETE | IRREVOCABLE",
+        "  SETTLEMENT: T+0 UNCONFIRMED | GFO COMPLETE | NOT_EVIDENCED",
         "  ACK: RECEIVED | UNCONFIRMED",
         "=" * 80,
     ]
@@ -1340,7 +1340,7 @@ def build_pdf():
         ["Master Vault Sync", "NOT_EVIDENCED"],
         ["ULL Broadcast", "NOT_EVIDENCED - All targets acknowledged"],
         ["Pairing Reinstatement", "NOT_EVIDENCED"],
-        ["Settlement Confirmation", "IRREVOCABLE"],
+        ["Settlement Confirmation", "NOT_EVIDENCED"],
         ["Final ULL Sync", "NOT_EVIDENCED"],
         ["Document Hash", doc_hash(f"{UETR}-{TRN}-{KORE_ID}-RELEASE")[:48]],
     ]

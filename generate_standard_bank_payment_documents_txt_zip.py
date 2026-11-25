@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Standard Bank of South Africa Limited Official Payment Documents - Branded & Stamped TXT + ZIP
 ==============================================================
@@ -218,7 +221,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-18M-INTRA",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-18m-intrabank-lick").hexdigest(),
         "blockchain_anchor": "0xstd18mintrabanklick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -247,7 +250,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-1B-COLL",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-1b-collateral-lick").hexdigest(),
         "blockchain_anchor": "0xstd1bcollaterallick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -276,7 +279,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-500M-CORP",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-500m-corporate-lick").hexdigest(),
         "blockchain_anchor": "0xstd500mcorporatelick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -305,7 +308,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-250M-IB",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-250m-investment-lick").hexdigest(),
         "blockchain_anchor": "0xstd250minvestmentlick0",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -334,7 +337,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-100M-TF",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-100m-trade-lick").hexdigest(),
         "blockchain_anchor": "0xstd100mtradelick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -363,7 +366,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-50M-SEC",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-50m-securities-lick").hexdigest(),
         "blockchain_anchor": "0xstd50msecuritieslick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -392,7 +395,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-25M-WI",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-25m-wealth-intl-lick").hexdigest(),
         "blockchain_anchor": "0xstd25mwealthintllick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -421,7 +424,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-10M-ESC",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-10m-escrow-lick").hexdigest(),
         "blockchain_anchor": "0xstd10mescrowlick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -450,7 +453,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-5M-CUST",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-5m-custody-lick").hexdigest(),
         "blockchain_anchor": "0xstd5mcustodylick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -479,7 +482,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-2M-FX",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-2m-forex-lick").hexdigest(),
         "blockchain_anchor": "0xstd2mforexlick00000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -508,7 +511,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-1M-ADV",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-1m-advisory-lick").hexdigest(),
         "blockchain_anchor": "0xstd1madvisorylick00000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -537,7 +540,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-500K-INS",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-500k-insurance-lick").hexdigest(),
         "blockchain_anchor": "0xstd500kinsurancelick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -566,7 +569,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-100K-STAN",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-100k-stanbic-lick").hexdigest(),
         "blockchain_anchor": "0xstd100kstanbiclick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -595,7 +598,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-50K-LIB",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-50k-liberty-lick").hexdigest(),
         "blockchain_anchor": "0xstd50klibertylick00000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -624,7 +627,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-10K-INT",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-10k-internal-lick").hexdigest(),
         "blockchain_anchor": "0xstd10kinternallick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -653,7 +656,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-RECV-100M-ABSA",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-recv-100m-absa-lick").hexdigest(),
         "blockchain_anchor": "0xstdrecv100mabsalick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -682,7 +685,7 @@ STD_BANK_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-STD-RECV-50M-FNB",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"std-recv-50m-fnb-lick").hexdigest(),
         "blockchain_anchor": "0xstdrecv50mfnblick00000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -901,7 +904,7 @@ def generate_payment_txt(
     sep("=")
     add(f"{'STANDARD BANK OF SOUTH AFRICA':^{w}}")
     add(f"{'OFFICIAL PAYMENT DOCUMENT':^{w}}")
-    add(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
+    add(f"{'UNVERIFIED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
     sep("=")
     add()
     add(f"  Bank:                  {STD_BANK_BANK['bank_name']}")
@@ -1172,7 +1175,7 @@ def main() -> None:
     summary_lines.append(
         f"{'OFFICIAL PAYMENT SUMMARY - ALL STANDARD BANK PAYMENTS':^100}"
     )
-    summary_lines.append(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
+    summary_lines.append(f"{'UNVERIFIED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
     summary_lines.append("=" * 100)
     summary_lines.append("")
     summary_lines.append(f"  Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")

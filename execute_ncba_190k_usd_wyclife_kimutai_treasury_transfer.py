@@ -875,7 +875,7 @@ def execute_treasury_transfer():
         "compliance": compliance,
         "releaseCodes": release_codes,
         "executionStatus": "PENDING",
-        "settlementStatus": "T+0_SETTLED",
+        "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
     }
     with open(json_filename, "w") as f:
         json.dump(_w12_defabricate(transfer_record), f, indent=2)

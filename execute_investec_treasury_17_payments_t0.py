@@ -1046,7 +1046,7 @@ def execute_single_payment(payment: Dict[str, Any]) -> Dict[str, Any]:
         "release_result": release_result,
         "mt103": mt103,
         "pacs008": pacs008,
-        "settlement_status": "T+0_SETTLED",
+        "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
     }
 
     payment_file = OUTPUT_DIR / f"{payment['payment_id']}_execution.json"

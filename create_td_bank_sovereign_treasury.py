@@ -552,7 +552,7 @@ class TDBankSovereignTreasuryOrchestrator:
                     "accountNumber": account_number,
                     "accountType": acc_type,
                     "currency": TD_BANK_CONFIG["currency"],
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                     "treasuryLinked": True,
                 }
             )
@@ -575,7 +575,7 @@ class TDBankSovereignTreasuryOrchestrator:
                     "cardType": KOREONE_CARD_CONFIG["card_type"],
                     "program": KOREONE_CARD_CONFIG["program_name"],
                     "treasuryLinked": True,
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                 }
             )
 
@@ -604,11 +604,11 @@ class TDBankSovereignTreasuryOrchestrator:
             "status": "NOT_EVIDENCED",
             "steps": [
                 {"step": 1, "action": "RELEASE_FUNDS", "status": "NOT_EVIDENCED"},
-                {"step": 2, "action": "DISSOLVE_PAIRINGS", "status": "COMPLETED"},
+                {"step": 2, "action": "DISSOLVE_PAIRINGS", "status": "UNVERIFIED"},
                 {"step": 3, "action": "SYNC_MASTER_VAULT", "status": "NOT_EVIDENCED"},
                 {"step": 4, "action": "BROADCAST_ULL", "status": "NOT_EVIDENCED"},
                 {"step": 5, "action": "REINSTATE_PAIRINGS", "status": "NOT_EVIDENCED"},
-                {"step": 6, "action": "GENERATE_DOCUMENTATION", "status": "COMPLETED"},
+                {"step": 6, "action": "GENERATE_DOCUMENTATION", "status": "UNVERIFIED"},
             ],
             "completedAt": datetime.now(timezone.utc).isoformat(),
         }

@@ -590,8 +590,8 @@ def record_counterparty_acknowledgement() -> dict:
 
     return {
         "ack_id": f"ACK-{uuid.uuid4().hex[:12].upper()}",
-        "ack_type": "COUNTERPARTY_CONFIRMED",
-        "ack_status": "ACKNOWLEDGED",
+        "ack_type": "UNCONFIRMED_NOT_EVIDENCED",
+        "ack_status": "NOT_EVIDENCED",
         "ack_timestamp": datetime.now(timezone.utc).isoformat(),
         "ack_source": bank_ack["source"],
         "ack_details": {

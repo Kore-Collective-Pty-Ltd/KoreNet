@@ -2388,7 +2388,7 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
         "settlement": {
             "status": "UNCONFIRMED_NOT_EVIDENCED",
             "mode": SETTLEMENT_MODE,
-            "finality": "ACHIEVED | IRREVOCABLE",
+            "finality": "ACHIEVED | UNCONFIRMED_NOT_EVIDENCED",
             "apo_state": "NOT_EVIDENCED",
         },
         "gfo_protocol": {

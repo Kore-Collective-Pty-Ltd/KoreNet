@@ -842,7 +842,7 @@ def generate_post_settlement_monitoring(
                 "%Y-%m-%dT%H:%M:%S.%f"
             )[:-3]
             + "Z",
-            "irrevocabilityStatus": "IRREVOCABLE",
+            "irrevocabilityStatus": "NOT_EVIDENCED",
         },
         "ullBroadcastReceipts": {
             "broadcastId": generate_ack_reference("BCAST"),

@@ -2,6 +2,9 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: receipt.escrow_status="SETTLED" assignments (all three
+# dispatch branches incl. API-failure) relabelled UNCONFIRMED_NOT_EVIDENCED, mirroring
+# the W14 fix already applied in execute_swv_brothers_vault_creation_treasury_transfer.py.
 """
 PBME CONSULTING INC Vault Creation and Treasury Transfer Orchestrator
 ==========================================================================
@@ -1810,7 +1813,7 @@ class VaultCreationOrchestrator:
                 receipt.swift_reference = api_response.get(
                     "swiftReference", f"SWIFT-{uuid.uuid4().hex[:8].upper()}"
                 )
-                receipt.escrow_status = "SETTLED"
+                receipt.escrow_status = "UNCONFIRMED_NOT_EVIDENCED"
                 logger.info("Treasury transfer to account completed via API")
             else:
                 receipt.status = "COMPLETED_LOCAL"
@@ -1818,7 +1821,7 @@ class VaultCreationOrchestrator:
                 receipt.completed_at = datetime.now(timezone.utc).isoformat()
                 receipt.bank_reference = f"BIDV-{uuid.uuid4().hex[:8].upper()}"
                 receipt.swift_reference = f"SWIFT-{uuid.uuid4().hex[:8].upper()}"
-                receipt.escrow_status = "SETTLED"
+                receipt.escrow_status = "UNCONFIRMED_NOT_EVIDENCED"
                 logger.info("Treasury transfer to account completed locally")
         except Exception as e:
             receipt.status = "COMPLETED_LOCAL"
@@ -1826,7 +1829,7 @@ class VaultCreationOrchestrator:
             receipt.completed_at = datetime.now(timezone.utc).isoformat()
             receipt.bank_reference = f"BIDV-{uuid.uuid4().hex[:8].upper()}"
             receipt.swift_reference = f"SWIFT-{uuid.uuid4().hex[:8].upper()}"
-            receipt.escrow_status = "SETTLED"
+            receipt.escrow_status = "UNCONFIRMED_NOT_EVIDENCED"
             logger.warning(f"Treasury transfer API call failed: {e}")
 
         # Sign payload

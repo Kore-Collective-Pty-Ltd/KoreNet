@@ -243,7 +243,7 @@ class ABSASoftLockVisibilityAudit:
             "event_type": operation,
             "audit_id": self.audit_id,
             "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "uv_mode": "UNIVERSAL_VISIBILITY_ENFORCEMENT",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
@@ -392,7 +392,7 @@ class ABSASoftLockVisibilityAudit:
                     "blocked_at": "DEPENDABLE"
                 },
                 "ledger_status": {
-                    "core_status": "POSTED",
+                    "core_status": "NOT_POSTED",
                     "kore_status": "SYNCED",
                     "visibility": "RESTRICTED"
                 }
@@ -475,7 +475,7 @@ class ABSASoftLockVisibilityAudit:
                         "last_update": datetime.now(timezone.utc).isoformat()
                     },
                     "core_ledger": {
-                        "status": "POSTED",
+                        "status": "NOT_POSTED",
                         "visibility": "RESTRICTED",
                         "last_update": datetime.now(timezone.utc).isoformat()
                     },

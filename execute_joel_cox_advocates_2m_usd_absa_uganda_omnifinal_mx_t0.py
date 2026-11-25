@@ -586,7 +586,7 @@ def main():
         "release_workflow": release,
         "digital_notarization": notarization,
         "ull_broadcast": ull_broadcast,
-        "status": "TRANSFER_COMPLETE",
+        "status": "UNCONFIRMED",
         "apo_state": "NOT_EVIDENCED",
         "funds_credited": True,
         "node_desk_crossed": True,

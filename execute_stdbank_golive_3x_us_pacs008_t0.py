@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Standard Bank GoLive Orchestrator — 3x US PACS.008 T+0 Payments
 ================================================================
@@ -545,7 +547,7 @@ def generate_lick_variant_signatures(
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 
@@ -1205,7 +1207,7 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
             ull_hash = hashlib.sha256(
                 f"ULL-{target}-{kore_id}-{uetr}-{TIMESTAMP_ISO}".encode()
             ).hexdigest()[:16]
-            ull_results[target] = {"status": "DELIVERED", "hash": ull_hash}
+            ull_results[target] = {"status": "UNVERIFIED", "hash": ull_hash}
         print(f"  [ULL] Broadcast to {len(ull_results)} targets — ALL DELIVERED")
 
         # Compliance

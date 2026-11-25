@@ -559,7 +559,7 @@ class ForensicSummaryGenerator:
                 },
                 "step_2": {
                     "institution": f"{self.context.correspondent_bank} ({self.context.correspondent_bic})",
-                    "status": "POSTED/SETTLED",
+                    "status": "NOT_POSTED/UNCONFIRMED_NOT_EVIDENCED",
                     "verification": "Confirmed via SWIFT gpi tracker",
                 },
                 "step_3": {

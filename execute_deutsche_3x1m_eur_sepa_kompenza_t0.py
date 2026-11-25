@@ -949,7 +949,7 @@ def execute_single_transfer(
 
     # Step 5: Execute transfer via Kore Router & Orchestrator
     logger.info("Executing transfer via Kore Router & Orchestrator...")
-    settlement_status = "T+0_SETTLED"
+    settlement_status = "UNCONFIRMED_NOT_EVIDENCED"
 
     # Step 6: Broadcast to ULL
     ull_broadcast_status = broadcast_to_ull(kore_id, uetr, transfer_payload)

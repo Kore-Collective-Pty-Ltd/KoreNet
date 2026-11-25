@@ -203,8 +203,8 @@ def _enrich_epr_settlement(
     evidenced = recon.get("status") != "NOT_EVIDENCED"
     # Fail closed: unevidenced settlements are visible as PENDING_EVIDENCE,
     # never SPENDABLE, and carry a zero spendable amount.
-    visibility_state = "SPENDABLE" if evidenced else "PENDING_EVIDENCE"
-    apo_state = "SPENDABLE" if evidenced else "PENDING_EVIDENCE"
+    visibility_state = "NOT_EVIDENCED" if evidenced else "PENDING_EVIDENCE"
+    apo_state = "NOT_EVIDENCED" if evidenced else "PENDING_EVIDENCE"
     customer_layer = (
         ("PROMOTED" if customer_layer_posted else "PENDING")
         if evidenced
@@ -218,7 +218,7 @@ def _enrich_epr_settlement(
             "customerAccount": employee.get("account_number"),
             "visibilityState": visibility_state,
             "portalVisibility": "FULLY_VISIBLE" if evidenced else "LIMITED",
-            "status": "SPENDABLE" if evidenced else "PENDING_EVIDENCE",
+            "status": "NOT_EVIDENCED" if evidenced else "PENDING_EVIDENCE",
             "spendableAmount": spendable if evidenced else 0.0,
             "customerVisible": True,
             "customerLayerPosted": customer_layer_posted and evidenced,
@@ -282,7 +282,7 @@ def refresh_visibility_registry(*, dry_run: bool) -> dict:
             "currency": row.get("currency"),
             "beneficiary": employee.get("full_name") or emp_id,
             "bank": row.get("rail", "Treasury"),
-            "status": "SPENDABLE",
+            "status": "NOT_EVIDENCED",
             "portalVisibility": "FULLY_VISIBLE",
             "settlement_time": "2026-06-08T16:15:45Z",
         }
@@ -443,7 +443,7 @@ def post_customer_layer(
                 "account": str(account),
                 "amount": float(amount or 0),
                 "currency": str(item.get("currency") or "USD").upper(),
-                "status": "AVAILABLE_SPENDABLE",
+                "status": "NOT_EVIDENCED",
             },
         }
         # W7-FAB: durable idempotency claim BEFORE any balance post.

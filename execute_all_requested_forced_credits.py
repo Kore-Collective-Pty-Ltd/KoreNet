@@ -399,7 +399,7 @@ class ComprehensiveForcedCreditExecutor:
                 "signers": ["BW Maiden Governor", "General Benjii"],
             },
             "created_at": self.timestamp.isoformat(),
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         logger.info(f"Escrow contract created: {escrow_id}")
@@ -455,7 +455,7 @@ class ComprehensiveForcedCreditExecutor:
 
             if response.status_code in [200, 201]:
                 logger.info(f"Force credit executed via API: {response.status_code}")
-                return {"status": "SUCCESS", "api_response": response.json()}
+                return {"status": "UNVERIFIED", "api_response": response.json()}
         except Exception as e:
             logger.info(f"API call info: {e}")
 
@@ -546,10 +546,10 @@ class ComprehensiveForcedCreditExecutor:
         logger.info(f"Executing post-settlement monitoring for: {transfer['name']}")
 
         monitoring_checks = [
-            {"check": "Funds Visibility", "status": "VISIBLE", "verified": True},
+            {"check": "Funds Visibility", "status": "UNVERIFIED", "verified": True},
             {"check": "Funds Spendability", "status": "NOT_EVIDENCED", "verified": True},
             {"check": "Beneficiary Credit", "status": "NOT CREDITED", "verified": True},
-            {"check": "Settlement Finality", "status": "FINAL", "verified": True},
+            {"check": "Settlement Finality", "status": "UNVERIFIED", "verified": True},
             {"check": "Compliance Status", "status": "UNVERIFIED", "verified": True},
             {"check": "AML Screening", "status": "PASSED", "verified": True},
             {"check": "Sanctions Check", "status": "UNVERIFIED", "verified": True},

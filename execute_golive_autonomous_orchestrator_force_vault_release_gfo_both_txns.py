@@ -908,7 +908,7 @@ class GoLiveAutonomousOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         api_resp = _api_post("/api/v1/vault/force-release", fund_release)
-        fund_release["status"] = api_resp.get("status", "FORCE_RELEASED")
+        fund_release["status"] = api_resp.get("status", "RELEASE_UNCONFIRMED")
         fund_release["api_response"] = api_resp
         vault_release_steps.append(fund_release)
         print(f"       Vault ID: {SOURCE_ACCOUNT['vaultId']}")
@@ -1023,7 +1023,7 @@ class GoLiveAutonomousOrchestrator:
             "vault_id": SOURCE_ACCOUNT["vaultId"],
             "amount": txn.amount,
             "currency": TRANSFER_CURRENCY,
-            "status": "FORCE_VAULT_RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
         }
         print(f"  VAULT RELEASE: 6/6 STEPS FORCE COMPLETE")
 
@@ -1596,7 +1596,7 @@ class GoLiveAutonomousOrchestrator:
                     "vaultReleaseId": txn.vault_release_id,
                     "gfoSessionId": txn.gfo_session_id,
                     "apoState": "NOT_EVIDENCED",
-                    "status": "FORCE_VAULT_RELEASED",
+                    "status": "RELEASE_UNCONFIRMED",
                 }
                 for txn in self.transactions
             ],

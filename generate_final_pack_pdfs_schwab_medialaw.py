@@ -221,7 +221,7 @@ class FinalPackPDFGenerator:
             "uetr": uetr,
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "settlement_method": payment["payment_type"],
             "value_date": timestamp.strftime("%Y-%m-%d"),
             "confirmation": {

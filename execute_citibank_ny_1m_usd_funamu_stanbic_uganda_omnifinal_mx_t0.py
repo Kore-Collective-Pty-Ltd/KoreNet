@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-DICT-COLON: dict-bound statuses rendered into the PDF pack relabelled.
 """
 Citibank NY Treasury 1M USD to Funamu General Company Limited - Stanbic Bank Uganda
 ===================================================================================
@@ -565,7 +566,7 @@ def generate_all_lick_signatures(transfer_id: str) -> Dict[str, Any]:
         payload = f"{variant}:{transfer_id}:{timestamp}"
         signature = generate_lick_signature(payload, timestamp)
         variants[variant] = {
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
             "signature": signature[:32],
             "algorithm": "HMAC-SHA256",
@@ -579,7 +580,7 @@ def generate_all_lick_signatures(transfer_id: str) -> Dict[str, Any]:
         "variants_authenticated": len(variants),
         "variants": variants,
         "master_signature": master_signature,
-        "status": "ALL_21_VARIANTS_AUTHENTICATED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -594,8 +595,8 @@ def generate_all_uv_modes(transfer_id: str) -> Dict[str, Any]:
         payload = f"{mode}:{transfer_id}:{timestamp}"
         signature = hashlib.sha256(payload.encode()).hexdigest()
         modes[mode] = {
-            "status": "ACTIVE",
-            "visibility": "FULL",
+            "status": "UNVERIFIED",
+            "visibility": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
             "signature": signature[:32],
         }
@@ -608,7 +609,7 @@ def generate_all_uv_modes(transfer_id: str) -> Dict[str, Any]:
         "modes_activated": len(modes),
         "modes": modes,
         "master_signature": master_signature,
-        "status": "ALL_16_MODES_ACTIVE",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -633,25 +634,25 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         {
             "stage": 3,
             "name": "COMPLIANCE_CHECK",
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "description": "AML/KYC/Sanctions screening passed",
         },
         {
             "stage": 4,
             "name": "LICK_AUTHENTICATION",
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "description": "All 21 LICK variants authenticated",
         },
         {
             "stage": 5,
             "name": "ESCROW_LOCK",
-            "status": "LOCKED",
+            "status": "UNVERIFIED",
             "description": "Funds locked in escrow smart contract",
         },
         {
             "stage": 6,
             "name": "ROUTING",
-            "status": "ROUTED",
+            "status": "UNVERIFIED",
             "description": "Payment routed via Kore Router",
         },
         {
@@ -688,7 +689,7 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         "workflow_id": workflow_id,
         "transfer_id": TRANSFER["transfer_id"],
         "kore_id": TRANSFER["kore_id"],
-        "status": "WORKFLOW_COMPLETED",
+        "status": "NOT_EVIDENCED",
         "stages": stages,
         "completion_timestamp": TIMESTAMP.isoformat(),
         "total_duration_ms": 1000,
@@ -754,7 +755,7 @@ def execute_kore_router() -> Dict[str, Any]:
         "routing_path": routing_path,
         "gpi_uetr": TRANSFER["uetr"],
         "gpi_status": "UNVERIFIED",
-        "status": "ROUTING_COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -909,13 +910,13 @@ def generate_compliance_certificate() -> Dict[str, Any]:
         "kore_id": TRANSFER["kore_id"],
         "uetr": TRANSFER["uetr"],
         "compliance_checks": {
-            "aml_screening": {"status": "PASSED", "timestamp": TIMESTAMP.isoformat()},
+            "aml_screening": {"status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
             "kyc_verification": {
                 "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
-            "sanctions_check": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
-            "pep_screening": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
+            "sanctions_check": {"status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
+            "pep_screening": {"status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
             "source_of_funds": {
                 "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
@@ -998,19 +999,19 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             "trace_type": "HUMMINGBIRD",
             "detail_level": "MAXIMUM",
             "nodes_traversed": [
-                {"node": "KoreNet Gateway", "status": "PASSED", "latency_ms": 5},
+                {"node": "KoreNet Gateway", "status": "UNVERIFIED", "latency_ms": 5},
                 {
                     "node": "LICK Authentication",
-                    "status": "AUTHENTICATED",
+                    "status": "UNVERIFIED",
                     "latency_ms": 10,
                 },
                 {
                     "node": "Escrow Contract",
-                    "status": "LOCKED_RELEASED",
+                    "status": "UNVERIFIED",
                     "latency_ms": 15,
                 },
-                {"node": "Kore Router", "status": "ROUTED", "latency_ms": 8},
-                {"node": "SWIFT Gateway", "status": "DISPATCHED", "latency_ms": 20},
+                {"node": "Kore Router", "status": "UNVERIFIED", "latency_ms": 8},
+                {"node": "SWIFT Gateway", "status": "UNVERIFIED", "latency_ms": 20},
                 {"node": "Settlement Engine", "status": "UNCONFIRMED", "latency_ms": 12},
             ],
             "total_latency_ms": 70,
@@ -1052,7 +1053,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
                     "timestamp": (TIMESTAMP + timedelta(milliseconds=50)).isoformat(),
                 },
                 {
-                    "action": "CREDIT_POSTED",
+                    "action": "CREDIT_UNVERIFIED",
                     "actor": TRANSFER["beneficiary"]["bank"],
                     "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat(),
                 },
@@ -1070,22 +1071,22 @@ def broadcast_to_ull() -> Dict[str, Any]:
     systems = [
         {
             "system": "KoreNetwork",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
-        {"system": "KorePulse", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
-        {"system": "KoreGuard", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
+        {"system": "KorePulse", "status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
+        {"system": "KoreGuard", "status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
         {
             "system": "KoreRouter",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         {
             "system": "KoreSettlement",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
-        {"system": "BALKC", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
+        {"system": "BALKC", "status": "UNVERIFIED", "timestamp": TIMESTAMP.isoformat()},
     ]
 
     return {
@@ -1095,7 +1096,7 @@ def broadcast_to_ull() -> Dict[str, Any]:
         "uetr": TRANSFER["uetr"],
         "systems_synced": len(systems),
         "systems": systems,
-        "status": "ALL_SYSTEMS_SYNCED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1116,7 +1117,7 @@ def generate_release_workflow() -> Dict[str, Any]:
         {"step": 4, "name": "ULL_BROADCAST_COMPLETION", "status": "NOT_EVIDENCED"},
         {"step": 5, "name": "PAIRING_REINSTATEMENT", "status": "NOT_EVIDENCED"},
         {"step": 6, "name": "SETTLEMENT_CONFIRMATION", "status": "NOT_EVIDENCED"},
-        {"step": 7, "name": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
+        {"step": 7, "name": "DOCUMENTATION_GENERATION", "status": "NOT_EVIDENCED"},
         {"step": 8, "name": "FINAL_ULL_SYNCHRONIZATION", "status": "NOT_EVIDENCED"},
     ]
 
@@ -1130,7 +1131,7 @@ def generate_release_workflow() -> Dict[str, Any]:
         "release_id": release_id,
         "transfer_id": TRANSFER["transfer_id"],
         "kore_id": TRANSFER["kore_id"],
-        "status": "RELEASE_WORKFLOW_COMPLETED",
+        "status": "NOT_EVIDENCED",
         "steps": steps,
         "completion_timestamp": TIMESTAMP.isoformat(),
     }
@@ -1162,7 +1163,7 @@ def generate_digital_notarization() -> Dict[str, Any]:
         "transfer_id": TRANSFER["transfer_id"],
         "kore_id": TRANSFER["kore_id"],
         "signatures": signatures,
-        "status": "DIGITALLY_NOTARIZED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -2218,7 +2219,7 @@ def main():
 
     # Final Status
     print("\n" + "=" * 80)
-    print("PAYMENT EXECUTION COMPLETED")
+    print("PAYMENT EXECUTION - SETTLEMENT UNCONFIRMED")
     print("=" * 80)
     print(f"Transfer ID: {TRANSFER['transfer_id']}")
     print(f"KoreID: {TRANSFER['kore_id']}")

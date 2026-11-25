@@ -791,7 +791,7 @@ def execute_kore_router(identifiers: Dict, config: Dict) -> Dict:
         ],
         "gpi_status": {
             "uetr": identifiers["uetr"],
-            "status_code": "ACSC",
+            "status_code": "UNCONFIRMED_NOT_EVIDENCED",
             "status_description": "Accepted Settlement Completed",
             "tracker_url": f"https://gpi.swift.com/tracker/{identifiers['uetr']}",
             "force_ack": True,
@@ -972,7 +972,7 @@ def execute_uv_visibility(identifiers: Dict, config: Dict) -> Dict:
     # Generate broadcast status for each target
     for target in UV_CONFIG["broadcastTargets"]:
         uv_result["broadcast_status"][target] = {
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp": now.isoformat(),
             "ack_received": True,
         }

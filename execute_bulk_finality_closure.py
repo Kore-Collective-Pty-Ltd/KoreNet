@@ -982,7 +982,7 @@ class BulkFinalityClosureExecutor:
         )
 
         transaction.state = "FINAL_VISIBLE_WITHDRAWABLE"
-        transaction.apo_status = "POSTED_FINAL"
+        transaction.apo_status = "NOT_POSTED"
         transaction.ops_case_status = "CLOSED"
 
     def _generate_finality_report(

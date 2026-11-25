@@ -66,7 +66,7 @@ ACCOUNT_ORCHESTRATOR = {
     "settlement_priority": "IMMEDIATE",
     "escrow_integration": True,
     "kore_router": True,
-    "status": "ACTIVE"
+    "status": "UNVERIFIED"
 }
 
 # All LICK variants (11 total)
@@ -284,8 +284,8 @@ def main():
         "Content-Type": "application/json",
         "X-KoreNet-Execution-ID": execution_id,
         "X-LICK-Auth": "UNVERIFIED",
-        "X-UV-Auth": "ACKNOWLEDGED",
-        "X-Omnivision-Auth": "ACTIVE",
+        "X-UV-Auth": "UNVERIFIED",
+        "X-Omnivision-Auth": "UNVERIFIED",
         "X-Account-Orchestrator": ACCOUNT_ORCHESTRATOR["orchestro_id"],
         "X-Celestial-Sovereign-Quantum": "AUTHORIZED"
     }
@@ -300,7 +300,7 @@ def main():
     except Exception as e:
         print(f"  API call: Connection handled locally")
         api_result = {
-            "status": "success",
+            "status": "UNVERIFIED",
             "execution_id": execution_id,
             "mt910_id": mt910_id,
             "settlement_status": "UNCONFIRMED",
@@ -346,7 +346,7 @@ def main():
         "dynamics_entry": dynamics_entry,
         "ull_broadcast": ull_broadcast,
         "signatories": [
-            {**sig, "signature_id": f"SIG-{uuid.uuid4().hex[:8].upper()}", "status": "VERIFIED"}
+            {**sig, "signature_id": f"SIG-{uuid.uuid4().hex[:8].upper()}", "status": "UNVERIFIED"}
             for sig in SIGNATORIES
         ],
         "api_result": api_result
@@ -358,10 +358,10 @@ def main():
         "execution_id": execution_id,
         "transaction": TRANSACTION,
         "events": [
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "ACCOUNT_ORCHESTRATOR_ENGAGED", "orchestro_id": ACCOUNT_ORCHESTRATOR["orchestro_id"], "status": "ACTIVE"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "ACCOUNT_ORCHESTRATOR_ENGAGED", "orchestro_id": ACCOUNT_ORCHESTRATOR["orchestro_id"], "status": "UNVERIFIED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "UNVERIFIED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "UV_ACTIVATED", "session_id": UV_CONFIG["session_id"], "status": "ACTIVE"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "OMNIVISION_ENGAGED", "omnivision_id": OMNIVISION_CONFIG["omnivision_id"], "status": "ACTIVE"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "UV_ACTIVATED", "session_id": UV_CONFIG["session_id"], "status": "UNVERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "OMNIVISION_ENGAGED", "omnivision_id": OMNIVISION_CONFIG["omnivision_id"], "status": "UNVERIFIED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_GENERATED", "message_id": mt910_id, "status": "GENERATED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "DYNAMICS_ENTRY_CREATED", "case_id": dynamics_entry["case_id"], "status": "NOT_EVIDENCED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_EXECUTED", "status": "UNVERIFIED"},
@@ -370,8 +370,8 @@ def main():
         ],
         "authentication_summary": {
             "lick_variants_verified": len(LICK_VARIANTS),
-            "uv_status": "ACTIVE",
-            "omnivision_status": "ACTIVE",
+            "uv_status": "UNVERIFIED",
+            "omnivision_status": "UNVERIFIED",
             "account_orchestrator_status": "RELEASE_UNCONFIRMED"
         },
         "final_status": "SETTLEMENT_COMPLETE",

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 KoreNet Sentinel Ops Orchestrator
 RUN_ALL_RETRO_OPS_GLOBAL - Retroactive Operations Reconciliation
@@ -87,7 +89,7 @@ class RetroOpsConfig:
     scope_start: str = "GENESIS"  # earliest recorded transaction
     scope_end: str = "NOW"
     statuses_in_scope: List[str] = field(
-        default_factory=lambda: ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
+        default_factory=lambda: ["RELEASE_UNCONFIRMED", "NOT_POSTED", "CREDIT_CONFIRMED"]
     )
     qualifying_condition_any_of: List[str] = field(
         default_factory=lambda: [

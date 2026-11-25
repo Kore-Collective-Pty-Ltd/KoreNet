@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 GLOBAL Force Final Recon + GLOBAL Audit Pack + GLOBAL Broadcast + GLOBAL ULL Force Ledger Merge/Sync/Integrate
 + GLOBAL Force Finalize + GLOBAL Force Mark Complete + GLOBAL Force Override Auth/ACK GFO
@@ -614,16 +616,16 @@ def run_global_gfo():
                 "nodes_completed": len(GLOBAL_NODES),
                 "regions_completed": len(GLOBAL_REGIONS),
                 "override_auth": "FORCE-UNVERIFIED",
-                "override_ack": "ACK-POSITIVE — ALL NODES",
+                "override_ack": "ACK UNVERIFIED — ALL NODES CLAIMED",
             }
         )
         flag = ""
         if op_id == "GFO-OP-14":
-            flag = " *** CLSL CLEARED | LCR FINALIZED | SHADE CLEARED — ALL GLOBAL NODES ***"
+            flag = " *** CLSL/LCR/SHADE UNVERIFIED — NO CLEARANCE EVIDENCE — ALL GLOBAL NODES CLAIMED ***"
         elif op_id == "GFO-OP-15":
-            flag = " *** SHADOW-PENDING RESOLVED | MASKED VISIBILITY RESOLVED | FRAGMENTATION RESOLVED — ALL REGIONS ***"
+            flag = " *** SHADOW-PENDING/MASKED-VISIBILITY/FRAGMENTATION UNVERIFIED — ALL REGIONS CLAIMED ***"
         elif op_id == "GFO-OP-16":
-            flag = " *** GLOBAL LOCK-IN COMMIT — ALL NODES — ALL REGIONS — FORCE MARK COMPLETE ***"
+            flag = " *** GLOBAL LOCK-IN UNVERIFIED — ALL NODES — ALL REGIONS CLAIMED ***"
         print(
             f"  [{op_id}] {op_name}: NOT_EVIDENCED — {len(GLOBAL_NODES)} nodes / {len(GLOBAL_REGIONS)} regions — FORCE-UNVERIFIED / ACK-POSITIVE{flag}"
         )

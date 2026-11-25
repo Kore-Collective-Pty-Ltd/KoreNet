@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 GBCC Correspondent Bank Acknowledgment Enforcement
 ===================================================
@@ -996,7 +999,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
         if not self.transactions:
             print("\nNo qualifying transactions found.")
             return {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "message": "No qualifying transactions found",
                 "transactions_processed": 0,
             }

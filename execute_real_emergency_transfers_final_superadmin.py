@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 REAL EMERGENCY TRANSFERS - FINAL SUPERADMIN EXECUTION
 Medical Emergency: Luke - 150,000 EUR to Wise account
@@ -293,7 +296,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
                 confirmation = {
                     "description": "Luke EUR Transfer - FINAL SUPERADMIN EXECUTION",
                     "transfer_id": transaction_id,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "amount": LUKE_TRANSFER["amount"],
                     "currency": LUKE_TRANSFER["currency"],
                     "destination": LUKE_TRANSFER["destination"],
@@ -435,7 +438,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
                 confirmation = {
                     "description": "Lara USD Transfer - FINAL SUPERADMIN EXECUTION",
                     "transfer_id": transaction_id,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "amount": LARA_TRANSFER["amount"],
                     "currency": LARA_TRANSFER["currency"],
                     "destination": LARA_TRANSFER["destination"],
@@ -537,7 +540,7 @@ def main():
 
     if successful_methods:
         print(
-            f"🎉 SUCCESS! {len(successful_methods)} transfer(s) completed successfully:"
+            f"🎉 NOT_EVIDENCED! {len(successful_methods)} transfer(s) completed successfully:"
         )
         for method in successful_methods:
             result_data = results[method].get("result", {}) or results[method]
@@ -574,7 +577,7 @@ def main():
                 )
 
                 if amount > 0 and status != "null" and real_exec:
-                    print(f"   ✅ VERIFIED: Real transfer with non-zero amount")
+                    print(f"   ✅ UNVERIFIED: Real transfer with non-zero amount")
                 else:
                     print(f"   ⚠️ WARNING: May be mock transfer")
 

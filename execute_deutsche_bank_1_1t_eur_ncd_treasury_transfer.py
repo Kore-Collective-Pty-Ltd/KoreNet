@@ -582,7 +582,7 @@ def generate_all_lick_authentication():
         "masterSignature": hashlib.sha256(
             json.dumps(lick_results, separators=(",", ":")).encode()
         ).hexdigest(),
-        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "status": "UNCONFIRMED",
     }
 
 
@@ -609,7 +609,7 @@ def merge_all_ledgers():
         "totalLedgers": len(LEDGER_SYSTEMS),
         "masterMergeId": f"MASTER-MERGE-{uuid.uuid4().hex[:12].upper()}",
         "mergeTimestamp": merge_timestamp.isoformat(),
-        "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED",
+        "status": "UNCONFIRMED",
     }
 
 
@@ -649,7 +649,7 @@ def broadcast_to_ull_and_all_systems():
         "totalSystems": len(systems),
         "masterBroadcastId": f"BROADCAST-{uuid.uuid4().hex[:12].upper()}",
         "broadcastTimestamp": broadcast_timestamp.isoformat(),
-        "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
     }
 
 

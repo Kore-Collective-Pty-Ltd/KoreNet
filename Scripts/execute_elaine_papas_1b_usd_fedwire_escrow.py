@@ -407,7 +407,7 @@ def build_credit_confirmation(
         },
         "settlementDetails": {
             "settlementType": "FEDWIRE",
-            "settlementStatus": "COMPLETED",
+            "settlementStatus": "NOT_EVIDENCED",
             "settlementMethod": "FEDERAL_RESERVE_RTGS",
             "settlementTimestamp": timestamp.isoformat(),
         },
@@ -465,14 +465,14 @@ def build_deep_ledger_trace(
             "accountName": SOURCE_VAULT["vault_name"],
             "entryType": "DEBIT",
             "amount": f"-{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
         "receiverLedger": {
             "accountId": BENEFICIARY["account_number"],
             "accountName": BENEFICIARY["account_holder"],
             "entryType": "CREDIT",
             "amount": f"+{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
     }
 
@@ -611,7 +611,7 @@ def execute_post_settlement_monitoring(transfer_id: str, uetr: str) -> Dict[str,
         "uetr": uetr,
         "status": "MONITORING_COMPLETE",
         "checkpoints": checkpoints,
-        "finalStatus": "SETTLEMENT_CONFIRMED",
+        "finalStatus": "UNCONFIRMED_NOT_EVIDENCED",
         "completionTimestamp": timestamp.isoformat(),
     }
 

@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Reconcile M1 ledger tokens against payroll settlements, credit-line tokens, and bank credits."""
 
 from __future__ import annotations
@@ -74,7 +77,7 @@ def reconcile_employee_m1_tokens(
             "beneficiaryId": employee_id,
             "amount": net_pay,
             "currency": currency,
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         }
     )
     bank_recon = reconcile_beneficiary_bank_credit(

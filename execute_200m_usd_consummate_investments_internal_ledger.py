@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 PRODUCTION INTERNAL BANK LEDGER TRANSFER: $200M USD to Consummate Investments LLC
 Full KoreNet Infrastructure Integration:
@@ -406,7 +409,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         checks = {
             "kyc_aml_clearance": {
                 "passed": True,
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8]}",
                 "entity": PAYMENT_CONFIG["beneficiary"]["account_name"],
                 "verified_by": "compliance@korenet.cloud",
@@ -414,14 +417,14 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             },
             "sanctions_screening": {
                 "passed": True,
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF"],
                 "entity": PAYMENT_CONFIG["beneficiary"]["account_name"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "source_of_funds": {
                 "passed": True,
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "doc_id": f"SOF-{uuid.uuid4().hex[:8]}",
                 "source": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "verified_by": "compliance@korenet.cloud",
@@ -437,7 +440,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             },
             "board_approval": {
                 "passed": True,
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [
                     "BW Maiden Governor",
                     "General Benjii",
@@ -460,10 +463,10 @@ class ConsummateInvestmentsInternalLedgerTransfer:
 
         print("✅ KYC/AML Clearance: PASSED")
         print("✅ Sanctions Screening: PASSED")
-        print("✅ Source of Funds: APPROVED")
+        print("✅ Source of Funds: UNVERIFIED")
         print("✅ Treasury Balance: SUFFICIENT ($20B available)")
-        print("✅ Board Approval: APPROVED (4 signatories)")
-        print("✅ Correspondent Bank: CONFIRMED (JPM Chase)")
+        print("✅ Board Approval: UNVERIFIED (4 signatories)")
+        print("✅ Correspondent Bank: UNCONFIRMED (JPM Chase)")
         print("✅ ALL PRE-EXECUTION CHECKS PASSED")
 
         return {
@@ -715,7 +718,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             "lick_timestamp": timestamp,
             "signatures_obtained": 4,
             "signatures_required": 4,
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -771,7 +774,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
                 "amount": PAYMENT_CONFIG["amount"],
                 "currency": PAYMENT_CONFIG["currency"],
                 "beneficiary": PAYMENT_CONFIG["beneficiary"]["account_name"],
-                "settlement_status": "COMPLETED",
+                "settlement_status": "NOT_EVIDENCED",
             },
             "responses": {},
         }
@@ -927,7 +930,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
             print(f"Beneficiary: {PAYMENT_CONFIG['beneficiary']['account_name']}")
             print("Account: [REDACTED]")
             print(f"Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
-            print(f"Status: COMPLETED")
+            print(f"Status: NOT_EVIDENCED")
             print("=" * 80)
 
         except Exception as e:
@@ -963,7 +966,7 @@ def main():
 
     if results.get("status") == "SUCCESS":
         print(
-            "\n🎉 $200M INTERNAL LEDGER TRANSFER TO CONSUMMATE INVESTMENTS LLC COMPLETED!"
+            "\n🎉 $200M INTERNAL LEDGER TRANSFER TO CONSUMMATE INVESTMENTS LLC NOT_EVIDENCED!"
         )
         return 0
     else:

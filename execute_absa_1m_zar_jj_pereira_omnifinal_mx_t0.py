@@ -1004,7 +1004,7 @@ class ABSA1MZARJJPereiraOmniFinalMXExecutor:
         return {
             "payment_id": self.payment.payment_id,
             "phases_completed": [p["phase"] for p in phase_results],
-            "omnifinal_state": "MX_SETTLED",
+            "omnifinal_state": "UNCONFIRMED_NOT_EVIDENCED",
             "success": True,
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -1362,7 +1362,7 @@ OMNIFINAL MX T+0 SETTLEMENT
             "uetr": self.payment_data["uetr"],
             "trn": self.payment_data["trn"],
             "monitoring_type": "T0_POST_SETTLEMENT",
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "checks": {},
         }
 
@@ -1506,14 +1506,14 @@ OMNIFINAL MX T+0 SETTLEMENT
                 "posting_status": "NOT_POSTED",
             },
             "intermediate_hops": [
-                {"hop": 1, "system": "Investec Core Banking", "status": "COMPLETED"},
-                {"hop": 2, "system": "SAMOS RTGS", "status": "COMPLETED"},
-                {"hop": 3, "system": "ABSA Core Banking", "status": "COMPLETED"},
+                {"hop": 1, "system": "Investec Core Banking", "status": "UNVERIFIED"},
+                {"hop": 2, "system": "SAMOS RTGS", "status": "UNVERIFIED"},
+                {"hop": 3, "system": "ABSA Core Banking", "status": "UNVERIFIED"},
             ],
             "fund_location": {
                 "ledger_name": "ABSA_CLIENT_LEDGER",
                 "server": "absa-core-banking-za-01",
-                "inner_status": "AVAILABLE",
+                "inner_status": "NOT_EVIDENCED",
                 "state": "NOT_EVIDENCED",
                 "nearest_interface": "ABSA Internet Banking",
                 "viewable_system": "ABSA Online Portal",

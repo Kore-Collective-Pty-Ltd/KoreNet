@@ -345,7 +345,7 @@ def main():
         "api_response": api_response,
         "dynamics_entry": payload["dynamics_entry"],
         "settlement_status": "CREDIT_TO_BENEFICIARY_LEDGER",
-        "funds_status": "SPENDABLE",
+        "funds_status": "NOT_EVIDENCED",
     }
 
     # Generate audit trail
@@ -417,7 +417,7 @@ def main():
             },
         ],
         "final_status": "SETTLEMENT_COMPLETE",
-        "funds_status": "SPENDABLE",
+        "funds_status": "NOT_EVIDENCED",
     }
 
     # Generate proof of payment

@@ -603,7 +603,7 @@ class EscrowSmartContract:
             "tamper_lock": generate_certificate_hash(f"{self.escrow_id}-RELEASE_UNCONFIRMED"),
         }
 
-        self.status = "RELEASED"
+        self.status = "RELEASE_UNCONFIRMED"
         self.orchestrator.register_stage("ESCROW_RELEASED", "NOT_EVIDENCED", release)
 
         print(f"[ESCROW] Released: {self.escrow_id}")

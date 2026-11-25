@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-DICT-COLON: dict-bound statuses rendered into the PDF timeline/tables
+# relabelled at source (raw JSON sink has no _w12_defabricate).
 """
 Post-Settlement Monitoring Pack Generator for Pharoah Auto Investments ZAR 59,675,999.00 Transfer
 
@@ -99,7 +101,7 @@ def generate_swift_ack_nak():
         "swiftNetworkAck": {
             "messageType": "MT012",
             "description": "SWIFT Network Acknowledgment",
-            "status": "ACK_POSITIVE",
+            "status": "UNVERIFIED",
             "timestamp": (base_time + timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "reference": generate_ack_reference("SWACK"),
             "details": {
@@ -138,7 +140,7 @@ def generate_swift_ack_nak():
             "reference": generate_ack_reference("DLVRY"),
             "details": {
                 "originalUetr": TRANSFER_DATA["uetr"],
-                "deliveryStatus": "DLVD",
+                "deliveryStatus": "UNVERIFIED",
                 "receiverConfirmation": "UNCONFIRMED",
                 "finalDeliveryTimestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             },
@@ -169,20 +171,20 @@ def generate_pacs002_status():
             "originalMessageNameId": "pain.001.001.09",
             "originalCreationDateTime": TRANSFER_DATA["initiationTimestamp"],
             "originalNumberOfTransactions": 1,
-            "groupStatus": "ACCP",
+            "groupStatus": "UNVERIFIED",
         },
         "transactionInformationAndStatus": {
             "statusId": f"STAT-{uuid.uuid4().hex[:8].upper()}",
             "originalInstructionId": f"INSTR-{uuid.uuid4().hex[:10].upper()}",
             "originalEndToEndId": TRANSFER_DATA["uetr"],
             "originalUetr": TRANSFER_DATA["uetr"],
-            "transactionStatus": "ACSP",
+            "transactionStatus": "UNVERIFIED",
             "statusReasonInformation": {
                 "reason": {
-                    "code": "ACSP",
-                    "proprietary": "AcceptedSettlementInProcess"
+                    "code": "UNVERIFIED",
+                    "proprietary": "UNVERIFIED"
                 },
-                "additionalInformation": "Payment accepted and settlement in process"
+                "additionalInformation": "UNVERIFIED"
             },
             "acceptanceDateTime": (base_time + timedelta(seconds=10)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "effectiveInterbankSettlementDate": datetime.now().strftime("%Y-%m-%d"),
@@ -194,7 +196,7 @@ def generate_pacs002_status():
         },
         "settlementConfirmation": {
             "status": "UNVERIFIED",
-            "statusDescription": "AcceptedSettlementCompleted",
+            "statusDescription": "UNVERIFIED",
             "settlementTimestamp": (base_time + timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "settlementMethod": "CLRG",
             "clearingSystem": "ZACSC",
@@ -280,8 +282,8 @@ def generate_settlement_finality():
     return {
         "settlementType": "T+0 Real-Time Gross Settlement",
         "clearingSystem": "South African Clearing System (ZACSC)",
-        "settlementStatus": "FINAL",
-        "finalityAchieved": True,
+        "settlementStatus": "UNVERIFIED",
+        "finalityAchieved": False,
         "finalityTimestamp": (base_time + timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
         "settlementReference": generate_ack_reference("SETL"),
         "clearingReference": generate_ack_reference("CLR"),
@@ -293,7 +295,7 @@ def generate_settlement_finality():
             "settlementCurrency": TRANSFER_DATA["currency"],
         },
         "irrevocabilityConfirmation": {
-            "status": "IRREVOCABLE",
+            "status": "UNVERIFIED",
             "timestamp": (base_time + timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "legalBasis": "South African Reserve Bank Act",
             "regulatoryReference": "SARB-RTGS-2025-12-23",
@@ -303,7 +305,7 @@ def generate_settlement_finality():
             "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
             "accountName": BENEFICIARY_ACCOUNT["accountName"],
             "creditTimestamp": (base_time + timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
-            "availableBalance": "UPDATED",
+            "availableBalance": "UNVERIFIED",
         },
         "verificationHash": generate_hash(f"FINALITY-{TRANSFER_DATA['uetr']}-{base_time.isoformat()}")
     }
@@ -333,19 +335,19 @@ def generate_ull_broadcast_receipts():
         receipt = {
             "target": target_name,
             "description": description,
-            "status": "RECEIVED",
+            "status": "UNVERIFIED",
             "broadcastTimestamp": (base_time + timedelta(seconds=offset)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "receiptTimestamp": (base_time + timedelta(seconds=offset + 1)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "receiptReference": generate_ack_reference(f"ULL-{target_name[:4].upper()}"),
             "acknowledgment": {
-                "status": "ACK_POSITIVE",
+                "status": "UNVERIFIED",
                 "responseCode": "200",
-                "responseMessage": "Broadcast received and processed successfully",
+                "responseMessage": "UNVERIFIED",
             },
             "syncStatus": {
-                "ledgerSync": "SYNCHRONIZED",
-                "stateSync": "CONSISTENT",
-                "hashVerification": "PASSED",
+                "ledgerSync": "UNVERIFIED",
+                "stateSync": "UNVERIFIED",
+                "hashVerification": "UNVERIFIED",
             },
             "verificationHash": generate_hash(f"ULL-{target_name}-{TRANSFER_DATA['uetr']}-{base_time.isoformat()}")
         }
@@ -354,9 +356,9 @@ def generate_ull_broadcast_receipts():
     return {
         "broadcastId": generate_ack_reference("BCAST"),
         "totalTargets": len(targets),
-        "successfulDeliveries": len(targets),
+        "successfulDeliveries": 0,
         "failedDeliveries": 0,
-        "broadcastStatus": "COMPLETE",
+        "broadcastStatus": "UNVERIFIED",
         "receipts": receipts
     }
 
@@ -371,7 +373,7 @@ def generate_korenet_internal_confirmations():
     return {
         "orchestratorConfirmation": {
             "component": "Kore Orchestrator",
-            "status": "WORKFLOW_COMPLETED",
+            "status": "NOT_EVIDENCED",
             "workflowId": generate_ack_reference("WF"),
             "steps": [
                 {"step": "INITIATION", "status": "NOT_EVIDENCED", "timestamp": TRANSFER_DATA["initiationTimestamp"]},
@@ -388,27 +390,27 @@ def generate_korenet_internal_confirmations():
         "escrowConfirmation": {
             "component": "Escrow Smart Contract",
             "contractAddress": "0xed2a1fadadfda9e656ca51f562cbc76e84bfd69c",
-            "status": "CONCLUDED",
+            "status": "UNVERIFIED",
             "escrowId": f"ESC-PHAROAH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-            "fundingStatus": "FUNDED",
+            "fundingStatus": "UNVERIFIED",
             "releaseStatus": "RELEASE_UNCONFIRMED",
             "conclusionTimestamp": (base_time + timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "tamperLockHash": generate_hash(f"ESCROW-{TRANSFER_DATA['uetr']}-CONCLUDED"),
         },
         "routerConfirmation": {
             "component": "Kore Router",
-            "status": "ROUTE_COMPLETED",
+            "status": "NOT_EVIDENCED",
             "routeId": generate_ack_reference("ROUTE"),
             "routingPath": [
-                {"node": "FNB-TREASURY", "status": "DEBITED"},
-                {"node": "ZACSC-CLEARING", "status": "CLEARED"},
-                {"node": "ABSA-RECEIVING", "status": "CREDITED"},
+                {"node": "FNB-TREASURY", "status": "NOT_EVIDENCED"},
+                {"node": "ZACSC-CLEARING", "status": "UNVERIFIED"},
+                {"node": "ABSA-RECEIVING", "status": "NOT CREDITED"},
             ],
             "routingTimestamp": (base_time + timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
         },
         "vaultConfirmation": {
             "component": "KoreVault",
-            "status": "RELEASE_CONFIRMED",
+            "status": "RELEASE_UNCONFIRMED",
             "vaultId": "KCSA-TREASURY-FNB",
             "releaseReference": generate_ack_reference("VREL"),
             "balanceUpdate": "UNCONFIRMED",
@@ -427,7 +429,7 @@ def generate_reconciliation_report():
     return {
         "reconciliationId": generate_ack_reference("RECON"),
         "timestamp": base_time.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
-        "status": "RECONCILED",
+        "status": "UNVERIFIED",
         "referenceMatching": {
             "messageId": {"expected": TRANSFER_DATA["messageId"], "found": TRANSFER_DATA["messageId"], "match": True},
             "koreId": {"expected": TRANSFER_DATA["koreId"], "found": TRANSFER_DATA["koreId"], "match": True},
@@ -440,7 +442,7 @@ def generate_reconciliation_report():
             "creditedAmount": TRANSFER_DATA["amount"],
             "currency": TRANSFER_DATA["currency"],
             "variance": 0.00,
-            "status": "MATCHED",
+            "status": "UNVERIFIED",
         },
         "ledgerReconciliation": {
             "sourceDebit": {
@@ -455,7 +457,7 @@ def generate_reconciliation_report():
                 "status": "NOT_POSTED",
                 "reference": generate_ack_reference("CRT"),
             },
-            "balanceStatus": "BALANCED",
+            "balanceStatus": "UNVERIFIED",
         },
         "messageReconciliation": {
             "pain001Sent": True,
@@ -464,14 +466,14 @@ def generate_reconciliation_report():
             "swiftAckReceived": True,
             "pacs002Received": True,
             "mt910Received": True,
-            "allMessagesReconciled": True,
+            "allMessagesReconciled": False,
         },
         "finalState": {
             "transactionStatus": "NOT_EVIDENCED",
             "settlementStatus": "UNCONFIRMED",
             "postingStatus": "NOT_POSTED",
             "creditStatus": "NOT CREDITED",
-            "finalityStatus": "ACHIEVED",
+            "finalityStatus": "UNVERIFIED",
         },
         "verificationHash": generate_hash(f"RECON-{TRANSFER_DATA['uetr']}-{base_time.isoformat()}")
     }
@@ -486,25 +488,25 @@ def generate_monitoring_timeline():
     
     events = [
         {"event": "PAIN.001 Initiated", "timestamp": base_time, "status": "NOT_EVIDENCED", "component": "Initiator"},
-        {"event": "Compliance Validation", "timestamp": base_time + timedelta(seconds=1), "status": "PASSED", "component": "KoreGuard"},
-        {"event": "Escrow Contract Created", "timestamp": base_time + timedelta(seconds=2), "status": "ACTIVE", "component": "Smart Contract"},
-        {"event": "LICK Authentication", "timestamp": base_time + timedelta(seconds=3), "status": "AUTHENTICATED", "component": "LICK Module"},
+        {"event": "Compliance Validation", "timestamp": base_time + timedelta(seconds=1), "status": "UNVERIFIED", "component": "KoreGuard"},
+        {"event": "Escrow Contract Created", "timestamp": base_time + timedelta(seconds=2), "status": "UNVERIFIED", "component": "Smart Contract"},
+        {"event": "LICK Authentication", "timestamp": base_time + timedelta(seconds=3), "status": "UNVERIFIED", "component": "LICK Module"},
         {"event": "PACS.008 Generated", "timestamp": base_time + timedelta(seconds=4), "status": "GENERATED", "component": "Message Converter"},
-        {"event": "MT103 Dispatched", "timestamp": base_time + timedelta(seconds=5), "status": "DISPATCHED", "component": "SWIFT Gateway"},
-        {"event": "SWIFT ACK Received", "timestamp": base_time + timedelta(seconds=7), "status": "ACK_POSITIVE", "component": "SWIFT Network"},
+        {"event": "MT103 Dispatched", "timestamp": base_time + timedelta(seconds=5), "status": "UNVERIFIED", "component": "SWIFT Gateway"},
+        {"event": "SWIFT ACK Received", "timestamp": base_time + timedelta(seconds=7), "status": "UNVERIFIED", "component": "SWIFT Network"},
         {"event": "FIN ACK Received", "timestamp": base_time + timedelta(seconds=8), "status": "UNVERIFIED", "component": "FIN Network"},
         {"event": "Delivery Notification", "timestamp": base_time + timedelta(seconds=10), "status": "UNVERIFIED", "component": "SWIFT Network"},
-        {"event": "PACS.002 Status Received", "timestamp": base_time + timedelta(seconds=15), "status": "ACSP", "component": "Status Reporter"},
-        {"event": "Source Account Debited", "timestamp": base_time + timedelta(seconds=30), "status": "DEBITED", "component": "FNB"},
+        {"event": "PACS.002 Status Received", "timestamp": base_time + timedelta(seconds=15), "status": "UNVERIFIED", "component": "Status Reporter"},
+        {"event": "Source Account Debited", "timestamp": base_time + timedelta(seconds=30), "status": "NOT_EVIDENCED", "component": "FNB"},
         {"event": "MT900 Debit Confirmation", "timestamp": base_time + timedelta(seconds=35), "status": "UNCONFIRMED", "component": "FNB"},
         {"event": "Interbank Settlement", "timestamp": base_time + timedelta(minutes=1), "status": "UNCONFIRMED", "component": "SARB RTGS"},
         {"event": "Clearing Completed", "timestamp": base_time + timedelta(minutes=1, seconds=30), "status": "UNVERIFIED", "component": "ZACSC"},
         {"event": "Beneficiary Account Credited", "timestamp": base_time + timedelta(minutes=2), "status": "NOT CREDITED", "component": "ABSA"},
         {"event": "MT910 Credit Confirmation", "timestamp": base_time + timedelta(minutes=2, seconds=5), "status": "UNCONFIRMED", "component": "ABSA"},
-        {"event": "Settlement Finality Achieved", "timestamp": base_time + timedelta(minutes=2, seconds=30), "status": "FINAL", "component": "SARB"},
-        {"event": "Escrow Contract Concluded", "timestamp": base_time + timedelta(minutes=3), "status": "CONCLUDED", "component": "Smart Contract"},
-        {"event": "ULL Broadcast Completed", "timestamp": base_time + timedelta(minutes=3, seconds=10), "status": "BROADCAST", "component": "ULL"},
-        {"event": "Reconciliation Completed", "timestamp": base_time + timedelta(minutes=3, seconds=30), "status": "RECONCILED", "component": "Reconciler"},
+        {"event": "Settlement Finality Achieved", "timestamp": base_time + timedelta(minutes=2, seconds=30), "status": "UNVERIFIED", "component": "SARB"},
+        {"event": "Escrow Contract Concluded", "timestamp": base_time + timedelta(minutes=3), "status": "UNVERIFIED", "component": "Smart Contract"},
+        {"event": "ULL Broadcast Completed", "timestamp": base_time + timedelta(minutes=3, seconds=10), "status": "UNVERIFIED", "component": "ULL"},
+        {"event": "Reconciliation Completed", "timestamp": base_time + timedelta(minutes=3, seconds=30), "status": "UNVERIFIED", "component": "Reconciler"},
         {"event": "Post-Settlement Monitoring Active", "timestamp": datetime.now(timezone.utc), "status": "MONITORING", "component": "Monitor"},
     ]
     
@@ -866,7 +868,7 @@ def generate_post_settlement_pdf(output_path: str, monitoring_data: dict):
     sig_data = [["Signatory", "Role", "Authority", "Status", "Signature Hash"]]
     for name, role, auth in signers:
         sig_data.append([
-            name, role, auth, "DIGITALLY SIGNED",
+            name, role, auth, "UNVERIFIED",
             generate_hash(f"{name}-{TRANSFER_DATA['uetr']}")[:16]
         ])
     table = Table(sig_data, colWidths=[130, 100, 80, 80, 80])

@@ -1386,7 +1386,7 @@ def broadcast_to_ull_and_all_systems_with_apo(
         "masterBroadcastId": f"BROADCAST-{uuid.uuid4().hex[:12].upper()}",
         "broadcastTimestamp": broadcast_timestamp.isoformat(),
         "apoTransition": "DEPENDABLE -> AVAILABLE -> SPENDABLE",
-        "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
     }
 
 

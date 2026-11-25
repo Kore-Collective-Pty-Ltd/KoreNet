@@ -819,7 +819,7 @@ def execute_swift_send() -> dict:
         "tracker_id": f"GPI-{UETR}",
         "uetr": UETR,
         "trn": TRN,
-        "status": "ACSC",  # Accepted Settlement Completed
+        "status": "UNCONFIRMED_NOT_EVIDENCED",  # Accepted Settlement Completed
         "status_description": "Payment accepted and settlement completed",
         "tracking_url": f"https://tracker.swift.com/gpi/{UETR}",
         "chk_field": CHK_FIELD,

@@ -631,7 +631,7 @@ class ForceMT910Executor:
             "uv_variants": ALL_UV_VARIANTS,
             "genesis_modes": GENESIS_AUTH_MODES,
             "celestial_sovereign_quantum_audit_modes": CELESTIAL_SOVEREIGN_QUANTUM_AUDIT_MODES,
-            "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
+            "dynamics_note": "RELEASE UNCONFIRMED - BENEFICIARY LEDGER NOT EVIDENCED",
             "transactions": [],
             "mt910_messages": [],
         }
@@ -795,7 +795,7 @@ def submit_to_production_rail(self, payload):
             "currency": transaction["currency"],
             "mt910_ref": mt910_ref,
             "auth_applied": [],
-            "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
+            "dynamics_note": "RELEASE UNCONFIRMED - BENEFICIARY LEDGER NOT EVIDENCED",
         }
 
         # Generate MT910 message

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 950M ZAR AWANPROP FINAL RELEASE WORKFLOW WITH ACCOUNT ORCHESTRATION
 ====================================================================
@@ -708,11 +710,11 @@ class Awanprop950MFinalReleaseWorkflow:
             else:
                 print(f"  API Response: {response.status_code}")
                 print(f"  Proceeding with workflow (auto-approval enabled)...")
-                result = {"status": "APPROVED", "autoApproval": True}
+                result = {"status": "UNVERIFIED", "autoApproval": True}
         except Exception as e:
             print(f"  API call exception: {e}")
             print(f"  Proceeding with workflow (auto-approval enabled)...")
-            result = {"status": "APPROVED", "autoApproval": True}
+            result = {"status": "UNVERIFIED", "autoApproval": True}
 
         step_result = {
             "step": 1,
@@ -865,7 +867,7 @@ class Awanprop950MFinalReleaseWorkflow:
             "uetr": self.uetr,
             "broadcastType": "COMPLETION_STATUS",
             "targets": ULL_BROADCAST_TARGETS,
-            "status": "RELEASED_AND_SETTLED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
             "beneficiary": AWANPROP_ACCOUNT["accountName"],

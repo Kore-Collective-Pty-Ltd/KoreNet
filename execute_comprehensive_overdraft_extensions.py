@@ -424,7 +424,7 @@ def allocate_credit_from_pool(account: Dict[str, Any]) -> Dict[str, Any]:
         if response.status_code == 200:
             api_result = response.json()
             result["status"] = "DISPATCHED_UNCONFIRMED"
-            result["dispatch_status"] = "ACKNOWLEDGED"
+            result["dispatch_status"] = "NOT_EVIDENCED"
             result["api_response"] = api_result
             result["pool_available_capacity"] = api_result.get("poolAvailableCapacity")
             result["pool_utilization_rate"] = api_result.get("poolUtilizationRate")

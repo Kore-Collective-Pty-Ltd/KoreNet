@@ -263,7 +263,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "account": f"Beneficiary: /{BENEFICIARY['account_number']} {BENEFICIARY['account_holder']}",
             "entry_type": "MT103 INCOMING (Field 59: /87990737895 VOOC EDUCATIONAL SERVICES PVT LTD)",
             "amount": f"USD {AMOUNT:,.2f}",
-            "status": "ACSC (AcceptedSettlementCompleted)",
+            "status": "UNCONFIRMED_NOT_EVIDENCED (AcceptedSettlementCompleted)",
             "balance": "N/A (message layer — not a balance ledger)",
             "visibility": "VISIBLE TO SWIFT OPERATIONS",
             "who_sees_it": [
@@ -345,7 +345,7 @@ def run_deep_trace() -> Dict[str, Any]:
             "server": "DB-FFM-CORE-01",
             "account": "DE89370400440532013000 (Kore Collective Treasury)",
             "entry": "DEBIT USD 1,000,000,000.00",
-            "status": "NOT_POSTED / DEBITED",
+            "status": "NOT_POSTED / UNCONFIRMED_NOT_EVIDENCED",
             "who_sees_it": [
                 "Deutsche Bank GTB Relationship Manager — Kore Collective account team",
                 "Deutsche Bank Treasury Operations Frankfurt",
@@ -892,7 +892,7 @@ def main():
             "server": "DB-FFM-CORE-01",
             "account": f"{SOURCE['account_number']} (Kore Collective Treasury)",
             "entry": f"DEBIT USD {AMOUNT:,.2f}",
-            "status": "NOT_POSTED / DEBITED",
+            "status": "NOT_POSTED / UNCONFIRMED_NOT_EVIDENCED",
             "who_sees_it": [
                 "Deutsche Bank GTB Relationship Manager",
                 "Deutsche Bank Treasury Operations Frankfurt",

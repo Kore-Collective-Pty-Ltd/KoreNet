@@ -884,7 +884,7 @@ def generate_post_settlement_monitoring(
         "settlementFinality": {
             "settlementType": "T+0 Real-Time Gross Settlement",
             "clearingSystem": clearing_system,
-            "settlementStatus": "FINAL",
+            "settlementStatus": "NOT_EVIDENCED",
             "finalityAchieved": True,
             "finalityTimestamp": (base_time + timedelta(minutes=3)).strftime(
                 "%Y-%m-%dT%H:%M:%S.%f"
@@ -892,7 +892,7 @@ def generate_post_settlement_monitoring(
             + "Z",
             "settlementReference": generate_ack_reference("SETL"),
             "irrevocabilityConfirmation": {
-                "status": "IRREVOCABLE",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "legalBasis": legal_basis,
             },
             "verificationHash": generate_hash(

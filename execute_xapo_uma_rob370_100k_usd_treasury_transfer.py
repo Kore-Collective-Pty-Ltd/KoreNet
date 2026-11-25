@@ -1408,7 +1408,7 @@ UMA Network
                 "level_6": {"downstream": "ACTIVE", "fund_location": "$rob370@uma.me"},
             },
             "sender_ledger": {
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "amount": -result.amount,
                 "currency": result.currency,
                 "balance_reconciled": True,

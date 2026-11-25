@@ -541,7 +541,7 @@ def generate_traces(payment: Dict, kore_id: str, uetr: str) -> Dict:
             "intermediary": "CHAPS (Bank of England)",
             "beneficiary_bank": payment["bank_name"],
             "beneficiary_swift": payment["bic"],
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "NOT_EVIDENCED",
         },
     }
 
@@ -684,7 +684,7 @@ def execute_payment():
         "settlement": {
             "type": "T+0_FLASH",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
-            "finality": "IRREVOCABLE",
+            "finality": "UNCONFIRMED_NOT_EVIDENCED",
             "clearing_system": "CHAPS",
         },
         "blockchain_anchor": grpc_result["blockchain_anchor"],
@@ -702,8 +702,8 @@ def execute_payment():
         "visibility_status": {
             "VISIBLE": True,
             "DEPENDABLE": True,
-            "AVAILABLE": True,
-            "SPENDABLE": True,
+            "AVAILABLE": False,
+            "SPENDABLE": False,
         },
     }
 
@@ -723,8 +723,8 @@ def execute_payment():
     print(f"  Bank: {PAYMENT['bank_name']} ({PAYMENT['bic']})")
     print(f"  Account: {PAYMENT['account_number']}")
     print(f"  IBAN: {PAYMENT['iban']}")
-    print(f"  Status: SUCCESS")
-    print(f"  Settlement: T+0 FLASH SETTLED")
+    print(f"  Status: UNCONFIRMED")
+    print(f"  Settlement: T+0 UNCONFIRMED_NOT_EVIDENCED")
     print(f"  Blockchain Anchor: {grpc_result['blockchain_anchor'][:32]}...")
     print(f"\n  Output Directory: {output_dir}/")
     print("=" * 80)

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute 3 Urgent SEPA Transfers with GBCC Monitoring - Parallel 49 Mode
 From Barclays Treasury to:
@@ -609,7 +611,7 @@ def execute_sepa_transfer(transfer: Dict[str, Any], output_dir: str) -> Dict[str
     print(f"  - LICK Signature: {lick_sig[:32]}...")
 
     print("\nStep 8: Execute Transfer...")
-    execution_status = ["ACK", "VALIDATED", "DISPATCHED", "EXECUTED", "CONFIRMED"]
+    execution_status = ["ACK", "VALIDATED", "DISPATCHED", "UNVERIFIED", "UNCONFIRMED"]
     for status in execution_status:
         print(
             f"  [{datetime.now(timezone.utc).strftime('%H:%M:%S.%f')[:-3]}] Status: {status}"

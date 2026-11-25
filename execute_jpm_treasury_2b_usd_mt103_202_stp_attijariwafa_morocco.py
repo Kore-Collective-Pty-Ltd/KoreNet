@@ -665,7 +665,7 @@ class EscrowSmartContract:
         for signer in self.signers:
             logger.info(f"  Signer: {signer['name']} ({signer['role']}) - SIGNED")
 
-        self.status = "RELEASED"
+        self.status = "RELEASE_UNCONFIRMED"
         logger.info(f"  Escrow Status: {self.status}")
 
         return {
@@ -952,7 +952,7 @@ def step10_post_settlement_workflow() -> Dict[str, Any]:
         "apo_state_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "current_ledger_state": LedgerState.UNVERIFIED.value,
         "current_apo_state": APOStatus.NOT_EVIDENCED.value,
-        "funds_status": "NOT CREDITED - AVAILABLE - NOT_EVIDENCED",
+        "funds_status": "NOT CREDITED - NOT_EVIDENCED - NOT_EVIDENCED",
         "settlement_finality": "ACHIEVED",
         "timestamp": TIMESTAMP.isoformat(),
     }
@@ -1187,7 +1187,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
         "uetr_claimable_by_receiver": True,
         "uetr_claimable_by_receiver_bank": True,
         "gpi_service_type": "gCCT",
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "status_description": "Accepted Settlement Completed",
         "receiver_can_search_via_gpi": True,
         "receiver_bank_can_claim_via_gpi": True,
@@ -1620,7 +1620,7 @@ def build_uip_visible() -> Dict[str, Any]:
             "permanently_visible": True,
             "searchable_by_receiver": True,
             "claimable_by_receiver_bank": True,
-            "status": "ACSC - Accepted Settlement Completed",
+            "status": "UNCONFIRMED_NOT_EVIDENCED - Accepted Settlement Completed",
         },
         "pep_confirmation": {
             "originator_pep_status": "NOT_PEP",
@@ -1859,9 +1859,9 @@ def post_settlement_monitoring() -> Dict[str, Any]:
         "kore_id": KORE_ID,
         "signals": signals,
         "all_signals_green": all_green,
-        "settlement_status": "ACSC",
+        "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
         "settlement_description": "Accepted Settlement Completed",
-        "funds_status": "NOT CREDITED - AVAILABLE - NOT_EVIDENCED",
+        "funds_status": "NOT CREDITED - NOT_EVIDENCED - NOT_EVIDENCED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 

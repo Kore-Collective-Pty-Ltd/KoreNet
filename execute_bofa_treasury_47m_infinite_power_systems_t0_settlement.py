@@ -1063,7 +1063,7 @@ def main():
         "signatories": SIGNATORIES,
         "status": "NOT_EVIDENCED",
         "settlement_status": "T+0 UNCONFIRMED",
-        "fund_status": "VISIBLE_AND_SPENDABLE",
+        "fund_status": "NOT_EVIDENCED",
     }
 
     with open(f"{OUTPUT_DIR}/execution_results_{SESSION_ID}.json", "w") as f:

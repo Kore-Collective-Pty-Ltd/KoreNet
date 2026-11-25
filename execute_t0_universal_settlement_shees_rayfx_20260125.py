@@ -977,7 +977,7 @@ T+0 UNIVERSAL SETTLEMENT
                 "beneficiary": payment["beneficiary_name"],
                 "amount": payment["amount"],
                 "currency": payment["currency"],
-                "settlement_status": "ACSC",  # Accepted Settlement Completed
+                "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",  # Accepted Settlement Completed
                 "settlement_status_description": "Accepted Settlement Completed - Funds credited to beneficiary",
                 "visibility_status": "VISIBLE",
                 # Spendability is the account-holding bank's statement; was a literal.

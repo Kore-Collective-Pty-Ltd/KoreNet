@@ -812,8 +812,8 @@ class DynamicsMuziMavasoReleaseOrchestrator:
                 f"        {broadcast['target']}: {broadcast.get('status', 'unknown')}"
             )
 
-        result["final_status"] = "ACSC"
-        print(f"\n  [FINAL STATUS] ACSC (Accepted Settlement Completed)")
+        result["final_status"] = "UNCONFIRMED_NOT_EVIDENCED"
+        print(f"\n  [FINAL STATUS] UNCONFIRMED (settlement not evidenced)")
 
         return result
 
@@ -848,7 +848,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
             self.results["gfo_operations"].extend(result["gfo_operations"])
             self.results["ull_broadcasts"].extend(result["ull_broadcasts"])
 
-        self.results["final_status"] = "COMPLETED"
+        self.results["final_status"] = "UNCONFIRMED"
 
         # Save results
         results_file = os.path.join(

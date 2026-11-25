@@ -182,7 +182,7 @@ PAYMENTS: List[Dict[str, Any]] = [
         },
         "current_status": {
             "boa_cashpro_ack": "ACK_RECEIVED",
-            "beneficiary_status": "CREDITED",
+            "beneficiary_status": "UNCONFIRMED",
             "ledger": "SETTLED",
             "apo": "SPENDABLE",
             "ull_broadcast": "16/16",

@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 import requests
 
 #!/usr/bin/env python3
@@ -883,35 +886,35 @@ BENEFICIARY NAME
                 "node_type": "Vault",
                 "node_id": txn.vault_id,
                 "node_name": f"{txn.provider} Origin Vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 2,
                 "node_type": "Nostro",
                 "node_id": f"NOSTRO-{txn.provider}-{uuid.uuid4().hex[:8]}",
                 "node_name": f"{txn.provider} Nostro Account",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 3,
                 "node_type": "Settlement",
                 "node_id": f"SETTLE-POOL-{uuid.uuid4().hex[:8]}",
                 "node_name": "KoreNet Settlement Pool",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 4,
                 "node_type": "CommonAccount",
                 "node_id": "KORENET-COMMON-ACCOUNT",
                 "node_name": "KoreNet Common Account",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 5,
                 "node_type": "Beneficiary",
                 "node_id": txn.destination_account,
                 "node_name": txn.beneficiary_name,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -955,11 +958,11 @@ BENEFICIARY NAME
             esc_ull_map={
                 "esc_anchor_id": apo_record.esc_anchor_id if apo_record else "",
                 "ull_rid": apo_record.ull_rid_broadcast_id if apo_record else "",
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
             },
             transformation_record={
                 "from_state": "INVISIBLE",
-                "to_state": apo_record.current_state if apo_record else "SPENDABLE",
+                "to_state": apo_record.current_state if apo_record else "NOT_EVIDENCED",
                 "transformation_method": "OMEGA_PRIME_INFINITY_APO",
             },
             compliance={
@@ -968,7 +971,7 @@ BENEFICIARY NAME
                 "kyc_verified": True,
                 "sanctions_cleared": True,
                 "basel_compliance_level": "TIER_1",
-                "fatf_compliance_status": "COMPLIANT",
+                "fatf_compliance_status": "UNVERIFIED",
                 "pid_codes": [
                     f"PID-PRIMARY-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
                     f"PID-SECONDARY-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
@@ -1233,7 +1236,7 @@ BENEFICIARY NAME
                 "currency": txn.currency,
                 "beneficiary_name": txn.beneficiary_name,
                 "beneficiary_account": txn.destination_account,
-                "posting_instructions": f"Post to Common Account and mark as SPENDABLE. UETR: {txn.uetr}",
+                "posting_instructions": f"Post to Common Account and mark as NOT_EVIDENCED. UETR: {txn.uetr}",
                 "lick_signature": apo_record.lick_chain_signature if apo_record else "",
             },
             visibility_confirm={

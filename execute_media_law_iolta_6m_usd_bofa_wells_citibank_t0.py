@@ -1216,7 +1216,7 @@ def generate_post_settlement_monitoring(
         "settlementFinality": {
             "settlementType": "T+0 Critical Emergency",
             "clearingSystem": "FEDWIRE",
-            "settlementStatus": "FINAL",
+            "settlementStatus": "NOT_EVIDENCED",
             "finalityAchieved": True,
             "finalityTimestamp": base_time.isoformat(),
         },

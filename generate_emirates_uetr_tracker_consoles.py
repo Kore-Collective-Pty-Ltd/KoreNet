@@ -132,7 +132,7 @@ class UETRTrackerConsoleGenerator:
                 "timestamp": "2025-10-01 22:40:17.360 UTC",
                 "institution": "KoreNet Sovereign Vault",
                 "bic": "KORENETXXX",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "amount": transfer_data["amount"],
             },
             {
@@ -164,7 +164,7 @@ class UETRTrackerConsoleGenerator:
                 "timestamp": "2025-10-01 22:40:26.890 UTC",
                 "institution": "Emirates Islamic Bank Final",
                 "bic": "MEBLAEADXXX",
-                "status": "CREDITED",
+                "status": "UNCONFIRMED",
                 "amount": transfer_data["amount"],
             },
         ]

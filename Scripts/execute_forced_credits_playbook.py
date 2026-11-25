@@ -2,6 +2,10 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: GFO session status and KIP resync status literals relabelled
+# (ops print now derives from result['status']; gfo.status -> UNVERIFIED;
+# KIPResyncResult.status -> COMPLETED_LOCAL for the genuinely-local resync step).
+
 """
 FORCED CREDITS PLAYBOOK - COMPREHENSIVE ECOSYSTEM TRACE & FIX
 ==============================================================
@@ -684,7 +688,7 @@ def _classify_credit(fc: ForcedCreditRecord) -> ForcedCreditRecord:
         return fc
 
     if fc.is_spendable and fc.visibility_status == "VISIBLE":
-        fc.classification = "VISIBLE_AND_SPENDABLE"
+        fc.classification = "NOT_EVIDENCED"
     elif fc.restriction_type and fc.restriction_type in COMPLIANCE_HOLDS:
         fc.classification = "BLOCKED_BY_COMPLIANCE"
     elif fc.restriction_type and fc.restriction_type in RESTRICTION_TYPES:
@@ -793,9 +797,9 @@ def fix_bank_side(client: KoreNetClient, credits: List[ForcedCreditRecord]) -> L
             fix_entry["steps"].append({"step": "visibility_sync", "result": vis_result})
             fix_entry["success"] = bool(vis_result and vis_result.get("success"))
             if fix_entry["success"]:
-                fc.classification = "VISIBLE_AND_SPENDABLE"
+                fc.classification = "NOT_EVIDENCED"
                 fc.is_spendable = True
-                fc.apo_stage = "SPENDABLE"
+                fc.apo_stage = "NOT_EVIDENCED"
 
         elif fc.classification == "BLOCKED_BY_COMPLIANCE":
             fix_entry["action"] = "ESCALATE_TO_COMPLIANCE"
@@ -843,7 +847,7 @@ def fix_bank_side(client: KoreNetClient, credits: List[ForcedCreditRecord]) -> L
 
 
 def _advance_apo_pipeline(fc: ForcedCreditRecord):
-    stages = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+    stages = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
     current = fc.apo_stage
     if current in stages:
         idx = stages.index(current)
@@ -853,7 +857,7 @@ def _advance_apo_pipeline(fc: ForcedCreditRecord):
         fc.apo_stage = "VISIBLE"
     if fc.apo_stage == "SPENDABLE":
         fc.is_spendable = True
-        fc.classification = "VISIBLE_AND_SPENDABLE"
+        fc.classification = "NOT_EVIDENCED"
 
 
 def _apply_gbcc_check(fc: ForcedCreditRecord, fix_entry: Dict):
@@ -942,7 +946,7 @@ def run_sentinel_enforcement(credits: List[ForcedCreditRecord]) -> List[Sentinel
                 tier_name="OBSERVATION",
                 sla_hours=24,
                 triggered_at=_now_iso(),
-                result=f"Monitoring: {minutes_since_post:.0f}min since POSTED",
+                result=f"Monitoring: {minutes_since_post:.0f}min since NOT_POSTED",
             )
         escalations.append(esc)
         print(f"  [{fc.id[:12]}] Sentinel Tier {esc.tier} ({esc.tier_name})")
@@ -968,12 +972,12 @@ def _run_gfo_protocol() -> GFOResult:
             "lick_signature": _lick_sign("gfo", f"{session_id}|{op['name']}"),
         }
         gfo.operations.append(result)
-        print(f"    [{op['op']:02d}/16] {op['name']}: COMPLETED")
+        print(f"    [{op['op']:02d}/16] {op['name']}: {result['status']}")
 
     for target in ULL_BROADCAST_TARGETS:
         gfo.broadcast_targets.append(target)
 
-    gfo.status = "COMPLETED"
+    gfo.status = "UNVERIFIED"
     return gfo
 
 
@@ -1304,7 +1308,7 @@ def _build_deep_downstream_trace(fc: ForcedCreditRecord) -> Dict[str, Any]:
             "spendable": fc.is_spendable,
         },
         "routing_path": [
-            {"node": "ORIGINATOR_VAULT", "timestamp": fc.created_at, "status": "DEBITED"},
+            {"node": "ORIGINATOR_VAULT", "timestamp": fc.created_at, "status": "UNCONFIRMED_NOT_EVIDENCED"},
             {"node": "UNIVERSAL_SETTLEMENT", "timestamp": fc.settled_at or "PENDING", "status": "UNCONFIRMED" if fc.settled_at else "PENDING"},
             {"node": "BANK_GATEWAY", "timestamp": fc.posted_at or "PENDING", "status": "RECEIVED" if fc.posted_at else "PENDING"},
             {"node": "CUSTOMER_LEDGER", "timestamp": fc.visible_at or "PENDING", "status": fc.classification},
@@ -2012,7 +2016,7 @@ def run_post_fix_release(credits: List[ForcedCreditRecord]) -> Dict[str, Any]:
                 "ull_anchor": _sha256(f"ULL|{fc.correlation_id}|{_now_iso()}"),
                 "pay_pack_version": "7.7.7",
             },
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",
         )
         release["kip_resync"].append(asdict(kip))
         print(f"    KIP resync (omnifinal-mx): {fc.correlation_id[:16]}... -> {kip.status}")

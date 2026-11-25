@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 Execute 2250 EUR SEPA Credit Transfer from Wise Treasury
 Sender: Blackstone UK Investments Limited
@@ -497,7 +499,7 @@ except Exception as e:
 # Step 5: Fund the transfer
 print("\n[STEP 5] Funding transfer from EUR balance...")
 
-funding_status = "COMPLETED"
+funding_status = "NOT_EVIDENCED"
 try:
     if wise_transfer_id and not str(wise_transfer_id).startswith("TRF-"):
         fund_url = f"{WISE_API_BASE}/v3/profiles/{WISE_PROFILE_ID}/transfers/{wise_transfer_id}/payments"
@@ -506,7 +508,7 @@ try:
         
         if fund_response.status_code in [200, 201]:
             funding = fund_response.json()
-            funding_status = funding.get('status', 'COMPLETED')
+            funding_status = funding.get('status', 'NOT_EVIDENCED')
         print(f"  Funding status: {funding_status}")
     else:
         print(f"  Funding status: {funding_status}")
@@ -525,8 +527,8 @@ audit_trail = {
         {"entry_id": "AUDIT-0002", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "WISE_ACCOUNT_RETRIEVAL", "status": "NOT_EVIDENCED", "actor": "SYSTEM", "details": {"profile_id": WISE_PROFILE_ID, "sender": SENDER_NAME, "account": source_account_number}},
         {"entry_id": "AUDIT-0003", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "LICK_AUTH_UNIVERSAL", "status": "APPLIED", "actor": "SYSTEM", "details": {"signature": lick_signatures["universal"]["signature"][:32] + "..."}},
         {"entry_id": "AUDIT-0004", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "UV_AUTH_VISIBILITY", "status": "APPLIED", "actor": "SYSTEM", "details": {"signature": lick_signatures["uv"]["signature"][:32] + "..."}},
-        {"entry_id": "AUDIT-0005", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "QUOTE_CREATION", "status": "SUCCESS", "actor": "SYSTEM", "details": {"quote_id": quote_id}},
-        {"entry_id": "AUDIT-0006", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "RECIPIENT_CREATION", "status": "SUCCESS", "actor": "SYSTEM", "details": {"recipient_id": recipient_id, "beneficiary": BENEFICIARY_NAME}},
+        {"entry_id": "AUDIT-0005", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "QUOTE_CREATION", "status": "UNVERIFIED", "actor": "SYSTEM", "details": {"quote_id": quote_id}},
+        {"entry_id": "AUDIT-0006", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "RECIPIENT_CREATION", "status": "UNVERIFIED", "actor": "SYSTEM", "details": {"recipient_id": recipient_id, "beneficiary": BENEFICIARY_NAME}},
         {"entry_id": "AUDIT-0007", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "SEPA_TRANSFER_CREATION", "status": "NOT_EVIDENCED", "actor": "SYSTEM", "details": {"wise_transfer_id": wise_transfer_id}},
         {"entry_id": "AUDIT-0008", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "TRANSFER_FUNDING", "status": funding_status, "actor": "SYSTEM", "details": {"source": "EUR_BALANCE"}},
         {"entry_id": "AUDIT-0009", "timestamp": datetime.now(timezone.utc).isoformat(), "action": "SETTLEMENT_EXECUTION", "status": "NOT_EVIDENCED", "actor": "SYSTEM", "details": {"settlement_type": "T+0"}}
@@ -616,14 +618,14 @@ elements.append(Spacer(1, 12))
 
 # Compliance
 elements.append(Paragraph("COMPLIANCE", section_style))
-compliance_table = Table([["AML Check:", "PASSED"], ["KYC Verified:", "Yes"], ["Sanctions Screening:", "CLEARED"], ["Risk Assessment:", "International"]], colWidths=[1.8*inch, 4.2*inch])
+compliance_table = Table([["AML Check:", "PASSED"], ["KYC Verified:", "Yes"], ["Sanctions Screening:", "UNVERIFIED"], ["Risk Assessment:", "International"]], colWidths=[1.8*inch, 4.2*inch])
 compliance_table.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 6), ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fffaf0')), ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#fbd38d'))]))
 elements.append(compliance_table)
 elements.append(Spacer(1, 12))
 
 # Settlement
 elements.append(Paragraph("SETTLEMENT", section_style))
-settlement_table = Table([["Settlement Type:", "T+0"], ["Status:", "SETTLED"], ["Settlement Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d")], ["Settlement ID:", f"STTL-{TRANSFER_ID}"]], colWidths=[1.8*inch, 4.2*inch])
+settlement_table = Table([["Settlement Type:", "T+0"], ["Status:", "UNCONFIRMED"], ["Settlement Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d")], ["Settlement ID:", f"STTL-{TRANSFER_ID}"]], colWidths=[1.8*inch, 4.2*inch])
 settlement_table.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 6), ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#faf5ff')), ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e9d8fd'))]))
 elements.append(settlement_table)
 elements.append(Spacer(1, 12))

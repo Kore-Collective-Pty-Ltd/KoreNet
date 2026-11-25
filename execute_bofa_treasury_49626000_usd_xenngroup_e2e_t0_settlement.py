@@ -987,7 +987,7 @@ def step10_multisig_release() -> Dict[str, Any]:
     release = {
         "release_id": f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "release_status": "NOT_EVIDENCED",
-        "funds_status": "VISIBLE_AND_SPENDABLE",
+        "funds_status": "NOT_EVIDENCED",
         "apo_status": APOStatus.NOT_EVIDENCED.value,
         "client_portal_visibility": True,
         "released_at": TIMESTAMP.isoformat(),
@@ -1405,7 +1405,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 "event": "Final Confirmation",
                 "timestamp": (TIMESTAMP + timedelta(seconds=5)).isoformat(),
                 "confirmation_id": f"CONF-{uuid.uuid4().hex[:8].upper()}",
-                "funds_status": "VISIBLE_AND_SPENDABLE",
+                "funds_status": "NOT_EVIDENCED",
                 "apo_status": "NOT_EVIDENCED",
                 "beneficiary_notified": True,
                 "documentation_generated": True,

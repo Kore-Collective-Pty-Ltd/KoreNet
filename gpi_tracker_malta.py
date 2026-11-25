@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -518,7 +519,7 @@ class MaltaGPITrackerService:
                     bank_name=target_bank["name"],
                 ),
                 GPIStatusUpdate(
-                    status="ACCC",
+                    status="UNVERIFIED",
                     timestamp=ts.isoformat(),
                     bic=target_bank["swift_code"],
                     message=f"Settlement Completed - Credited to {beneficiary_name}",
@@ -597,9 +598,9 @@ class MaltaGPITrackerService:
             kore_id=tracking_info.kore_id,
             gpi_status=tracking_info.status,
             clsl_status="LOCKED",
-            lcr_status="COMMITTED",
-            apo_state="SPENDABLE",
-            bank_ack_received=True,
+            lcr_status="UNVERIFIED",
+            apo_state="NOT_EVIDENCED",
+            bank_ack_received=False,
             gpi_tracker=tracking_info,
             timestamp=datetime.now(timezone.utc).isoformat(),
             compliance_checks={

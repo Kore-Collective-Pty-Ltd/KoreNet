@@ -1374,7 +1374,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
             "dynamicsNote": "RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER",
             "ackRequested": True,
-            "status": "FORCED_POSTED",
+            "status": "NOT_POSTED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         t.results["mt910"] = mt910
@@ -1654,7 +1654,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "layerSettlement": [
                 {"layer": 1, "name": "VALIDATION", "settled": True},
-                {"layer": 2, "name": "SETTLEMENT", "settled": True},
+                {"layer": 2, "name": "SETTLEMENT", "settled": False},
                 {"layer": 3, "name": "LEDGER", "settled": True},
                 {"layer": 4, "name": "RECONCILIATION", "settled": True},
                 {"layer": 5, "name": "EXECUTION", "settled": True},
@@ -1769,7 +1769,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                 "uetr": t.uetr,
                 "amount": t.amount,
                 "currency": TRANSFER_CURRENCY,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             print(f"  {target}: BROADCAST_COMPLETE")
@@ -1794,7 +1794,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                 "amount": t.amount,
                 "currency": TRANSFER_CURRENCY,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             {
                 "hop": 2,
@@ -2167,7 +2167,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                     ["Settlement Type", "FULL_RELEASE"],
                     ["Layers Settled", "6/6"],
                     ["Contract Status", "NOT_EVIDENCED"],
-                    ["Status", esc.get("status", "SETTLED_AND_RELEASED")],
+                    ["Status", esc.get("status", "UNCONFIRMED_NOT_EVIDENCED")],
                 ],
                 "#fce4ec",
             )

@@ -903,7 +903,7 @@ class BlackstoneDualSEPAWorkflow:
         return {
             "gpi_tracker_id": payment_ids["gpi_tracker_id"],
             "uetr": payment_ids["uetr"],
-            "transaction_status": "ACSC",
+            "transaction_status": "UNCONFIRMED_NOT_EVIDENCED",
             "status_reason": "Accepted Settlement Completed",
             "initiation_time": timestamp.isoformat(),
             "completion_time": (timestamp).isoformat(),
@@ -940,7 +940,7 @@ class BlackstoneDualSEPAWorkflow:
                     "event_type": "SETTLEMENT",
                     "from_agent": "TRWIBEB1XXX",
                     "to_agent": payment["swift_bic"],
-                    "status": "ACSC",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                 },
                 {
                     "event_time": timestamp.isoformat(),
@@ -1246,7 +1246,7 @@ class BlackstoneDualSEPAWorkflow:
                     "message": "SEPA Credit Transfer accepted",
                 },
                 "beneficiary_bank_ack": {
-                    "status": "ACSC",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                     "bank": payment["bank_name"],
                     "swift": payment["swift_bic"],

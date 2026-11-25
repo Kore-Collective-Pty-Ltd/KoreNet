@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: 'SEALED AND VERIFIED' heading literal relabelled - seal image presence is not verification evidence.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -2729,7 +2730,7 @@ def build_manifesto_section(bank_key, bank_config, st):
     story.append(Spacer(1, 10))
 
     # Seal at bottom
-    seal_elems = [Paragraph("SEALED AND VERIFIED", st["H2"])]
+    seal_elems = [Paragraph("SEALED - VERIFICATION UNEVIDENCED", st["H2"])]
     if os.path.exists(SEAL_PATH):
         seal_img_h = 30 * mm
         seal_img_w = seal_img_h * (469 / 496)

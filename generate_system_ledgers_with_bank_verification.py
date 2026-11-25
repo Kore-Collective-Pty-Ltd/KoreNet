@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate latest system ledgers with full bank verification for HSBC HK and Investec
 Include ledger names, sync across banks and vaults, and system notification PDFs
@@ -26,8 +29,8 @@ def generate_hsbc_hk_ledger_with_verification():
         "ledger_verification": {
             "verification_timestamp": timestamp,
             "cryptographic_hash": f"HSBC_VERIFY_{uuid.uuid4().hex[:16].upper()}",
-            "bank_verification_status": "VERIFIED",
-            "compliance_status": "COMPLIANT",
+            "bank_verification_status": "UNVERIFIED",
+            "compliance_status": "UNVERIFIED",
             "regulatory_approval": "HKMA_APPROVED",
         },
         "vault_status": {
@@ -41,7 +44,7 @@ def generate_hsbc_hk_ledger_with_verification():
             {
                 "payment_id": "HSBC_HK_99M_20250910_001",
                 "amount": "USD 99,009,999.00",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "uetr": "9027A521-4A1F-B819-457A-6D03A1D32027",
                 "settlement_timestamp": "2025-09-10T18:01:51.000000Z",
                 "receiver_release_id": "REC_REL_HSBC99M_A1B2C3D4",
@@ -52,7 +55,7 @@ def generate_hsbc_hk_ledger_with_verification():
             {
                 "payment_id": "HSBC_HK_3B_20250910_002",
                 "amount": "USD 3,000,009,999.00",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "uetr": "51FAE9C7-14EB-D2EF-1CF0-75A51F396288",
                 "settlement_timestamp": "2025-09-10T18:01:52.000000Z",
                 "receiver_release_id": "REC_REL_HSBC3B_U3V4W5X6",
@@ -63,7 +66,7 @@ def generate_hsbc_hk_ledger_with_verification():
             {
                 "payment_id": "HSBC_HK_16B_20250910_003",
                 "amount": "USD 16,900,909,999.00",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "uetr": "91826AF3-C7D6-5A7E-7C8C-B48289B1E44A",
                 "settlement_timestamp": "2025-09-10T18:01:53.000000Z",
                 "receiver_release_id": "REC_REL_HSBC16B_M7N8O9P0",
@@ -104,8 +107,8 @@ def generate_hsbc_hk_ledger_with_verification():
         "bank_sync_status": {
             "last_sync": timestamp,
             "sync_status": "SYNCHRONIZED",
-            "vault_sync": "COMPLETED",
-            "ledger_integrity": "VERIFIED",
+            "vault_sync": "NOT_EVIDENCED",
+            "ledger_integrity": "UNVERIFIED",
         },
     }
 
@@ -128,8 +131,8 @@ def generate_investec_ledger_with_verification():
         "ledger_verification": {
             "verification_timestamp": timestamp,
             "cryptographic_hash": f"INVESTEC_VERIFY_{uuid.uuid4().hex[:16].upper()}",
-            "bank_verification_status": "VERIFIED",
-            "compliance_status": "COMPLIANT",
+            "bank_verification_status": "UNVERIFIED",
+            "compliance_status": "UNVERIFIED",
             "regulatory_approval": "SARB_APPROVED",
         },
         "vault_status": {
@@ -143,7 +146,7 @@ def generate_investec_ledger_with_verification():
             {
                 "payment_id": "INVESTEC_DEBIT_99M_001",
                 "amount": "USD 99,009,999.00",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "transaction_id": "INVESTEC-NOSTRO-20250910140655-001",
                 "settlement_timestamp": "2025-09-10T18:01:51.000000Z",
                 "movement_type": "DEBIT_SENT",
@@ -153,7 +156,7 @@ def generate_investec_ledger_with_verification():
             {
                 "payment_id": "INVESTEC_DEBIT_3B_002",
                 "amount": "USD 3,000,009,999.00",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "transaction_id": "INVESTEC-NOSTRO-20250910140655-002",
                 "settlement_timestamp": "2025-09-10T18:01:52.000000Z",
                 "movement_type": "DEBIT_SENT",
@@ -163,7 +166,7 @@ def generate_investec_ledger_with_verification():
             {
                 "payment_id": "INVESTEC_DEBIT_16B_003",
                 "amount": "USD 16,900,909,999.00",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "transaction_id": "INVESTEC-NOSTRO-20250910140655-003",
                 "settlement_timestamp": "2025-09-10T18:01:53.000000Z",
                 "movement_type": "DEBIT_SENT",
@@ -203,8 +206,8 @@ def generate_investec_ledger_with_verification():
         "bank_sync_status": {
             "last_sync": timestamp,
             "sync_status": "SYNCHRONIZED",
-            "vault_sync": "COMPLETED",
-            "ledger_integrity": "VERIFIED",
+            "vault_sync": "NOT_EVIDENCED",
+            "ledger_integrity": "UNVERIFIED",
         },
     }
 
@@ -218,7 +221,7 @@ def sync_ledgers_across_banks_and_vaults():
 
     sync_results = {
         "sync_timestamp": timestamp,
-        "sync_status": "COMPLETED",
+        "sync_status": "NOT_EVIDENCED",
         "banks_synchronized": [
             {
                 "bank": "HSBC Hong Kong",
@@ -262,7 +265,7 @@ def generate_system_notification_pdf():
                 "receiver_name": "G'LAVIE ART CAPITAL LIMITED",
                 "bank": "HSBC Hong Kong",
                 "swift": "HSBCHKHHHKH",
-                "withdrawal_status": "CONFIRMED",
+                "withdrawal_status": "UNCONFIRMED",
                 "uetr": "9027A521-4A1F-B819-457A-6D03A1D32027",
                 "settlement_time": "2025-09-10T18:01:51.000000Z",
             },
@@ -273,7 +276,7 @@ def generate_system_notification_pdf():
                 "receiver_name": "G'LAVIE ART CAPITAL LIMITED",
                 "bank": "HSBC Hong Kong",
                 "swift": "HSBCHKHHHKH",
-                "withdrawal_status": "CONFIRMED",
+                "withdrawal_status": "UNCONFIRMED",
                 "uetr": "51FAE9C7-14EB-D2EF-1CF0-75A51F396288",
                 "settlement_time": "2025-09-10T18:01:52.000000Z",
             },
@@ -284,16 +287,16 @@ def generate_system_notification_pdf():
                 "receiver_name": "G'LAVIE ART CAPITAL LIMITED",
                 "bank": "HSBC Hong Kong",
                 "swift": "HSBCHKHHHKH",
-                "withdrawal_status": "CONFIRMED",
+                "withdrawal_status": "UNCONFIRMED",
                 "uetr": "91826AF3-C7D6-5A7E-7C8C-B48289B1E44A",
                 "settlement_time": "2025-09-10T18:01:53.000000Z",
             },
         ],
         "system_verification": {
             "total_withdrawn": "USD 19,999,928,997.00",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
             "compliance_check": "PASSED",
-            "regulatory_approval": "CONFIRMED",
+            "regulatory_approval": "UNCONFIRMED",
         },
     }
 
@@ -365,13 +368,13 @@ def main():
                 "bank": "HSBC Hong Kong",
                 "ledger_name": hsbc_ledger["ledger_name"],
                 "file": hsbc_file,
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
             },
             {
                 "bank": "Investec Bank Limited",
                 "ledger_name": investec_ledger["ledger_name"],
                 "file": investec_file,
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
             },
         ],
         "sync_results": {"file": sync_file, "status": "SYNCHRONIZED"},

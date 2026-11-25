@@ -129,7 +129,7 @@ class BankOfAmericaUSD8_5MTraceGenerator:
                 ),
                 timestamp=(base_time + timedelta(minutes=8)).strftime("%H:%M:%S"),
                 action="Final beneficiary account credit to Brian Esposito account and settlement confirmation",
-                status="CREDITED ✓",
+                status="UNCONFIRMED ✓",
                 processing_time="60 seconds",
             ),
         ]

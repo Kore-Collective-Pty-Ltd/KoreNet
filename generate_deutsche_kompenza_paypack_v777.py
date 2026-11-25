@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1080,7 +1081,7 @@ def generate_lick_variant_signatures(
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "GENERATED_LOCAL"}
     return signatures
 
 
@@ -2629,7 +2630,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
                     "country": beneficiary["country"],
                 },
                 "status": "UNVERIFIED - UNVERIFIED - UNCONFIRMED",
-                "settlement_status": "ACSC",
+                "settlement_status": "UNVERIFIED",
                 "apo_fund_status": "NOT_EVIDENCED",
                 "escrow": {
                     "escrow_id": ids["escrow_id"],

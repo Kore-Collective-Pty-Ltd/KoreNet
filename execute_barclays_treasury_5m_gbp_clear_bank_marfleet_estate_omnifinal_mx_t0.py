@@ -2064,7 +2064,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "bank": BENEFICIARY["bank_name"],
             "bic": BENEFICIARY["bic"],
             "country": BENEFICIARY["country"],
-            "status": "CREDITED_AND_SPENDABLE",
+            "status": "NOT_EVIDENCED",
         }
 
         cert_hash = generate_hash(

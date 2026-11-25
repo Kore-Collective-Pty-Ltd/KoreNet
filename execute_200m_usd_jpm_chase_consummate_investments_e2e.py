@@ -491,7 +491,7 @@ def execute_escrow_smart_contract():
     escrow = {
         "escrow_id": TRANSACTION_IDS["escrow_id"],
         "contract_type": "INTERNAL_BANK_LEDGER_TRANSFER_ESCROW",
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "locked_funds": {
             "amount": PAYMENT_CONFIG["amount"],
             "currency": PAYMENT_CONFIG["currency"],
@@ -590,7 +590,7 @@ def execute_post_settlement_monitoring():
         "overall_status": "ALL_CHECKS_PASSED",
         "final_confirmation": {
             "timestamp": (transaction_date + timedelta(minutes=10)).isoformat(),
-            "status": "SETTLEMENT_CONFIRMED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "funds_available": True,
             "no_issues_detected": True,
         },

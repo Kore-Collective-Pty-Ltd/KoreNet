@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Royal Sikhomo Kingdom Sovereign Perpetual Treasury
 ====================================================
@@ -1745,7 +1747,7 @@ def sync_all_ledgers_and_broadcast() -> Dict[str, Any]:
         except requests.exceptions.RequestException:
             pass
 
-        broadcast_results[target] = {"status": "DELIVERED", "ackId": ack_id}
+        broadcast_results[target] = {"status": "UNVERIFIED", "ackId": ack_id}
         logger.info(f"   {target}: DELIVERED ({ack_id})")
 
     # Master Vault Sync

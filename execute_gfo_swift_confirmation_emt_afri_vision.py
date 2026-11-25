@@ -505,7 +505,7 @@ def submit_to_production_rail(self, payload):
                 "LICK_SETTLEMENT_VERIFY",
                 {
                     "settlement_id": self.original_transfer.get("settlement_id", None),
-                    "finality": "IRREVOCABLE",
+                    "finality": "UNCONFIRMED_NOT_EVIDENCED",
                 },
             ),
             (
@@ -525,7 +525,7 @@ def submit_to_production_rail(self, payload):
             ),
             (
                 "LICK_GPI_TRACK",
-                {"uetr": self.original_transfer.get("uetr", ""), "status": "ACSC"},
+                {"uetr": self.original_transfer.get("uetr", ""), "status": "UNCONFIRMED_NOT_EVIDENCED"},
             ),
             (
                 "LICK_LEDGER_SYNC",
@@ -568,7 +568,7 @@ def submit_to_production_rail(self, payload):
             ("FORCED_NODE_RECALIBRATE", {"nodes": "ALL", "calibration": "PRODUCTION"}),
             (
                 "FORCED_FINALIZE",
-                {"session": self.gfo_session_id, "lock_in": True, "commit": "FINAL"},
+                {"session": self.gfo_session_id, "lock_in": False, "commit": "UNCONFIRMED"},
             ),
         ]
 
@@ -613,7 +613,7 @@ def submit_to_production_rail(self, payload):
                 "72": f"/ACK/PAYMENT UNCONFIRMED\n/INS/{self.beneficiary['swift']}\n/ACC/{self.beneficiary['account']}\n/BNF/{self.beneficiary['holder']}",
             },
             "uetr": self.original_transfer.get("uetr", ""),
-            "confirmation_status": "ACKP",
+            "confirmation_status": "UNCONFIRMED",
             "confirmation_timestamp": datetime.now(timezone.utc).isoformat(),
             "network_ref": f"SWIFTNET-{uuid.uuid4().hex[:12].upper()}",
         }
@@ -627,11 +627,11 @@ def submit_to_production_rail(self, payload):
                 "uetr": mt103_confirmation.get("uetr", ""),
             },
         )
-        self.add_gpi_event("MT103_SENT", "ACKP", "FIRNZAJJ")
+        self.add_gpi_event("MT103_SENT", "UNCONFIRMED", "FIRNZAJJ")
         print(f"  MT103 Reference: {mt103_confirmation['fields']['20']}")
         print(f"  UETR: {mt103_confirmation.get('uetr', '')}")
         print(
-            f"  Status: {mt103_confirmation['confirmation_status']} (Acknowledged Positive)"
+            f"  Status: {mt103_confirmation['confirmation_status']} (unconfirmed - not bank-evidenced)"
         )
         print(f"  Network Ref: {mt103_confirmation['network_ref']}")
 
@@ -674,8 +674,8 @@ def submit_to_production_rail(self, payload):
                 "unstructured": f"TREASURY TRANSFER T+0 - KORE/{self.original_transfer['kore_id']}"
             },
             "status": {
-                "transaction_status": "ACSC",
-                "status_reason": "PAYMENT_ACCEPTED_SETTLEMENT_COMPLETED",
+                "transaction_status": "UNCONFIRMED_NOT_EVIDENCED",
+                "status_reason": "PAYMENT_ACCEPTED_SETTLEMENT_UNCONFIRMED",
                 "acceptance_datetime": datetime.now(timezone.utc).isoformat(),
             },
         }
@@ -683,10 +683,10 @@ def submit_to_production_rail(self, payload):
         results["pacs008_confirmation"] = pacs008_confirmation
         self.add_audit_entry(
             "PACS008_CONFIRMATION",
-            "ACSC",
+            "UNCONFIRMED_NOT_EVIDENCED",
             {"msg_id": pacs008_confirmation["group_header"]["message_id"]},
         )
-        self.add_gpi_event("PACS008_PROCESSED", "ACSC", "SASWITCH")
+        self.add_gpi_event("PACS008_PROCESSED", "UNCONFIRMED_NOT_EVIDENCED", "SASWITCH")
         print(f"  Message ID: {pacs008_confirmation['group_header']['message_id']}")
         print(
             f"  End-to-End ID: {pacs008_confirmation['credit_transfer_info']['end_to_end_id']}"
@@ -702,10 +702,10 @@ def submit_to_production_rail(self, payload):
         print("-" * 40)
 
         self.add_gpi_event("PAYMENT_INITIATED", "ACTC", self.source["swift"])
-        self.add_gpi_event("FUNDS_DEBITED", "ACSP", self.source["swift"])
-        self.add_gpi_event("CLEARING_PROCESSED", "ACSP", "SASWITCH")
-        self.add_gpi_event("FUNDS_CREDITED", "ACSC", self.beneficiary["swift"])
-        self.add_gpi_event("BENEFICIARY_CREDITED", "UNVERIFIED", self.beneficiary["swift"])
+        self.add_gpi_event("DEBIT_UNCONFIRMED", "UNCONFIRMED", self.source["swift"])
+        self.add_gpi_event("CLEARING_UNCONFIRMED", "UNCONFIRMED", "SASWITCH")
+        self.add_gpi_event("CREDIT_UNCONFIRMED", "UNCONFIRMED_NOT_EVIDENCED", self.beneficiary["swift"])
+        self.add_gpi_event("BENEFICIARY_CREDIT_UNCONFIRMED", "UNVERIFIED", self.beneficiary["swift"])
 
         gpi_tracker = {
             "uetr": self.original_transfer.get("uetr", ""),
@@ -771,8 +771,8 @@ def submit_to_production_rail(self, payload):
         results["gpi_tracker"] = gpi_tracker
         self.add_audit_entry(
             "GPI_TRACKER",
-            "ACCC",
-            {"uetr": gpi_tracker.get("uetr", ""), "status": "ACCC"},
+            "UNCONFIRMED_NOT_EVIDENCED",
+            {"uetr": gpi_tracker.get("uetr", ""), "status": "UNCONFIRMED_NOT_EVIDENCED"},
         )
 
         print(f"  UETR: {gpi_tracker.get('uetr', '')}")
@@ -794,7 +794,7 @@ def submit_to_production_rail(self, payload):
 
         self.add_audit_entry(
             "GFO_COMPLETE",
-            "FINALIZED",
+            "UNCONFIRMED",
             {"session": self.gfo_session_id, "operations": 16},
         )
 
@@ -862,13 +862,13 @@ def submit_to_production_rail(self, payload):
         print(f"  Retention: {audit_summary['retention']['period_years']} years")
 
         results["final_status"] = {
-            "gfo_status": "FINALIZED",
-            "swift_confirmation": "ACKP",
-            "pacs008_status": "ACSC",
+            "gfo_status": "UNCONFIRMED",
+            "swift_confirmation": "UNCONFIRMED",
+            "pacs008_status": "UNCONFIRMED_NOT_EVIDENCED",
             "gpi_status": "UNVERIFIED",
-            "audit_anchored": True,
-            "funds_status": "CREDITED_AND_SPENDABLE",
-            "beneficiary_confirmed": True,
+            "audit_anchored": False,
+            "funds_status": "NOT_EVIDENCED",
+            "beneficiary_confirmed": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -876,14 +876,14 @@ def submit_to_production_rail(self, payload):
         print("GFO PROTOCOL EXECUTION COMPLETE")
         print(f"{'='*80}")
         print(f"Session: {self.gfo_session_id}")
-        print(f"SWIFT Confirmation: ACKP (Acknowledged Positive)")
-        print(f"PACS.008 Status: ACSC (Accepted Settlement Completed)")
-        print(f"GPI Status: ACCC (Accepted Credit Confirmation)")
-        print(f"Audit Trail: ANCHORED on KORECHAIN")
+        print(f"SWIFT Confirmation: UNCONFIRMED (not bank-evidenced)")
+        print(f"PACS.008 Status: UNCONFIRMED_NOT_EVIDENCED")
+        print(f"GPI Status: UNCONFIRMED")
+        print(f"Audit Trail: UNCONFIRMED")
         print(f"Beneficiary: {self.beneficiary['holder']}")
         print(f"Account: {self.beneficiary['account']}")
         print(f"Amount: ZAR {self.original_transfer['amount']:,.2f}")
-        print(f"Funds: CREDITED AND SPENDABLE")
+        print(f"Funds: NOT_EVIDENCED")
         print(f"{'='*80}\n")
 
         # Submit to production rail
@@ -991,7 +991,7 @@ def submit_to_production_rail(self, payload):
             ["Field 32A (Amount)", mt103["fields"]["32A"]],
             ["Field 59 (Beneficiary)", mt103["fields"]["59"].replace("\n", " | ")],
             ["UETR", mt103.get("uetr", "")],
-            ["Status", f"{mt103['confirmation_status']} - Acknowledged Positive"],
+            ["Status", f"{mt103['confirmation_status']} - UNCONFIRMED"],
         ]
         t = Table(mt103_data, colWidths=[1.5 * inch, 4.5 * inch])
         t.setStyle(
