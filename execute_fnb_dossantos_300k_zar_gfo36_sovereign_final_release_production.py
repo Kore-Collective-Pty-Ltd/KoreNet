@@ -1,3 +1,9 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
 # literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
 # UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
@@ -280,7 +286,7 @@ def phase_gfo36_protocol(
                 "description": op_desc,
                 "http": code,
                 "response": data,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             }
         )
         logger.info("  [%03d/36] %s HTTP %s", op_num, op_code, code)

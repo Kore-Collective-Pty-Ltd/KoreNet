@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Server-side Execution for 20B USD Escrow Transfers - Marjorie Bingham
 - 20B USD to Bank of China dedicated escrow account
@@ -644,7 +650,7 @@ def generate_45_day_transaction_history_ledger(investec_transfer_id):
                 "currency": "USD",
                 "description": "20B USD Nostro Escrow Deposit for Marjorie Bingham",
                 "reference": f"INVESTEC-NOSTRO-MARJORIE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "settlement": "T+0",
             }
         ],
@@ -712,7 +718,7 @@ def generate_certified_ledger_documentation(
                 "amount": 20000000000.0,
                 "currency": "USD",
                 "purpose": "Escrow Deposit for Marjorie Bingham Operations",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "transfer_id": investec_transfer_id,
@@ -720,7 +726,7 @@ def generate_certified_ledger_documentation(
                 "amount": 20000000000.0,
                 "currency": "USD",
                 "purpose": "Nostro Escrow for Attorney Trust Operations",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
         ],
         "transaction_history": transaction_history,

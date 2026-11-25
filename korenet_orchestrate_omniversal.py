@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 # W17-TRUTH: asserted payment/settlement statuses in operator/report
 # output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
@@ -1027,7 +1034,7 @@ class OmniversalOrchestrator:
                 "ull_targets": len(ULL_TARGETS),
                 "ledger_systems": len(LEDGER_SYSTEMS),
             },
-            "status": "COMPLETED" if failed_runs == 0 else "PARTIAL_SUCCESS",
+            "status": "COMPLETED_LOCAL" if failed_runs == 0 else "PARTIAL_SUCCESS",
         }
 
         # Print summary
@@ -1113,7 +1120,7 @@ def main():
     print(f"\nResults saved to: {results_file}")
 
     # Return exit code based on success
-    if results["status"] == "COMPLETED":
+    if results["status"] in ("COMPLETED", "COMPLETED_LOCAL"):
         return 0
     else:
         return 1

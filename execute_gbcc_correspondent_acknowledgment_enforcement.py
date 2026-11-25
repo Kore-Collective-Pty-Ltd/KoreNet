@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -1046,7 +1052,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
             f"\nCompletion Criteria Met: {report['completion_criteria']['each_transaction_has_correspondent_signed_state']}"
         )
 
-        return {"status": "COMPLETED", "report": report, "output_files": output_files}
+        return {"status": "COMPLETED_LOCAL", "report": report, "output_files": output_files}
 
     def generate_gbcc_authority_confirmation(self, *args, **kwargs):
         return self.to_dict(*args, **kwargs)

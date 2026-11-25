@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute $15M USD MT103 GPI Full Automatic Transfer to National Bank of Oman
 - Beneficiary: Legacy Real Estate
@@ -736,7 +742,7 @@ def execute_release_workflow(transfer_result: Dict[str, Any]) -> Dict[str, Any]:
                     {
                         "step": step_num,
                         "action": action,
-                        "status": "COMPLETED",
+                        "status": "UNCONFIRMED",
                         "result": result,
                     }
                 )
@@ -770,7 +776,7 @@ def execute_release_workflow(transfer_result: Dict[str, Any]) -> Dict[str, Any]:
         "kore_id": kore_id,
         "uetr": uetr,
         "workflow_steps": workflow_results,
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
     }
 
 
