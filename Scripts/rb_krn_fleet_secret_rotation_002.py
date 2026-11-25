@@ -37,6 +37,7 @@ import os
 import secrets
 import subprocess
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -399,23 +400,41 @@ def restart_all(consumers: List[Tuple[str, str]]) -> None:
     log(f"issued rollout restart to {len(consumers)} consumers")
 
 
-def wait_rollouts(consumers: List[Tuple[str, str]]) -> List[str]:
-    failures: List[str] = []
+def _rollout_ready(ns: str, dep: str) -> bool:
+    cp = kubectl(
+        [
+            "rollout",
+            "status",
+            f"deployment/{dep}",
+            "-n",
+            ns,
+            f"--timeout={ROLLOUT_TIMEOUT}",
+        ],
+        check=False,
+    )
+    return cp.returncode == 0
+
+
+def wait_rollouts(consumers: List[Tuple[str, str]], *, retry: bool = True) -> List[str]:
+    failures: List[Tuple[str, str]] = []
     for ns, dep in consumers:
-        cp = kubectl(
-            [
-                "rollout",
-                "status",
-                f"deployment/{dep}",
-                "-n",
-                ns,
-                f"--timeout={ROLLOUT_TIMEOUT}",
-            ],
-            check=False,
+        if not _rollout_ready(ns, dep):
+            failures.append((ns, dep))
+    # A timed-out `rollout status` does NOT stop the rollout — pods keep
+    # progressing while later consumers are checked. Transient SQL lock
+    # contention during the mass restart can false-fail a deployment that
+    # becomes ready minutes later (observed 2026-11-25, corr 4b74928b:
+    # default/kore-jpm-gateway-v2 ready ~26min after restart). Re-check
+    # failures once after a settle delay before declaring rollback. Skipped
+    # on rollback waits — recovery must be fast and bounded.
+    if retry and failures:
+        log(
+            "retrying failed rollouts after settle delay",
+            retryCount=len(failures),
         )
-        if cp.returncode != 0:
-            failures.append(f"{ns}/{dep}")
-    return failures
+        time.sleep(300)
+        failures = [(ns, dep) for ns, dep in failures if not _rollout_ready(ns, dep)]
+    return [f"{ns}/{dep}" for ns, dep in failures]
 
 
 # --- rotation core ------------------------------------------------------------
@@ -657,7 +676,7 @@ def main() -> int:
             log("VERIFY FAILED", rolloutFailures=failures, staleKeys=stale)
             restore_snapshot(snap)
             restart_all(consumers)
-            wait_rollouts(consumers)
+            wait_rollouts(consumers, retry=False)
             write_evidence(
                 repo_root,
                 {
@@ -694,7 +713,7 @@ def main() -> int:
         try:
             restore_snapshot(snap)
             restart_all(consumers)
-            wait_rollouts(consumers)
+            wait_rollouts(consumers, retry=False)
         finally:
             write_evidence(
                 repo_root,
