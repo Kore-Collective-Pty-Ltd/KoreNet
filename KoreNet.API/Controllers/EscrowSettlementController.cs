@@ -15,6 +15,7 @@ namespace KoreNet.API.Controllers
     /// Escrow Settlement Controller - Uses LICK signature authentication (x-lick-sig, x-lick-ts headers)
     /// </summary>
     [ApiController]
+    [Authorize]
     [Route("api/escrow/ops")]
     public partial class EscrowSettlementOpsController : ControllerBase
     {
@@ -33,7 +34,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/initiate")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -167,7 +167,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("settlement/sign-off")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SignOffResult), 200)]
         [ProducesResponseType(400)]
         public async Task<IActionResult> ExecuteSignOff(
