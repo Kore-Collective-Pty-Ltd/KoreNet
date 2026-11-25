@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 777,000 USDT Transfer from SCB Botswana Vault
 =====================================================
@@ -104,6 +107,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -336,9 +450,9 @@ TRANSFER_CONFIG = {
     "signers": ["General Benjii", "BW Maiden"],
     "multi_sig_threshold": 2,
     # Compliance
-    "aml_status": "CLEARED",
-    "kyc_status": "VERIFIED",
-    "ofac_status": "CLEARED",
+    "aml_status": "UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
+    "ofac_status": "UNVERIFIED",
     "sanctions_check": "PASSED",
 }
 
@@ -524,7 +638,7 @@ class LICKAuthenticator:
                 "signature": sig,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
 
         return signatures
@@ -740,7 +854,7 @@ class KoreNetAPIClient:
             "status": "INSTRUCTION_PREPARED",
             "data": transaction_data,
             "targets": ULL_TARGETS,
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -873,13 +987,13 @@ class SCBBotswanaUSDTTransfer:
         )
         self._log_step(
             "LICK Authentication",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             {"variants_signed": len(lick_signatures)},
         )
 
         # Generate release codes
         self.release_codes = self._generate_release_codes()
-        self._log_step("Release Codes Generated", "COMPLETED", self.release_codes)
+        self._log_step("Release Codes Generated", "NOT_EVIDENCED", self.release_codes)
 
         # Execute crypto transfer via liquidity bridge
         self._log_step("Crypto Transfer Execution", "IN_PROGRESS")
@@ -897,7 +1011,7 @@ class SCBBotswanaUSDTTransfer:
             )
 
         if "error" not in transfer_result:
-            self._log_step("Crypto Transfer Execution", "COMPLETED", transfer_result)
+            self._log_step("Crypto Transfer Execution", "NOT_EVIDENCED", transfer_result)
             self.transfer_result = {
                 "status": "INSTRUCTION_PREPARED",
                 "transaction_id": transfer_result.get(
@@ -963,7 +1077,7 @@ class SCBBotswanaUSDTTransfer:
         release_results["fund_release"] = release_result
         self._log_step(
             "1. Release Funds from Vault",
-            "COMPLETED" if "error" not in release_result else "API_RESPONSE",
+            "NOT_EVIDENCED" if "error" not in release_result else "API_RESPONSE",
             release_result,
         )
 
@@ -973,7 +1087,7 @@ class SCBBotswanaUSDTTransfer:
         release_results["pairing_dissolution"] = dissolve_result
         self._log_step(
             "2. Dissolve Vault Pairings",
-            "COMPLETED" if "error" not in dissolve_result else "API_RESPONSE",
+            "NOT_EVIDENCED" if "error" not in dissolve_result else "API_RESPONSE",
             dissolve_result,
         )
 
@@ -983,7 +1097,7 @@ class SCBBotswanaUSDTTransfer:
         release_results["master_vault_sync"] = sync_result
         self._log_step(
             "3. Sync with Master Vault",
-            "COMPLETED" if "error" not in sync_result else "API_RESPONSE",
+            "NOT_EVIDENCED" if "error" not in sync_result else "API_RESPONSE",
             sync_result,
         )
 
@@ -993,7 +1107,7 @@ class SCBBotswanaUSDTTransfer:
         release_results["ull_broadcast"] = broadcast_result
         self._log_step(
             "4. Broadcast to ULL",
-            "COMPLETED" if "error" not in broadcast_result else "API_RESPONSE",
+            "NOT_EVIDENCED" if "error" not in broadcast_result else "API_RESPONSE",
             broadcast_result,
         )
 
@@ -1003,7 +1117,7 @@ class SCBBotswanaUSDTTransfer:
         release_results["pairing_reinstatement"] = reinstate_result
         self._log_step(
             "5. Reinstate Vault Pairings",
-            "COMPLETED" if "error" not in reinstate_result else "API_RESPONSE",
+            "NOT_EVIDENCED" if "error" not in reinstate_result else "API_RESPONSE",
             reinstate_result,
         )
 
@@ -1022,7 +1136,7 @@ class SCBBotswanaUSDTTransfer:
         release_results["blockchain_anchor"] = anchor_result
         self._log_step(
             "6. Anchor to KoreChain",
-            "COMPLETED" if "error" not in anchor_result else "API_RESPONSE",
+            "NOT_EVIDENCED" if "error" not in anchor_result else "API_RESPONSE",
             anchor_result,
         )
 
@@ -1052,7 +1166,7 @@ class SCBBotswanaUSDTTransfer:
                 "timestamp": self.timestamp.isoformat(),
             }
             with open(doc_path, "w") as f:
-                json.dump(doc_data, f, indent=2)
+                json.dump(_w12_defabricate(doc_data), f, indent=2)
             print(f"[INFO] Documentation saved to: {doc_path}")
             return doc_path
 
@@ -1286,7 +1400,7 @@ class SCBBotswanaUSDTTransfer:
         }
 
         with open(record_path, "w") as f:
-            json.dump(record, f, indent=2)
+            json.dump(_w12_defabricate(record), f, indent=2)
 
         print(f"[INFO] Transfer record saved to: {record_path}")
         return record_path

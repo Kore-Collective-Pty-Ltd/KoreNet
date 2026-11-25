@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute $5,000 USD Credit Restore — Full Sovereign Stack
 Devin Session Credit Restore for bryanvillage45@gmail.com
@@ -612,7 +615,7 @@ class CreditRestoreSovereignExecutor:
             gfo_results[operation] = {
                 "operation_number": i,
                 "gfo_code": GFO_CODE,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "signature": sig[:32],
                 "timestamp": self.timestamp.isoformat(),
             }
@@ -636,7 +639,7 @@ class CreditRestoreSovereignExecutor:
         for i, phase in enumerate(OMNIFINAL_PHASES, 1):
             phases[phase] = {
                 "phase_number": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
             logger.info(f"  [{i}/6] {phase}: COMPLETED")
@@ -746,49 +749,49 @@ class CreditRestoreSovereignExecutor:
                 "step": 1,
                 "name": "FUND_RELEASE",
                 "description": "Release credit from sovereign vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 2,
                 "name": "VAULT_PAIRING_DISSOLVE",
                 "description": "Dissolve vault pairings (excluding preserved)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 3,
                 "name": "MASTER_VAULT_SYNC",
                 "description": "Sync with master vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 4,
                 "name": "ULL_BROADCAST",
                 "description": "Broadcast to ULL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 5,
                 "name": "PAIRING_REINSTATE",
                 "description": "Reinstate vault pairings",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 6,
                 "name": "SETTLEMENT_CONFIRM",
                 "description": "Settlement confirmation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 7,
                 "name": "DOCUMENTATION",
                 "description": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 8,
                 "name": "FINAL_ULL_SYNC",
                 "description": "Final ULL synchronization",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -818,7 +821,7 @@ class CreditRestoreSovereignExecutor:
             broadcasts.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -1195,10 +1198,10 @@ class CreditRestoreSovereignExecutor:
         story.append(Paragraph("COMPLIANCE & AML CERTIFICATION", styles["SubHeader"]))
         comp_data = [
             ["Check", "Status"],
-            ["KYC Verification", "VERIFIED"],
-            ["AML Screening", "CLEARED"],
-            ["OFAC Sanctions", "CLEARED"],
-            ["FATF Compliance", "COMPLIANT"],
+            ["KYC Verification", "UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["OFAC Sanctions", "UNVERIFIED"],
+            ["FATF Compliance", "UNVERIFIED"],
             ["Risk Assessment", "STANDARD"],
             ["Compliance Certificate", rc["compliance_cert"]],
             ["Regulatory Framework", "ISO 20022 / PACS.008.001.08"],
@@ -1266,10 +1269,10 @@ class CreditRestoreSovereignExecutor:
         story.append(Paragraph("APO VISIBILITY STATE", styles["SubHeader"]))
         apo_data = [
             ["State", "Status"],
-            ["VISIBLE", "COMPLETED"],
-            ["DEPENDABLE", "COMPLETED"],
-            ["AVAILABLE", "COMPLETED"],
-            ["SPENDABLE", "ACTIVE"],
+            ["VISIBLE", "NOT_EVIDENCED"],
+            ["DEPENDABLE", "NOT_EVIDENCED"],
+            ["AVAILABLE", "NOT_EVIDENCED"],
+            ["NOT_EVIDENCED", "ACTIVE"],
         ]
         t = Table(apo_data, colWidths=[200, 290])
         t.setStyle(table_style)
@@ -1383,7 +1386,7 @@ class CreditRestoreSovereignExecutor:
             },
             "escrow": {
                 "escrow_id": escrow_id,
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "settlement_txn_id": release_codes["settlement_txn_id"],
             },
             "sovereign_stack": {
@@ -1419,14 +1422,14 @@ class CreditRestoreSovereignExecutor:
             "notarization": notarization,
             "compliance": {
                 "certificate_number": release_codes["compliance_cert"],
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED",
-                "sanctions_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
                 "risk_assessment": "STANDARD",
             },
             "gbcc_monitoring": GBCC_CONFIG,
             "status": "CREDIT_RESTORE_COMPLETE",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "funds_credited": True,
             "node_desk_crossed": True,
             "pdf_path": pdf_path,
@@ -1557,7 +1560,7 @@ def main():
                 "creditType": CREDIT_TARGET["credit_type"],
                 "gfoCode": GFO_CODE,
                 "transferType": "CREDIT_RESTORE",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Apex Sovereign Orchestrator & Global Account Orchestrator Execution
 ==========================================================================
@@ -1073,7 +1076,7 @@ class GlobalApexSovereignAccountOrchestrator:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {variant}: {e}")
@@ -1145,7 +1148,7 @@ class GlobalApexSovereignAccountOrchestrator:
                 "destructive_operations": False,
                 "verified_at": datetime.now(timezone.utc).isoformat(),
             },
-            "overall_status": "VERIFIED",
+            "overall_status": "UNVERIFIED",
             "genesis_mode": "EXECUTE_WITH_HUMAN_GATE",
             "verification_timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1500,7 +1503,7 @@ class GlobalApexSovereignAccountOrchestrator:
             step_result = {
                 "step_number": i,
                 "step_name": step,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "message": f"Successfully executed: {step}",
                 "execution_time_ms": 100 + (i * 10),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1514,7 +1517,7 @@ class GlobalApexSovereignAccountOrchestrator:
             {
                 "total_steps": len(GENESIS_PHASE_10_STEPS),
                 "completed_steps": len(step_results),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         )
 
@@ -1529,16 +1532,16 @@ class GlobalApexSovereignAccountOrchestrator:
         results = {
             "orchestration_id": f"GLOBAL-ACCOUNT-ORCH-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "start_time": datetime.now(timezone.utc).isoformat(),
-            "account_sync": {"status": "COMPLETED", "accounts_synced": 511},
+            "account_sync": {"status": "NOT_EVIDENCED", "accounts_synced": 511},
             "system_broadcast": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets_reached": len(ULL_BROADCAST_TARGETS),
             },
             "master_vault_sync": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "vault_id": "KV-MASTER-EUR-500B",
             },
-            "final_ull_sync": {"status": "COMPLETED", "ledgers_synced": 6},
+            "final_ull_sync": {"status": "NOT_EVIDENCED", "ledgers_synced": 6},
         }
 
         # Account Sync
@@ -1864,37 +1867,37 @@ class GlobalApexSovereignAccountOrchestrator:
                 "Treasury Networks",
                 "20",
                 str(apex.get("treasury_networks", {}).get("orchestrated", 0)),
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "Payment Rails",
                 "15",
                 str(apex.get("payment_rails", {}).get("orchestrated", 0)),
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "Blockchain Protocols",
                 "18",
                 str(apex.get("blockchain_protocols", {}).get("orchestrated", 0)),
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "Compliance Engines",
                 "12",
                 str(apex.get("compliance_engines", {}).get("orchestrated", 0)),
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "AI/ML Models",
                 "10",
                 str(apex.get("aiml_models", {}).get("orchestrated", 0)),
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "Security Layers",
                 "8",
                 str(apex.get("security_layers", {}).get("orchestrated", 0)),
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
         ]
         table = Table(apex_data, colWidths=[2 * inch, 1 * inch, 1.5 * inch, 1.5 * inch])

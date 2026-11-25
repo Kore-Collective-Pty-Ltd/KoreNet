@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Charles Schwab Treasury Transfer - $24B USD T+0 Settlement
 Dynamics Case Orchestrator with Julia Finn as Charles Schwab Dynamics Ops User
@@ -1043,32 +1046,32 @@ class CharlesSchwabDynamicsCaseOrchestrator:
 
         validations = {
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "FinCEN", "SEC", "FINRA"],
             },
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "source": "Charles Schwab Treasury Account",
                 "documentation": "Treasury Authorization / Board Resolution",
             },
             "treasury_authorization": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
                 "approval_id": f"TREAS-AUTH-{uuid.uuid4().hex[:8].upper()}",
             },
             "correspondent_bank_confirmation": {
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "bank": CHARLES_SCHWAB_SOURCE["bankName"],
                 "swift": CHARLES_SCHWAB_SOURCE["swiftCode"],
             },
             "regulatory_compliance": {
-                "status": "COMPLIANT",
+                "status": "UNVERIFIED",
                 "frameworks": ["Basel III", "FATF", "SEC", "FINRA", "Dodd-Frank"],
             },
             "dynamics_ops_authorization": {
@@ -1506,7 +1509,7 @@ class CharlesSchwabDynamicsCaseOrchestrator:
             "beneficiaryAccount": T0_SETTLEMENT_BENEFICIARY["accountNumber"],
             "postingType": "CREDIT",
             "visibilityLevel": "CUSTOMER_VISIBLE",
-            "apoState": APOState.SPENDABLE.value,
+            "apoState": APOState.NOT_EVIDENCED.value,
             "operator": self.operator_user,
             "koreId": self.kore_id,
             "uetr": self.uetr,
@@ -1544,7 +1547,7 @@ class CharlesSchwabDynamicsCaseOrchestrator:
             {
                 "autopost_id": autopost_id,
                 "amount": format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY),
-                "apo_state": APOState.SPENDABLE.value,
+                "apo_state": APOState.NOT_EVIDENCED.value,
                 "visibility": "CUSTOMER_VISIBLE",
             },
         )
@@ -1897,7 +1900,7 @@ class CharlesSchwabDynamicsCaseOrchestrator:
             "settlementType": SETTLEMENT_TYPE,
             "sourceBank": CHARLES_SCHWAB_SOURCE["bankName"],
             "beneficiary": T0_SETTLEMENT_BENEFICIARY["accountName"],
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "blockchainAnchor": self.blockchain_anchor,
             "targets": ULL_BROADCAST_TARGETS,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -2092,7 +2095,7 @@ class CharlesSchwabDynamicsCaseOrchestrator:
                 "settlementId": (
                     self.dynamics_case.settlement_id if self.dynamics_case else "N/A"
                 ),
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             "blockchainAnchor": self.blockchain_anchor,
             "releaseCodes": self.release_codes,
@@ -2195,7 +2198,7 @@ class CharlesSchwabDynamicsCaseOrchestrator:
             "amount": TRANSFER_AMOUNT,
             "amountFormatted": format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY),
             "currency": TRANSFER_CURRENCY,
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "trn": self.trn,
@@ -2303,15 +2306,15 @@ class CharlesSchwabDynamicsCaseOrchestrator:
                 "OFAC",
             ],
             "amlScreening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "screenedAt": datetime.now(timezone.utc).isoformat(),
             },
             "sanctionsScreening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists": ["OFAC", "UN", "EU", "FATF", "FinCEN"],
             },
             "kycVerification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "entity": COMPANY_NAME,
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -2343,14 +2346,14 @@ class CharlesSchwabDynamicsCaseOrchestrator:
                 "swift": CHARLES_SCHWAB_SOURCE["swiftCode"],
                 "accountName": CHARLES_SCHWAB_SOURCE["accountName"],
                 "debitAmount": TRANSFER_AMOUNT,
-                "debitStatus": "VERIFIED",
+                "debitStatus": "UNVERIFIED",
             },
             "receiverLedger": {
                 "bank": T0_SETTLEMENT_BENEFICIARY["bankName"],
                 "accountName": T0_SETTLEMENT_BENEFICIARY["accountName"],
                 "accountNumber": T0_SETTLEMENT_BENEFICIARY["accountNumber"],
                 "creditAmount": TRANSFER_AMOUNT,
-                "creditStatus": "VERIFIED",
+                "creditStatus": "UNVERIFIED",
             },
             "traceLevels": {
                 "level3": {

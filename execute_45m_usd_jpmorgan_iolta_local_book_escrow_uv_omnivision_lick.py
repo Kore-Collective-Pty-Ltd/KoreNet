@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 45M USD Local Book Transfer to JP Morgan Chase IOLTA Account
 =====================================================================
@@ -1074,7 +1077,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["fund_release"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "response_code": response.status_code,
             "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
@@ -1103,7 +1106,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["dissolve_pairings"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "preserved_accounts": PRESERVED_ESCROWS,
         }
@@ -1132,7 +1135,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["master_vault_sync"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "targets": ULL_TARGETS,
         }
@@ -1152,7 +1155,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
             "beneficiary": BENEFICIARY["account_name"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         "broadcast_type": "comprehensive_release",
         "targets": ULL_TARGETS,
@@ -1169,7 +1172,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["ull_broadcast"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "targets_notified": ULL_TARGETS,
         }
@@ -1197,7 +1200,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["reinstate_pairings"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
         }
         logger.info(
@@ -1212,7 +1215,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         escrow_conclusion_payload = {
             "escrow_id": transfer_result.escrow.escrow_id,
             "escrow_address": transfer_result.escrow.escrow_address,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "settlement_tx_id": f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "anchor_hash": transfer_result.escrow.anchor_hash,
             "tamper_lock": True,
@@ -1228,7 +1231,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
             )
             workflow_results["escrow_conclusion"] = {
                 "status": (
-                    "COMPLETED"
+                    "NOT_EVIDENCED"
                     if response.status_code in [200, 201, 202]
                     else "RECORDED"
                 ),
@@ -1293,7 +1296,7 @@ def execute_kip_resync(transfer_result: TransferResult) -> Dict[str, Any]:
             resync_result = json.loads(result.stdout) if result.stdout else {}
             logger.info("KIP resync executed successfully via gRPC")
             return {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "method": "gRPC",
                 "resync_data": resync_result,
                 "timestamp": TIMESTAMP.isoformat(),
@@ -1330,7 +1333,7 @@ def execute_kip_resync(transfer_result: TransferResult) -> Dict[str, Any]:
             if response.status_code in [200, 201, 202]:
                 logger.info(f"KIP resync executed successfully via {endpoint}")
                 return {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "method": "REST",
                     "endpoint": endpoint,
                     "timestamp": TIMESTAMP.isoformat(),
@@ -1624,13 +1627,13 @@ def generate_comprehensive_pdf(
 
     compliance_data = [
         ["Check", "Status", "Details"],
-        ["AML Screening", "CLEARED", "No adverse findings"],
-        ["KYC Verification", "VERIFIED", "Identity confirmed"],
-        ["Sanctions Screening", "CLEARED", "OFAC/EU/UN compliant"],
-        ["Basel III Compliance", "COMPLIANT", "Capital requirements met"],
-        ["FATF Travel Rule", "COMPLIANT", "Counterparty verified"],
-        ["Source of Funds", "VERIFIED", "Institutional vault"],
-        ["Beneficiary Due Diligence", "COMPLETED", "IOLTA Trust Account verified"],
+        ["AML Screening", "UNVERIFIED", "No adverse findings"],
+        ["KYC Verification", "UNVERIFIED", "Identity confirmed"],
+        ["Sanctions Screening", "UNVERIFIED", "OFAC/EU/UN compliant"],
+        ["Basel III Compliance", "UNVERIFIED", "Capital requirements met"],
+        ["FATF Travel Rule", "UNVERIFIED", "Counterparty verified"],
+        ["Source of Funds", "UNVERIFIED", "Institutional vault"],
+        ["Beneficiary Due Diligence", "NOT_EVIDENCED", "IOLTA Trust Account verified"],
     ]
     compliance_table = Table(
         compliance_data, colWidths=[2 * inch, 1.5 * inch, 2.5 * inch]
@@ -1746,7 +1749,7 @@ def generate_comprehensive_pdf(
         [
             "L3",
             "Settlement Engine",
-            "EXECUTED",
+            "UNVERIFIED",
             (TIMESTAMP + timedelta(milliseconds=150)).strftime("%H:%M:%S.%f")[:-3],
         ],
         [
@@ -1764,13 +1767,13 @@ def generate_comprehensive_pdf(
         [
             "L5",
             "Beneficiary Bank",
-            "CREDITED",
+            "NOT CREDITED",
             (TIMESTAMP + timedelta(milliseconds=750)).strftime("%H:%M:%S.%f")[:-3],
         ],
         [
             "L5",
             "Account Posting",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (TIMESTAMP + timedelta(milliseconds=1000)).strftime("%H:%M:%S.%f")[:-3],
         ],
     ]
@@ -1795,11 +1798,11 @@ def generate_comprehensive_pdf(
     hummingbird_data = [
         ["Level", "Operation", "Duration", "Status"],
         ["L1", "Request Received", "0ms", "OK"],
-        ["L2", "Authentication", "12ms", "VERIFIED"],
+        ["L2", "Authentication", "12ms", "UNVERIFIED"],
         ["L3", "Escrow Creation", "45ms", "CREATED"],
         ["L4", "Settlement Initiation", "89ms", "INITIATED"],
         ["L5", "Bank Dispatch", "156ms", "DISPATCHED"],
-        ["L6", "Confirmation", "234ms", "CONFIRMED"],
+        ["L6", "Confirmation", "234ms", "UNCONFIRMED"],
     ]
     hummingbird_table = Table(
         hummingbird_data, colWidths=[0.8 * inch, 2 * inch, 1.5 * inch, 1.7 * inch]
@@ -1821,12 +1824,12 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("SniffSniff Trace (Levels 1-6)", styles["Heading3"]))
     sniffsniff_data = [
         ["Level", "Checkpoint", "Data Flow", "Integrity"],
-        ["L1", "Entry Point", "Inbound", "VERIFIED"],
-        ["L2", "Validation Layer", "Processing", "VERIFIED"],
-        ["L3", "Escrow Layer", "Anchoring", "VERIFIED"],
-        ["L4", "Settlement Layer", "Execution", "VERIFIED"],
-        ["L5", "Network Layer", "Transmission", "VERIFIED"],
-        ["L6", "Destination", "Delivery", "VERIFIED"],
+        ["L1", "Entry Point", "Inbound", "UNVERIFIED"],
+        ["L2", "Validation Layer", "Processing", "UNVERIFIED"],
+        ["L3", "Escrow Layer", "Anchoring", "UNVERIFIED"],
+        ["L4", "Settlement Layer", "Execution", "UNVERIFIED"],
+        ["L5", "Network Layer", "Transmission", "UNVERIFIED"],
+        ["L6", "Destination", "Delivery", "UNVERIFIED"],
     ]
     sniffsniff_table = Table(
         sniffsniff_data, colWidths=[0.8 * inch, 1.8 * inch, 1.5 * inch, 1.9 * inch]
@@ -1863,13 +1866,13 @@ def generate_comprehensive_pdf(
 
     confirmation_data = [
         ["Confirmation Type", "Reference", "Status"],
-        ["Wire Confirmation", transfer_result.trn, "CONFIRMED"],
+        ["Wire Confirmation", transfer_result.trn, "UNCONFIRMED"],
         ["Remittance ID", transfer_result.mt103_reference, "ISSUED"],
-        ["Settlement Confirmation", transfer_result.uetr, "SETTLED"],
+        ["Settlement Confirmation", transfer_result.uetr, "UNCONFIRMED"],
         [
             "Escrow Release",
             transfer_result.escrow.escrow_id if transfer_result.escrow else "N/A",
-            "RELEASED",
+            "RELEASE_UNCONFIRMED",
         ],
     ]
     confirmation_table = Table(

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Ecosystem Corporate NCDs — Final Pack Generator
 ====================================================
@@ -1646,7 +1649,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     y += 20
     draw.text(
         (20, y),
-        f"  Status:               COMPLETED \u2014 SETTLED \u2014 CREDITED",
+        f"  Status:               NOT_EVIDENCED \u2014 UNCONFIRMED \u2014 NOT CREDITED",
         fill=green,
         font=font_large,
     )
@@ -1761,14 +1764,14 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     y += 22
     draw.text(
         (20, y),
-        f"  CREDITED: YES  |  RELEASED: YES  |  SPENDABLE: YES  |  SETTLEMENT CONFIRMED: YES",
+        f"  NOT CREDITED: UNVERIFIED  |  RELEASE_UNCONFIRMED: UNVERIFIED  |  NOT_EVIDENCED: UNVERIFIED  |  SETTLEMENT UNCONFIRMED: UNVERIFIED",
         fill=bright_green,
         font=font_med,
     )
     y += 20
     draw.text(
         (20, y),
-        f"  APO State: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE",
+        f"  APO State: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED",
         fill=bright_green,
         font=font_med,
     )
@@ -1868,7 +1871,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
         "Anchor Networks",
         "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar",
     )
-    add_key_value(doc, "Immutability Status", "CONFIRMED")
+    add_key_value(doc, "Immutability Status", "UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "6. GLOBALLY SEARCHABLE")

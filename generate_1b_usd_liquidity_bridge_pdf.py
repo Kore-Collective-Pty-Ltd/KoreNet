@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate PDF documentation for 1B USD Liquidity Bridge Transfer
 USDT ERC20 transfer from KoreNet Liquidity Bridge to Ethereum address
@@ -109,13 +112,13 @@ class LiquidityBridgeTransferPDFGenerator:
             [
                 "1. Bridge Sync",
                 "Address bridged to liquidity bridge",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "Bridge ID Generated",
             ],
             [
                 "2. JWT Authentication",
                 "Production token generated",
-                "VERIFIED",
+                "UNVERIFIED",
                 "Superadmin Access",
             ],
             [
@@ -127,13 +130,13 @@ class LiquidityBridgeTransferPDFGenerator:
             [
                 "4. Blockchain Execution",
                 "Ethereum transaction broadcast",
-                "CONFIRMED",
+                "UNCONFIRMED",
                 "TX Hash Generated",
             ],
             [
                 "5. Network Confirmation",
                 "Ethereum network confirmation",
-                "VERIFIED",
+                "UNVERIFIED",
                 "Block Inclusion",
             ],
             [
@@ -188,7 +191,7 @@ class LiquidityBridgeTransferPDFGenerator:
             ["Bridge Access", "Enabled"],
             ["API Endpoints", "Multiple Redundant Endpoints"],
             ["Network Security", "TLS/SSL Encrypted"],
-            ["Compliance Status", "APPROVED"],
+            ["Compliance Status", "UNVERIFIED"],
         ]
 
         security_table = Table(security_data, colWidths=[2.5 * inch, 3.5 * inch])

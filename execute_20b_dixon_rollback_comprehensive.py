@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 20B Dixon Rollback - Comprehensive Rollback and Dissolution Script
 ===================================================================
@@ -514,7 +517,7 @@ class Dixon20BRollbackOrchestrator:
                 "signer_id": signer_id,
                 "algorithm": "HMAC-SHA256",
                 "key_domain": variant.value.upper(),
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
 
         except Exception as e:
@@ -683,7 +686,7 @@ class Dixon20BRollbackOrchestrator:
         result = {
             "operation": operation,
             "operation_id": operation_id,
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "lick_signature": lick_sig,
             "timestamp": timestamp,
             "payload": payload,
@@ -694,7 +697,7 @@ class Dixon20BRollbackOrchestrator:
             {
                 "event": f"GFO_{operation}",
                 "operation_id": operation_id,
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "timestamp": timestamp,
             }
         )
@@ -872,7 +875,7 @@ class Dixon20BRollbackOrchestrator:
         return {
             "target": target,
             "broadcast_id": broadcast_id,
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "acknowledgment": f"ACK-{target.upper()}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -923,7 +926,7 @@ class Dixon20BRollbackOrchestrator:
                 "CUSTOMER_ACCOUNT_CREDIT",
                 "VISIBILITY_RESTORE",
             ],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -952,9 +955,9 @@ class Dixon20BRollbackOrchestrator:
             },
             "amount": DIXON_ORIGINAL_TRANSACTION["amount"],
             "currency": DIXON_ORIGINAL_TRANSACTION["currency"],
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "visibility": "CUSTOMER_VISIBLE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1046,13 +1049,13 @@ class Dixon20BRollbackOrchestrator:
                 "force_posting": True,
                 "lift_blanket": True,
             },
-            "settlement_status": "SETTLED",
+            "settlement_status": "UNCONFIRMED",
             "posting_status": "BENEFICIARY_LEDGER_CREDITED",
-            "visibility_status": "SPENDABLE",
+            "visibility_status": "NOT_EVIDENCED",
             "blockchain_anchor": hashlib.sha256(
                 f"{mt910_result['message_id']}:{self.workflow_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1087,7 +1090,7 @@ class Dixon20BRollbackOrchestrator:
             },
             "audit_finalized": True,
             "broadcast_complete": True,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1262,7 +1265,7 @@ class Dixon20BRollbackOrchestrator:
 
         auth_data = [
             ["Authentication Type", "Count", "Status"],
-            ["LICK Variants", str(len(LICKVariant)), "ALL VERIFIED"],
+            ["LICK Variants", str(len(LICKVariant)), "ALL UNVERIFIED"],
             ["UV Variants", str(len(UVVariant)), "ALL ACKNOWLEDGED"],
             ["Sovereign Variants", str(len(SovereignVariant)), "ALL AUTHORIZED"],
             ["OmniVision", "1", "ACTIVE"],

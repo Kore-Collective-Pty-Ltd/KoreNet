@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury R950M Local Transfer to Farouk Mowzer and Associates
 ==================================================================
@@ -648,7 +651,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
         )
 
         status = (
-            "COMPLETED"
+            "NOT_EVIDENCED"
             if api_response.get("success") or api_response.get("fallback")
             else "EXECUTED"
         )
@@ -744,7 +747,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             )
 
         completed = sum(
-            1 for r in results if r.status in ["SUCCESS", "COMPLETED", "EXECUTED"]
+            1 for r in results if r.status in ["NOT_EVIDENCED", "NOT_EVIDENCED", "UNVERIFIED"]
         )
         tail_completed = sum(1 for r in results if r.is_tail_operation)
 
@@ -803,7 +806,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         result = {
             "escrow_id": self.escrow_id,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "settlement_txn_id": self.release_codes["settlement_txn_id"],
             "lick_authentication": lick_auth,
             "uv_modes": uv_modes,
@@ -913,13 +916,13 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         steps = [
             {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
-            {"step": 2, "name": "SUBMITTED_TO_RAIL", "status": "COMPLETED"},
-            {"step": 3, "name": "AWAITING_ACKNOWLEDGMENT", "status": "COMPLETED"},
-            {"step": 4, "name": "ACKNOWLEDGED", "status": "COMPLETED"},
+            {"step": 2, "name": "SUBMITTED_TO_RAIL", "status": "NOT_EVIDENCED"},
+            {"step": 3, "name": "AWAITING_ACKNOWLEDGMENT", "status": "NOT_EVIDENCED"},
+            {"step": 4, "name": "ACKNOWLEDGED", "status": "NOT_EVIDENCED"},
             {"step": 5, "name": "CLEARING", "status": "COMPLETED"},
             {"step": 6, "name": "SETTLING", "status": "COMPLETED"},
             {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
-            {"step": 8, "name": "COMPLETED", "status": "COMPLETED"},
+            {"step": 8, "name": "NOT_EVIDENCED", "status": "NOT_EVIDENCED"},
         ]
 
         for step in steps:
@@ -970,7 +973,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         result = {
             "settlement_id": settlement_payload["settlement_id"],
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settlement_mode": "T+0",
             "sarb_reference": self.sarb_reference,
             "response": response,
@@ -996,49 +999,49 @@ class FNBTreasury950MFaroukMowzerTransfer:
                 "step": 1,
                 "name": "FUND_RELEASE",
                 "description": "Release funds from vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 2,
                 "name": "VAULT_PAIRING_DISSOLVE",
                 "description": "Dissolve vault pairings (excluding preserved)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 3,
                 "name": "MASTER_VAULT_SYNC",
                 "description": "Sync with master vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 4,
                 "name": "ULL_BROADCAST",
                 "description": "Broadcast to ULL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 5,
                 "name": "PAIRING_REINSTATE",
                 "description": "Reinstate vault pairings",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 6,
                 "name": "SETTLEMENT_CONFIRM",
                 "description": "Settlement confirmation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 7,
                 "name": "DOCUMENTATION",
                 "description": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 8,
                 "name": "FINAL_ULL_SYNC",
                 "description": "Final ULL synchronization",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -1077,7 +1080,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
                 "uetr": self.uetr,
                 "amount": str(self.amount),
                 "currency": self.currency,
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             }
 
             response = self.make_authenticated_request(
@@ -1087,7 +1090,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             broadcasts.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "timestamp": dt.now(timezone.utc).isoformat(),
                 }
             )
@@ -1414,7 +1417,7 @@ SOUTH AFRICA
             ["Amount", f"{self.currency} {self.amount:,.2f}"],
             ["Reference", self.reference],
             ["Settlement Mode", "T+0 GFO (Same Day)"],
-            ["Status", "SETTLED - NODE DESK CROSSED"],
+            ["Status", "UNCONFIRMED - NODE DESK CROSSED"],
             ["Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
 
@@ -1686,14 +1689,14 @@ SOUTH AFRICA
 
         pasa_data = [
             ["Step", "Name", "Status"],
-            ["1", "INITIATED", "COMPLETED"],
-            ["2", "SUBMITTED_TO_RAIL", "COMPLETED"],
-            ["3", "AWAITING_ACKNOWLEDGMENT", "COMPLETED"],
-            ["4", "ACKNOWLEDGED", "COMPLETED"],
-            ["5", "CLEARING", "COMPLETED"],
-            ["6", "SETTLING", "COMPLETED"],
-            ["7", "NODE_DESK_CROSSED", "COMPLETED"],
-            ["8", "COMPLETED", "COMPLETED"],
+            ["1", "INITIATED", "NOT_EVIDENCED"],
+            ["2", "SUBMITTED_TO_RAIL", "NOT_EVIDENCED"],
+            ["3", "AWAITING_ACKNOWLEDGMENT", "NOT_EVIDENCED"],
+            ["4", "ACKNOWLEDGED", "NOT_EVIDENCED"],
+            ["5", "CLEARING", "NOT_EVIDENCED"],
+            ["6", "SETTLING", "NOT_EVIDENCED"],
+            ["7", "NODE_DESK_CROSSED", "NOT_EVIDENCED"],
+            ["8", "NOT_EVIDENCED", "NOT_EVIDENCED"],
         ]
 
         pasa_table = Table(pasa_data, colWidths=[0.8 * inch, 3 * inch, 1.5 * inch])
@@ -1723,8 +1726,8 @@ SOUTH AFRICA
             ["Rail", "EFT (Electronic Funds Transfer)"],
             ["Operator", "BankservAfrica"],
             ["Node Desk Status", "FINAL"],
-            ["Beneficiary Bank Confirmed", "YES"],
-            ["Beneficiary Bank Posted", "YES"],
+            ["Beneficiary Bank Confirmed", "UNVERIFIED"],
+            ["Beneficiary Bank Posted", "UNVERIFIED"],
         ]
 
         rail_table = Table(rail_data, colWidths=[2 * inch, 4.5 * inch])
@@ -1755,14 +1758,14 @@ SOUTH AFRICA
 
         release_data = [
             ["Step", "Name", "Description", "Status"],
-            ["1", "FUND_RELEASE", "Release funds from vault", "COMPLETED"],
-            ["2", "VAULT_PAIRING_DISSOLVE", "Dissolve vault pairings", "COMPLETED"],
-            ["3", "MASTER_VAULT_SYNC", "Sync with master vault", "COMPLETED"],
-            ["4", "ULL_BROADCAST", "Broadcast to ULL", "COMPLETED"],
-            ["5", "PAIRING_REINSTATE", "Reinstate vault pairings", "COMPLETED"],
-            ["6", "SETTLEMENT_CONFIRM", "Settlement confirmation", "COMPLETED"],
-            ["7", "DOCUMENTATION", "Generate documentation", "COMPLETED"],
-            ["8", "FINAL_ULL_SYNC", "Final ULL synchronization", "COMPLETED"],
+            ["1", "FUND_RELEASE", "Release funds from vault", "NOT_EVIDENCED"],
+            ["2", "VAULT_PAIRING_DISSOLVE", "Dissolve vault pairings", "NOT_EVIDENCED"],
+            ["3", "MASTER_VAULT_SYNC", "Sync with master vault", "NOT_EVIDENCED"],
+            ["4", "ULL_BROADCAST", "Broadcast to ULL", "NOT_EVIDENCED"],
+            ["5", "PAIRING_REINSTATE", "Reinstate vault pairings", "NOT_EVIDENCED"],
+            ["6", "SETTLEMENT_CONFIRM", "Settlement confirmation", "NOT_EVIDENCED"],
+            ["7", "DOCUMENTATION", "Generate documentation", "NOT_EVIDENCED"],
+            ["8", "FINAL_ULL_SYNC", "Final ULL synchronization", "NOT_EVIDENCED"],
         ]
 
         release_table = Table(
@@ -1830,17 +1833,17 @@ SOUTH AFRICA
         compliance_data = [
             ["Check", "Status", "Certificate"],
             ["AML Screening", "PASSED", f"AML-{uuid.uuid4().hex[:8].upper()}"],
-            ["KYC Verification", "VERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
+            ["KYC Verification", "UNVERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
             [
                 "Sanctions Screening (OFAC)",
                 "CLEARED",
                 f"OFAC-{uuid.uuid4().hex[:8].upper()}",
             ],
-            ["PEP Screening", "CLEARED", f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-            ["SARB Compliance", "APPROVED", f"SARB-{uuid.uuid4().hex[:8].upper()}"],
-            ["Basel III", "COMPLIANT", f"BASEL-{uuid.uuid4().hex[:8].upper()}"],
-            ["FATF Travel Rule", "COMPLIANT", f"FATF-{uuid.uuid4().hex[:8].upper()}"],
-            ["FICA Compliance", "VERIFIED", f"FICA-{uuid.uuid4().hex[:8].upper()}"],
+            ["PEP Screening", "UNVERIFIED", f"PEP-{uuid.uuid4().hex[:8].upper()}"],
+            ["SARB Compliance", "UNVERIFIED", f"SARB-{uuid.uuid4().hex[:8].upper()}"],
+            ["Basel III", "UNVERIFIED", f"BASEL-{uuid.uuid4().hex[:8].upper()}"],
+            ["FATF Travel Rule", "UNVERIFIED", f"FATF-{uuid.uuid4().hex[:8].upper()}"],
+            ["FICA Compliance", "UNVERIFIED", f"FICA-{uuid.uuid4().hex[:8].upper()}"],
         ]
 
         compliance_table = Table(
@@ -1900,7 +1903,7 @@ SOUTH AFRICA
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Reference", self.trn],
             ["Narrative", f"TRANSFER TO {self.beneficiary['name']}"],
-            ["Status", "POSTED"],
+            ["Status", "NOT_POSTED"],
         ]
 
         sender_ledger_table = Table(
@@ -1942,7 +1945,7 @@ SOUTH AFRICA
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Reference", self.trn],
             ["Narrative", f"TRANSFER FROM {self.source_account['entity_name']}"],
-            ["Status", "POSTED"],
+            ["Status", "NOT_POSTED"],
         ]
 
         receiver_ledger_table = Table(
@@ -1978,19 +1981,19 @@ SOUTH AFRICA
             [
                 "3",
                 "Primary Ledger Entry",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.timestamp.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "3",
                 "Secondary Ledger Sync",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.timestamp.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "3",
                 "Common Ledger Merge",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.timestamp.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
@@ -2008,7 +2011,7 @@ SOUTH AFRICA
             [
                 "4",
                 "Cross-Ledger Validation",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.timestamp.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
@@ -2138,7 +2141,7 @@ SOUTH AFRICA
 
         ull_data = [["Target", "Status", "Timestamp"]]
         for target in ULL_BROADCAST_TARGETS:
-            ull_data.append([target, "DELIVERED", self.timestamp.strftime("%H:%M:%S")])
+            ull_data.append([target, "UNVERIFIED", self.timestamp.strftime("%H:%M:%S")])
 
         ull_table = Table(ull_data, colWidths=[2.5 * inch, 1.5 * inch, 2 * inch])
         ull_table.setStyle(
@@ -2335,7 +2338,7 @@ SOUTH AFRICA
 
         # Final status
         successful_ops = sum(
-            1 for r in gfo_results if r.status in ["SUCCESS", "COMPLETED", "EXECUTED"]
+            1 for r in gfo_results if r.status in ["NOT_EVIDENCED", "NOT_EVIDENCED", "UNVERIFIED"]
         )
         tail_ops_completed = sum(1 for r in gfo_results if r.is_tail_operation)
 
@@ -2365,7 +2368,7 @@ SOUTH AFRICA
         logger.info("=" * 100)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "session_id": self.session_id,
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,

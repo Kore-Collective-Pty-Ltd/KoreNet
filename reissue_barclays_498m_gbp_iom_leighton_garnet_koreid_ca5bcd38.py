@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 REISSUE: Barclays Treasury GBP 498,777,666 Dual-Leg Transfer
 =============================================================
@@ -1679,13 +1682,13 @@ def generate_pay_pack_v777_for_beneficiary(
         ["Intl Receptor Banks Notified", "UNCONFIRMED"],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", f"{_funds_state} - NO BANK CREDIT EVIDENCE IN THIS PACK"],
-        ["RELEASED", f"{_funds_state} - ESCROW RELEASE NOT EVIDENCED"],
-        ["SPENDABLE", "UNCONFIRMED - SPENDABILITY NOT EVIDENCED"],
-        ["SETTLEMENT CONFIRMED", f"{_transfer_status} - FINALITY NOT EVIDENCED"],
+        ["NOT CREDITED", f"{_funds_state} - NO BANK CREDIT EVIDENCE IN THIS PACK"],
+        ["RELEASE_UNCONFIRMED", f"{_funds_state} - ESCROW RELEASE NOT EVIDENCED"],
+        ["NOT_EVIDENCED", "UNCONFIRMED - SPENDABILITY NOT EVIDENCED"],
+        ["SETTLEMENT UNCONFIRMED", f"{_transfer_status} - FINALITY NOT EVIDENCED"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
         ["Current State", f"{_apo_state} (asserted locally only)"],
         ["Escrow ID", ESCROW_ID],
         ["Escrow Status", "UNCONFIRMED"],
@@ -1839,13 +1842,13 @@ def generate_pay_pack_v777_for_beneficiary(
         ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
         [
             "KYC Verification - Originator",
-            "VERIFIED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "KYC Verification - Beneficiary",
-            "VERIFIED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -1885,7 +1888,7 @@ def generate_pay_pack_v777_for_beneficiary(
             VALUE_DATE,
             f"HMT-{uuid.uuid4().hex[:8].upper()}",
         ],
-        ["PEP Screening", "CLEARED", VALUE_DATE, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
+        ["PEP Screening", "UNVERIFIED", VALUE_DATE, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
         [
             "Adverse Media Check",
             "CLEARED",
@@ -1894,7 +1897,7 @@ def generate_pay_pack_v777_for_beneficiary(
         ],
         [
             "Source of Funds Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"SOF-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -2060,11 +2063,11 @@ TRACKING CODE: {tracking_code}"""
     bc.append(Paragraph(f"  PASA RAIL  : BYPASSED", styles["BlackBG"]))
     bc.append(Paragraph(f"  FORMAT     : OMNIFINAL-MX (ISO 20022)", styles["BlackBG"]))
     bc.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"]))
-    bc.append(Paragraph(f"  CREDITED            : {_funds_state}", styles["BlackBG"]))
-    bc.append(Paragraph("  RELEASED            : UNCONFIRMED", styles["BlackBG"]))
-    bc.append(Paragraph("  SPENDABLE           : UNCONFIRMED", styles["BlackBG"]))
+    bc.append(Paragraph(f"  NOT CREDITED            : {_funds_state}", styles["BlackBG"]))
+    bc.append(Paragraph("  RELEASE_UNCONFIRMED            : UNCONFIRMED", styles["BlackBG"]))
+    bc.append(Paragraph("  NOT_EVIDENCED           : UNCONFIRMED", styles["BlackBG"]))
     bc.append(
-        Paragraph(f"  SETTLEMENT CONFIRMED: {_transfer_status}", styles["BlackBG"])
+        Paragraph(f"  SETTLEMENT UNCONFIRMED: {_transfer_status}", styles["BlackBG"])
     )
     bc.append(
         Paragraph(
@@ -2077,7 +2080,7 @@ TRACKING CODE: {tracking_code}"""
     bc.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
     bc.append(
         Paragraph(
-            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             styles["BlackBG"],
         )
     )
@@ -3042,7 +3045,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             "advance_to_beneficiary_ledger",
             "Advance funds from common account to beneficiary ledger",
         ),
-        ("update_apo_state", "APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"),
+        ("update_apo_state", "APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"),
         ("generate_report_pack", "Generate report pack with omnifinal-mx format"),
         ("anchor_resync_hash_to_ull", "Anchor resync hash to ULL"),
         (
@@ -3155,7 +3158,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     completion_result["truthNote"] = (
         "post-transfer completion is a mix of guarded dispatch legs "
         "(DISPATCHED = HTTP ack only) and local assertions (UNCONFIRMED/"
-        "NOT_PERFORMED). APO SPENDABLE and beneficiary-ledger funding are "
+        "NOT_PERFORMED). APO NOT_EVIDENCED and beneficiary-ledger funding are "
         "NOT evidenced by this script."
     )
 
@@ -3186,7 +3189,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         "canonicalEvidenceClass": None,
         "truthNote": (
             "post-settlement monitoring is generated locally with no rail/"
-            "bank calls; ACCC/COMPLETED/SPENDABLE states are assertions, "
+            "bank calls; UNVERIFIED/NOT_EVIDENCED/NOT_EVIDENCED states are assertions, "
             "not evidence. Confirm via SWIFT gpi / bank statements."
         ),
         "timestamp": TIMESTAMP_ISO,
@@ -3290,7 +3293,7 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
             "beneficiary_ledger_posting",
             "Post to beneficiary ledger (Reserve & Current)",
         ),
-        ("apo_state_final", "APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"),
+        ("apo_state_final", "APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"),
         ("documentation_generation", "Generate comprehensive documentation"),
         (
             "release_notes_generation",

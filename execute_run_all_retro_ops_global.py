@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Sentinel Ops Orchestrator
 RUN_ALL_RETRO_OPS_GLOBAL - Retroactive Operations Reconciliation
@@ -450,11 +453,11 @@ def filter_qualifying_transactions(
         if status not in [s.upper() for s in config.statuses_in_scope]:
             # Also check for equivalent statuses
             equivalent_statuses = {
-                "SETTLED": "RELEASED",
-                "COMPLETED": "POSTED",
-                "CREDITED": "CREDIT_CONFIRMED",
-                "POSTED": "POSTED",
-                "RELEASED": "RELEASED",
+                "UNCONFIRMED": "RELEASE_UNCONFIRMED",
+                "NOT_EVIDENCED": "NOT_POSTED",
+                "NOT CREDITED": "CREDIT_CONFIRMED",
+                "NOT_POSTED": "NOT_POSTED",
+                "RELEASE_UNCONFIRMED": "RELEASE_UNCONFIRMED",
             }
             if equivalent_statuses.get(status) not in config.statuses_in_scope:
                 continue
@@ -472,12 +475,12 @@ def filter_qualifying_transactions(
 
         # Qualifying if visibility not confirmed OR settlement not complete
         is_visibility_incomplete = (
-            visibility_status not in ["CONFIRMED", "VISIBLE", "True", True, "1"]
+            visibility_status not in ["UNCONFIRMED", "VISIBLE", "True", True, "1"]
             and visibility_status != "COMPLETE"
         )
         is_settlement_incomplete = settlement_status not in [
             "COMPLETE",
-            "SETTLED",
+            "UNCONFIRMED",
             "FINALIZED",
         ]
 
@@ -541,7 +544,7 @@ class IdempotencyLockManager:
         if idempotency_key in self.locks:
             self.locks[idempotency_key].update(
                 {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "completed_at": datetime.now(timezone.utc).isoformat(),
                     "result": result,
                 }
@@ -666,7 +669,7 @@ def execute_ops_reconcile_visibility_rebroadcast(
             if resp.status_code == 200:
                 result = resp.json()
                 visibility_confirmations["api_repair"] = result.get(
-                    "repairJobId", "SUCCESS"
+                    "repairJobId", "NOT_EVIDENCED"
                 )
             else:
                 logger.debug(f"Visibility repair API returned {resp.status_code}")

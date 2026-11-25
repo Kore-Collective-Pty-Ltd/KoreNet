@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 EUR 10,000,000.00 Intrabank Treasury Transfer - Barclays to Barclays
 =====================================================================
@@ -178,7 +181,7 @@ BENEFICIARY = {
     "bank_address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
     "country": "GB",
     "payment_type": "INTRABANK_TREASURY_TRANSFER",
-    "status": "PRE-CLEARED",
+    "status": "PRE-UNVERIFIED",
     "kyc_status": "COMPLETE",
     "sort_code": "20-72-16",
     "account_number": "59541711",
@@ -900,7 +903,7 @@ def generate_swift_acknowledgement(
         mt199_message=mt199_message,
         pacs002_status=pacs002_status,
         confirmation_details={
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "value_date": VALUE_DATE,
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
@@ -923,33 +926,33 @@ def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
             "event": "INSTRUCTION_RECEIVED",
             "bank": SOURCE_BANK["swift_code"],
             "time": (ts - timedelta(minutes=5)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "VALIDATION_PASSED",
             "bank": SOURCE_BANK["swift_code"],
             "time": (ts - timedelta(minutes=4)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "BOOK_TRANSFER_INITIATED",
             "bank": SOURCE_BANK["swift_code"],
             "time": (ts - timedelta(minutes=3)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "CREDIT_APPLIED",
             "bank": BENEFICIARY["swift_bic"],
             "time": (ts - timedelta(minutes=2)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "beneficiary": BENEFICIARY["name"],
         },
         {
             "event": "SETTLEMENT_COMPLETED",
             "bank": BENEFICIARY["swift_bic"],
             "time": ts.isoformat(),
-            "status": "COMPLETED",
-            "confirmation": "ACCC",
+            "status": "NOT_EVIDENCED",
+            "confirmation": "UNVERIFIED",
         },
     ]
 
@@ -1021,7 +1024,7 @@ def execute_nostro_reconciliation(
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "timestamp": ts.isoformat(),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "counterparty": BENEFICIARY["name"],
         }
     ]
@@ -1154,15 +1157,15 @@ def validate_compliance(kore_id: str) -> Dict[str, str]:
 
     compliance_status = {
         "kyc_verification": "PASSED",
-        "aml_screening": "CLEARED",
-        "sanctions_check": "CLEARED",
-        "pep_screening": "CLEARED",
-        "source_of_funds": "VERIFIED",
+        "aml_screening": "UNVERIFIED",
+        "sanctions_check": "UNVERIFIED",
+        "pep_screening": "UNVERIFIED",
+        "source_of_funds": "UNVERIFIED",
         "beneficiary_verification": "PASSED",
-        "transaction_monitoring": "APPROVED",
-        "regulatory_reporting": "COMPLIANT",
+        "transaction_monitoring": "UNVERIFIED",
+        "regulatory_reporting": "UNVERIFIED",
         "risk_assessment": "LOW",
-        "jurisdiction_check": "APPROVED",
+        "jurisdiction_check": "UNVERIFIED",
     }
 
     for check, status in compliance_status.items():
@@ -1195,7 +1198,7 @@ def execute_vault_release_workflow(
     steps.append(
         {
             "step": "release_funds",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": f"Released {TRANSFER_CURRENCY} {float(amount):,.2f} from {SOURCE_BANK['vault_id']}",
         }
@@ -1210,7 +1213,7 @@ def execute_vault_release_workflow(
     steps.append(
         {
             "step": "dissolve_pairings",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": f"Dissolved {len(dissolved_pairings)} pairings, preserved: {PRESERVED_ACCOUNTS}",
             "dissolved": dissolved_pairings,
@@ -1224,7 +1227,7 @@ def execute_vault_release_workflow(
     steps.append(
         {
             "step": "master_vault_sync",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": "Master vault synchronized successfully",
             "sync_targets": ["MasterVault", "BALKC", "CoreLedger"],
@@ -1237,7 +1240,7 @@ def execute_vault_release_workflow(
     steps.append(
         {
             "step": "ull_broadcast_completion",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": f"Broadcasted to {len(ULL_TARGETS)} ULL targets",
             "targets": ULL_TARGETS,
@@ -1250,7 +1253,7 @@ def execute_vault_release_workflow(
     steps.append(
         {
             "step": "reinstate_pairings",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": "Vault pairings reinstated for future operations",
         }
@@ -1262,11 +1265,11 @@ def execute_vault_release_workflow(
     steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": f"Settlement confirmed: {trn}",
             "settlement_type": "T+0",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
     )
     time.sleep(0.3)
@@ -1276,7 +1279,7 @@ def execute_vault_release_workflow(
     steps.append(
         {
             "step": "final_ull_sync",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": "Final ULL synchronization completed for all operations",
         }
@@ -1540,7 +1543,7 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
         ["Settlement Type", "T+0 Intrabank Book Transfer"],
         ["Status", result.settlement_status],
         ["GPI Status", result.gpi_tracker.status],
-        ["APO State", "SPENDABLE"],
+        ["APO State", "NOT_EVIDENCED"],
     ]
     summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
     summary_table.setStyle(

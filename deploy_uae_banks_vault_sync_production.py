@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 UAE Banks Vault Sync and Production Deployment
 -----------------------------------------------
@@ -986,7 +989,7 @@ class UAEBanksVaultSyncOrchestrator:
                 "iban": nostro.iban,
                 "currency": nostro.currency,
                 "balance_usd": nostro.balance_usd,
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1057,7 +1060,7 @@ class UAEBanksVaultSyncOrchestrator:
             "local_amount": amount_usd * 3.67,
             "local_currency": bank.currency,
             "transaction_id": movement_payload["transactionId"],
-            "status": "COMPLETED" if success else "PENDING",
+            "status": "NOT_EVIDENCED" if success else "PENDING",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -1977,7 +1980,7 @@ class UAEBanksVaultSyncOrchestrator:
 
             auth_success = self.initialize_authentication()
             workflow_result["phases"]["authentication"] = {
-                "status": "COMPLETED" if auth_success else "WARNING",
+                "status": "NOT_EVIDENCED" if auth_success else "WARNING",
                 "jwt_token_available": self.jwt_token is not None,
             }
 
@@ -2003,7 +2006,7 @@ class UAEBanksVaultSyncOrchestrator:
                         )
 
             workflow_result["phases"]["vault_initialization"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "vaults_created": len(self.vault_configs),
             }
 
@@ -2029,7 +2032,7 @@ class UAEBanksVaultSyncOrchestrator:
                         )
 
             workflow_result["phases"]["nostro_accounts"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "accounts_created": len(self.nostro_accounts),
             }
 
@@ -2044,7 +2047,7 @@ class UAEBanksVaultSyncOrchestrator:
                 treasury_movements.append(movement)
 
             workflow_result["phases"]["treasury_movements"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "movements": len(treasury_movements),
                 "total_moved_usd": sum(m["amount_usd"] for m in treasury_movements),
             }
@@ -2056,7 +2059,7 @@ class UAEBanksVaultSyncOrchestrator:
 
             ledger_sync = self.sync_ledgers()
             workflow_result["phases"]["ledger_sync"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "ledgers_synced": len(ledger_sync["ledgers_synced"]),
                 "sync_hash": ledger_sync["sync_hash"],
             }
@@ -2072,7 +2075,7 @@ class UAEBanksVaultSyncOrchestrator:
                 account_details.append(details)
 
             workflow_result["phases"]["open_banking"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "accounts_retrieved": len(account_details),
             }
 
@@ -2098,7 +2101,7 @@ class UAEBanksVaultSyncOrchestrator:
                         )
 
             workflow_result["phases"]["integrations"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "banks_integrated": len(self.integration_results),
                 "modules_per_bank": len(INTEGRATION_MODULES),
             }
@@ -2112,7 +2115,7 @@ class UAEBanksVaultSyncOrchestrator:
                 self.generate_ncd_for_bank(bank)
 
             workflow_result["phases"]["ncd_generation"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "ncds_issued": len(self.ncd_certificates),
                 "total_principal_usd": sum(
                     ncd.principal_amount_usd for ncd in self.ncd_certificates
@@ -2135,7 +2138,7 @@ class UAEBanksVaultSyncOrchestrator:
             broadcast_result = self.broadcast_to_ull(broadcast_data)
 
             workflow_result["phases"]["ull_broadcast"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "broadcast_hash": broadcast_result["broadcast_hash"],
             }
 
@@ -2147,7 +2150,7 @@ class UAEBanksVaultSyncOrchestrator:
             zip_path = self.create_documentation_zip()
 
             workflow_result["phases"]["documentation"] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "zip_path": zip_path,
                 "output_directory": str(self.output_dir),
             }

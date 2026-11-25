@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 950M ZAR AWANPROP - KORE ORCHESTRATOR FULL INTEGRATION
 =======================================================
@@ -937,7 +940,7 @@ class KoreRouter:
                     "step": step["step"],
                     "type": step["type"],
                     "rail": step["rail"],
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
@@ -974,7 +977,7 @@ class KoreRouter:
         return {
             "routingId": self.routing_id,
             "routingResults": routing_results,
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "api_result": result,
         }
 
@@ -1032,7 +1035,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         self.results["step_1_orchestrator_init"] = {
             "step": 1,
             "name": "initialize_orchestrator",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "session_id": self.orchestrator.session_id,
             "result": result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1046,7 +1049,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         self.results["step_2_escrow_create"] = {
             "step": 2,
             "name": "create_escrow_contract",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "escrow_address": self.escrow.escrow_address,
             "contract_hash": self.escrow.contract_hash,
             "result": result,
@@ -1061,7 +1064,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         self.results["step_3_router_config"] = {
             "step": 3,
             "name": "configure_router",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "routing_id": self.router.routing_id,
             "selected_rail": self.router.selected_rail,
             "result": result,
@@ -1126,7 +1129,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         step_result = {
             "step": 4,
             "name": "release_vault_funds",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "vault_id": SOURCE_VAULT["vaultId"],
             "amount": TRANSFER_AMOUNT,
             "release_id": self.release_codes["releaseId"],
@@ -1145,7 +1148,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         self.results["step_5_escrow_release"] = {
             "step": 5,
             "name": "execute_escrow_release",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "escrow_address": self.escrow.escrow_address,
             "signers": len(self.escrow.signers),
             "result": result,
@@ -1160,7 +1163,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         self.results["step_6_routing_execute"] = {
             "step": 6,
             "name": "execute_routing",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "routing_id": self.router.routing_id,
             "routing_steps": len(self.router.routing_path),
             "result": result,
@@ -1212,7 +1215,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         step_result = {
             "step": 7,
             "name": "dissolve_pairings",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "preserved_accounts": PRESERVED_ACCOUNTS,
             "api_result": result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1265,7 +1268,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         step_result = {
             "step": 8,
             "name": "sync_master_vault",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "sync_id": sync_id,
             "api_result": result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1291,7 +1294,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         step_result = {
             "step": 9,
             "name": "ull_broadcast",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "broadcast_id": f"BCAST-{uuid.uuid4().hex[:8].upper()}",
             "targets": ULL_BROADCAST_TARGETS,
             "broadcast_results": broadcast_results,
@@ -1341,7 +1344,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         step_result = {
             "step": 10,
             "name": "reinstate_pairings",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "api_result": result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1481,7 +1484,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         step_result = {
             "step": 11,
             "name": "generate_pdf",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "pdf_filename": pdf_filename,
             "pdf_path": pdf_path,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1499,7 +1502,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
         step_result = {
             "step": 12,
             "name": "finalize_orchestrator",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "session_id": self.orchestrator.session_id,
             "phases_completed": len(self.orchestrator.phases),
             "result": result,
@@ -1559,7 +1562,7 @@ class Awanprop950MKoreOrchestratorWorkflow:
                 "routing_steps": len(self.router.routing_path),
             },
             "steps": self.results,
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
             "completion_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

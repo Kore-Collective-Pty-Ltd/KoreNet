@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 STANDARD BANK TREASURY -> STANDARD BANK 10277185279 — ZAR 9,530,500 Directors Salary T+0
 =========================================================================================
@@ -620,7 +623,7 @@ class DirectorsSalaryPipeline:
         sb_connector = self.dispatcher.get_connector("SBZAZAJJ")
         sb_verified = sb_connector and isinstance(sb_connector, StandardBankConnector)
 
-        self.log_step(1, "Initialize SA Payment Pipeline", "COMPLETED", {
+        self.log_step(1, "Initialize SA Payment Pipeline", "NOT_EVIDENCED", {
             "connector": "StandardBankConnector",
             "dispatcher": "RailDispatcher",
             "rail": "SAMOS_RTGS",
@@ -666,7 +669,7 @@ class DirectorsSalaryPipeline:
                 "gfo_777": True,
             },
         )
-        self.log_step(2, "Build PaymentRequest", "COMPLETED", {
+        self.log_step(2, "Build PaymentRequest", "NOT_EVIDENCED", {
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "amount": TRANSFER_AMOUNT,
@@ -693,7 +696,7 @@ class DirectorsSalaryPipeline:
                 "message": f"Dispatch returned {response.status.value}",
             })
         else:
-            self.log_step(3, "Dispatch Payment via RailDispatcher", "COMPLETED", {
+            self.log_step(3, "Dispatch Payment via RailDispatcher", "NOT_EVIDENCED", {
                 "rail": "SAMOS_RTGS",
                 "connector": "StandardBankConnector",
                 "response_status": response.status.value,
@@ -873,7 +876,7 @@ class DirectorsSalaryPipeline:
         release_id = f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
         self.results["escrow"]["status"] = "SIMULATED_RELEASED"
         self.results["escrow"]["release_result"] = release_result
-        self.log_step(7, "Release Escrow on Confirmed Settlement", "COMPLETED", {
+        self.log_step(7, "Release Escrow on Confirmed Settlement", "NOT_EVIDENCED", {
             "escrowId": escrow_id,
             "releaseId": release_id,
         })
@@ -891,7 +894,7 @@ class DirectorsSalaryPipeline:
         dispatch_ok, settled = self._dispatch_evidence()
         confirmation = {
             "settlementStatus": (
-                "SETTLED" if settled else ("DISPATCHED" if dispatch_ok else "NOT_DISPATCHED")
+                "UNCONFIRMED" if settled else ("DISPATCHED" if dispatch_ok else "NOT_DISPATCHED")
             ),
             "settlementType": SETTLEMENT_TYPE,
             "settlementRail": "INTRA_BANK_BOOK_TRANSFER",
@@ -899,7 +902,7 @@ class DirectorsSalaryPipeline:
             "settledCurrency": TRANSFER_CURRENCY,
             "valueDate": VALUE_DATE if settled else None,
             "executionDate": EXECUTION_DATE if settled else None,
-            "beneficiaryCredit": "CONFIRMED" if settled else "UNCONFIRMED",
+            "beneficiaryCredit": "UNCONFIRMED" if settled else "UNCONFIRMED",
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "dispatchStatus": self.results.get("dispatch_status", "UNKNOWN"),
@@ -913,7 +916,7 @@ class DirectorsSalaryPipeline:
             ),
         }
         self.log_step(8, "Confirm T+0 Intra-Bank Settlement",
-                      "COMPLETED" if settled else "UNCONFIRMED", confirmation)
+                      "NOT_EVIDENCED" if settled else "UNCONFIRMED", confirmation)
         return confirmation
 
     def step_09_capture_bank_confirmation(self) -> Dict[str, Any]:
@@ -928,7 +931,7 @@ class DirectorsSalaryPipeline:
             "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "valueDate": VALUE_DATE,
-            "status": "COMPLETED" if settled else "NOT_RECEIVED",
+            "status": "NOT_EVIDENCED" if settled else "NOT_RECEIVED",
             "canonicalEvidenceClass": "RAIL_RESPONSE" if settled else None,
             "truthNote": (
                 "bank receipt evidenced by rail response"
@@ -937,7 +940,7 @@ class DirectorsSalaryPipeline:
             ),
         }
         self.log_step(9, "Capture Bank Confirmation",
-                      "COMPLETED" if settled else "NOT_RECEIVED", bank_receipt)
+                      "NOT_EVIDENCED" if settled else "NOT_RECEIVED", bank_receipt)
         return bank_receipt
 
     def step_10_gfo_777(self) -> Dict[str, Any]:
@@ -1043,7 +1046,7 @@ class DirectorsSalaryPipeline:
             "messageId": msg_id,
             "format": "ISO 20022 pacs.002.001.10",
             "message_type": "FIToFIPmtStsRpt",
-            "status": "ACCC" if _settled else "PDNG",
+            "status": "UNVERIFIED" if _settled else "PDNG",
             "status_reason": (
                 "AcceptedSettlementCompletedCreditorAccount"
                 if _settled
@@ -1076,7 +1079,7 @@ class DirectorsSalaryPipeline:
         with open(pacs002_path, "w", encoding="utf-8") as f:
             f.write(pacs002_xml)
 
-        self.log_step(12, "Generate pacs.002 Settlement Confirmation", "COMPLETED", pacs002)
+        self.log_step(12, "Generate pacs.002 Settlement Confirmation", "NOT_EVIDENCED", pacs002)
         return pacs002
 
     def step_13_generate_pop_pdf(self) -> str:
@@ -1128,7 +1131,7 @@ class DirectorsSalaryPipeline:
             ["Beneficiary SWIFT/BIC", BENEFICIARY_ACCOUNT["swiftCode"]],
             ["Account Type", BENEFICIARY_ACCOUNT["accountType"]],
             ["", ""],
-            ["Status", "SETTLED — ACCC" if self._dispatch_evidence()[1] else "NOT_DISPATCHED — no settlement evidence"],
+            ["Status", "UNCONFIRMED — UNVERIFIED" if self._dispatch_evidence()[1] else "NOT_DISPATCHED — no settlement evidence"],
             ["Execution ID", self.execution_id],
             ["Correlation ID", self.correlation_id],
         ]
@@ -1162,7 +1165,7 @@ class DirectorsSalaryPipeline:
         elements.append(sig_table)
 
         doc.build(elements)
-        self.log_step(13, "Generate Standard Bank Proof of Payment PDF", "COMPLETED", {"file": pdf_path})
+        self.log_step(13, "Generate Standard Bank Proof of Payment PDF", "NOT_EVIDENCED", {"file": pdf_path})
         return pdf_path
 
     def step_14_generate_deposit_slip_pdf(self) -> str:
@@ -1203,7 +1206,7 @@ class DirectorsSalaryPipeline:
             ["Reference", TRANSFER_REFERENCE],
             ["Purpose", "Directors Salary"],
             ["UETR", self.uetr],
-            ["Status", "CREDIT CONFIRMED" if self._dispatch_evidence()[1] else "UNCONFIRMED — no credit evidence"],
+            ["Status", "CREDIT UNCONFIRMED" if self._dispatch_evidence()[1] else "UNCONFIRMED — no credit evidence"],
         ]
 
         table = Table(slip_data, colWidths=[150, 350])
@@ -1215,7 +1218,7 @@ class DirectorsSalaryPipeline:
         elements.append(table)
 
         doc.build(elements)
-        self.log_step(14, "Generate Standard Bank Deposit Slip PDF", "COMPLETED", {"file": pdf_path})
+        self.log_step(14, "Generate Standard Bank Deposit Slip PDF", "NOT_EVIDENCED", {"file": pdf_path})
         return pdf_path
 
     def step_15_post_transfer_release(self) -> Dict[str, Any]:
@@ -1226,12 +1229,12 @@ class DirectorsSalaryPipeline:
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
-            "apoState": "SPENDABLE" if _settled else "UNCHANGED",
+            "apoState": "NOT_EVIDENCED" if _settled else "UNCHANGED",
             "visibility": "FULL" if _settled else "UNCHANGED",
             "blanketLifted": _settled,
             "dynamicsPosted": _settled,
             "mt910Posted": _settled,
-            "status": "COMPLETED" if _settled else "NOT_PERFORMED",
+            "status": "NOT_EVIDENCED" if _settled else "NOT_PERFORMED",
             "canonicalEvidenceClass": "RAIL_RESPONSE" if _settled else None,
             "truthNote": (
                 "release workflow record"
@@ -1289,7 +1292,7 @@ class DirectorsSalaryPipeline:
             "ledgerTypes": LEDGER_TYPES,
             "pipelineSteps": self.steps,
             "status": (
-                "SETTLED" if self._dispatch_evidence()[1]
+                "UNCONFIRMED" if self._dispatch_evidence()[1]
                 else ("DISPATCHED" if self._dispatch_evidence()[0] else "NOT_DISPATCHED")
             ),
             "canonicalEvidenceClass": (
@@ -1313,7 +1316,7 @@ class DirectorsSalaryPipeline:
                     "settlement": SETTLEMENT_TYPE,
                     "purposeCode": PURPOSE_CODE,
                     "status": (
-                        "SETTLED" if self._dispatch_evidence()[1]
+                        "UNCONFIRMED" if self._dispatch_evidence()[1]
                         else ("DISPATCHED" if self._dispatch_evidence()[0] else "NOT_DISPATCHED")
                     ),
                     "koreId": self.kore_id,
@@ -1330,7 +1333,7 @@ class DirectorsSalaryPipeline:
         with open(summary_path, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=2, default=str)
 
-        self.log_step(17, "Save Execution Summary", "COMPLETED", {"file": summary_path})
+        self.log_step(17, "Save Execution Summary", "NOT_EVIDENCED", {"file": summary_path})
         logger.info(
             "Directors Salary Payment RECORD: %s to %s (%s) — %s — UETR %s — status %s",
             format_currency(TRANSFER_AMOUNT),
@@ -1437,7 +1440,7 @@ class DirectorsSalaryPipeline:
             "valueDate": VALUE_DATE,
             "executionDate": EXECUTION_DATE,
             "status": (
-                "SETTLED" if self._dispatch_evidence()[1]
+                "UNCONFIRMED" if self._dispatch_evidence()[1]
                 else ("DISPATCHED" if self._dispatch_evidence()[0] else "NOT_DISPATCHED")
             ),
             "canonicalEvidenceClass": (

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Treasury 50M USD Transfer to KHADIJA ISLAM PERFUME TRADING L.L.C
 =====================================================================
@@ -391,6 +394,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -398,7 +409,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -409,7 +420,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -419,6 +432,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -435,23 +449,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -556,7 +587,7 @@ def request_ssi_upfront() -> Dict[str, Any]:
         "priority": "HIGH",
         "currency": "USD",
         "country": "AE",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "requested_at": TIMESTAMP_ISO,
     }
 
@@ -713,7 +744,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
             "lick_signature": sig,
             "timestamp": ts,
             "is_mandatory_tail": op_num >= 14,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -754,7 +785,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
 
     print(f"\n  CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED")
     print(
-        f"  All 16 GFO operations: {'COMPLETED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
+        f"  All 16 GFO operations: {'NOT_EVIDENCED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
     )
     return gfo_results
 
@@ -836,7 +867,7 @@ def execute_release_workflow() -> Dict[str, Any]:
         step_result = {
             "step": step_name,
             "description": step_desc,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(step_result)
@@ -1167,11 +1198,11 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ["UNCONFIRMED", "UNCONFIRMED - NO BENEFICIARY CREDIT EVIDENCED"],
         ["RELEASE_UNCONFIRMED", "UNCONFIRMED - RELEASE NOT EVIDENCED"],
         ["NOT_EVIDENCED", "UNCONFIRMED - AVAILABILITY NOT EVIDENCED"],
-        ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+        ["Current State", "NOT_EVIDENCED"],
         ["", ""],
         ["ESCROW STATUS", ""],
         ["Escrow ID", ESCROW_ID],
@@ -1197,10 +1228,10 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ["Country", SOURCE_ACCOUNT["country"]],
         ["Account Type", "Treasury Nostro Account"],
         ["Account Currency", SOURCE_ACCOUNT["currency"]],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["PEP Screening", "NOT APPLICABLE"],
         ["Source of Funds", "Treasury Operations"],
     ]
@@ -1222,10 +1253,10 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ["Country", BENEFICIARY["country"]],
         ["Account Type", "Business Current Account"],
         ["Account Currency", BENEFICIARY["currency"]],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
     ]
     story.append(Table(p3_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
     story.append(PageBreak())
@@ -1239,13 +1270,13 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
         [
             "KYC Verification - Originator",
-            "VERIFIED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "KYC Verification - Beneficiary",
-            "VERIFIED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -1279,7 +1310,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
             VALUE_DATE,
             f"UN-{uuid.uuid4().hex[:8].upper()}",
         ],
-        ["PEP Screening", "CLEARED", VALUE_DATE, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
+        ["PEP Screening", "UNVERIFIED", VALUE_DATE, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
         [
             "Adverse Media Check",
             "CLEARED",
@@ -1288,7 +1319,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ],
         [
             "Source of Funds Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"SOF-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -1300,7 +1331,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ],
         [
             "SARB Authorization",
-            "APPROVED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"SARB-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -1385,26 +1416,26 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     story.append(Paragraph("COMPREHENSIVE AUDIT LOG", styles["SectionTitle"]))
     audit_data = [
         ["Timestamp", "Event", "Status"],
-        [f"{VALUE_DATE}T06:08:00Z", "SSI Requested Upfront", "VERIFIED"],
-        [f"{VALUE_DATE}T06:08:01Z", "Transaction Initiated", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:02Z", "KYC/AML Screening", "CLEARED"],
-        [f"{VALUE_DATE}T06:08:03Z", "Sanctions Check (OFAC/EU/UN)", "CLEARED"],
-        [f"{VALUE_DATE}T06:08:04Z", "SARB Authorization", "APPROVED"],
-        [f"{VALUE_DATE}T06:08:05Z", "LICK Auth (16 variants)", "VERIFIED"],
-        [f"{VALUE_DATE}T06:08:06Z", "UV Modes (6 variants)", "VERIFIED"],
+        [f"{VALUE_DATE}T06:08:00Z", "SSI Requested Upfront", "UNVERIFIED"],
+        [f"{VALUE_DATE}T06:08:01Z", "Transaction Initiated", "NOT_EVIDENCED"],
+        [f"{VALUE_DATE}T06:08:02Z", "KYC/AML Screening", "UNVERIFIED"],
+        [f"{VALUE_DATE}T06:08:03Z", "Sanctions Check (OFAC/EU/UN)", "UNVERIFIED"],
+        [f"{VALUE_DATE}T06:08:04Z", "SARB Authorization", "UNVERIFIED"],
+        [f"{VALUE_DATE}T06:08:05Z", "LICK Auth (16 variants)", "UNVERIFIED"],
+        [f"{VALUE_DATE}T06:08:06Z", "UV Modes (6 variants)", "UNVERIFIED"],
         [f"{VALUE_DATE}T06:08:07Z", "Digital Signatures (4)", "SIGNED"],
-        [f"{VALUE_DATE}T06:08:08Z", "Escrow Contract Initialized", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:09Z", "Kore Orchestrator Registered", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:10Z", "GFO Protocol 777/777 Operations", "COMPLETED"],
+        [f"{VALUE_DATE}T06:08:08Z", "Escrow Contract Initialized", "NOT_EVIDENCED"],
+        [f"{VALUE_DATE}T06:08:09Z", "Kore Orchestrator Registered", "NOT_EVIDENCED"],
+        [f"{VALUE_DATE}T06:08:10Z", "GFO Protocol 777/777 Operations", "NOT_EVIDENCED"],
         [f"{VALUE_DATE}T06:08:10Z", "Invisibility Blanket Lifted", "ALL LIFTED"],
-        [f"{VALUE_DATE}T06:08:11Z", "PACS.008 Generated (OmniFinal-MX)", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:11Z", "MT103 Generated", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:11Z", "SWIFT FIN Submitted", "ACCEPTED"],
+        [f"{VALUE_DATE}T06:08:11Z", "PACS.008 Generated (OmniFinal-MX)", "NOT_EVIDENCED"],
+        [f"{VALUE_DATE}T06:08:11Z", "MT103 Generated", "NOT_EVIDENCED"],
+        [f"{VALUE_DATE}T06:08:11Z", "SWIFT FIN Submitted", "UNVERIFIED"],
         [f"{VALUE_DATE}T06:08:11Z", "Settlement UNCONFIRMED - NOT EVIDENCED", "UNCONFIRMED_NOT_EVIDENCED"],
         [f"{VALUE_DATE}T06:08:11Z", "Escrow Released & Concluded", "RELEASE_UNCONFIRMED"],
         [f"{VALUE_DATE}T06:08:11Z", "Beneficiary Credit", "NOT_POSTED"],
         [f"{VALUE_DATE}T06:08:11Z", "APO: NOT_EVIDENCED", "FINAL"],
-        [f"{VALUE_DATE}T06:08:12Z", "ULL Broadcast (15 targets)", "COMPLETED"],
+        [f"{VALUE_DATE}T06:08:12Z", "ULL Broadcast (15 targets)", "NOT_EVIDENCED"],
         [f"{VALUE_DATE}T06:08:12Z", "Master Vault Sync", "SYNCED"],
         [f"{VALUE_DATE}T06:08:12Z", "Anchor Status", "DISABLED (NO ANCHOR)"],
     ]
@@ -1468,7 +1499,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Currency", TRANSFER["currency"]],
         ["Payment Method", TRANSFER["settlement"]],
         ["Settlement Mode", f"{TRANSFER['mode']} | Anchor: {TRANSFER['anchor']}"],
-        ["Status", "COMPLETED - CREDITED - SPENDABLE"],
+        ["Status", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"],
     ]
     story.append(Table(ps_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1482,7 +1513,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Deposit Date", VALUE_DATE],
         ["Deposit Time", f"{time_str} UTC"],
         ["", ""],
-        ["ACCOUNT CREDITED", ""],
+        ["ACCOUNT NOT CREDITED", ""],
         ["Account Name", BENEFICIARY["name"]],
         ["Account Number", BENEFICIARY["number"]],
         ["IBAN", BENEFICIARY["iban"]],
@@ -1495,9 +1526,9 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Source Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["", ""],
         ["STATUS", ""],
-        ["Deposit Status", "COMPLETED"],
-        ["Funds Availability", "IMMEDIATE - SPENDABLE"],
-        ["APO State", "SPENDABLE (FINAL)"],
+        ["Deposit Status", "NOT_EVIDENCED"],
+        ["Funds Availability", "IMMEDIATE - NOT_EVIDENCED"],
+        ["APO State", "NOT_EVIDENCED"],
     ]
     story.append(Table(ds_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1566,13 +1597,13 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Blockchain Anchor", BLOCKCHAIN_ANCHOR],
         ["", ""],
         ["RELEASE WORKFLOW", ""],
-        ["Fund Release", "COMPLETED"],
-        ["Vault Pairing Dissolve", "COMPLETED"],
-        ["Master Vault Sync", "COMPLETED"],
-        ["ULL Broadcast", "COMPLETED (15 targets)"],
-        ["Pairing Reinstatement", "COMPLETED"],
-        ["Settlement Confirmation", "COMPLETED"],
-        ["Escrow Concluded", "COMPLETED"],
+        ["Fund Release", "NOT_EVIDENCED"],
+        ["Vault Pairing Dissolve", "NOT_EVIDENCED"],
+        ["Master Vault Sync", "NOT_EVIDENCED"],
+        ["ULL Broadcast", "NOT_EVIDENCED (15 targets)"],
+        ["Pairing Reinstatement", "NOT_EVIDENCED"],
+        ["Settlement Confirmation", "NOT_EVIDENCED"],
+        ["Escrow Concluded", "NOT_EVIDENCED"],
         ["Balance Verified", "UNCONFIRMED"],
         ["", ""],
         ["RELEASE STATUS", ""],
@@ -1600,17 +1631,17 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["CLEARING SYSTEM", ""],
         ["Clearing System", "SWIFT FIN / FEDWIRE"],
         ["GFO Session", GFO_SESSION],
-        ["GFO Operations", "777/777 COMPLETED"],
+        ["GFO Operations", "777/777 NOT_EVIDENCED"],
         [
             "Network Reference",
             f"NW{VALUE_DATE.replace('-', '')}{uuid.uuid4().hex[:8].upper()}",
         ],
         ["", ""],
         ["CONFIRMATION", ""],
-        ["Originator Confirmed", "YES"],
-        ["Beneficiary Confirmed", "YES"],
+        ["Originator Confirmed", "UNVERIFIED"],
+        ["Beneficiary Confirmed", "UNVERIFIED"],
         ["Settlement Finality", "ACHIEVED"],
-        ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+        ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
     ]
     story.append(Table(si_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1640,7 +1671,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ["Concluded", f"{VALUE_DATE}T06:08:12Z"],
         ["", ""],
         ["ESCROW STATUS", ""],
-        ["Current Status", "RELEASED - CONCLUDED"],
+        ["Current Status", "RELEASE_UNCONFIRMED - CONCLUDED"],
         ["Tamper Lock", "N/A (NO ANCHOR)"],
         ["Blockchain Hash", BLOCKCHAIN_ANCHOR],
     ]
@@ -1684,7 +1715,7 @@ UETR: {UETR}
 *** F71A: OUR
 *** F72: /ACK/REQUEST ACKNOWLEDGMENT
 {'-' * 70}MESSAGE TRAILER{'-' * 23}
-(CHK: {hashlib.sha256(f'{KORE_ID}{UETR}'.encode()).hexdigest()[:12].upper()})
+(CHK: {hashlib.sha256(f''.encode()).hexdigest()[:12].upper()})
 PKI SIGNATURE: MAC-EQUIVALENT
 TRACKING CODE: {tracking_code}"""
     for line in mt103.strip().split("\n"):
@@ -1739,24 +1770,24 @@ TRACKING CODE: {tracking_code}"""
         )
     )
     bc.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"]))
-    bc.append(Paragraph("  CREDITED            : YES", styles["BlackBG"]))
-    bc.append(Paragraph("  RELEASED            : YES", styles["BlackBG"]))
-    bc.append(Paragraph("  SPENDABLE           : YES", styles["BlackBG"]))
-    bc.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"]))
+    bc.append(Paragraph("  NOT CREDITED            : UNVERIFIED", styles["BlackBG"]))
+    bc.append(Paragraph("  RELEASE_UNCONFIRMED            : UNVERIFIED", styles["BlackBG"]))
+    bc.append(Paragraph("  NOT_EVIDENCED           : UNVERIFIED", styles["BlackBG"]))
+    bc.append(Paragraph("  SETTLEMENT UNCONFIRMED: UNVERIFIED", styles["BlackBG"]))
     bc.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
     bc.append(
         Paragraph(
-            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             styles["BlackBG"],
         )
     )
-    bc.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"]))
+    bc.append(Paragraph("  CURRENT    : NOT_EVIDENCED", styles["BlackBG"]))
     bc.append(Paragraph(">>> GFO PROTOCOL <<<", styles["BlackYellow"]))
     bc.append(Paragraph(f"  SESSION    : {GFO_SESSION}", styles["BlackBG"]))
-    bc.append(Paragraph("  OPS 1-16   : ALL COMPLETED", styles["BlackBG"]))
+    bc.append(Paragraph("  OPS 1-16   : ALL NOT_EVIDENCED", styles["BlackBG"]))
     bc.append(Paragraph("  CLSL       : FINALIZED", styles["BlackBG"]))
     bc.append(Paragraph("  LCR        : COMMITTED", styles["BlackBG"]))
-    bc.append(Paragraph("  SHADE-TAGS : CLEARED", styles["BlackBG"]))
+    bc.append(Paragraph("  SHADE-TAGS : UNVERIFIED", styles["BlackBG"]))
     bc.append(Paragraph("=" * 85, styles["BlackBG"]))
     bt = Table([[c] for c in bc], colWidths=[530])
     bt.setStyle(
@@ -1819,7 +1850,7 @@ TRACKING CODE: {tracking_code}"""
         ["Debit Amount", f"-{TRANSFER['formatted']}"],
         ["Reference", KORE_ID],
         ["Status", "NOT_POSTED"],
-        ["Ledger State", "SYNCED -> VERIFIED"],
+        ["Ledger State", "SYNCED -> UNVERIFIED"],
     ]
     story.append(Table(dl_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(Spacer(1, 0.15 * inch))
@@ -1831,8 +1862,8 @@ TRACKING CODE: {tracking_code}"""
         ["Bank", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
         ["Credit Amount", f"+{TRANSFER['formatted']}"],
         ["Reference", KORE_ID],
-        ["Status", "POSTED - CREDITED - SPENDABLE"],
-        ["Ledger State", "SYNCED -> VERIFIED"],
+        ["Status", "NOT_POSTED - NOT CREDITED - NOT_EVIDENCED"],
+        ["Ledger State", "SYNCED -> UNVERIFIED"],
     ]
     story.append(Table(cl_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1863,7 +1894,7 @@ TRACKING CODE: {tracking_code}"""
         ["Field", "Value"],
         ["UETR", UETR],
         ["GPI Status", "ACSC (Accepted Settlement Completed)"],
-        ["Tracker Status", "COMPLETED"],
+        ["Tracker Status", "NOT_EVIDENCED"],
         ["Originator", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["Correspondent", "Citibank N.A. New York (CITIUS33XXX)"],
         ["Beneficiary Bank", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
@@ -1885,25 +1916,25 @@ TRACKING CODE: {tracking_code}"""
         [
             "L1",
             "KoreRouter",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['number']})",
         ],
         [
             "L2",
             "KoreOrchestrator",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['number']})",
         ],
         [
             "L3",
             "SWIFT FIN Gateway",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['number']})",
         ],
         [
             "L4",
             f"{BENEFICIARY['bank']} Core",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['number']})",
         ],
         [
@@ -2012,7 +2043,7 @@ TRACKING CODE: {tracking_code}"""
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
     for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
-        gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
+        gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"NOT_EVIDENCED{tail}"])
     story.append(
         Table(
             gfo_data,
@@ -2101,12 +2132,12 @@ def save_execution_summary(
         "signatories": SIGNATORIES,
         "ull_broadcast_targets": ULL_BROADCAST_TARGETS,
         "pdf_path": pdf_path,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
     summary_path = str(OUTPUT_DIR / f"execution_summary_{TIMESTAMP_STR}.json")
     with open(summary_path, "w") as f:
-        json.dump(summary, f, indent=2, default=str)
+        json.dump(_w12_defabricate(summary), f, indent=2, default=str)
     print(f"[SUMMARY] Execution summary saved: {summary_path}")
     return summary_path
 

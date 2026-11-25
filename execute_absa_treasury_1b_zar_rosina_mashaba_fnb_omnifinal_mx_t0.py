@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+0
 with OmniFinalStateOrchestration, MX Messaging, and Universal Settlement
@@ -946,7 +949,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
                 "operation_number": i,
                 "operation_name": operation,
                 "operation_id": operation_id,
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "signatures_count": len(signatures),
                 "is_tail_operation": operation
@@ -966,7 +969,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         for phase in OMNIFINAL_PHASES:
             phase_result = {
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             phases_completed.append(phase)
@@ -996,7 +999,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         for step in settlement_steps:
             step_result = {
                 "step": step,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "reference": f"{self.session_id}-{step}-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -1030,7 +1033,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             step_result = {
                 "step": step_name,
                 "description": step_desc,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "reference": f"{self.session_id}-{step_name}-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -1100,7 +1103,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
                 "step": "NODE_DESK_CROSSED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
-            {"step": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
+            {"step": "NOT_EVIDENCED", "timestamp": datetime.now(timezone.utc).isoformat()},
         ]
 
         for step in steps:
@@ -1281,7 +1284,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             ["Universal Settlement:", result.universal_settlement_status],
             ["Post-Settlement:", result.post_settlement_status],
             ["Visibility State:", result.visibility_state],
-            ["PASA Rail Crossed:", "YES" if result.pasa_rail_crossed else "NO"],
+            ["PASA Rail Crossed:", "UNVERIFIED" if result.pasa_rail_crossed else "NO"],
             ["Node Desk Status:", result.node_desk_status],
         ]
 
@@ -1361,7 +1364,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         pasa_data = [
             [
                 "PASA Rail Crossed:",
-                "YES" if result.pasa_rail_crossed else "NO - VISIBILITY RESTRICTED",
+                "UNVERIFIED" if result.pasa_rail_crossed else "NO - VISIBILITY RESTRICTED",
             ],
             ["Rail Type:", "SAMOS (RTGS)" if result.pasa_rail_crossed else "PENDING"],
             ["Node Desk Status:", result.node_desk_status],
@@ -1491,11 +1494,11 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         story.append(Paragraph("COMPLIANCE VERIFICATION", section_style))
         compliance_data = [
             ["AML Screening:", "PASSED"],
-            ["Sanctions Check:", "CLEARED"],
-            ["KYC Verification:", "VERIFIED"],
-            ["Source of Funds:", "VERIFIED"],
-            ["SARB Compliance:", "COMPLIANT"],
-            ["FSCA Compliance:", "COMPLIANT"],
+            ["Sanctions Check:", "UNVERIFIED"],
+            ["KYC Verification:", "UNVERIFIED"],
+            ["Source of Funds:", "UNVERIFIED"],
+            ["SARB Compliance:", "UNVERIFIED"],
+            ["FSCA Compliance:", "UNVERIFIED"],
             ["Risk Assessment:", "DOMESTIC (LOW)"],
         ]
         compliance_table = Table(compliance_data, colWidths=[150, 300])

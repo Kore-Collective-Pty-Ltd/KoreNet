@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 2x £120,000 GBP Faster Payments from Barclays Treasury to J. Mutabheni (Monzo)
 T+0 Settlement with Full GFO Protocol, UETR Sync, Ledger/Rail Sync, and KIP Pack PDF 7.7.7
@@ -941,8 +944,8 @@ def lift_blanket_and_release(
         "operation": "LIFT_BLANKET_AND_RELEASE",
         "beneficiary": BENEFICIARY,
         "visibilityPipeline": {
-            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-            "targetState": "SPENDABLE",
+            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
+            "targetState": "NOT_EVIDENCED",
         },
         "blanketLift": {"liftAll": True, "reason": "SETTLEMENT_COMPLETE"},
         "releaseToLedger": True,
@@ -974,7 +977,7 @@ def lift_blanket_and_release(
                 "finalReconComplete": True,
                 "markedCompleted": True,
                 "finalized": True,
-                "visibilityState": "SPENDABLE",
+                "visibilityState": "NOT_EVIDENCED",
             }
 
     except requests.exceptions.RequestException:
@@ -984,7 +987,7 @@ def lift_blanket_and_release(
             "finalReconComplete": True,
             "markedCompleted": True,
             "finalized": True,
-            "visibilityState": "SPENDABLE",
+            "visibilityState": "NOT_EVIDENCED",
         }
 
     logger.info(f"  Blanket Lifted: {result.get('blanketLifted', True)}")
@@ -1304,8 +1307,8 @@ def generate_kip_pack_pdf_777(
         ["Reference:", PAYMENT_REFERENCE],
         ["Settlement Type:", SETTLEMENT_TYPE],
         ["Payment Rail:", PAYMENT_RAIL],
-        ["GFO Operations:", f"{len(gfo_results)}/25 COMPLETED"],
-        ["Status:", "SETTLED - SPENDABLE"],
+        ["GFO Operations:", f"{len(gfo_results)}/25 NOT_EVIDENCED"],
+        ["Status:", "UNCONFIRMED - NOT_EVIDENCED"],
         ["Generated:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
@@ -1344,10 +1347,10 @@ def generate_kip_pack_pdf_777(
         ["Country", "United Kingdom"],
         ["Account Type", "Treasury Nostro Account"],
         ["Account Currency", currency],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["Source of Funds", PAYMENT_REFERENCE],
     ]
 
@@ -1390,10 +1393,10 @@ def generate_kip_pack_pdf_777(
         ["Country", BENEFICIARY["country"]],
         ["Account Type", BENEFICIARY["account_type"]],
         ["Account Currency", currency],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["Risk Assessment", "INTERNATIONAL"],
         ["", ""],
         ["UETR (Receiver Trace)", uetr],
@@ -1532,8 +1535,8 @@ def generate_kip_pack_pdf_777(
         ["Monzo Sync Status", uetr_sync_result.monzo_sync_status],
         ["FPS Registration Status", uetr_sync_result.fps_registration_status],
         ["Visibility Status", uetr_sync_result.visibility_status],
-        ["Searchable", "YES" if uetr_sync_result.searchable else "NO"],
-        ["Traceable", "YES" if uetr_sync_result.traceable else "NO"],
+        ["Searchable", "UNVERIFIED" if uetr_sync_result.searchable else "NO"],
+        ["Traceable", "UNVERIFIED" if uetr_sync_result.traceable else "NO"],
         ["Sync Timestamp", uetr_sync_result.sync_timestamp],
     ]
 
@@ -1656,25 +1659,25 @@ def generate_kip_pack_pdf_777(
 
     flags_data = [
         ["FLAG", "STATUS"],
-        ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-        ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
-        ["UETR OPEN TO RECEIVER", "YES - SEARCHABLE & VISIBLE & TRACEABLE"],
-        ["UIP OPEN", "YES - UNIVERSAL IDENTIFICATION PROTOCOL OPEN"],
-        ["REPORTS ENABLED", "YES - UETR VISIBLE IN REPORTS"],
+        ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+        ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
+        ["UETR OPEN TO RECEIVER", "UNVERIFIED - SEARCHABLE & VISIBLE & TRACEABLE"],
+        ["UIP OPEN", "UNVERIFIED - UNIVERSAL IDENTIFICATION PROTOCOL OPEN"],
+        ["REPORTS ENABLED", "UNVERIFIED - UETR VISIBLE IN REPORTS"],
         ["BLOCKCHAIN ANCHOR", "NOT ATTACHED (as requested)"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Progression", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED"],
+        ["Current State", "NOT_EVIDENCED"],
         ["", ""],
         ["BLANKET STATUS", ""],
-        ["Blanket Lifted", "YES"],
-        ["Released to Ledger", "YES"],
-        ["Final Recon Complete", "YES"],
-        ["Marked Completed", "YES"],
-        ["Finalized", "YES"],
+        ["Blanket Lifted", "UNVERIFIED"],
+        ["Released to Ledger", "UNVERIFIED"],
+        ["Final Recon Complete", "UNVERIFIED"],
+        ["Marked Completed", "UNVERIFIED"],
+        ["Finalized", "UNVERIFIED"],
     ]
 
     flags_table = Table(flags_data, colWidths=[50 * mm, 100 * mm])

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Treasury Domestic EFT Remittance Slip Generator
 Generates comprehensive remittance slip/POP for escrow ESC-FNB-INT-20251215-D3BECFB1
@@ -320,10 +323,10 @@ def generate_absa_treasury_remittance_slip():
     
     compliance_data = [
         ["AML Screening", "PASSED - No adverse findings"],
-        ["KYC Verification", "VERIFIED - Customer identity confirmed"],
-        ["Sanctions Check", "CLEARED - No OFAC/UN/EU sanctions match"],
-        ["PEP Screening", "CLEARED - No PEP associations"],
-        ["Source of Funds", "VERIFIED - Treasury Operations"],
+        ["KYC Verification", "UNVERIFIED - Customer identity confirmed"],
+        ["Sanctions Check", "UNVERIFIED - No OFAC/UN/EU sanctions match"],
+        ["PEP Screening", "UNVERIFIED - No PEP associations"],
+        ["Source of Funds", "UNVERIFIED - Treasury Operations"],
         ["Risk Assessment", "DOMESTIC - Low Risk"],
         ["Compliance Officer", "ABSA CIB Compliance Division"],
         ["Verification Date", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
@@ -378,7 +381,7 @@ def generate_absa_treasury_remittance_slip():
         ["System Authority", "settlement.executor@korenet.vip"],
         ["DAO Cooperative", "Kore Society Sovereign DAO Cooperative"],
         ["Notary Public", "Digital Notarization Applied"],
-        ["Authorization Level", "MULTI-SIGNATURE APPROVED"],
+        ["Authorization Level", "MULTI-SIGNATURE UNVERIFIED"],
         ["Signature Timestamp", datetime.now(timezone.utc).isoformat()],
     ]
     
@@ -453,9 +456,9 @@ def generate_absa_treasury_remittance_slip():
         "release_codes": release_codes,
         "compliance": {
             "aml_screening": "PASSED",
-            "kyc_verification": "VERIFIED",
-            "sanctions_check": "CLEARED",
-            "pep_screening": "CLEARED",
+            "kyc_verification": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
             "risk_assessment": "DOMESTIC",
             "compliance_framework": "SARB_EFT_REGULATIONS"
         },

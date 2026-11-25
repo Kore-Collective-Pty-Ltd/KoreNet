@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 3T Barclays Treasury Account CoreLedger Transfer
 =================================================
@@ -694,33 +697,33 @@ class BarclaysTreasuryCoreledgerOrchestrator:
 
         validations = {
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "FinCEN", "FCA", "PRA"],
             },
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "source": "Treasury Capital Injection",
                 "documentation": "Board Resolution / Treasury Authorization",
             },
             "treasury_authorization": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
                 "approval_id": f"TREAS-{uuid.uuid4().hex[:8].upper()}",
             },
             "account_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "bank": BARCLAYS_TREASURY_ACCOUNT["bankName"],
                 "swift": BARCLAYS_TREASURY_ACCOUNT["swiftCode"],
                 "vault_id": BARCLAYS_TREASURY_ACCOUNT["vaultId"],
             },
             "risk_assessment": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "classification": "international",  # Non-South African = international
                 "risk_level": "LOW",
             },
@@ -998,7 +1001,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                     "SUCCESS",
                     {
                         "settlement_id": result["settlement_id"],
-                        "status": "SETTLED",
+                        "status": "UNCONFIRMED",
                         "api_status": response.status_code,
                     },
                 )
@@ -1112,7 +1115,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "coreledgerPostingId": self.coreledger_posting_id,
             "escrowId": self.escrow_id,
             "blockchainAnchor": self.blockchain_anchor,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "visibility": "FULL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1196,7 +1199,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "escrowId": self.escrow_id,
             "blockchainAnchor": self.blockchain_anchor,
             "targets": ULL_BROADCAST_TARGETS,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1284,11 +1287,11 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "vault_id": BARCLAYS_TREASURY_ACCOUNT["vaultId"],
             "amount": float(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(release_funds)
-        self.log_operation("Release Funds from Vault", "SUCCESS", release_funds)
+        self.log_operation("Release Funds from Vault", "NOT_EVIDENCED", release_funds)
 
         # Step 8.2: Dissolve vault pairings (excluding preserved accounts)
         print("  8.2: Dissolving vault pairings...")
@@ -1306,7 +1309,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(dissolve_pairings)
-        self.log_operation("Dissolve Vault Pairings", "SUCCESS", dissolve_pairings)
+        self.log_operation("Dissolve Vault Pairings", "NOT_EVIDENCED", dissolve_pairings)
 
         # Step 8.3: Sync with master vault
         print("  8.3: Syncing with master vault...")
@@ -1318,7 +1321,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(master_vault_sync)
-        self.log_operation("Sync with Master Vault", "SUCCESS", master_vault_sync)
+        self.log_operation("Sync with Master Vault", "NOT_EVIDENCED", master_vault_sync)
 
         # Step 8.4: Broadcast completion to all systems
         print("  8.4: Broadcasting completion to all systems...")
@@ -1340,7 +1343,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(reinstate_pairings)
-        self.log_operation("Reinstate Vault Pairings", "SUCCESS", reinstate_pairings)
+        self.log_operation("Reinstate Vault Pairings", "NOT_EVIDENCED", reinstate_pairings)
 
         # Step 8.6: Final ULL sync
         print("  8.6: Final ULL synchronization...")
@@ -1350,7 +1353,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(final_ull_sync)
-        self.log_operation("Final ULL Sync", "SUCCESS", final_ull_sync)
+        self.log_operation("Final ULL Sync", "NOT_EVIDENCED", final_ull_sync)
 
         release_result["status"] = "RELEASE_COMPLETE"
         return release_result
@@ -1449,13 +1452,13 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             },
             "settlement": {
                 "type": SETTLEMENT_TYPE,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "rail": "SWIFT",
             },
             "compliance": {
-                "kyc_status": "CLEARED",
-                "aml_status": "CLEARED",
-                "sanctions_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
                 "risk_classification": "international",
             },
             "signatories": AUTHORIZED_SIGNATORIES,
@@ -1557,7 +1560,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             ["Amount", format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)],
             ["Amount in Words", amount_in_words(TRANSFER_AMOUNT, TRANSFER_CURRENCY)],
             ["Settlement Type", SETTLEMENT_TYPE],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
         ]
 
         table = Table(transfer_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1614,7 +1617,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             ["CoreLedger Posting ID", self.coreledger_posting_id],
             ["Escrow ID", self.escrow_id],
             ["Blockchain Anchor", self.blockchain_anchor[:32] + "..."],
-            ["Posting Status", "CONFIRMED"],
+            ["Posting Status", "UNCONFIRMED"],
         ]
 
         table = Table(coreledger_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1638,10 +1641,10 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         # Compliance Certificate
         elements.append(Paragraph("COMPLIANCE CERTIFICATE", styles["KoreHeader"]))
         compliance_data = [
-            ["KYC Status", "CLEARED"],
-            ["AML Status", "CLEARED"],
-            ["Sanctions Screening", "CLEARED - OFAC, UN, EU, FATF, FinCEN, FCA, PRA"],
-            ["Source of Funds", "VERIFIED - Treasury Capital Injection"],
+            ["KYC Status", "UNVERIFIED"],
+            ["AML Status", "UNVERIFIED"],
+            ["Sanctions Screening", "UNVERIFIED - OFAC, UN, EU, FATF, FinCEN, FCA, PRA"],
+            ["Source of Funds", "UNVERIFIED - Treasury Capital Injection"],
             ["Risk Classification", "International"],
         ]
 

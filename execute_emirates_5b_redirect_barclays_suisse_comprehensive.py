@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Redirect 5B USD Emirates Islamic Bank transfer to Barclays Suisse
 with comprehensive entry-to-entry settlement, release workflow, KIP resync,
@@ -251,6 +254,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -258,7 +269,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -267,67 +278,75 @@ _W12_NOTE = (
 def _w12_defabricate(obj, _path=""):
     """Recursively relabel fabricated payment-outcome claims in artifacts.
 
-    Non-mutating: returns the original object untouched when nothing needs
-    relabelling, otherwise a rebuilt copy with honest labels + truthNote.
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
-        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         changed = False
-        new = {}
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         for k, v in obj.items():
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
                         "apo", "gpi", "desk", "finality", "settlement",
                     )
                 )
-                nv = None
                 if vu in ("POSTED",):
-                    nv = "NOT_POSTED"
+                    obj[k] = "NOT_POSTED"
+                    changed = True
                 elif vu in ("SPENDABLE",):
-                    nv = "NOT_EVIDENCED"
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
                 elif vu in ("RELEASED",):
-                    nv = "RELEASE_UNCONFIRMED"
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
-                    nv = "UNCONFIRMED_NOT_EVIDENCED"
-                elif vu in ("CREDITED", "CONFIRMED"):
-                    nv = "UNCONFIRMED"
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
-                        nv = "NOT_EVIDENCED"
-                if nv is not None and nv != v:
-                    new[k] = nv
-                    changed = True
-                else:
-                    new[k] = v
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
             elif isinstance(v, (dict, list)):
-                nv = _w12_defabricate(v, _path + "|" + str(k))
-                new[k] = nv
-                if nv is not v:
-                    changed = True
-            else:
-                new[k] = v
+                _w12_defabricate(v, _path + "|" + str(k))
         if changed:
-            new.setdefault("truthNote", _W12_NOTE)
+            obj.setdefault("truthNote", _W12_NOTE)
             if not _path:
-                new["canonicalEvidenceClass"] = None
-            return new
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
-        out = [_w12_defabricate(item, _path) for item in obj]
-        if any(n is not o for n, o in zip(out, obj)):
-            return out
+        for item in obj:
+            _w12_defabricate(item, _path)
         return obj
     return obj
 
@@ -495,7 +514,7 @@ class Emirates5BBarclaysSuisseRedirect:
                 {
                     "step": i,
                     "description": step,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": dt.utcnow().isoformat() + "Z",
                 }
             )
@@ -659,9 +678,9 @@ End To End ID: {self.uetr}
         )
         ledger_data = [
             ["Level", "Type", "Status", "Verification"],
-            ["L3", "Vault Debit", "COMPLETED", "VERIFIED ✓"],
-            ["L4", "Settlement Ledger", "COMPLETED", "VERIFIED ✓"],
-            ["L5", "Blockchain Anchor", "COMPLETED", "VERIFIED ✓"],
+            ["L3", "Vault Debit", "NOT_EVIDENCED", "UNVERIFIED ✓"],
+            ["L4", "Settlement Ledger", "NOT_EVIDENCED", "UNVERIFIED ✓"],
+            ["L5", "Blockchain Anchor", "NOT_EVIDENCED", "UNVERIFIED ✓"],
         ]
         ledger_table = Table(
             ledger_data, colWidths=[1 * inch, 2 * inch, 1.5 * inch, 1.5 * inch]
@@ -688,11 +707,11 @@ End To End ID: {self.uetr}
         hummingbird_data = [
             ["Level", "Analysis Type", "Result"],
             ["L1", "Velocity Analysis", "NORMAL"],
-            ["L2", "Distribution Pattern", "VERIFIED"],
-            ["L3", "Temporal Analysis", "COMPLIANT"],
+            ["L2", "Distribution Pattern", "UNVERIFIED"],
+            ["L3", "Temporal Analysis", "UNVERIFIED"],
             ["L4", "Counterparty Risk", "LOW"],
             ["L5", "Network Behavior", "NORMAL"],
-            ["L6", "Deep Behavioral", "APPROVED"],
+            ["L6", "Deep Behavioral", "UNVERIFIED"],
         ]
         hb_table = Table(hummingbird_data, colWidths=[1 * inch, 3 * inch, 2 * inch])
         hb_table.setStyle(
@@ -715,11 +734,11 @@ End To End ID: {self.uetr}
         sniff_data = [
             ["Level", "Analysis Type", "Result"],
             ["L1", "Signature Validation", "PASSED"],
-            ["L2", "Content Integrity", "VERIFIED"],
-            ["L3", "Compliance Check", "APPROVED"],
+            ["L2", "Content Integrity", "UNVERIFIED"],
+            ["L3", "Compliance Check", "UNVERIFIED"],
             ["L4", "Fraud Detection", "CLEAN"],
             ["L5", "Network Behavior", "NORMAL"],
-            ["L6", "Advanced AI Analysis", "APPROVED"],
+            ["L6", "Advanced AI Analysis", "UNVERIFIED"],
         ]
         sniff_table = Table(sniff_data, colWidths=[1 * inch, 3 * inch, 2 * inch])
         sniff_table.setStyle(
@@ -792,7 +811,7 @@ End To End ID: {self.uetr}
                 f"Settlement System: SWIFT<br/>"
                 f"Settlement Method: CLRG (Clearing)<br/>"
                 f"Value Date: {self.timestamp.strftime('%Y-%m-%d')}<br/>"
-                f"Settlement Status: COMPLETED",
+                f"Settlement Status: NOT_EVIDENCED",
                 styles["KoreNormal"],
             )
         )
@@ -805,33 +824,33 @@ End To End ID: {self.uetr}
             ["Checkpoint", "Status", "Timestamp", "Verification"],
             [
                 "Initial Settlement",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 self.timestamp.strftime("%H:%M:%S"),
-                "VERIFIED ✓",
+                "UNVERIFIED ✓",
             ],
             [
                 "Correspondent Conf.",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 self.timestamp.strftime("%H:%M:%S"),
-                "VERIFIED ✓",
+                "UNVERIFIED ✓",
             ],
             [
                 "Receiver Conf.",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 self.timestamp.strftime("%H:%M:%S"),
-                "VERIFIED ✓",
+                "UNVERIFIED ✓",
             ],
             [
                 "Final Settlement",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 self.timestamp.strftime("%H:%M:%S"),
-                "VERIFIED ✓",
+                "UNVERIFIED ✓",
             ],
             [
                 "Irrevocability",
                 "ACHIEVED",
                 self.timestamp.strftime("%H:%M:%S"),
-                "VERIFIED ✓",
+                "UNVERIFIED ✓",
             ],
         ]
         finality_table = Table(
@@ -856,10 +875,10 @@ End To End ID: {self.uetr}
         )
         story.append(
             Paragraph(
-                f"Debit Confirmation: {self.currency} {self.amount:,.2f} - VERIFIED ✓<br/>"
-                f"Credit Confirmation: {self.currency} {self.amount:,.2f} - VERIFIED ✓<br/>"
+                f"Debit Confirmation: {self.currency} {self.amount:,.2f} - UNVERIFIED ✓<br/>"
+                f"Credit Confirmation: {self.currency} {self.amount:,.2f} - UNVERIFIED ✓<br/>"
                 f"Balance Verification: MATCHED ✓<br/>"
-                f"Reconciliation Status: COMPLETED",
+                f"Reconciliation Status: NOT_EVIDENCED",
                 styles["KoreNormal"],
             )
         )
@@ -872,10 +891,10 @@ End To End ID: {self.uetr}
         )
         story.append(
             Paragraph(
-                f"Sending Bank: KORECTZAXXX - CONFIRMED ✓<br/>"
-                f"Receiving Bank: {self.redirect_beneficiary['swift']} - CONFIRMED ✓<br/>"
-                f"Correspondent Banks: ALL CONFIRMED ✓<br/>"
-                f"Settlement Network: SWIFT - CONFIRMED ✓",
+                f"Sending Bank: KORECTZAXXX - UNCONFIRMED ✓<br/>"
+                f"Receiving Bank: {self.redirect_beneficiary['swift']} - UNCONFIRMED ✓<br/>"
+                f"Correspondent Banks: ALL UNCONFIRMED ✓<br/>"
+                f"Settlement Network: SWIFT - UNCONFIRMED ✓",
                 styles["KoreNormal"],
             )
         )
@@ -938,12 +957,12 @@ End To End ID: {self.uetr}
         )
         story.append(
             Paragraph(
-                "1. Fund Release: COMPLETED ✓<br/>"
-                "2. Vault Pairing Dissolution: COMPLETED ✓<br/>"
-                "3. Master Vault Sync: COMPLETED ✓<br/>"
-                "4. ULL Broadcast: COMPLETED ✓<br/>"
-                "5. Pairing Reinstatement: COMPLETED ✓<br/>"
-                "6. Ledger Sync: COMPLETED ✓",
+                "1. Fund Release: NOT_EVIDENCED ✓<br/>"
+                "2. Vault Pairing Dissolution: NOT_EVIDENCED ✓<br/>"
+                "3. Master Vault Sync: NOT_EVIDENCED ✓<br/>"
+                "4. ULL Broadcast: NOT_EVIDENCED ✓<br/>"
+                "5. Pairing Reinstatement: NOT_EVIDENCED ✓<br/>"
+                "6. Ledger Sync: NOT_EVIDENCED ✓",
                 styles["KoreNormal"],
             )
         )
@@ -1122,7 +1141,7 @@ End To End ID: {self.uetr}
                 f"TRN: {self.trn}<br/>"
                 f"UETR: {self.uetr}<br/>"
                 f"Settlement Date: {self.timestamp.strftime('%Y-%m-%d')}<br/>"
-                f"Settlement Status: COMPLETED",
+                f"Settlement Status: NOT_EVIDENCED",
                 styles["KoreNormal"],
             )
         )
@@ -1184,7 +1203,7 @@ Timestamp: {self.timestamp.isoformat()}
                 f"Amount Debited: {self.currency} {self.amount:,.2f}<br/>"
                 f"Beneficiary Credited: {self.redirect_beneficiary['name']}<br/>"
                 f"Settlement Completed: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>"
-                f"Status: CONFIRMED",
+                f"Status: UNCONFIRMED",
                 styles["KoreNormal"],
             )
         )
@@ -1253,11 +1272,11 @@ Timestamp: {self.timestamp.isoformat()}
         )
         story.append(
             Paragraph(
-                f"ACK-1: Initial Receipt Acknowledgment - CONFIRMED<br/>"
+                f"ACK-1: Initial Receipt Acknowledgment - UNCONFIRMED<br/>"
                 f"ACK-2: Technical Validation - PASSED<br/>"
-                f"ACK-3: Compliance Screening - APPROVED<br/>"
-                f"ACK-4: Settlement Processing - COMPLETED<br/>"
-                f"ACK-5: Final Confirmation - CONFIRMED",
+                f"ACK-3: Compliance Screening - UNVERIFIED<br/>"
+                f"ACK-4: Settlement Processing - NOT_EVIDENCED<br/>"
+                f"ACK-5: Final Confirmation - UNCONFIRMED",
                 styles["KoreNormal"],
             )
         )
@@ -1308,8 +1327,8 @@ Timestamp: {self.timestamp.isoformat()}
                 f"Verification Hash: {verification_hash}<br/>"
                 f"Blockchain Anchor: 0x{uuid.uuid4().hex}<br/>"
                 f"Digital Signature: APPLIED ✓<br/>"
-                f"LICK Authentication: VERIFIED ✓<br/>"
-                f"Status: VERIFIED ✓",
+                f"LICK Authentication: UNVERIFIED ✓<br/>"
+                f"Status: UNVERIFIED ✓",
                 styles["KoreCode"],
             )
         )
@@ -1390,8 +1409,8 @@ Timestamp: {self.timestamp.isoformat()}
                 f"Verification Hash: {verification_hash}<br/>"
                 f"Blockchain Anchor: 0x{uuid.uuid4().hex}<br/>"
                 f"Digital Signature: APPLIED ✓<br/>"
-                f"LICK Authentication: VERIFIED ✓<br/>"
-                f"Status: VERIFIED ✓",
+                f"LICK Authentication: UNVERIFIED ✓<br/>"
+                f"Status: UNVERIFIED ✓",
                 styles["KoreCode"],
             )
         )
@@ -1591,12 +1610,12 @@ Timestamp: {self.timestamp.isoformat()}
         )
         timeline_data = [
             ["Phase", "Time", "Action", "Status"],
-            ["Initiation", "T+0 00:00", "Payment initiated", "COMPLETED"],
-            ["Validation", "T+0 00:01", "Technical validation", "COMPLETED"],
-            ["Routing", "T+0 00:05", "SWIFT routing", "COMPLETED"],
-            ["Correspondent", "T+0 00:10", "Correspondent processing", "COMPLETED"],
-            ["Settlement", "T+0 00:20", "Final settlement", "COMPLETED"],
-            ["Confirmation", "T+0 00:25", "Confirmation sent", "COMPLETED"],
+            ["Initiation", "T+0 00:00", "Payment initiated", "NOT_EVIDENCED"],
+            ["Validation", "T+0 00:01", "Technical validation", "NOT_EVIDENCED"],
+            ["Routing", "T+0 00:05", "SWIFT routing", "NOT_EVIDENCED"],
+            ["Correspondent", "T+0 00:10", "Correspondent processing", "NOT_EVIDENCED"],
+            ["Settlement", "T+0 00:20", "Final settlement", "NOT_EVIDENCED"],
+            ["Confirmation", "T+0 00:25", "Confirmation sent", "NOT_EVIDENCED"],
         ]
         timeline_table = Table(
             timeline_data, colWidths=[1.5 * inch, 1.2 * inch, 2 * inch, 1.5 * inch]
@@ -1749,7 +1768,7 @@ Timestamp: {self.timestamp.isoformat()}
             "timestamp": timestamp,
             "signature": lick_signature,
             "body_hash": hashlib.sha256(body.encode()).hexdigest(),
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "manual_verification": "AUTHORIZED",
         }
 
@@ -1905,7 +1924,7 @@ def submit_to_production_rail(self, payload):
             raise
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "output_dir": self.output_dir,
             "pdf_files": pdf_files,
             "summary_file": summary_file,

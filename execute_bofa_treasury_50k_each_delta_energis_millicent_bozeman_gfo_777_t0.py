@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of America Treasury $50,000 USD to Delta Energis LLC (BOA) + $50,000 USD to
 Millicent Bozeman (PNC) - GFO 777 T+0 via BOA Bank Connector
@@ -613,14 +616,14 @@ def step_request_ssi(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
 def step_preexecution_validation(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
     logger.info("  STEP 2 - Pre-execution validation (KYC/AML/sanctions)")
     return {
-        "kyc_clearance": "APPROVED",
+        "kyc_clearance": "UNVERIFIED",
         "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": f"VERIFIED - {SOURCE_ACCOUNT['name']}",
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
         "authorization": "AUTO-APPROVED - GBCC Emergency Treasury Disbursement (USD 50,000 <= USD 250,000 threshold)",
-        "beneficiary_verification": f"VERIFIED - {beneficiary['name']}",
-        "account_validation": "CONFIRMED",
-        "rail_check": f"APPROVED - {beneficiary['rail_description']}",
+        "beneficiary_verification": f"UNVERIFIED - {beneficiary['name']}",
+        "account_validation": "UNCONFIRMED",
+        "rail_check": f"UNVERIFIED - {beneficiary['rail_description']}",
         "compliance_level": "STANDARD_DOMESTIC_US",
         "risk_classification": "LOW",
         "validation_timestamp": datetime.now(timezone.utc).isoformat(),

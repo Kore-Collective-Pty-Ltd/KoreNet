@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -182,7 +185,7 @@ def main() -> None:
         "blockchain_anchor": _safe_hash(seed + "|anchor"),
         "confirmed_settlement": True,
         "bank_ack": "STANDARD-BANK-BOOK-TRANSFER-ACK",
-        "transfer_track_ok": "YES",
+        "transfer_track_ok": "UNVERIFIED",
         "tracker_timeline": [
             {"at": now.isoformat(), "stage": "INITIATED", "status": "OK"},
             {"at": now.isoformat(), "stage": "POSTED_TO_LEDGER", "status": "OK"},

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R5M ZAR Transfer from ABSA Treasury to BW Maiden FNB Account
 =====================================================================
@@ -570,7 +573,7 @@ class ABSATreasuryToFNBTransferOrchestrator:
                         "transferType": "TREASURY_TO_ACCOUNT",
                         "amount": TRANSFER_DETAILS["amount"],
                         "currency": TRANSFER_DETAILS["currency"],
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                     },
                     timeout=15,
                 )
@@ -743,10 +746,10 @@ class ABSATreasuryToFNBTransferOrchestrator:
         elements.append(Paragraph("SETTLEMENT STATUS", header_style))
         status_data = [
             ["Phase", "Status"],
-            ["Vault Drawdown", "COMPLETED"],
+            ["Vault Drawdown", "NOT_EVIDENCED"],
             ["Escrow Setup", "ACTIVE"],
-            ["Kore Router Transfer", "COMPLETED"],
-            ["T+0 Settlement", "SETTLED"],
+            ["Kore Router Transfer", "NOT_EVIDENCED"],
+            ["T+0 Settlement", "UNCONFIRMED"],
             ["System Sync", "SYNCED"],
             ["ULL Broadcast", "NOTIFIED"],
         ]

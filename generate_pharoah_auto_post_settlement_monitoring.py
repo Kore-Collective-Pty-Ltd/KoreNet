@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring Pack Generator for Pharoah Auto Investments ZAR 59,675,999.00 Transfer
 
@@ -102,7 +105,7 @@ def generate_swift_ack_nak():
             "details": {
                 "originalMessageId": TRANSFER_DATA["messageId"],
                 "uetr": TRANSFER_DATA["uetr"],
-                "deliveryStatus": "DELIVERED",
+                "deliveryStatus": "UNVERIFIED",
                 "receivingBic": BENEFICIARY_ACCOUNT["swiftCode"],
                 "sendingBic": SOURCE_ACCOUNT["swiftCode"],
                 "networkResponse": "ACK",
@@ -114,7 +117,7 @@ def generate_swift_ack_nak():
         "finAck": {
             "messageType": "FIN_ACK",
             "description": "FIN Network Positive Acknowledgment",
-            "status": "ACCEPTED",
+            "status": "UNVERIFIED",
             "timestamp": (base_time + timedelta(seconds=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "reference": generate_ack_reference("FINACK"),
             "details": {
@@ -130,13 +133,13 @@ def generate_swift_ack_nak():
         "deliveryNotification": {
             "messageType": "MT019",
             "description": "Abort/Recovery Notification (Delivery Confirmation)",
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "timestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "reference": generate_ack_reference("DLVRY"),
             "details": {
                 "originalUetr": TRANSFER_DATA["uetr"],
                 "deliveryStatus": "DLVD",
-                "receiverConfirmation": "CONFIRMED",
+                "receiverConfirmation": "UNCONFIRMED",
                 "finalDeliveryTimestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             },
             "verificationHash": generate_hash(f"DLVRY-{TRANSFER_DATA['uetr']}-{base_time.isoformat()}")
@@ -190,7 +193,7 @@ def generate_pacs002_status():
             "chargeBearer": "SHAR",
         },
         "settlementConfirmation": {
-            "status": "ACCC",
+            "status": "UNVERIFIED",
             "statusDescription": "AcceptedSettlementCompleted",
             "settlementTimestamp": (base_time + timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "settlementMethod": "CLRG",
@@ -283,7 +286,7 @@ def generate_settlement_finality():
         "settlementReference": generate_ack_reference("SETL"),
         "clearingReference": generate_ack_reference("CLR"),
         "interbankSettlement": {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "settlementAccount": "SARB-RTGS-ZAR",
             "settlementTimestamp": (base_time + timedelta(minutes=2, seconds=30)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "settlementAmount": TRANSFER_DATA["amount"],
@@ -296,7 +299,7 @@ def generate_settlement_finality():
             "regulatoryReference": "SARB-RTGS-2025-12-23",
         },
         "beneficiaryCredit": {
-            "status": "CREDITED",
+            "status": "NOT CREDITED",
             "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
             "accountName": BENEFICIARY_ACCOUNT["accountName"],
             "creditTimestamp": (base_time + timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
@@ -371,14 +374,14 @@ def generate_korenet_internal_confirmations():
             "status": "WORKFLOW_COMPLETED",
             "workflowId": generate_ack_reference("WF"),
             "steps": [
-                {"step": "INITIATION", "status": "COMPLETED", "timestamp": TRANSFER_DATA["initiationTimestamp"]},
-                {"step": "VALIDATION", "status": "COMPLETED", "timestamp": (base_time + timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
-                {"step": "COMPLIANCE", "status": "COMPLETED", "timestamp": (base_time + timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
-                {"step": "ESCROW_SETUP", "status": "COMPLETED", "timestamp": (base_time + timedelta(seconds=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
-                {"step": "SWIFT_DISPATCH", "status": "COMPLETED", "timestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
-                {"step": "SETTLEMENT", "status": "COMPLETED", "timestamp": (base_time + timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
-                {"step": "POSTING", "status": "COMPLETED", "timestamp": (base_time + timedelta(minutes=2, seconds=30)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
-                {"step": "FINALITY", "status": "COMPLETED", "timestamp": (base_time + timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
+                {"step": "INITIATION", "status": "NOT_EVIDENCED", "timestamp": TRANSFER_DATA["initiationTimestamp"]},
+                {"step": "VALIDATION", "status": "NOT_EVIDENCED", "timestamp": (base_time + timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
+                {"step": "COMPLIANCE", "status": "NOT_EVIDENCED", "timestamp": (base_time + timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
+                {"step": "ESCROW_SETUP", "status": "NOT_EVIDENCED", "timestamp": (base_time + timedelta(seconds=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
+                {"step": "SWIFT_DISPATCH", "status": "NOT_EVIDENCED", "timestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
+                {"step": "SETTLEMENT", "status": "NOT_EVIDENCED", "timestamp": (base_time + timedelta(minutes=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
+                {"step": "POSTING", "status": "NOT_EVIDENCED", "timestamp": (base_time + timedelta(minutes=2, seconds=30)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
+                {"step": "FINALITY", "status": "NOT_EVIDENCED", "timestamp": (base_time + timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"},
             ],
             "completionTimestamp": (base_time + timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
         },
@@ -388,7 +391,7 @@ def generate_korenet_internal_confirmations():
             "status": "CONCLUDED",
             "escrowId": f"ESC-PHAROAH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "fundingStatus": "FUNDED",
-            "releaseStatus": "RELEASED",
+            "releaseStatus": "RELEASE_UNCONFIRMED",
             "conclusionTimestamp": (base_time + timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
             "tamperLockHash": generate_hash(f"ESCROW-{TRANSFER_DATA['uetr']}-CONCLUDED"),
         },
@@ -408,7 +411,7 @@ def generate_korenet_internal_confirmations():
             "status": "RELEASE_CONFIRMED",
             "vaultId": "KCSA-TREASURY-FNB",
             "releaseReference": generate_ack_reference("VREL"),
-            "balanceUpdate": "CONFIRMED",
+            "balanceUpdate": "UNCONFIRMED",
             "releaseTimestamp": (base_time + timedelta(seconds=30)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
         }
     }
@@ -443,13 +446,13 @@ def generate_reconciliation_report():
             "sourceDebit": {
                 "account": SOURCE_ACCOUNT["accountNumber"],
                 "amount": TRANSFER_DATA["amount"],
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": generate_ack_reference("DBT"),
             },
             "destinationCredit": {
                 "account": BENEFICIARY_ACCOUNT["accountNumber"],
                 "amount": TRANSFER_DATA["amount"],
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": generate_ack_reference("CRT"),
             },
             "balanceStatus": "BALANCED",
@@ -464,10 +467,10 @@ def generate_reconciliation_report():
             "allMessagesReconciled": True,
         },
         "finalState": {
-            "transactionStatus": "COMPLETED",
-            "settlementStatus": "SETTLED",
-            "postingStatus": "POSTED",
-            "creditStatus": "CREDITED",
+            "transactionStatus": "NOT_EVIDENCED",
+            "settlementStatus": "UNCONFIRMED",
+            "postingStatus": "NOT_POSTED",
+            "creditStatus": "NOT CREDITED",
             "finalityStatus": "ACHIEVED",
         },
         "verificationHash": generate_hash(f"RECON-{TRANSFER_DATA['uetr']}-{base_time.isoformat()}")
@@ -482,22 +485,22 @@ def generate_monitoring_timeline():
     base_time = datetime.fromisoformat(TRANSFER_DATA["initiationTimestamp"].replace("Z", "+00:00"))
     
     events = [
-        {"event": "PAIN.001 Initiated", "timestamp": base_time, "status": "COMPLETED", "component": "Initiator"},
+        {"event": "PAIN.001 Initiated", "timestamp": base_time, "status": "NOT_EVIDENCED", "component": "Initiator"},
         {"event": "Compliance Validation", "timestamp": base_time + timedelta(seconds=1), "status": "PASSED", "component": "KoreGuard"},
         {"event": "Escrow Contract Created", "timestamp": base_time + timedelta(seconds=2), "status": "ACTIVE", "component": "Smart Contract"},
         {"event": "LICK Authentication", "timestamp": base_time + timedelta(seconds=3), "status": "AUTHENTICATED", "component": "LICK Module"},
         {"event": "PACS.008 Generated", "timestamp": base_time + timedelta(seconds=4), "status": "GENERATED", "component": "Message Converter"},
         {"event": "MT103 Dispatched", "timestamp": base_time + timedelta(seconds=5), "status": "DISPATCHED", "component": "SWIFT Gateway"},
         {"event": "SWIFT ACK Received", "timestamp": base_time + timedelta(seconds=7), "status": "ACK_POSITIVE", "component": "SWIFT Network"},
-        {"event": "FIN ACK Received", "timestamp": base_time + timedelta(seconds=8), "status": "ACCEPTED", "component": "FIN Network"},
-        {"event": "Delivery Notification", "timestamp": base_time + timedelta(seconds=10), "status": "DELIVERED", "component": "SWIFT Network"},
+        {"event": "FIN ACK Received", "timestamp": base_time + timedelta(seconds=8), "status": "UNVERIFIED", "component": "FIN Network"},
+        {"event": "Delivery Notification", "timestamp": base_time + timedelta(seconds=10), "status": "UNVERIFIED", "component": "SWIFT Network"},
         {"event": "PACS.002 Status Received", "timestamp": base_time + timedelta(seconds=15), "status": "ACSP", "component": "Status Reporter"},
         {"event": "Source Account Debited", "timestamp": base_time + timedelta(seconds=30), "status": "DEBITED", "component": "FNB"},
-        {"event": "MT900 Debit Confirmation", "timestamp": base_time + timedelta(seconds=35), "status": "CONFIRMED", "component": "FNB"},
-        {"event": "Interbank Settlement", "timestamp": base_time + timedelta(minutes=1), "status": "SETTLED", "component": "SARB RTGS"},
-        {"event": "Clearing Completed", "timestamp": base_time + timedelta(minutes=1, seconds=30), "status": "CLEARED", "component": "ZACSC"},
-        {"event": "Beneficiary Account Credited", "timestamp": base_time + timedelta(minutes=2), "status": "CREDITED", "component": "ABSA"},
-        {"event": "MT910 Credit Confirmation", "timestamp": base_time + timedelta(minutes=2, seconds=5), "status": "CONFIRMED", "component": "ABSA"},
+        {"event": "MT900 Debit Confirmation", "timestamp": base_time + timedelta(seconds=35), "status": "UNCONFIRMED", "component": "FNB"},
+        {"event": "Interbank Settlement", "timestamp": base_time + timedelta(minutes=1), "status": "UNCONFIRMED", "component": "SARB RTGS"},
+        {"event": "Clearing Completed", "timestamp": base_time + timedelta(minutes=1, seconds=30), "status": "UNVERIFIED", "component": "ZACSC"},
+        {"event": "Beneficiary Account Credited", "timestamp": base_time + timedelta(minutes=2), "status": "NOT CREDITED", "component": "ABSA"},
+        {"event": "MT910 Credit Confirmation", "timestamp": base_time + timedelta(minutes=2, seconds=5), "status": "UNCONFIRMED", "component": "ABSA"},
         {"event": "Settlement Finality Achieved", "timestamp": base_time + timedelta(minutes=2, seconds=30), "status": "FINAL", "component": "SARB"},
         {"event": "Escrow Contract Concluded", "timestamp": base_time + timedelta(minutes=3), "status": "CONCLUDED", "component": "Smart Contract"},
         {"event": "ULL Broadcast Completed", "timestamp": base_time + timedelta(minutes=3, seconds=10), "status": "BROADCAST", "component": "ULL"},
@@ -580,7 +583,7 @@ def generate_post_settlement_pdf(output_path: str, monitoring_data: dict):
         ["Message ID", TRANSFER_DATA["messageId"]],
         ["Amount", format_currency(TRANSFER_DATA["amount"])],
         ["Settlement Type", TRANSFER_DATA["settlementType"]],
-        ["Overall Status", "COMPLETED - POST-SETTLEMENT MONITORING ACTIVE"],
+        ["Overall Status", "NOT_EVIDENCED - POST-SETTLEMENT MONITORING ACTIVE"],
     ]
     table = Table(summary_data, colWidths=[120, 350])
     table.setStyle(TableStyle([

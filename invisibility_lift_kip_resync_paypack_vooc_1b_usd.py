@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 INVISIBILITY BLANKET LIFT + KIP RESYNC OMNIFINAL-MX + PAY PACK PDF v7.7.7
 VOOC Educational Services / Citibank Singapore — USD 1,000,000,000.00
@@ -346,14 +349,14 @@ def phase2_kip_resync_omnifinal_mx() -> Dict[str, Any]:
 
     print("\n  STEP 4: OmniFinal-MX Post-Transfer Completion...")
     omnifinal_mx_steps = [
-        ("FUND_RELEASE_FROM_VAULT", "COMPLETED"),
-        ("PAIRING_DISSOLUTION", "COMPLETED"),
-        ("MASTER_VAULT_SYNC", "COMPLETED"),
-        ("ULL_BROADCAST", "COMPLETED"),
-        ("PAIRING_REINSTATEMENT", "COMPLETED"),
-        ("SETTLEMENT_CONFIRMATION", "COMPLETED"),
+        ("FUND_RELEASE_FROM_VAULT", "NOT_EVIDENCED"),
+        ("PAIRING_DISSOLUTION", "NOT_EVIDENCED"),
+        ("MASTER_VAULT_SYNC", "NOT_EVIDENCED"),
+        ("ULL_BROADCAST", "NOT_EVIDENCED"),
+        ("PAIRING_REINSTATEMENT", "NOT_EVIDENCED"),
+        ("SETTLEMENT_CONFIRMATION", "NOT_EVIDENCED"),
         ("DOCUMENTATION_GENERATION", "PENDING"),
-        ("FINAL_ULL_SYNC", "COMPLETED"),
+        ("FINAL_ULL_SYNC", "NOT_EVIDENCED"),
     ]
     for step, status in omnifinal_mx_steps:
         print(f"    {step}: {status}")
@@ -363,7 +366,7 @@ def phase2_kip_resync_omnifinal_mx() -> Dict[str, Any]:
         "visibility": "VISIBLE",
         "dependability": "DEPENDABLE",
         "availability": "AVAILABLE",
-        "spendability": "SPENDABLE",
+        "spendability": "NOT_EVIDENCED",
     }
     for state, value in apo_status.items():
         print(f"    {state}: {value}")
@@ -626,12 +629,12 @@ def phase3_generate_pay_pack_v777(
         [_w("FIELD", cell_h), _w("VALUE", cell_h)],
         [_w("Vault Release ID", cell_n), _w(VAULT_RELEASE_ID, cell_n)],
         [_w("Vault ID", cell_n), _w(SOURCE["vault_id"], cell_n)],
-        [_w("Vault Status", cell_n), _w("RELEASED", cell_g)],
+        [_w("Vault Status", cell_n), _w("RELEASE_UNCONFIRMED", cell_g)],
         [_w("Escrow ID", cell_n), _w(ESCROW_ID, cell_n)],
         [_w("Escrow Address", cell_n), _w(ESCROW_ADDRESS, cell_m)],
-        [_w("Escrow Status", cell_n), _w("RELEASED", cell_g)],
+        [_w("Escrow Status", cell_n), _w("RELEASE_UNCONFIRMED", cell_g)],
         [_w("Common Account Merge ID", cell_n), _w(MERGE_ID, cell_n)],
-        [_w("Merge Status", cell_n), _w("COMPLETED", cell_g)],
+        [_w("Merge Status", cell_n), _w("NOT_EVIDENCED", cell_g)],
     ]
     t = Table(data, colWidths=[2.5*inch, 4*inch])
     t.setStyle(db_table_style())
@@ -695,7 +698,7 @@ def phase3_generate_pay_pack_v777(
         f"has completed the OmniFinal-MX post-transfer workflow with T+0 settlement. "
         f"All invisibility blankets have been lifted with ALL LICK + ALL UV + ALL VARIANTS "
         f"authentication. KIP resync has verified all artifacts and reconciled all ledgers. "
-        f"The funds are confirmed VISIBLE, DEPENDABLE, AVAILABLE, and SPENDABLE."
+        f"The funds are confirmed VISIBLE, DEPENDABLE, AVAILABLE, and NOT_EVIDENCED."
     )
     elements.append(Paragraph(cert_text, normal_style))
     elements.append(Spacer(1, 10))

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KIP Transaction Report Pack Generator
 Generates comprehensive PDF documentation with Kore Collective letterhead
@@ -333,7 +336,7 @@ class KIPReportPackGenerator:
             ['Currency', self.payment_data['currency']],
             ['Reference', self.payment_data['reference']],
             ['Execution Time', self.payment_data['executionTime']],
-            ['Production Mode', '✅ YES' if self.payment_data['productionMode'] else '❌ NO'],
+            ['Production Mode', '✅ UNVERIFIED' if self.payment_data['productionMode'] else '❌ NO'],
         ]
         
         table = self._create_data_table(summary_data)
@@ -343,9 +346,9 @@ class KIPReportPackGenerator:
         story.append(Paragraph('1.2 Transaction Status', self.styles['KoreSubsection']))
         
         status_data = [
-            ['Payment Status', '✅ COMPLETED'],
-            ['Settlement Status', '✅ SETTLED'],
-            ['Posting Status', '✅ POSTED'],
+            ['Payment Status', '✅ NOT_EVIDENCED'],
+            ['Settlement Status', '✅ UNCONFIRMED'],
+            ['Posting Status', '✅ NOT_POSTED'],
             ['Settlement Mode', self.payment_data['settlementMode']],
             ['Flash Settlement', '✅ ENABLED' if self.payment_data['flashSettle'] else '❌ DISABLED'],
             ['Real-Time Settlement', '✅ ENABLED' if self.payment_data['realTimeSettlement'] else '❌ DISABLED'],
@@ -406,7 +409,7 @@ class KIPReportPackGenerator:
             ['UETR', swift_verification['uetr'] if swift_verification else 'N/A'],
             ['SWIFT Code', swift_verification['swiftCode'] if swift_verification else 'N/A'],
             ['Generation Status', '✅ GENERATED' if swift_verification and swift_verification['mt103Generated'] else '❌ NOT GENERATED'],
-            ['ACK Requested', '✅ YES' if swift_verification and swift_verification['ackRequested'] else '❌ NO'],
+            ['ACK Requested', '✅ UNVERIFIED' if swift_verification and swift_verification['ackRequested'] else '❌ NO'],
             ['Network Status', swift_verification['swiftNetworkStatus'] if swift_verification else 'N/A'],
         ]
         
@@ -419,7 +422,7 @@ class KIPReportPackGenerator:
         pacs008_data = [
             ['Message Type', 'PACS.008 - FIToFI Customer Credit Transfer'],
             ['Generation Status', '✅ GENERATED' if swift_verification and swift_verification['pacs008Generated'] else '❌ NOT GENERATED'],
-            ['ISO 20022 Compliant', '✅ YES'],
+            ['ISO 20022 Compliant', '✅ UNVERIFIED'],
             ['SWIFT Network', 'SWIFTNet FIN'],
         ]
         
@@ -470,9 +473,9 @@ class KIPReportPackGenerator:
             ['Source Vault', vault_verification['sourceVault'] if vault_verification else 'N/A'],
             ['Released Amount', f"R{vault_verification['releasedAmount']:,.2f}" if vault_verification else 'N/A'],
             ['Currency', vault_verification['currency'] if vault_verification else 'N/A'],
-            ['Funds Released', '✅ YES' if vault_verification and vault_verification['fundsReleased'] else '❌ NO'],
-            ['Balance Available', '✅ YES' if vault_verification and vault_verification['balanceAvailable'] else '❌ NO'],
-            ['Verification Status', '✅ VERIFIED' if vault_verification else '❌ NOT VERIFIED'],
+            ['Funds Released', '✅ UNVERIFIED' if vault_verification and vault_verification['fundsReleased'] else '❌ NO'],
+            ['Balance Available', '✅ UNVERIFIED' if vault_verification and vault_verification['balanceAvailable'] else '❌ NO'],
+            ['Verification Status', '✅ UNVERIFIED' if vault_verification else '❌ NOT VERIFIED'],
         ]
         
         table = self._create_data_table(balance_data)
@@ -598,7 +601,7 @@ class KIPReportPackGenerator:
             ['Bank', self.payment_data['sourceVault']['bank']],
             ['Amount', f"R{self.payment_data['amount']:,.2f}"],
             ['Currency', self.payment_data['currency']],
-            ['Status', '✅ POSTED' if ledger_verification and ledger_verification['debitPosted'] else '❌ NOT POSTED'],
+            ['Status', '✅ NOT_POSTED' if ledger_verification and ledger_verification['debitPosted'] else '❌ NOT POSTED'],
         ]
         table = self._create_data_table(debit_data)
         story.append(table)
@@ -610,7 +613,7 @@ class KIPReportPackGenerator:
             ['Bank', ledger_verification['bank'] if ledger_verification else 'N/A'],
             ['Amount', f"R{ledger_verification['postedAmount']:,.2f}" if ledger_verification else 'N/A'],
             ['Currency', ledger_verification['currency'] if ledger_verification else 'N/A'],
-            ['Status', '✅ POSTED' if ledger_verification and ledger_verification['creditPosted'] else '❌ NOT POSTED'],
+            ['Status', '✅ NOT_POSTED' if ledger_verification and ledger_verification['creditPosted'] else '❌ NOT POSTED'],
         ]
         table = self._create_data_table(credit_data)
         story.append(table)
@@ -658,7 +661,7 @@ class KIPReportPackGenerator:
             ['Transfer ID', self.transfer_id],
             ['KoreID', self.kore_id],
             ['UETR', self.payment_data['uetr']],
-            ['Release Status', '✅ RELEASED'],
+            ['Release Status', '✅ RELEASE_UNCONFIRMED'],
             ['Release Method', 'Multi-Signature Authorization'],
         ]
         
@@ -691,17 +694,17 @@ class KIPReportPackGenerator:
             f'Settlement Mode: {self.payment_data["settlementMode"]}<br/>'
             f'Flash Settlement: {"✅ ENABLED" if self.payment_data["flashSettle"] else "❌ DISABLED"}<br/>'
             f'Real-Time Settlement: {"✅ ENABLED" if self.payment_data["realTimeSettlement"] else "❌ DISABLED"}<br/>'
-            f'Settlement Status: ✅ SETTLED',
+            f'Settlement Status: ✅ UNCONFIRMED',
             self.styles['KoreBody']
         ))
         story.append(Spacer(1, 8))
         
         story.append(Paragraph(
             '<b>Layer 5 (L5) - Ledger Posting:</b><br/>'
-            f'Debit Posted: ✅ YES<br/>'
-            f'Credit Posted: ✅ YES<br/>'
+            f'Debit Posted: ✅ UNVERIFIED<br/>'
+            f'Credit Posted: ✅ UNVERIFIED<br/>'
             f'Reconciliation: ✅ COMPLETE<br/>'
-            f'Posting Status: ✅ POSTED',
+            f'Posting Status: ✅ NOT_POSTED',
             self.styles['KoreBody']
         ))
         story.append(Spacer(1, 10))
@@ -761,7 +764,7 @@ class KIPReportPackGenerator:
             ['Beneficiary', self.payment_data['beneficiary']['account_holder']],
             ['Account Number', self.payment_data['beneficiary']['account_number']],
             ['Bank', self.payment_data['beneficiary']['bank_name']],
-            ['Payment Status', '✅ COMPLETED'],
+            ['Payment Status', '✅ NOT_EVIDENCED'],
             ['Confirmation Date', self.payment_data['executionTime']],
         ]
         
@@ -773,11 +776,11 @@ class KIPReportPackGenerator:
         
         settlement_conf_data = [
             ['Settlement Mode', self.payment_data['settlementMode']],
-            ['Settlement Status', '✅ SETTLED'],
+            ['Settlement Status', '✅ UNCONFIRMED'],
             ['Flash Settlement', '✅ ENABLED' if self.payment_data['flashSettle'] else '❌ DISABLED'],
             ['Real-Time Settlement', '✅ ENABLED' if self.payment_data['realTimeSettlement'] else '❌ DISABLED'],
             ['Escrow Protection', '✅ 6-LAYER PROTECTION'],
-            ['Settlement Confirmation', '✅ CONFIRMED'],
+            ['Settlement Confirmation', '✅ UNCONFIRMED'],
         ]
         
         table = self._create_data_table(settlement_conf_data)
@@ -835,8 +838,8 @@ class KIPReportPackGenerator:
                 ['Anchoring Status', '✅ ANCHORED' if blockchain_verification['anchoringEnabled'] else '❌ NOT ANCHORED'],
                 ['Transaction Hash', blockchain_verification['transactionHash']],
                 ['Tamper Lock', blockchain_verification['tamperLock']],
-                ['Immutable Record', '✅ YES' if blockchain_verification['immutableRecord'] else '❌ NO'],
-                ['Merkle Proof', '✅ VERIFIED' if blockchain_verification['merkleProof'] else '❌ NOT VERIFIED'],
+                ['Immutable Record', '✅ UNVERIFIED' if blockchain_verification['immutableRecord'] else '❌ NO'],
+                ['Merkle Proof', '✅ UNVERIFIED' if blockchain_verification['merkleProof'] else '❌ NOT VERIFIED'],
                 ['Blockchain Network', 'KoreChain Production Network'],
             ]
             
@@ -854,7 +857,7 @@ class KIPReportPackGenerator:
             ['Settlement Status', self.broadcast_data['settlementStatus']],
             ['Posting Status', self.broadcast_data['postingStatus']],
             ['Systems Notified', str(len(self.broadcast_data['broadcastTargets']))],
-            ['Full Visibility', '✅ YES' if self.broadcast_data['visibility']['posting'] and 
+            ['Full Visibility', '✅ UNVERIFIED' if self.broadcast_data['visibility']['posting'] and 
                                           self.broadcast_data['visibility']['settlement'] else '❌ NO'],
             ['Snapshot Timestamp', self.broadcast_data['timestamp']],
         ]

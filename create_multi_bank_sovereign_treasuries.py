@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Multi-Bank Sovereign Treasury Creation Script for Kore Collective Pty Ltd
 
@@ -733,13 +736,13 @@ class MultiBankSovereignTreasuryOrchestrator:
         # Vault release workflow
         vault_release = {
             "workflowId": f"WF-RELEASE-{bank_code}-{int(datetime.now(timezone.utc).timestamp())}",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "steps": [
-                {"step": 1, "action": "RELEASE_FUNDS", "status": "COMPLETED"},
+                {"step": 1, "action": "RELEASE_FUNDS", "status": "NOT_EVIDENCED"},
                 {"step": 2, "action": "DISSOLVE_PAIRINGS", "status": "COMPLETED"},
-                {"step": 3, "action": "SYNC_MASTER_VAULT", "status": "COMPLETED"},
-                {"step": 4, "action": "BROADCAST_ULL", "status": "COMPLETED"},
-                {"step": 5, "action": "REINSTATE_PAIRINGS", "status": "COMPLETED"},
+                {"step": 3, "action": "SYNC_MASTER_VAULT", "status": "NOT_EVIDENCED"},
+                {"step": 4, "action": "BROADCAST_ULL", "status": "NOT_EVIDENCED"},
+                {"step": 5, "action": "REINSTATE_PAIRINGS", "status": "NOT_EVIDENCED"},
                 {"step": 6, "action": "GENERATE_DOCUMENTATION", "status": "COMPLETED"},
             ],
             "completedAt": datetime.now(timezone.utc).isoformat() + "Z",

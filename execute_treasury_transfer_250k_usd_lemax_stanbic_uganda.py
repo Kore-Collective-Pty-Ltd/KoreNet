@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 TREASURY TRANSFER EXECUTION - T+0 IMMEDIATE SETTLEMENT
 
@@ -403,12 +406,12 @@ class TreasuryTransferExecutor:
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "authorization": "Pre-approved treasury mandate in force",
             "checks": {
-                "kyc_clearance": "VERIFIED",
-                "aml_screening": "CLEARED",
-                "sanctions_check": "CLEARED",
+                "kyc_clearance": "UNVERIFIED",
+                "aml_screening": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
                 "source_of_funds": "TREASURY_ACCOUNT",
                 "treasury_balance": "SUFFICIENT",
-                "correspondent_bank": "CONFIRMED",
+                "correspondent_bank": "UNCONFIRMED",
             },
         }
         logger.info(
@@ -576,7 +579,7 @@ class TreasuryTransferExecutor:
                 "swift": self.beneficiary["swift_code"],
                 "country": self.beneficiary["country"],
             },
-            "remittanceInformation": f"Kore Collective - Treasury Transfer\nKoreID: {self.kore_id}\nT+0 IMMEDIATE DRAWDOWN\nAUTHORIZATION: LICK-APPROVED",
+            "remittanceInformation": f"Kore Collective - Treasury Transfer\nKoreID: {self.kore_id}\nT+0 IMMEDIATE DRAWDOWN\nAUTHORIZATION: LICK-UNVERIFIED",
             "chargeBearer": "OUR",
             "specialInstructions": [
                 "Execute immediately upon receipt",
@@ -640,7 +643,7 @@ class TreasuryTransferExecutor:
 
         # Record sign-off with auto-approval for pre-approved mandate
         signoff_result = {
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "signer1": {
                 "name": "General Benjii",
                 "role": "Treasury_Signer",
@@ -799,18 +802,18 @@ class TreasuryTransferExecutor:
         # Execute release workflow steps
         release_workflow = {
             "release_funds": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },
             "dissolve_pairings": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "preserved_accounts": [
                     "INVESTEC-NOSTRO-MARJORIE-20B",
                     "BOC-ESCROW-20B-USD",
                 ],
             },
             "sync_master_vault": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "broadcast_targets": [
                     "KoreNetwork",
                     "KorePulse",
@@ -821,14 +824,14 @@ class TreasuryTransferExecutor:
                 ],
             },
             "broadcast_ull": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "ull_transaction_id": f"ULL-{uuid.uuid4().hex[:16].upper()}",
             },
             "reinstate_pairings": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "conclude_escrow": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "tamper_lock_hash": hashlib.sha256(
                     f"tamper-{self.escrow_id}".encode()
                 ).hexdigest(),
@@ -1191,12 +1194,12 @@ AUTHORIZATION: LICK-APPROVED
         story.append(Paragraph("COMPLIANCE & AUTHORIZATION", header_style))
         compliance_data = [
             ["Check", "Status"],
-            ["KYC Clearance", "VERIFIED"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "CLEARED"],
+            ["KYC Clearance", "UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED"],
             ["Source of Funds", "TREASURY_ACCOUNT"],
             ["Treasury Balance", "SUFFICIENT"],
-            ["Dual Sign-off", "COMPLETED"],
+            ["Dual Sign-off", "NOT_EVIDENCED"],
             ["SWIFT Dispatch", "INITIATED"],
         ]
         compliance_table = Table(compliance_data, colWidths=[200, 300])
@@ -1320,7 +1323,7 @@ AUTHORIZATION: LICK-APPROVED
             "intermediary_bank": self.intermediary_bank,
             "authorized_signers": self.authorized_signers,
             "execution_steps": self.results,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "funds_status": "VISIBLE_AND_SPENDABLE",
         }
 

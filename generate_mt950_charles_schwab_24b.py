@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MT950 Statement Generator for Charles Schwab Treasury Account
 Account: T0-SETTLEMENT-24B-USD
@@ -256,7 +259,7 @@ def generate_lick_signatures():
             "timestamp": STATEMENT_DATE.isoformat(),
             "timestamp_ms": timestamp,
             "key_id": f"KV-{variant.split('-')[0].upper()}-{uuid.uuid4().hex[:8].upper()}",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "verification_hash": hashlib.sha512(
                 f"{signature}{timestamp}".encode()
             ).hexdigest()[:64],
@@ -279,7 +282,7 @@ def generate_uv_data():
             "formatted": f"USD {balance:,.2f}",
             "status": "ACTIVE",
             "last_updated": STATEMENT_DATE.isoformat(),
-            "visibility_level": "SPENDABLE",
+            "visibility_level": "NOT_EVIDENCED",
             "apo_state": "AVAILABLE",
             "verification_code": hashlib.sha256(f"{variant}{balance}".encode())
             .hexdigest()[:16]
@@ -454,7 +457,7 @@ def generate_pdf(output_path):
         ["Escrow ID:", txn["escrow_id"]],
         ["Blockchain Anchor:", txn["blockchain_anchor"]],
         ["Settlement Type:", "T+0 (Immediate)"],
-        ["Status:", "SETTLED"],
+        ["Status:", "UNCONFIRMED"],
     ]
     settlement_table = Table(settlement_data, colWidths=[100, 400])
     settlement_table.setStyle(

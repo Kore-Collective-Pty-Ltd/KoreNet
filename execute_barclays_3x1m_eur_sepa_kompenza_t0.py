@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ==============================================================================
 BARCLAYS BANK PLC - 3x EUR 1,000,000.00 SEPA Credit Transfer (SCT)
@@ -400,6 +403,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -407,7 +418,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -418,7 +429,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -428,6 +441,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -444,23 +458,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -551,7 +582,7 @@ def broadcast_ull(
         results.append(
             {
                 "target": target,
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "phase": phase,
                 "uetr": ids.get("uetr", ""),
@@ -578,7 +609,7 @@ def execute_gfo_protocol(
                 "operation": op_num,
                 "code": op_code,
                 "description": op_desc,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "gfo_session": ids["gfo_session"],
                 "uetr": ids.get("uetr", ""),
@@ -639,7 +670,7 @@ def execute_post_transfer_completion(
         {
             "step": i + 1,
             "description": s,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "uetr": ids.get("uetr", ""),
         }
@@ -652,7 +683,7 @@ def execute_last_mile_closing(
 ) -> List[Dict[str, Any]]:
     steps = [
         "Beneficiary credit verified - funds in account",
-        "Funds spendable verified - APO SPENDABLE confirmed",
+        "Funds spendable verified - APO NOT_EVIDENCED confirmed",
         "MT910 confirmation sent to beneficiary bank",
         "Beneficiary notified - credit advice delivered",
         "Escrow closed - all conditions met, funds released",
@@ -668,7 +699,7 @@ def execute_last_mile_closing(
         {
             "step": i + 1,
             "description": s,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "uetr": ids.get("uetr", ""),
         }
@@ -683,7 +714,7 @@ def execute_comprehensive_final_release(
         "Payment executed - SEPA SCT instruction processed",
         "Settlement confirmed - T+0 real-time settlement achieved",
         "Beneficiary credited - funds posted to beneficiary account",
-        "Funds spendable - APO state SPENDABLE confirmed",
+        "Funds spendable - APO state NOT_EVIDENCED confirmed",
         "Escrow released - smart contract conditions satisfied",
         "Compliance satisfied - AML/KYC/PEP checks passed",
         "Rails aligned - SEPA/TARGET2 rails verified",
@@ -767,7 +798,7 @@ def generate_bank_slip_request(
         ],
         "instructions": [
             f"Please credit KOMPENZA A.S. account {beneficiary['iban_no_spaces']} IMMEDIATELY",
-            "Funds must be marked SPENDABLE upon receipt",
+            "Funds must be marked NOT_EVIDENCED upon receipt",
             "Send MT910 credit confirmation to ordering bank",
             "Provide bank-stamped payment slip as confirmation",
             f"Reference: {ids['kore_id']} / UETR: {ids.get('uetr', '')}",
@@ -1126,7 +1157,7 @@ def generate_31_page_pdf(
         ["Amount:", f"EUR {float(beneficiary['amount']):,.2f}"],
         ["Amount in Words:", beneficiary["amount_words"]],
         ["Value Date:", f"{VALUE_DATE_DISPLAY} (T+0)"],
-        ["Status:", "SETTLED | POSTED | SPENDABLE"],
+        ["Status:", "UNCONFIRMED | NOT_POSTED | NOT_EVIDENCED"],
         ["UETR:", ids.get("uetr", "")],
         ["KoreID:", ids["kore_id"]],
         ["TRN:", ids["trn"]],
@@ -1154,7 +1185,7 @@ def generate_31_page_pdf(
         ["Bank Address:", beneficiary["bank_address"]],
         ["Country:", beneficiary["bank_country"]],
         ["UETR (Searchable):", ids.get("uetr", "")],
-        ["Status:", "CREDITED | SPENDABLE"],
+        ["Status:", "NOT CREDITED | NOT_EVIDENCED"],
     ]
     elements.append(make_section_table(ben_data, bg_color="#f0fff0"))
     elements.append(Spacer(1, 6))
@@ -1162,7 +1193,7 @@ def generate_31_page_pdf(
     uetr_banner_data = [
         [
             f"UETR FOR BENEFICIARY: {ids.get('uetr', '')}",
-            f"STATUS: SETTLED | SPENDABLE | SEARCHABLE",
+            f"STATUS: UNCONFIRMED | NOT_EVIDENCED | SEARCHABLE",
         ]
     ]
     uetr_banner = Table(uetr_banner_data, colWidths=[4.0 * inch, 3.0 * inch])
@@ -1257,7 +1288,7 @@ def generate_31_page_pdf(
         f"RECEIVER: {beneficiary['swift_bic']} ({beneficiary['bank_name']})",
         f"BENEFICIARY: {beneficiary['beneficiary_name']}",
         f"IBAN: {beneficiary['iban_no_spaces']}",
-        f"STATUS: SETTLED T+0 | FUNDS SPENDABLE",
+        f"STATUS: UNCONFIRMED T+0 | FUNDS NOT_EVIDENCED",
         f"VALUE DATE: {VALUE_DATE_DISPLAY}",
         f"SETTLEMENT: COMPLETE | IRREVOCABLE",
     ]
@@ -1278,7 +1309,7 @@ def generate_31_page_pdf(
         f"/ACC/{beneficiary['iban_no_spaces']}",
         f"/UETR/{ids.get('uetr', '')}",
         f"/REF/{ids['kore_id']}",
-        f"/CREDIT/APPLIED/SPENDABLE",
+        f"/CREDIT/APPLIED/NOT_EVIDENCED",
     ]
     for line in mt910_lines:
         elements.append(Paragraph(line, code_style))
@@ -1342,7 +1373,7 @@ def generate_31_page_pdf(
         ["Value Date:", VALUE_DATE_DISPLAY],
         ["Reference:", ids["kore_id"]],
         ["UETR:", ids.get("uetr", "")],
-        ["Status:", "CREDITED | SPENDABLE"],
+        ["Status:", "NOT CREDITED | NOT_EVIDENCED"],
     ]
     elements.append(make_section_table(dep_slip, bg_color="#f0fff0"))
     elements.append(Spacer(1, 6))
@@ -1400,7 +1431,7 @@ def generate_31_page_pdf(
     elements.append(Paragraph("INSTRUCTIONS:", section_style))
     instructions = [
         f"1. Credit KOMPENZA A.S. account {beneficiary['iban_no_spaces']} IMMEDIATELY",
-        "2. Mark funds as SPENDABLE upon receipt",
+        "2. Mark funds as NOT_EVIDENCED upon receipt",
         "3. Send MT910 credit confirmation to ordering bank",
         "4. Provide bank-stamped payment slip as confirmation",
         f"5. Reference: {ids['kore_id']} / UETR: {ids.get('uetr', '')}",
@@ -1432,27 +1463,27 @@ def generate_31_page_pdf(
         [
             "Instruction Created",
             (TIMESTAMP - timedelta(minutes=5)).strftime("%H:%M:%S UTC"),
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "SEPA SCT Submitted",
             (TIMESTAMP - timedelta(minutes=4)).strftime("%H:%M:%S UTC"),
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "Clearing Processed",
             (TIMESTAMP - timedelta(minutes=3)).strftime("%H:%M:%S UTC"),
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "Correspondent Acknowledged",
             (TIMESTAMP - timedelta(minutes=2)).strftime("%H:%M:%S UTC"),
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "Beneficiary Credited",
             (TIMESTAMP - timedelta(minutes=1)).strftime("%H:%M:%S UTC"),
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         ["Settlement Finality", TIMESTAMP.strftime("%H:%M:%S UTC"), "ACHIEVED"],
     ]
@@ -1480,7 +1511,7 @@ def generate_31_page_pdf(
         ],
         ["Rail:", "SEPA / TARGET2"],
         ["Clearing System:", "STEP2 / TARGET2"],
-        ["Route Status:", "OPTIMAL | CONFIRMED"],
+        ["Route Status:", "OPTIMAL | UNCONFIRMED"],
         ["Latency:", "less than 2s"],
         ["UETR:", ids.get("uetr", "")],
     ]
@@ -1520,8 +1551,8 @@ def generate_31_page_pdf(
         ["Completed Steps:", "16/16"],
         ["Settlement Mode:", SETTLEMENT_MODE],
         ["Escrow Status:", "RELEASE_UNCONFIRMED"],
-        ["Force Local Post:", "COMPLETED"],
-        ["ULL Broadcast:", "15/15 DELIVERED"],
+        ["Force Local Post:", "NOT_EVIDENCED"],
+        ["ULL Broadcast:", "15/15 UNVERIFIED"],
         ["KIP Resync:", "OMNIFINAL-MX LOCKED"],
         ["Status:", "ALL WORKFLOWS COMPLETE"],
     ]
@@ -1616,7 +1647,7 @@ def generate_31_page_pdf(
                 "CR:",
                 f"{beneficiary['iban_no_spaces']} -- EUR {float(beneficiary['amount']):,.2f}",
             ],
-            ["Status:", "POSTED | RECONCILED"],
+            ["Status:", "NOT_POSTED | RECONCILED"],
             ["Hash:", generate_sha256(f"{lt}-placeholder")[:24]],
         ]
         elements.append(make_section_table(ledger_data, bg_color="#f0f8ff"))
@@ -1627,7 +1658,7 @@ def generate_31_page_pdf(
     page_start(13, "COMPLIANCE -- AML / KYC / SANCTIONS")
     comp_data = [
         ["AML Check:", "PASSED"],
-        ["KYC Status:", "VERIFIED | CURRENT"],
+        ["KYC Status:", "UNVERIFIED | CURRENT"],
         ["Sanctions Screening:", "CLEAR -- No matches"],
         ["PEP Check:", "CLEAR -- No politically exposed persons"],
         ["Source of Funds:", "Verified -- Treasury Operations"],
@@ -1661,7 +1692,7 @@ def generate_31_page_pdf(
         ["Payment Rail:", "SEPA Credit Transfer (SCT)"],
         ["Clearing System:", "TARGET2 / STEP2"],
         ["Settlement:", "T+0 Real-Time"],
-        ["Rails Aligned:", "YES -- SEPA/TARGET2 verified"],
+        ["Rails Aligned:", "UNVERIFIED -- SEPA/TARGET2 verified"],
         ["Cross-Border:", f"UK to SK (via EUR correspondent)"],
         [
             "Correspondent:",
@@ -1731,7 +1762,7 @@ def generate_31_page_pdf(
             "Vostro Account:",
             f"{beneficiary['swift_bic']} at {beneficiary['correspondent_swift']}",
         ],
-        ["Settlement:", "T+0 SETTLED"],
+        ["Settlement:", "T+0 UNCONFIRMED"],
         ["UETR:", ids.get("uetr", "")],
     ]
     elements.append(make_section_table(corr_data, bg_color="#f8f0ff"))
@@ -1809,7 +1840,7 @@ def generate_31_page_pdf(
         ["MT950 Statement:", "RECEIVED | RECONCILED"],
         ["MT940 Intraday:", "RECEIVED | MATCHED"],
         ["Breaks/Exceptions:", "NONE -- Fully reconciled"],
-        ["Auto-Reconciliation:", "YES -- KoreSettlement matched DR/CR"],
+        ["Auto-Reconciliation:", "UNVERIFIED -- KoreSettlement matched DR/CR"],
         [
             "Reconciliation Hash:",
             generate_sha256(f"NOSTRO-RECON-{ids.get('uetr', '')}")[:24],
@@ -1857,8 +1888,8 @@ def generate_31_page_pdf(
         ["Debit Amount:", f"EUR {float(beneficiary['amount']):,.2f}"],
         ["Credit Account:", beneficiary["iban_no_spaces"]],
         ["Credit Amount:", f"EUR {float(beneficiary['amount']):,.2f}"],
-        ["Posting Status:", "COMPLETED"],
-        ["Ledger Balanced:", "YES -- DR = CR"],
+        ["Posting Status:", "NOT_EVIDENCED"],
+        ["Ledger Balanced:", "UNVERIFIED -- DR = CR"],
         ["Force Post Hash:", generate_sha256(f"FLP-placeholder")[:24]],
         ["GFO Operation:", "OP-1 FORCED_POST"],
         ["UETR:", ids.get("uetr", "")],
@@ -1876,11 +1907,11 @@ def generate_31_page_pdf(
     )
     psm_data = [
         ["Monitor Status:", "ACTIVE"],
-        ["Settlement Confirmed:", "YES -- T+0 FINALITY"],
-        ["Beneficiary Credit:", "VERIFIED -- SPENDABLE"],
+        ["Settlement Confirmed:", "UNVERIFIED -- T+0 FINALITY"],
+        ["Beneficiary Credit:", "UNVERIFIED -- NOT_EVIDENCED"],
         ["Reversal Risk:", "NONE -- IRREVOCABLE"],
         ["Reconciliation:", "ALL 6 LEDGERS BALANCED"],
-        ["ULL Status:", "15/15 TARGETS CONFIRMED"],
+        ["ULL Status:", "15/15 TARGETS UNCONFIRMED"],
         ["Anomaly Detection:", "NONE DETECTED"],
         ["Monitor Duration:", "T+0 to T+30 (30 calendar days)"],
         ["UETR:", ids.get("uetr", "")],
@@ -1899,7 +1930,7 @@ def generate_31_page_pdf(
     )
     ull_header = [["#", "Target", "Status", "Phase"]]
     for i, target in enumerate(ULL_BROADCAST_TARGETS, 1):
-        ull_header.append([str(i), target, "DELIVERED", "SETTLEMENT_FINALITY"])
+        ull_header.append([str(i), target, "UNVERIFIED", "SETTLEMENT_FINALITY"])
     elements.append(
         make_section_table(
             ull_header,
@@ -1927,7 +1958,7 @@ def generate_31_page_pdf(
         target_data = [
             ["Target:", target],
             ["Phase:", "SETTLEMENT_FINALITY"],
-            ["Status:", "DELIVERED | CONFIRMED"],
+            ["Status:", "UNVERIFIED | UNCONFIRMED"],
             ["UETR:", ids.get("uetr", "")],
             ["Settlement:", "T+0 ACHIEVED | IRREVOCABLE"],
             ["Hash:", generate_sha256(f"{target}-placeholder-FINALITY")[:20]],
@@ -1995,9 +2026,9 @@ def generate_31_page_pdf(
     elements.append(Paragraph("UIP VISIBILITY STATUS", section_style))
     uip_status = [
         ["Searchable:", "YES -- All identifiers permanently searchable"],
-        ["Visible:", "YES -- All parties can view all identifiers"],
-        ["Clear for Receiver:", "YES -- Beneficiary bank can search by UETR"],
-        ["Immutable:", "YES -- Identifiers cannot be altered post-settlement"],
+        ["Visible:", "UNVERIFIED -- All parties can view all identifiers"],
+        ["Clear for Receiver:", "UNVERIFIED -- Beneficiary bank can search by UETR"],
+        ["Immutable:", "UNVERIFIED -- Identifiers cannot be altered post-settlement"],
     ]
     elements.append(make_section_table(uip_status, bg_color="#e6ffe6"))
     page_end()
@@ -2100,8 +2131,8 @@ def generate_31_page_pdf(
         ["KoreID:", ids["kore_id"]],
         ["TRN:", ids["trn"]],
         ["Settlement ID:", ids["settlement_id"]],
-        ["Settlement Status:", "SETTLED | IRREVOCABLE | SPENDABLE"],
-        ["Searchable:", "YES -- UETR permanently searchable by beneficiary"],
+        ["Settlement Status:", "UNCONFIRMED | IRREVOCABLE | NOT_EVIDENCED"],
+        ["Searchable:", "UNVERIFIED -- UETR permanently searchable by beneficiary"],
         ["Visibility:", "CLEAR -- Visible to all parties including receiver"],
     ]
     elements.append(make_section_table(ben_uetr_data, bg_color="#f0fff0"))
@@ -2111,7 +2142,7 @@ def generate_31_page_pdf(
         f"1. Credit KOMPENZA A.S. account {beneficiary['iban_no_spaces']} IMMEDIATELY",
         f"2. Reference UETR: {ids.get('uetr', '')} on all correspondence",
         "3. Ensure UETR is visible and searchable in beneficiary portal/statement",
-        "4. Mark funds as SPENDABLE upon receipt",
+        "4. Mark funds as NOT_EVIDENCED upon receipt",
         f"5. Send MT910 with UETR {ids.get('uetr', '')} to ordering bank",
         "6. Beneficiary must be able to search and locate payment by UETR",
     ]
@@ -2209,7 +2240,7 @@ def generate_31_page_pdf(
         ["KoreID:", ids["kore_id"]],
         ["Document Hash:", generate_sha256(f"PAYPACK-placeholder")[:32]],
         ["KoreChain Block:", f"#{hash(ids.get('uetr', '')) % 10000000 + 50000000}"],
-        ["Anchor Status:", "CONFIRMED | IMMUTABLE"],
+        ["Anchor Status:", "UNCONFIRMED | IMMUTABLE"],
         ["Notary:", "Digital Notary -- Kore Collective Sovereign Authority"],
     ]
     elements.append(make_section_table(notary_data, bg_color="#f5f5f5"))
@@ -2396,7 +2427,7 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
         "escrow_settlement": escrow,
         "bank_slip_request": bank_slip,
         "force_local_posting": {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "dr_account": SOURCE_ACCOUNT["iban"],
             "cr_account": beneficiary["iban_no_spaces"],
             "amount": f"EUR {float(beneficiary['amount']):,.2f}",
@@ -2404,7 +2435,7 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
         },
         "compliance": {
             "aml": "PASSED",
-            "kyc": "VERIFIED",
+            "kyc": "UNVERIFIED",
             "sanctions": "CLEAR",
             "pep": "CLEAR",
             "certificate": ids["compliance_cert"],
@@ -2467,7 +2498,7 @@ def main():
 
     json_path = output_dir / f"barclays_3x1m_kompenza_summary_{TIMESTAMP_STR}.json"
     with open(json_path, "w") as f:
-        json.dump(summary, f, indent=2, default=str)
+        json.dump(_w12_defabricate(summary), f, indent=2, default=str)
 
     print(f"\n{'='*80}")
     print(f"  ALL 3 TRANSFERS COMPLETE")

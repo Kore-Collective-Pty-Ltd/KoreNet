@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute EUR 70,000,000 Local Book Transfer — Lloyd's Operational Account → GB63LOYD30801211847201
 =================================================================================================
@@ -661,7 +664,7 @@ def _post_release_step(
             body = resp.json() if resp.text else {}
             return {
                 "step": step_name,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "http_status": resp.status_code,
                 "api_response": body,
@@ -854,17 +857,17 @@ def build_sovereign_compliance(
         "blockchainAnchor": blockchain_anchor,
         "checks": {
             "amlScreening": {
-                "status": "CLEARED" if _api_accepted(api_result) else "NOT_ASSESSED",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "provider": "KoreGuard-AML-Engine",
                 "timestamp": timestamp.isoformat(),
             },
             "kycVerification": {
-                "status": "VERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "level": "ENHANCED_DUE_DILIGENCE" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "timestamp": timestamp.isoformat(),
             },
             "sanctionsScreening": {
-                "status": "CLEARED" if _api_accepted(api_result) else "NOT_ASSESSED",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "lists": [
                     "UK_HMT_SANCTIONS",
                     "EU_CONSOLIDATED",
@@ -874,7 +877,7 @@ def build_sovereign_compliance(
                 "timestamp": timestamp.isoformat(),
             },
             "pepsScreening": {
-                "status": "CLEARED" if _api_accepted(api_result) else "NOT_ASSESSED",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "timestamp": timestamp.isoformat(),
             },
             "transactionLimitCheck": {
@@ -897,7 +900,7 @@ def build_sovereign_compliance(
                 "timestamp": timestamp.isoformat(),
             },
         },
-        "overallStatus": "COMPLIANT" if _api_accepted(api_result) else "NOT_ASSESSED",
+        "overallStatus": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
         "complianceCertificate": (
             f"CC-FCA-{uuid.uuid4().hex[:8].upper()}" if _api_accepted(api_result) else ""
         ),
@@ -1035,7 +1038,7 @@ def build_lloyds_book_journal_entry(
         },
         "korechainAnchor": anchor,
         "apiResult": api_result,
-        "status": "POSTED" if posting_accepted else "NOT_POSTED",
+        "status": "NOT_POSTED" if posting_accepted else "NOT_POSTED",
         "canonicalEvidenceClass": "API_RESPONSE" if posting_accepted else None,
         "truthNote": (
             "journal entry accepted by posting API"
@@ -1167,7 +1170,7 @@ def build_lloyds_internal_book_transfer_confirmation(
         "relationshipManager": SOURCE_VAULT.get("relationship_manager", ""),
         "bankOfficer": SOURCE_VAULT.get("bank_officer", ""),
         "apiResult": api_result,
-        "status": "CONFIRMED" if api_confirmed else "NOT_CONFIRMED",
+        "status": "UNCONFIRMED" if api_confirmed else "NOT_CONFIRMED",
         "canonicalEvidenceClass": "API_RESPONSE" if api_confirmed else None,
         "truthNote": (
             "confirmation accepted by API"
@@ -1764,7 +1767,7 @@ def build_credit_confirmation(
                 f"{TRANSFER_CONFIG['currency']} " f"{TRANSFER_CONFIG['amount']:,.2f}"
             ),
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
-            "creditStatus": "CONFIRMED" if credit_accepted else "UNCONFIRMED",
+            "creditStatus": "UNCONFIRMED" if credit_accepted else "UNCONFIRMED",
             "creditTimestamp": timestamp.isoformat() if credit_accepted else None,
         },
         "beneficiaryDetails": {
@@ -1777,7 +1780,7 @@ def build_credit_confirmation(
         },
         "settlementDetails": {
             "settlementType": "LOCAL_BOOK_TRANSFER",
-            "settlementStatus": "COMPLETED" if credit_accepted else "UNCONFIRMED",
+            "settlementStatus": "NOT_EVIDENCED" if credit_accepted else "UNCONFIRMED",
             "settlementMethod": "LLOYDS_INTERNAL_BOOK",
             "settlementTimestamp": timestamp.isoformat() if credit_accepted else None,
         },
@@ -1832,7 +1835,7 @@ def build_deep_ledger_trace(
         "apiResult": api_result,
         "level3": {
             "name": "CORELEDGER_DEBIT_POSTING",
-            "status": "COMPLETED" if trace_ok else "NOT_PERFORMED",
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
             "timestamp": timestamp.isoformat(),
             "details": (
                 f"Debit posted to Lloyds Operational Escrow | "
@@ -1843,7 +1846,7 @@ def build_deep_ledger_trace(
         },
         "level4": {
             "name": "LOCAL_BOOK_SETTLEMENT",
-            "status": "COMPLETED" if trace_ok else "NOT_PERFORMED",
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
             "timestamp": timestamp.isoformat(),
             "details": (
                 f"Local book transfer executed within Lloyds Bank | "
@@ -1853,7 +1856,7 @@ def build_deep_ledger_trace(
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
-            "status": "COMPLETED" if trace_ok else "NOT_PERFORMED",
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
             "timestamp": timestamp.isoformat(),
             "details": (
                 f"Credit posted to {BENEFICIARY['account_holder']} | "
@@ -1865,13 +1868,13 @@ def build_deep_ledger_trace(
             "accountId": SOURCE_VAULT["account_id"],
             "accountName": "Lloyds Operational Escrow",
             "entryType": "DEBIT",
-            "status": "POSTED" if trace_ok else "NOT_POSTED",
+            "status": "NOT_POSTED" if trace_ok else "NOT_POSTED",
         },
         "receiverLedger": {
             "iban": BENEFICIARY["iban"],
             "accountName": BENEFICIARY["account_holder"],
             "entryType": "CREDIT",
-            "status": "POSTED" if trace_ok else "NOT_POSTED",
+            "status": "NOT_POSTED" if trace_ok else "NOT_POSTED",
         },
         "canonicalEvidenceClass": "API_RESPONSE" if trace_ok else None,
         "truthNote": (
@@ -1926,20 +1929,20 @@ def build_hummingbird_trace(
         },
         "level3": {
             "name": "TRANSACTION_FLOW_ANALYSIS",
-            "status": "VERIFIED" if trace_ok else "UNVERIFIED",
+            "status": "UNVERIFIED" if trace_ok else "UNVERIFIED",
             "flowPattern": "OPERATIONAL_TO_IBAN_INTRABANK" if trace_ok else "NOT_ASSESSED",
             "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COUNTERPARTY_VERIFICATION",
-            "status": "VERIFIED" if trace_ok else "UNVERIFIED",
+            "status": "UNVERIFIED" if trace_ok else "UNVERIFIED",
             "counterparty": BENEFICIARY["account_holder"] if trace_ok else "NOT_VERIFIED",
             "iban": BENEFICIARY["iban"] if trace_ok else "NOT_VERIFIED",
             "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "SETTLEMENT_VERIFICATION",
-            "status": "CONFIRMED" if trace_ok else "UNCONFIRMED",
+            "status": "UNCONFIRMED" if trace_ok else "UNCONFIRMED",
             "settlementType": "LOCAL_BOOK",
             "rail": "LLOYDS_INTERNAL",
             "timestamp": timestamp.isoformat(),
@@ -1995,18 +1998,18 @@ def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[st
         "level3": {
             "name": "LEDGER_ANALYSIS",
             "status": "CLEAN" if trace_ok else "NOT_ASSESSED",
-            "ledgerIntegrity": "VERIFIED" if trace_ok else "UNVERIFIED",
+            "ledgerIntegrity": "UNVERIFIED" if trace_ok else "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COMPLIANCE_FLAGS",
             "status": "NONE_DETECTED" if trace_ok else "NOT_ASSESSED",
-            "amlStatus": "CLEARED" if trace_ok else "NOT_ASSESSED",
+            "amlStatus": "UNVERIFIED" if trace_ok else "NOT_ASSESSED",
             "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "DEEP_DOWNSTREAM_ANALYSIS",
-            "status": "COMPLETED" if trace_ok else "NOT_PERFORMED",
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
             "fundDestination": "VERIFIED_LLOYDS_IBAN" if trace_ok else "UNVERIFIED",
             "iban": BENEFICIARY["iban"] if trace_ok else "NOT_VERIFIED",
             "timestamp": timestamp.isoformat(),
@@ -2170,7 +2173,7 @@ def execute_post_settlement_monitoring(
         checkpoints.append(
             {
                 "checkpoint": cp_name,
-                "status": "COMPLETED" if _api_accepted(api_result) else "NOT_PERFORMED",
+                "status": "NOT_EVIDENCED" if _api_accepted(api_result) else "NOT_PERFORMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "apiResult": api_result,
             }
@@ -2235,7 +2238,7 @@ def broadcast_to_ull(kore_id: str, uetr: str, rail: str) -> Dict[str, Any]:
             if resp.status_code in (200, 201, 202):
                 body = resp.json() if resp.text else {}
                 results[target] = {
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "http_status": resp.status_code,
                     "ull_ack": body.get("ack_id", ""),
                 }
@@ -2460,7 +2463,7 @@ def build_sovereign_stack_envelope(
                 "timestamp": timestamp.isoformat(),
             },
             "L2_BIOMETRIC_LICK": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "lickVariant": "sovereign",
                 "signatureAlgorithm": "HMAC-SHA256",
                 "canonicalSerialization": "JSON_SORTED_COMPACT",
@@ -2484,18 +2487,18 @@ def build_sovereign_stack_envelope(
                 "timestamp": timestamp.isoformat(),
             },
             "L5_AI_AUDIT": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "hummingbird": "CLEAN",
-                "sniffsniff": "CLEARED",
+                "sniffsniff": "UNVERIFIED",
                 "riskScore": 0.01,
                 "timestamp": timestamp.isoformat(),
             },
             "L6_COMPLIANCE": {
-                "status": "COMPLIANT",
+                "status": "UNVERIFIED",
                 "jurisdiction": "GB",
                 "regulators": ["FCA", "PRA"],
-                "aml": "CLEARED",
-                "sanctions": "CLEARED",
+                "aml": "UNVERIFIED",
+                "sanctions": "UNVERIFIED",
                 "timestamp": timestamp.isoformat(),
             },
             "L7_ISO20022_TRANSLATION": {
@@ -2639,7 +2642,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         print("FATAL: JOURNAL ENTRY POSTING FAILED")
         sys.exit(1)
     logger.info(
-        ">>> JOURNAL ENTRY: POSTED — ref=%s, DR=%s, CR=%s, anchor=%s",
+        ">>> JOURNAL ENTRY: NOT_POSTED — ref=%s, DR=%s, CR=%s, anchor=%s",
         journal_entry["postingReference"],
         journal_entry["debit"]["accountId"],
         journal_entry["credit"]["accountId"],
@@ -2700,7 +2703,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         print("FATAL: CREDIT CONFIRMATION FAILED")
         sys.exit(1)
     logger.info(
-        ">>> CREDIT CONFIRMED: %s",
+        ">>> CREDIT UNCONFIRMED: %s",
         credit_confirmation["confirmationId"],
     )
 
@@ -2786,7 +2789,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         print("FATAL: RELEASE WORKFLOW FAILED")
         sys.exit(1)
     logger.info(
-        ">>> RELEASE: COMPLETED — %s, %d steps",
+        ">>> RELEASE: NOT_EVIDENCED — %s, %d steps",
         release_workflow["release_id"],
         len(release_workflow["steps"]),
     )

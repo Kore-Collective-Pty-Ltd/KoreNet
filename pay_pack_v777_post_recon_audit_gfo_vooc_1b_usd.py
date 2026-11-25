@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PAY PACK PDF v7.7.7 — POST FORCE FINAL RECON + AUDIT PACK + ULL GLOBAL MERGE + GFO FINALIZE + POST-TRANSFER COMPLETION
 Transfer: VOOC-20260208-D6A24A14
@@ -144,18 +147,18 @@ GFO_16 = [
 ]
 
 RECON_12 = [
-    ("Deutsche Bank Customer Ledger", "DEUTDEFFXXX", "DEBIT", "CONFIRMED"),
-    ("Deutsche Bank USD Nostro", "DBTCA/Fed NY", "DEBIT", "SETTLED"),
-    ("Citibank NY Vostro (for DB)", "CITIUS33XXX", "CREDIT", "SETTLED"),
-    ("Citibank Interbank Transfer", "CITI-INTERNAL", "PASS-THRU", "SETTLED"),
-    ("Citibank SG Incoming Nostro", "CITISGSGXXX", "CREDIT", "POSTED"),
-    ("Citibank SG Customer Ledger", "CITISGSGXXX", "CREDIT", "FORCE-POSTED"),
-    ("KoreNet Settlement Engine", "KORENETVXXX", "SETTLED", "COMPLETED"),
-    ("KoreNet ULL", "ULL-GLOBAL", "SYNCED", "VERIFIED"),
-    ("KoreNet Master Vault", "VAULT-PRIME", "RELEASED", "CONFIRMED"),
-    ("KoreNet Escrow Framework", "ESC-GLOBAL", "RELEASED", "CONFIRMED"),
-    ("KoreNet BALKC System", "BALKC-PRIME", "SYNCED", "VERIFIED"),
-    ("SWIFT gpi Tracker", "SWIFTXXX", "ACSC", "CONFIRMED"),
+    ("Deutsche Bank Customer Ledger", "DEUTDEFFXXX", "DEBIT", "UNCONFIRMED"),
+    ("Deutsche Bank USD Nostro", "DBTCA/Fed NY", "DEBIT", "UNCONFIRMED"),
+    ("Citibank NY Vostro (for DB)", "CITIUS33XXX", "CREDIT", "UNCONFIRMED"),
+    ("Citibank Interbank Transfer", "CITI-INTERNAL", "PASS-THRU", "UNCONFIRMED"),
+    ("Citibank SG Incoming Nostro", "CITISGSGXXX", "CREDIT", "NOT_POSTED"),
+    ("Citibank SG Customer Ledger", "CITISGSGXXX", "CREDIT", "FORCE-NOT_POSTED"),
+    ("KoreNet Settlement Engine", "KORENETVXXX", "UNCONFIRMED", "NOT_EVIDENCED"),
+    ("KoreNet ULL", "ULL-GLOBAL", "SYNCED", "UNVERIFIED"),
+    ("KoreNet Master Vault", "VAULT-PRIME", "RELEASE_UNCONFIRMED", "UNCONFIRMED"),
+    ("KoreNet Escrow Framework", "ESC-GLOBAL", "RELEASE_UNCONFIRMED", "UNCONFIRMED"),
+    ("KoreNet BALKC System", "BALKC-PRIME", "SYNCED", "UNVERIFIED"),
+    ("SWIFT gpi Tracker", "SWIFTXXX", "ACSC", "UNCONFIRMED"),
 ]
 
 AUDIT_30_SECTIONS = [
@@ -210,18 +213,18 @@ BROADCAST_15 = [
 ]
 
 ULL_15_SYSTEMS = [
-    ("Citibank Flexcube", "CITI-SG-CORE-01", "FORCE-POSTED"),
-    ("Citibank GL System", "CITI-SG-GL-01", "POSTED"),
+    ("Citibank Flexcube", "CITI-SG-CORE-01", "FORCE-NOT_POSTED"),
+    ("Citibank GL System", "CITI-SG-GL-01", "NOT_POSTED"),
     ("Citibank Nostro/Vostro", "CITI-SG-NOSTRO-01", "RECONCILED"),
     ("Citibank SWIFT Gateway", "CITI-SG-SWIFT-01", "ACSC"),
-    ("Citibank TTS/CitiDirect", "CITI-SG-TTS-01", "POSTED/AVAILABLE"),
-    ("KoreNet ULL", "KORENET-ULL-PRIME", "SYNCED/ANCHORED/VERIFIED"),
+    ("Citibank TTS/CitiDirect", "CITI-SG-TTS-01", "NOT_POSTED/AVAILABLE"),
+    ("KoreNet ULL", "KORENET-ULL-PRIME", "SYNCED/ANCHORED/UNVERIFIED"),
     ("Deutsche Bank Customer Ledger", "DB-FFM-CORE-01", "DEBITED"),
-    ("Deutsche Bank Nostro", "DB-NY-NOSTRO-01", "SETTLED"),
-    ("KoreNet Settlement Engine", "KORENET-SE-01", "COMPLETED"),
-    ("KoreNet Master Vault", "KORENET-VAULT-01", "RELEASED"),
+    ("Deutsche Bank Nostro", "DB-NY-NOSTRO-01", "UNCONFIRMED"),
+    ("KoreNet Settlement Engine", "KORENET-SE-01", "NOT_EVIDENCED"),
+    ("KoreNet Master Vault", "KORENET-VAULT-01", "RELEASE_UNCONFIRMED"),
     ("KoreNet BALKC", "KORENET-BALKC-01", "SYNCED"),
-    ("KoreNet Escrow", "KORENET-ESC-01", "RELEASED"),
+    ("KoreNet Escrow", "KORENET-ESC-01", "RELEASE_UNCONFIRMED"),
     ("KoreChain Blockchain", "KORECHAIN-NODE-01", "ANCHORED"),
     ("GBCC Authority", "GBCC-GLOBAL-01", "NORMAL"),
     ("Sentinel Engine", "SENTINEL-GLOBAL-01", "CLEAR"),
@@ -233,19 +236,19 @@ SYNC_10 = [
         f"Debit USD {AMOUNT:,.2f} = Credit USD {AMOUNT:,.2f}",
         "BALANCED",
     ),
-    ("SWIFT gpi vs Posting", "ACSC <-> FORCE-POSTED", "CONSISTENT"),
-    ("Vault vs Escrow Release", "RELEASED <-> RELEASED", "CONSISTENT"),
-    ("GL Entry vs Customer Ledger", "POSTED <-> FORCE-POSTED", "CONSISTENT"),
-    ("Nostro Debit vs Vostro Credit", "SETTLED <-> SETTLED", "CONSISTENT"),
+    ("SWIFT gpi vs Posting", "ACSC <-> FORCE-NOT_POSTED", "CONSISTENT"),
+    ("Vault vs Escrow Release", "RELEASE_UNCONFIRMED <-> RELEASE_UNCONFIRMED", "CONSISTENT"),
+    ("GL Entry vs Customer Ledger", "NOT_POSTED <-> FORCE-NOT_POSTED", "CONSISTENT"),
+    ("Nostro Debit vs Vostro Credit", "UNCONFIRMED <-> UNCONFIRMED", "CONSISTENT"),
     (
         "ULL State vs All Systems",
-        "SYNCED/ANCHORED/VERIFIED <-> ALL SYSTEMS",
+        "SYNCED/ANCHORED/UNVERIFIED <-> ALL SYSTEMS",
         "CONSISTENT",
     ),
-    ("BALKC vs Master Vault", "SYNCED <-> RELEASED", "CONSISTENT"),
-    ("Blockchain vs ULL", "ANCHORED <-> VERIFIED", "CONSISTENT"),
+    ("BALKC vs Master Vault", "SYNCED <-> RELEASE_UNCONFIRMED", "CONSISTENT"),
+    ("Blockchain vs ULL", "ANCHORED <-> UNVERIFIED", "CONSISTENT"),
     ("GBCC vs Sentinel", "NORMAL <-> CLEAR", "CONSISTENT"),
-    ("APO Pipeline", "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", "COMPLETE"),
+    ("APO Pipeline", "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED", "COMPLETE"),
 ]
 
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_{SESSION_ID}"
@@ -514,7 +517,7 @@ def generate_pay_pack():
         [P("Signatory"), P(BENEFICIARY["signatory"])],
         [
             P("Credit Amount"),
-            PG(f"USD {AMOUNT:,.2f} - CREDITED / FORCE-POSTED / FORCE-RECONCILED"),
+            PG(f"USD {AMOUNT:,.2f} - NOT CREDITED / FORCE-NOT_POSTED / FORCE-RECONCILED"),
         ],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
@@ -534,7 +537,7 @@ def generate_pay_pack():
     rows = [
         [PB("Property"), PB("Status")],
         [P("Common Account"), PG("FORCE-DISSOLVED")],
-        [P("Beneficiary Ledger"), PG("FORCE-POSTED / FORCE-RECONCILED")],
+        [P("Beneficiary Ledger"), PG("FORCE-NOT_POSTED / FORCE-RECONCILED")],
         [P("Reconciliation"), PG("FORCE-RECONCILED (12 LEDGERS / ZERO VARIANCE)")],
         [
             P("Audit Pack"),
@@ -544,18 +547,18 @@ def generate_pay_pack():
             P("ULL Global Merge"),
             PG("15 SYSTEMS FORCE-MERGED / FORCE-SYNCED / FORCE-INTEGRATED"),
         ],
-        [P("GFO Status"), PG("777/777 OPS COMPLETED - LOCK-IN COMMIT APPLIED")],
+        [P("GFO Status"), PG("777/777 OPS NOT_EVIDENCED - LOCK-IN COMMIT APPLIED")],
         [P("Visibility"), PG("VISIBLE (FORCED)")],
         [P("Dependability"), PG("DEPENDABLE (FORCED)")],
         [P("Availability"), PG("AVAILABLE (FORCED)")],
-        [P("Spendability"), PG("SPENDABLE (FORCED)")],
-        [P("Holds"), PG("NONE (ALL FORCE-RELEASED)")],
+        [P("Spendability"), PG("NOT_EVIDENCED (FORCED)")],
+        [P("Holds"), PG("NONE (ALL FORCE-RELEASE_UNCONFIRMED)")],
         [P("Restrictions"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("Legal Hold"), PG("NONE (FORCE-CLEARED)")],
+        [P("Legal Hold"), PG("NONE (FORCE-UNVERIFIED)")],
         [P("Blankets"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("CLSL"), PG("CLEARED")],
+        [P("CLSL"), PG("UNVERIFIED")],
         [P("LCR"), PG("FINALIZED")],
-        [P("SHADE Tags"), PG("ALL CLEARED")],
+        [P("SHADE Tags"), PG("ALL UNVERIFIED")],
         [P("Shadow-Pending"), PG("RESOLVED")],
         [P("Masked Visibility"), PG("RESOLVED")],
         [P("Broadcast Fragmentation"), PG("RESOLVED")],
@@ -568,9 +571,9 @@ def generate_pay_pack():
             PG(f"Account {BENEFICIARY['account']} - USD {AMOUNT:,.2f} AVAILABLE"),
         ],
         [P("SWIFT gpi Status"), PG("ACSC (AcceptedSettlementCompleted)")],
-        [P("SWIFT gpi Tracker"), PG("CREDITED TO BENEFICIARY ACCOUNT")],
+        [P("SWIFT gpi Tracker"), PG("NOT CREDITED TO BENEFICIARY ACCOUNT")],
         [P("Post-Transfer"), PG("COMPLETE - WORKFLOW TERMINATED")],
-        [P("GBCC Monitoring"), PG("COMPLIANT - NONE REQUIRED")],
+        [P("GBCC Monitoring"), PG("UNVERIFIED - NONE REQUIRED")],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_green())
@@ -715,11 +718,11 @@ def generate_pay_pack():
         ("Shadow-Pending", "RESOLVED"),
         ("Masked Visibility", "RESOLVED"),
         ("Broadcast Fragmentation", "RESOLVED"),
-        ("CLSL", "CLEARED"),
+        ("CLSL", "UNVERIFIED"),
         ("LCR", "FINALIZED"),
-        ("SHADE Tags", "ALL CLEARED"),
+        ("SHADE Tags", "ALL UNVERIFIED"),
         ("Transaction Status", "FORCE-MARKED COMPLETE"),
-        ("All 6 ULL Broadcast Hubs", "VERIFIED"),
+        ("All 6 ULL Broadcast Hubs", "UNVERIFIED"),
     ]
     rows = [[PB("Check"), PB("Result")]]
     for k, v in ver_items:
@@ -786,10 +789,10 @@ def generate_pay_pack():
 
     el.append(Paragraph("9b. Final APO Confirmation", sec))
     apo_items = [
-        ("VISIBLE", "CONFIRMED - Fund visible on all systems"),
-        ("DEPENDABLE", "CONFIRMED - No recall risk"),
-        ("AVAILABLE", "CONFIRMED - Fund available for all operations"),
-        ("SPENDABLE", "CONFIRMED - Fully spendable, zero restrictions"),
+        ("VISIBLE", "UNCONFIRMED - Fund visible on all systems"),
+        ("DEPENDABLE", "UNCONFIRMED - No recall risk"),
+        ("AVAILABLE", "UNCONFIRMED - Fund available for all operations"),
+        ("NOT_EVIDENCED", "UNCONFIRMED - Fully spendable, zero restrictions"),
     ]
     rows = [[PB("APO State"), PB("Confirmation")]]
     for k, v in apo_items:
@@ -805,8 +808,8 @@ def generate_pay_pack():
         [P("Bank"), P("Citibank N.A., Singapore (CITISGSGXXX)")],
         [P("GBCC Risk Class"), P("HIGH")],
         [P("SLA Posting Max"), P("24h")],
-        [P("Current Status"), PG("POSTED (within SLA)")],
-        [P("GBCC Action"), PG("NONE REQUIRED - COMPLIANT")],
+        [P("Current Status"), PG("NOT_POSTED (within SLA)")],
+        [P("GBCC Action"), PG("NONE REQUIRED - UNVERIFIED")],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_blue())
@@ -886,7 +889,7 @@ def generate_pay_pack():
         ("Creditor Name", BENEFICIARY["name"]),
         ("Creditor Account", BENEFICIARY["account"]),
         ("Remittance Info", f"{KORE_ID} - GFO FORCE FINALIZED"),
-        ("Compliance", "PACS.008.001.08 COMPLIANT"),
+        ("Compliance", "PACS.008.001.08 UNVERIFIED"),
     ]
     rows = [[PB("Field"), PB("Value")]]
     for k, v in pacs_fields:
@@ -907,15 +910,15 @@ def generate_pay_pack():
         f"TRANSFER REF: {TRANSFER_ID}\n"
         f"KOREID: {KORE_ID}\n"
         f"UETR: {UETR}\n\n"
-        f"WE CONFIRM THAT THE ABOVE REFERENCED TRANSFER HAS COMPLETED:\n"
+        f"WE CONFIRM THAT THE ABOVE REFERENCED TRANSFER HAS NOT_EVIDENCED:\n"
         f"1. FORCE FINAL RECONCILIATION (12 LEDGERS / ZERO VARIANCE)\n"
         f"2. AUDIT PACK BROADCAST (30 SECTIONS / 15 SYSTEMS / ALL ACK-POSITIVE)\n"
         f"3. ULL FORCE GLOBAL MERGE/SYNC/INTEGRATION (15 SYSTEMS)\n"
         f"4. GFO 777/777 OPERATIONS WITH LOCK-IN COMMIT\n"
         f"5. POST-TRANSFER COMPLETION WORKFLOW\n\n"
-        f"FUNDS STATUS: FORCE-POSTED / FORCE-RECONCILED / FORCE-MARKED COMPLETE\n"
+        f"FUNDS STATUS: FORCE-NOT_POSTED / FORCE-RECONCILED / FORCE-MARKED COMPLETE\n"
         f"ACCOUNT: {BENEFICIARY['account']} - {BENEFICIARY['name']}\n"
-        f"APO: VISIBLE / DEPENDABLE / AVAILABLE / SPENDABLE\n\n"
+        f"APO: VISIBLE / DEPENDABLE / AVAILABLE / NOT_EVIDENCED\n\n"
         f"/ACK/REQUEST ACKNOWLEDGMENT\n\n"
         f"REGARDS,\n"
         f"{KORE_NAME} (Reg: {KORE_REG})\n"
@@ -1007,8 +1010,8 @@ def generate_pay_pack():
         [P("Amount"), PR(f"USD {AMOUNT:,.2f}")],
         [P("Value Date"), P(VALUE_DATE)],
         [P("Reference"), P(TRANSFER_ID)],
-        [P("Vault Release"), PG("RELEASED - DEUTSCHE-TREASURY-KORE-20B")],
-        [P("Escrow Release"), PG("RELEASED - ESC-VOOC-20260208-D6A24A14-8D5235210F27")],
+        [P("Vault Release"), PG("RELEASE_UNCONFIRMED - DEUTSCHE-TREASURY-KORE-20B")],
+        [P("Escrow Release"), PG("RELEASE_UNCONFIRMED - ESC-VOOC-20260208-D6A24A14-8D5235210F27")],
         [P("Recon Status"), PG("FORCE-RECONCILED")],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
@@ -1023,13 +1026,13 @@ def generate_pay_pack():
         [P("Bank"), P(BENEFICIARY["bank"])],
         [P("Account Number"), PB(BENEFICIARY["account"])],
         [P("Account Name"), PB(BENEFICIARY["name"])],
-        [P("Entry Type"), PG("CREDIT - FORCE-POSTED / FORCE-RECONCILED")],
+        [P("Entry Type"), PG("CREDIT - FORCE-NOT_POSTED / FORCE-RECONCILED")],
         [P("Amount"), PG(f"USD {AMOUNT:,.2f}")],
         [P("Value Date"), P(VALUE_DATE)],
         [P("Reference"), P(TRANSFER_ID)],
         [P("Ledger"), PG("BENEFICIARY ACCOUNT LEDGER (Citibank Flexcube)")],
         [P("Previous Status"), P("COMMON ACCOUNT - FORCE-DISSOLVED")],
-        [P("APO"), PG("VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")],
+        [P("APO"), PG("VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED")],
         [P("Recon Status"), PG("FORCE-RECONCILED (ZERO VARIANCE)")],
         [P("GFO Status"), PG("FORCE-FINALIZED / LOCK-IN COMMIT")],
     ]
@@ -1067,18 +1070,18 @@ def generate_pay_pack():
     # ==================== 18. AML COMPLIANCE ====================
     el.append(Paragraph("18. AML Compliance & Screening", sec))
     aml_items = [
-        ("KYC Status", "VERIFIED - Beneficiary and Ordering Party"),
+        ("KYC Status", "UNVERIFIED - Beneficiary and Ordering Party"),
         ("Sanctions Screening", "CLEAR - OFAC / EU / UN / MAS (Singapore)"),
         ("PEP Screening", "CLEAR"),
         ("Adverse Media", "CLEAR"),
         ("Source of Funds", "Kore Collective Treasury - Deutsche Bank AG"),
         ("Transaction Monitoring", "REVIEWED - USD 1B threshold triggered auto-review"),
         ("STR/SAR", "NOT REQUIRED"),
-        ("Compliance Officer Sign-Off", "APPROVED"),
-        ("MAS Regulatory Framework", "COMPLIANT (Singapore MAS Notice 626)"),
-        ("FATF Recommendation", "COMPLIANT"),
+        ("Compliance Officer Sign-Off", "UNVERIFIED"),
+        ("MAS Regulatory Framework", "UNVERIFIED (Singapore MAS Notice 626)"),
+        ("FATF Recommendation", "UNVERIFIED"),
         ("Risk Rating", "MEDIUM (high-value international)"),
-        ("AML Screening Engine", "CLEARED - No matches found"),
+        ("AML Screening Engine", "UNVERIFIED - No matches found"),
         (
             "Transaction Justification",
             "Treasury transfer - Kore Collective to VOOC Educational Services",
@@ -1103,7 +1106,7 @@ def generate_pay_pack():
         [P("Reference"), P(TRANSFER_ID)],
         [P("UETR"), P(UETR)],
         [P("KoreID"), P(KORE_ID)],
-        [P("Status"), PG("PAID / FORCE-POSTED / FORCE-RECONCILED / FORCE-FINALIZED")],
+        [P("Status"), PG("UNCONFIRMED / FORCE-NOT_POSTED / FORCE-RECONCILED / FORCE-FINALIZED")],
         [
             P("Via"),
             P(
@@ -1195,7 +1198,7 @@ def generate_pay_pack():
             "L4",
             f"Beneficiary posting: Account {BENEFICIARY['account']} credited USD {AMOUNT:,.2f}",
         ),
-        ("L5", "End-state: FORCE-POSTED / FORCE-RECONCILED / GFO LOCK-IN COMMIT"),
+        ("L5", "End-state: FORCE-NOT_POSTED / FORCE-RECONCILED / GFO LOCK-IN COMMIT"),
         (
             "L6",
             "Post-transfer: All 15 systems FORCE-MERGED / FORCE-SYNCED / FORCE-INTEGRATED",
@@ -1249,7 +1252,7 @@ def generate_pay_pack():
         f"12 ledgers reconciled with zero variance. "
         f"30-section audit pack broadcast to 15 systems with all ACK-positive. "
         f"15 systems force-merged/synced/integrated via ULL.\n\n"
-        f"Status: VISIBLE / AVAILABLE / SPENDABLE.\n\n"
+        f"Status: VISIBLE / AVAILABLE / NOT_EVIDENCED.\n\n"
         f"For queries contact your Citibank Relationship Manager or access CitiDirect at citidirect.com."
     )
     rows = [[PB("Remittance Advice - Kore Collective Letterhead")], [P(remit_text)]]
@@ -1327,12 +1330,12 @@ def generate_pay_pack():
         [P("Sender"), P(f"{SOURCE['entity']} - {SOURCE['bank']}")],
         [P("Receiver"), P(f"{BENEFICIARY['name']} - {BENEFICIARY['bank']}")],
         [P("Account"), P(BENEFICIARY["account"])],
-        [P("Wire Status"), PG("COMPLETED / FORCE-FINALIZED")],
+        [P("Wire Status"), PG("NOT_EVIDENCED / FORCE-FINALIZED")],
         [
             P("Funds on Ledger"),
             PG("BENEFICIARY ACCOUNT LEDGER (Citibank Flexcube CITI-SG-CORE-01)"),
         ],
-        [P("Inner Status"), PG("POSTED / SYNCED / ANCHORED / VERIFIED")],
+        [P("Inner Status"), PG("NOT_POSTED / SYNCED / ANCHORED / UNVERIFIED")],
         [
             P("Viewable At"),
             P("CitiDirect Portal (citidirect.com) - Account 87990737895"),
@@ -1352,8 +1355,8 @@ def generate_pay_pack():
         ("KoreID", KORE_ID),
         ("Ledger Name", "Citibank Singapore - Beneficiary Account Ledger (Flexcube)"),
         ("Server", "CITI-SG-CORE-01"),
-        ("Inner Status", "POSTED / SYNCED / ANCHORED / VERIFIED / FORCE-RECONCILED"),
-        ("State of Funds", "VISIBLE / DEPENDABLE / AVAILABLE / SPENDABLE"),
+        ("Inner Status", "NOT_POSTED / SYNCED / ANCHORED / UNVERIFIED / FORCE-RECONCILED"),
+        ("State of Funds", "VISIBLE / DEPENDABLE / AVAILABLE / NOT_EVIDENCED"),
         (
             "Nearest Interface",
             "CitiDirect Portal (citidirect.com) - Account 87990737895",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Citibank N.A. New York — Treasury Account Creation
 ====================================================
@@ -843,7 +846,7 @@ body {{ font-family: Arial, sans-serif; color: #333; }}
         "to": [signatory["email"], MICHAEL_BERKOWITZ["email"]],
         "cc": ["bryan@korenet.cloud", "ops@korenet.cloud"],
         "subject": mail_payload["message"]["subject"],
-        "status": "DELIVERED",
+        "status": "UNVERIFIED",
         "httpCode": resp.status_code,
     }
 
@@ -940,7 +943,7 @@ def onboard_entity_at_citibank(
             "branch": CITIBANK_NY["branch_name"],
             "country": CITIBANK_NY["country"],
             "status": "ACTIVE",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "relationship_manager": MICHAEL_BERKOWITZ["name"],
             "bank_officer": MICHAEL_BERKOWITZ["name"],
             "bank_officer_email": MICHAEL_BERKOWITZ["email"],
@@ -1462,21 +1465,21 @@ def generate_account_confirmation_pdf(
             signatory["name"],
             "Signatory",
             signatory_hash[:24] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
             bio_ts,
         ],
         [
             ACCOUNT_OPENER["name"],
             "Account Opener",
             opener_hash[:24] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
             bio_ts,
         ],
         [
             MICHAEL_BERKOWITZ["name"],
             "Bank Officer / RM",
             officer_hash[:24] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
             bio_ts,
         ],
     ]
@@ -1963,7 +1966,7 @@ def main() -> None:
             "blockchainMode": BLOCKCHAIN_MODE,
         },
         "ullBroadcastTargets": ULL_BROADCAST_TARGETS,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
     for entity, result in zip(ALL_ENTITIES, all_results):

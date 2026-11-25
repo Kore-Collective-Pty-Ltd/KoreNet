@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute All Overdrafts to Completed Spendable Status
 -----------------------------------------------------
@@ -826,7 +829,7 @@ class OverdraftActivationWorkflow:
             "dispatchedUnconfirmed": successful,
             "notDispatchedOrFailed": failed,
             "dispatchRate": f"{(successful / len(OVERDRAFT_ACCOUNTS)) * 100:.1f}%",
-            "note": "Dispatch acknowledgement only - SPENDABLE/COMPLETED state NOT evidenced",
+            "note": "Dispatch acknowledgement only - NOT_EVIDENCED/NOT_EVIDENCED state NOT evidenced",
         }
 
         # Generate documentation
@@ -841,7 +844,7 @@ class OverdraftActivationWorkflow:
         return self.results
 
     def activate_single_overdraft(self, account: Dict[str, Any]) -> Dict[str, Any]:
-        """Activate a single overdraft account to COMPLETED SPENDABLE"""
+        """Activate a single overdraft account to UNVERIFIED"""
         kore_id = generate_kore_id()
         uetr = generate_uetr()
         activation_id = generate_activation_id()
@@ -879,7 +882,7 @@ class OverdraftActivationWorkflow:
                 "koreId": f"LOCAL-{kore_id}",
                 "uetr": uetr,
                 "apoState": "UNCONFIRMED",
-                "apoStateRequested": APOState.SPENDABLE.value,
+                "apoStateRequested": APOState.NOT_EVIDENCED.value,
                 "visibilityState": "UNCONFIRMED",
                 "coreledgerDispatched": _cl.get("status") in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
                 "coreledgerSynced": False,
@@ -953,7 +956,7 @@ class OverdraftActivationWorkflow:
             "koreId": f"LOCAL-{kore_id}",
             "uetr": uetr,
             "apoState": "UNCONFIRMED",
-            "apoStateRequested": APOState.SPENDABLE.value,
+            "apoStateRequested": APOState.NOT_EVIDENCED.value,
             "visibilityState": "UNCONFIRMED",
             "coreledgerDispatched": coreledger_result.get("status")
             in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
@@ -1136,7 +1139,7 @@ class OverdraftActivationWorkflow:
             "bankName": account["bankName"],
             "overdraftLimit": account["overdraftLimit"],
             "currency": account["currency"],
-            "apoState": APOState.SPENDABLE.value,
+            "apoState": APOState.NOT_EVIDENCED.value,
             "visibilityState": "CORELEDGER_VISIBLE",
             "omnivisionEnabled": True,
             "uvEnabled": True,
@@ -1178,12 +1181,12 @@ class OverdraftActivationWorkflow:
     def phase_5_set_apo_spendable(
         self, account: Dict[str, Any], kore_id: str, uetr: str
     ) -> Dict[str, Any]:
-        """Phase 5: Set APO state to SPENDABLE"""
+        """Phase 5: Set APO state to NOT_EVIDENCED"""
         apo_payload = {
             "koreId": kore_id,
             "uetr": uetr,
             "accountNumber": account["accountNumber"],
-            "apoState": APOState.SPENDABLE.value,
+            "apoState": APOState.NOT_EVIDENCED.value,
             "previousState": APOState.AVAILABLE.value,
             "transitionReason": "OVERDRAFT_ACTIVATION_COMPLETE",
         }
@@ -1203,7 +1206,7 @@ class OverdraftActivationWorkflow:
                     "status": "DISPATCHED_UNCONFIRMED",
                     "dispatch_status": "ACKNOWLEDGED",
                     "apoState": "UNCONFIRMED",
-                    "apoStateRequested": APOState.SPENDABLE.value,
+                    "apoStateRequested": APOState.NOT_EVIDENCED.value,
                 }
             return {
                 "status": "REJECTED",
@@ -1233,7 +1236,7 @@ class OverdraftActivationWorkflow:
             "bankName": account["bankName"],
             "overdraftLimit": account["overdraftLimit"],
             "currency": account["currency"],
-            "apoState": APOState.SPENDABLE.value,
+            "apoState": APOState.NOT_EVIDENCED.value,
             "targets": ULL_TARGETS,
         }
 

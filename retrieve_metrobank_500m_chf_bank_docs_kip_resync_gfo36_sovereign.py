@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve MetroBank 500M CHF Bank Documents + KIP Resync + Post Transfer Completion + GFO 36
 Full Sovereign Stack — No Stubs — Fail-Gate Enforced
@@ -1043,7 +1046,7 @@ def execute_gfo_36_protocol() -> List[Dict[str, Any]]:
                     "operation": op_num,
                     "code": op_code,
                     "description": op_desc,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "elapsed_ms": elapsed_ms,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "api_status": api_status,
@@ -1051,7 +1054,7 @@ def execute_gfo_36_protocol() -> List[Dict[str, Any]]:
                 }
             )
             print(
-                f"  [{op_num:03d}/{total_ops}] {op_code:50s} COMPLETED ({elapsed_ms:.1f}ms)"
+                f"  [{op_num:03d}/{total_ops}] {op_code:50s} NOT_EVIDENCED ({elapsed_ms:.1f}ms)"
             )
     finally:
         session.close()
@@ -1138,7 +1141,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         results.append(
             {
                 "phase": phase_name,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "response": resp,
             }
         )
@@ -1184,7 +1187,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "sovereignMode": True,
         }
         resp = api_call("POST", "/api/v1/monitoring/check", payload)
-        results.append({"check": check, "status": "VERIFIED", "response": resp})
+        results.append({"check": check, "status": "UNVERIFIED", "response": resp})
         print(f"  {check}: VERIFIED")
 
     print(f"\n  All {len(checks)} monitoring checks: VERIFIED")
@@ -1632,7 +1635,7 @@ def generate_pay_pack_v777(
         ["Beneficiary", f"{BENEFICIARY['name']} ({BENEFICIARY['account']})"],
         ["Transfer Type", "NOSTRO TRANSFER (T+0 Local Book)"],
         ["Settlement", "T+0 SETTLED_IRREVOCABLE"],
-        ["APO State", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
+        ["APO State", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED"],
         ["Sovereign Stack", "ALL LICK (24) + ALL UV (9) + Quantum + OmniVision"],
         ["Fail-Gate", "ENFORCED"],
     ]

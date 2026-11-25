@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet GAPA Patch & Finalisation
 ==================================
@@ -1699,7 +1702,7 @@ class GAPAPatchOrchestrator:
             "final_confirmation_hash": final_hash,
             "blocking_issues": blocking_issues,
             "operations_results": [asdict(r) for r in operations_results],
-            "status": "COMPLETED" if not blocking_issues else "COMPLETED_WITH_ISSUES",
+            "status": "NOT_EVIDENCED" if not blocking_issues else "COMPLETED_WITH_ISSUES",
         }
 
     def execute_gapa_patch(
@@ -1789,7 +1792,7 @@ class GAPAPatchOrchestrator:
             summary_str.encode()
         ).hexdigest()
         summary.status = (
-            "COMPLETED" if not summary.blocking_issues else "COMPLETED_WITH_ISSUES"
+            "NOT_EVIDENCED" if not summary.blocking_issues else "COMPLETED_WITH_ISSUES"
         )
 
         # Save summary

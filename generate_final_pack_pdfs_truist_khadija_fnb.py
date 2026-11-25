@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDFs with Black Screen SWIFT for:
 1. Truist (SCAP) - $500,000,000 USD
@@ -238,28 +241,28 @@ class FinalPackPDFGenerator:
             "kore_id": kore_id,
             "stages": {
                 "fund_release": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "vault_pairing_dissolve": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "preserved_accounts": ["INVESTEC-NOSTRO-50023258486"],
                 },
                 "master_vault_sync": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
-                "ull_broadcast": {"status": "COMPLETED", "targets": len(ULL_TARGETS)},
+                "ull_broadcast": {"status": "NOT_EVIDENCED", "targets": len(ULL_TARGETS)},
                 "pairing_reinstatement": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "settlement_confirmation": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         source_bank = payment["source_bank"]
@@ -570,7 +573,7 @@ class FinalPackPDFGenerator:
         story.append(Paragraph(f"*** F20: SENDER'S REFERENCE: {msg_ref}", mono_style))
         story.append(Paragraph("*** F23E:OPERATION CODE: CRED", mono_style))
         story.append(
-            Paragraph("*** F32A:VAL DTE/CURR/INTERBANK SETTLED AMT", mono_style)
+            Paragraph("*** F32A:VAL DTE/CURR/INTERBANK UNCONFIRMED AMT", mono_style)
         )
         story.append(
             Paragraph(f"         DATE: {timestamp.strftime('%d/%m/%Y')}", mono_style)
@@ -948,7 +951,7 @@ class FinalPackPDFGenerator:
 
         story.append(
             Paragraph(
-                f"{source_bank['bank_name']} CONFIRMED AND RECEIVED ACKNOWLEDGEMENT RECEIPT",
+                f"{source_bank['bank_name']} UNCONFIRMED AND RECEIVED ACKNOWLEDGEMENT RECEIPT",
                 mono_bold,
             )
         )
@@ -973,7 +976,7 @@ class FinalPackPDFGenerator:
         )
         story.append(
             Paragraph(
-                "                    FTA : FTI CONFIRMATION STATEMENT PASS; SUCCESS STATUS",
+                "                    FTA : FTI CONFIRMATION STATEMENT PASS; NOT_EVIDENCED STATUS",
                 mono_style,
             )
         )
@@ -984,7 +987,7 @@ class FinalPackPDFGenerator:
         story.append(Paragraph(answerback_line, mono_style))
         story.append(
             Paragraph(
-                "         ADELE 1 B-1310 LA HULPE BELGIUM***TEL:93226553111.SECURE CONNECTION TO BRUSSELS SWIFT SYSTEM VIA SWIFT.COM......COMPLETED",
+                "         ADELE 1 B-1310 LA HULPE BELGIUM***TEL:93226553111.SECURE CONNECTION TO BRUSSELS SWIFT SYSTEM VIA SWIFT.COM......NOT_EVIDENCED",
                 mono_style,
             )
         )
