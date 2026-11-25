@@ -1052,19 +1052,21 @@ class ForceLiftLiquidityBlanket:
         source = BLANKET_SOURCE_ACCOUNTS[bank]
         if bank == "FNB":
             return (
-                f"{API_BASE}/payment/execute",
+                f"{API_BASE}/fnb/eft/payments",
                 {
-                    "sourceVaultId": source["vault_id"],
-                    "beneficiaryName": blanket["beneficiary"],
+                    "instructionId": f"fllb-blanket-{blanket['blanket_id']}",
+                    "senderAccount": source["account_number"],
                     "beneficiaryAccount": blanket["beneficiary_account"],
+                    "beneficiaryName": blanket["beneficiary"],
                     "amount": blanket["amount"],
                     "currency": blanket["currency"],
-                    "paymentType": "DOMESTIC_EFT",
                     "reference": (
                         f"BLANKET-RELEASE {blanket['blanket_id']} "
                         f"{blanket['uetr']}"
                     ),
-                    "signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
+                    "uetr": blanket["uetr"],
+                    "koreId": blanket["kore_id"],
+                    "correlationId": self.session_id,
                 },
             )
         return (
@@ -1205,10 +1207,18 @@ class ForceLiftLiquidityBlanket:
     def _dispatch_ull_broadcast(self, hub: Dict[str, Any]) -> Dict[str, Any]:
         """Real ULL hub broadcast — guarded POST, honest outcome."""
         payment_id = f"fllb-broadcast-{hub['hub'].lower().replace('_', '-')}"
+        # Idempotency: instruction must be STABLE across runs (business
+        # identity only). Per-run values like operationId/sessionId/timestamps
+        # change the instruction_hash and make PaymentGuard raise CONFLICT on
+        # a previously-claimed payment_id.
         instruction = {
             "hub": hub["hub"],
             "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
-            "operationId": self.operation_id,
+            "scope": "LIQUIDITY_BLANKETS",
+            "blanketIds": sorted(b["blanket_id"] for b in LIQUIDITY_BLANKETS),
+            "blanketCount": len(LIQUIDITY_BLANKETS),
+            "totalAmount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
+            "currency": "ZAR",
         }
         base = os.environ.get("KORENET_ULL_BASE_URL", "").rstrip("/")
         host = f"{base}/{hub['endpoint']}" if base else f"https://{hub['endpoint']}"
@@ -1241,10 +1251,15 @@ class ForceLiftLiquidityBlanket:
         """Real ledger sync trigger — guarded POST to /system/sync."""
         slug = ledger.lower().replace(" ", "-")
         payment_id = f"fllb-ledger-sync-{slug}"
+        # Idempotency: stable business identity only — see _dispatch_ull_broadcast.
         instruction = {
             "ledger": ledger,
             "operation": "FORCE_LIFT_PROPAGATION",
-            "operationId": self.operation_id,
+            "scope": "LIQUIDITY_BLANKETS",
+            "blanketIds": sorted(b["blanket_id"] for b in LIQUIDITY_BLANKETS),
+            "blanketCount": len(LIQUIDITY_BLANKETS),
+            "totalAmount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
+            "currency": "ZAR",
         }
         body = {
             "ledgerSource": ledger,
