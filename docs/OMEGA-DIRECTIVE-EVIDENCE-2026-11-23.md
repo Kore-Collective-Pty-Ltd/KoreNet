@@ -301,3 +301,19 @@ import it) — now committed.
 - `3297d32116` — feat(omega): scheduled capability probe submission to certification boundary.
 - `57e116172c` — feat(security): auth sweep batch — [Authorize] on 27 controllers.
 - `dc9419b6b1` — docs(omega): node desk inventory.
+
+### Wave-5 addendum
+
+| Item | Fix | Commit |
+|---|---|---|
+| 19 USETTL members (post-expansion registry) had no DSM desk | `*-agent-node` components added across 5 cluster manifests (eastus/japanwest/uaenorth/westeurope/sa-southafricanorth), Required:false + edgeDeployment:unverified pending deploy verification. All 75 registry members now have desk declarations. | `e62d039fc3` |
+| Residual anonymous controllers after `ebb91bb301` | `[Authorize]` on 24 more controllers; `[AllowAnonymous]` stripped from V1Compatibility real-data reads, TreasuryOps outreach, Unify audit-passport, sovereign-pipeline POSTs, TransactionDisplay mutations. Build 0 errors. | `bf31db7e23` |
+
+### New owner-decision flags (wave-5 residual sweep)
+
+- `BondPortalController` — fully anonymous money actions (call/claim/drawdown/cede/tokenize/trade/cash-out) behind portal-session auth, not JWT. Highest residual risk.
+- `V1UniversalRoutesController` — ~55-action LICK-header facade; topology/sa-topology POSTs appear NOT to call `ValidateLickAuth` (possible gap).
+- `GenesisCelestialPortalController` — ~10 anonymous POSTs documented as cronjob/orchestrator-called; needs service-auth decision.
+- `Sentinel*Controller` (9 files) + internal service-mesh controllers (InternalFabric, FleetHeartbeat, FleetGovernance, QuantumHandshake, KoreChainAnchor, OrchestratorGfo777, GlobalRestrictionsDeploy, InstitutionMesh, UllUpstreamFacade, ApiCompatibility, Tools) — class `[AllowAnonymous]`; several carry state-changing actions; need the service-to-service auth contract decision.
+- `ModulesController` heartbeat + `MobileAppController` APK GETs left anonymous (service-to-service / app distribution) — flagged.
+- `Common.Fabric/SettlementTruth/PaymentTruthGuards.cs` (~1,360 lines: beneficiary-destination invariant, evidence register, outcome projection) remains unwired — no production callers. Wiring it into the payment write/read paths is the largest remaining §2–§4 engineering item; needs an integration-point decision.
