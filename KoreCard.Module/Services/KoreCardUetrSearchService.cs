@@ -73,7 +73,7 @@ public class KoreCardUetrSearchService : IKoreCardUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
+        // Query transaction store via Fabric (Azure SQL)
         var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
             ?? "Server=korenetprog.database.windows.net;Database=korenet_persistence;User Id=bryanadmin;Encrypt=True;TrustServerCertificate=False";
 

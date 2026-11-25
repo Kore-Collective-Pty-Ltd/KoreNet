@@ -6,6 +6,7 @@ using Sentinel.Inbound.Module.Data;
 using Sentinel.Inbound.Module.Services;
 using Sentinel.Inbound.Module.Services.LiveFire;
 using Sentinel.Inbound.Module.Services.ShadowMode;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.Inbound.Module.Extensions;
 
@@ -28,16 +29,13 @@ public static class SentinelInboundServiceExtensions
 
         if (!string.IsNullOrEmpty(connectionString))
         {
-            if (connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel Inbound.");
-
             services.AddDbContext<SentinelInboundDbContext>(options =>
-                options.UseNpgsql(connectionString, npgsqlOptions =>
+                options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
                 {
                     npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
+                        errorNumbersToAdd: null);
                     npgsqlOptions.CommandTimeout(60);
                 }));
         }
