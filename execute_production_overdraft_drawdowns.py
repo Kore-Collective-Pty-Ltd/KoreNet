@@ -349,46 +349,55 @@ def execute_vault_to_account_transfer(operation: Dict[str, Any]) -> Dict[str, An
             result["api_response"] = {"raw_text": response.text[:500]}
 
         if response.status_code == 200 or response.status_code == 201:
-            result["status"] = "SUCCESS"
+            result["status"] = "DISPATCHED_UNCONFIRMED"
+            result["dispatch_status"] = "ACKNOWLEDGED"
             result["transfer_id"] = (
                 api_response.get("transferId") or api_response.get("koreId") or kore_id
             )
             print(
-                f"  [SUCCESS] HTTP {response.status_code} - Transfer ID: {result['transfer_id']}"
+                f"  [DISPATCHED-UNCONFIRMED] HTTP {response.status_code} - ack only, settlement NOT evidenced - Ref: {result['transfer_id']}"
             )
         elif response.status_code == 401:
-            result["status"] = "AUTH_FAILED"
+            result["status"] = "REJECTED"
+            result["dispatch_status"] = "REJECTED"
             result["error"] = "Authentication failed - 401 Unauthorized"
-            print(f"  [AUTH FAILED] HTTP 401 - Authentication required")
+            print(f"  [REJECTED] HTTP 401 - Authentication required")
         elif response.status_code == 403:
-            result["status"] = "FORBIDDEN"
+            result["status"] = "REJECTED"
+            result["dispatch_status"] = "REJECTED"
             result["error"] = "Access forbidden - 403"
-            print(f"  [FORBIDDEN] HTTP 403 - Access denied")
+            print(f"  [REJECTED] HTTP 403 - Access denied")
         elif response.status_code == 404:
-            result["status"] = "NOT_FOUND"
+            result["status"] = "REJECTED"
+            result["dispatch_status"] = "REJECTED"
             result["error"] = "Endpoint not found - 404"
-            print(f"  [NOT FOUND] HTTP 404 - Endpoint may not exist")
+            print(f"  [REJECTED] HTTP 404 - Endpoint may not exist")
         elif response.status_code >= 500:
-            result["status"] = "SERVER_ERROR"
+            result["status"] = "INDETERMINATE"
+            result["dispatch_status"] = "INDETERMINATE"
             result["error"] = f"Server error - {response.status_code}"
-            print(f"  [SERVER ERROR] HTTP {response.status_code}")
+            print(f"  [INDETERMINATE] HTTP {response.status_code}")
         else:
-            result["status"] = "FAILED"
+            result["status"] = "REJECTED"
+            result["dispatch_status"] = "REJECTED"
             result["error"] = f"HTTP {response.status_code}: {response.text[:200]}"
-            print(f"  [FAILED] HTTP {response.status_code}")
+            print(f"  [REJECTED] HTTP {response.status_code}")
 
     except requests.exceptions.ConnectionError as e:
-        result["status"] = "CONNECTION_ERROR"
+        result["status"] = "INDETERMINATE"
+        result["dispatch_status"] = "INDETERMINATE"
         result["error"] = f"Cannot connect to API: {str(e)[:100]}"
-        print(f"  [CONNECTION ERROR] Cannot reach {API_BASE_URL}")
+        print(f"  [INDETERMINATE] Cannot reach {API_BASE_URL}")
     except requests.exceptions.Timeout as e:
-        result["status"] = "TIMEOUT"
+        result["status"] = "INDETERMINATE"
+        result["dispatch_status"] = "INDETERMINATE"
         result["error"] = f"Request timed out: {str(e)[:100]}"
-        print(f"  [TIMEOUT] Request timed out after 60 seconds")
+        print(f"  [INDETERMINATE] Request timed out after 60 seconds")
     except Exception as e:
-        result["status"] = "ERROR"
+        result["status"] = "INDETERMINATE"
+        result["dispatch_status"] = "INDETERMINATE"
         result["error"] = str(e)[:200]
-        print(f"  [ERROR] {str(e)[:100]}")
+        print(f"  [INDETERMINATE] {str(e)[:100]}")
 
     return result
 
@@ -473,8 +482,8 @@ def generate_pdf_report(results: Dict[str, Any], output_path: str):
         ["Execution Time", results["execution_timestamp"]],
         ["API Base URL", API_BASE_URL],
         ["Total Operations", str(results["total_operations"])],
-        ["Successful", str(results["successful"])],
-        ["Failed", str(results["failed"])],
+        ["Dispatched (ack only)", str(results["dispatched_unconfirmed"])],
+        ["Not dispatched", str(results["not_dispatched"])],
         ["Overall Status", results["overall_status"]],
     ]
 
@@ -502,7 +511,11 @@ def generate_pdf_report(results: Dict[str, Any], output_path: str):
             Paragraph(f"DRAWDOWN {i}: {dd['account_holder']}", header_style)
         )
 
-        status_color = colors.green if dd["status"] == "SUCCESS" else colors.red
+        status_color = (
+            colors.green
+            if dd["status"] == "DISPATCHED_UNCONFIRMED"
+            else colors.orange
+        )
 
         dd_data = [
             ["Account Holder", dd.get("account_holder", "N/A")],
@@ -538,12 +551,20 @@ def generate_pdf_report(results: Dict[str, Any], output_path: str):
     elements.append(Spacer(1, 20))
     elements.append(Paragraph("IMPORTANT NOTICE", header_style))
 
-    if results["overall_status"] == "ALL_SUCCESS":
-        notice_text = "All API calls completed successfully. Funds should be available in the accounts. If funds are still not visible, please check with the bank directly or verify the transfer status in KoreNet dashboard."
-    elif results["overall_status"] == "PARTIAL_SUCCESS":
-        notice_text = "Some API calls failed. Please review the individual results above. Failed transfers may need to be retried or investigated further."
+    elements.append(
+        Paragraph(
+            "NOTE: 'Dispatched' = HTTP acknowledgement only. Settlement and "
+            "beneficiary credit are NOT evidenced by this report.",
+            styles["Normal"],
+        )
+    )
+
+    if results["overall_status"] == "ALL_DISPATCHED_UNCONFIRMED":
+        notice_text = "All drawdown instructions received HTTP acknowledgements. Funds availability is UNVERIFIED - check with the bank or KoreNet dashboard for settlement evidence."
+    elif results["overall_status"] == "PARTIALLY_DISPATCHED":
+        notice_text = "Some instructions were acknowledged, others rejected or indeterminate. Review individual results; acknowledged items are still UNCONFIRMED for settlement."
     else:
-        notice_text = "API calls did not complete successfully. This may be due to authentication issues, network connectivity, or API availability. Please verify the API is accessible and try again."
+        notice_text = "No instruction received a successful acknowledgement. This may be due to authentication issues, network connectivity, or API availability. Please verify the API is accessible and try again."
 
     elements.append(Paragraph(notice_text, styles["Normal"]))
 
@@ -575,8 +596,8 @@ def main():
         "auth_token_present": bool(KORENET_PROD_TOKEN),
         "drawdown_results": [],
         "total_operations": len(DRAWDOWN_OPERATIONS),
-        "successful": 0,
-        "failed": 0,
+        "dispatched_unconfirmed": 0,
+        "not_dispatched": 0,
         "overall_status": "IN_PROGRESS",
     }
 
@@ -589,18 +610,18 @@ def main():
         dd_result = execute_vault_to_account_transfer(operation)
         results["drawdown_results"].append(dd_result)
 
-        if dd_result["status"] == "SUCCESS":
-            results["successful"] += 1
+        if dd_result["status"] == "DISPATCHED_UNCONFIRMED":
+            results["dispatched_unconfirmed"] += 1
         else:
-            results["failed"] += 1
+            results["not_dispatched"] += 1
 
     # Determine overall status
-    if results["successful"] == results["total_operations"]:
-        results["overall_status"] = "ALL_SUCCESS"
-    elif results["successful"] > 0:
-        results["overall_status"] = "PARTIAL_SUCCESS"
+    if results["dispatched_unconfirmed"] == results["total_operations"]:
+        results["overall_status"] = "ALL_DISPATCHED_UNCONFIRMED"
+    elif results["dispatched_unconfirmed"] > 0:
+        results["overall_status"] = "PARTIALLY_DISPATCHED"
     else:
-        results["overall_status"] = "ALL_FAILED"
+        results["overall_status"] = "NONE_DISPATCHED"
 
     # Generate outputs
     print(f"\n{'=' * 70}")
@@ -624,12 +645,12 @@ def main():
 
     # Final Summary
     print(f"\n{'=' * 70}")
-    print("EXECUTION COMPLETE")
+    print("RUN COMPLETE - DISPATCH RECORDS ONLY")
     print("=" * 70)
     print(f"Operation ID: {operation_id}")
     print(f"Total Operations: {results['total_operations']}")
-    print(f"Successful: {results['successful']}")
-    print(f"Failed: {results['failed']}")
+    print(f"Dispatched (ack only - UNCONFIRMED): {results['dispatched_unconfirmed']}")
+    print(f"Not dispatched / rejected / indeterminate: {results['not_dispatched']}")
     print(f"Overall Status: {results['overall_status']}")
     print(f"PDF Report: {pdf_path}")
     print(f"JSON Results: {json_path}")
@@ -638,7 +659,11 @@ def main():
     # Print detailed status for each operation
     print("\nDETAILED RESULTS:")
     for dd in results["drawdown_results"]:
-        status_icon = "[OK]" if dd["status"] == "SUCCESS" else "[FAIL]"
+        status_icon = (
+            "[ACK]"
+            if dd["status"] == "DISPATCHED_UNCONFIRMED"
+            else ("[IND]" if dd["status"] == "INDETERMINATE" else "[REJ]")
+        )
         print(
             f"  {status_icon} {dd['account_holder']}: {dd['status']} (HTTP {dd.get('http_status', 'N/A')})"
         )

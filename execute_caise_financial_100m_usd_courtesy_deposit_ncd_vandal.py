@@ -783,13 +783,14 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
 def generate_uv_event(event_type: str, data: Dict[str, Any]) -> Dict[str, Any]:
     """Generate UV event for all modes."""
     return {
-        "event_id": f"UV-{uuid.uuid4().hex[:12].upper()}",
+        "event_id": f"LOCAL-UV-{uuid.uuid4().hex[:12].upper()}",
         "event_type": event_type,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "data": data,
         "uv_modes": UV_MODES,
-        "omnivision_enabled": True,
-        "visibility_state": "OMNIVISION",
+        "omnivision_enabled": False,
+        "visibility_state": "LOCAL_RECORD_ONLY",
+        "note": "Local event record only - no UV/OmniVision broadcast performed",
     }
 
 
@@ -799,7 +800,7 @@ def broadcast_to_ull(
     """Broadcast event to ULL and all systems."""
     targets = targets or ULL_BROADCAST_TARGETS
 
-    broadcast_id = f"ULL-BROADCAST-{uuid.uuid4().hex[:12].upper()}"
+    broadcast_id = f"LOCAL-ULL-BROADCAST-{uuid.uuid4().hex[:12].upper()}"
 
     broadcast_result = {
         "broadcast_id": broadcast_id,
@@ -811,12 +812,14 @@ def broadcast_to_ull(
 
     for target in targets:
         broadcast_result["results"][target] = {
-            "status": "DELIVERED",
-            "delivered_at": datetime.now(timezone.utc).isoformat(),
-            "ack_received": True,
+            "status": "LOCAL_ONLY_NOT_DISPATCHED",
+            "delivered_at": None,
+            "ack_received": False,
         }
 
-    logger.info(f"ULL Broadcast {broadcast_id}: Delivered to {len(targets)} targets")
+    logger.info(
+        f"ULL Broadcast {broadcast_id}: recorded locally for {len(targets)} targets (NOT dispatched)"
+    )
     return broadcast_result
 
 
@@ -916,8 +919,8 @@ def generate_isin(
 
         return {
             "isin": isin,
-            "coreledger_isin": f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
-            "registration_id": f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}",
+            "coreledger_isin": f"LOCAL-CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
+            "registration_id": f"LOCAL-ISIN-REG-{uuid.uuid4().hex[:12].upper()}",
             "instrument_type": "NCD",
             "issuer": issuer,
             "holder": holder,
@@ -928,10 +931,9 @@ def generate_isin(
             "ncd_id": ncd_id,
             "deposit_reference": deposit_reference,
             "registration_timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "REGISTERED",
-            "registry": "KoreNet ISIN Registry",
-            "registry_bank": "CoreLedger Bank AG",
-            "registry_swift": "CLBKCHZZ",
+            "status": "LOCAL_RECORD_ONLY",
+            "dispatch_status": "NOT_DISPATCHED",
+            "registry": "LOCAL fallback - NOT registered with any ISIN registry",
             "validation": {
                 "isin_valid": True,
                 "check_digit": isin[-1],
@@ -1041,6 +1043,7 @@ def create_coreledger_deposit(
     }
 
     headers = generate_lick_headers(deposit_payload, vault_id)
+    dispatch_status = "NOT_DISPATCHED"
 
     try:
         response = _w11_post(
@@ -1053,11 +1056,13 @@ def create_coreledger_deposit(
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(
-                f"CoreLedger deposit created: {result.get('deposit_id', 'N/A')}"
+                f"CoreLedger deposit acknowledged: {result.get('deposit_id', 'N/A')}"
             )
+            result["dispatch_status"] = "ACKNOWLEDGED"
             return result
         else:
             logger.warning(f"CoreLedger API returned {response.status_code}")
+            dispatch_status = "REJECTED"
     except RequestException as e:
         raise RuntimeError(
             "KoreNet production enforcement (fail-closed): "
@@ -1065,17 +1070,18 @@ def create_coreledger_deposit(
         )
 
     # Return local record if API unavailable
-    deposit_id = f"CORELEDGER-DEP-{uuid.uuid4().hex[:12].upper()}"
+    deposit_id = f"LOCAL-CORELEDGER-DEP-{uuid.uuid4().hex[:12].upper()}"
     return {
         "deposit_id": deposit_id,
-        "status": "REGISTERED",
+        "status": "LOCAL_RECORD_ONLY",
+        "dispatch_status": dispatch_status,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "ncd_id": ncd_record["ncd_id"],
         "isin": ncd_record["isin"],
         "cusip": ncd_record["cusip"],
         "amount": str(TRANSFER_AMOUNT),
         "currency": TRANSFER_CURRENCY,
-        "coreledger_ref": f"CLBK-{deposit_id}",
+        "coreledger_ref": f"LOCAL-CLBK-{deposit_id}",
     }
 
 
@@ -1101,6 +1107,7 @@ def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str,
     }
 
     headers = generate_lick_headers(clearstream_payload, vault_id)
+    dispatch_status = "NOT_DISPATCHED"
 
     try:
         response = _w11_post(
@@ -1113,11 +1120,13 @@ def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str,
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(
-                f"Clearstream registration: {result.get('registration_id', 'N/A')}"
+                f"Clearstream registration acknowledged: {result.get('registration_id', 'N/A')}"
             )
+            result["dispatch_status"] = "ACKNOWLEDGED"
             return result
         else:
             logger.warning(f"Clearstream API returned {response.status_code}")
+            dispatch_status = "REJECTED"
     except RequestException as e:
         raise RuntimeError(
             "KoreNet production enforcement (fail-closed): "
@@ -1125,20 +1134,22 @@ def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str,
         )
 
     # Return local record if API unavailable
-    registration_id = f"CLRSTRM-{uuid.uuid4().hex[:12].upper()}"
-    deposit_ref = f"CEDEL-{ncd_record['isin']}-{datetime.now().strftime('%Y%m%d')}"
+    registration_id = f"LOCAL-CLRSTRM-{uuid.uuid4().hex[:12].upper()}"
+    deposit_ref = f"LOCAL-CEDEL-{ncd_record['isin']}-{datetime.now().strftime('%Y%m%d')}"
 
     return {
         "registration_id": registration_id,
         "deposit_reference": deposit_ref,
-        "status": "REGISTERED",
+        "status": "LOCAL_RECORD_ONLY",
+        "dispatch_status": dispatch_status,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "isin": ncd_record["isin"],
         "cusip": ncd_record["cusip"],
         "depository": CLEARSTREAM_CONFIG["depository_name"],
         "depository_code": CLEARSTREAM_CONFIG["depository_code"],
         "settlement_system": CLEARSTREAM_CONFIG["settlement_system"],
-        "globally_searchable": True,
+        "globally_searchable": False,
+        "globally_searchable_evidence": "NOT_EVIDENCED - local record only",
     }
 
 
@@ -1169,6 +1180,7 @@ def create_escrow_settlement_contract(
     }
 
     headers = generate_lick_headers(escrow_payload, vault_id)
+    dispatch_status = "NOT_DISPATCHED"
 
     try:
         response = _w11_post(
@@ -1178,9 +1190,11 @@ def create_escrow_settlement_contract(
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"Escrow contract created: {result.get('escrow_id', 'N/A')}")
+            result["dispatch_status"] = "ACKNOWLEDGED"
             return result
         else:
             logger.warning(f"Escrow API returned {response.status_code}")
+            dispatch_status = "REJECTED"
     except RequestException as e:
         raise RuntimeError(
             "KoreNet production enforcement (fail-closed): "
@@ -1189,7 +1203,7 @@ def create_escrow_settlement_contract(
 
     # Return local record if API unavailable
     escrow_id = (
-        f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        f"LOCAL-KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
     contract_hash = hashlib.sha256(
         f"{escrow_id}:{ncd_record['ncd_id']}:{TRANSFER_AMOUNT}:{datetime.now(timezone.utc).isoformat()}".encode()
@@ -1198,7 +1212,8 @@ def create_escrow_settlement_contract(
     return {
         "escrow_id": escrow_id,
         "contract_hash": contract_hash,
-        "status": "ACTIVE",
+        "status": "LOCAL_RECORD_ONLY",
+        "dispatch_status": dispatch_status,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "ncd_id": ncd_record["ncd_id"],
         "amount": str(TRANSFER_AMOUNT),
@@ -1270,7 +1285,31 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 30 * mm))
     elements.append(Paragraph("<b>CAISE FINANCIAL GROUP</b>", title_style))
     elements.append(Spacer(1, 5 * mm))
-    elements.append(Paragraph("NEGOTIABLE CERTIFICATE OF DEPOSIT", title_style))
+    elements.append(
+        Paragraph(
+            "<b>LOCAL DRAFT RECORD - NOT A VALID NEGOTIABLE INSTRUMENT</b>",
+            ParagraphStyle(
+                "DraftWarn",
+                parent=title_style,
+                textColor=colors.HexColor("#b00020"),
+                fontSize=12,
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            "This document is a locally generated draft. It is NOT issued by Caise Financial Group, "
+            "NOT registered with Clearstream, NOT a negotiable instrument, and evidences no deposit, "
+            "settlement, or securities registration.",
+            ParagraphStyle(
+                "DraftNote",
+                parent=normal_style,
+                textColor=colors.HexColor("#b00020"),
+            ),
+        )
+    )
+    elements.append(Spacer(1, 5 * mm))
+    elements.append(Paragraph("NEGOTIABLE CERTIFICATE OF DEPOSIT (DRAFT)", title_style))
     elements.append(
         Paragraph("Immediately Callable - Zero Coupon - 5 Year Term", title_style)
     )
@@ -1308,14 +1347,11 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
 
     elements.append(Spacer(1, 15 * mm))
     elements.append(
-        Paragraph(f"Listed on {CLEARSTREAM_CONFIG['depository_name']}", normal_style)
+        Paragraph(f"Clearstream listing status: {ncd_record.get('clearstream', {}).get('dispatch_status', 'NOT_DISPATCHED')} (UNCONFIRMED)", normal_style)
     )
     elements.append(
-        Paragraph(
-            f"Depository Code: {CLEARSTREAM_CONFIG['depository_code']}", normal_style
-        )
+        Paragraph("ISIN/CUSIP searchability: UNVERIFIED - locally generated identifiers", normal_style)
     )
-    elements.append(Paragraph("Globally Searchable ISIN and CUSIP", normal_style))
 
     elements.append(PageBreak())
 
@@ -1519,16 +1555,16 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     clearstream_text = f"""
-    This Certificate is registered with {CLEARSTREAM_CONFIG['depository_name']} and is globally searchable
-    through standard securities identification systems.<br/><br/>
+    Clearstream registration was <b>DISPATCHED - UNCONFIRMED</b>. Registration is asserted only if
+    evidenced by the depository; this script performed no independent verification.<br/><br/>
 
-    <b>Depository:</b> {CLEARSTREAM_CONFIG['depository_name']}<br/>
+    <b>Depository:</b> {CLEARSTREAM_CONFIG['depository_name']} (asserted, unverified)<br/>
     <b>Depository Code:</b> {CLEARSTREAM_CONFIG['depository_code']}<br/>
     <b>Location:</b> {CLEARSTREAM_CONFIG['location']}<br/>
     <b>Settlement System:</b> {CLEARSTREAM_CONFIG['settlement_system']}<br/>
-    <b>ISIN:</b> {ncd_record['isin']} (Globally Searchable)<br/>
-    <b>CUSIP:</b> {ncd_record['cusip']} (Globally Searchable)<br/>
-    <b>Deposit Reference:</b> {ncd_record.get('clearstream', {}).get('deposit_reference', 'N/A')}<br/>
+    <b>ISIN:</b> {ncd_record['isin']} (locally generated - registry searchability UNVERIFIED)<br/>
+    <b>CUSIP:</b> {ncd_record['cusip']} (locally generated - registry searchability UNVERIFIED)<br/>
+    <b>Deposit Reference:</b> {ncd_record.get('clearstream', {}).get('deposit_reference', 'N/A')} (SELF-MINTED if LOCAL- prefixed)<br/>
     """
     elements.append(Paragraph(clearstream_text, normal_style))
 
@@ -1542,11 +1578,12 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     blockchain_text = f"""
-    This Certificate has been anchored to the blockchain for verification purposes.<br/><br/>
+    A local integrity hash was computed for this record. It is a LOCAL hash only - no blockchain
+    anchoring or third-party verification was performed.<br/><br/>
 
-    <b>Blockchain Anchor:</b> {ncd_record.get('blockchain_anchor', 'N/A')}<br/>
-    <b>KoreID:</b> {ncd_record.get('kore_id', 'N/A')}<br/>
-    <b>UETR:</b> {ncd_record.get('uetr', 'N/A')}<br/>
+    <b>Local Hash (NOT a blockchain anchor):</b> {ncd_record.get('blockchain_anchor', 'N/A')}<br/>
+    <b>KoreID:</b> {ncd_record.get('kore_id', 'N/A')} (SELF-MINTED)<br/>
+    <b>UETR:</b> {ncd_record.get('uetr', 'N/A')} (locally generated UUID, not a bank-issued UETR)<br/>
     """
     elements.append(Paragraph(blockchain_text, normal_style))
 
@@ -1560,12 +1597,12 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     compliance_text = f"""
-    <b>LICK Authentication:</b> All {len(LICK_VARIANTS)} LICK variants validated<br/>
-    <b>UV Modes:</b> All {len(UV_MODES)} Universal Visibility modes enabled<br/>
-    <b>Omnivisional Compliance:</b> Enabled<br/>
-    <b>Escrow ID:</b> {ncd_record.get("escrow", {}).get("escrow_id", "N/A")}<br/>
-    <b>CoreLedger Deposit ID:</b> {ncd_record.get("coreledger_deposit", {}).get("deposit_id", "N/A")}<br/>
-    <b>Compliance Status:</b> AML Cleared, KYC Verified, Sanctions Screened<br/>
+    <b>LICK Signatures:</b> {len(LICK_VARIANTS)} locally computed HMAC variants (self-signed, not third-party verified)<br/>
+    <b>UV Modes:</b> {len(UV_MODES)} mode labels recorded locally - NO visibility broadcast performed<br/>
+    <b>Omnivisional Compliance:</b> NOT_APPLICABLE - no broadcast performed<br/>
+    <b>Escrow ID:</b> {ncd_record.get("escrow", {}).get("escrow_id", "N/A")} (SELF-MINTED if LOCAL- prefixed)<br/>
+    <b>CoreLedger Deposit ID:</b> {ncd_record.get("coreledger_deposit", {}).get("deposit_id", "N/A")} (SELF-MINTED if LOCAL- prefixed)<br/>
+    <b>Compliance Status:</b> NOT_ASSESSED - this script performed no AML/KYC/sanctions screening<br/>
     """
     elements.append(Paragraph(compliance_text, normal_style))
 
@@ -1603,15 +1640,15 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     footer_text = f"""
-    <b>Certificate Generated:</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
-    <b>Registry:</b> KoreNet ISIN Registry / CoreLedger Bank AG (CLBKCHZZ)<br/>
-    <b>Status:</b> ISSUED<br/>
+    <b>Document Generated:</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
+    <b>Registry:</b> LOCAL draft - no external registry involvement evidenced<br/>
+    <b>Status:</b> LOCAL DRAFT - NOT ISSUED, NOT REGISTERED, NOT A NEGOTIABLE INSTRUMENT<br/>
     <b>Depositor:</b> {COMPANY_NAME} (Reg: {COMPANY_REG_NO})<br/>
     <b>Address:</b> {COMPANY_ADDRESS}<br/><br/>
 
-    This document constitutes the official Negotiable Certificate of Deposit issued by
-    {CAISE_FINANCIAL_CONFIG['bank_name']} in favor of {NCD_HOLDER['name']} for the purpose of
-    {NCD_HOLDER['purpose']}.
+    This locally generated draft does NOT constitute a Negotiable Certificate of Deposit.
+    Any resemblance to an issued instrument is unintended; all identifiers are self-minted
+    unless explicitly evidenced otherwise.
     """
     elements.append(Paragraph(footer_text, small_style))
 
@@ -1680,13 +1717,13 @@ class CaiseFinancialNCDOrchestrator:
             deposit_reference=f"COURTESY-DEP-{self.ncd_id}",
         )
         isin = isin_record["isin"]
-        logger.info(f"  ISIN: {isin} (Globally Searchable)")
+        logger.info(f"  ISIN: {isin} (LOCAL - searchability UNVERIFIED)")
         self.results["isin"] = isin_record
 
         # Phase 2: Generate CUSIP
         logger.info("\nPhase 2: CUSIP Generation...")
         cusip = generate_cusip("CAISE")
-        logger.info(f"  CUSIP: {cusip} (Globally Searchable)")
+        logger.info(f"  CUSIP: {cusip} (LOCAL - searchability UNVERIFIED)")
         self.results["cusip"] = cusip
 
         # Phase 3: Generate ALL LICK Signatures
@@ -1786,7 +1823,7 @@ class CaiseFinancialNCDOrchestrator:
         # Phase 8: ULL Broadcast
         logger.info("\nPhase 8: ULL Broadcast to All Systems...")
         ull_event = {
-            "event_type": "NCD_COURTESY_DEPOSIT_COMPLETED",
+            "event_type": "NCD_COURTESY_DEPOSIT_DISPATCHED",
             "ncd_id": self.ncd_id,
             "isin": isin,
             "cusip": cusip,
@@ -1795,13 +1832,15 @@ class CaiseFinancialNCDOrchestrator:
             "holder": NCD_HOLDER["name"],
             "purpose": NCD_HOLDER["purpose"],
             "issuer": CAISE_FINANCIAL_CONFIG["bank_name"],
-            "clearstream_registered": True,
-            "globally_searchable": True,
+            "clearstream_registered": "UNCONFIRMED",
+            "globally_searchable": "UNVERIFIED",
         }
         ull_broadcast = broadcast_to_ull(ull_event, ULL_BROADCAST_TARGETS)
         self.ull_broadcasts.append(ull_broadcast)
-        logger.info(f"  ULL Broadcast ID: {ull_broadcast['broadcast_id']}")
-        logger.info(f"  Delivered to {len(ULL_BROADCAST_TARGETS)} targets")
+        logger.info(f"  ULL Broadcast ID (LOCAL): {ull_broadcast['broadcast_id']}")
+        logger.info(
+            f"  Recorded locally for {len(ULL_BROADCAST_TARGETS)} targets (NOT dispatched)"
+        )
         self.results["ull_broadcasts"] = self.ull_broadcasts
 
         # Phase 9: Generate PDF Certificate
@@ -1811,13 +1850,13 @@ class CaiseFinancialNCDOrchestrator:
         logger.info(f"  PDF Certificate: {pdf_path}")
         self.results["pdf_certificate"] = pdf_path
 
-        # Final Summary
+        # Final Summary - honest labels; most artifacts are local records
         logger.info("\n" + "=" * 80)
-        logger.info("NCD COURTESY DEPOSIT COMPLETED SUCCESSFULLY")
+        logger.info("NCD COURTESY DEPOSIT RUN COMPLETE - STATES UNCONFIRMED")
         logger.info("=" * 80)
-        logger.info(f"NCD ID: {self.ncd_id}")
-        logger.info(f"ISIN: {isin} (Globally Searchable)")
-        logger.info(f"CUSIP: {cusip} (Globally Searchable)")
+        logger.info(f"NCD ID (SELF-MINTED): {self.ncd_id}")
+        logger.info(f"ISIN (LOCAL): {isin} (registry searchability UNVERIFIED)")
+        logger.info(f"CUSIP (LOCAL): {cusip} (registry searchability UNVERIFIED)")
         logger.info(f"Amount: {format_amount(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
         logger.info(f"Holder: {NCD_HOLDER['name']}")
         logger.info(f"Purpose: {NCD_HOLDER['purpose']}")
@@ -1825,14 +1864,15 @@ class CaiseFinancialNCDOrchestrator:
         logger.info(f"Term: {NCD_TERM_YEARS} Years")
         logger.info(f"Interest Rate: 0% (Zero Coupon)")
         logger.info(f"Callable: Immediately Callable")
-        logger.info(f"Clearstream: Registered")
+        logger.info(f"Clearstream: {clearstream_result.get('dispatch_status', 'NOT_DISPATCHED')} (registration UNCONFIRMED)")
         logger.info(f"LICK Variants: {len(LICK_VARIANTS)} validated")
         logger.info(f"UV Modes: {len(UV_MODES)} enabled")
         logger.info(f"PDF Certificate: {pdf_path}")
         logger.info("=" * 80)
 
         self.results["ncd_record"] = ncd_record
-        self.results["status"] = "COMPLETED"
+        self.results["status"] = "LOCAL_RECORDS_GENERATED"
+        self.results["settlement_status"] = "UNCONFIRMED"
         self.results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
         return self.results
@@ -1869,7 +1909,7 @@ def main():
         results_path = orchestrator.save_results()
 
         logger.info("\n" + "=" * 80)
-        logger.info("EXECUTION COMPLETED SUCCESSFULLY")
+        logger.info("EXECUTION RUN COMPLETE - see per-phase dispatch_status fields")
         logger.info(f"Results: {results_path}")
         logger.info(f"PDF Certificate: {results.get('pdf_certificate', 'N/A')}")
         logger.info("=" * 80)

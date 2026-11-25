@@ -230,26 +230,39 @@ class FNBConnector(BankingRailConnector):
         mtls_cert = self._resolve_mtls_cert()
         try:
             import requests
-
-            kwargs: Dict[str, Any] = {
-                "json": payload,
-                "headers": headers,
-                "timeout": timeout,
-            }
-            if mtls_cert:
-                kwargs["cert"] = mtls_cert
-            kwargs["proxies"] = self._resolve_egress_proxy()
-            resp = requests.post(url, **kwargs)
+        except Exception:
+            requests = None  # nothing sent yet — urllib fallback below is safe
+        if requests is not None:
             try:
-                body = resp.json()
-            except Exception:
-                body = {"raw": resp.text}
-            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception as _req_exc:
-            logger.warning(
-                "HTTP request via requests failed, falling through to urllib: %s",
-                _req_exc,
-            )
+                kwargs: Dict[str, Any] = {
+                    "json": payload,
+                    "headers": headers,
+                    "timeout": timeout,
+                }
+                if mtls_cert:
+                    kwargs["cert"] = mtls_cert
+                kwargs["proxies"] = self._resolve_egress_proxy()
+                resp = requests.post(url, **kwargs)
+                try:
+                    body = resp.json()
+                except Exception:
+                    body = {"raw": resp.text}
+                return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+            except Exception as _req_exc:
+                # W12-BANKING-RAILS: ambiguous transport failure — the bank may
+                # have received the payment. Re-POSTing via urllib would
+                # double-dispatch; report indeterminate instead.
+                logger.warning(
+                    "HTTP POST %s transport failure (%s) — NOT re-posting via "
+                    "urllib (double-dispatch guard)",
+                    url,
+                    _req_exc,
+                )
+                return {
+                    "status_code": 0,
+                    "ok": False,
+                    "body": {"error": f"{type(_req_exc).__name__}: {_req_exc}"},
+                }
         try:
             import ssl
             import urllib.request
@@ -287,26 +300,39 @@ class FNBConnector(BankingRailConnector):
         mtls_cert = self._resolve_mtls_cert()
         try:
             import requests
-
-            kwargs: Dict[str, Any] = {
-                "json": payload,
-                "headers": headers,
-                "timeout": timeout,
-            }
-            if mtls_cert:
-                kwargs["cert"] = mtls_cert
-            kwargs["proxies"] = self._resolve_egress_proxy()
-            resp = requests.post(url, **kwargs)
+        except Exception:
+            requests = None  # nothing sent yet — urllib fallback below is safe
+        if requests is not None:
             try:
-                body = resp.json()
-            except Exception:
-                body = {"raw": resp.text}
-            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception as _req_exc:
-            logger.warning(
-                "HTTP request via requests failed, falling through to urllib: %s",
-                _req_exc,
-            )
+                kwargs: Dict[str, Any] = {
+                    "json": payload,
+                    "headers": headers,
+                    "timeout": timeout,
+                }
+                if mtls_cert:
+                    kwargs["cert"] = mtls_cert
+                kwargs["proxies"] = self._resolve_egress_proxy()
+                resp = requests.post(url, **kwargs)
+                try:
+                    body = resp.json()
+                except Exception:
+                    body = {"raw": resp.text}
+                return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+            except Exception as _req_exc:
+                # W12-BANKING-RAILS: ambiguous transport failure — the bank may
+                # have received the payment. Re-POSTing via urllib would
+                # double-dispatch; report indeterminate instead.
+                logger.warning(
+                    "HTTP POST %s transport failure (%s) — NOT re-posting via "
+                    "urllib (double-dispatch guard)",
+                    url,
+                    _req_exc,
+                )
+                return {
+                    "status_code": 0,
+                    "ok": False,
+                    "body": {"error": f"{type(_req_exc).__name__}: {_req_exc}"},
+                }
         try:
             import ssl
             import urllib.request

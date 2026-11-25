@@ -174,6 +174,141 @@ class GabAmbiguousSubmission(GabH2HError):
     code = "GAB_H2H_SUBMISSION_OUTCOME_UNKNOWN"
 
 
+# ---------------------------------------------------------------------------
+# Durable payment idempotency (W12-BANKING-RAILS)
+#
+# ``_call`` already refuses write retries and sends a bank-side
+# Idempotency-Key, but the durable ``(payment_id, instruction_hash)`` claim is
+# what survives process restarts and cross-process replays. Money-moving
+# submits (``submit_instruction``, ``submit_fiat_credit_instruction``) claim
+# BEFORE ``_call``; ambiguous outcomes (``GabAmbiguousSubmission``, gateway /
+# transport failures, HTTP 5xx) are recorded ``indeterminate`` and must be
+# reconciled via the status endpoints — never auto-resubmitted.
+# ---------------------------------------------------------------------------
+
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load ``korenet_infrastructure.payment.idempotency`` (W10)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception:  # noqa: BLE001 - package-relative fallback
+        try:
+            from ..payment import idempotency as _idem_mod  # type: ignore
+
+            _IDEM = _idem_mod
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("payment idempotency helpers unavailable: %s", exc)
+            _IDEM = None
+    return _IDEM
+
+
+def _gab_leg_outcome(exc: GabH2HError, idem: Any) -> str:
+    """Map a failed GAB write to a durable leg outcome.
+
+    Only definitive refusals (auth rejection, not-found, idempotency
+    conflict, request rejected, pre-flight validation/transmission blocks)
+    are ``rejected`` — safe to retry. Ambiguous submission and gateway /
+    transport failures are ``indeterminate`` — reconcile, never resubmit.
+    """
+    if isinstance(exc, (GabAmbiguousSubmission, GabGatewayUnavailable)):
+        return idem.STATUS_INDETERMINATE
+    if isinstance(
+        exc,
+        (
+            GabAuthenticationRejected,
+            GabNotFound,
+            GabIdempotencyConflict,
+            GabRequestRejected,
+            GabValidationError,
+            GabTransmissionBlocked,
+            GabConfigurationError,
+        ),
+    ):
+        return idem.STATUS_REJECTED
+    return idem.STATUS_INDETERMINATE
+
+
+def _gab_guarded_call(
+    self: "AceudoGabH2HClient",
+    *,
+    payment_id: str,
+    instruction: Mapping[str, Any],
+    operation: str,
+    correlation_id: Optional[str],
+    path: str,
+    payload: Dict[str, Any],
+    idempotency_key: str,
+) -> GabResponse:
+    """Claim -> ``_call`` -> finish for a money-moving GAB write."""
+    idem = _payment_idempotency()
+    if idem is None:
+        raise GabTransmissionBlocked(
+            f"{operation} blocked: durable payment idempotency guard "
+            "unavailable — refusing unguarded money submission"
+        )
+    guard = idem.new_payment_guard()
+    claim, claim_err = idem.claim_or_none(
+        guard, payment_id, instruction, channel="aceudo_gab_h2h"
+    )
+    if claim is None or getattr(claim, "status", None) != "proceed":
+        cstatus = (
+            getattr(claim, "status", "error") if claim is not None else "error"
+        )
+        detail = (
+            (getattr(claim, "detail", "") or claim_err or "")
+            if claim is not None
+            else (claim_err or "")
+        )
+        raise GabIdempotencyConflict(
+            f"{operation} refused by durable idempotency guard "
+            f"(payment_id={payment_id}, status={cstatus}): {detail}"
+        )
+    try:
+        response = self._call(
+            "POST",
+            path,
+            operation,
+            correlation_id,
+            payload=payload,
+            idempotency_key=idempotency_key,
+        )
+    except GabH2HError as exc:
+        idem.finish_leg(
+            guard,
+            payment_id,
+            instruction,
+            _gab_leg_outcome(exc, idem),
+            detail=f"{type(exc).__name__}: {exc}",
+        )
+        raise
+    except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
+        idem.finish_leg(
+            guard,
+            payment_id,
+            instruction,
+            idem.STATUS_INDETERMINATE,
+            detail=f"{operation} raised {type(exc).__name__}: {exc}",
+        )
+        raise
+    idem.finish_leg(
+        guard,
+        payment_id,
+        instruction,
+        idem.STATUS_ACKNOWLEDGED,
+        detail=f"HTTP {getattr(response, 'status_code', 0)}",
+    )
+    return response
+
+
 # --------------------------------------------------------------------------
 # Events
 # --------------------------------------------------------------------------
@@ -1037,11 +1172,24 @@ class AceudoGabH2HClient:
         )
         key = f"instr-{payload['instructionId']}"
         self._check_replay(key, payload_fp)
-        response = self._call(
-            "POST",
-            PATH_SUBMIT_INSTRUCTION,
-            "submit-instruction",
-            correlation_id,
+        # Durable claim keyed on the stable instruction id + payload
+        # fingerprint — survives restarts and cross-process replays (W12).
+        leg_instruction = {
+            "operation": "submit-instruction",
+            "idempotency_key": key,
+            "payload_fingerprint": payload_fp,
+            "instruction_id": payload.get("instructionId"),
+            "instruction_type": payload.get("instructionType"),
+            "currency": payload.get("currency"),
+            "declared_amount": str(payload.get("declaredAmount", "")),
+        }
+        response = _gab_guarded_call(
+            self,
+            payment_id=f"GAB:{key}",
+            instruction=leg_instruction,
+            operation="submit-instruction",
+            correlation_id=correlation_id,
+            path=PATH_SUBMIT_INSTRUCTION,
             payload=payload,
             idempotency_key=key,
         )
@@ -1099,11 +1247,24 @@ class AceudoGabH2HClient:
             "submit-instruction", payload, authorization, correlation_id
         )
         self._check_replay(idempotency_key, payload_fp)
-        response = self._call(
-            "POST",
-            PATH_SUBMIT_INSTRUCTION,
-            "submit-instruction",
-            correlation_id,
+        # Durable claim keyed on the caller-supplied Idempotency-Key + payload
+        # fingerprint — survives restarts and cross-process replays (W12).
+        leg_instruction = {
+            "operation": "submit-instruction",
+            "idempotency_key": idempotency_key,
+            "payload_fingerprint": payload_fp,
+            "external_reference": payload.get("externalReference"),
+            "instruction_type": payload.get("instructionType"),
+            "currency": payload.get("currency"),
+            "declared_amount": str(payload.get("declaredAmount", "")),
+        }
+        response = _gab_guarded_call(
+            self,
+            payment_id=f"GAB:{idempotency_key}",
+            instruction=leg_instruction,
+            operation="submit-instruction",
+            correlation_id=correlation_id,
+            path=PATH_SUBMIT_INSTRUCTION,
             payload=payload,
             idempotency_key=idempotency_key,
         )

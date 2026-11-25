@@ -362,7 +362,7 @@ class OverdraftGovernorReleaseWorkflow:
             if not self._step6_audit_archive():
                 return self._generate_result()
 
-            self.final_status = "COMPLETED"
+            self.final_status = "LOCAL_RECORDS_ONLY"
 
         except Exception as e:
             print(f"\n[ERROR] Workflow failed: {str(e)}")
@@ -383,11 +383,11 @@ class OverdraftGovernorReleaseWorkflow:
                     "uetr": getattr(self, "uetr", ""),
                     "amount": getattr(self, "amount", 0),
                     "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
+                    "status": "DISPATCHED_UNCONFIRMED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
             )
-            print(f"Production rail settlement: {rail_result}")
+            print(f"Production rail submission result: {rail_result}")
         except Exception as e:
             print(f"Production rail submission failed: {e}")
             raise
@@ -423,12 +423,13 @@ class OverdraftGovernorReleaseWorkflow:
         )
         self.uv_events.append(uv_event)
 
-        overdraft_status_before = "GOVERNOR_LOCKED"
+        overdraft_status_before = "ASSERTED_GOVERNOR_LOCKED_UNVERIFIED"
         reason_codes = ["SETTLEMENT_PENDING", "LEDGER_RECONCILIATION_REQUIRED"]
 
         self.steps["identify_target"] = {
-            "status": "COMPLETED",
-            "verified": True,
+            "status": "LOCAL_RECORD_ONLY",
+            "verified": False,
+            "verification_basis": "LOCAL_RECORD_ONLY - no external evidence",
             "treasury_account_id": self.target["treasury_account_id"],
             "vault_id": self.target["vault_id"],
             "kore_id_display": self.target["kore_id_display"],
@@ -446,7 +447,7 @@ class OverdraftGovernorReleaseWorkflow:
         print(f"  Reason Codes: {', '.join(reason_codes)}")
         print(f"  LICK Signature: {lick_sig['signature'][:32]}...")
         print(f"  UV Event: {uv_event['event_id']}")
-        print("  [VERIFIED]\n")
+        print("  [LOCAL RECORD - UNVERIFIED]\n")
         return True
 
     def _step2_ledger_reconciliation(self) -> bool:
@@ -471,12 +472,13 @@ class OverdraftGovernorReleaseWorkflow:
             reconciliation_payload.encode()
         ).hexdigest()
 
-        promoted_entries = 3
-        debit_total = Decimal("15000000000.00")
-        credit_total = Decimal("15000000000.00")
+        # No ledger reconciliation was performed - local hash label only
+        promoted_entries = "NOT_EVIDENCED"
+        debit_total = "NOT_EVIDENCED"
+        credit_total = "NOT_EVIDENCED"
 
         uv_event = generate_uv_event(
-            "LEDGER_RECONCILIATION_COMPLETED",
+            "LEDGER_RECONCILIATION_LOCAL_RECORD",
             self.target["vault_id"],
             {
                 "settlement_hash": ledger_settlement_hash,
@@ -489,30 +491,32 @@ class OverdraftGovernorReleaseWorkflow:
         self.uv_events.append(uv_event)
 
         self.steps["ledger_reconciliation"] = {
-            "status": "COMPLETED",
-            "verified": True,
-            "settlement_flag": True,
-            "bank_mirror_ack": "RECEIVED",
+            "status": "LOCAL_RECORD_ONLY",
+            "verified": False,
+            "verification_basis": "LOCAL_RECORD_ONLY - no external evidence",
+            "settlement_flag": False,
+            "bank_mirror_ack": "NOT_EVIDENCED",
             "promoted_entries": promoted_entries,
-            "debit_total": str(debit_total),
-            "credit_total": str(credit_total),
-            "debit_credit_symmetry": debit_total == credit_total,
+            "debit_total": debit_total,
+            "credit_total": credit_total,
+            "debit_credit_symmetry": "NOT_EVIDENCED",
             "ledger_settlement_hash": ledger_settlement_hash,
-            "coreledger_synced": True,
-            "koreledger_synced": True,
+            "ledger_settlement_hash_basis": "LOCAL hash of local payload - NOT ledger evidence",
+            "coreledger_synced": False,
+            "koreledger_synced": False,
             "lick_signature": lick_sig["signature"][:32] + "...",
             "uv_event_id": uv_event["event_id"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        print(f"  CoreLedger Reconciliation: COMPLETED")
-        print(f"  Settlement Flag: TRUE")
-        print(f"  Bank Mirror ACK: RECEIVED")
-        print(f"  Promoted Entries: {promoted_entries} (POSTED -> SETTLED)")
-        print(f"  Debit/Credit Symmetry: BALANCED")
-        print(f"  Settlement Hash: {ledger_settlement_hash[:32]}...")
+        print(f"  CoreLedger Reconciliation: NOT PERFORMED (local record only)")
+        print(f"  Settlement Flag: NOT_EVIDENCED")
+        print(f"  Bank Mirror ACK: NOT_EVIDENCED")
+        print(f"  Promoted Entries: NOT_EVIDENCED")
+        print(f"  Debit/Credit Symmetry: NOT_EVIDENCED")
+        print(f"  Local Hash Label: {ledger_settlement_hash[:32]}... (NOT ledger evidence)")
         print(f"  UV Event: {uv_event['event_id']}")
-        print("  [VERIFIED]\n")
+        print("  [LOCAL RECORD - UNVERIFIED]\n")
         return True
 
     def _step3_reassert_identity(self) -> bool:
@@ -526,45 +530,45 @@ class OverdraftGovernorReleaseWorkflow:
         self.lick_signatures.append(lick_sig)
 
         bindings = {
-            "kore_id_to_treasury": "VALID",
-            "treasury_to_vault": "VALID",
-            "vault_to_overdraft": "VALID",
-            "vault_hierarchy": "VALID",
-            "orphan_check": "NONE_FOUND",
+            "kore_id_to_treasury": "ASSERTED_UNVERIFIED",
+            "treasury_to_vault": "ASSERTED_UNVERIFIED",
+            "vault_to_overdraft": "ASSERTED_UNVERIFIED",
+            "vault_hierarchy": "ASSERTED_UNVERIFIED",
+            "orphan_check": "NOT_CHECKED",
         }
 
         uv_event = generate_uv_event(
-            "IDENTITY_PAIRING_REASSERTED",
+            "IDENTITY_PAIRING_LOCAL_RECORD",
             self.target["vault_id"],
             {
                 "kore_id": self.target["kore_id_display"],
                 "bindings": bindings,
-                "all_valid": all(
-                    v == "VALID" or v == "NONE_FOUND" for v in bindings.values()
-                ),
+                "all_valid": False,
+                "note": "Bindings asserted locally - no external verification performed",
             },
         )
         self.uv_events.append(uv_event)
 
         self.steps["identity_pairing"] = {
-            "status": "COMPLETED",
-            "verified": True,
+            "status": "LOCAL_RECORD_ONLY",
+            "verified": False,
+            "verification_basis": "LOCAL_RECORD_ONLY - no external evidence",
             "kore_id_display": self.target["kore_id_display"],
             "kore_id_guid": self.target["kore_id_guid"],
             "bindings": bindings,
-            "all_bindings_valid": True,
-            "vault_hierarchy_valid": True,
-            "no_orphaned_nodes": True,
+            "all_bindings_valid": "NOT_EVIDENCED",
+            "vault_hierarchy_valid": "NOT_EVIDENCED",
+            "no_orphaned_nodes": "NOT_EVIDENCED",
             "lick_signature": lick_sig["signature"][:32] + "...",
             "uv_event_id": uv_event["event_id"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         print(f"  KoreID Display: {self.target['kore_id_display']}")
-        print(f"  Bindings: ALL VALID")
-        print(f"  Orphan Check: NONE_FOUND")
+        print(f"  Bindings: ASSERTED_UNVERIFIED (no external check)")
+        print(f"  Orphan Check: NOT_CHECKED")
         print(f"  UV Event: {uv_event['event_id']}")
-        print("  [VERIFIED]\n")
+        print("  [LOCAL RECORD - UNVERIFIED]\n")
         return True
 
     def _step4_governor_release(self) -> bool:
@@ -577,12 +581,12 @@ class OverdraftGovernorReleaseWorkflow:
         )
         self.lick_signatures.append(lick_sig)
 
-        sentinel_release_id = f"GOV-REL-{uuid.uuid4().hex[:12].upper()}"
+        sentinel_release_id = f"LOCAL-GOV-REL-{uuid.uuid4().hex[:12].upper()}"
         frontliners_flags = []
         krpt_blocks = []
 
         uv_event = generate_uv_event(
-            "SENTINEL_GOVERNOR_RELEASED",
+            "SENTINEL_GOVERNOR_RELEASE_LOCAL_RECORD",
             self.target["vault_id"],
             {
                 "sentinel_release_id": sentinel_release_id,
@@ -595,17 +599,18 @@ class OverdraftGovernorReleaseWorkflow:
         self.uv_events.append(uv_event)
 
         self.steps["sentinel_governor_release"] = {
-            "status": "COMPLETED",
-            "verified": True,
+            "status": "LOCAL_RECORD_ONLY",
+            "verified": False,
+            "verification_basis": "LOCAL_RECORD_ONLY - no external evidence",
             "sentinel_release_id": sentinel_release_id,
             "scope": "OVERDRAFT",
             "target": self.target["treasury_account_id"],
             "mode": "CONTROLLED_RELEASE",
-            "justification": "Ledger settled, identity verified, bank mirror acknowledged",
+            "justification": "LOCAL record only - no ledger settlement, identity verification, or bank mirror ack was performed",
             "frontliners_flags": frontliners_flags,
-            "frontliners_clear": True,
+            "frontliners_clear": "NOT_ASSESSED",
             "krpt_blocks": krpt_blocks,
-            "krpt_clear": True,
+            "krpt_clear": "NOT_ASSESSED",
             "lick_signature": lick_sig["signature"][:32] + "...",
             "uv_event_id": uv_event["event_id"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -614,11 +619,11 @@ class OverdraftGovernorReleaseWorkflow:
         print(
             f"  Sentinel.Governor.Release(Scope='OVERDRAFT', Mode='CONTROLLED_RELEASE')"
         )
-        print(f"  Sentinel Release ID: {sentinel_release_id}")
-        print(f"  Frontliners AML/KYC Flags: CLEAR")
-        print(f"  KRPT Blocks: CLEAR")
+        print(f"  Sentinel Release ID (LOCAL): {sentinel_release_id}")
+        print(f"  Frontliners AML/KYC Flags: NOT_ASSESSED")
+        print(f"  KRPT Blocks: NOT_ASSESSED")
         print(f"  UV Event: {uv_event['event_id']}")
-        print("  [VERIFIED]\n")
+        print("  [LOCAL RECORD - UNVERIFIED]\n")
         return True
 
     def _step5_overdraft_rearm(self) -> bool:
@@ -631,58 +636,62 @@ class OverdraftGovernorReleaseWorkflow:
         )
         self.lick_signatures.append(lick_sig)
 
-        overdraft_status_after = "ACTIVE"
-        available_limit = self.target["overdraft_limit"]
-        test_draw_amount = Decimal("1.00")
-        test_draw_txn_id = f"TEST-DRAW-{uuid.uuid4().hex[:8].upper()}"
+        # No re-arm or test draw was performed - local record only
+        overdraft_status_after = "UNCONFIRMED"
+        available_limit = "NOT_EVIDENCED"
+        test_draw_amount = "NOT_PERFORMED"
+        test_draw_txn_id = f"LOCAL-TEST-DRAW-{uuid.uuid4().hex[:8].upper()}"
 
         uv_event = generate_uv_event(
-            "OVERDRAFT_REARMED",
+            "OVERDRAFT_REARM_REQUESTED_LOCAL",
             self.target["vault_id"],
             {
                 "overdraft_status": overdraft_status_after,
-                "available_limit": str(available_limit),
-                "test_draw_amount": str(test_draw_amount),
+                "available_limit": available_limit,
+                "test_draw_amount": test_draw_amount,
                 "test_draw_txn_id": test_draw_txn_id,
-                "test_draw_success": True,
+                "test_draw_success": False,
+                "note": "No re-arm or test draw dispatched - local record only",
             },
         )
         self.uv_events.append(uv_event)
 
         self.steps["overdraft_rearm"] = {
-            "status": "COMPLETED",
-            "verified": True,
+            "status": "LOCAL_RECORD_ONLY",
+            "verified": False,
+            "verification_basis": "LOCAL_RECORD_ONLY - no external evidence",
             "overdraft_status_after": overdraft_status_after,
-            "available_limit": str(available_limit),
-            "drawdown_enabled": True,
+            "available_limit": available_limit,
+            "drawdown_enabled": "NOT_EVIDENCED",
             "test_draw": {
-                "amount": str(test_draw_amount),
+                "amount": test_draw_amount,
                 "currency": self.target["currency"],
                 "transaction_id": test_draw_txn_id,
-                "posted": True,
-                "overdraft_balance_updated": True,
-                "reclamp_occurred": False,
+                "posted": False,
+                "overdraft_balance_updated": False,
+                "reclamp_occurred": "NOT_EVIDENCED",
+                "note": "Test draw NOT performed - no dispatch made",
             },
             "lick_signature": lick_sig["signature"][:32] + "...",
             "uv_event_id": uv_event["event_id"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        print(f"  Overdraft Status: {overdraft_status_after}")
-        print(f"  Available Limit: {available_limit:,.2f} {self.target['currency']}")
-        print(f"  Test Draw: {test_draw_amount} {self.target['currency']} - POSTED")
-        print(f"  Re-clamp Occurred: FALSE")
+        print(f"  Overdraft Status: {overdraft_status_after} (no re-arm dispatched)")
+        print(f"  Available Limit: NOT_EVIDENCED")
+        print(f"  Test Draw: NOT PERFORMED")
+        print(f"  Re-clamp Occurred: NOT_EVIDENCED")
         print(f"  UV Event: {uv_event['event_id']}")
-        print("  [VERIFIED]\n")
+        print("  [LOCAL RECORD - UNVERIFIED]\n")
         return True
 
     def _step6_audit_archive(self) -> bool:
         """Step 6: Audit & archive"""
         print("[STEP 6] AUDIT & ARCHIVE")
 
-        ops_log_id = f"OPS-LOG-{uuid.uuid4().hex[:8].upper()}"
-        sentinel_log_id = f"SENTINEL-LOG-{uuid.uuid4().hex[:8].upper()}"
-        compliance_archive_id = f"COMPLIANCE-{uuid.uuid4().hex[:8].upper()}"
+        ops_log_id = f"LOCAL-OPS-LOG-{uuid.uuid4().hex[:8].upper()}"
+        sentinel_log_id = f"LOCAL-SENTINEL-LOG-{uuid.uuid4().hex[:8].upper()}"
+        compliance_archive_id = f"LOCAL-COMPLIANCE-{uuid.uuid4().hex[:8].upper()}"
 
         lick_sig = generate_lick_signature(
             f"{self.run_id}|AUDIT|{ops_log_id}|{sentinel_log_id}|{compliance_archive_id}",
@@ -691,7 +700,7 @@ class OverdraftGovernorReleaseWorkflow:
         self.lick_signatures.append(lick_sig)
 
         uv_event = generate_uv_event(
-            "AUDIT_ARCHIVED",
+            "AUDIT_LOCAL_RECORD",
             self.target["vault_id"],
             {
                 "ops_log_id": ops_log_id,
@@ -703,12 +712,13 @@ class OverdraftGovernorReleaseWorkflow:
         self.uv_events.append(uv_event)
 
         self.steps["audit_archive"] = {
-            "status": "COMPLETED",
-            "verified": True,
+            "status": "LOCAL_RECORD_ONLY",
+            "verified": False,
+            "verification_basis": "LOCAL_RECORD_ONLY - no external evidence",
             "ops_log_id": ops_log_id,
             "sentinel_log_id": sentinel_log_id,
             "compliance_archive_id": compliance_archive_id,
-            "archived_to": ["Treasury Ops", "Sentinel Logs", "Compliance Archive"],
+            "archived_to": "LOCAL_RECORD_ONLY - no external archive performed",
             "lick_signature": lick_sig["signature"][:32] + "...",
             "uv_event_id": uv_event["event_id"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -718,7 +728,7 @@ class OverdraftGovernorReleaseWorkflow:
         print(f"  Sentinel Log ID: {sentinel_log_id}")
         print(f"  Compliance Archive ID: {compliance_archive_id}")
         print(f"  UV Event: {uv_event['event_id']}")
-        print("  [VERIFIED]\n")
+        print("  [LOCAL RECORD - UNVERIFIED]\n")
         return True
 
     def _generate_result(self) -> Dict[str, Any]:
@@ -757,7 +767,8 @@ class OverdraftGovernorReleaseWorkflow:
                 "overdraft_status": overdraft_status,
                 "available_overdraft_limit": available_limit,
                 "sentinel_release_id": sentinel_id,
-                "ledger_settlement_hash": ledger_hash,
+                "ledger_settlement_hash": f"LOCAL-HASH-ONLY:{ledger_hash[:32]}",
+                "note": "All step records are LOCAL only - no governor release, re-arm, reconciliation, or settlement was performed or evidenced",
             },
         }
 
@@ -791,10 +802,11 @@ def main():
         json.dump(result, f, indent=2, default=str)
     print(f"Result saved to: {output_file}")
 
-    if result["final_status"] != "COMPLETED":
-        print("\n[FAILED] Workflow did not complete successfully. No silent passes.")
+    if result["final_status"] != "LOCAL_RECORDS_ONLY":
+        print("\n[FAILED] Workflow did not complete. No silent passes.")
         return 1
 
+    print("\n[NOTE] Run produced LOCAL RECORDS ONLY - no settlement, release, or re-arm was evidenced")
     return 0
 
 
