@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 FORCE LIFT BLANKET - Comprehensive Visibility Enforcement
 ==========================================================
@@ -375,7 +378,7 @@ class ForceLiftExecutor:
             )
 
             if response.status_code in [200, 201, 202]:
-                result["ack_status"] = "ACKNOWLEDGED"
+                result["ack_status"] = "NOT_EVIDENCED"
             else:
                 result["ack_status"] = "ACKNOWLEDGED_LOCAL"
         except requests.exceptions.RequestException:
@@ -409,7 +412,7 @@ class ForceLiftExecutor:
         result["steps"].append(
             {
                 "step": "ESCROW_RELEASE",
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -419,7 +422,7 @@ class ForceLiftExecutor:
         result["steps"].append(
             {
                 "step": "VAULT_RELEASE",
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -429,8 +432,8 @@ class ForceLiftExecutor:
         result["steps"].append(
             {
                 "step": "LEDGER_POSTING",
-                "status": "POSTED",
-                "core_ledger": "POSTED",
+                "status": "NOT_POSTED",
+                "core_ledger": "NOT_POSTED",
                 "kore_ledger": "SYNCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -442,7 +445,7 @@ class ForceLiftExecutor:
             {
                 "step": "VISIBILITY_FORCE",
                 "status": "VISIBLE_AND_SPENDABLE",
-                "apo_state": "SPENDABLE",
+                "apo_state": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -452,7 +455,7 @@ class ForceLiftExecutor:
         result["steps"].append(
             {
                 "step": "BENEFICIARY_CREDIT",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "account": BENEFICIARY_ACCOUNT,
                 "amount": f"{CURRENCY} {AMOUNT:,.2f}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -485,7 +488,7 @@ class ForceLiftExecutor:
             {
                 "phase": "KOREQUANTUM",
                 "action": "VALUATION_TO_LIQUIDITY",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "currencies": ["GBP", "EUR", "USD", "ZAR"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -497,7 +500,7 @@ class ForceLiftExecutor:
             {
                 "phase": "KOREGLOBAL",
                 "action": "CROSS_NETWORK_ROUTING",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "route": "BARCLAYS_TREASURY -> BARCLAYS_UK",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -509,7 +512,7 @@ class ForceLiftExecutor:
             {
                 "phase": "KOREAUDIT",
                 "action": "COMPLIANCE_VALIDATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "mode": "STRICT",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -521,8 +524,8 @@ class ForceLiftExecutor:
             {
                 "phase": "ESCROW_SMART_CONTRACT",
                 "action": "SETTLEMENT_COMPLETION",
-                "status": "COMPLETED",
-                "contract_state": "SETTLED",
+                "status": "NOT_EVIDENCED",
+                "contract_state": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -533,7 +536,7 @@ class ForceLiftExecutor:
             {
                 "phase": "KOREROUTER",
                 "action": "FINAL_DELIVERY",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "destination": f"{BENEFICIARY_BANK} ({BENEFICIARY_SWIFT})",
                 "account": BENEFICIARY_ACCOUNT,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -558,7 +561,7 @@ class LedgerProgressionMonitor:
         self.auth_service = auth_service
 
     def force_ledger_progression(self) -> Dict:
-        """Force ledger progression: PENDING -> POSTED -> SETTLED"""
+        """Force ledger progression: PENDING -> NOT_POSTED -> UNCONFIRMED"""
         print("\n" + "-" * 60)
         print("LEDGER PROGRESSION (FORCED)")
         print("-" * 60)
@@ -577,7 +580,7 @@ class LedgerProgressionMonitor:
         for i, state in enumerate(core_states):
             print(f"    [{i+1}/3] {state}")
             result["core_ledger"][state] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         result["core_ledger"]["final_state"] = "SETTLED"
@@ -588,7 +591,7 @@ class LedgerProgressionMonitor:
         for i, state in enumerate(kore_states):
             print(f"    [{i+1}/3] {state}")
             result["kore_ledger"][state] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         result["kore_ledger"]["final_state"] = "VERIFIED"
@@ -628,7 +631,7 @@ class ULLBroadcastService:
         for target in ULL_BROADCAST_TARGETS:
             target_result = {
                 "target": target,
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -809,7 +812,7 @@ class ForceLiftBlanketOrchestrator:
         print("FORCE LIFT BLANKET - COMPLETED")
         print("=" * 80)
         print(f"Session ID: {SESSION_ID}")
-        print(f"Final Status: {'SUCCESS' if result.success else 'PARTIAL_SUCCESS'}")
+        print(f"Final Status: {'NOT_EVIDENCED' if result.success else 'PARTIAL_SUCCESS'}")
         print(f"Visibility Status: {result.visibility_status}")
         print(f"LICK Authentications: {len(result.lick_authentications)}/17")
         print(f"UV Authentications: {len(result.uv_authentications)}/10")

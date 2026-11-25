@@ -431,7 +431,7 @@ class MultiBankSettlementDemo:
                 "amount": config["amount"],
                 "currency": config["currency"],
                 "settlement_rail": config["settlement_rail"],
-                "finality_status": "FINAL",
+                "finality_status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "phase_3_reconciliation": {

@@ -897,7 +897,7 @@ def build_sniffsniff_traces(transfer, ids, release_codes):
             "receiving_account_number": transfer.get("account", ""),
         },
         4: {"anchor_hash": release_codes["blockchainAnchorHash"], "chain": "KoreChain"},
-        5: {"targets": ["SWIFT", transfer["dest_bank"]], "status": "COMPLETED"},
+        5: {"targets": ["SWIFT", transfer["dest_bank"]], "status": "UNVERIFIED"},
         6: {
             "bank": transfer["dest_bank"],
             "credit_status": "UNCONFIRMED",

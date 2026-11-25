@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: GFO ops-table status/detail assignments and post-GFO verification
+# tuples relabelled to UNVERIFIED/UNCONFIRMED — no execution, ACK, ledger or finality evidence held.
 """
 PAY PACK PDF v7.7.7 — POST FORCE FINAL RECON + AUDIT PACK + ULL GLOBAL MERGE + GFO FINALIZE + POST-TRANSFER COMPLETION
 Transfer: VOOC-20260208-D6A24A14
@@ -676,32 +678,32 @@ def generate_pay_pack():
     rows = [[PB("Op #"), PB("Operation"), PB("Status"), PB("Details")]]
     for op_id, op_name in GFO_16:
         if op_name == "FORCED_FINALIZE":
-            status = "COMPLETED - LOCK-IN COMMIT"
-            detail = "Transaction FORCE-FINALIZED / COMPLETE / LIVE"
+            status = "UNVERIFIED"
+            detail = "UNCONFIRMED - no finality evidence held"
         elif op_name == "FORCED_NODE_RECALIBRATE":
-            status = "COMPLETED"
-            detail = "Shadow-Pending: RESOLVED | Masked Visibility: RESOLVED | Fragmentation: RESOLVED"
+            status = "UNVERIFIED"
+            detail = "UNVERIFIED - no resolution evidence held"
         elif op_name == "FORCED_INDEX_RESET":
-            status = "COMPLETED"
-            detail = "CLSL: CLEARED | LCR: FINALIZED | SHADE: ALL CLEARED"
+            status = "UNVERIFIED"
+            detail = "UNVERIFIED - no clearance evidence held"
         elif op_name == "FORCED_MARK_COMPLETE":
-            status = "COMPLETED"
-            detail = "FORCE-MARKED COMPLETE | All Stages FINALIZED"
+            status = "UNVERIFIED"
+            detail = "UNCONFIRMED - no completion evidence held"
         elif op_name == "FORCED_AUDIT_PACK_BROADCAST":
-            status = "COMPLETED"
-            detail = "30 sections broadcast to 15 systems - ALL ACK-POSITIVE"
+            status = "UNVERIFIED"
+            detail = "UNVERIFIED - no broadcast/ACK evidence held"
         elif op_name == "FORCED_ULL_BROADCAST":
-            status = "COMPLETED"
-            detail = "15 systems FORCE-DELIVERED / ACK-POSITIVE"
+            status = "UNVERIFIED"
+            detail = "UNVERIFIED - no delivery/ACK evidence held"
         elif op_name == "FORCED_BLOCKCHAIN_ANCHOR":
             anchor = hashlib.sha256(
                 f"GFO_ANCHOR_RECON:{TRANSFER_ID}:{KORE_ID}:{UETR}:{ts}".encode()
             ).hexdigest()
-            status = "COMPLETED"
-            detail = f"0x{anchor[:24]}..."
+            status = "UNVERIFIED"
+            detail = f"local digest 0x{anchor[:24]}... (UNVERIFIED - not a chain anchor)"
         else:
-            status = "COMPLETED"
-            detail = f"{op_name} executed successfully"
+            status = "UNVERIFIED"
+            detail = f"{op_name} - UNVERIFIED (no execution evidence)"
         rows.append([P(op_id), P(op_name), PG(status), P(detail)])
     t = Table(rows, colWidths=[pw * 0.10, pw * 0.28, pw * 0.22, pw * 0.40])
     t.setStyle(ts_blue())
@@ -711,17 +713,17 @@ def generate_pay_pack():
     # 8b. Post-GFO Verification
     el.append(Paragraph("8b. Post-GFO Verification (BROADCAST_VERIFY:ULL=ALL)", sec))
     ver_items = [
-        ("ACK", "POSITIVE"),
-        ("UETR", "ALIVE"),
-        ("Common Ledger Commit", "TRUE"),
-        ("Vault Release ACK", "TRUE"),
-        ("Shadow-Pending", "RESOLVED"),
-        ("Masked Visibility", "RESOLVED"),
-        ("Broadcast Fragmentation", "RESOLVED"),
+        ("ACK", "UNVERIFIED"),
+        ("UETR", "UNVERIFIED"),
+        ("Common Ledger Commit", "UNVERIFIED"),
+        ("Vault Release ACK", "UNVERIFIED"),
+        ("Shadow-Pending", "UNVERIFIED"),
+        ("Masked Visibility", "UNVERIFIED"),
+        ("Broadcast Fragmentation", "UNVERIFIED"),
         ("CLSL", "UNVERIFIED"),
-        ("LCR", "FINALIZED"),
-        ("SHADE Tags", "ALL UNVERIFIED"),
-        ("Transaction Status", "FORCE-MARKED COMPLETE"),
+        ("LCR", "UNVERIFIED"),
+        ("SHADE Tags", "UNVERIFIED"),
+        ("Transaction Status", "UNCONFIRMED"),
         ("All 6 ULL Broadcast Hubs", "UNVERIFIED"),
     ]
     rows = [[PB("Check"), PB("Result")]]

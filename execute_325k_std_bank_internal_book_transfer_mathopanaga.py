@@ -562,7 +562,7 @@ def execute_internal_book_transfer():
     # Debit source account
     print("  2.1: Debiting source account (Standard Bank 000411071)...")
     debit_result = {
-        "status": "DEBITED",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "account": "000411071",
         "amount": 325000.11,
         "currency": "ZAR",

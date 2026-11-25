@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1062,7 +1063,7 @@ class CelestialHolographicSovereignCodex:
         
         # Final summary
         self.results["completed_at"] = datetime.now(timezone.utc).isoformat()
-        self.results["status"] = "SUCCESS"
+        self.results["status"] = "COMPLETED_LOCAL"
         
         print("\n" + "=" * 100)
         print("CELESTIAL PRIME INFINITY+++ HOLOGRAPHIC SOVEREIGN CODEX COMPLETE")

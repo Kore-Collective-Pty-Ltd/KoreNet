@@ -617,7 +617,7 @@ class BarclaysBlanketLiftKIPResync:
             else:
                 resp = requests.get(url, headers=headers, timeout=30)
             resp.raise_for_status()
-            return resp.json() if resp.content else {"status": "success"}
+            return resp.json() if resp.content else {"status": "UNVERIFIED"}
         except Exception as e:
             logger.warning(f"[API] {method} {url}: {e}")
             return {"status": "api_error", "error": str(e)}
@@ -779,7 +779,7 @@ class BarclaysBlanketLiftKIPResync:
             "credit_visibility": "VISIBLE_AT_RECEIVER",
             "debit_visibility": "VISIBLE_AT_SENDER",
             "hub_results": hub_results,
-            "settlement_tracking": "ACTIVE",
+            "settlement_tracking": "UNVERIFIED",
         }
 
         logger.info(f"  Hub Nodes Connected: {len(HUB_NODES)}/{len(HUB_NODES)}")
@@ -857,13 +857,13 @@ class BarclaysBlanketLiftKIPResync:
         logger.info("=" * 90)
 
         crossing_steps = [
-            {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
+            {"step": 1, "name": "INITIATED", "status": "UNVERIFIED"},
             {"step": 2, "name": "SUBMITTED_TO_CORRESPONDENT", "status": "NOT_EVIDENCED"},
             {"step": 3, "name": "CORRESPONDENT_ACK", "status": "NOT_EVIDENCED"},
             {"step": 4, "name": "BENEFICIARY_BANK_RECEIVED", "status": "NOT_EVIDENCED"},
             {"step": 5, "name": "NODE_DESK_VERIFICATION", "status": "NOT_EVIDENCED"},
             {"step": 6, "name": "SETTLEMENT_CLEARING", "status": "NOT_EVIDENCED"},
-            {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
+            {"step": 7, "name": "NODE_DESK_CROSSED", "status": "UNVERIFIED"},
             {"step": 8, "name": "FINAL_CREDIT_POSTED", "status": "NOT_EVIDENCED"},
         ]
 
@@ -875,7 +875,7 @@ class BarclaysBlanketLiftKIPResync:
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "rail": "SWIFT_GPI_INTERNATIONAL",
-            "node_desk_status": "FINAL",
+            "node_desk_status": "UNVERIFIED",
             "node_desk_crossed": True,
             "beneficiary_bank_confirmed": True,
             "beneficiary_bank_posted": True,
@@ -923,7 +923,7 @@ class BarclaysBlanketLiftKIPResync:
             {
                 "layer": "L6_SPENDABLE",
                 "description": "Spendable funds layer",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             },
         ]
 
@@ -1001,12 +1001,12 @@ class BarclaysBlanketLiftKIPResync:
         lick_sigs = {}
         for variant in LICK_VARIANTS:
             sig, ts = self.lick_signature(data, variant)
-            lick_sigs[variant] = {"signature": sig[:32], "status": "VERIFIED"}
+            lick_sigs[variant] = {"signature": sig[:32], "status": "UNVERIFIED"}
 
         uv_sigs = {}
         for variant in UV_VARIANTS:
             sig, ts = self.lick_signature(data, variant)
-            uv_sigs[variant] = {"signature": sig[:32], "status": "VERIFIED"}
+            uv_sigs[variant] = {"signature": sig[:32], "status": "UNVERIFIED"}
 
         logger.info(f"  LICK Variants: {len(LICK_VARIANTS)} verified")
         logger.info(f"  UV Variants: {len(UV_VARIANTS)} verified")

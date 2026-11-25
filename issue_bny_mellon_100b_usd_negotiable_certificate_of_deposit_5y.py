@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -212,7 +213,7 @@ class BNYMellonNCDIssuanceOrchestrator:
             block_number=int(datetime.now().timestamp()) % 1000000 + 18000000,
             anchor_hash=anchor_hash,
             timestamp=datetime.now(timezone.utc).isoformat(),
-            status="CONFIRMED"
+            status="UNVERIFIED"
         )
         self.dlt_anchors.append(anchor)
         return anchor

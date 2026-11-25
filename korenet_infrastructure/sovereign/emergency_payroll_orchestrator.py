@@ -1150,11 +1150,11 @@ class EmergencyPayrollOrchestrator:
                 }
             )
             if ok and is_payment_bank_ack_satisfied(bank_ack, self._env):
-                pay.status = "SETTLED"
+                pay.status = "UNCONFIRMED_NOT_EVIDENCED"
             elif ok:
                 override = evaluate_sovereign_stack_override(self._env)
                 if override.active and self._env_bool("PAYROLL_SOVEREIGN_OVERRIDE_ACKS", False):
-                    pay.status = "SETTLED"
+                    pay.status = "UNCONFIRMED_NOT_EVIDENCED"
                     pay.bank_ack = bank_ack or f"ACK-SOVEREIGN-OVERRIDE-{eft_ref}"
                 else:
                     pay.status = "SENT_AWAITING_ACK"

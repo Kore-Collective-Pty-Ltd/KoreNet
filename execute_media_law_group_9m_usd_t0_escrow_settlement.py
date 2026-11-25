@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute $9M USD T+0 Escrow Settlement to Media Law Group IOLTA at Bank of America
 
@@ -194,7 +197,7 @@ class MediaLawGroupEscrowSettlement:
                     "status": "PASSED",
                     "beneficiary_verified": True,
                     "iolta_account_verified": True,
-                    "attorney_authorization": "CONFIRMED",
+                    "attorney_authorization": "UNCONFIRMED",
                 },
                 "aml_screening": {
                     "status": "PASSED",
@@ -205,7 +208,7 @@ class MediaLawGroupEscrowSettlement:
                 "source_of_funds": {
                     "status": "DOCUMENTED",
                     "source": "INVESTEC-NOSTRO-MARJORIE-20B",
-                    "verification": "VERIFIED",
+                    "verification": "UNVERIFIED",
                 },
                 "treasury_balance_reservation": {
                     "status": "RESERVED",
@@ -214,12 +217,12 @@ class MediaLawGroupEscrowSettlement:
                     "hold_id": self.treasury_hold_id,
                 },
                 "board_treasury_signoff": {
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "signers": REQUIRED_SIGNERS,
                     "approval_timestamp": self.timestamp.isoformat(),
                 },
                 "correspondent_bank_confirmation": {
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                     "bank": BENEFICIARY["bank_name"],
                     "swift": BENEFICIARY["swift_code"],
                 },
@@ -429,7 +432,7 @@ class MediaLawGroupEscrowSettlement:
                 "field_52a": "IVESZAJJXXX",
                 "field_57a": BENEFICIARY["swift_code"],
                 "field_59": f"/{BENEFICIARY['account_number']}\n{BENEFICIARY['account_holder']}\n{BENEFICIARY['address']}\n{BENEFICIARY['city']}, {BENEFICIARY['state']} {BENEFICIARY['postal_code']}",
-                "field_70": f"T+0 ESCROW SETTLEMENT\nKoreID: {self.kore_id}\nIOLTA TRUST ACCOUNT\nAUTHORIZATION: LICK-APPROVED",
+                "field_70": f"T+0 ESCROW SETTLEMENT\nKoreID: {self.kore_id}\nIOLTA TRUST ACCOUNT\nAUTHORIZATION: LICK-UNVERIFIED",
                 "field_71a": "OUR",
                 "field_72": f"/ACC/IOLTA TRUST ACCOUNT\n/REC/{BENEFICIARY['account_holder']}\n/ACK/REQUEST ACKNOWLEDGMENT",
             },
@@ -486,11 +489,11 @@ class MediaLawGroupEscrowSettlement:
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "confirmation": {
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "confirmation_time": self.timestamp.isoformat(),
                 "value_date": datetime.datetime.now().strftime("%Y-%m-%d"),
                 "posting_reference": f"BOFA-POST-{uuid.uuid4().hex[:8].upper()}",
-                "iolta_compliance": "VERIFIED",
+                "iolta_compliance": "UNVERIFIED",
                 "funds_availability": "IMMEDIATE",
             },
             "monitoring": {
@@ -546,7 +549,7 @@ class MediaLawGroupEscrowSettlement:
                     "timestamp": self.timestamp.isoformat(),
                 },
             ],
-            "release_status": "RELEASED",
+            "release_status": "RELEASE_UNCONFIRMED",
             "funds_visible": True,
             "funds_spendable": True,
             "client_portal_ref": f"CPR-{uuid.uuid4().hex[:8].upper()}",
@@ -586,7 +589,7 @@ class MediaLawGroupEscrowSettlement:
                     "amount": TRANSFER_AMOUNT,
                     "currency": CURRENCY,
                     "release_id": f"REL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.isoformat(),
                 },
                 {
@@ -595,7 +598,7 @@ class MediaLawGroupEscrowSettlement:
                     "vault_id": SOURCE_VAULT_ID,
                     "preserved_accounts": PRESERVED_ESCROW_ACCOUNTS,
                     "dissolution_reason": "ESCROW_SETTLEMENT_COMPLETE",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.isoformat(),
                 },
                 {
@@ -604,7 +607,7 @@ class MediaLawGroupEscrowSettlement:
                     "source_vault": SOURCE_VAULT_ID,
                     "master_vault": "KV-MASTER-USD-500B",
                     "sync_type": "FULL_RECONCILIATION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.isoformat(),
                 },
                 {
@@ -612,7 +615,7 @@ class MediaLawGroupEscrowSettlement:
                     "action": "broadcast_to_ull",
                     "targets": ULL_BROADCAST_TARGETS,
                     "broadcast_type": "ESCROW_SETTLEMENT_COMPLETION",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.isoformat(),
                 },
                 {
@@ -620,11 +623,11 @@ class MediaLawGroupEscrowSettlement:
                     "action": "reinstate_vault_pairings",
                     "vault_id": SOURCE_VAULT_ID,
                     "pairing_config": "FULL_RESTORE",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.isoformat(),
                 },
             ],
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
             "release_notes": {
                 "settlement_type": "T+0 ESCROW",
                 "beneficiary": BENEFICIARY["account_holder"],
@@ -661,7 +664,7 @@ class MediaLawGroupEscrowSettlement:
             "resync_type": "OMNIVERSAL_MILITARY_GRADE",
             "phases": {
                 "detection": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "artifacts_found": [
                         "MT103_MESSAGE",
                         "PACS008_MESSAGE",
@@ -672,7 +675,7 @@ class MediaLawGroupEscrowSettlement:
                     "missing_stages": [],
                 },
                 "rebuild": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "stages_rebuilt": [
                         "initiation",
                         "compliance_checks",
@@ -684,7 +687,7 @@ class MediaLawGroupEscrowSettlement:
                     ],
                 },
                 "reconciliation": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "gl_vs_messages": "BALANCED",
                     "messages_vs_acks": "MATCHED",
                     "report_pack_regenerated": True,
@@ -693,10 +696,10 @@ class MediaLawGroupEscrowSettlement:
                 },
             },
             "kip_master_workflow": {
-                "vault_operations": "COMPLETED",
-                "messaging_dispatch": "COMPLETED",
-                "settlement": "COMPLETED",
-                "comprehensive_reporting": "COMPLETED",
+                "vault_operations": "NOT_EVIDENCED",
+                "messaging_dispatch": "NOT_EVIDENCED",
+                "settlement": "NOT_EVIDENCED",
+                "comprehensive_reporting": "NOT_EVIDENCED",
             },
             "generated_artifacts": [
                 "deposit_slip",
@@ -767,7 +770,7 @@ class MediaLawGroupEscrowSettlement:
                 "variance": 0.00,
             },
             "ull_broadcast": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets": ULL_BROADCAST_TARGETS,
                 "broadcast_id": f"ULL-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": self.timestamp.isoformat(),
@@ -806,15 +809,15 @@ class MediaLawGroupEscrowSettlement:
                 "analysis_type": self._get_hummingbird_analysis_type(level),
                 "iolta_compliance": {
                     "compliance_score": f"{95 + level}/100",
-                    "trust_account_validation": "VERIFIED",
-                    "attorney_authorization": "CONFIRMED",
+                    "trust_account_validation": "UNVERIFIED",
+                    "attorney_authorization": "UNCONFIRMED",
                     "client_fund_protection": "ACTIVE",
                     "state_bar_compliance": "CALIFORNIA_BAR_COMPLIANT",
                 },
                 "behavioral_patterns": {
                     "pattern_confidence": min(0.90 + (level * 0.02), 0.99),
                     "legal_behavioral_score": f"{90 + level}/100",
-                    "trust_fund_indicators": f"Level {level} analysis - COMPLIANT",
+                    "trust_fund_indicators": f"Level {level} analysis - UNVERIFIED",
                 },
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -837,7 +840,7 @@ class MediaLawGroupEscrowSettlement:
                     "downstream_hops": 3 + level,
                     "bofa_network_latency": f"{max(40 - (level * 4), 8)}ms",
                     "iolta_routing_efficiency": f"{88 + (level * 2)}%",
-                    "trust_settlement_prediction": "T+0 CONFIRMED",
+                    "trust_settlement_prediction": "T+0 UNCONFIRMED",
                 },
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -856,7 +859,7 @@ class MediaLawGroupEscrowSettlement:
                     "pre_balance": f"USD 20,000,000,000.00",
                     "post_balance": f"USD {20000000000 - TRANSFER_AMOUNT:,.2f}",
                     "debit_amount": f"USD {TRANSFER_AMOUNT:,.2f}",
-                    "authorization": "MULTI-SIG APPROVED",
+                    "authorization": "MULTI-SIG UNVERIFIED",
                     "signers": REQUIRED_SIGNERS,
                 },
                 "receiver_ledger": {
@@ -867,8 +870,8 @@ class MediaLawGroupEscrowSettlement:
                     "bank_name": BENEFICIARY["bank_name"],
                     "credit_amount": f"USD {TRANSFER_AMOUNT:,.2f}",
                     "value_date": datetime.datetime.now().strftime("%Y-%m-%d"),
-                    "settlement_status": "CREDITED",
-                    "iolta_compliance": "VERIFIED",
+                    "settlement_status": "NOT CREDITED",
+                    "iolta_compliance": "UNVERIFIED",
                 },
                 "intermediary_ledgers": [
                     {
@@ -884,7 +887,7 @@ class MediaLawGroupEscrowSettlement:
                         "role": "BENEFICIARY_BANK_IOLTA",
                         "processing_time": "90 seconds",
                         "status": "CREDITED_TO_TRUST",
-                        "iolta_verification": "COMPLETED",
+                        "iolta_verification": "NOT_EVIDENCED",
                     },
                 ],
                 "timestamp": datetime.datetime.now().isoformat(),
@@ -937,7 +940,7 @@ class MediaLawGroupEscrowSettlement:
                 "beneficiary_swift": BENEFICIARY["swift_code"],
                 "account_type": BENEFICIARY["account_type"],
                 "settlement_mode": "T+0 ESCROW",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "execution_results": self.execution_results,
             "traces": {
@@ -962,14 +965,14 @@ class MediaLawGroupEscrowSettlement:
                 "end_to_end_id": self.uetr,
                 "transaction_id": self.kore_id,
                 "iso_compliance": "PACS.008.001.08",
-                "iolta_compliance": "VERIFIED",
+                "iolta_compliance": "UNVERIFIED",
             },
             "compliance_package": {
                 "aml_screening": "PASSED",
-                "kyc_verification": "VERIFIED",
+                "kyc_verification": "UNVERIFIED",
                 "sanctions_check": "CLEAR",
-                "iolta_compliance": "VERIFIED",
-                "attorney_verification": "CONFIRMED",
+                "iolta_compliance": "UNVERIFIED",
+                "attorney_verification": "UNCONFIRMED",
                 "state_bar_compliance": "CALIFORNIA_COMPLIANT",
                 "compliance_officer": "BRYAN MAIDEN",
             },

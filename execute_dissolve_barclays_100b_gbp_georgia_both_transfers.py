@@ -1067,7 +1067,7 @@ def submit_to_production_rail(self, payload):
                 "target": target,
                 "broadcast_id": f"{broadcast_id}-{target}",
                 "message_type": "DISSOLUTION_FULL_PURGE",
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": TIMESTAMP_ISO,
             }
             results.append(hub_result)

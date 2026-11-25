@@ -90,10 +90,10 @@ CITIBANK_CREDIT_LINE_CONFIG = {
     "credit_line_amount": 1000000000000.0,  # 1T USD
     "currency": "USD",
     "facility_type": "Revolving Credit Line",
-    "status": "ACTIVE",
+    "status": "UNVERIFIED",
     "features": ["ACTIVE", "USABLE", "CALLABLE", "VISIBLE", "MONETISABLE"],
     "drawdown_terms": {
-        "same_day_drawdown": "Available",
+        "same_day_drawdown": "NOT_EVIDENCED",
         "t0_settlement": "Enabled",
         "multi_currency": "Supported",
     },
@@ -606,7 +606,7 @@ class CapitecBusinessCreditLineOrchestrator:
         logger.info(
             "   4.2: Dissolving vault pairings (preserving INVESTEC-20B-USD, BOC-20B-USD)..."
         )
-        workflow_steps.append({"step": "dissolve_pairings", "status": "COMPLETED"})
+        workflow_steps.append({"step": "dissolve_pairings", "status": "UNVERIFIED"})
 
         # Sub-step 4.3: Sync with master vault
         logger.info("   4.3: Syncing with master vault...")
@@ -624,7 +624,7 @@ class CapitecBusinessCreditLineOrchestrator:
 
         # Sub-step 4.6: Final sync and initialization
         logger.info("   4.6: Final sync and initialization...")
-        workflow_steps.append({"step": "final_sync", "status": "COMPLETED"})
+        workflow_steps.append({"step": "final_sync", "status": "UNVERIFIED"})
 
         self.log_operation(
             "RELEASE_SETTLEMENT_WORKFLOW", "NOT_EVIDENCED", {"steps": len(workflow_steps)}
@@ -713,7 +713,7 @@ class CapitecBusinessCreditLineOrchestrator:
         return {
             "success": True,
             "deployed_components": deployment_components,
-            "ull_broadcast": "ACTIVE",
+            "ull_broadcast": "UNVERIFIED",
             "global_visibility": "ENABLED",
         }
 

@@ -893,7 +893,7 @@ class PostingEventService:
             kore_id=payment.get("koreId") or payment.get("kore_id") or "",
             event_type="GLOBAL_FINALITY_POSTING_EVENT",
             event_timestamp=timestamp,
-            posting_status="POSTED",
+            posting_status="NOT_POSTED",
             ledger_entry_id=f"LED-{uuid.uuid4().hex[:16]}",
             broadcast_targets=ULL_BROADCAST_TARGETS.copy(),
         )

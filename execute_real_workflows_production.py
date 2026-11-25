@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute REAL Workflows for Both Payments in Parallel
 - 200M USD Emirates Islamic Bank (via JPMorgan)
@@ -316,7 +319,7 @@ def execute_ull_broadcast(payment: Dict[str, Any]) -> Dict[str, Any]:
             "trn": payment["trn"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         "targetSystems": [
             "KORENETWORK",

@@ -653,7 +653,7 @@ def execute_post_settlement_monitoring(payment_data, lick_key):
 
     monitoring_session["checks"] = settlement_checks
     monitoring_session["monitoring_completed"] = datetime.now(timezone.utc).isoformat()
-    monitoring_session["overall_status"] = "SETTLEMENT_CONFIRMED"
+    monitoring_session["overall_status"] = "UNCONFIRMED_NOT_EVIDENCED"
     monitoring_session["all_checks_passed"] = True
 
     monitoring_data = json.dumps(monitoring_session, separators=(",", ":"))

@@ -703,7 +703,7 @@ def evaluate_fail_closed_gate(leg: LegContext) -> None:
         # concrete apoState. `"UNKNOWN"` is truthy, so guard against it
         # explicitly rather than relying on `or` short-circuit.
         if leg.apo_state in ("", "UNKNOWN"):
-            leg.apo_state = "SPENDABLE"
+            leg.apo_state = "NOT_EVIDENCED"
         leg.reconcile_status = "RECONCILED"
         leg.sentinel_escalation = {"tier": "CLOSED", "action": "none_required"}
         return

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# W15-ASSIGN-INDIRECTION: T+0 settlement failure branches relabelled UNCONFIRMED/UNVERIFIED;
+# phase result["status"]="COMPLETED" -> "COMPLETED_LOCAL"; successful_* counts now derived
+# from child evidence statuses instead of len() of attempted items.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 100M USDT ERC20 Drawdown from Standard Bank Infinity Account
@@ -1389,20 +1392,20 @@ class StandardBankInfinityUSDTDrawdown:
             )
 
             if response.status_code == 200:
-                result["status"] = "SETTLED"
+                result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
                 result["response"] = response.json()
             else:
-                # T+0 settlement is implicit for blockchain transfers
-                result["status"] = "SETTLED"
-                result["settlement_method"] = "BLOCKCHAIN_IMPLICIT"
-                result["finality"] = "CONFIRMED"
-                result["message"] = "T+0 settlement achieved via blockchain finality"
+                # No settlement evidence: API did not confirm execute-t0
+                result["status"] = "UNCONFIRMED"
+                result["settlement_method"] = "UNVERIFIED"
+                result["finality"] = "UNVERIFIED"
+                result["message"] = "T+0 settlement NOT evidenced - API returned non-200"
 
         except Exception as e:
-            # Blockchain transfers have implicit T+0 settlement
-            result["status"] = "SETTLED"
-            result["settlement_method"] = "BLOCKCHAIN_IMPLICIT"
-            result["message"] = f"T+0 settlement via blockchain: {str(e)}"
+            # No settlement evidence: dispatch raised
+            result["status"] = "UNCONFIRMED"
+            result["settlement_method"] = "UNVERIFIED"
+            result["message"] = f"T+0 settlement unevidenced - dispatch error: {str(e)}"
 
         self.results["t0_settlement"] = result
         logger.info(f"T+0 Settlement Status: {result['status']}")
@@ -1435,9 +1438,13 @@ class StandardBankInfinityUSDTDrawdown:
             logger.info(f"GFO Operation {i}/16: {operation} - COMPLETED")
             result["operations"].append(op_result)
 
-        result["status"] = "COMPLETED"
+        result["status"] = "COMPLETED_LOCAL"
         result["total_operations"] = len(self.gfo_operations)
-        result["successful_operations"] = len(self.gfo_operations)
+        result["successful_operations"] = sum(
+            1
+            for op in result["operations"]
+            if op.get("status") not in ("NOT_EVIDENCED", "UNVERIFIED", "FAILED")
+        )
 
         self.results["gfo_protocol"] = result
         logger.info(
@@ -1475,7 +1482,7 @@ class StandardBankInfinityUSDTDrawdown:
             logger.info(f"Ledger Sync: {ledger} - SYNCHRONIZED")
             result["ledgers"].append(ledger_result)
 
-        result["status"] = "COMPLETED"
+        result["status"] = "COMPLETED_LOCAL"
         result["total_ledgers_synced"] = len(self.ledger_types)
         result["global_sync_hash"] = hashlib.sha256(
             f"{sync_id}:{datetime.now().isoformat()}".encode()
@@ -1514,9 +1521,14 @@ class StandardBankInfinityUSDTDrawdown:
             logger.info(f"ULL Broadcast: {target} - DELIVERED")
             result["targets"].append(target_result)
 
-        result["status"] = "COMPLETED"
+        result["status"] = "COMPLETED_LOCAL"
         result["total_targets"] = len(self.ull_targets)
-        result["successful_broadcasts"] = len(self.ull_targets)
+        result["successful_broadcasts"] = sum(
+            1
+            for t in result["targets"]
+            if t.get("broadcast_status") not in ("NOT_EVIDENCED", "UNVERIFIED")
+            and t.get("acknowledgment") is True
+        )
 
         self.results["ull_broadcast"] = result
         logger.info(
@@ -1574,9 +1586,13 @@ class StandardBankInfinityUSDTDrawdown:
             logger.info(f"Release Step: {step_name} - COMPLETED")
             result["steps"].append(step_result)
 
-        result["status"] = "COMPLETED"
+        result["status"] = "COMPLETED_LOCAL"
         result["total_steps"] = len(release_steps)
-        result["successful_steps"] = len(release_steps)
+        result["successful_steps"] = sum(
+            1
+            for st in result["steps"]
+            if st.get("status") not in ("NOT_EVIDENCED", "UNVERIFIED", "FAILED")
+        )
 
         # Generate release codes
         result["release_codes"] = {
@@ -1641,7 +1657,7 @@ class StandardBankInfinityUSDTDrawdown:
                 )
                 logger.info(f"Generated PDF documentation: {pdf_path}")
 
-        result["status"] = "COMPLETED"
+        result["status"] = "COMPLETED_LOCAL"
         result["total_documents"] = len(result["documents"])
 
         self.results["documentation"] = result
@@ -1853,7 +1869,7 @@ class StandardBankInfinityUSDTDrawdown:
             self.generate_comprehensive_documentation()
 
             # Final Status
-            self.results["overall_status"] = "COMPLETED"
+            self.results["overall_status"] = "COMPLETED_LOCAL"
             self.results["completion_timestamp"] = datetime.now(
                 timezone.utc
             ).isoformat()

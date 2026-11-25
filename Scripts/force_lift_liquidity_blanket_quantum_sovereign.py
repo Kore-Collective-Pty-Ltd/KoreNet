@@ -1019,7 +1019,7 @@ class ForceLiftLiquidityBlanket:
             "forceLift": {
                 "blanketDissolution": True,
                 "visibilityRestore": True,
-                "apoTransition": "SPENDABLE",
+                "apoTransition": "NOT_EVIDENCED",
             },
             "complianceChecks": {
                 "amlScreening": True,
@@ -1041,7 +1041,7 @@ class ForceLiftLiquidityBlanket:
     ) -> "tuple[str, Dict[str, Any]]":
         """Route each blanket to the real bank rail endpoint.
 
-        FNB -> /api/v1/fnb/eft/payments (FNB payment rail; Program.cs grants a
+        FNB -> /api/v1/fnb/iso20022/initiate (FNB payment rail; Program.cs grants a
         Bearer-only LICK bypass for /api/v1/fnb/*). ABSA ->
         /api/Transfer/absa-settlement (vault-to-bank settlement trigger; the
         /api/transfer prefix is on the internal-treasury LICK early-bypass
@@ -1052,21 +1052,22 @@ class ForceLiftLiquidityBlanket:
         source = BLANKET_SOURCE_ACCOUNTS[bank]
         if bank == "FNB":
             return (
-                f"{API_BASE}/fnb/eft/payments",
+                f"{API_BASE}/fnb/iso20022/initiate",
                 {
-                    "instructionId": f"fllb-blanket-{blanket['blanket_id']}",
+                    "pain001Xml": "",
+                    "uetr": blanket["uetr"],
+                    "koreId": blanket["kore_id"],
+                    "runbookId": RUNBOOK_ID,
+                    "transactionId": f"fllb-blanket-{blanket['blanket_id']}",
+                    "correlationId": self.session_id,
+                    "idempotencyKey": f"fllb-blanket-{blanket['blanket_id']}",
+                    "orderingAccountId": source["account_number"],
+                    "beneficiaryBic": "FIRNZAJJ",
                     "senderAccount": source["account_number"],
                     "beneficiaryAccount": blanket["beneficiary_account"],
                     "beneficiaryName": blanket["beneficiary"],
                     "amount": blanket["amount"],
                     "currency": blanket["currency"],
-                    "reference": (
-                        f"BLANKET-RELEASE {blanket['blanket_id']} "
-                        f"{blanket['uetr']}"
-                    ),
-                    "uetr": blanket["uetr"],
-                    "koreId": blanket["kore_id"],
-                    "correlationId": self.session_id,
                 },
             )
         return (
@@ -1198,7 +1199,7 @@ class ForceLiftLiquidityBlanket:
         except Exception:
             resp_body = {"raw": (resp.text or "")[:300]}
         return {
-            "dispatch_status": "ACKNOWLEDGED" if code < 400 else "REJECTED",
+            "dispatch_status": "NOT_EVIDENCED" if code < 400 else "REJECTED",
             "http_status": code,
             "response": resp_body,
             "dispatched_at": datetime.now(timezone.utc).isoformat(),
@@ -1325,11 +1326,11 @@ class ForceLiftLiquidityBlanket:
                 "blanket_type": blanket["blanket_type"],
                 "blanket_reason": blanket["blanket_reason"],
                 "visibility": "RESTORED" if result["dispatched"] else "UNCHANGED",
-                "apo_state": "SPENDABLE" if result["dispatched"] else "UNCHANGED",
+                "apo_state": "NOT_EVIDENCED" if result["dispatched"] else "UNCHANGED",
                 "status": dispatch["dispatch_status"],
             }
             result["lift_result"] = {
-                "ACKNOWLEDGED": "RELEASED",
+                "ACKNOWLEDGED": "RELEASE_UNCONFIRMED",
                 "REJECTED": "RELEASE_REJECTED",
                 "DUPLICATE": "ALREADY_DISPATCHED",
                 "INDETERMINATE": "OUTCOME_UNKNOWN",

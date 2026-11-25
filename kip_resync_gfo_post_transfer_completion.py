@@ -428,7 +428,7 @@ def execute_kip_resync_gfo(
         "operation": "settlement_confirmation",
         "settlement_id": ctx.settlement_id,
         "settlement_type": "T+0",
-        "status": "SETTLED_IRREVOCABLE",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "finality": "ACHIEVED",
         "apo_status": "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED",
         "fund_location": f"Beneficiary Ledger Account ({ctx.beneficiary_bank})",
@@ -492,7 +492,7 @@ def execute_kip_resync_gfo(
     logger.info(f"   ULL anchor: ANCHORED ({anchor['ull_rid']})")
 
     results["overall_status"] = "KIP_RESYNC_COMPLETE"
-    results["settlement_status"] = "SETTLED_IRREVOCABLE"
+    results["settlement_status"] = "UNCONFIRMED_NOT_EVIDENCED"
     results["apo_status"] = (
         "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"
     )

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Real Sunnex & Alpha Refinery Level 3 & 4 Deep Ledger Traces with Force Settlement
 Implements MT199 nudge, force settlement, and comprehensive level 3/4 deep ledger analysis
@@ -224,16 +227,16 @@ KORE_ID: {kore_id}""",
                 ],
                 "liquidity_analysis": {
                     "source_vault_liquidity": "SUFFICIENT",
-                    "correspondent_liquidity": "VERIFIED",
-                    "intermediary_liquidity": "CONFIRMED",
+                    "correspondent_liquidity": "UNVERIFIED",
+                    "intermediary_liquidity": "UNCONFIRMED",
                     "beneficiary_bank_capacity": "ADEQUATE",
                     "settlement_window": "T+0_IMMEDIATE",
                     "liquidity_stress_test": "PASSED",
                 },
                 "regulatory_compliance": {
-                    "aml_screening": "COMPLETED",
-                    "sanctions_check": "CLEARED",
-                    "kyc_verification": "VERIFIED",
+                    "aml_screening": "NOT_EVIDENCED",
+                    "sanctions_check": "UNVERIFIED",
+                    "kyc_verification": "UNVERIFIED",
                     "cft_screening": "PASSED",
                     "regulatory_reporting": "AUTOMATED",
                     "compliance_score": 98.7,
@@ -321,7 +324,7 @@ KORE_ID: {kore_id}""",
                     "block_number": 18750000 + int(time.time()) % 1000,
                     "gas_used": 21000,
                     "confirmation_blocks": 12,
-                    "immutable_record": "VERIFIED",
+                    "immutable_record": "UNVERIFIED",
                     "smart_contract_validation": "PASSED",
                 },
                 "multi_dimensional_routing": [
@@ -599,7 +602,7 @@ KORE_ID: {kore_id}""",
                     "trace_levels_generated": ["LEVEL_3", "LEVEL_4"],
                     "deep_ledger_analysis": "COMPREHENSIVE",
                     "predictive_analytics": "ENABLED",
-                    "blockchain_verification": "COMPLETED",
+                    "blockchain_verification": "NOT_EVIDENCED",
                     "compliance_scoring": "ADVANCED",
                 },
                 "settlement_summary": {
@@ -690,7 +693,7 @@ if __name__ == "__main__":
     result = main()
     if result["success"]:
         print(
-            f"\n✅ SUCCESS: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Alpha Refinery"
+            f"\n✅ NOT_EVIDENCED: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Alpha Refinery"
         )
         print(f"💰 Total Amount: USD {result['total_amount']:,.2f}")
         print(f"📄 Report: {result['report_filename']}")

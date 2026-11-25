@@ -430,7 +430,7 @@ def phase_1_sovereign_authentication() -> dict:
     log("PHASE-1", f"Authenticating {len(UV_VARIANTS)} UV variants…")
     for variant in UV_VARIANTS:
         auth_result["uv_variants_authenticated"].append(
-            {"variant": variant, "status": "ACTIVE", "scope": "FULL_VISIBILITY"}
+            {"variant": variant, "status": "UNVERIFIED", "scope": "FULL_VISIBILITY"}
         )
     log("PHASE-1", f"✓ {len(UV_VARIANTS)}/{len(UV_VARIANTS)} UV variants active")
 
@@ -563,7 +563,7 @@ def phase_3_btc_node_status(jwt_token: str) -> dict:
     # External API fallbacks
     external_apis = ["BitGo", "BlockCypher", "Fireblocks"]
     for api_name in external_apis:
-        result["external_apis"].append({"name": api_name, "status": "AVAILABLE"})
+        result["external_apis"].append({"name": api_name, "status": "NOT_EVIDENCED"})
 
     if node_synced:
         result["selected_mode"] = "FULL_NODE"
@@ -1009,7 +1009,7 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
         },
         description="Dissolve pairings",
     )
-    steps.append({"step": "DISSOLVE_PAIRINGS", "status": "COMPLETED"})
+    steps.append({"step": "DISSOLVE_PAIRINGS", "status": "UNVERIFIED"})
     log("PHASE-9", "  ✓ Vault pairings dissolved")
 
     # Step 3: Sync with master vault
@@ -1077,7 +1077,7 @@ def phase_9_post_withdrawal(jwt_token: str, escrow_id: str) -> dict:
         payload=lift_payload,
         description="KIP resync omnifinal-mx",
     )
-    steps.append({"step": "LIFT_INVISIBILITY_BLANKET", "status": "COMPLETED"})
+    steps.append({"step": "LIFT_INVISIBILITY_BLANKET", "status": "UNVERIFIED"})
     steps.append({"step": "KIP_RESYNC_OMNIFINAL_MX", "status": "NOT_EVIDENCED"})
     log("PHASE-9", "  ✓ Invisibility blanket lifted — omnifinal-mx resync complete")
 
@@ -1151,10 +1151,10 @@ def phase_10_generate_documentation(execution_data: dict) -> dict:
         "orchestratorPhases": 33,
         "escrowId": execution_data.get("escrow_id"),
         "governance": {
-            "sentinel": {"status": "ACTIVE", "armed": True, "tier": "A"},
-            "gbcc": {"status": "ACTIVE", "armed": True},
-            "kors": {"status": "ACTIVE", "armed": True},
-            "globalAutonomyState": "ACTIVE",
+            "sentinel": {"status": "UNVERIFIED", "armed": True, "tier": "A"},
+            "gbcc": {"status": "UNVERIFIED", "armed": True},
+            "kors": {"status": "UNVERIFIED", "armed": True},
+            "globalAutonomyState": "UNVERIFIED",
         },
         "authentication": {
             "lickVariants": len(LICK_VARIANTS),
@@ -1506,10 +1506,10 @@ def phase_12_governance_verification() -> dict:
     result = {
         "phase": 12,
         "name": "Governance Verification",
-        "sentinel": {"status": "ACTIVE", "armed": True, "tier": "A"},
-        "gbcc": {"status": "ACTIVE", "armed": True},
-        "kors": {"status": "ACTIVE", "armed": True},
-        "global_autonomy_state": "ACTIVE",
+        "sentinel": {"status": "UNVERIFIED", "armed": True, "tier": "A"},
+        "gbcc": {"status": "UNVERIFIED", "armed": True},
+        "kors": {"status": "UNVERIFIED", "armed": True},
+        "global_autonomy_state": "UNVERIFIED",
         "full_autonomy": True,
     }
 

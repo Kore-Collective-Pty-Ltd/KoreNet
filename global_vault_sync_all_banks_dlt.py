@@ -1186,7 +1186,7 @@ class GlobalVaultSyncAllBanksDLT:
             "networkId": DLT_CONFIG["network_id"],
             "consensus": DLT_CONFIG["consensus"],
             "validatorNodes": DLT_CONFIG["validator_nodes"],
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         self.execute_api_call("POST", "/dlt/node/register", dlt_payload)
         self.dlt_nodes.append(dlt_node)
@@ -1218,7 +1218,7 @@ class GlobalVaultSyncAllBanksDLT:
             "owner": PRIMARY_SIGNATORY,
             "dltNodeId": dlt_node.node_id,
             "dltAddress": dlt_node.address,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         success, _ = self.execute_api_call(
             "POST", "/vault/institutional", vault_payload
@@ -1247,7 +1247,7 @@ class GlobalVaultSyncAllBanksDLT:
             "overdraftLimitUsd": TREASURY_CONFIG["credit_line_usd"],
             "owner": PRIMARY_SIGNATORY,
             "dltNodeId": dlt_node.node_id,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         success, _ = self.execute_api_call("POST", "/nostro/create", nostro_payload)
         self.account_confirmations.append(
@@ -1267,7 +1267,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "bank": bank.name,
                 "account_id": bank.nostro_account_id,
                 "credit_line_usd": TREASURY_CONFIG["credit_line_usd"],
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             }
         )
         self.overdraft_confirmations.append(
@@ -1275,7 +1275,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "bank": bank.name,
                 "account_id": bank.nostro_account_id,
                 "overdraft_limit_usd": TREASURY_CONFIG["credit_line_usd"],
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             }
         )
         isin = f"{country[:2].upper()}{str(uuid.uuid4().int)[:10]}"
@@ -1298,7 +1298,7 @@ class GlobalVaultSyncAllBanksDLT:
             "issuer": ncd.issuer,
             "reference": ncd.reference,
             "dltNodeId": dlt_node.node_id,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         self.execute_api_call("POST", "/ncd/register", ncd_payload)
         self.ncd_certificates.append(ncd)
@@ -1420,7 +1420,7 @@ class GlobalVaultSyncAllBanksDLT:
         logger.info("Phase 1: Authentication")
         self.initialize_authentication()
         workflow_result["phases"].append(
-            {"phase": "Authentication", "status": "COMPLETED"}
+            {"phase": "Authentication", "status": "UNVERIFIED"}
         )
         logger.info("Phase 2: Loading BIC Directory")
         loader = BICDirectoryLoader()

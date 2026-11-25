@@ -93,7 +93,7 @@ def banner(title):
 
 
 def cert_txt(ids, ts, mode, merged):
-    status = "POSTED - MERGED - READY FOR DEPOSIT" if merged else "CERTIFIED ON FILE - PENDING MANUAL MERGE"
+    status = "NOT_POSTED - MERGED - READY FOR DEPOSIT" if merged else "CERTIFIED ON FILE - PENDING MANUAL MERGE"
     return f"""{banner('FIRST NATIONAL BANK - SYSTEM LEDGER DEPOSIT CERTIFICATE')}
 DOCUMENT TYPE:           System Ledger Deposit Certificate
 CERTIFICATE NUMBER:      {ids['cert']}

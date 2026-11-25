@@ -665,7 +665,7 @@ class EnhancedTraceGenerator:
                     {
                         "ledger": "KoreNet Vault Ledger",
                         "entry_id": f"KVL-{uuid.uuid4().hex[:8]}",
-                        "status": "DEBITED",
+                        "status": "UNCONFIRMED_NOT_EVIDENCED",
                     },
                     {
                         "ledger": "FirstRand Correspondent Ledger",

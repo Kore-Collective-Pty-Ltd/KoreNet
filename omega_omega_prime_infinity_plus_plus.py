@@ -766,7 +766,7 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                 "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
                 "targets": {target: "SUCCESS" for target in broadcast_targets},
                 "visibility_update": {
-                    "status": "SPENDABLE",
+                    "status": "NOT_EVIDENCED",
                     "visible": True,
                     "dependable": True,
                     "available": True,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Ultra Genesis - Omega-Omega-Prime-Infinity+++ Celestial Sovereign Orchestrator
 Version: 7.7.7-ULTRA-GENESIS
@@ -1274,7 +1277,7 @@ class UltraGenesisOrchestrator:
                 "operation_number": i,
                 "operation_name": op_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": op_timestamp.isoformat(),
                 "hash": self._generate_hash(
                     {"op": op_name, "ts": op_timestamp.isoformat()}
@@ -1307,7 +1310,7 @@ class UltraGenesisOrchestrator:
             broadcast_results.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "ack_received": True,
                 }
@@ -1440,7 +1443,7 @@ class UltraGenesisOrchestrator:
                 "step_number": i,
                 "step_id": step_id,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "escrow_id": context.escrow_id,
                 "treasury_hold_id": context.treasury_hold_id,
                 "timestamp": step_timestamp.isoformat(),
@@ -1505,11 +1508,11 @@ class UltraGenesisOrchestrator:
         logger.info(f"[{context.run_id[:8]}] Executing treasury operations")
 
         treasury_ops = [
-            {"operation": "RESERVE_FUNDS", "status": "COMPLETED"},
-            {"operation": "MULTISIG_APPROVAL", "status": "COMPLETED", "signers": 2},
-            {"operation": "LEDGER_UPDATE", "status": "COMPLETED"},
+            {"operation": "RESERVE_FUNDS", "status": "NOT_EVIDENCED"},
+            {"operation": "MULTISIG_APPROVAL", "status": "NOT_EVIDENCED", "signers": 2},
+            {"operation": "LEDGER_UPDATE", "status": "NOT_EVIDENCED"},
             {"operation": "RECONCILIATION", "status": "COMPLETED"},
-            {"operation": "AUDIT_TRAIL", "status": "COMPLETED"},
+            {"operation": "AUDIT_TRAIL", "status": "NOT_EVIDENCED"},
         ]
 
         for op in treasury_ops:

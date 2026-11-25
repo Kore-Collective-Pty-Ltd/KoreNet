@@ -4202,7 +4202,7 @@ class CreditBackingProofIssuance:
                 "@context": "https://korenet.cloud/schemas/credit-backing/v1",
                 "@type": "AssetBackingStatement",
                 "koreId": transaction.kore_id,
-                "backingType": "SETTLED_FUNDS",
+                "backingType": "NOT_EVIDENCED",
                 "settlementConfirmed": transaction.settled_at is not None,
             },
             exposure_safe_credit_extract={

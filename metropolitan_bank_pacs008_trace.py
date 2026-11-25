@@ -160,7 +160,7 @@ class MetropolitanBankTraceGenerator:
                 ),
                 timestamp=base_time + timedelta(minutes=12, seconds=30),
                 action="Final beneficiary account credit and notification",
-                status="CREDITED",
+                status="UNCONFIRMED",
                 processing_time_seconds=180,
             ),
         ]

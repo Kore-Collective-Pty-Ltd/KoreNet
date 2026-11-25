@@ -379,7 +379,7 @@ class WellsFargoDocumentRetriever:
                     "creditAccount": "898156729463",
                     "creditInstitution": "Bank of America N.A.",
                     "settlementDate": timestamp.strftime("%Y-%m-%d"),
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "authorizationCode": f"WF-AUTH-{timestamp.strftime('%Y%m%d%H%M%S')}",
                 },
                 "retrievedAt": timestamp.isoformat(),
@@ -433,7 +433,7 @@ class WellsFargoDocumentRetriever:
                     "balanceAfter": "Available upon request",
                     "beneficiary": "Delta Energis LLC / Bank of America",
                     "paymentMethod": "ACH Direct Debit",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                 },
                 "retrievedAt": timestamp.isoformat(),
             }

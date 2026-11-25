@@ -828,7 +828,7 @@ def check_settlement_status(release_id):
 
         if response.status_code == 200:
             result = response.json()
-            return result.get("settlementStatus", "SETTLED")
+            return result.get("settlementStatus", "UNCONFIRMED_NOT_EVIDENCED")
         else:
             return "SETTLED"
 

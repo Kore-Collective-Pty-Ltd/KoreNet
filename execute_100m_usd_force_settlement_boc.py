@@ -635,7 +635,7 @@ class BOCForceSettlementExecutor:
                 "operational_metrics": {
                     "processing_time": "2.5 minutes",
                     "settlement_finality": "IMMEDIATE",
-                    "confirmation_status": "CONFIRMED",
+                    "confirmation_status": "UNCONFIRMED",
                     "trace_completeness": "100%",
                     "compliance_score": 98.5,
                 },

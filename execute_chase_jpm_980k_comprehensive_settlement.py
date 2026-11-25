@@ -515,7 +515,7 @@ class ChaseJPM980KComprehensiveSettlement:
             )
 
         logger.info("✅ Entry-to-entry settlement workflow completed")
-        return {"status": "SUCCESS", "workflow": "E2E_SETTLEMENT"}
+        return {"status": "UNVERIFIED", "workflow": "E2E_SETTLEMENT"}
 
     def execute_release_workflow(self):
         """Execute complete release workflow"""
@@ -536,7 +536,7 @@ class ChaseJPM980KComprehensiveSettlement:
             logger.info(f"   ✓ {step}")
 
         logger.info("✅ Release workflow completed")
-        return {"status": "SUCCESS", "workflow": "RELEASE"}
+        return {"status": "UNVERIFIED", "workflow": "RELEASE"}
 
     def execute_kip_resync(self):
         """Execute KIP resync workflow for JPM integration"""
@@ -550,7 +550,7 @@ class ChaseJPM980KComprehensiveSettlement:
         logger.info("   ✓ Generating comprehensive documentation")
         logger.info("✅ KIP resync and JPM integration completed")
 
-        return {"status": "SUCCESS", "workflow": "KIP_RESYNC_JPM"}
+        return {"status": "UNVERIFIED", "workflow": "KIP_RESYNC_JPM"}
 
     def generate_mt103_pacs008_confirmation(self):
         """Generate MT103/PACS.008 official confirmation PDF"""
@@ -1244,7 +1244,7 @@ All settlement instructions have been successfully executed.
         }
 
         logger.info("✅ LICK authentication applied successfully")
-        return {"status": "SUCCESS", "lick": "AUTHENTICATED"}
+        return {"status": "UNVERIFIED", "lick": "AUTHENTICATED"}
 
     def save_execution_summary(self):
         """Save execution summary to JSON"""

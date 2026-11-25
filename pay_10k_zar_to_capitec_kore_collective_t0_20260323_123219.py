@@ -504,8 +504,8 @@ class VaultT0ToCapitecKoreCollective10KTransfer:
                 "riskScore": "LOW"
             },
             "operationalStatus": {
-                "apoState": "SPENDABLE",
-                "visibility": "FINAL",
+                "apoState": "NOT_EVIDENCED",
+                "visibility": "UNCONFIRMED",
                 "settlement": "T+0",
                 "crossedPASA": True,
                 "sweepReady": True,

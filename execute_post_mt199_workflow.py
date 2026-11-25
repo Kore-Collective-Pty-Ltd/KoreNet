@@ -497,12 +497,12 @@ def track_settlement_confirmation(payment_data, ack_session, lick_key):
             "timestamp": (
                 datetime.now(timezone.utc) + timedelta(minutes=50)
             ).isoformat(),
-            "details": "Settlement marked as BANK_FINAL - funds available",
+            "details": "Settlement UNCONFIRMED - funds availability not evidenced",
         },
     ]
 
     settlement_tracking["confirmation_stages"] = confirmation_stages
-    settlement_tracking["final_status"] = "SETTLED"
+    settlement_tracking["final_status"] = "UNCONFIRMED_NOT_EVIDENCED"
     settlement_tracking["settlement_time_minutes"] = 50
     settlement_tracking["credit_posted"] = True
     settlement_tracking["funds_available"] = True

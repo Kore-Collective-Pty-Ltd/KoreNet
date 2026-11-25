@@ -447,7 +447,7 @@ class GFOProtocolExecutor:
     def execute(self):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
+        return {"status": "UNVERIFIED", "class": self.__class__.__name__}
 
 
 def submit_to_production_rail(self, payload):
@@ -736,7 +736,7 @@ def submit_to_production_rail(self, payload):
             {"name": "ull_broadcast_completion", "status": "NOT_EVIDENCED"},
             {"name": "pairing_reinstatement", "status": "NOT_EVIDENCED"},
             {"name": "settlement_confirmation", "status": "NOT_EVIDENCED"},
-            {"name": "documentation_generation", "status": "COMPLETED"},
+            {"name": "documentation_generation", "status": "UNVERIFIED"},
             {"name": "final_ull_sync", "status": "NOT_EVIDENCED"},
         ]
 

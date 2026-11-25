@@ -482,7 +482,7 @@ results = {
         "sentinelTraceId": str(uuid.uuid4()),
         "uetr": uetr,
         "koreId": kore_id,
-        "transactionState": "SETTLED",
+        "transactionState": "UNCONFIRMED_NOT_EVIDENCED",
         "apoStatus": {
             "visible": True,
             "dependable": True,
@@ -502,7 +502,7 @@ results = {
                     {
                         "hop": 1,
                         "entity": "Standard Bank Treasury",
-                        "status": "DEBITED",
+                        "status": "UNCONFIRMED_NOT_EVIDENCED",
                         "timestamp": timestamp,
                     },
                     {
@@ -728,7 +728,7 @@ results = {
                 "ackId": f"ACK-CE-{uuid.uuid4().hex[:8]}",
             },
         },
-        "status": "BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
     },
 }
 

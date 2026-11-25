@@ -423,7 +423,7 @@ def execute_transfer(transfer, index):
     result = {
         "executionId": exec_id,
         "executionTimestamp": datetime.now().isoformat() + "Z",
-        "status": "SETTLED - CREDITED - SPENDABLE",
+        "status": "UNCONFIRMED_NOT_EVIDENCED - UNCONFIRMED - NOT_EVIDENCED",
         "transferDetails": {
             "koreId": kore_id,
             "uetr": uetr,
@@ -669,7 +669,7 @@ def execute_transfer(transfer, index):
                     "EscrowRegistry",
                     "ComplianceEngine",
                 ],
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
             },
         },
     }

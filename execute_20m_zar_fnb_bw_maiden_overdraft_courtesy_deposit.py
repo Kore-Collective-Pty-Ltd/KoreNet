@@ -815,7 +815,7 @@ class BWMaidenOverdraftWorkflow:
                 swift_mt103_ref=workflow_result["phases"]["courtesy_deposit"].get(
                     "mt103_ref", generate_swift_mt103_reference()
                 ),
-                settlement_status="SETTLED",
+                settlement_status="UNCONFIRMED_NOT_EVIDENCED",
                 coreledger_synced=True,
                 account_sync_merged=True,
                 ledger_merged=True,

@@ -458,7 +458,7 @@ class CorneKotzeFNBForceCredit:
                     try:
                         response_data = response.json()
                         result["status"] = "DISPATCHED_UNCONFIRMED"
-                        result["dispatch_status"] = "ACKNOWLEDGED"
+                        result["dispatch_status"] = "NOT_EVIDENCED"
                         result["settlement_status"] = "UNCONFIRMED"
                         result["api_response"] = response_data
                         result["transfer_id"] = response_data.get(
@@ -470,7 +470,7 @@ class CorneKotzeFNBForceCredit:
                         return result
                     except json.JSONDecodeError:
                         result["status"] = "DISPATCHED_UNCONFIRMED"
-                        result["dispatch_status"] = "ACKNOWLEDGED"
+                        result["dispatch_status"] = "NOT_EVIDENCED"
                         result["settlement_status"] = "UNCONFIRMED"
                         logger.info(
                             "Force credit dispatch acknowledged, non-JSON response (settlement unconfirmed)"
@@ -535,14 +535,14 @@ class CorneKotzeFNBForceCredit:
                         "nudge_id": result_data.get(
                             "messageId", f"LOCAL-MT199-{transfer_id}"
                         ),
-                        "dispatch_status": "ACKNOWLEDGED",
+                        "dispatch_status": "NOT_EVIDENCED",
                         "api_response": result_data,
                     }
                 except json.JSONDecodeError:
                     return {
                         "status": "DISPATCHED_UNCONFIRMED",
                         "nudge_id": f"LOCAL-MT199-{transfer_id}",
-                        "dispatch_status": "ACKNOWLEDGED",
+                        "dispatch_status": "NOT_EVIDENCED",
                     }
             else:
                 logger.warning(f"MT199 nudge returned {response.status_code}")
@@ -594,7 +594,7 @@ class CorneKotzeFNBForceCredit:
                     result = response.json()
                     return {
                         "status": "DISPATCHED_UNCONFIRMED",
-                        "dispatch_status": "ACKNOWLEDGED",
+                        "dispatch_status": "NOT_EVIDENCED",
                         "release_id": result.get(
                             "releaseId", f"LOCAL-REL-{self.koreid}"
                         ),
@@ -603,7 +603,7 @@ class CorneKotzeFNBForceCredit:
                 except json.JSONDecodeError:
                     return {
                         "status": "DISPATCHED_UNCONFIRMED",
-                        "dispatch_status": "ACKNOWLEDGED",
+                        "dispatch_status": "NOT_EVIDENCED",
                         "release_id": f"LOCAL-REL-{self.koreid}",
                     }
             else:
@@ -650,7 +650,7 @@ class CorneKotzeFNBForceCredit:
             if response.status_code < 400:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "dissolution_id": f"LOCAL-DISS-{self.koreid}",
                     "http_status": response.status_code,
                 }
@@ -695,7 +695,7 @@ class CorneKotzeFNBForceCredit:
             if response.status_code < 400:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "sync_id": f"LOCAL-SYNC-{self.koreid}",
                     "http_status": response.status_code,
                 }
@@ -754,7 +754,7 @@ class CorneKotzeFNBForceCredit:
             if response.status_code < 400:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "broadcast_id": f"LOCAL-ULL-{self.koreid}",
                     "http_status": response.status_code,
                     "targets": broadcast_payload["targets"],
@@ -801,7 +801,7 @@ class CorneKotzeFNBForceCredit:
             if response.status_code < 400:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "reinstatement_id": f"LOCAL-REINST-{self.koreid}",
                     "http_status": response.status_code,
                 }

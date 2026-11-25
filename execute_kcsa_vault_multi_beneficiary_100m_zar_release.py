@@ -127,7 +127,7 @@ def execute_kcsa_vault_fund_release():
     print("✅ KCSA vault fund release completed (fallback)")
     return {
         "success": True,
-        "result": {"status": "RELEASED", "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT"},
+        "result": {"status": "RELEASE_UNCONFIRMED", "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT"},
     }
 
 

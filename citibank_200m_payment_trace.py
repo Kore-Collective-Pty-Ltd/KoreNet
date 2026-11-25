@@ -139,7 +139,7 @@ class CitibankUSD200MTraceGenerator:
                 ),
                 timestamp=(base_time + timedelta(minutes=12)).strftime("%H:%M:%S"),
                 action="Final beneficiary account credit to General Benjii account and settlement confirmation",
-                status="CREDITED ✓",
+                status="UNCONFIRMED ✓",
                 processing_time="90 seconds",
             ),
         ]

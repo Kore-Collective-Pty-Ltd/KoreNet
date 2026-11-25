@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 KoreNet ABSA Payment Settlement Document Archive Generator v7.7.7
 ==================================================================
@@ -360,7 +362,7 @@ def extract_payment_from_json(item: Dict[str, Any], source_file: str) -> Optiona
         currency = str(_pick('currency', 'ccy', 'curr', default="ZAR"))
         
         settlement_date = str(_pick('settlement_date', 'date', 'value_date', 'timestamp', default=END_DATE.date().isoformat()))
-        status = str(_pick('status', 'state', default="SETTLED"))
+        status = str(_pick('status', 'state', default="UNCONFIRMED"))
         
         reference = str(_pick('reference', 'transaction_reference', 'name', 'payment_reference', default=""))
         uetr = str(_pick('uetr', 'e2e_reference', 'end_to_end_id', default=f"UETR-{uuid.uuid4().hex[:8].upper()}"))

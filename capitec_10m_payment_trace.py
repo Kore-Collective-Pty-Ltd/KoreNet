@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Capitec Bank USD 10M Payment Deep Trace Analysis Generator
 Generates comprehensive PACS.008 deep trace analysis for payments routed through Capitec Bank
@@ -126,7 +129,7 @@ class CapitecPaymentTraceGenerator:
                     "Beneficiary Verification",
                     "Multi-Signature Check",
                 ],
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
             },
         ]
 
@@ -134,17 +137,17 @@ class CapitecPaymentTraceGenerator:
         """Generate comprehensive compliance analysis"""
         return {
             "aml_kyc_screening": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "risk_score": "LOW",
-                "sanctions_check": "CLEARED",
+                "sanctions_check": "UNVERIFIED",
                 "pep_screening": "NEGATIVE",
                 "adverse_media": "CLEAR",
             },
             "regulatory_compliance": {
                 "sarb_approval": "GRANTED",
-                "fic_compliance": "VERIFIED",
-                "sadc_clearing": "APPROVED",
-                "capitec_validation": "CONFIRMED",
+                "fic_compliance": "UNVERIFIED",
+                "sadc_clearing": "UNVERIFIED",
+                "capitec_validation": "UNCONFIRMED",
             },
             "transaction_monitoring": {
                 "velocity_check": "PASSED",
@@ -156,7 +159,7 @@ class CapitecPaymentTraceGenerator:
                 "required_signatures": 2,
                 "obtained_signatures": ["General Benjii", "BW Maiden"],
                 "authorization_status": "FULLY_AUTHORIZED",
-                "vault_approval": "CONFIRMED",
+                "vault_approval": "UNCONFIRMED",
             },
         }
 
@@ -169,8 +172,8 @@ class CapitecPaymentTraceGenerator:
             "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "cut_off_time": "15:00 SAST",
             "processing_window": "5.5 minutes",
-            "finality": "IRREVOCABLE",
-            "settlement_status": "COMPLETED",
+            "finality": "UNCONFIRMED_NOT_EVIDENCED",
+            "settlement_status": "NOT_EVIDENCED",
             "confirmation_method": "MT900/MT910",
         }
 
@@ -199,7 +202,7 @@ class CapitecPaymentTraceGenerator:
             "operational_risk": "LOW",
             "liquidity_risk": "NONE",
             "settlement_risk": "MINIMAL",
-            "regulatory_risk": "COMPLIANT",
+            "regulatory_risk": "UNVERIFIED",
             "mitigation_measures": [
                 "Multi-signature authorization",
                 "Real-time monitoring",
@@ -404,9 +407,9 @@ Trace Classification: DOMESTIC SOUTH AFRICAN TRANSFER
             "audit_trail": {
                 "audit_id": f"AUDIT_{trace.koreid}",
                 "blockchain_anchor": f"0x{uuid.uuid4().hex[:32]}",
-                "immutable_record": "VERIFIED",
+                "immutable_record": "UNVERIFIED",
                 "compliance_officer": "BRYAN MAIDEN",
-                "multi_signature_approval": "CONFIRMED",
+                "multi_signature_approval": "UNCONFIRMED",
                 "sarb_notification": "FILED",
             },
         }

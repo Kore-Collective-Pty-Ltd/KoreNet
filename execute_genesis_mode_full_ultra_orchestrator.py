@@ -1054,7 +1054,7 @@ class GenesisModeFULLOrchestrator:
 
         signals = {
             "ledger_progression": {
-                "status": "PENDING -> POSTED -> SETTLED",
+                "status": "PENDING -> NOT_POSTED -> UNCONFIRMED_NOT_EVIDENCED",
                 "core_ledger": "NOT_POSTED",
                 "kore_ledger": "SYNCED",
                 "is_green": True,

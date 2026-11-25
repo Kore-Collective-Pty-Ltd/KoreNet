@@ -735,7 +735,7 @@ def build_deep_ledger_trace(
             "aml_status": "PASSED",
             "sanctions_status": "CLEARED",
             "kyc_status": "VERIFIED",
-            "final_status": "COMPLETED",
+            "final_status": "UNCONFIRMED",
         },
     }
 
@@ -938,7 +938,7 @@ def build_proof_of_payment(
         "settlement_details": {
             "settlement_type": "T+0",
             "settlement_method": "FEDWIRE",
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "settlement_timestamp": timestamp,
             "fed_reference": release_codes.get("fedwireConfirmationNumber", ""),
         },
@@ -1171,7 +1171,7 @@ def execute_transfer():
             "sender": "UNCONFIRMED",
             "receiver": "UNCONFIRMED",
             "reconciliation": "MATCHED",
-            "status": "SETTLED / VERIFIED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED / NOT_EVIDENCED",
         },
     }
 

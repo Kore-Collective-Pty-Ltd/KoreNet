@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute 4x HSBC HK Bounce-Back -> Investec Nostro (Marjorie Bingham 20B)
 ------------------------------------------------------------------------
@@ -1203,7 +1205,7 @@ def reverse_koreledger(p: Dict[str, Any]) -> Dict[str, Any]:
 
 def apo_reverse_pipeline(p: Dict[str, Any]) -> Dict[str, Any]:
     """Walk APO backwards: NOT_EVIDENCED -> AVAILABLE -> DEPENDABLE -> VISIBLE -> REVERSED."""
-    stages = ["SPENDABLE", "AVAILABLE", "DEPENDABLE", "VISIBLE", "REVERSED"]
+    stages = ["NOT_EVIDENCED", "AVAILABLE", "DEPENDABLE", "VISIBLE", "REVERSED"]
     results: List[Dict[str, Any]] = []
     for stage in stages:
         payload = {
@@ -1757,7 +1759,7 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
         Only the OUTER envelope `status` counts (DISPATCHED / DISPATCH_ERROR /
         DISPATCH_UNKNOWN / LOCAL_FALLBACK). We must NOT descend into the `body`
         field, because a 2xx JSON response body may legitimately contain its
-        own `status` key (e.g. `{"status": "SUCCESS"}`) which would otherwise
+        own `status` key (e.g. `{"status": "UNVERIFIED"}`) which would otherwise
         poison the check and force every leg to RETURN_PENDING_ACK even on
         successful hand-offs."""
         found: List[str] = []

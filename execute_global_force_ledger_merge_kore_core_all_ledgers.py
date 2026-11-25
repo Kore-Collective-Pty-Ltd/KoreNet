@@ -734,7 +734,7 @@ class GlobalForceLedgerMergeOrchestrator:
                 receiver_account=f"{bank_info['swift'][:4]}-{uuid.uuid4().hex[:8].upper()}",
                 receiver_bank=bank_name,
                 receiver_swift=bank_info["swift"],
-                apo_state="SPENDABLE",
+                apo_state="NOT_EVIDENCED",
                 koreledger_state={
                     "entry_id": f"KL-{uuid.uuid4().hex[:12].upper()}",
                     "status": "REGISTERED",

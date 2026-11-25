@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Live payload resolver for api/fastapi dashboard and hub endpoints."""
 
 from __future__ import annotations
@@ -538,7 +541,7 @@ def live_action(domain: str, action: str, **params: Any) -> Dict[str, Any]:
         "action": act,
         "route": route,
         "params": {k: v for k, v in params.items() if k != "body"},
-        "status": "ACCEPTED",
+        "status": "UNVERIFIED",
     }
     if hasattr(audit, "log_event"):
         audit.log_event(f"unified.{act}", entry)

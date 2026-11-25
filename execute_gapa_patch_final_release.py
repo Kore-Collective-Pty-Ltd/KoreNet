@@ -660,7 +660,7 @@ class GAPAPatchOrchestrator:
         )
 
         # Update state
-        tx.governance_status = "RELEASED"
+        tx.governance_status = "RELEASE_UNCONFIRMED"
         tx.governance_overrides = blocking_flags
         for flag in blocking_flags:
             tx.governance_flags[flag] = False
@@ -1017,7 +1017,7 @@ class GAPAPatchOrchestrator:
         )
 
         # Update state
-        tx.correspondent_ack = "CONFIRMED"
+        tx.correspondent_ack = "UNCONFIRMED"
         tx.nostro_vostro_match = True
 
         post_state = {

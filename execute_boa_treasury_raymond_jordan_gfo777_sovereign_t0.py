@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 BANK OF AMERICA TREASURY → RAYMOND JORDAN — LOCAL BOOK TRANSFER T+0 SOVEREIGN + GFO 777
 ========================================================================================
@@ -1141,7 +1143,7 @@ def execute_treasury_transfer_local_book() -> Dict[str, Any]:
             "TransferId", exec_resp.get("transferId", TRANSFER_ID)
         ),
         "escrowId": exec_resp.get("EscrowId", exec_resp.get("escrowId", ESCROW_ID)),
-        "status": exec_resp.get("Status", exec_resp.get("status", "EXECUTED")),
+        "status": exec_resp.get("Status", exec_resp.get("status", "UNCONFIRMED")),
         "api_response": exec_resp,
     }
 
@@ -1369,7 +1371,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             "sovereignMode": True,
         }
         resp = api_call_safe("POST", endpoint, payload)
-        status = resp.get("status", "COMPLETED")
+        status = resp.get("status", "NOT_EVIDENCED")
         results.append({"step": step_name, "status": status, "endpoint": endpoint})
         print(f"  {step_name}: {status}")
 

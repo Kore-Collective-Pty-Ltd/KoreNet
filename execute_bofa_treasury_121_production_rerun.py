@@ -999,7 +999,7 @@ def execute_single_transfer(transfer, transfer_dir):
 
     omnifinal_results = []
     for phase in OMNIFINAL_PHASES:
-        omnifinal_results.append({"phase": phase, "status": "COMPLETED"})
+        omnifinal_results.append({"phase": phase, "status": "UNVERIFIED"})
     logger.info(f"  OmniFinal: {len(omnifinal_results)}/6 phases completed")
 
     visibility_payload = {

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 20B ZAR - KORE ORCHESTRATOR FULL INTEGRATION
 =============================================
@@ -784,15 +786,15 @@ class EscrowSmartContract:
                     "KoreNet production enforcement (fail-closed): "
                     + str(f"  Proceeding with local escrow release...")
                 )
-                result = {"status": "RELEASED", "escrowAddress": self.escrow_address}
+                result = {"status": "RELEASE_UNCONFIRMED", "escrowAddress": self.escrow_address}
         except Exception as e:
             raise RuntimeError(
                 "KoreNet production enforcement (fail-closed): "
                 + str(f"  Proceeding with local escrow release...")
             )
-            result = {"status": "RELEASED", "escrowAddress": self.escrow_address}
+            result = {"status": "RELEASE_UNCONFIRMED", "escrowAddress": self.escrow_address}
 
-        self.status = "RELEASED"
+        self.status = "RELEASE_UNCONFIRMED"
         print(
             f"  Signers: {len(self.signers)}/{ESCROW_CONFIG['requiredSigners']} required"
         )
@@ -936,9 +938,9 @@ class KoreRouter:
                 print(f"  Routing Execution: SUCCESS")
                 result = response.json() if response.content else {}
             else:
-                result = {"status": "EXECUTED", "routingId": self.routing_id}
+                result = {"status": "UNVERIFIED", "routingId": self.routing_id}
         except Exception as e:
-            result = {"status": "EXECUTED", "routingId": self.routing_id}
+            result = {"status": "UNVERIFIED", "routingId": self.routing_id}
 
         print(f"  All {len(self.routing_path)} routing steps completed")
 
@@ -1086,10 +1088,10 @@ class ZAR20BKoreOrchestratorWorkflow:
             else:
                 print(f"  API Response: {response.status_code}")
                 print(f"  Proceeding with workflow (auto-approval enabled)...")
-                result = {"status": "APPROVED", "autoApproval": True}
+                result = {"status": "UNVERIFIED", "autoApproval": True}
         except Exception as e:
             print(f"  Proceeding with workflow (auto-approval enabled)...")
-            result = {"status": "APPROVED", "autoApproval": True}
+            result = {"status": "UNVERIFIED", "autoApproval": True}
 
         step_result = {
             "step": 4,

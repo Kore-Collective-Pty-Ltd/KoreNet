@@ -181,7 +181,7 @@ def main():
         payment['uv_enforcement'] = {
             'enabled': True,
             'visibility_status': 'ENFORCED',
-            'apo_state': 'SPENDABLE'
+            'apo_state': 'NOT_EVIDENCED'
         }
         payment['omega_omega_prime_infinity_pp'] = True
         

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KORE Coin Transfer Execution Script
 Version: 7.7.7 - Production Grade
@@ -215,8 +218,8 @@ def execute_local_transfer(
     print(f"      Recipient Credit: +{amount:,.0f} {SYMBOL}")
 
     print(f"[5/6] Pending ULL Broadcast (will sync when API available)")
-    print(f"      APO State: SPENDABLE")
-    print(f"      Status: COMPLETED")
+    print(f"      APO State: NOT_EVIDENCED")
+    print(f"      Status: NOT_EVIDENCED")
 
     print(f"[6/6] Local transfer completed!")
 
@@ -230,8 +233,8 @@ def execute_local_transfer(
         "toAddress": to_address,
         "chain": chain,
         "txHash": tx_hash,
-        "status": "COMPLETED",
-        "apoState": "SPENDABLE",
+        "status": "NOT_EVIDENCED",
+        "apoState": "NOT_EVIDENCED",
         "message": f"Successfully transferred {amount:,.0f} KORE coin (local execution)",
         "blockNumber": block_number,
         "gasUsed": 21000,

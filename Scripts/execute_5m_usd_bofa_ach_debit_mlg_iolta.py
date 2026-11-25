@@ -1792,7 +1792,7 @@ class ForceGlobal777Processor:
                 extra["immutable"] = True
             elif stage_num == 34:
                 extra["uipVisible"] = True
-                extra["apoState"] = "SPENDABLE"
+                extra["apoState"] = "NOT_EVIDENCED"
             elif stage_num == 35:
                 extra["tracerEnabled"] = True
                 extra["traceLevels"] = [1, 2, 3, 4, 5, 6]
@@ -2230,7 +2230,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     uv_enforcement = UVEnforcement(
         enabled=True,
         visibility_status="ENFORCED",
-        apo_state="SPENDABLE",
+        apo_state="NOT_EVIDENCED",
         omniview_status="ACTIVE",
         repair_plan_status="NONE_REQUIRED",
     )
@@ -2286,7 +2286,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "currency": PAYMENT_CURRENCY,
         "beneficiary_name": BENEFICIARY["name"],
         "beneficiary_account": BENEFICIARY["account_number"],
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     }
     esc_anchor = esc_service.create_payment_anchor(
         transaction_data,

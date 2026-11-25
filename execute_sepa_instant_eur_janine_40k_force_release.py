@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Comprehensive SEPA Instant EUR Transfer with Force Operations & Ledger Sync
 ============================================================================
@@ -741,7 +743,7 @@ def execute_force_operation(
                 )
                 return ForceOperationResult(
                     operation=operation,
-                    status=data.get("status", "EXECUTED"),
+                    status=data.get("status", "UNVERIFIED"),
                     timestamp=datetime.now(timezone.utc).isoformat(),
                     details=data,
                 )
@@ -1020,7 +1022,7 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> No
             claim = guard.claim(rel_pid, rel_inst,
                                 channel="sepa-instant-dispatch")
             if claim.status == "duplicate":
-                escrow.status = "RELEASED"
+                escrow.status = "RELEASE_UNCONFIRMED"
                 logger.info(f"Escrow {escrow.escrow_id} already released "
                             "(idempotent duplicate)")
                 return
@@ -1050,7 +1052,7 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> No
                     "treating funds as released — HTTP <400 is "
                     "dispatch-level evidence only",
                 )
-                escrow.status = "RELEASED"
+                escrow.status = "RELEASE_UNCONFIRMED"
                 logger.info(f"Escrow {escrow.escrow_id} released successfully")
                 return
             if 400 <= code < 500:

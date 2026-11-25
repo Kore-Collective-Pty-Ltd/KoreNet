@@ -458,7 +458,7 @@ def execute_release_workflow(transfer):
                 "sync_timestamp": timestamp.isoformat(),
             },
             "ull_broadcast_completion": {
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "broadcast_id": f"ULL-BCAST-{uuid.uuid4().hex[:8].upper()}",
             },
             "pairing_reinstatement": {"status": "REINSTATED", "pairings_restored": 2},

@@ -1404,7 +1404,7 @@ def generate_all_uv_acknowledgments_for_payment(payment: dict) -> Dict[str, Any]
             "timestamp": TIMESTAMP.isoformat(),
             "status": "ACKNOWLEDGED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
     return acknowledgments
 
@@ -1548,7 +1548,7 @@ def broadcast_to_ull(payment: dict, execution_id: str) -> Dict[str, Any]:
             "reference": payment.get("reference", None),
             "beneficiary": BENEFICIARY["name"],
             "status": "COMPLETED",
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
         }
         resp = api_call("POST", f"/api/v1/ull/broadcast", payload)
         broadcast_results[target] = {
@@ -1667,7 +1667,7 @@ def execute_vault_release(payment: dict, execution_id: str) -> Dict[str, Any]:
         "sync_master": sync_resp,
         "reinstate": reinstate_resp,
         "preserved_accounts": list(PRESERVED_ACCOUNTS),
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
     }
 
 

@@ -491,7 +491,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
             "amount": self.amount,
             "currency": self.currency,
             "settlementType": self.settlement_type,
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "visibilityStatus": "FINAL_VISIBILITY_COMPLETE",
             "complianceStatus": {
                 "status": "FINAL_VISIBILITY_CERTIFIED",
@@ -515,7 +515,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
             },
             "auditTrail": [
                 {"timestamp": timestamp, "operation": "PAYMENT_INITIATED", "actor": "BW_MAIDEN_GOVERNOR"},
-                {"timestamp": timestamp, "operation": "APO_STATE_VERIFIED", "actor": "SYSTEM", "details": "SPENDABLE"},
+                {"timestamp": timestamp, "operation": "APO_STATE_VERIFIED", "actor": "SYSTEM", "details": "NOT_EVIDENCED"},
                 {"timestamp": timestamp, "operation": "TRANSFER_EXECUTED", "actor": "KORENET_API"},
                 {"timestamp": timestamp, "operation": "T0_SETTLEMENT_COMPLETE", "actor": "CAPITEC_BUSINESS"}
             ],

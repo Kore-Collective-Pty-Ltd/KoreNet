@@ -269,7 +269,7 @@ def activate_uv_visibility() -> Dict:
         UV_VISIBILITY_ENDPOINT,
         {
             "mode": "omnivision",
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
         },
         "UV-VIS",

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Barclays Treasury $50M USD Transfer to Credit Bank Kenya (Janglual Group Ltd)
 ===============================================================================
@@ -775,7 +777,7 @@ def execute_swift_usd_transfer() -> Dict[str, Any]:
         print(f"[TRANSFER] Response: {response.status_code}")
         if response.status_code in (200, 201, 202):
             result = response.json()
-            transfer_result["status"] = result.get("status", "ACCEPTED")
+            transfer_result["status"] = result.get("status", "UNVERIFIED")
             transfer_result["api_response"] = result
         else:
             print(
@@ -928,7 +930,7 @@ def execute_lick_authentication(data: Dict) -> Dict:
     variant_sigs = {}
     for variant in LICK_VARIANTS:
         sig, ts = lick_signature(data_string, variant)
-        variant_sigs[variant] = {"signature": sig, "status": "VERIFIED"}
+        variant_sigs[variant] = {"signature": sig, "status": "UNVERIFIED"}
     print(f"[LICK] All 12 tiers + 16 variants executed")
     return {
         "tiers": tiers,
@@ -1211,7 +1213,7 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 

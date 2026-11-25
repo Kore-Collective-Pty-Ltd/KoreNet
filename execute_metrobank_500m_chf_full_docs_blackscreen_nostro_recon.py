@@ -2095,7 +2095,7 @@ def execute_global_nostro_reconciliation() -> Dict[str, Any]:
             "BSPBPHMMXXX",
             BENEFICIARY_BANK["swift"],
         ],
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
     }
     print(f"    UETR: {UETR}")
     print(f"    Format Valid: True")

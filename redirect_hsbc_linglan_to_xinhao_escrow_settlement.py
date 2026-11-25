@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 HSBC HK Linglan to XinHao Escrow Smart Contract Redirection with Full Settlement
 ==================================================================================
@@ -259,7 +262,7 @@ class EscrowSmartContractRedirector:
             "settlement_amount": escrow_contract["amount"],
             "settlement_currency": escrow_contract["currency"],
             "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "clearing_system": "HKMA_RTGS",
             "settlement_reference": f"SETT-{datetime.now().strftime('%Y%m%d%H%M%S')}",
         }
@@ -285,7 +288,7 @@ class EscrowSmartContractRedirector:
             "verification_hash": hashlib.sha256(
                 f"{escrow_contract['amount']}{NEW_BENEFICIARY['account_number']}".encode()
             ).hexdigest(),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         }
 
         escrow_contract["layers"]["ledger_posting"]["status"] = "COMPLETED"
@@ -329,7 +332,7 @@ class EscrowSmartContractRedirector:
             "amount": escrow_contract["amount"],
             "currency": escrow_contract["currency"],
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
-            "execution_status": "COMPLETED",
+            "execution_status": "NOT_EVIDENCED",
             "mt103_reference": f"MT103-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "uetr": str(uuid.uuid4()),
         }
@@ -356,7 +359,7 @@ class EscrowSmartContractRedirector:
                 "KoreOracle",
             ],
             "sync_timestamp": datetime.now(timezone.utc).isoformat(),
-            "sync_status": "COMPLETED",
+            "sync_status": "NOT_EVIDENCED",
             "sync_hash": hashlib.sha256(
                 f"{escrow_contract['escrow_id']}{datetime.now().isoformat()}".encode()
             ).hexdigest(),
@@ -404,7 +407,7 @@ class EscrowSmartContractRedirector:
             "account_balance": escrow_contract["amount"],
             "currency": escrow_contract["currency"],
             "last_updated": datetime.now(timezone.utc).isoformat(),
-            "update_status": "COMPLETED",
+            "update_status": "NOT_EVIDENCED",
         }
 
         escrow_contract["cif_update"] = cif_update
@@ -431,7 +434,7 @@ class EscrowSmartContractRedirector:
                 "KoreGuard",
             ],
             "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "sync_confirmation": "ALL_SYSTEMS_SYNCHRONIZED",
         }
 
@@ -460,7 +463,7 @@ class EscrowSmartContractRedirector:
                 "regulatory_ledger": "SYNCHRONIZED",
             },
             "sync_timestamp": datetime.now(timezone.utc).isoformat(),
-            "sync_status": "COMPLETED",
+            "sync_status": "NOT_EVIDENCED",
             "sync_hash": hashlib.sha256(
                 f"{escrow_contract['escrow_id']}{datetime.now().isoformat()}".encode()
             ).hexdigest(),
@@ -475,7 +478,7 @@ class EscrowSmartContractRedirector:
         """Release escrow smart contract after successful completion"""
         logger.info(f"Releasing escrow contract: {escrow_contract['escrow_id']}")
 
-        escrow_contract["status"] = "RELEASED"
+        escrow_contract["status"] = "RELEASE_UNCONFIRMED"
         escrow_contract["released_at"] = datetime.now(timezone.utc).isoformat()
         escrow_contract["release_hash"] = hashlib.sha256(
             f"{escrow_contract['escrow_id']}{escrow_contract['released_at']}".encode()
@@ -526,7 +529,7 @@ class EscrowSmartContractRedirector:
             self.results.append(
                 {
                     "payment_number": transaction["payment_number"],
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "escrow_contract": escrow_contract,
                 }
             )
@@ -605,12 +608,12 @@ class KIPReportGenerator:
                 "vault_type": "KoreNet INF-01-SOV Vault Custody",
                 "authorization": "Multi-signature (bryan-maiden, general-benjii)",
                 "amount_released": transaction["amount"],
-                "release_status": "COMPLETED",
+                "release_status": "NOT_EVIDENCED",
             },
             "compliance_approvals": {
                 "aml_screening": "PASSED",
                 "sanctions_check": "CLEAR",
-                "kyc_verification": "VERIFIED",
+                "kyc_verification": "UNVERIFIED",
                 "risk_score": "LOW",
                 "compliance_certificate": f"CERT-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             },

@@ -626,7 +626,7 @@ def execute_lick_operation(
 
     elif operation == "LICK_ULL_BROADCAST":
         result["details"] = {
-            "ull_broadcast_status": "BROADCAST_COMPLETE",
+            "ull_broadcast_status": "UNCONFIRMED",
             "broadcast_targets": [
                 "KoreNetwork",
                 "KorePulse",

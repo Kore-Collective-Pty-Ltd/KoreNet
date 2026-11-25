@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Deutsche Bank AG Treasury EUR 120,000,000.00 -> AttijariWafa Bank - PRODUCTION REAL
 ====================================================================================
@@ -545,7 +547,7 @@ class ComprehensiveLICKAuthentication:
     def execute(self):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
+        return {"status": "UNVERIFIED", "class": self.__class__.__name__}
 
 
 class Deutsche120MEURProductionExecutor:
@@ -1288,7 +1290,7 @@ class Deutsche120MEURProductionExecutor:
             self.add_audit_entry(
                 f"OMNIFINAL_MX_{phase_name}",
                 "system",
-                {"phase": i, "status": "COMPLETED"},
+                {"phase": i, "status": "UNVERIFIED"},
             )
 
         omnifinal_results["status"] = "COMPLETED"
@@ -1446,7 +1448,7 @@ class Deutsche120MEURProductionExecutor:
             ("OVERRIDE_AUTH_ACK", "Override auth/ack global confirmation"),
         ]
 
-        apo_pipeline = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+        apo_pipeline = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 
         release_results = {"steps": [], "apo_pipeline": [], "status": "IN_PROGRESS"}
 
@@ -1474,7 +1476,7 @@ class Deutsche120MEURProductionExecutor:
             logger.info(f"  APO: {state} -> CONFIRMED")
 
         release_results["status"] = "COMPLETED"
-        release_results["final_apo_state"] = "SPENDABLE"
+        release_results["final_apo_state"] = "NOT_EVIDENCED"
         self.results["post_transfer_release"] = release_results
         logger.info("Post-Transfer Release: All 8 steps + APO pipeline completed")
         return release_results

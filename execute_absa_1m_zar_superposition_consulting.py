@@ -668,7 +668,7 @@ def submit_to_production_rail(self, payload):
                 ],
                 "complianceStatus": "COMPLIANT",
                 "riskAssessment": "MEDIUM_RISK",
-                "settlementFinality": "IRREVOCABLE",
+                "settlementFinality": "NOT_EVIDENCED",
                 "amlStatus": "CLEARED",
                 "sanctionsCheck": "PASSED",
             },

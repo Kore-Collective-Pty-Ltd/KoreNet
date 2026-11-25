@@ -785,7 +785,7 @@ def sweep_residual_balance(ctx: ClosureContext) -> None:
         if v_rec.get("ok") and isinstance(v_rec.get("body"), dict):
             vapo = v_rec["body"].get("apoState") or ""
             if vapo in ("SPENDABLE", "SETTLED", "POSTED"):
-                ctx.sweep_status = "SETTLED"
+                ctx.sweep_status = "UNCONFIRMED_NOT_EVIDENCED"
     else:
         ctx.sweep_status = "FAILED"
         logger.warning(

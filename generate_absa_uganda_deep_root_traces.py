@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 Generate Deep Root Trace PDFs for ABSA Uganda Payments
 -------------------------------------------------------
@@ -394,7 +396,7 @@ def generate_deep_root_trace_pdf(payment_data: dict, is_ncd: bool = False, is_pe
     if is_pending:
         l3_status = "PENDING"
     else:
-        l3_status = "COMPLETED"
+        l3_status = "UNVERIFIED"
     
     l3_data = [
         ["Trace Point", "System", "Status", "Timestamp"],

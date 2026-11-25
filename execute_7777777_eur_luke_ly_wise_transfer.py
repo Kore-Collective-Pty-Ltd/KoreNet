@@ -531,7 +531,7 @@ def execute_eur_wise_transfer():
         f"WIRE-CONF-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
 
-    transfer_details["final_status"] = "COMPLETED"
+    transfer_details["final_status"] = "UNCONFIRMED"
     transfer_details["completion_timestamp"] = datetime.datetime.now(
         timezone.utc
     ).isoformat()

@@ -905,8 +905,8 @@ class EntryToEntrySettlement:
             )
 
             final_status_data = {
-                "final_status": "CONFIRMED",
-                "settlement_status": "SETTLED",
+                "final_status": "UNCONFIRMED",
+                "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "finality_timestamp": datetime.datetime.now(
                     datetime.timezone.utc
                 ).isoformat(),
@@ -1002,11 +1002,11 @@ class EntryToEntrySettlement:
                 },
                 "settlement_details": {
                     "settlement_type": "T+0",
-                    "settlement_status": "SETTLED",
+                    "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                     "settlement_timestamp": datetime.datetime.now(
                         datetime.timezone.utc
                     ).isoformat(),
-                    "final_status": "CONFIRMED",
+                    "final_status": "UNCONFIRMED",
                 },
                 "double_entry_bookkeeping": {
                     "debit_entry": {
@@ -1040,7 +1040,7 @@ class EntryToEntrySettlement:
                         datetime.timezone.utc
                     ).isoformat(),
                     "funds_visibility": "VISIBLE",
-                    "funds_spendability": "SPENDABLE",
+                    "funds_spendability": "NOT_EVIDENCED",
                     "balance_updated": True,
                 },
             }

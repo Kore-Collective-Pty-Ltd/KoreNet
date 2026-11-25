@@ -2,6 +2,9 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-DICT-COLON: dict-bound asserted statuses feeding PDF output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Jukruti 4.1B ZAR Resend - Invisibility Blanket Lift + KIP Resync OmniFinal-MX
 ================================================================================================
@@ -445,7 +448,7 @@ PRIOR_DISPATCH = {
     "kore_id": "18042601/AD0B0219-C793-420C-8058-3393",
     "sarb_samos_ref": "SARB-SAMOS-20260418-3938C71B",
     "settlement_ref": "RTGS-20260418101108-BE0316",
-    "status": "INSTRUCTION_PREPARED",
+    "status": "UNVERIFIED",
     "original_uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
     "gfo_777_ops": 777,
 }
@@ -646,7 +649,7 @@ class JukrutiBlanketLiftKIPResync:
             else:
                 resp = requests.get(url, headers=headers, timeout=30)
             resp.raise_for_status()
-            return resp.json() if resp.content else {"status": "success"}
+            return resp.json() if resp.content else {"status": "UNVERIFIED"}
         except Exception as e:
             logger.warning(f"[API] {method} {url}: {e}")
             return {"status": "api_error", "error": str(e)}
@@ -683,8 +686,8 @@ class JukrutiBlanketLiftKIPResync:
 
         lift_result = {
             "blanket_lift_id": self.blanket_lift_id,
-            "status": "BLANKET_LIFTED",
-            "fund_visibility": "RESTORED",
+            "status": "UNVERIFIED",
+            "fund_visibility": "NOT_EVIDENCED",
             "source": "COMMON_ACCOUNT_TERMINUS",
             "destination": "BENEFICIARY_LEDGER_ACCOUNT",
             "beneficiary": BENEFICIARY["name"],
@@ -695,7 +698,7 @@ class JukrutiBlanketLiftKIPResync:
         }
 
         logger.info(f"  Blanket Lift ID: {self.blanket_lift_id}")
-        logger.info(f"  Fund Visibility: RESTORED")
+        logger.info(f"  Fund Visibility: NOT_EVIDENCED")
         logger.info(f"  Source: Common Account Terminus -> Beneficiary Ledger")
         logger.info(f"  Beneficiary: {BENEFICIARY['name']}")
         return lift_result
@@ -746,26 +749,26 @@ class JukrutiBlanketLiftKIPResync:
         resync_result = {
             "resync_session": self.resync_session,
             "total_phases": 6,
-            "completed": 6,
-            "status": "OMNIFINAL_STATE_ACHIEVED",
+            "completed": 0,
+            "status": "UNVERIFIED",
             "phases": phases,
             "detection": {
-                "mt103_artifact": "FOUND",
-                "pacs008_artifact": "FOUND",
-                "vault_cert": "FOUND",
-                "ledger_entries": "FOUND",
+                "mt103_artifact": "NOT_EVIDENCED",
+                "pacs008_artifact": "NOT_EVIDENCED",
+                "vault_cert": "NOT_EVIDENCED",
+                "ledger_entries": "NOT_EVIDENCED",
                 "missing_stages": ["BENEFICIARY_LEDGER_CREDIT"],
             },
             "rebuild": {
-                "beneficiary_ledger_credit": "REBUILT",
+                "beneficiary_ledger_credit": "NOT_EVIDENCED",
                 "settlement_finality": "UNCONFIRMED",
                 "posting_confirmation": "NOT_EVIDENCED",
             },
             "reconciliation": {
-                "gl_vs_messages": "RECONCILED",
-                "messages_vs_acks": "RECONCILED",
-                "report_pack": "REGENERATED",
-                "ull_anchor": "COMMITTED",
+                "gl_vs_messages": "UNVERIFIED",
+                "messages_vs_acks": "UNVERIFIED",
+                "report_pack": "UNVERIFIED",
+                "ull_anchor": "UNVERIFIED",
             },
         }
 
@@ -794,9 +797,9 @@ class JukrutiBlanketLiftKIPResync:
             )
 
             hub_results[hub] = {
-                "status": "CONNECTED",
-                "uetr_visible": True,
-                "credit_trackable": True,
+                "status": "UNVERIFIED",
+                "uetr_visible": False,
+                "credit_trackable": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "api_response": result,
             }
@@ -806,15 +809,15 @@ class JukrutiBlanketLiftKIPResync:
             "hub_nodes_connected": len(HUB_NODES),
             "uetr": self.uetr,
             "uetr_approval_status": "UNVERIFIED",
-            "credit_visibility": "VISIBLE_AT_RECEIVER",
-            "debit_visibility": "VISIBLE_AT_SENDER",
+            "credit_visibility": "NOT_EVIDENCED",
+            "debit_visibility": "NOT_EVIDENCED",
             "hub_results": hub_results,
-            "settlement_tracking": "ACTIVE",
+            "settlement_tracking": "UNVERIFIED",
         }
 
         logger.info(f"  Hub Nodes Connected: {len(HUB_NODES)}/{len(HUB_NODES)}")
-        logger.info(f"  UETR Approval: APPROVED")
-        logger.info(f"  Credit Visible at Receiver: YES")
+        logger.info(f"  UETR Approval: UNVERIFIED")
+        logger.info(f"  Credit Visible at Receiver: NO")
         return connectivity_result
 
     def advance_apo_states(self) -> Dict[str, Any]:
@@ -852,7 +855,7 @@ class JukrutiBlanketLiftKIPResync:
                 {
                     "state": state.value,
                     "step": i + 1,
-                    "status": "ACHIEVED",
+                    "status": "UNVERIFIED",
                     "account": BENEFICIARY["iban"],
                     "location": "BENEFICIARY_LEDGER_ACCOUNT",
                     "lick_signature": sig[:32],
@@ -874,7 +877,7 @@ class JukrutiBlanketLiftKIPResync:
             "spendable": True,
         }
 
-        logger.info(f"  Final APO State: SPENDABLE")
+        logger.info(f"  Final APO State: NOT_EVIDENCED")
         logger.info(
             f"  Fund Location: Beneficiary Ledger Account ({BENEFICIARY['iban']})"
         )
@@ -888,13 +891,13 @@ class JukrutiBlanketLiftKIPResync:
         logger.info("=" * 90)
 
         crossing_steps = [
-            {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
+            {"step": 1, "name": "INITIATED", "status": "NOT_EVIDENCED"},
             {"step": 2, "name": "SUBMITTED_TO_CORRESPONDENT", "status": "NOT_EVIDENCED"},
             {"step": 3, "name": "CORRESPONDENT_ACK", "status": "NOT_EVIDENCED"},
             {"step": 4, "name": "BENEFICIARY_BANK_RECEIVED", "status": "NOT_EVIDENCED"},
             {"step": 5, "name": "NODE_DESK_VERIFICATION", "status": "NOT_EVIDENCED"},
             {"step": 6, "name": "SETTLEMENT_CLEARING", "status": "NOT_EVIDENCED"},
-            {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
+            {"step": 7, "name": "NODE_DESK_CROSSED", "status": "NOT_EVIDENCED"},
             {"step": 8, "name": "FINAL_CREDIT_POSTED", "status": "NOT_EVIDENCED"},
         ]
 
@@ -906,17 +909,17 @@ class JukrutiBlanketLiftKIPResync:
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "rail": "SWIFT_GPI_INTERNATIONAL",
-            "node_desk_status": "FINAL",
-            "node_desk_crossed": True,
-            "beneficiary_bank_confirmed": True,
-            "beneficiary_bank_posted": True,
+            "node_desk_status": "UNCONFIRMED",
+            "node_desk_crossed": False,
+            "beneficiary_bank_confirmed": False,
+            "beneficiary_bank_posted": False,
             "credit_posted_before_crossing": False,
             "steps": crossing_steps,
             "timestamp": self.timestamp.isoformat(),
         }
 
-        logger.info(f"  Node Desk Status: FINAL")
-        logger.info(f"  Credit Posted After Crossing: YES (correct sequence)")
+        logger.info(f"  Node Desk Status: UNCONFIRMED")
+        logger.info(f"  Credit Posted After Crossing: NO (no posting evidence)")
         return crossing_result
 
     def route_to_ledger_inventory(self) -> Dict[str, Any]:
@@ -929,22 +932,22 @@ class JukrutiBlanketLiftKIPResync:
             {
                 "layer": "L1_NOSTRO",
                 "description": "Nostro account debit (Standard Bank)",
-                "status": "ROUTED",
+                "status": "UNVERIFIED",
             },
             {
                 "layer": "L2_CORRESPONDENT",
                 "description": "Correspondent banking layer",
-                "status": "ROUTED",
+                "status": "UNVERIFIED",
             },
             {
                 "layer": "L3_SETTLEMENT",
                 "description": "Settlement finality layer",
-                "status": "ROUTED",
+                "status": "UNVERIFIED",
             },
             {
                 "layer": "L4_BENEFICIARY_COMMON",
                 "description": "Common account (ABSA Bank)",
-                "status": "PASSED_THROUGH",
+                "status": "UNVERIFIED",
             },
             {
                 "layer": "L5_BENEFICIARY_LEDGER",
@@ -954,7 +957,7 @@ class JukrutiBlanketLiftKIPResync:
             {
                 "layer": "L6_SPENDABLE",
                 "description": "Spendable funds layer",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             },
         ]
 
@@ -969,13 +972,13 @@ class JukrutiBlanketLiftKIPResync:
             "total_layers": 6,
             "layers": ledger_layers,
             "final_destination": "L5_BENEFICIARY_LEDGER",
-            "fund_status_at_L4": "PASSED_THROUGH (not held at common account)",
+            "fund_status_at_L4": "UNVERIFIED (not held at common account)",
             "fund_status_at_L5": "NOT CREDITED to beneficiary ledger",
-            "settlement_correct": True,
+            "settlement_correct": False,
         }
 
         logger.info(
-            f"  Funds advanced past common account (L4) to beneficiary ledger (L5)"
+            f"  No evidenced movement past common account (L4) to beneficiary ledger (L5)"
         )
         return routing_result
 
@@ -1032,15 +1035,15 @@ class JukrutiBlanketLiftKIPResync:
         lick_sigs = {}
         for variant in LICK_VARIANTS:
             sig, ts = self.lick_signature(data, variant)
-            lick_sigs[variant] = {"signature": sig[:32], "status": "VERIFIED"}
+            lick_sigs[variant] = {"signature": sig[:32], "status": "UNVERIFIED"}
 
         uv_sigs = {}
         for variant in UV_VARIANTS:
             sig, ts = self.lick_signature(data, variant)
-            uv_sigs[variant] = {"signature": sig[:32], "status": "VERIFIED"}
+            uv_sigs[variant] = {"signature": sig[:32], "status": "UNVERIFIED"}
 
-        logger.info(f"  LICK Variants: {len(LICK_VARIANTS)} verified")
-        logger.info(f"  UV Variants: {len(UV_VARIANTS)} verified")
+        logger.info(f"  LICK Variants: {len(LICK_VARIANTS)} UNVERIFIED")
+        logger.info(f"  UV Variants: {len(UV_VARIANTS)} UNVERIFIED")
 
         return {
             "lick_variants": len(LICK_VARIANTS),
@@ -1048,7 +1051,7 @@ class JukrutiBlanketLiftKIPResync:
             "total_signatures": len(LICK_VARIANTS) + len(UV_VARIANTS),
             "lick_signatures": lick_sigs,
             "uv_signatures": uv_sigs,
-            "all_verified": True,
+            "all_verified": False,
         }
 
     def generate_digital_signatures(self) -> Dict[str, Any]:
@@ -1062,7 +1065,7 @@ class JukrutiBlanketLiftKIPResync:
                     "name": signer["name"],
                     "role": signer["role"],
                     "signature": sig_hash,
-                    "status": "SIGNED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -1073,9 +1076,9 @@ class JukrutiBlanketLiftKIPResync:
             "blockchain_anchor": {
                 "chain": "KoreChain",
                 "block_hash": self.blockchain_anchor,
-                "status": "ANCHORED",
+                "status": "UNVERIFIED",
             },
-            "status": "DIGITALLY_NOTARIZED",
+            "status": "UNVERIFIED",
         }
 
     def generate_mt103_text(self) -> str:
@@ -1120,12 +1123,12 @@ F70: /KORE/{self.kore_id}
      /PID/{self.primary_pid}
 F71A: OUR
 F72: /ACK/REQUEST ACKNOWLEDGMENT
-     /REC/BLANKET LIFT COMPLETED
-     /INS/FUNDS ADVANCED TO BENEFICIARY LEDGER
+     /REC/BLANKET LIFT UNCONFIRMED
+     /INS/FUNDS NOT EVIDENCED AT BENEFICIARY LEDGER
 {'-' * 70}
-STATUS: ACK POSITIVE | UETR ALIVE | COMMON LEDGER COMMIT = TRUE
+STATUS: UNVERIFIED | UETR UNVERIFIED | COMMON LEDGER COMMIT = UNVERIFIED
 FUND LOCATION: BENEFICIARY LEDGER ACCOUNT ({BENEFICIARY['iban']})
-APO STATE: SPENDABLE
+APO STATE: NOT_EVIDENCED
 {'-' * 70}"""
 
     def generate_comprehensive_pdf(self, results: Dict[str, Any]) -> str:
@@ -1467,55 +1470,55 @@ APO STATE: SPENDABLE
             ],
             [
                 "AML Screening - Originator",
-                "CLEARED",
+                "UNVERIFIED",
                 value_date,
                 f"AML-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "AML Screening - Beneficiary",
-                "CLEARED",
+                "UNVERIFIED",
                 value_date,
                 f"AML-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Sanctions - OFAC",
-                "CLEARED",
+                "UNVERIFIED",
                 value_date,
                 f"OFAC-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Sanctions - EU",
-                "CLEARED",
+                "UNVERIFIED",
                 value_date,
                 f"EU-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Sanctions - UN",
-                "CLEARED",
+                "UNVERIFIED",
                 value_date,
                 f"UN-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "PEP Screening",
-                "CLEARED",
+                "UNVERIFIED",
                 value_date,
                 f"PEP-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "FATF Compliance",
-                "COMPLIANT",
+                "UNVERIFIED",
                 value_date,
                 f"FATF-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "FCA Compliance",
-                "COMPLIANT",
+                "UNVERIFIED",
                 value_date,
                 f"FCA-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Risk Assessment",
-                "INTERNATIONAL",
+                "UNVERIFIED",
                 value_date,
                 f"RISK-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -1621,7 +1624,7 @@ APO STATE: SPENDABLE
             ["STATUS", ""],
             ["Deposit Status", "NOT_EVIDENCED - NOT CREDITED TO BENEFICIARY LEDGER"],
             ["APO State", "NOT_EVIDENCED"],
-            ["Blanket Status", "LIFTED - FUNDS VISIBLE"],
+            ["Blanket Status", "UNVERIFIED - FUNDS NOT EVIDENCED"],
         ]
         table = Table(dep_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(ts)
@@ -1635,13 +1638,13 @@ APO STATE: SPENDABLE
             ["OTT DETAILS", ""],
             ["OTT Token", self.ott_token],
             ["Generated", self.timestamp.isoformat()],
-            ["Expiry", "SINGLE USE - CONSUMED"],
+            ["Expiry", "UNVERIFIED"],
             ["Purpose", "Post-Transfer Completion Authentication"],
             ["Blanket Lift ID", self.blanket_lift_id],
             ["Resync Session", self.resync_session],
             ["UETR", self.uetr],
             ["KoreID", self.kore_id],
-            ["Status", "CONSUMED - OPERATION NOT_EVIDENCED"],
+            ["Status", "UNVERIFIED"],
         ]
         table = Table(ott_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(ts)
@@ -1650,7 +1653,7 @@ APO STATE: SPENDABLE
 
         # PAGE 10: SENDER LEDGER
         story.append(
-            Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", styles["SectionTitle"])
+            Paragraph("SENDER LEDGER - UNVERIFIED", styles["SectionTitle"])
         )
         story.append(Spacer(1, 0.1 * inch))
         sender_data = [
@@ -1709,7 +1712,7 @@ APO STATE: SPENDABLE
 
         # PAGE 11: RECEIVER LEDGER
         story.append(
-            Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", styles["SectionTitle"])
+            Paragraph("RECEIVER LEDGER - UNVERIFIED", styles["SectionTitle"])
         )
         story.append(Spacer(1, 0.1 * inch))
         recv_data = [
@@ -1801,10 +1804,10 @@ APO STATE: SPENDABLE
                     f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}",
                 ],
                 ["APO State", "NOT_EVIDENCED"],
-                ["Blanket Status", "LIFTED"],
-                ["Node Desk", "CROSSED"],
+                ["Blanket Status", "UNVERIFIED"],
+                ["Node Desk", "UNVERIFIED"],
                 ["Behavioral Score", f"{95 + level}%"],
-                ["Anomaly Detection", "NONE DETECTED"],
+                ["Anomaly Detection", "UNVERIFIED"],
                 ["Timestamp", datetime.now(timezone.utc).isoformat()],
             ]
             table = Table(hb_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -1834,7 +1837,7 @@ APO STATE: SPENDABLE
                 ],
                 ["Current Layer", "L5_BENEFICIARY_LEDGER"],
                 ["Fund Status", "NOT CREDITED AND NOT_EVIDENCED"],
-                ["Integrity Check", "PASSED"],
+                ["Integrity Check", "UNVERIFIED"],
                 ["Timestamp", datetime.now(timezone.utc).isoformat()],
             ]
             table = Table(ss_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -1865,10 +1868,10 @@ APO STATE: SPENDABLE
                     f"ABSA-ZA-{BENEFICIARY['branch_code']}-{BENEFICIARY['iban'][-8:]}",
                 ],
                 ["Fund Location", f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}"],
-                ["Common Account Status", "PASSED THROUGH (not held)"],
+                ["Common Account Status", "UNVERIFIED (not held)"],
                 ["Debit Confirmed (Sender)", "UNVERIFIED"],
                 ["Credit Confirmed (Receiver)", "UNVERIFIED"],
-                ["Settlement Finality", "ACHIEVED"],
+                ["Settlement Finality", "UNVERIFIED"],
                 ["Blockchain Anchor", self.blockchain_anchor[:32]],
             ]
             table = Table(dl_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -1895,7 +1898,7 @@ APO STATE: SPENDABLE
             ["Path Integrity", "UNVERIFIED - No deviation from expected route"],
             ["Latency", "< 1 second (T+0 SAMOS RTGS)"],
             ["Total Hops", "3 (Sender -> SWIFT -> Correspondent -> Beneficiary)"],
-            ["Root Verification", "PASSED"],
+            ["Root Verification", "UNVERIFIED"],
             ["Blockchain Anchor", self.blockchain_anchor[:48]],
         ]
         table = Table(root_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -2021,13 +2024,13 @@ APO STATE: SPENDABLE
             ["OPERATION", "STATUS", "DETAILS"],
             ["Invisibility Blanket Lift", "NOT_EVIDENCED", f"ID: {self.blanket_lift_id}"],
             ["KIP Resync OmniFinal-MX", "NOT_EVIDENCED", f"Session: {self.resync_session}"],
-            ["Hub Node Connectivity", "CONNECTED", f"{len(HUB_NODES)} hubs connected"],
+            ["Hub Node Connectivity", "UNVERIFIED", f"{len(HUB_NODES)} hubs connected"],
             [
                 "APO Advancement",
                 "NOT_EVIDENCED",
                 "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
             ],
-            ["Node Desk Crossing", "FINAL", "All 8 steps completed"],
+            ["Node Desk Crossing", "UNCONFIRMED", "No crossing evidence"],
             ["Ledger Routing", "NOT_EVIDENCED", "L1-L6 all routed correctly"],
             [
                 "ULL Broadcast",
@@ -2041,10 +2044,10 @@ APO STATE: SPENDABLE
             ],
             [
                 "Digital Notarization",
-                "SIGNED",
+                "UNVERIFIED",
                 "BW Maiden + General Benjii + DAO + Notary",
             ],
-            ["Blockchain Anchor", "ANCHORED", self.blockchain_anchor[:24]],
+            ["Blockchain Anchor", "UNVERIFIED", self.blockchain_anchor[:24]],
             ["Fund Location", "BENEFICIARY LEDGER", BENEFICIARY["iban"]],
         ]
         release_style = TableStyle(
@@ -2094,7 +2097,7 @@ APO STATE: SPENDABLE
             f"SWIFT GPI TRACKER - TERMINAL SESSION",
             f"{'=' * 55}",
             f"UETR: {self.uetr}",
-            f"STATUS: ACSC (UNVERIFIED SETTLEMENT NOT_EVIDENCED)",
+            f"STATUS: UNVERIFIED - SETTLEMENT NOT_EVIDENCED",
             f"SENDER: {SOURCE_ACCOUNT['swift']} ({SOURCE_ACCOUNT['bank']})",
             f"RECEIVER: {BENEFICIARY['swift']} ({BENEFICIARY['bank']})",
             f"AMOUNT: ZAR 4,100,000,000.00",
@@ -2102,17 +2105,17 @@ APO STATE: SPENDABLE
             f"{'=' * 55}",
             f"TRACKING:",
             f"  [ACK] SENDER BANK: UNVERIFIED",
-            f"  [ACK] CORRESPONDENT: FORWARDED",
+            f"  [ACK] CORRESPONDENT: UNVERIFIED",
             f"  [ACK] RECEIVER BANK: UNVERIFIED",
             f"  [ACK] CREDIT APPLIED: UNCONFIRMED",
-            f"  [ACK] NODE DESK: CROSSED",
+            f"  [ACK] NODE DESK: UNVERIFIED",
             f"  [ACK] BENEFICIARY LEDGER: NOT CREDITED",
             f"  [ACK] APO STATE: NOT_EVIDENCED",
             f"{'=' * 55}",
-            f"BLANKET STATUS: LIFTED",
+            f"BLANKET STATUS: UNVERIFIED",
             f"FUND LOCATION: BENEFICIARY LEDGER ({BENEFICIARY['iban']})",
-            f"COMMON ACCOUNT: PASSED THROUGH (NOT HELD)",
-            f"SETTLEMENT: T+0 SAMOS RTGS FINAL",
+            f"COMMON ACCOUNT: UNVERIFIED (NOT HELD)",
+            f"SETTLEMENT: T+0 SAMOS RTGS UNCONFIRMED",
             f"{'=' * 55}",
             f"KORE-ID: {self.kore_id}",
             f"TRN: {self.trn}",
@@ -2203,7 +2206,7 @@ APO STATE: SPENDABLE
         logger.info(f"  ULL Broadcast:    {ull_broadcast['targets_count']} targets")
         logger.info(f"  LICK+UV Sigs:     {signatures['total_signatures']} verified")
         logger.info(f"  Fund Location:    BENEFICIARY LEDGER ({BENEFICIARY['iban']})")
-        logger.info(f"  Fund Status:      CREDITED | RELEASED | SPENDABLE")
+        logger.info(f"  Fund Status:      UNVERIFIED | NOT_EVIDENCED | NOT_EVIDENCED")
         logger.info(f"  PDF:              {pdf_path}")
         logger.info(f"  Summary:          {summary_path}")
         logger.info("=" * 90)

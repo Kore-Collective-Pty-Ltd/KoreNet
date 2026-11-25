@@ -1914,7 +1914,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
     tracking_events = [
         {
             "sequence": 1,
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "status_description": "AcceptedSettlementCompleted",
             "timestamp": (TIMESTAMP - timedelta(seconds=10)).isoformat(),
             "bank": SOURCE_ACCOUNT["bank"],

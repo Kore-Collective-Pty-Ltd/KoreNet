@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Kore Collective Pty Ltd - Sovereign Treasury Creation Script
 Banks: Xapo Bank, Wise, Revolut
@@ -470,7 +473,7 @@ def sync_to_koreledger(treasury: Dict) -> Dict:
             for acc in treasury["accounts"]
         ],
         "sync_timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     return ledger_entry
 
@@ -485,17 +488,17 @@ def sync_to_globalledger(treasury: Dict) -> Dict:
         "ull_broadcast": {
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:8].upper()}",
             "hubs": [
-                {"hub": "ULL-EMEA", "status": "DELIVERED"},
-                {"hub": "ULL-APAC", "status": "DELIVERED"},
-                {"hub": "ULL-AMERICAS", "status": "DELIVERED"},
-                {"hub": "ULL-AFRICA", "status": "DELIVERED"},
-                {"hub": "ULL-OCEANIA", "status": "DELIVERED"},
-                {"hub": "ULL-GLOBAL", "status": "DELIVERED"},
+                {"hub": "ULL-EMEA", "status": "UNVERIFIED"},
+                {"hub": "ULL-APAC", "status": "UNVERIFIED"},
+                {"hub": "ULL-AMERICAS", "status": "UNVERIFIED"},
+                {"hub": "ULL-AFRICA", "status": "UNVERIFIED"},
+                {"hub": "ULL-OCEANIA", "status": "UNVERIFIED"},
+                {"hub": "ULL-GLOBAL", "status": "UNVERIFIED"},
             ],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "sync_timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     return global_entry
 
@@ -507,16 +510,16 @@ def execute_vault_release_workflow(treasury: Dict) -> Dict:
         "treasury_id": treasury["treasury_id"],
         "vault_id": treasury["vault_id"],
         "steps": [
-            {"step": "VAULT_INITIALIZATION", "status": "COMPLETED"},
-            {"step": "CREDIT_LINE_MERGE", "status": "COMPLETED"},
-            {"step": "ACCOUNT_ACTIVATION", "status": "COMPLETED"},
+            {"step": "VAULT_INITIALIZATION", "status": "NOT_EVIDENCED"},
+            {"step": "CREDIT_LINE_MERGE", "status": "NOT_EVIDENCED"},
+            {"step": "ACCOUNT_ACTIVATION", "status": "NOT_EVIDENCED"},
             {"step": "CARD_ISSUANCE", "status": "COMPLETED"},
             {"step": "OPENBANKING_SYNC", "status": "COMPLETED"},
-            {"step": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
+            {"step": "MASTER_VAULT_SYNC", "status": "NOT_EVIDENCED"},
             {"step": "PRODUCTION_DEPLOYMENT", "status": "COMPLETED"},
         ],
         "completed_at": datetime.now(timezone.utc).isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     return workflow
 

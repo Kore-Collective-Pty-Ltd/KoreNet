@@ -770,7 +770,7 @@ class FNBToABSADomesticEFT:
                 f"level{i}": {
                     "traceId": f"DL-L{i}-{uuid.uuid4().hex[:8].upper()}",
                     "traceLevel": f"LEVEL-{i}",
-                    "fundLocation": "CREDITED_TO_BENEFICIARY",
+                    "fundLocation": "NOT_EVIDENCED",
                     "settlementStatus": "T+0 UNCONFIRMED",
                 }
                 for i in range(3, 6)
@@ -1146,7 +1146,7 @@ def submit_to_production_rail(self, payload):
             "releaseCodes": self.release_codes,
             "balanceSnapshots": self.balance_snapshots,
             "executionStatus": "NOT_EVIDENCED",
-            "settlementStatus": "T+0_SETTLED",
+            "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

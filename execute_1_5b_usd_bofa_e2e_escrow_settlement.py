@@ -930,7 +930,7 @@ class BofA1_5BUSDSettlement:
             broadcast_id = f"ULLB-{target}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             broadcast_results[target] = {
                 "broadcast_id": broadcast_id,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             logger.info(f"   Broadcast to {target}: {broadcast_id}")

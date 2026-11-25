@@ -883,7 +883,7 @@ class SamosAutonomousOrchestrator:
             "credit_account": f"SARB-{beneficiary['swift_bic'][:4]}-SETTLEMENT",
             "amount": str(amount),
             "settlement_time": self.timestamp.isoformat(),
-            "finality": "IRREVOCABLE",
+            "finality": "UNCONFIRMED_NOT_EVIDENCED",
             "status": SamosSettlementStatus.UNCONFIRMED.value,
         }
 
@@ -944,7 +944,7 @@ class SamosAutonomousOrchestrator:
             "post_notification": post_notification,
             "quantum_handshake": quantum_handshake,
             "status": "SAMOS_SETTLEMENT_COMPLETE",
-            "finality": "IRREVOCABLE",
+            "finality": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -1620,11 +1620,11 @@ T+0 IMMEDIATE SAMOS RTGS - TREASURY PRIORITY
             "operator": "South African Reserve Bank",
             "clearing_system": "SAMOS (South African Multiple Option Settlement)",
             "status": "NODE_DESK_CROSSED",
-            "node_desk_status": "FINAL",
+            "node_desk_status": "UNCONFIRMED",
             "node_desk_crossed_at": self.timestamp.isoformat(),
             "beneficiary_bank_confirmed": True,
             "beneficiary_bank_posted": True,
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "NOT_EVIDENCED",
             "steps": [
                 {
                     "step": 1,
@@ -3088,7 +3088,7 @@ REFERENCES:
             "lick_authentication": {
                 "variants_authenticated": len(lick_signatures),
                 "variants": list(lick_signatures.keys()),
-                "status": "ALL_VARIANTS_AUTHENTICATED",
+                "status": "UNCONFIRMED",
             },
             "uv_modes": {
                 "modes_activated": len(uv_signatures),
@@ -3120,7 +3120,7 @@ REFERENCES:
                 BENEFICIARY["bank_name"], uetr
             )["reference"],
             "node_desk_crossed": True,
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "NOT_EVIDENCED",
             "pdf_path": pdf_path,
             "output_directory": str(self.output_dir),
             "timestamp": self.timestamp.isoformat(),

@@ -528,7 +528,7 @@ def broadcast_to_ull(auth_token, transfer_id, vault_id):
             "KoreRouter",
             "KoreSettlement",
         ],
-        "completionStatus": "RELEASED",
+        "completionStatus": "RELEASE_UNCONFIRMED",
     }
 
     logger.info(f"ðŸ“¡ Broadcasting to ULL for transfer {transfer_id}...")

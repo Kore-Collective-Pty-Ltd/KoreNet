@@ -1,6 +1,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Complete evidence packs + standalone POPs for the two 7,777,777.77 legs.
 
@@ -409,7 +411,7 @@ def build_pack(leg, out_path):
     s.append(Paragraph("8. VERIFICATION", section))
     s.append(Paragraph(
         f"Verify state: settlement_transactions WHERE uetr='{leg['uetr']}' → "
-        f"status=SETTLED, gl_posted=true. Confirmations: settlement.inward_confirmations "
+        f"status=UNCONFIRMED, gl_posted=true. Confirmations: settlement.inward_confirmations "
         f"WHERE uetr='{leg['uetr']}' → MT910 NOT CREDITED. Documents re-derivable via "
         f"POST /api/v1/BankBridge/&lt;doc&gt;/retrieve with uetr={leg['uetr']}.", body))
 
