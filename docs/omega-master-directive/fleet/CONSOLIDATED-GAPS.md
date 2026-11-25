@@ -754,6 +754,54 @@ provider `success`→`AVAILABLE` capped at `COMPLETED`.
   (conservative remainder).
 - Owner-gated items unchanged.
 
+## Wave-19 remediation (commit `9e74f1c557`, 342 files — on `feat/kcm1-payroll-readiness-runbook`)
+
+NOTE: parallel session branched `feat/kcm1-payroll-readiness-runbook`
+from `fix/omega-portal-img` at `f3876333a5`; wave-18+ commits live on
+the kcm1 branch interleaved with the parallel session's work.
+
+**Closed:**
+- **COMPLETED-literal atomic migration** — the ~880-literal/~312-file
+  load-bearing class W18 deferred: A–M half 161 files (71 bank
+  scaffolds→NOT_EVIDENCED, 90 substantive UNCONFIRMED/COMPLETED_LOCAL,
+  9 atomic consumer updates + sibling `*_status` keys); N–Z half 158
+  files (118 scaffolds→NOT_EVIDENCED, ~47→COMPLETED_LOCAL, 7→UNCONFIRMED,
+  2→NOT_PERFORMED, 8 atomic pairs). All `py_compile` clean.
+- **Micro-residuals** — 12 JSON sinks wrapped `_w12_defabricate`
+  (9 files); hardcoded fabrications relabelled; STAMPED_AND_SEALED
+  paired test fix (10/10); crm-portal `apo_transitions` de-fabricated;
+  `_seed_sync_tables` NULL drift + `uetr_search` fail-closed consumer;
+  3 JSON fixtures relabelled; **ACK provenance gate** —
+  `ack_reference_in_dispatch_response()` requires ACKs to appear in
+  real rail response fields.
+
+**W19-FINAL-AUDIT verified end-state:**
+- 12,619 `*.py` compile, **0 failures**.
+- Guard coverage **1,353 files / 17,862 markers**; W12-list 1,002/1,046.
+- Residual fabrication: **~25–45 genuine sites / ~20–30 files**
+  (claim_ctx sites fell 707→394, −44% since W16). Verified examples:
+  unconditional BANK-ISSUED stamps in 4 `generate_*_payment_documents_
+  txt_zip.py`, hardcoded `finality_hash`/`confirmation_code` in 2
+  Scripts, `ack_status="CREDITED"` in `ici/parsers.py:186`.
+- Tests: ~541/546 pass; 5 stable stale-assertion failures documented
+  (test_payroll_finality_credit ×3, payroll_live_rail_arming,
+  kcm1_frontend_bootstrap_contract).
+
+**Remaining (final residue — all documented):**
+- ~25–45 genuine residual sites / ~20–30 files (BANK-ISSUED stamps,
+  hardcoded hashes/codes, unconditional ack_status).
+- ~11 SPENDABLE payload-target fields for owner review.
+- Non-`status` boolean claims observed (`beneficiary_notified: True`,
+  `aml_status: "CLEARED"`) — W18-BOOL remainder class.
+- MSSQL `sync_ledger_schema.py` seed twin still minting SYNCED/0,0;
+  crm-portal DB-layer apo timestamps; schwab unconditional literals;
+  `*_STAMPED_SEALED` artifact filenames.
+- External-schema note: new labels flow into JSON docs/SQL/ULL payloads;
+  pre-existing generated artifacts retain old labels.
+- Owner-gated items unchanged (deploy apply, desk decisions, grants,
+  DSN/secrets, hardcoded PG credentials, Untitled-1.py, evidence
+  channel for BeneficiaryCredit).
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
