@@ -6,7 +6,7 @@ public static class TeamsApprovalDatabaseTarget
 {
     /// <summary>
     /// Detects a SqlClient-format connection string (Azure SQL / MSSQL), which
-    /// uses Server=/Initial Catalog=/User ID= keywords that Npgsql cannot parse.
+    /// uses Server=/Initial Catalog=/User ID= keywords for the approved SQL target.
     /// </summary>
     public static bool IsSqlServerFormat(string connectionString)
         => connectionString.Contains("Initial Catalog", StringComparison.OrdinalIgnoreCase)
