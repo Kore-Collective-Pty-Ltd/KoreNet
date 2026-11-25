@@ -251,7 +251,11 @@ def _from_legs(
     elif not missing_legs and states and all(s == LegState.PROVEN for s in states):
         a.status = DimensionStatus.VERIFIED
         a.assurance = _assurance(proving)
-    elif not missing_legs and states and all(s in (LegState.PROVEN, LegState.RESTRICTED) for s in states):
+    elif (
+        not missing_legs
+        and states
+        and all(s in (LegState.PROVEN, LegState.RESTRICTED) for s in states)
+    ):
         a.status = DimensionStatus.RESTRICTED
         a.assurance = _assurance(proving)
     elif not missing_legs and states and all(s == LegState.UNAVAILABLE for s in states):
