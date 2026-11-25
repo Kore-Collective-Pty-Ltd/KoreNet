@@ -24,20 +24,17 @@ namespace PaymentFinality.Module.Services
     public class PaymentFinalityService : IPaymentFinalityService
     {
         private readonly PaymentFinalityDbContext _dbContext;
-        private readonly IPostingSentinelService _postingSentinel;
         private readonly IBookingClassificationService _bookingClassification;
         private readonly IReconciliationEngineService _reconciliationEngine;
         private readonly ILogger<PaymentFinalityService> _logger;
 
         public PaymentFinalityService(
             PaymentFinalityDbContext dbContext,
-            IPostingSentinelService postingSentinel,
             IBookingClassificationService bookingClassification,
             IReconciliationEngineService reconciliationEngine,
             ILogger<PaymentFinalityService> logger)
         {
             _dbContext = dbContext;
-            _postingSentinel = postingSentinel;
             _bookingClassification = bookingClassification;
             _reconciliationEngine = reconciliationEngine;
             _logger = logger;
