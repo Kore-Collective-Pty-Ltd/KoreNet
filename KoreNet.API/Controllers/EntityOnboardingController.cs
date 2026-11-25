@@ -21,6 +21,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/entity")]
+    [Authorize]
     public class EntityOnboardingController : ControllerBase
     {
         private readonly FabricDbContext _db;
