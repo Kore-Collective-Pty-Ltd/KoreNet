@@ -73,11 +73,22 @@
     "amlGetReport": "mcp-aml-intelligence aml_getReport -> 200, subjectCount=13, all CLEAR, LICK-SHA256 signed (was 502)",
     "liveFeedPublic": "GET https://api.korenet.cloud/api/v1/sanc/snapshot with fleet JWT -> 200, 126KB live payload (parties+watchlist)"
   },
+  "addendum": {
+    "generatedAt": "2026-11-25T10:25:00Z",
+    "trigger": "sanc_getReport / aml_getReport returned 502 UPSTREAM_UNREACHABLE after korenet-api re-roll",
+    "rootCause": "Transient, self-healing. The C# SanctionsWatchlistFeed fetches OFAC SDN / UN SC / EU FSF synchronously on first request per pod (6h cache). Freshly rolled korenet-api pods had cold caches; the first upstream GET exceeded the omega30 services' SANC_UPSTREAM_TIMEOUT_SECONDS=10 budget -> httpx timeout -> UPSTREAM_UNREACHABLE. Once warm, in-cluster and public GETs return 200 in ~0.3s (126KB payload).",
+    "resolution": "Warmed both korenet-api pods via repeated in-cluster GETs; re-verified sanc_getReport (13 parties CLEAR, LICK-signed) and aml_getReport (13 subjects CLEAR, LICK-signed) -> 200.",
+    "registryRepublish": "Re-published fresh sanc + aml payloads into the FastAPI domain_snapshots registry (PUT /api/v1/{sanc,aml}/snapshot on korenet-infrastructure-fastapi:8000, updatedBy=snapshot-publisher) so the registry fallback is no longer the stale 09:42Z point-in-time copy.",
+    "durabilityFinding": "default/korenet-api is NOT managed by ArgoCD: the korenet-akskoreneet Application destination namespace is 'korenet' (not 'default') and the Deployment carries no argocd tracking annotations. The digest pin sha256:2f47f985 is therefore stable against GitOps sync; the only re-assertion risk is the fleet image pipeline that previously flipped the tag to 20261125-75d4940f7b. Current live state re-verified: deploy korenet-api @ sha256:2f47f985, both pods attest imageID.",
+    "routingNote": "Public GET https://api.korenet.cloud/api/v1/sanc/snapshot returns the C# controller payload shape (keys: parties, watchlist, capturedAt — no correlationId envelope), confirming the live C# feed is authoritative on the public path; the registry copy is shadowed fallback only."
+  },
   "followUps": [
     "Register governed rollout runbooks for korenet/korenet-akskoreneet-wise and default/korenet-api so future image updates use the gated path (gap forced direct kubectl).",
     "Persist the /api/v1/sanc + /api/v1/aml ingress paths in the korenet-api helm chart source (currently live-only patch).",
     "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001 should be used for future ApplicationSet repins to retain audit receipts.",
     "Other 28 intel domains remain unpublished in the domain_snapshots registry (SNAPSHOT_NOT_PUBLISHED) — producers needed per domain if their getReport tools are required.",
-    "Registry-published sanc/aml snapshots are shadowed by the live C# feed on those two paths; republish or remove if routing is ever reverted."
+    "Registry-published sanc/aml snapshots are shadowed by the live C# feed on those two paths; republish or remove if routing is ever reverted.",
+    "Consider pre-warming the SanctionsWatchlistFeed cache at startup (or async background refresh) so the first request after a rollout cannot exceed the 10s upstream timeout.",
+    "Consider a scheduled publisher (CronJob) for domain_snapshots if registry-fallback freshness matters for the remaining intel domains."
   ]
 }
