@@ -94,7 +94,8 @@
       "Other 28 intel domains remain unpublished in the domain_snapshots registry (SNAPSHOT_NOT_PUBLISHED) — producers needed per domain if their getReport tools are required.",
       "Registry-published sanc/aml snapshots are shadowed by the live C# feed; republish or remove if routing is ever reverted.",
       "Consider a scheduled publisher (CronJob) for domain_snapshots if registry-fallback freshness matters for the remaining intel domains.",
-      "deployguard admission webhook still denies the executor self-rollout Job (lease lookup 404); the canonical deploy_runbook_executor.py path works but the runbook's Job-based apply cannot self-patch — known gap to fix in the runbook or webhook."
+      "deployguard admission webhook still denies the executor self-rollout Job (lease lookup 404); FIXED in source via PR #8600 — the Job now acquires runbook-executor-deploy-lock and stamps deploy.korenet/lock-holder on every write. RBAC applied live (leases create + named-lease verbs verified via can-i). Takes effect on the next executor image build + self-rollout; until then deploy_runbook_executor.py remains the working path.",
+      "Scheduled domain_snapshots republish — CLOSED via PR #8599: Scripts/publish_intel_snapshots.py + CronJob intel-snapshot-publisher (*/15 * * * *, default ns) applied live and verified via manual Job; persists sanc+aml registry freshness."
     ]
   },
   "followUps": [
