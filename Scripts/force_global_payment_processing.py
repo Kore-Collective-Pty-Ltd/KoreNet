@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Force Global Payment Processing Script
 =======================================
@@ -2341,7 +2348,7 @@ class ForceGlobalProcessor:
                     "op": op["op"],
                     "name": op["name"],
                     "description": op["desc"],
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 gfo_results.append(op_result)

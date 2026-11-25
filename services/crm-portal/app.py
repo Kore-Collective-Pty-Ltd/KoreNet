@@ -15097,11 +15097,11 @@ def fund_card_via_pasa(card_id: str):
           "card_balance_after": 10000000.0,
           "vault_balance_before": 100000000000.0,
           "vault_balance_after": 99990000000.0,
-          "pasa_rail_crossed": true,
-          "node_desk_status": "NOT_EVIDENCED",
+          "pasa_rail_crossed": false,
+          "node_desk_status": "UNVERIFIED",
           "apo_state": "NOT_EVIDENCED",
-          "apo_transitions": { "VISIBLE": "...", "DEPENDABLE": "...",
-                               "AVAILABLE": "...", "SPENDABLE": "..." },
+          "apo_transitions": { "VISIBLE": null, "DEPENDABLE": null,
+                               "AVAILABLE": null, "SPENDABLE": null },
           "sovereign_stack": { ... },
           "korechain_anchor": "...",
           "correlation_id": "..."
@@ -15357,14 +15357,21 @@ def fund_card_via_pasa(card_id: str):
                     "vault_balance_before": vault_balance_before,
                     "vault_balance_after": vault_balance_before - amount,
                     "pasa_rail_crossed": False,
-                    "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                    # W19-MICRO truthNote: no PASA/node-desk crossing evidence
+                    # exists (pasa_rail_crossed=False), so no crossing
+                    # timestamp is evidenced — was a locally minted now().
+                    "pasa_crossing_timestamp": None,
                     "node_desk_status": "UNVERIFIED",
                     "apo_state": "NOT_EVIDENCED",
                     "apo_transitions": {
-                        "VISIBLE": apo_visible_at.isoformat(),
-                        "DEPENDABLE": apo_dependable_at.isoformat(),
-                        "AVAILABLE": apo_available_at.isoformat(),
-                        "SPENDABLE": apo_spendable_at.isoformat(),
+                        # W19-MICRO truthNote: the 4-state APO progression was
+                        # previously asserted unconditionally with locally
+                        # minted timestamps. No rail evidence exists, so no
+                        # transition time is evidenced — None, not a claim.
+                        "VISIBLE": None,
+                        "DEPENDABLE": None,
+                        "AVAILABLE": None,
+                        "SPENDABLE": None,
                     },
                     "sovereign_stack": sovereign_stack,
                     "korechain_anchor": korechain_anchor,

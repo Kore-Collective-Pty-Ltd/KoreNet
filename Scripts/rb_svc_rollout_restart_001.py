@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 RB-SVC-ROLLOUT-RESTART-001 — governed rollout-restart of allowlisted degraded
 services. Closes the BLOCKED_UNSUPPORTED_SERVICE gap in
@@ -191,7 +198,7 @@ def main() -> int:
         "runbookId": RUNBOOK_ID,
         "correlationId": ctx["correlationId"],
         "timestamp": utc_now_iso(),
-        "status": "COMPLETED" if not failures else "FAILED",
+        "status": "COMPLETED_LOCAL" if not failures else "FAILED",
         "serviceId": service_id,
         "reason": reason,
         "restarted": restarted,

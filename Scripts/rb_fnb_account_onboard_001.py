@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Onboard a new FNB account: create its vault, pairing, and link atomically.
 
 This is the create path, not the repair path. It refuses to touch an account
@@ -366,7 +373,7 @@ def main() -> None:
         connection.commit()
 
     print(json.dumps({
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
         "vaultId": vault_id,
