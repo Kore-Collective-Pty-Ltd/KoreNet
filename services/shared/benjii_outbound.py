@@ -333,7 +333,7 @@ class SqlMcpReader:
             },
         }
         envelope: Optional[Dict[str, Any]] = None
-        for attempt in range(2):
+        for attempt in range(4):
             if not self._session_id:
                 self._open_session(cid)
             try:
@@ -341,8 +341,14 @@ class SqlMcpReader:
                     envelope = self._parse_body(resp)
                 break
             except urllib.error.HTTPError as exc:
-                if exc.code == 404 and attempt == 0:
-                    self._session_id = None
+                if exc.code == 404:
+                    # mcp-sql binds the MCP session asynchronously: the first
+                    # tools/call on a fresh session can 404 "Session not found"
+                    # once, then succeed on the SAME session. Retry the same
+                    # session first; only rotate to a fresh session if it
+                    # keeps failing.
+                    if attempt % 2 == 1:
+                        self._session_id = None
                     continue
                 raise SqlMcpError(
                     f"sql-mcp HTTP {exc.code}: {exc.reason}"
