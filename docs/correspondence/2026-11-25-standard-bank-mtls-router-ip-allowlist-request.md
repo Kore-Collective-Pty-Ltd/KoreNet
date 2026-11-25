@@ -17,6 +17,19 @@ the trusted-topology profile.
 
 ## Egress IPs to allowlist
 
+### Dedicated Standard Bank edge node (provisioned 2026-11-25 — **preferred for this corridor**)
+
+| IP | Purpose | Region |
+|---|---|---|
+| **4.221.90.15** | KoreNet EdgeNode VM `vm-edge-standardbank-southafricanorth` — dedicated Standard Bank corridor egress (static Standard SKU public IP, Azure South Africa North). All bank-bound payment traffic for this corridor originates here. | Azure South Africa North |
+
+This edge node is the intended source for the H2H ISO 20022 and open-banking
+calls listed below. It is deployed in the KoreNet Standard Bank edge VNet
+(`rg-korenet-edge-standard-bank-production`), peered to the KoreNet banks
+cluster, and terminates a WireGuard upstream tunnel into KoreNet core
+(tunnel `10.13.13.0/24`). Live-verified egress 2026-11-25: `api.ipify.org`
+returns **4.221.90.15**.
+
 ### Dedicated South Africa static egress (preferred — source-locked to KoreNet production)
 
 | IP | Purpose | Region |
@@ -77,6 +90,10 @@ PingFederate IdP:
    service identity, or exempt our allowlisted IPs from the Access policy.
 
 ## Traffic profile
+
+All traffic below originates from the dedicated edge node **4.221.90.15**
+(South Africa North), falling back to the cluster egress IPs only if the edge
+node is unavailable.
 
 - `POST /as/token.oauth2` — OAuth2 client-credentials token (scope: payments, accounts, host_to_host)
 - `POST /open-banking/v3.1/payments/pacs008/initiate` — ISO 20022 pacs.008.001.08 credit transfers (ZAR)
