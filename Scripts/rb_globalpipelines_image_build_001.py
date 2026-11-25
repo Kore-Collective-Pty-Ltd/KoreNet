@@ -176,18 +176,33 @@ def github_request(
     request.add_header("X-GitHub-Api-Version", GITHUB_API_VERSION)
     if body is not None:
         request.add_header("Content-Type", "application/json")
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            response_body = response.read()
-            if response.status not in expected_statuses:
-                raise RunbookError(
-                    f"GitHub API returned unexpected HTTP {response.status}", 12
-                )
-            return response.status, response_body
-    except urllib.error.HTTPError as error:
-        raise RunbookError(f"GitHub API returned HTTP {error.code}", 12) from error
-    except urllib.error.URLError as error:
-        raise RunbookError("GitHub API request failed", 12) from error
+    retryable_codes = {429, 500, 502, 503, 504}
+    last_error: Exception | None = None
+    for attempt in range(1, 7):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                response_body = response.read()
+                if response.status not in expected_statuses:
+                    if response.status in retryable_codes and attempt < 6:
+                        time.sleep(min(30 * attempt, 120))
+                        continue
+                    raise RunbookError(
+                        f"GitHub API returned unexpected HTTP {response.status}", 12
+                    )
+                return response.status, response_body
+        except urllib.error.HTTPError as error:
+            if error.code in retryable_codes and attempt < 6:
+                last_error = error
+                time.sleep(min(30 * attempt, 120))
+                continue
+            raise RunbookError(f"GitHub API returned HTTP {error.code}", 12) from error
+        except urllib.error.URLError as error:
+            if attempt < 6:
+                last_error = error
+                time.sleep(min(30 * attempt, 120))
+                continue
+            raise RunbookError("GitHub API request failed", 12) from error
+    raise RunbookError("GitHub API request failed", 12) from last_error
 
 
 def github_json(
