@@ -15,11 +15,10 @@ namespace PaymentFinality.Module.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<PaymentFinalityDbContext>();
 
-            // Use PostgreSQL for design-time migrations
-            // Connection string is for design-time only; production uses Azure Key Vault
+            // Design-time tooling requires an explicit SQL Server target.
             var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION")
                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? throw new InvalidOperationException("POSTGRES_HOST is not configured; the hardcoded korenetprog fallback was removed (fail closed).")};Database=korenet;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
+                ?? throw new InvalidOperationException("An explicit Payment Finality SQL Server connection is required.");
 
             optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlserverOptions =>
             {
