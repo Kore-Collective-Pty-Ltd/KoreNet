@@ -67,7 +67,8 @@ public sealed class FinalityEvidenceGraph : IFinalityEvidenceGraph
             }
         }, ct);
 
-        return stored;
+        // Return a copy: the mutable hash fields must not expose stored evidence.
+        return stored with { };
     }
 
     public Task<IReadOnlyList<string>> ListKoreIdsAsync(CancellationToken ct = default)
@@ -77,7 +78,8 @@ public sealed class FinalityEvidenceGraph : IFinalityEvidenceGraph
     {
         if (!_chains.TryGetValue(koreId, out var chain))
             return Task.FromResult<IReadOnlyList<FinalityEvidence>>(Array.Empty<FinalityEvidence>());
-        lock (chain) return Task.FromResult<IReadOnlyList<FinalityEvidence>>(chain.ToArray());
+        lock (chain) return Task.FromResult<IReadOnlyList<FinalityEvidence>>(
+            chain.Select(e => e with { }).ToArray());
     }
 
     public Task<bool> VerifyChainAsync(string koreId, CancellationToken ct = default)
