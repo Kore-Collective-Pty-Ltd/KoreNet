@@ -76,7 +76,10 @@ def test_classified_evidence_with_attestations_is_not_authenticated_finality():
         _merge(*FULL), instruction_validation=VALID, compliance_authorization=APPROVED
     )
     assert v.finality_state is FinalityState.NOT_FINAL
-    assert _status(v, Dimension.EVIDENCE_AUTHENTICITY) is DimensionStatus.INSUFFICIENT_EVIDENCE
+    assert (
+        _status(v, Dimension.EVIDENCE_AUTHENTICITY)
+        is DimensionStatus.INSUFFICIENT_EVIDENCE
+    )
     assert v.as_dict()["final"] is False
 
 
@@ -89,7 +92,10 @@ def test_missing_required_leg_cannot_be_verified():
     incomplete.pop(DeliveryLeg.VISIBLE)
     assessment = _from_legs(Dimension.BENEFICIARY_CREDIT, incomplete)
     assert assessment.status is not DimensionStatus.VERIFIED
-    assert any("missing from convergence report" in c for c in assessment.outstanding_conditions)
+    assert any(
+        "missing from convergence report" in c
+        for c in assessment.outstanding_conditions
+    )
 
 
 def test_full_evidence_without_compliance_attestation_is_not_final():
