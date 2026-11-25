@@ -26,9 +26,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Regenerate dependency locks using NuGet
-        run: |
-          dotnet restore RailSync.Module.Tests/RailSync.Module.Tests.csproj --force-evaluate
+      - name: Restore committed dependency locks without regeneration
+        run: dotnet restore RailSync.Module.Tests/RailSync.Module.Tests.csproj --locked-mode
       - name: Verify SQL-only dependency graph
         run: |
           python - <<'PY'
@@ -47,8 +46,8 @@ jobs:
                           raise SystemExit(f"Legacy provider remains: {path} {framework} {package}")
               print(f"SQL-only provider dependency check passed: {path}")
           PY
-      - name: Locked restore
-        run: dotnet restore RailSync.Module.Tests/RailSync.Module.Tests.csproj --locked-mode
+      - name: Ensure committed locks were not rewritten
+        run: git diff --exit-code -- RailSync.Module/packages.lock.json RailSync.Module.Tests/packages.lock.json
       - name: Offline RailSync regression suite
         run: dotnet test RailSync.Module.Tests/RailSync.Module.Tests.csproj -c Release --no-restore
       - name: Upload generated lockfiles for review
