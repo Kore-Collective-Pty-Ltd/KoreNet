@@ -112,3 +112,106 @@ public sealed class CanonicalTransactionIdentityService : ICanonicalTransactionI
     }
 
 }
+
+
+/// <summary>Tenant-scoped, versioned identity index. A single registry version
+/// commits both canonical identity and aliases, so competing writers cannot
+/// independently claim the same alias. A stale write fails without mutation.</summary>
+public sealed class MssqlCanonicalTransactionIdentityService : ICanonicalTransactionIdentityService
+{
+    public sealed record IdentitySnapshot(CanonicalTransactionIdentity[] Items);
+    private const string IndexId = "canonical-index-v1";
+    private readonly KoreNet.Ksscp.Persistence.MssqlKsscpRegistry<IdentitySnapshot> _store;
+
+    public MssqlCanonicalTransactionIdentityService(
+        KoreNet.Ksscp.Persistence.MssqlKsscpRegistryFactory factory, IKsscpEventSink events)
+    {
+        _store = (KoreNet.Ksscp.Persistence.MssqlKsscpRegistry<IdentitySnapshot>)
+            factory.Create<IdentitySnapshot>("canonical-transaction-index", events, "KRPT.IDENTITY.CORRELATED");
+    }
+
+    private static Dictionary<string, CanonicalTransactionIdentity> Index(
+        IEnumerable<CanonicalTransactionIdentity> items)
+    {
+        var result = new Dictionary<string, CanonicalTransactionIdentity>(StringComparer.OrdinalIgnoreCase);
+        var koreIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in items)
+        {
+            if (string.IsNullOrWhiteSpace(item.KoreId) || !koreIds.Add(item.KoreId))
+                throw new InvalidOperationException("Invalid or duplicate canonical identity.");
+            foreach (var (_, alias) in item.AllIds())
+            {
+                if (string.IsNullOrWhiteSpace(alias))
+                    throw new InvalidOperationException("Blank canonical identifier is not permitted.");
+                if (result.TryGetValue(alias, out var prior) && prior.KoreId != item.KoreId)
+                    throw new InvalidOperationException("Canonical identifier already belongs to another transaction.");
+                result[alias] = item;
+            }
+        }
+        return result;
+    }
+
+    private async Task<IdentitySnapshot?> ReadAsync(CancellationToken ct)
+    {
+        var snapshot = await _store.GetAsync(IndexId, ct);
+        if (snapshot is not null)
+            _ = Index(snapshot.Items);
+        return snapshot;
+    }
+
+    private async Task WriteAsync(IdentitySnapshot? prior, CanonicalTransactionIdentity[] items,
+        string correlationId, CancellationToken ct)
+    {
+        _ = Index(items);
+        var next = new IdentitySnapshot(items);
+        if (prior is null)
+            await _store.PutAsync(IndexId, next, correlationId, ct);
+        else
+            await _store.ReplaceAsync(IndexId, prior, next, correlationId, ct);
+    }
+
+    public async Task<CanonicalTransactionIdentity> RegisterAsync(CanonicalTransactionIdentity identity,
+        string correlationId, CancellationToken ct = default)
+    {
+        var snapshot = await ReadAsync(ct);
+        var items = snapshot?.Items ?? Array.Empty<CanonicalTransactionIdentity>();
+        var existing = items.SingleOrDefault(x =>
+            StringComparer.OrdinalIgnoreCase.Equals(x.KoreId, identity.KoreId));
+        if (existing is not null)
+        {
+            if (existing != identity)
+                throw new InvalidOperationException("Canonical identity already exists; use a non-destructive amendment.");
+            return existing;
+        }
+        await WriteAsync(snapshot, items.Append(identity).ToArray(), correlationId, ct);
+        return identity;
+    }
+
+    public async Task<CanonicalTransactionIdentity?> AmendAsync(string koreId,
+        Func<CanonicalTransactionIdentity, CanonicalTransactionIdentity> amend,
+        string correlationId, CancellationToken ct = default)
+    {
+        var snapshot = await ReadAsync(ct);
+        if (snapshot is null) return null;
+        var existing = snapshot.Items.SingleOrDefault(x => x.KoreId == koreId);
+        if (existing is null) return null;
+        var next = amend(existing);
+        var nextIds = next.AllIds().ToDictionary(x => x.Field, x => x.Value);
+        foreach (var (field, value) in existing.AllIds())
+            if (!nextIds.TryGetValue(field, out var replacement) ||
+                !StringComparer.Ordinal.Equals(value, replacement))
+                throw new InvalidOperationException($"Existing canonical identifier {field} cannot change.");
+        if (next == existing) return existing;
+        await WriteAsync(snapshot, snapshot.Items.Select(x => x.KoreId == koreId ? next : x).ToArray(),
+            correlationId, ct);
+        return next;
+    }
+
+    public async Task<CanonicalTransactionIdentity?> CorrelateAsync(string anyId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(anyId)) return null;
+        var snapshot = await ReadAsync(ct);
+        if (snapshot is null) return null;
+        return Index(snapshot.Items).TryGetValue(anyId, out var identity) ? identity : null;
+    }
+}
