@@ -20,6 +20,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class CoreLedgerController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;

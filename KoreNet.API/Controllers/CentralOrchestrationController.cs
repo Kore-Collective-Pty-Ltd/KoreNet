@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/central-orchestration")]
+    [Authorize]
     public class CentralOrchestrationController : ControllerBase
     {
         private readonly IOrchestrationService _service;

@@ -17,6 +17,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [ApiExplorerSettings(GroupName = "coreledger")]
+    [Authorize]
     public partial class CoreLedgerAccountsController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
