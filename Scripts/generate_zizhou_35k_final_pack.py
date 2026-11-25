@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """Generate Final Pack PDF for R35,000 ZAR to ZIZHOU PROJECT ENGINEERS"""
 
 import hashlib
@@ -328,7 +330,7 @@ elements.append(PageBreak())
 
 # PAGE 13 - Black Screen
 elements.append(Paragraph("<b>BLACK SCREEN - SWIFT TERMINAL</b>", styles["DocTitle"]))
-terminal = f"SWIFT ALLIANCE LITE2 TERMINAL\nUETR: {uetr}\nSTATUS: ACSC\nSENDER: CABLZAJJ (Capitec)\nRECEIVER: FIRNZAJJ (FNB)\nAMOUNT: ZAR 35,000.00\nBENEFICIARY: ZIZHOU PROJECT ENGINEERS\nACCOUNT: 63073906209\nGPI: ACSC - ACCEPTED SETTLEMENT COMPLETED"
+terminal = f"SWIFT ALLIANCE LITE2 TERMINAL\nUETR: {uetr}\nSTATUS: ACSC\nSENDER: CABLZAJJ (Capitec)\nRECEIVER: FIRNZAJJ (FNB)\nAMOUNT: ZAR 35,000.00\nBENEFICIARY: ZIZHOU PROJECT ENGINEERS\nACCOUNT: 63073906209\nGPI: ACSC - UNVERIFIED SETTLEMENT NOT_EVIDENCED"
 term_table = Table(
     [
         [

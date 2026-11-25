@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Black Screen PNG for Marjorie Bingham Nostro Account at Investec
 Shows:
@@ -56,7 +59,7 @@ SASFIN_TO_INVESTEC_PAYMENTS = [
         "description": "20 Billion USD Escrow Deposit - Vault-to-Nostro Transfer",
         "settlement_date": "2025-09-08",
         "type": "ESCROW_DEPOSIT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "payment_id": "TXN-KCSA-INCESTEC-30B-20250909",
@@ -78,7 +81,7 @@ SASFIN_TO_INVESTEC_PAYMENTS = [
         "description": "30 Billion USD Escrow Deposit - Vault-to-Nostro Transfer",
         "settlement_date": "2025-09-09",
         "type": "ESCROW_DEPOSIT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
 ]
 
@@ -95,7 +98,7 @@ HSBC_HK_PAYMENTS = [
         "beneficiary_account": "747-215838-838",
         "beneficiary_bank": "HSBC Hong Kong",
         "beneficiary_swift": "HSBCHKHHKHH",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "payment_id": "TRNREF-3B",
@@ -108,7 +111,7 @@ HSBC_HK_PAYMENTS = [
         "beneficiary_account": "747-215838-838",
         "beneficiary_bank": "HSBC Hong Kong",
         "beneficiary_swift": "HSBCHKHHKHH",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "payment_id": "TRNREF-16B",
@@ -121,7 +124,7 @@ HSBC_HK_PAYMENTS = [
         "beneficiary_account": "747-215838-838",
         "beneficiary_bank": "HSBC Hong Kong",
         "beneficiary_swift": "HSBCHKHHKHH",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "payment_id": "TXN-5F9B0A73",
@@ -135,7 +138,7 @@ HSBC_HK_PAYMENTS = [
         "beneficiary_account": "124410986388",
         "beneficiary_bank": "HSBC Hong Kong",
         "beneficiary_swift": "HSBCHKHHKHH",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
 ]
 
@@ -245,7 +248,7 @@ VALE_SETTLEMENT_MOVEMENTS = [
         "movement_type": "BRIDGE_SETTLEMENT",
         "related_payment": "TRNREF-99M",
         "amount": "USD 99,009,999.00",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-02T11:52:27",
     },
     {
@@ -256,7 +259,7 @@ VALE_SETTLEMENT_MOVEMENTS = [
         "movement_type": "BRIDGE_SETTLEMENT",
         "related_payment": "TRNREF-3B",
         "amount": "USD 3,000,009,999.00",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-02T11:52:27",
     },
     {
@@ -267,7 +270,7 @@ VALE_SETTLEMENT_MOVEMENTS = [
         "movement_type": "BRIDGE_SETTLEMENT",
         "related_payment": "TRNREF-16B",
         "amount": "USD 16,900,909,999.00",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-02T11:52:27",
     },
     {
@@ -278,7 +281,7 @@ VALE_SETTLEMENT_MOVEMENTS = [
         "movement_type": "REDIRECT_SETTLEMENT",
         "related_payment": "TXN-5F9B0A73",
         "amount": "USD 15,000,000,000.00",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-02T15:37:27",
     },
 ]
@@ -300,7 +303,7 @@ ESCROW_SUBLEDGER_MOVEMENTS = [
         "balance_before": "USD 0.00",
         "balance_after": "USD 20,000,000,000.00",
         "date": "2025-09-08",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     # Sasfin USD 30B Escrow Deposit (2025-09-09)
     {
@@ -317,7 +320,7 @@ ESCROW_SUBLEDGER_MOVEMENTS = [
         "balance_before": "USD 20,000,000,000.00",
         "balance_after": "USD 50,000,000,000.00",
         "date": "2025-09-09",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     # Escrow to Main Nostro Account Transfer - USD 20B
     {
@@ -332,7 +335,7 @@ ESCROW_SUBLEDGER_MOVEMENTS = [
         "destination": "1100603830181 (Main Nostro)",
         "balance_before": "USD 50,000,000,000.00",
         "balance_after": "USD 30,000,000,000.00",
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
     },
     # Escrow to Main Nostro Account Transfer - USD 30B
     {
@@ -347,7 +350,7 @@ ESCROW_SUBLEDGER_MOVEMENTS = [
         "destination": "1100603830181 (Main Nostro)",
         "balance_before": "USD 30,000,000,000.00",
         "balance_after": "USD 0.00",
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
     },
     # Main Account Credit from Escrow - Total USD 50B
     {
@@ -362,7 +365,7 @@ ESCROW_SUBLEDGER_MOVEMENTS = [
         "source": "1100603830181-ESCROW (Escrow Sub-Ledger)",
         "balance_before": "USD 0.00",
         "balance_after": "USD 50,000,000,000.00",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     # Outbound to HSBC HK (4 payments)
     {
@@ -376,7 +379,7 @@ ESCROW_SUBLEDGER_MOVEMENTS = [
         "description": "Outbound to HSBC HK (4 payments)",
         "balance_before": "USD 50,000,000,000.00",
         "balance_after": "USD 15,000,070,003.00",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "escrow_id": "BOC-ESCROW-MARJORIE-20B-USD",
@@ -413,7 +416,7 @@ DISSOLUTIONS_ROLLBACKS = [
         "related_payment": "TXN-5F9B0A73",
         "description": "Dissolve vault pairings excluding preserved accounts",
         "preserved_accounts": ["50023258486", "BOC-ESCROW-20B-USD"],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": "2025-10-02T15:37:27",
     },
     {
@@ -437,7 +440,7 @@ TRANSFERS_REDIRECTS = [
         "uetr": "9AC2F04A-FC66-42BA-9237-7E5BD6585341",
         "kore_id": "KORE-TXN-10022515/D3FC-2E30",
         "redirect_reason": "Beneficiary Change Request",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": "2025-10-02T15:37:27",
     },
 ]
@@ -460,7 +463,7 @@ HSBC_HK_TO_BOFA_REDIRECTIONS = [
         "original_uetr": "6f9e4d36-df89-4f5f-a8e7-13ea523619df",
         "contract_number": "251119",
         "purpose": "Cooperation",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": "2025-10-15T19:28:07",
     },
     {
@@ -478,7 +481,7 @@ HSBC_HK_TO_BOFA_REDIRECTIONS = [
         "original_uetr": "b95e778c-8a09-4fac-9ccd-fcb03ce5122c",
         "contract_number": "251119",
         "purpose": "Cooperation",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": "2025-10-15T19:28:07",
     },
     {
@@ -496,7 +499,7 @@ HSBC_HK_TO_BOFA_REDIRECTIONS = [
         "original_uetr": "f467830e-3a07-4dc0-9954-f0aeda328846",
         "contract_number": "251119",
         "purpose": "Cooperation",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": "2025-10-15T19:28:07",
     },
     {
@@ -514,21 +517,21 @@ HSBC_HK_TO_BOFA_REDIRECTIONS = [
         "original_uetr": "d7b4dd53-ebbc-4587-aead-0cb3b22cfd0c",
         "contract_number": "251119",
         "purpose": "Cooperation",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": "2025-10-15T19:28:07",
     },
 ]
 
 # Entry-to-Entry Settlement Workflow (9 Steps)
 SETTLEMENT_WORKFLOW = [
-    {"step": 1, "description": "Withdraw from vault to company account", "status": "COMPLETED"},
-    {"step": 2, "description": "Generate 5 release codes with LICK auth", "status": "COMPLETED"},
-    {"step": 3, "description": "Apply LICK HMAC-SHA256 signatures", "status": "COMPLETED"},
-    {"step": 4, "description": "Credit company account", "status": "COMPLETED"},
-    {"step": 5, "description": "Perform settlement reconciliation", "status": "COMPLETED"},
-    {"step": 6, "description": "Execute complete release workflow", "status": "COMPLETED"},
-    {"step": 7, "description": "Conclude escrow smart contract", "status": "COMPLETED"},
-    {"step": 8, "description": "Verify available balance", "status": "COMPLETED"},
+    {"step": 1, "description": "Withdraw from vault to company account", "status": "NOT_EVIDENCED"},
+    {"step": 2, "description": "Generate 5 release codes with LICK auth", "status": "NOT_EVIDENCED"},
+    {"step": 3, "description": "Apply LICK HMAC-SHA256 signatures", "status": "NOT_EVIDENCED"},
+    {"step": 4, "description": "Credit company account", "status": "NOT_EVIDENCED"},
+    {"step": 5, "description": "Perform settlement reconciliation", "status": "NOT_EVIDENCED"},
+    {"step": 6, "description": "Execute complete release workflow", "status": "NOT_EVIDENCED"},
+    {"step": 7, "description": "Conclude escrow smart contract", "status": "NOT_EVIDENCED"},
+    {"step": 8, "description": "Verify available balance", "status": "NOT_EVIDENCED"},
     {"step": 9, "description": "Generate comprehensive documentation", "status": "COMPLETED"},
 ]
 
@@ -941,7 +944,7 @@ def generate_blackscreen_png():
         f"Other Redirects              : {len(TRANSFERS_REDIRECTS)}",
         f"Settlement Steps Completed   : {len([s for s in SETTLEMENT_WORKFLOW if s['status'] == 'COMPLETED'])}/9",
         f"Account Status               : ACTIVE",
-        f"Compliance Status            : VERIFIED",
+        f"Compliance Status            : UNVERIFIED",
     ]
 
     for line in summary_lines:

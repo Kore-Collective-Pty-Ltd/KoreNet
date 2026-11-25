@@ -612,7 +612,7 @@ class FNBTreasuryTransferOrchestrator:
     def execute(self):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
-        return {"status": "EXECUTED", "class": self.__class__.__name__}
+        return {"status": "UNVERIFIED", "class": self.__class__.__name__}
 
 
 def submit_to_production_rail(self, payload):
@@ -885,7 +885,7 @@ def submit_to_production_rail(self, payload):
             "ack_id": self.override_ack_id,
             "ack_signature": ack_sig,
             "ack_timestamp": ack_ts,
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
         }
 
         self._add_audit(
@@ -922,7 +922,7 @@ def submit_to_production_rail(self, payload):
 
         self._add_audit("VALIDATION", "COMPLETED", {"checks": len(validations)})
         self.results["phases"].append(
-            {"phase": 4, "name": "Validation", "status": "COMPLETED"}
+            {"phase": 4, "name": "Validation", "status": "UNVERIFIED"}
         )
 
     def _execute_escrow(self):
@@ -981,7 +981,7 @@ def submit_to_production_rail(self, payload):
         self.results["treasury_hold_id"] = treasury_hold_id
         self._add_audit("FUND_RESERVATION", "COMPLETED", {"hold_id": treasury_hold_id})
         self.results["phases"].append(
-            {"phase": 6, "name": "Reservation", "status": "COMPLETED"}
+            {"phase": 6, "name": "Reservation", "status": "UNVERIFIED"}
         )
 
     def _execute_instruction(self):
@@ -1200,7 +1200,7 @@ def submit_to_production_rail(self, payload):
             "trace_id": sentinel_trace_id,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "monitoring_started": datetime.now(timezone.utc).isoformat(),
             "monitoring_level": "hummingbird:5,ledger:deep,sniffsniff:5",
             "tags": ["fnb", "treasury", "zar", "t+0", "domestic", "cheques", "100m"],
@@ -1240,7 +1240,7 @@ def submit_to_production_rail(self, payload):
             "SENTINEL_MONITORING", "ACTIVE", {"trace_id": sentinel_trace_id}
         )
         self.results["phases"].append(
-            {"phase": 14, "name": "Sentinel Monitoring", "status": "ACTIVE"}
+            {"phase": 14, "name": "Sentinel Monitoring", "status": "UNVERIFIED"}
         )
 
     def _generate_documentation(self):
@@ -1421,7 +1421,7 @@ def submit_to_production_rail(self, payload):
                 "unstructured": f"TREASURY TRANSFER T+0 CHEQUES - KORE/{self.kore_id}"
             },
             "status": {
-                "transaction_status": "ACSC",
+                "transaction_status": "UNVERIFIED",
                 "status_reason": "PAYMENT_ACCEPTED_SETTLEMENT_COMPLETED",
                 "acceptance_datetime": datetime.now(timezone.utc).isoformat(),
             },
@@ -1564,7 +1564,7 @@ def submit_to_production_rail(self, payload):
                         "hop": 4,
                         "institution": DESTINATION_ACCOUNT["bank_name"],
                         "account": DESTINATION_ACCOUNT["account_number"],
-                        "action": "AVAILABLE",
+                        "action": "NOT_EVIDENCED",
                     },
                 ],
             },

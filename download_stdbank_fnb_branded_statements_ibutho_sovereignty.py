@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 Standard Bank + FNB — Sovereign Statement Download via Bank API
 ================================================================
@@ -1290,9 +1292,9 @@ def fetch_account_data_from_api(
         account["credit_line_type"] = "N/A — Sovereign Account"
 
     if not account.get("status"):
-        account["status"] = "ACTIVE"
+        account["status"] = "UNVERIFIED"
     if not account.get("apo_state"):
-        account["apo_state"] = "AVAILABLE — SPENDABLE"
+        account["apo_state"] = "UNVERIFIED"
     if not account.get("relationship_manager"):
         account["relationship_manager"] = (
             "Sovereign Banking Division — " + bank_config["bank_name"]
@@ -1817,7 +1819,7 @@ class BrandedStatementPDF:
                 gfo_label = "GFO35 SOVEREIGN TREASURY RECEIPT"
                 source = "05100727463 — Kore Collective Pty Ltd"
                 role = account.get("gfo35_role", "DESTINATION")
-                stage = "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"
+                stage = "GFO35 NOT_EVIDENCED / GFO36 AUDIT_SEAL UNEVIDENCED"
             else:
                 trn = account.get("gfo777_trn", "")
                 uetr = account.get("gfo777_uetr", "")
@@ -1828,7 +1830,7 @@ class BrandedStatementPDF:
                 )
                 source = "Kore Collective Sovereign Treasury"
                 role = f"DESTINATION — {account.get('gfo777_leg', '')}"
-                stage = "GFO777 COMPLETED / FINAL SETTLEMENT"
+                stage = "GFO777 NOT_EVIDENCED / SETTLEMENT UNCONFIRMED"
             story.append(
                 Paragraph(
                     f"<b>{section_num}. {gfo_label}</b>",
@@ -3273,8 +3275,8 @@ class BrandedStatementPDF:
             total_balance=float(account.get("balance") or 0),
             nostro_bank="Kore Collective Pty Ltd",
             nostro_bic="SBZAZAJJXXX",
-            vault_status="ACTIVE",
-            uv_state="SPENDABLE",
+            vault_status="UNVERIFIED",
+            uv_state="NOT_EVIDENCED",
             corridors_active=len(UNITY_CORRIDOR_BANKS),
             rails_connected=UNITY_RAIL_CONNECTIONS,
             quantum_handshake=True,

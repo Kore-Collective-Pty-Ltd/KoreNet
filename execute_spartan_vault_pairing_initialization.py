@@ -942,7 +942,7 @@ class SpartanVaultPairingOrchestrator:
             "pairing_id": pairing.pairing_id,
             "vault_id": SOURCE_VAULT["vault_id"],
             "account_id": FED_TREASURY_ACCOUNT["account_id"],
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "systems_notified": [],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

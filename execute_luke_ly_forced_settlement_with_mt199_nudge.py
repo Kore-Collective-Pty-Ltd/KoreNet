@@ -757,7 +757,7 @@ class LukeLyForcedSettlementExecutor:
             logging.info("🔧 Executing server-side settlement confirmation...")
             return {
                 "confirmationId": f"CONF-{uuid.uuid4().hex[:8].upper()}",
-                "status": "SETTLEMENT_CONFIRMED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "koreId": kore_id,
                 "uetr": uetr,
                 "timestamp": datetime.datetime.now().isoformat(),

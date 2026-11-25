@@ -609,7 +609,7 @@ RECENT_UETRS = [
         "originator_bank": "FIRNZAJJ",
         "beneficiary_bank": "FIRNZAJJ",
         "correspondent_chain": ["FIRNZAJJ"],
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "created_at": "2026-01-09T22:33:15+00:00",
     },
     {
@@ -623,7 +623,7 @@ RECENT_UETRS = [
         "originator_bank": "FIRNZAJJ",
         "beneficiary_bank": "FIRNZAJJ",
         "correspondent_chain": ["FIRNZAJJ"],
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "created_at": "2026-01-09T22:28:32+00:00",
     },
     {
@@ -637,7 +637,7 @@ RECENT_UETRS = [
         "originator_bank": "FIRNZAJJ",
         "beneficiary_bank": "FIRNZAJJ",
         "correspondent_chain": ["FIRNZAJJ"],
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "created_at": "2026-01-09T15:48:17+00:00",
     },
     # ABN AMRO 40M EUR GPI Tracked Payment
@@ -891,7 +891,7 @@ def validate_uetr(uetr_data: Dict) -> UETRValidation:
                 )
                 + timedelta(seconds=2)
             ).isoformat(),
-            "status": uetr_data.get("status", "ACSC"),
+            "status": uetr_data.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
             "bank": uetr_data.get("beneficiary_bank"),
             "description": (
                 "Settlement completed"

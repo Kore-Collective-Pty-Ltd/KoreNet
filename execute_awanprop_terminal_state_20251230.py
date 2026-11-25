@@ -447,7 +447,7 @@ def execute_bank_credit_acceptance(txn):
         "uetr": txn["uetr"],
         "bank": txn["destination_bank"],
         "swift_code": txn["destination_swift"],
-        "acceptance_type": "IMPLICIT_LEDGER_ACCEPTANCE",
+        "acceptance_type": "UNCONFIRMED",
         "bank_reference": generate_bank_reference(txn["destination_swift"]),
         "ops_confirmation": {
             "status": "UNCONFIRMED",
@@ -640,7 +640,7 @@ def apply_terminal_state_mark(txn):
         "transfer_id": txn["transfer_id"],
         "uetr": txn["uetr"],
         "terminal_state": {
-            "status": "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE",
+            "status": "NOT_EVIDENCED",
             "finality_type": "ABSOLUTE",
             "reversal_window": "CLOSED",
             "recall_possible": False,
@@ -936,7 +936,7 @@ def execute_terminal_state_workflow():
             "amount": txn["amount"],
             "currency": txn["currency"],
             "terminal_events": terminal_events,
-            "terminal_state": "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE",
+            "terminal_state": "NOT_EVIDENCED",
             "pdf_path": pdf_path,
             "success_criteria": {
                 "audit_indistinguishable_from_benchmarks": True,

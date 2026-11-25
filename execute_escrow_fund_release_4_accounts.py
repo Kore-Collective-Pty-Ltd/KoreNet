@@ -509,7 +509,7 @@ def release_funds_from_escrow(account: Dict) -> Dict:
             "available": True,
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "FUNDS_RELEASED",
+        "status": "NOT_EVIDENCED",
         "lick_signatures": lick_signatures,
     }
 
@@ -585,7 +585,7 @@ def broadcast_to_ull(account: Dict, amount: float) -> Dict:
         broadcast_results.append(
             {
                 "target": target,
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "amount_notified": amount,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -670,8 +670,8 @@ def process_escrow_release(account: Dict) -> Dict:
     reinstate_result = reinstate_pairing(account)
     account_result["workflow_steps"].append(reinstate_result)
 
-    account_result["status"] = "RELEASED"
-    account_result["funds_status"] = "SPENDABLE"
+    account_result["status"] = "RELEASE_UNCONFIRMED"
+    account_result["funds_status"] = "NOT_EVIDENCED"
     account_result["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
     print(

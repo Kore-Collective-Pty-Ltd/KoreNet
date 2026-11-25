@@ -886,7 +886,7 @@ class ULLBroadcaster:
                     )
                     broadcast_results[target]["response_code"] = resp.status_code
                     if resp.status_code == 200:
-                        broadcast_results[target]["status"] = "BROADCAST_CONFIRMED"
+                        broadcast_results[target]["status"] = "UNCONFIRMED"
                 except Exception as e:
                     broadcast_results[target]["error"] = str(e)
                     logger.warning(f"Failed to broadcast to {target}: {e}")

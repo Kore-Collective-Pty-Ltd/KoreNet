@@ -849,7 +849,7 @@ class AutonomousOrchestrator:
         result = {
             "posting_id": f"POST-{uuid.uuid4().hex[:12].upper()}",
             "status": "POSTED",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "debit_account": inst.sender_account,
             "credit_account": inst.beneficiary_account,
             "beneficiary_name": inst.beneficiary_name,
@@ -938,13 +938,13 @@ class AutonomousOrchestrator:
                 "hop": 1,
                 "entity": f"{inst.sender_bank} (ORIGINATOR)",
                 "action": "DEBIT",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             {
                 "hop": 2,
                 "entity": f"CLEARING ({clearing_rail})",
                 "action": "SETTLE",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             {
                 "hop": 3,
@@ -956,7 +956,7 @@ class AutonomousOrchestrator:
                 "hop": 4,
                 "entity": f"{inst.beneficiary_name} (BENEFICIARY)",
                 "action": "CREDIT",
-                "status": "CREDITED",
+                "status": "UNCONFIRMED",
             },
         ]
 
@@ -975,7 +975,7 @@ class AutonomousOrchestrator:
                     "beneficiary": inst.beneficiary_name,
                     "reference": payment_reference_full,
                     "settlement_type": inst.settlement_type,
-                    "status": "SETTLED - CREDITED - SPENDABLE",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED - UNCONFIRMED - NOT_EVIDENCED",
                 },
                 "02_pacs008": {
                     "message_id": message_id,
@@ -1008,7 +1008,7 @@ class AutonomousOrchestrator:
                 "18_escrow_smart_contract": {
                     "escrow_id": escrow_id,
                     "layers": 6,
-                    "status": "RELEASED",
+                    "status": "RELEASE_UNCONFIRMED",
                 },
                 "19_gfo_force_local_post": {
                     "session": gfo_session,
@@ -1056,7 +1056,7 @@ class AutonomousOrchestrator:
             "reference": inst.reference,
             "settlement_type": inst.settlement_type,
             "clearing_rail": clearing_rail,
-            "status": "SETTLED - CREDITED - SPENDABLE",
+            "status": "UNCONFIRMED_NOT_EVIDENCED - UNCONFIRMED - NOT_EVIDENCED",
             "executed_at": now_iso,
         }
         tr_path = os.path.join(output_dir, f"transfer_record_{ts_compact}.json")
@@ -1113,7 +1113,7 @@ class AutonomousOrchestrator:
             "sender": f"{inst.sender_name} ({inst.sender_bic})",
             "beneficiary": f"{inst.beneficiary_name} -- Acct {inst.beneficiary_account}",
             "rail": clearing_rail,
-            "status": "SETTLED - CREDITED - SPENDABLE",
+            "status": "UNCONFIRMED_NOT_EVIDENCED - UNCONFIRMED - NOT_EVIDENCED",
             "pipeline": [
                 f"Kore Router -> {clearing_rail} ({corridor})",
                 f"Kore Oracle -> {inst.currency}/{inst.currency} 1.0, fee ${total_fee:,.2f}",

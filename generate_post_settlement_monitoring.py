@@ -218,7 +218,7 @@ def generate_transfer_monitoring(transfer):
             "bank": transfer["destination_bank"]
         },
         "settlement_finality": {
-            "status": "IRREVOCABLE",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "settlement_id": transfer["settlement_id"],
             "settlement_time": transfer["settlement_time"],
             "hours_since_settlement": hours_since_settlement,

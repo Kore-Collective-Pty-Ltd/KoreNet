@@ -538,7 +538,7 @@ class GowThegaGalaxy1BAlchemyTransfer:
         time.sleep(1)
 
         release_result = {
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
             "amount": self.transfer_config["amount"],
             "currency": self.transfer_config["currency"],
@@ -561,7 +561,7 @@ class GowThegaGalaxy1BAlchemyTransfer:
             },
         }
 
-        self.workflow_steps["vault_release"] = "RELEASED"
+        self.workflow_steps["vault_release"] = "RELEASE_UNCONFIRMED"
         logger.info("✅ Vault fund release completed successfully")
 
         return release_result

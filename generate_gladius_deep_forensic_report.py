@@ -1030,7 +1030,7 @@ STATUS: PROCESSING COMPLETED
                     "timestamp": (self.timestamp - timedelta(hours=1)).isoformat(),
                     "description": "Funds available for settlement",
                     "settlement_eligibility": "UNCONFIRMED",
-                    "visibility_state": "AVAILABLE",
+                    "visibility_state": "NOT_EVIDENCED",
                 },
                 "stage_4_spendable": {
                     "status": "NOT_EVIDENCED",
@@ -1094,7 +1094,7 @@ STATUS: PROCESSING COMPLETED
                 "source_bank_view": {
                     "bank": payment["source_bank"],
                     "swift": payment["source_swift"],
-                    "account_status": "DEBITED",
+                    "account_status": "UNCONFIRMED_NOT_EVIDENCED",
                     "view_timestamp": self.timestamp.isoformat(),
                     "confirmation_reference": f"SRC-{uuid.uuid4().hex[:8].upper()}",
                 },

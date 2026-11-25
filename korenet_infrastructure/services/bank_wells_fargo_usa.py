@@ -261,7 +261,7 @@ class WellsFargoService:
             extra={
                 "uetr":          uetr,
                 "message_type":  message_type,
-                "gpi_status":    "ACCC",
+                "gpi_status":    "UNCONFIRMED_NOT_EVIDENCED",
                 "korerouter_profile": "WELLS_FARGO_INTERNATIONAL_SWIFT",
             },
         )

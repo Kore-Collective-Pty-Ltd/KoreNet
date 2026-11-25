@@ -981,7 +981,7 @@ class GPIAccountOrchestrator:
                 logger.info(f"  [ULL] {target}: BROADCAST OK")
                 targets_reached += 1
 
-            broadcast_status = "BROADCAST_COMPLETE"
+            broadcast_status = "UNCONFIRMED"
             logger.info(
                 f"\n  Targets Reached: {targets_reached}/{len(ULL_BROADCAST_TARGETS)}"
             )

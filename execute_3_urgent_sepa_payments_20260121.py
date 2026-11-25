@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute 3 Urgent SEPA Payments via Wise API
 ============================================
@@ -693,7 +695,7 @@ class WiseSEPAPaymentExecutor:
 
                 if response.status_code in [200, 201]:
                     funding = response.json()
-                    self.funding_status = funding.get("status", "COMPLETED")
+                    self.funding_status = funding.get("status", "NOT_EVIDENCED")
                     print(f"    Funding status: {self.funding_status}")
                 else:
                     print(f"    Funding API response: {response.status_code}")

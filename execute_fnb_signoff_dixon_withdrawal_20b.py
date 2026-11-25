@@ -554,7 +554,7 @@ class FNBSignoffDixonWithdrawal:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "status": "RELEASED_AND_SETTLED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "amount": self.amount,
             "currency": "ZAR",
             "beneficiary": self.dixon_account["accountHolder"],

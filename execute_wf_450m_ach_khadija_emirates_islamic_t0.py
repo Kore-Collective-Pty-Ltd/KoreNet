@@ -1339,7 +1339,7 @@ class GoLiveAutonomousOrchestrator:
         gpi = {
             "uetr": self.uetr,
             "trn": self.trn,
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "statusDescription": "AcceptedSettlementCompleted",
             "gpiReference": f"GPI-{self.execution_ts.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         }

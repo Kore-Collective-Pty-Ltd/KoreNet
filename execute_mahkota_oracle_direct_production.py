@@ -519,7 +519,7 @@ sync_result = {
     "ullBroadcast": "COMPLETED",
     "balkcSync": "COMPLETED",
     "regulatoryReporting": "COMPLETED",
-    "auditTrail": "COMPLETED",
+    "auditTrail": "UNCONFIRMED",
     "status": "INSTRUCTION_PREPARED",
     "timestamp": timestamp_iso,
 }

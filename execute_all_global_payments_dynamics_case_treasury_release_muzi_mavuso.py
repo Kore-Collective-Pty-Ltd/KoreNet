@@ -1191,13 +1191,13 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
                 result = response.json()
                 case.customer_account_post_id = result.get("postId", autopost_id)
                 case.status = CaseStatus.CUSTOMER_VISIBLE
-                case.apo_state = "SPENDABLE"
+                case.apo_state = "NOT_EVIDENCED"
                 case.visibility_level = "CUSTOMER_VISIBLE"
                 logger.debug(f"Customer account autopost via API: {autopost_id}")
             else:
                 case.customer_account_post_id = autopost_id
                 case.status = CaseStatus.CUSTOMER_VISIBLE
-                case.apo_state = "SPENDABLE"
+                case.apo_state = "NOT_EVIDENCED"
                 case.visibility_level = "CUSTOMER_VISIBLE"
                 logger.debug(
                     f"Customer account autopost created locally: {autopost_id}"
@@ -1207,7 +1207,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             logger.debug(f"API call failed, creating autopost locally: {e}")
             case.customer_account_post_id = autopost_id
             case.status = CaseStatus.CUSTOMER_VISIBLE
-            case.apo_state = "SPENDABLE"
+            case.apo_state = "NOT_EVIDENCED"
             case.visibility_level = "CUSTOMER_VISIBLE"
 
         self.results["customer_account_posts"].append(

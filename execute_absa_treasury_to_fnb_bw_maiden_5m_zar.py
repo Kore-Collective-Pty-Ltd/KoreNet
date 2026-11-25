@@ -466,7 +466,7 @@ class ABSATreasuryToFNBTransferOrchestrator:
                 )
 
                 if response.status_code in [200, 201, 202]:
-                    settlement_result["status"] = "SETTLED"
+                    settlement_result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
                     logger.info(f"  Settlement executed via API with LICK {version}")
                     break
                 else:

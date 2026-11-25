@@ -590,7 +590,7 @@ class AwanPropTerminalStateExecutor:
             "swift_code": account["swift_code"],
             "ops_confirmation": {
                 "status": "UNVERIFIED",
-                "confirmation_type": "IMPLICIT_LEDGER_ACCEPTANCE",
+                "confirmation_type": "UNCONFIRMED",
                 "bank_reference": bank_ref,
                 "timestamp": now.isoformat(),
                 "ops_officer": "FNB Treasury Operations",
@@ -862,7 +862,7 @@ class AwanPropTerminalStateExecutor:
             },
             "settlement_finality": {
                 "settlement_type": "T+0",
-                "settlement_status": "FINAL",
+                "settlement_status": "NOT_EVIDENCED",
                 "clearing_status": "COMPLETE",
                 "reconciliation_status": "MATCHED",
             },

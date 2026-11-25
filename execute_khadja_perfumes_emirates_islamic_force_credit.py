@@ -504,7 +504,7 @@ class KhadjaPerfumesForcedCreditExecutor:
                 )
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "api_response": response.json(),
                 }
         except Exception as e:

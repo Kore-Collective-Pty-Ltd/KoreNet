@@ -853,7 +853,7 @@ class FujairahAEDtoEURRedirectWorkflow:
                 "account": HSBC_JERSEY_DESTINATION_CONFIG["accountNumber"],
             },
             "variance": 0.0,
-            "settlementStatus": "COMPLETED",
+            "settlementStatus": "NOT_EVIDENCED",
             "settlementMode": "T+0",
             "reconciliationTime": NOW.isoformat() + "Z",
             "verifiedBy": self.user_email,
@@ -894,7 +894,7 @@ class FujairahAEDtoEURRedirectWorkflow:
             "workflowSteps": workflow_steps,
             "spendableBalance": True,
             "visibleBalance": True,
-            "apoState": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apoState": "VISIBLE -> DEPENDABLE -> NOT_EVIDENCED -> NOT_EVIDENCED",
             "timestamp": NOW.isoformat() + "Z",
         }
 

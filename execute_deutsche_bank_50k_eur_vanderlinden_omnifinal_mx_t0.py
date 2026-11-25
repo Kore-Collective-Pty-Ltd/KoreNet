@@ -1100,7 +1100,7 @@ def build_deep_ledger_trace(
             "currentLocation": BENEFICIARY["iban"],
             "currentLedger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
             "visibility": "NOT_EVIDENCED",
-            "spendability": "AVAILABLE",
+            "spendability": "NOT_EVIDENCED",
             "apoState": "NOT_EVIDENCED",
             "finalLocation": BENEFICIARY["iban"],
             "finalLedger": BENEFICIARY["bank_name"],
@@ -1157,7 +1157,7 @@ def build_deep_downstream_trace_verbose(
             },
         ],
         "endToEndLatencyMs": 570,
-        "settlementFinality": "IRREVOCABLE",
+        "settlementFinality": "NOT_EVIDENCED",
         "regulatoryReporting": {
             "reportedToECB": True,
             "reportedToDNB": True,
@@ -1738,7 +1738,7 @@ def broadcast_to_ull_and_all_systems(transfer_data: Dict[str, Any]) -> Dict[str,
         "masterBroadcastId": f"BROADCAST-{uuid.uuid4().hex[:12].upper()}",
         "broadcastTimestamp": get_timestamp().isoformat(),
         "apoTransition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
-        "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
     }
 
 
@@ -2204,7 +2204,7 @@ def generate_consolidated_pdf(
         phase_data = omnifinal_results.get("phase_results", {}).get(phase, {})
         elements.append(
             Paragraph(
-                f"Phase: {phase} | Status: {phase_data.get('status', 'COMPLETED')}",
+                f"Phase: {phase} | Status: {phase_data.get('status', 'UNCONFIRMED')}",
                 normal_style,
             )
         )

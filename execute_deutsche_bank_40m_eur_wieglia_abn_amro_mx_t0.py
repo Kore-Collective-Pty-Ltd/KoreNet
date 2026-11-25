@@ -890,7 +890,7 @@ def build_sniffsniff_trace(
         "timestamp": timestamp.isoformat(),
         "networkTrace": {
             "swiftGpi": {
-                "status": "ACSC",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "statusDescription": "AcceptedSettlementCompleted",
                 "trackerUpdateTime": timestamp.isoformat(),
             },

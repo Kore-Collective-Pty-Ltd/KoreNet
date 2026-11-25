@@ -306,7 +306,7 @@ class VXFinancialPaymentExecutor:
             "post_balance": "USD 15,250,000.00",
             "credit_amount": f"USD {self.amount:,.2f}",
             "value_date": datetime.datetime.now().strftime("%Y-%m-%d"),
-            "settlement_status": "CREDITED",
+            "settlement_status": "UNCONFIRMED",
             "timestamp": datetime.datetime.now().isoformat(),
         }
 
@@ -324,7 +324,7 @@ class VXFinancialPaymentExecutor:
                 "swift": "CHASUS33",
                 "role": "BENEFICIARY_BANK",
                 "processing_time": "2 minutes",
-                "status": "CREDITED",
+                "status": "UNCONFIRMED",
             },
         ]
 

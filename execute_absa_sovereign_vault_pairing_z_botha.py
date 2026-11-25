@@ -1133,7 +1133,7 @@ class ABSASovereignVaultPairingOrchestrator:
             "account_holder": ABSA_ACCOUNT["account_holder"],
             "credit_line": ABSA_ACCOUNT["credit_line"],
             "credit_line_type": "OVERDRAFT",
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "systems_notified": [],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

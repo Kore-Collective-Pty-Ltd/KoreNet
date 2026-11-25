@@ -1109,7 +1109,7 @@ class CharlesSchwabDepositOrchestrator:
             swift_code=CHARLES_SCHWAB_ACCOUNT["swiftCode"],
             routing_number=CHARLES_SCHWAB_ACCOUNT["routingNumber"],
             coreledger_posting_id=self.coreledger_posting_id,
-            settlement_status="SETTLED",
+            settlement_status="UNCONFIRMED_NOT_EVIDENCED",
             blockchain_anchor=self.blockchain_anchor,
             timestamp=self.timestamp.isoformat(),
             operations_log=self.operations_log,

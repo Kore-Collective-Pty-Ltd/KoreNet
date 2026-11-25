@@ -521,7 +521,7 @@ def execute_escrow_settlement(payment_data, lick_key):
         "settlement_id": payment_data.get("settlement_id", None),
         "escrow_id": payment_data["escrow_id"],
         "status": "INSTRUCTION_PREPARED",
-        "settlement_type": "BANK_FINAL",
+        "settlement_type": "UNCONFIRMED_NOT_EVIDENCED",
         "tamper_lock": {
             "lock_id": f"LOCK-{secrets.token_hex(4).upper()}",
             "lock_hash": hashlib.sha256(

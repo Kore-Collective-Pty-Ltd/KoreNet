@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1279,8 +1280,8 @@ class StandardBankAccountUnityPDF:
             total_balance=float(account.get("balance") or 0),
             nostro_bank="Kore Collective Pty Ltd",
             nostro_bic="SBZAZAJJXXX",
-            vault_status="ACTIVE",
-            uv_state="SPENDABLE",
+            vault_status="UNVERIFIED",
+            uv_state="NOT_EVIDENCED",
             corridors_active=len(UNITY_CORRIDOR_BANKS),
             rails_connected=UNITY_RAIL_CONNECTIONS,
             quantum_handshake=True,

@@ -979,7 +979,7 @@ def execute_transfer(
                     "level": 1,
                     "node": "FNB Treasury",
                     "account": SOURCE_ACCOUNT["account_number"],
-                    "status": "DEBIT_POSTED",
+                    "status": "NOT_POSTED",
                 },
                 {"level": 2, "node": "FNB Internal Clearing", "status": "PROCESSED"},
                 {"level": 3, "node": "FNB Book Transfer Engine", "status": "UNVERIFIED"},
@@ -992,7 +992,7 @@ def execute_transfer(
                     "level": 5,
                     "node": f"{destination['account_name']} Account",
                     "account": destination["account_number"],
-                    "status": "CREDIT_POSTED",
+                    "status": "NOT_POSTED",
                 },
             ],
         },
@@ -1001,7 +1001,7 @@ def execute_transfer(
             "levels": [1, 2, 3, 4, 5],
             "kore_id": kore_id,
             "fund_location": "DESTINATION_ACCOUNT",
-            "fund_status": "AVAILABLE_SPENDABLE",
+            "fund_status": "NOT_EVIDENCED",
             "ledger_status": "SYNCHRONIZED",
         },
         "deep_ledger_trace": {
@@ -1194,7 +1194,7 @@ def execute_release_workflow(transfers: list) -> dict:
             "systems": ULL_TARGETS,
             "completion_status": "RELEASE_UNCONFIRMED",
             "ack_results": {target: "ACK" for target in ULL_TARGETS},
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp": now.isoformat(),
         }
         print(f"  Targets: {len(ULL_TARGETS)} | All ACK'd")

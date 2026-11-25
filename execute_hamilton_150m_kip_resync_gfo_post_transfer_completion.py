@@ -992,7 +992,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
                 "swift_ack": "POSITIVE",
                 "settlement_ack": "UNCONFIRMED",
                 "vault_ack": "RELEASE_UNCONFIRMED",
-                "ull_ack": "BROADCAST_COMPLETE",
+                "ull_ack": "UNCONFIRMED",
             },
         }
 
@@ -1089,7 +1089,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             "account_number": TRANSFER_CONFIG["beneficiary"]["account"],
             "bank": TRANSFER_CONFIG["beneficiary"]["bank"],
             "swift": TRANSFER_CONFIG["beneficiary"]["swift"],
-            "status": "CREDITED_AND_SPENDABLE",
+            "status": "NOT_EVIDENCED",
         }
 
         release_result["digital_notarization"] = {

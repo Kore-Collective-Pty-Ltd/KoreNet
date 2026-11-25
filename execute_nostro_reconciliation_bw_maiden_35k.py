@@ -441,7 +441,7 @@ class NostroPosition:
     value_date: str
     posting_date: str
     reference: str
-    status: str = "SETTLED"
+    status: str = "UNCONFIRMED_NOT_EVIDENCED"
 
 
 @dataclass
@@ -515,7 +515,7 @@ def generate_nostro_positions() -> List[NostroPosition]:
             value_date=value_date,
             posting_date=posting_date,
             reference=TRANSACTION_ID,
-            status="SETTLED",
+            status="UNCONFIRMED_NOT_EVIDENCED",
         )
     )
 
@@ -537,7 +537,7 @@ def generate_nostro_positions() -> List[NostroPosition]:
             value_date=value_date,
             posting_date=posting_date,
             reference=EFT_REFERENCE,
-            status="SETTLED",
+            status="UNCONFIRMED_NOT_EVIDENCED",
         )
     )
 

@@ -882,7 +882,7 @@ class RealSunnexAlphaRefineryEscrowOperations:
                 "compliance": {
                     "authorization": "LICK-APPROVED",
                     "regulatory_framework": "UGANDA_BANKING_ACT",
-                    "settlement_finality": "IRREVOCABLE",
+                    "settlement_finality": "NOT_EVIDENCED",
                     "audit_trail": "COMPLETE",
                 },
             }

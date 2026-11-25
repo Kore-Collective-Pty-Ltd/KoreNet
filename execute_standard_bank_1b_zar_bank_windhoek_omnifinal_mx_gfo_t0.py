@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute Sovereign Settlement:
   ZAR 1,000,000,000.00 from Standard Bank Treasury -> Bank Windhoek
@@ -1352,7 +1354,7 @@ def execute_universal_settlement_with_escrow(
                 logger.info(f"Universal Settlement executed for {tag}")
                 return {
                     "success": True,
-                    "status": result.get("status", "SETTLED"),
+                    "status": result.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
                     "settlement_time": result.get(
                         "settlementTime",
                         datetime.now(timezone.utc).isoformat(),
@@ -1439,8 +1441,8 @@ def execute_gfo_35_36_protocol(
             )
             return {
                 "success": True,
-                "node_desk_status": result.get("nodeDeskStatus", "FINAL"),
-                "pasa_rail_status": result.get("pasaRailStatus", "COMPLETED"),
+                "node_desk_status": result.get("nodeDeskStatus", "UNCONFIRMED"),
+                "pasa_rail_status": result.get("pasaRailStatus", "UNCONFIRMED"),
                 "completed_operations": result.get(
                     "completedOperations", GFO_TOTAL_STAGES
                 ),
@@ -1634,7 +1636,7 @@ def execute_kip_resync_omnifinal_mx(
 # KIP RESYNC POST-SETTLEMENT — APO VISIBILITY + LEDGER SYNC
 # =============================================================================
 
-APO_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+APO_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 
 
 def execute_kip_resync_post_settlement(
@@ -2649,7 +2651,7 @@ def retrieve_bank_issued_documents(
     if "escrow_smart_contract" in er and escrow_sc.get("release_mode"):
         escrow_release_status = escrow_sc["release_mode"]
     elif all_conditions_met:
-        escrow_release_status = "RELEASED"
+        escrow_release_status = "RELEASE_UNCONFIRMED"
     elif settlement_ok:
         escrow_release_status = "PARTIAL_RELEASE (conditions not fully met)"
     else:

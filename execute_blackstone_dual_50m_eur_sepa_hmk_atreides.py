@@ -722,7 +722,7 @@ class BlackstoneDual50MSEPAWorkflow:
         return {
             "gpi_tracker_id": payment_ids["gpi_tracker_id"],
             "uetr": payment_ids["uetr"],
-            "transaction_status": "ACSC",
+            "transaction_status": "UNCONFIRMED_NOT_EVIDENCED",
             "status_reason": "AcceptedSettlementCompleted",
             "gpi_automatic": True,
             "initiation_time": ts.isoformat(),
@@ -1076,7 +1076,7 @@ class BlackstoneDual50MSEPAWorkflow:
             },
             "sepa_ack": {
                 "ack_id": f"SEPA-ACK-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACSC",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "reason": "AcceptedSettlementCompleted",
                 "timestamp": ts.isoformat(),
             },
@@ -1088,7 +1088,7 @@ class BlackstoneDual50MSEPAWorkflow:
             },
             "credit_confirmation": {
                 "confirmation_id": f"CREDIT-{uuid.uuid4().hex[:8].upper()}",
-                "status": "FUNDS_AVAILABLE",
+                "status": "UNCONFIRMED",
                 "beneficiary_notified": True,
                 "timestamp": ts.isoformat(),
             },

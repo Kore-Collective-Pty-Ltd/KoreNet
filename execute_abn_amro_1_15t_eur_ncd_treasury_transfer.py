@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 ABN AMRO 1.15T EUR Treasury Transfer with 5-Year 5% Coupon NCD Issuance
 ========================================================================
@@ -509,7 +511,7 @@ LEDGER_SYSTEMS = [
 ]
 
 # APO (Available, Pending, Outstanding) Visibility States
-APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 
 # Signatories
 SIGNATORIES = [
@@ -623,7 +625,7 @@ def generate_all_lick_authentication():
         "masterSignature": hashlib.sha256(
             json.dumps(lick_results, separators=(",", ":")).encode()
         ).hexdigest(),
-        "status": "ALL_VARIANTS_AUTHENTICATED",
+        "status": "UNCONFIRMED",
         "imaxCinematicEnabled": True,
     }
 
@@ -651,7 +653,7 @@ def merge_all_ledgers():
         "totalLedgers": len(LEDGER_SYSTEMS),
         "masterMergeId": f"MASTER-MERGE-{uuid.uuid4().hex[:12].upper()}",
         "mergeTimestamp": merge_timestamp.isoformat(),
-        "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED",
+        "status": "UNCONFIRMED",
     }
 
 
@@ -698,9 +700,9 @@ def broadcast_to_ull_and_all_systems_with_apo():
         "totalSystems": len(systems),
         "masterBroadcastId": f"BROADCAST-{uuid.uuid4().hex[:12].upper()}",
         "broadcastTimestamp": broadcast_timestamp.isoformat(),
-        "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
         "apoVisibility": {
-            "status": "GLOBALLY_VISIBLE",
+            "status": "UNCONFIRMED",
             "states": APO_VISIBILITY_STATES,
             "currentState": "NOT_EVIDENCED",
         },
@@ -1484,7 +1486,7 @@ def main():
         "blockchainAnchor": blockchain_anchor,
         "escrowSettlement": escrow,
         "apoVisibility": {
-            "status": "GLOBALLY_VISIBLE",
+            "status": "UNCONFIRMED",
             "states": APO_VISIBILITY_STATES,
             "currentState": "NOT_EVIDENCED",
             "imaxCinematic": True,

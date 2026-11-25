@@ -312,7 +312,7 @@ class KoreVaultSystemV13:
         }
 
         return {
-            "status": "SETTLED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "settlement_time": "0ms",
             "quantum_secured": True,
             "vault_operations": vault_operations,

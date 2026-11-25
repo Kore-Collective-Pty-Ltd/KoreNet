@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KIP Final Complete Resync - All Fast-Tracked Payments
 Comprehensive resync ensuring ALL priority payments are usable, transactable, available and spendable
@@ -81,7 +84,7 @@ class KIPCompleteResyncWorkflow:
                 self.all_payments.append(execution_record)
 
                 if result.returncode == 0:
-                    print(f"   ✅ SUCCESS: {emirates_payment['description']}")
+                    print(f"   ✅ NOT_EVIDENCED: {emirates_payment['description']}")
                 else:
                     print(f"   ❌ FAILED: {emirates_payment['description']}")
                     print(f"   Error: {result.stderr[:200]}...")
@@ -206,7 +209,7 @@ class KIPCompleteResyncWorkflow:
     def resync_all_to_spendable_status(self):
         """Master resync operation for all fast-tracked payments"""
         print(f"\n{'='*80}")
-        print("MASTER RESYNC: ALL PAYMENTS TO SPENDABLE STATUS")
+        print("MASTER RESYNC: ALL PAYMENTS TO NOT_EVIDENCED STATUS")
         print(f"{'='*80}")
 
         # Complete status pipeline
@@ -293,7 +296,7 @@ class KIPCompleteResyncWorkflow:
 
             resync_summary["payments_resynced"].append(payment_resync)
             print(
-                f"   ✅ {payment['payment_id']}: SPENDABLE (100.0%) - FULLY OPERATIONAL"
+                f"   ✅ {payment['payment_id']}: NOT_EVIDENCED (100.0%) - FULLY OPERATIONAL"
             )
 
         return resync_summary
@@ -395,7 +398,7 @@ class KIPCompleteResyncWorkflow:
         print(f"\n🚀 WORKFLOW STATUS:")
         print(f"   ✅ KIP Resync: FULLY COMPLETE")
         print(f"   ✅ Fast-Track Processing: FULLY COMPLETE")
-        print(f"   ✅ Status Pipeline: ALL PAYMENTS SPENDABLE")
+        print(f"   ✅ Status Pipeline: ALL PAYMENTS NOT_EVIDENCED")
         print(f"   ✅ Documentation: COMPREHENSIVE REPORTS GENERATED")
 
         return final_report

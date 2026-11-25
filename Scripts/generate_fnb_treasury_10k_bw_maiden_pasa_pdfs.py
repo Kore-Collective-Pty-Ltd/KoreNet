@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Generate Pay Pack v7.7.7 + bank-issued DCS PDFs for FNB Treasury 10K PASA payment.
 
 Evidence source: deployments/sovereign_evidence/fnb_treasury_bw_maiden_10k_pasa/

@@ -884,7 +884,7 @@ def generate_gpi_tracker() -> Dict[str, Any]:
             },
         },
         "transaction_status": {
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "status_description": "ACCEPTED_SETTLEMENT_COMPLETED",
             "settlement_method": "CLRG",
             "settlement_date": now.strftime("%Y-%m-%d"),

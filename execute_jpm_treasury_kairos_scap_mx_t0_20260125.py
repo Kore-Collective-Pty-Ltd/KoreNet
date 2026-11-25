@@ -581,7 +581,7 @@ class JPMTreasuryMXSettlementWorkflow:
 
         return {
             "settlement_id": f"SETTLE-{settle_id}",
-            "status": "ACSC",  # Accepted Settlement Completed
+            "status": "UNCONFIRMED_NOT_EVIDENCED",  # Accepted Settlement Completed
             "kore_id": kore_id,
             "uetr": uetr,
             "amount": payment["amount"],

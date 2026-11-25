@@ -483,8 +483,8 @@ class FNBTreasuryTransfer:
         results["settlement"] = {
             "id": settle_id,
             "status": "UNCONFIRMED",
-            "finality": "IRREVOCABLE",
-            "funds": "AVAILABLE_SPENDABLE",
+            "finality": "UNCONFIRMED_NOT_EVIDENCED",
+            "funds": "NOT_EVIDENCED",
         }
         print(f"Phase 5: Settlement {settle_id} - BANK FINAL")
 

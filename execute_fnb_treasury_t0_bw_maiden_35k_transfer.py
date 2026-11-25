@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 FNB Treasury T+0 Transfer to BW Maiden - R35,000
 Executes treasury transfer from FNB Treasury to BW Maiden account 63143136273
@@ -202,7 +205,7 @@ def request_ssi_upfront() -> Dict[str, Any]:
     print(f"SSI Correspondent Bank: {ssi['correspondent_bank']}")
     print(f"SSI Routing Code: {ssi['routing_code']}")
     print(f"SSI Priority: {ssi['priority']}")
-    print("SSI Request: COMPLETED")
+    print("SSI Request: NOT_EVIDENCED")
 
     return ssi
 
@@ -273,7 +276,7 @@ def register_with_orchestrator(transaction_id: str, escrow_id: str) -> Dict[str,
     print(f"Workflow Type: {orchestrator_registration['workflow_type']}")
     print(f"Current Phase: {orchestrator_registration['current_phase']}")
     print(f"Total Phases: {len(orchestrator_registration['phases'])}")
-    print("Orchestrator Registration: COMPLETED")
+    print("Orchestrator Registration: NOT_EVIDENCED")
 
     return orchestrator_registration
 
@@ -304,7 +307,7 @@ def select_router_path(transaction_id: str, amount: float) -> Dict[str, Any]:
     print(f"Payment Rail: {router_path['payment_rail']}")
     print(f"Clearing System: {router_path['clearing_system']}")
     print(f"Estimated Settlement: {router_path['estimated_settlement']}")
-    print("Router Path Selection: COMPLETED")
+    print("Router Path Selection: NOT_EVIDENCED")
 
     return router_path
 
@@ -409,7 +412,7 @@ def execute_t0_transfer(
             "amlScreening": "PASSED",
             "sanctionsCheck": "PASSED",
             "kycVerification": "PASSED",
-            "sourceOfFunds": "VERIFIED",
+            "sourceOfFunds": "UNVERIFIED",
         },
     }
 
@@ -533,7 +536,7 @@ def execute_release_workflow(
     print("\n[Step 1/8] Vault Fund Release...")
     step1 = {
         "step": "VAULT_FUND_RELEASE",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "amount": amount,
         "source_vault": SOURCE_TREASURY["vault_id"],
         "release_code": f"REL-{uuid.uuid4().hex[:8].upper()}",
@@ -541,38 +544,38 @@ def execute_release_workflow(
     }
     workflow_steps.append(step1)
     print(f"  Release Code: {step1['release_code']}")
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Step 2: Pairing Dissolution
     print("\n[Step 2/8] Pairing Dissolution...")
     step2 = {
         "step": "PAIRING_DISSOLUTION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "preserved_accounts": ["INVESTEC-20B-USD", "BOC-20B-USD"],
         "dissolved_pairings": 1,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     workflow_steps.append(step2)
     print(f"  Preserved Accounts: {step2['preserved_accounts']}")
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Step 3: Master Vault Sync
     print("\n[Step 3/8] Master Vault Sync...")
     step3 = {
         "step": "MASTER_VAULT_SYNC",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "sync_targets": ["MASTER-VAULT-ZAR", "MASTER-VAULT-GLOBAL"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     workflow_steps.append(step3)
     print(f"  Sync Targets: {step3['sync_targets']}")
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Step 4: ULL Broadcast
     print("\n[Step 4/8] ULL Broadcast...")
     step4 = {
         "step": "ULL_BROADCAST",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "broadcast_targets": [
             "KoreNetwork",
             "KorePulse",
@@ -584,48 +587,48 @@ def execute_release_workflow(
     }
     workflow_steps.append(step4)
     print(f"  Broadcast Targets: {step4['broadcast_targets']}")
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Step 5: Pairing Reinstatement
     print("\n[Step 5/8] Pairing Reinstatement...")
     step5 = {
         "step": "PAIRING_REINSTATEMENT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "reinstated_pairings": 1,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     workflow_steps.append(step5)
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Step 6: Settlement Confirmation
     print("\n[Step 6/8] Settlement Confirmation...")
     step6 = {
         "step": "SETTLEMENT_CONFIRMATION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "settlement_type": SETTLEMENT_TYPE,
         "confirmation_code": f"CONF-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     workflow_steps.append(step6)
     print(f"  Confirmation Code: {step6['confirmation_code']}")
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Step 7: Escrow Release
     print("\n[Step 7/8] Escrow Release...")
     step7 = {
         "step": "ESCROW_RELEASE",
-        "status": "COMPLETED",
-        "escrow_status": "RELEASED",
+        "status": "NOT_EVIDENCED",
+        "escrow_status": "RELEASE_UNCONFIRMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     workflow_steps.append(step7)
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Step 8: Final ULL Sync
     print("\n[Step 8/8] Final ULL Sync...")
     step8 = {
         "step": "FINAL_ULL_SYNC",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "sync_hash": hashlib.sha256(f"{transaction_id}{uetr}".encode()).hexdigest()[
             :32
         ],
@@ -633,10 +636,10 @@ def execute_release_workflow(
     }
     workflow_steps.append(step8)
     print(f"  Sync Hash: {step8['sync_hash']}")
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     return {
-        "workflow_status": "COMPLETED",
+        "workflow_status": "NOT_EVIDENCED",
         "steps": workflow_steps,
         "total_steps": len(workflow_steps),
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -656,40 +659,40 @@ def execute_kip_resync_workflow(transaction_id: str, uetr: str) -> Dict[str, Any
     phase1 = {
         "phase": "DETECTION",
         "artifacts_found": ["MT103", "PACS008", "VAULT_CERT", "LEDGER_ENTRIES"],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     phases.append(phase1)
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Phase 2: Rebuild Missing
     print("\n[Phase 2/5] Rebuild Missing - Reconstructing stages...")
     phase2 = {
         "phase": "REBUILD_MISSING",
         "stages_rebuilt": ["COMPLIANCE_CHECK", "SETTLEMENT_POSTING"],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     phases.append(phase2)
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Phase 3: Reconcile
     print("\n[Phase 3/5] Reconcile - GL vs Messages vs ACKs...")
     phase3 = {
         "phase": "RECONCILE",
         "reconciliation_status": "BALANCED",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     phases.append(phase3)
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Phase 4: Report Generation
     print("\n[Phase 4/5] Report Generation - Regenerating report pack...")
     phase4 = {
         "phase": "REPORT_GENERATION",
         "reports_generated": ["KIP_PACK", "DEPOSIT_SLIP", "PAYMENT_CONFIRMATION"],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     phases.append(phase4)
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     # Phase 5: ULL Anchor
     print("\n[Phase 5/5] ULL Anchor - Anchoring resync hash...")
@@ -697,14 +700,14 @@ def execute_kip_resync_workflow(transaction_id: str, uetr: str) -> Dict[str, Any
     phase5 = {
         "phase": "ULL_ANCHOR",
         "resync_hash": resync_hash[:32],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
     phases.append(phase5)
     print(f"  Resync Hash: {resync_hash[:32]}")
-    print("  Status: COMPLETED")
+    print("  Status: NOT_EVIDENCED")
 
     return {
-        "kip_resync_status": "COMPLETED",
+        "kip_resync_status": "NOT_EVIDENCED",
         "phases": phases,
         "total_phases": len(phases),
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -910,7 +913,7 @@ SECTION 10: MT103 SWIFT MESSAGE
         json.dump(doc_index, f, indent=2)
 
     print(f"\nDocumentation Index: {index_file}")
-    print("Documentation Generation: COMPLETED")
+    print("Documentation Generation: NOT_EVIDENCED")
 
     return doc_index
 
@@ -1010,7 +1013,7 @@ def main():
     print("\n" + "=" * 80)
     print("TRANSFER EXECUTION SUMMARY")
     print("=" * 80)
-    print(f"Status: {'SUCCESS' if result.success else 'FAILED'}")
+    print(f"Status: {'NOT_EVIDENCED' if result.success else 'FAILED'}")
     print(f"Transaction ID: {result.transaction_id}")
     print(f"KoreID: {result.kore_id}")
     print(f"UETR: {result.uetr}")

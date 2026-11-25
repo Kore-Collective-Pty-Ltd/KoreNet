@@ -1000,7 +1000,7 @@ class OverdraftActivationWorkflow:
             if response.status_code in [200, 201]:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "pairingId": pairing_payload["pairingId"],
                     "response": response.json(),
                 }
@@ -1058,7 +1058,7 @@ class OverdraftActivationWorkflow:
             if response.status_code in [200, 201]:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "features": features,
                 }
             return {
@@ -1108,7 +1108,7 @@ class OverdraftActivationWorkflow:
             if response.status_code in [200, 201]:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "activationId": activation_id,
                 }
             return {
@@ -1160,7 +1160,7 @@ class OverdraftActivationWorkflow:
             if response.status_code in [200, 201]:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "coreledgerDispatched": True,
                 }
             return {
@@ -1204,7 +1204,7 @@ class OverdraftActivationWorkflow:
             if response.status_code in [200, 201]:
                 return {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "apoState": "UNCONFIRMED",
                     "apoStateRequested": APOState.NOT_EVIDENCED.value,
                 }

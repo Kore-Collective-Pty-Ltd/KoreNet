@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Per-payment PayPack folders: Kore Collective branded payslips + bank documents."""
 
 
@@ -683,7 +686,7 @@ def generate_kore_collective_payslip_pdf(
     story.append(
         _kv_table(
             [
-                ["Reconciliation status", recon_status or ("CONFIRMED" if recon_passed else "PENDING")],
+                ["Reconciliation status", recon_status or ("UNCONFIRMED" if recon_passed else "PENDING")],
                 ["Nostro account", primary_account or "62792142095"],
                 ["Corridor vault", corridor_vault],
                 ["Ledger post", f"KORE-PAYROLL-{bid}"],
@@ -1100,7 +1103,7 @@ def _enrich_tx_with_reconciliation_evidence(
 
     tx.update(
         {
-            "reconciliation_status": recon_status or "CONFIRMED",
+            "reconciliation_status": recon_status or "UNCONFIRMED",
             "reconciliation_verdict": str(
                 line.get("gpi_verdict") or line.get("verdict") or recon_status or "CONFIRMED"
             ),
@@ -1410,7 +1413,7 @@ def _employee_payroll_tokens(emp: Dict[str, Any], uetr: str) -> List[Dict[str, s
         {"token_type": "FASTPASS_CLEARANCE", "token_id": f"FP-{amt}-{eid}"},
         {"token_type": "M1_TOKEN", "token_id": f"M1-{eid}-{ccy}"},
         {"token_type": "TOKEN_RECON_PROOF", "token_id": f"RECON-{uetr_tag}-{eid}"},
-        {"token_type": "UV_PIPELINE_STATE", "token_id": "SETTLED"},
+        {"token_type": "UV_PIPELINE_STATE", "token_id": "UNCONFIRMED"},
     ]
 
 
@@ -1516,7 +1519,7 @@ def write_per_employee_evidence_pdfs(
         "Settlement_Confirmation",
         f"Settlement Confirmation - {name}",
         [
-            ["Status", "SETTLED" if settled else status or "SUBMITTED"],
+            ["Status", "UNCONFIRMED" if settled else status or "SUBMITTED"],
             ["Amount", f"{ccy} {amount:,.2f}"],
             ["UETR", uetr],
             ["Runbook", runbook_id],
@@ -1579,7 +1582,7 @@ def write_per_employee_evidence_pdfs(
             ["Parent payment", uetr],
             ["Amount", f"{ccy} {amount:,.2f}"],
             ["Employee", name],
-            ["Reconciliation", recon_status or ("CONFIRMED" if recon_passed else "PENDING")],
+            ["Reconciliation", recon_status or ("UNCONFIRMED" if recon_passed else "PENDING")],
         ],
     )
     _emit(
@@ -1854,7 +1857,7 @@ def _stub_bank_doc(
 
         "transactionRef": pay.get("eft_reference", ""),
 
-        "status": "SYNTHETIC - PAYMENT CONFIRMED AND APPLIED (HARNESS ONLY)",
+        "status": "SYNTHETIC - PAYMENT UNCONFIRMED AND APPLIED (HARNESS ONLY)",
 
         "issuedAt": _utc_now(),
 
@@ -2046,7 +2049,7 @@ def _stub_mt950_payroll(
             "VAL": value_date,
             "AMT": f"{ccy} {amount:.2f}",
             "CHGS": "OUR",
-            "SETL": "T+0 PAYROLL SOVEREIGN CONFIRMED",
+            "SETL": "T+0 PAYROLL SOVEREIGN UNCONFIRMED",
         },
         extra=[("SOVSTACK", "ACTIVE")],
     )

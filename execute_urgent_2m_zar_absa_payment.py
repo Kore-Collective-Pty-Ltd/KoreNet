@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Urgent 2M ZAR Payment to ABSA Account 4051895797
 Execute urgent flash credit payment with force execution
@@ -98,7 +101,7 @@ def generate_compliance_record():
                 "reference": f"SANC-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": now.isoformat(),
                 "reference": f"KYC-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },
@@ -107,7 +110,7 @@ def generate_compliance_record():
                 "daily_limit": 35000000.0,
                 "per_transaction_limit": 8000000.0,
                 "current_amount": 2000000.0,
-                "compliance_status": "APPROVED",
+                "compliance_status": "UNVERIFIED",
             },
         },
         "settlement_details": {
@@ -165,7 +168,7 @@ def execute_urgent_absa_payment():
 
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ URGENT PAYMENT EXECUTED:")
+        print(f"✅ URGENT PAYMENT UNVERIFIED:")
         print(f"   Transfer ID: {result.get('transferId')}")
         print(f"   Status: {result.get('status', 'COMPLETED')}")
         print(f"   Message: {result.get('message', 'Payment processed successfully')}")

@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Generate Investec Nostro Proof of Funds - $39.5 Trillion USD
 High-Resolution Bright PNG with System Ledger Bank Verification
@@ -303,7 +305,7 @@ def generate_bright_png(output_path: str = None) -> str:
     
     # Compliance badges
     badge_y = 1100
-    badges = ["KYC VERIFIED", "AML CLEARED", "OFAC CLEARED", "FATF COMPLIANT", "BASEL IV COMPLIANT"]
+    badges = ["KYC UNVERIFIED", "AML UNVERIFIED", "OFAC UNVERIFIED", "FATF UNVERIFIED", "BASEL IV UNVERIFIED"]
     badge_x = 100
     for badge in badges:
         draw.rectangle([(badge_x, badge_y), (badge_x + 200, badge_y + 40)], fill=(240, 255, 240), outline=success_color, width=1)

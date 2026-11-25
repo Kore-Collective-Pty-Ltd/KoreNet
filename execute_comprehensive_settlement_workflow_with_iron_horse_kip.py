@@ -1115,7 +1115,7 @@ class ComprehensiveSettlementWorkflow:
                     "ledger_entry_id": f"CLE-IH-{uuid.uuid4().hex[:8].upper()}",
                     "ledger_account": "COMPANY-AVAILABLE-BALANCE",
                     "credit_amount": self.wells_fargo_withdrawal["amount"],
-                    "ledger_status": "POSTED",
+                    "ledger_status": "NOT_POSTED",
                     "posting_timestamp": datetime.datetime.now(
                         timezone.utc
                     ).isoformat(),

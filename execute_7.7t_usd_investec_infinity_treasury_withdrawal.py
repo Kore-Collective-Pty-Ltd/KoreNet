@@ -426,7 +426,7 @@ def execute_7_7t_infinity_treasury_withdrawal(auth_token):
             "lastUpdated": datetime.now(timezone.utc)
             .isoformat()
             .replace("+00:00", "Z"),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
         "deliverables": [
             "MT910 Confirmation",

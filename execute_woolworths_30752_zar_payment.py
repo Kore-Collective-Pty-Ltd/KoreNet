@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute R30,752.16 ZAR Payment for Woolworths InStore Card
 T+0 Settlement with Comprehensive KIP Documentation
@@ -319,10 +322,10 @@ class WoolworthsPaymentOrchestrator:
 
         validation_result = {
             "kyc_aml": "PASSED",
-            "sanctions_screening": "CLEARED",
-            "source_of_funds": "VERIFIED",
+            "sanctions_screening": "UNVERIFIED",
+            "source_of_funds": "UNVERIFIED",
             "treasury_balance": "SUFFICIENT",
-            "compliance_status": "APPROVED",
+            "compliance_status": "UNVERIFIED",
             "risk_assessment": "DOMESTIC",
             "regulatory_framework": "SARB, PASA, NPS, NCR",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -471,7 +474,7 @@ class WoolworthsPaymentOrchestrator:
                 result = response.json()
                 logger.info("   ✅ Transfer executed successfully")
                 return {
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "transferId": result.get("transferId", str(uuid.uuid4())),
                     "amount": PAYMENT_AMOUNT,
                     "currency": PAYMENT_CURRENCY,
@@ -539,7 +542,7 @@ class WoolworthsPaymentOrchestrator:
             )
 
         release_result = {
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "escrow_id": self.escrow_id,
             "release_codes": release_codes,
             "signers_completed": ["Treasury_Signer", "Legal_Signer"],
@@ -618,7 +621,7 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Detect-and-complete strategy")
 
         kip_result = {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "workflow": "KIP_RESYNC",
             "phases": [
                 "detection",
@@ -748,13 +751,13 @@ class WoolworthsPaymentOrchestrator:
             },
             "compliance_approvals": {
                 "aml_screening": "PASSED",
-                "sanctions_check": "CLEARED",
+                "sanctions_check": "UNVERIFIED",
                 "risk_assessment": "DOMESTIC",
-                "compliance_status": "VERIFIED",
+                "compliance_status": "UNVERIFIED",
                 "regulatory_framework": "SARB, PASA, NPS, NCR",
-                "kyc_status": "VERIFIED",
-                "transaction_monitoring": "COMPLETED",
-                "domestic_transfer_approval": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
+                "transaction_monitoring": "NOT_EVIDENCED",
+                "domestic_transfer_approval": "UNVERIFIED",
                 "fsp_compliance": BENEFICIARY["fsp_ncrcp"],
             },
             "ledger_notifications": {
@@ -763,7 +766,7 @@ class WoolworthsPaymentOrchestrator:
                 "confirmation_received": True,
                 "settlement_confirmation": "T+0_CONFIRMED",
                 "bank_notification": "SENT",
-                "ull_broadcast": "COMPLETED",
+                "ull_broadcast": "NOT_EVIDENCED",
             },
             "traces": {
                 "payment_trace": [
@@ -789,16 +792,16 @@ class WoolworthsPaymentOrchestrator:
                 "sniffsniff_trace": {
                     "levels": ["L1", "L2", "L3", "L4", "L5", "L6"],
                     "downstream_monitoring": "ACTIVE",
-                    "ledger_verification": "CONFIRMED",
+                    "ledger_verification": "UNCONFIRMED",
                 },
             },
             "confirmations": {
                 "transfer_confirmation": True,
                 "swift_confirmation": True,
                 "settlement_confirmation": "T+0",
-                "bank_confirmation": "CONFIRMED",
-                "escrow_release": "COMPLETED",
-                "multisig_approval": "COMPLETED",
+                "bank_confirmation": "UNCONFIRMED",
+                "escrow_release": "NOT_EVIDENCED",
+                "multisig_approval": "NOT_EVIDENCED",
             },
             "release_codes": {
                 "certificate_hash": certificate_hash,

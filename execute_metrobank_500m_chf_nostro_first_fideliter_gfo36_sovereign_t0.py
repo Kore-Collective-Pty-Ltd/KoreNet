@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 METROBANK MANILA 500M CHF NOSTRO TRANSFER -> FIRST FIDELITER HOLDINGS INC
 GFO 36-STEP SOVEREIGN T+0 + PAY PACK v7.7.7
@@ -1110,7 +1112,7 @@ def execute_nostro_transfer_intrabank() -> Dict[str, Any]:
         "settlementDate": VALUE_DATE,
     }
     nostro_resp = api_call("POST", "/api/transfer/nostro-transfer", nostro_payload)
-    print(f"    Nostro Ledger: {nostro_resp.get('status', 'POSTED')}")
+    print(f"    Nostro Ledger: {nostro_resp.get('status', 'NOT_POSTED')}")
 
     receipt = {
         "nostro_transfer_executed": True,
@@ -1985,7 +1987,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             "failGate": True,
         }
         resp = api_call("POST", endpoint, payload)
-        status = resp.get("status", "COMPLETED")
+        status = resp.get("status", "NOT_EVIDENCED")
         results.append({"step": step_name, "status": status, "endpoint": endpoint})
         print(f"  {step_name}: {status}")
 

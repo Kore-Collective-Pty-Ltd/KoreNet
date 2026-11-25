@@ -117,7 +117,7 @@ PROTECTED_UETRS = [
         "amount": "35000.00",
         "currency": "ZAR",
         "beneficiary": "BW MAIDEN",
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "integrity_score": 100.0,
     },
     {
@@ -127,7 +127,7 @@ PROTECTED_UETRS = [
         "amount": "1500.00",
         "currency": "ZAR",
         "beneficiary": "BW MAIDEN",
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "integrity_score": 100.0,
     },
     {
@@ -137,7 +137,7 @@ PROTECTED_UETRS = [
         "amount": "1500.00",
         "currency": "ZAR",
         "beneficiary": "BUDDY",
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "integrity_score": 100.0,
     },
 ]

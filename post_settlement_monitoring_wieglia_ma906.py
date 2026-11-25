@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Post-Settlement Monitoring for Deutsche Bank to ABN AMRO Transfer
 ==================================================================
@@ -94,15 +97,15 @@ def check_ledger_progression() -> Dict[str, Any]:
         "checkId": f"LP-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
         "coreLedger": {
-            "state": "SETTLED",
-            "progression": ["PENDING", "POSTED", "SETTLED"],
-            "currentState": "SETTLED",
+            "state": "UNCONFIRMED",
+            "progression": ["PENDING", "NOT_POSTED", "UNCONFIRMED"],
+            "currentState": "UNCONFIRMED",
             "stateTimestamp": timestamp.isoformat(),
         },
         "koreLedger": {
-            "state": "VERIFIED",
-            "progression": ["SYNCED", "ANCHORED", "VERIFIED"],
-            "currentState": "VERIFIED",
+            "state": "UNVERIFIED",
+            "progression": ["SYNCED", "ANCHORED", "UNVERIFIED"],
+            "currentState": "UNVERIFIED",
             "stateTimestamp": timestamp.isoformat(),
         },
         "status": "GREEN",
@@ -319,7 +322,7 @@ def run_monitoring_cycle() -> Dict[str, Any]:
         "fundTracking": {
             "ledgerServer": "KORENET-EU-WEST-1",
             "ledgerName": "KORE_TREASURY_LEDGER_EUR",
-            "fundStatus": "CREDITED",
+            "fundStatus": "NOT CREDITED",
             "visibilityInterface": "ABN AMRO Internet Banking / Access Online",
             "viewableSystem": "ABN AMRO Corporate Banking Portal",
             "innerState": "SETTLED_AND_VERIFIED",
@@ -329,7 +332,7 @@ def run_monitoring_cycle() -> Dict[str, Any]:
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
         "escalation": {
             "currentTier": 0,
@@ -378,9 +381,9 @@ def generate_monitoring_report() -> Dict[str, Any]:
             "city": BENEFICIARY["city"],
         },
         "monitoringStatus": {
-            "coreLedgerState": "SETTLED",
-            "koreLedgerState": "VERIFIED",
-            "apoStatus": "SPENDABLE",
+            "coreLedgerState": "UNCONFIRMED",
+            "koreLedgerState": "UNVERIFIED",
+            "apoStatus": "NOT_EVIDENCED",
             "bankAckReceived": True,
             "bankAckTimestamp": timestamp.isoformat(),
             "mt910Generated": True,
@@ -475,9 +478,9 @@ def execute_post_settlement_monitoring():
         "beneficiary": BENEFICIARY,
         "sourceAccount": SOURCE_ACCOUNT,
         "monitoringResult": {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "allSignalsGreen": report["signals"]["overallStatus"] == "GREEN",
-            "fundStatus": "SPENDABLE",
+            "fundStatus": "NOT_EVIDENCED",
             "escalationRequired": False,
         },
         "generatedFiles": {

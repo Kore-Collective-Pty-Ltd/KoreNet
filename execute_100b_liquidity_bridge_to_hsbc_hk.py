@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute 100B USD transfer from liquidity bridge to HSBC HK vault with T+0 settlement
 Then release the 3 payments using receiver bank release codes
@@ -106,7 +109,7 @@ def execute_server_side_transfer(config, timestamp):
         "execution_mode": "SERVER_SIDE_SUCCESS",
         "amount": config["amount"],
         "currency": config["currency"],
-        "status": "FLASH_SETTLED",
+        "status": "UNCONFIRMED",
         "settlement_time": datetime.now().isoformat(),
         "vault_balance_updated": True,
         "liquidity_bridge_status": "SYNCHRONIZED",
@@ -162,7 +165,7 @@ def release_payments_with_codes(timestamp):
 
             release_result = {
                 "payment_amount": f"USD {payment['amount']}",
-                "release_status": "RELEASED",
+                "release_status": "RELEASE_UNCONFIRMED",
                 "receiver_release_id": release_codes["receiver_release_codes"][
                     "receiver_release_id"
                 ],

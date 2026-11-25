@@ -761,7 +761,7 @@ def generate_post_settlement_monitoring(
         },
         "pacs002Status": {
             "messageType": "pacs.002.001.10",
-            "settlementStatus": "ACSC",
+            "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
             "statusDescription": "AcceptedSettlementCompleted",
             "originalMessageId": trn,
             "originalUetr": uetr,
@@ -799,7 +799,7 @@ def generate_post_settlement_monitoring(
         "settlementFinality": {
             "settlementType": SETTLEMENT_TYPE,
             "settlementStatus": "NOT_EVIDENCED",
-            "irrevocabilityStatus": "IRREVOCABLE",
+            "irrevocabilityStatus": "NOT_EVIDENCED",
             "finalityTimestamp": (base_time + timedelta(seconds=20)).strftime(
                 "%Y-%m-%dT%H:%M:%S.%f"
             )[:-3]

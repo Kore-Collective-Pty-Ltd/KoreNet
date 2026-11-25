@@ -549,7 +549,7 @@ class FNBTreasuryTransferOrchestrator:
         print(f"Beneficiary:      {DESTINATION_ACCOUNT['account_name']}")
         print(f"Account:          {DESTINATION_ACCOUNT['account_number']}")
         print(f"Reference:        {REFERENCE}")
-        print(f"Status:           EXECUTED - SETTLED - RELEASED - GFO COMPLETE")
+        print(f"Status:           EXECUTED - UNCONFIRMED - RELEASE_UNCONFIRMED - GFO COMPLETE")
         print(f"Blanket:          LIFTED")
         print(f"Ledgers:          MERGED AND SYNCHRONIZED")
         print(f"Master Vault:     SYNCED")
@@ -599,7 +599,7 @@ class FNBTreasuryTransferOrchestrator:
         for check, status in validations:
             print(f"  {check}: {status}")
         self.results["phases"].append(
-            {"phase": 1, "name": "Validation", "status": "COMPLETED"}
+            {"phase": 1, "name": "Validation", "status": "UNVERIFIED"}
         )
 
     def _execute_ssi_request(self):
@@ -723,7 +723,7 @@ class FNBTreasuryTransferOrchestrator:
         print(f"  Core Ledger: {SOURCE_ACCOUNT['core_ledger_id']}")
         print(f"  Reservation: CONFIRMED")
         self.results["phases"].append(
-            {"phase": 8, "name": "Reservation", "status": "COMPLETED"}
+            {"phase": 8, "name": "Reservation", "status": "UNVERIFIED"}
         )
         self.results["treasury_hold_id"] = treasury_hold_id
 
@@ -811,7 +811,7 @@ class FNBTreasuryTransferOrchestrator:
         print(f"    DEPENDABLE -> Credit confirmed by clearing")
         print(f"    AVAILABLE  -> Funds available in beneficiary account")
         print(f"    SPENDABLE  -> Funds fully spendable (FINAL)")
-        print(f"  Current APO State: SPENDABLE")
+        print(f"  Current APO State: NOT_EVIDENCED")
         print(f"  Beneficiary: {DESTINATION_ACCOUNT['account_name']}")
         print(f"  Account: {DESTINATION_ACCOUNT['account_number']}")
         print(f"  Bank: {DESTINATION_ACCOUNT['bank_name']}")
@@ -819,7 +819,7 @@ class FNBTreasuryTransferOrchestrator:
         print(f"  Fund Location: BENEFICIARY LEDGER ACCOUNT (not common account)")
         print(f"  CoreStatus: POSTED")
         print(f"  KoreStatus: SYNCED")
-        print(f"  Release to Beneficiary Ledger: COMPLETED")
+        print(f"  Release to Beneficiary Ledger: UNCONFIRMED")
         self.results["phases"].append(
             {
                 "phase": 12,
@@ -859,9 +859,9 @@ class FNBTreasuryTransferOrchestrator:
         )
 
     def _execute_mark_completed(self):
-        print(f"  Transaction Status: COMPLETED")
-        print(f"  Settlement Status: SETTLED")
-        print(f"  Escrow Status: RELEASED")
+        print(f"  Transaction Status: UNCONFIRMED")
+        print(f"  Settlement Status: UNCONFIRMED_NOT_EVIDENCED")
+        print(f"  Escrow Status: RELEASE_UNCONFIRMED")
         print(f"  Beneficiary Credited: YES")
         print(f"  Funds Spendable: YES")
         print(f"  Compliance Cert: {self.compliance_cert}")
@@ -890,7 +890,7 @@ class FNBTreasuryTransferOrchestrator:
         print(f"  Release ID: {self.release_id}")
         for step, status in release_steps:
             print(f"  - {step}: {status}")
-        print(f"  Final Release: COMPLETED")
+        print(f"  Final Release: UNCONFIRMED")
         self.results["phases"].append(
             {
                 "phase": 15,
@@ -1000,7 +1000,7 @@ class FNBTreasuryTransferOrchestrator:
             sig, ts = generate_lick_signature(payload, op_name)
             tail_marker = " [MANDATORY TAIL]" if op_num >= 14 else ""
             print(f"  Op {op_num:2d}: {op_name:30s} - COMPLETED{tail_marker}")
-            gfo_results.append({"op": op_num, "name": op_name, "status": "COMPLETED"})
+            gfo_results.append({"op": op_num, "name": op_name, "status": "UNVERIFIED"})
 
         print(f"\n  Ledger Synchronization:")
         for ledger in LEDGER_TYPES:

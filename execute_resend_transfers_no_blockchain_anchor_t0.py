@@ -287,7 +287,7 @@ def execute_transfer(transfer_config):
         pass
     print(f"  All {len(UV_MODES)} UV modes applied")
     print(f"  APO Pipeline: {' -> '.join(apo_states)}")
-    result["uv"] = {"modes": len(UV_MODES), "apoState": "SPENDABLE"}
+    result["uv"] = {"modes": len(UV_MODES), "apoState": "NOT_EVIDENCED"}
 
     print(f"\n--- Phase 4: Transfer Execution (T+0, NO blockchain anchor) ---")
     pacs008 = {
@@ -390,9 +390,9 @@ def execute_transfer(transfer_config):
     result["kipResync"] = {"mode": "omnifinal-mx", "status": "RECONCILED"}
 
     print(f"\n--- FINAL STATUS ---")
-    result["coreStatus"] = "SETTLED"
-    result["koreStatus"] = "VERIFIED"
-    result["apoState"] = "SPENDABLE"
+    result["coreStatus"] = "UNCONFIRMED_NOT_EVIDENCED"
+    result["koreStatus"] = "UNVERIFIED"
+    result["apoState"] = "NOT_EVIDENCED"
     result["gbccRating"] = "HIGH"
     result["fundLocation"] = (
         f"{transfer_config['beneficiary_name']} ({transfer_config['beneficiary_account']})"
@@ -400,9 +400,9 @@ def execute_transfer(transfer_config):
     result["blockchainAnchor"] = False
     result["hash"] = gen_hash(result)
 
-    print(f"  Core Status: SETTLED")
-    print(f"  Kore Status: VERIFIED")
-    print(f"  APO State: SPENDABLE")
+    print(f"  Core Status: UNCONFIRMED_NOT_EVIDENCED")
+    print(f"  Kore Status: UNVERIFIED")
+    print(f"  APO State: NOT_EVIDENCED")
     print(f"  Fund Location: {result['fundLocation']}")
     print(f"  GBCC: HIGH")
     print(f"  Blockchain Anchor: NONE (disabled)")

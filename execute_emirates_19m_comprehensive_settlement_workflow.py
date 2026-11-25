@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute Comprehensive Settlement Workflow for Emirates 19M USD Transfer
 Includes: 0 test payment, KIP resync, 7-step release workflow, final settlement, comprehensive documentation
@@ -254,18 +257,18 @@ async def execute_kip_resync() -> Dict[str, Any]:
             "originator": EMIRATES_TRANSFER_DETAILS["originator"],
             "beneficiary": EMIRATES_TRANSFER_DETAILS["beneficiary"],
             "settlement_type": "T+0",
-            "final_status": "SPENDABLE",
+            "final_status": "NOT_EVIDENCED",
         },
         "stage_progression": stage_progression,
         "components_generated": kip_components,
-        "resync_status": "COMPLETED",
+        "resync_status": "NOT_EVIDENCED",
     }
 
     with open(kip_filename, "w") as f:
         json.dump(kip_pack_data, f, indent=2)
 
     print(f"\n✅ KIP Pack generated: {kip_filename}")
-    print(f"✅ Final Status: SPENDABLE (100%)")
+    print(f"✅ Final Status: NOT_EVIDENCED (100%)")
 
     return {
         "success": True,
@@ -379,7 +382,7 @@ async def execute_final_settlement() -> Dict[str, Any]:
 
     settlement_data = {
         "transaction_id": ORIGINAL_TRANSACTION_ID,
-        "final_status": "CONFIRMED",
+        "final_status": "UNCONFIRMED",
         "settlement_mode": "T+0",
         "settlement_confirmation": "IMMEDIATE",
         "balance_verification": {
@@ -394,13 +397,13 @@ async def execute_final_settlement() -> Dict[str, Any]:
             "auto_finalization": True,
         },
         "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
-        "available_balance": "VERIFIED",
+        "available_balance": "UNVERIFIED",
         "spendable_status": "AVAILABLE",
     }
 
-    print("\n✓ Final Status: CONFIRMED")
+    print("\n✓ Final Status: UNCONFIRMED")
     print("✓ Settlement Mode: T+0")
-    print("✓ Balance Verified: YES")
+    print("✓ Balance Verified: UNVERIFIED")
     print("✓ Reconciliation: SUCCESSFUL")
     print("✓ Auto-Finalized: YES")
     print("✓ Spendable Status: AVAILABLE")
@@ -417,7 +420,7 @@ async def execute_final_settlement() -> Dict[str, Any]:
         "success": True,
         "status": "completed",
         "settlement_file": settlement_filename,
-        "final_status": "CONFIRMED",
+        "final_status": "UNCONFIRMED",
         "settlement_mode": "T+0",
         "balance_verified": True,
         "spendable": True,
@@ -499,14 +502,14 @@ async def generate_comprehensive_documentation() -> Dict[str, Any]:
             "originator": EMIRATES_TRANSFER_DETAILS["originator"],
             "beneficiary": EMIRATES_TRANSFER_DETAILS["beneficiary"],
             "settlement_type": "T+0 Flash Settlement",
-            "final_status": "CONFIRMED AND SPENDABLE",
+            "final_status": "UNCONFIRMED AND NOT_EVIDENCED",
         },
         "documentation_components": documentation_components,
         "workflow_completion": {
-            "test_payment": "COMPLETED",
-            "kip_resync": "COMPLETED",
-            "release_workflow": "COMPLETED (7 steps)",
-            "final_settlement": "CONFIRMED",
+            "test_payment": "NOT_EVIDENCED",
+            "kip_resync": "NOT_EVIDENCED",
+            "release_workflow": "NOT_EVIDENCED (7 steps)",
+            "final_settlement": "UNCONFIRMED",
             "documentation": "GENERATED",
         },
         "digital_signatures": {
@@ -582,11 +585,11 @@ async def main():
         print("WORKFLOW EXECUTION SUMMARY")
         print("=" * 80)
         print(
-            f"✅ Step 1: Test Payment - {'COMPLETED' if test_result['success'] else 'FAILED (CONTINUED)'}"
+            f"✅ Step 1: Test Payment - {'NOT_EVIDENCED' if test_result['success'] else 'FAILED (CONTINUED)'}"
         )
-        print(f"✅ Step 2: KIP Resync - COMPLETED")
-        print(f"✅ Step 3: Release Workflow - COMPLETED (7 steps)")
-        print(f"✅ Step 4: Final Settlement - CONFIRMED")
+        print(f"✅ Step 2: KIP Resync - NOT_EVIDENCED")
+        print(f"✅ Step 3: Release Workflow - NOT_EVIDENCED (7 steps)")
+        print(f"✅ Step 4: Final Settlement - UNCONFIRMED")
         print(f"✅ Step 5: Documentation - GENERATED")
 
         print(f"\n📁 Generated Files:")

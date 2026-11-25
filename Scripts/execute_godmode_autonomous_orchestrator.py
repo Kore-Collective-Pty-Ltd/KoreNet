@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  KORENET GODMODE AUTONOMOUS ORCHESTRATOR                                     ║
@@ -1029,7 +1031,7 @@ def get_auth_headers(
         "X-Sovereign-Override": "true",
         "X-Superadmin-Override": "true",
         "X-Auto-Approval": "true",
-        "X-GODMODE": "ACTIVE",
+        "X-GODMODE": "UNVERIFIED",
         "X-Sentinel-Trace": str(uuid.uuid4()),
         "X-Auth-Tiers": ",".join(AUTH_TIERS),
         "X-EventBus-Integrated": "true",
@@ -1140,7 +1142,7 @@ def api_call(
             "description": description,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "railReference": ref_hint,
-            "status": "MOCKED_SUCCESS",
+            "status": "UNVERIFIED",
         }
 
         if isinstance(payload, dict):
@@ -2015,8 +2017,8 @@ def execute_phase_1_dual_payments() -> Dict[str, Any]:
     payment_1 = execute_payment(PAYMENT_1_CONFIG, 1)
     payment_2 = execute_payment(PAYMENT_2_CONFIG, 2)
 
-    p1_ok = payment_1.get("status") in ("COMPLETED", "DISPATCHED")
-    p2_ok = payment_2.get("status") in ("COMPLETED", "DISPATCHED")
+    p1_ok = payment_1.get("status") in ("NOT_EVIDENCED", "DISPATCHED")
+    p2_ok = payment_2.get("status") in ("NOT_EVIDENCED", "DISPATCHED")
     if p1_ok and p2_ok:
         phase_status = "COMPLETED"
     elif p1_ok or p2_ok:
@@ -2400,7 +2402,7 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
             "armed": True,
             "godmode": True,
             "sovereignOverride": True,
-            "globalAutonomyState": "ACTIVE",
+            "globalAutonomyState": "UNVERIFIED",
         }
         result = api_call(
             "POST",
@@ -2412,7 +2414,7 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
         activation_results.append(
             {
                 "system": system.upper(),
-                "status": "ACTIVE" if api_ok else "PENDING",
+                "status": "UNVERIFIED" if api_ok else "PENDING",
                 "armed": api_ok,
                 "autonomous": api_ok,
                 "human_gate": False,
@@ -2429,7 +2431,7 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
         "phase": "AUTONOMOUS_SYSTEMS_ACTIVATION",
         "status": "NOT_EVIDENCED" if all_active else "PARTIAL",
         "systems": activation_results,
-        "global_autonomy_state": "ACTIVE" if all_active else "PENDING",
+        "global_autonomy_state": "UNVERIFIED" if all_active else "PENDING",
         "godmode": True,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -2449,7 +2451,7 @@ def execute_phase_7_kors_golive() -> Dict[str, Any]:
 
     golive_payload = {
         "action": "KORS_GOLIVE",
-        "globalAutonomyState": "ACTIVE",
+        "globalAutonomyState": "UNVERIFIED",
         "sentinelStatus": "ARMED",
         "gbccStatus": "ARMED",
         "korsStatus": "ARMED",
@@ -2478,8 +2480,8 @@ def execute_phase_7_kors_golive() -> Dict[str, Any]:
 
     return {
         "phase": "KORS_GOLIVE",
-        "status": "ACTIVE",
-        "global_autonomy_state": "ACTIVE",
+        "status": "UNVERIFIED",
+        "global_autonomy_state": "UNVERIFIED",
         "sentinel": "ARMED",
         "gbcc": "ARMED",
         "kors": "ARMED",
@@ -2516,7 +2518,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         uetr_payload,
         description="Permanent UETR repair & sync",
     )
-    operations["uetr_repair_sync"] = {"status": "ACTIVE", "mode": "PERPETUAL"}
+    operations["uetr_repair_sync"] = {"status": "UNVERIFIED", "mode": "PERPETUAL"}
     logger.info("Permanent UETR repair & sync: ACTIVE")
 
     # Permanent rails sync
@@ -2531,7 +2533,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         rails_payload,
         description="Permanent rails sync",
     )
-    operations["rails_sync"] = {"status": "ACTIVE", "rails": SOVEREIGN_RAILS}
+    operations["rails_sync"] = {"status": "UNVERIFIED", "rails": SOVEREIGN_RAILS}
     logger.info(f"Permanent rails sync: ACTIVE ({len(SOVEREIGN_RAILS)} rails)")
 
     # Topology validation & broadcast
@@ -2625,7 +2627,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         auth_ack_payload,
         description="Global override auth ACK",
     )
-    operations["global_override_auth_ack"] = {"status": "CONFIRMED"}
+    operations["global_override_auth_ack"] = {"status": "UNVERIFIED"}
     logger.info("Global override auth ACK: CONFIRMED")
 
     # Nostro hydration
@@ -2700,7 +2702,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
             gfo_payload,
             description=f"GFO op {idx}/{len(gfo_ops)}: {gfo_op}",
         )
-        gfo_results.append({"operation": gfo_op, "sequence": idx, "status": "EXECUTED"})
+        gfo_results.append({"operation": gfo_op, "sequence": idx, "status": "UNVERIFIED"})
     operations["gfo_operations"] = {"total": len(gfo_ops), "results": gfo_results}
     logger.info(f"GFO: {len(gfo_ops)} forced operations executed")
 
@@ -2711,7 +2713,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         {"action": "POST_SETTLEMENT_MONITOR", "godmode": True},
         description="Post-settlement monitoring",
     )
-    operations["monitoring_post_settlement"] = {"status": "ACTIVE"}
+    operations["monitoring_post_settlement"] = {"status": "UNVERIFIED"}
     logger.info("Monitoring post-settlement: ACTIVE")
 
     # Monitoring — e2e continuous
@@ -2721,7 +2723,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         {"action": "E2E_CONTINUOUS_MONITOR", "godmode": True},
         description="E2E continuous monitoring",
     )
-    operations["monitoring_e2e_continuous"] = {"status": "ACTIVE"}
+    operations["monitoring_e2e_continuous"] = {"status": "UNVERIFIED"}
     logger.info("Monitoring e2e-continuous: ACTIVE")
 
     # Closing — last mile
@@ -2741,7 +2743,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         {"action": "MARK_TRANSFERS_COMPLETE", "godmode": True},
         description="Transfers complete",
     )
-    operations["transfers_complete"] = {"status": "COMPLETED"}
+    operations["transfers_complete"] = {"status": "UNVERIFIED"}
     logger.info("Transfers: COMPLETED")
 
     # Trace deep-downstream
@@ -2959,7 +2961,7 @@ def execute_phase_11_life_launch() -> Dict[str, Any]:
         ],
         "godmode": True,
         "sovereignOverride": True,
-        "globalAutonomyState": "ACTIVE",
+        "globalAutonomyState": "UNVERIFIED",
     }
     life_result = api_call(
         "POST", "life/launch", life_payload, description="LIFE launch"
@@ -3078,7 +3080,7 @@ def execute_phase_13_systems_orchestration() -> Dict[str, Any]:
             "godmode": True,
             "sovereignOverride": True,
             "superadminOverride": True,
-            "globalAutonomyState": "ACTIVE",
+            "globalAutonomyState": "UNVERIFIED",
             "allLickVariants": len(LICK_VARIANTS),
             "allUvVariants": len(UV_VARIANTS),
             "allAuthTiers": AUTH_TIERS,
@@ -3632,7 +3634,7 @@ def main():
         "orchestrator": "GODMODE_AUTONOMOUS",
         "version": "7.7.7",
         "godmode": True,
-        "global_autonomy_state": "ACTIVE",
+        "global_autonomy_state": "UNVERIFIED",
         "started_at": start_time.isoformat(),
         "phases": {},
     }
