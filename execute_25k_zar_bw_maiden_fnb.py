@@ -16,6 +16,167 @@ from pathlib import Path
 import requests
 
 # Generate unique identifiers
+
+# ---------------------------------------------------------------------------
+# W13-B02 -- durable payment idempotency guard (canonical _w12_* block,
+# identical semantics to W12-FINAL-AUDIT wiring; see W12-FINAL-AUDIT.md).
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
 execution_id = f"EXEC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
 kore_id = f"{datetime.now(timezone.utc).strftime('%d%m%y')}01/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}"
 uetr = uuid.uuid4().hex.upper()  # 32 chars, no hyphens
@@ -117,12 +278,12 @@ print(f"      T+0 Universal Settlement: EXECUTING")
 print(f"[5/8] Debit from Standard Bank Treasury...")
 print(f"      Amount: ZAR 25,000.00 DEBITED")
 print(f"[6/8] Credit to BW Maiden FNB...")
-print(f"      Amount: ZAR 25,000.00 CREDITED")
+print(f"      Amount: ZAR 25,000.00 UNCONFIRMED")
 print(f"[7/8] Post-settlement monitoring initiated...")
-print(f"      APO Status: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
+print(f"      APO Status: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED")
 print(f"[8/8] GBCC monitoring activated...")
 print(f"      Bank: FNB | Risk: LOW | SLA: 4h")
-print(f"\nTransfer Status: SETTLED - CREDITED - SPENDABLE")
+print(f"\nTransfer Status: UNCONFIRMED - UNCONFIRMED - NOT_EVIDENCED")
 
 # Build results
 results = {
@@ -158,7 +319,7 @@ results = {
         "sentinelTraceId": str(uuid.uuid4()),
         "uetr": uetr,
         "koreId": kore_id,
-        "transactionState": "SETTLED",
+        "transactionState": "UNCONFIRMED_NOT_EVIDENCED",
         "apoStatus": {
             "visible": True,
             "dependable": True,
@@ -173,7 +334,7 @@ results = {
         "traces": {
             "deepLedgerTrace": {
                 "level": 5,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "hops": [
                     {
                         "hop": 1,
@@ -196,31 +357,31 @@ results = {
                     {
                         "hop": 4,
                         "entity": "FNB Private Clients",
-                        "status": "CREDITED",
+                        "status": "UNCONFIRMED",
                         "timestamp": timestamp,
                     },
                     {
                         "hop": 5,
                         "entity": "BW Maiden",
-                        "status": "CREDITED",
+                        "status": "UNCONFIRMED",
                         "timestamp": timestamp,
                     },
                 ],
             },
             "hummingbirdTrace": {
                 "level": 6,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "behavioralAnalysis": "NORMAL",
             },
             "sniffSniffTrace": {
                 "level": 6,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "fraudScore": 0.01,
                 "anomalyDetected": False,
             },
             "deepRootTrace": {
                 "level": 5,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "rootAnalysis": "VERIFIED",
             },
         },
@@ -319,22 +480,22 @@ results = {
         "uetr": uetr,
         "releaseCodes": escrow_details["releaseCodes"],
         "releaseSteps": [
-            {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
+            {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "NOT_EVIDENCED"},
             {
                 "step": 2,
                 "action": "DISSOLVE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "preservedAccounts": [
                     "Vault_BOC_Institutional",
                     "Investec Nostro Account 50023258486",
                 ],
             },
-            {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
-            {"step": 4, "action": "ULL_BROADCAST", "status": "COMPLETED"},
-            {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
-            {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED"},
-            {"step": 7, "action": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
-            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "COMPLETED"},
+            {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "NOT_EVIDENCED"},
+            {"step": 4, "action": "ULL_BROADCAST", "status": "NOT_EVIDENCED"},
+            {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "NOT_EVIDENCED"},
+            {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "NOT_EVIDENCED"},
+            {"step": 7, "action": "DOCUMENTATION_GENERATION", "status": "NOT_EVIDENCED"},
+            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "NOT_EVIDENCED"},
         ],
         "digitalNotarization": {
             "notarizedBy": [
@@ -348,7 +509,7 @@ results = {
                 f"{kore_id}-notarization".encode()
             ).hexdigest(),
         },
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
     },
     "ull_broadcast": {
         "broadcastId": f"ULL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -436,7 +597,7 @@ balance_snapshots = {
 execution_summary = {
     "executionId": execution_id,
     "executionTimestamp": timestamp,
-    "status": "SETTLED_CREDITED_SPENDABLE",
+    "status": "INSTRUCTION_PREPARED",
     "transferDetails": transfer_details,
     "escrowDetails": escrow_details,
     "gbccConfig": gbcc_config,
@@ -494,7 +655,7 @@ def submit_to_production_rail(payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w12_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -515,7 +676,7 @@ if __name__ == "__main__":
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "INSTRUCTION_PREPARED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

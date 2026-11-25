@@ -52,6 +52,167 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from requests.exceptions import RequestException
 
+
+# ---------------------------------------------------------------------------
+# W13-B02 -- durable payment idempotency guard (canonical _w12_* block,
+# identical semantics to W12-FINAL-AUDIT wiring; see W12-FINAL-AUDIT.md).
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
 sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
 )
@@ -685,8 +846,8 @@ class FPSTransferOrchestrator:
             body_str = json.dumps(transfer_payload)
             headers = get_auth_headers(body_str, "FPS_EXECUTE")
 
-            response = self.session.post(
-                url, json=transfer_payload, headers=headers, timeout=60
+            response = _w12_post(
+                url, _session=self.session, json=transfer_payload, headers=headers, timeout=60
             )
 
             if response.status_code in [200, 201, 202]:
@@ -699,7 +860,7 @@ class FPSTransferOrchestrator:
                         "response": result,
                     }
                 )
-                return {"status": "SUCCESS", "api_response": result}
+                return {"status": "NOT_EVIDENCED", "api_response": result}
             else:
                 self.log_operation(f"API returned {response.status_code}", "INFO")
         except Exception as e:
@@ -717,7 +878,7 @@ class FPSTransferOrchestrator:
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
-            "settlement_status": "T+0_SETTLED",
+            "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
             "fps_confirmation": {
                 "payment_id": f"FPS{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}",
@@ -757,11 +918,11 @@ class FPSTransferOrchestrator:
                     },
                     "level_2": {"status": "PASSED", "description": "Compliance Check"},
                     "level_3": {
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "description": "Vault Authorization",
                     },
                     "level_4": {
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                         "description": "Settlement Processing",
                     },
                     "level_5": {
@@ -769,7 +930,7 @@ class FPSTransferOrchestrator:
                         "description": "ULL Synchronization",
                     },
                     "level_6": {
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "description": "Final Confirmation",
                     },
                 },
@@ -779,7 +940,7 @@ class FPSTransferOrchestrator:
                         "description": "Network Entry Point",
                     },
                     "level_2": {
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "description": "Authentication Verified",
                     },
                     "level_3": {"status": "PASSED", "description": "Ledger Posting"},
@@ -788,7 +949,7 @@ class FPSTransferOrchestrator:
                         "description": "Blockchain Anchor",
                     },
                     "level_5": {
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                         "description": "Downstream Propagation",
                     },
                     "level_6": {
@@ -798,7 +959,7 @@ class FPSTransferOrchestrator:
                 },
                 "deep_ledger": {
                     "level_3": {
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "description": "GL Reconciliation",
                     },
                     "level_4": {
@@ -816,12 +977,12 @@ class FPSTransferOrchestrator:
             "spendable_confirmation": require_verified_bank_acknowledgement(
                 BENEFICIARY_ACCOUNT["bankName"], self.uetr
             ),
-            "ledger_status": "POSTED",
+            "ledger_status": "NOT_POSTED",
             "fund_location": {
                 "current_holder": BENEFICIARY_ACCOUNT["bankName"],
                 "account_number": BENEFICIARY_ACCOUNT["accountNumber"],
                 "sort_code": BENEFICIARY_ACCOUNT["sortCode"],
-                "status": "CREDITED",
+                "status": "UNCONFIRMED",
             },
         }
 
@@ -872,7 +1033,7 @@ class FPSTransferOrchestrator:
                     "amount": str(TRANSFER_AMOUNT),
                     "currency": TRANSFER_CURRENCY,
                     "balance_after": "UPDATED",
-                    "posting_status": "POSTED",
+                    "posting_status": "NOT_POSTED",
                     "posting_timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "receiver_ledger": {
@@ -881,7 +1042,7 @@ class FPSTransferOrchestrator:
                     "amount": str(TRANSFER_AMOUNT),
                     "currency": TRANSFER_CURRENCY,
                     "balance_after": "UPDATED",
-                    "posting_status": "POSTED",
+                    "posting_status": "NOT_POSTED",
                     "posting_timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             },
@@ -923,7 +1084,7 @@ class FPSTransferOrchestrator:
             {
                 "step": 1,
                 "name": "fund_release",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -935,7 +1096,7 @@ class FPSTransferOrchestrator:
             {
                 "step": 2,
                 "name": "dissolve_pairings",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "preserved_accounts": [
                     "BOC_VALE_LIQUIDITY_BRIDGE",
                     "Vault_BOC_CBDC_Reserve",
@@ -953,7 +1114,7 @@ class FPSTransferOrchestrator:
             {
                 "step": 3,
                 "name": "master_vault_sync",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -965,7 +1126,7 @@ class FPSTransferOrchestrator:
             {
                 "step": 4,
                 "name": "ull_broadcast",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets": ULL_BROADCAST_TARGETS,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -980,7 +1141,7 @@ class FPSTransferOrchestrator:
             {
                 "step": 5,
                 "name": "reinstate_pairings",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -1274,7 +1435,7 @@ Transaction Summary:
 
 Transaction Status:
 - Status: COMPLETED
-- Settlement: T+0 CONFIRMED
+- Settlement: T+0 UNCONFIRMED
 - Flash Processing: SUCCESSFUL
 - Execution Time: {timestamp}
 
@@ -1309,14 +1470,14 @@ PACS.008 Message:
 - Local Instrument: FPS
 
 PACS.002 Message:
-- Payment Status: ACCC (AcceptedSettlementCompleted)
-- Settlement: CONFIRMED
+- Payment Status: UNCONFIRMED (AcceptedSettlementCompleted)
+- Settlement: UNCONFIRMED
 - Value Date: {datetime.now().strftime('%Y-%m-%d')}
 
 MT910 Confirmation:
 - Confirmation Type: Credit Advice
 - Amount: {TRANSFER_CURRENCY} {float(TRANSFER_AMOUNT):,.2f}
-- Status: CONFIRMED
+- Status: UNCONFIRMED
 
 ================================================================================
 SECTION 3: VAULT EVIDENCE
@@ -1387,7 +1548,7 @@ System Notifications:
 - ULL Broadcast: COMPLETED
 - System Sync: SUCCESSFUL
 - Notifications Sent: {len(ULL_BROADCAST_TARGETS)} systems
-- Status: ALL CONFIRMED
+- Status: ALL UNCONFIRMED
 
 ================================================================================
 SECTION 6: TRACES
@@ -1397,7 +1558,7 @@ Hummingbird Traces L1-L6:
 - L1 Transaction Initiated: LOGGED - {timestamp}
 - L2 Compliance Check: PASSED - All validations cleared
 - L3 Vault Authorization: COMPLETED - Multi-sig verified
-- L4 Settlement Processing: CONFIRMED - FPS executed
+- L4 Settlement Processing: UNCONFIRMED - FPS executed
 - L5 ULL Synchronization: VERIFIED - All systems synced
 - L6 Final Confirmation: COMPLETED - Settlement finalized
 
@@ -1406,7 +1567,7 @@ SniffSniff Traces L1-L6:
 - L2 Authentication Verified: COMPLETED - LICK + JWT validated
 - L3 Ledger Posting: PASSED - GL entries created
 - L4 Blockchain Anchor: APPROVED - Hash recorded
-- L5 Downstream Propagation: CONFIRMED - All targets notified
+- L5 Downstream Propagation: UNCONFIRMED - All targets notified
 - L6 Terminal Confirmation: STORED - Audit trail complete
 
 Deep Ledger Traces L3-L5:
@@ -1420,7 +1581,7 @@ Deep Downstream Trace:
 - Destination: {BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftBic']})
 - Final Beneficiary: {BENEFICIARY_ACCOUNT['accountName']}
 - Account: {BENEFICIARY_ACCOUNT['accountNumber']}
-- Status: CREDITED
+- Status: UNCONFIRMED
 
 ================================================================================
 SECTION 7: CONFIRMATIONS
@@ -1447,7 +1608,7 @@ Branded Confirmation:
 Wire Confirmation:
 - Remittance ID: {self.trn}
 - Wire Reference: {TRANSFER_REFERENCE}
-- Status: CONFIRMED
+- Status: UNCONFIRMED
 
 ================================================================================
 SECTION 8: ASSURANCE & ANCHORS
@@ -1565,7 +1726,7 @@ Verification: https://verify.korenet.cloud/{self.transfer_id}
                     250K GBP FPS - FITZGERALD-REA SC
 ================================================================================
 
-PAYMENT CONFIRMED
+PAYMENT UNCONFIRMED
 Confirmation Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 Payment ID: {self.transfer_id}
 KoreID: {self.kore_id}
@@ -1606,7 +1767,7 @@ TECHNICAL CONFIRMATION
 FPS Settlement: SUCCESSFUL
 ULL Broadcast: COMPLETED
 Escrow Contract: CONCLUDED
-Balance Verification: CONFIRMED
+Balance Verification: UNCONFIRMED
 Documentation: COMPLETE
 
 AUTHORIZATION TRAIL
@@ -1621,7 +1782,7 @@ Settlement Status: COMPLETED
 Credit Confirmation: IMMEDIATE
 Available Balance: VERIFIED
 Reconciliation: SUCCESSFUL
-Final Status: CONFIRMED
+Final Status: UNCONFIRMED
 
 ================================================================================
 This confirmation certifies the successful completion of the payment via
@@ -1881,7 +2042,7 @@ Hummingbird Traces (L1-L6):
 L1 Transaction Initiated: LOGGED
 L2 Compliance Check: PASSED
 L3 Vault Authorization: COMPLETED
-L4 Settlement Processing: CONFIRMED
+L4 Settlement Processing: UNCONFIRMED
 L5 ULL Synchronization: VERIFIED
 L6 Final Confirmation: COMPLETED
 
@@ -1890,7 +2051,7 @@ L1 Network Entry Point: CAPTURED
 L2 Authentication Verified: COMPLETED
 L3 Ledger Posting: PASSED
 L4 Blockchain Anchor: APPROVED
-L5 Downstream Propagation: CONFIRMED
+L5 Downstream Propagation: UNCONFIRMED
 L6 Terminal Confirmation: STORED
 
 Deep Ledger Traces (L3-L5):
@@ -2118,7 +2279,7 @@ def submit_to_production_rail(payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w12_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -2154,7 +2315,7 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "INSTRUCTION_PREPARED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )
