@@ -36,8 +36,11 @@ def connect_sql():
     token = SQL_TOKEN.encode("utf-16-le")
     drivers = pyodbc.drivers()
     driver = next(
-        (d for d in ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
-         if d in drivers),
+        (
+            d
+            for d in ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
+            if d in drivers
+        ),
         None,
     )
     if not driver:
@@ -88,13 +91,14 @@ def main():
         "certification": "NOT_EVIDENCED",
         "capabilities": len(capabilities),
         "results": [
-            {"capability_id": item, "verdict": "NOT_EVIDENCED"}
-            for item in capabilities
+            {"capability_id": item, "verdict": "NOT_EVIDENCED"} for item in capabilities
         ],
     }
     with open(RESULTS_PATH, "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)
-    message = f"Read-only inventory: {len(capabilities)} capabilities; no assurance asserted"
+    message = (
+        f"Read-only inventory: {len(capabilities)} capabilities; no assurance asserted"
+    )
     with open(LOG_PATH, "a", encoding="utf-8") as fh:
         fh.write(message + "\n")
     print(message)
