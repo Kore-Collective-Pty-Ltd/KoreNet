@@ -79,6 +79,23 @@ public sealed class TeamsApprovalDbContext(DbContextOptions<TeamsApprovalDbConte
         m365Audit.Property(entry => entry.PayloadJson).HasColumnType(jsonType);
         m365Audit.HasOne(entry => entry.Request).WithMany()
             .HasForeignKey(entry => entry.RequestId);
+
+        // Existing SQL Server migrations store timestamps as datetimeoffset.
+        // Keep UTC DateTime domain contracts while preserving the stored instant.
+        if (Database.IsSqlServer())
+        {
+            var utc = new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTimeOffset>(
+                value => new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc)),
+                value => value.UtcDateTime);
+            foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetProperties()))
+            {
+                if (property.ClrType == typeof(DateTime) || property.ClrType == typeof(DateTime?))
+                {
+                    property.SetValueConverter(utc);
+                    property.SetColumnType("datetimeoffset");
+                }
+            }
+        }
     }
 }
 
