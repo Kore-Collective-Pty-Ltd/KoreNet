@@ -1,11 +1,11 @@
 using KoreNet.Topology.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreNet.Topology.Services;
 
 /// <summary>
-/// Discovers KoreNet financial topology from real PostgreSQL sources including
+/// Discovers KoreNet financial topology from real Azure SQL sources including
 /// account/vault tables, ledger relationships, transaction logs, payment connector configs,
 /// router mappings, corridor definitions, treasury links, and settlement adapters.
 /// </summary>
@@ -29,10 +29,10 @@ public sealed class TopologyDiscoveryService
 
         _logger.LogInformation("Starting topology discovery");
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = new SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
 
-        // Discover all node types sequentially — NpgsqlConnection is not thread-safe
+        // Discover all node types sequentially — SqlConnection is not thread-safe
         await DiscoverVaultsAsync(conn, graph, ct);
         await DiscoverAccountsAsync(conn, graph, ct);
         await DiscoverCorridorsAsync(conn, graph, ct);
@@ -54,43 +54,53 @@ public sealed class TopologyDiscoveryService
         return graph;
     }
 
-    private async Task DiscoverVaultsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private static async Task<List<(string Schema, string Table)>> DiscoverTablesAsync(
+        SqlConnection conn, string[] likePatterns, CancellationToken ct)
+    {
+        var sql = """
+            SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
+            WHERE TABLE_TYPE = 'BASE TABLE'
+              AND TABLE_SCHEMA NOT IN ('sys', 'INFORMATION_SCHEMA')
+            """;
+        var where = string.Join(" OR ", likePatterns.Select((_, i) => $"TABLE_NAME LIKE @p{i}"));
+        sql += $" AND ({where})";
+        await using var cmd = new SqlCommand(sql, conn);
+        for (var i = 0; i < likePatterns.Length; i++)
+            cmd.Parameters.Add(new SqlParameter($"@p{i}", likePatterns[i]));
+        var result = new List<(string, string)>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+            result.Add((reader.GetString(0), reader.GetString(1)));
+        return result;
+    }
+
+    private async Task DiscoverVaultsAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%vault%' OR table_name LIKE '%Vault%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            var tables = await DiscoverTablesAsync(conn,
+                ["%vault%", "%Vault%"], ct);
 
-            var vaultTables = new List<string>();
-            while (await reader.ReadAsync(ct))
-                vaultTables.Add(reader.GetString(0));
-            await reader.CloseAsync();
-
-            foreach (var table in vaultTables)
+            foreach (var (schema, table) in tables)
             {
                 try
                 {
-                    var countSql = $"SELECT COUNT(*) FROM \"{table}\"";
-                    await using var countCmd = new NpgsqlCommand(countSql, conn);
+                    await using var countCmd = new SqlCommand(
+                        $"SELECT COUNT(*) FROM [{schema}].[{table}]", conn);
                     var count = (long)(await countCmd.ExecuteScalarAsync(ct) ?? 0);
 
                     graph.Nodes.Add(new TopologyNode
                     {
-                        Id = $"vault-table-{table}",
+                        Id = $"vault-table-{schema}.{table}",
                         Name = table,
                         NodeType = TopologyNodeType.Vault,
                         Status = "Active",
-                        Properties = { ["RecordCount"] = count.ToString(), ["SourceTable"] = table }
+                        Properties = { ["RecordCount"] = count.ToString(), ["SourceTable"] = $"{schema}.{table}" }
                     });
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogDebug(ex, "Could not query vault table {Table}", table);
+                    _logger.LogDebug(ex, "Could not query vault table {Schema}.{Table}", schema, table);
                 }
             }
         }
@@ -100,252 +110,79 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverAccountsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverNodesAsync(
+        SqlConnection conn, TopologyGraph graph, TopologyNodeType nodeType,
+        string[] likePatterns, string warnLabel, CancellationToken ct)
     {
         try
         {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%account%' OR table_name LIKE '%Account%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-
-            while (await reader.ReadAsync(ct))
+            var tables = await DiscoverTablesAsync(conn, likePatterns, ct);
+            foreach (var (schema, table) in tables)
             {
-                var table = reader.GetString(0);
                 graph.Nodes.Add(new TopologyNode
                 {
-                    Id = $"account-table-{table}",
+                    Id = $"{nodeType.ToString().ToLowerInvariant()}-table-{schema}.{table}",
                     Name = table,
-                    NodeType = TopologyNodeType.Account,
+                    NodeType = nodeType,
                     Status = "Active",
-                    Properties = { ["SourceTable"] = table }
+                    Properties = { ["SourceTable"] = $"{schema}.{table}" }
                 });
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Account discovery degraded");
+            _logger.LogWarning(ex, "{Label} discovery degraded", warnLabel);
         }
     }
 
-    private async Task DiscoverCorridorsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
-    {
-        try
-        {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%corridor%' OR table_name LIKE '%Corridor%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
+    private Task DiscoverAccountsAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct) =>
+        DiscoverNodesAsync(conn, graph, TopologyNodeType.Account,
+            ["%account%", "%Account%"], "Account", ct);
 
-            while (await reader.ReadAsync(ct))
-            {
-                var table = reader.GetString(0);
-                graph.Nodes.Add(new TopologyNode
-                {
-                    Id = $"corridor-table-{table}",
-                    Name = table,
-                    NodeType = TopologyNodeType.Corridor,
-                    Status = "Active",
-                    Properties = { ["SourceTable"] = table }
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Corridor discovery degraded");
-        }
-    }
+    private Task DiscoverCorridorsAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct) =>
+        DiscoverNodesAsync(conn, graph, TopologyNodeType.Corridor,
+            ["%corridor%", "%Corridor%"], "Corridor", ct);
 
-    private async Task DiscoverLedgersAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
-    {
-        try
-        {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%ledger%' OR table_name LIKE '%Ledger%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
+    private Task DiscoverLedgersAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct) =>
+        DiscoverNodesAsync(conn, graph, TopologyNodeType.Ledger,
+            ["%ledger%", "%Ledger%"], "Ledger", ct);
 
-            while (await reader.ReadAsync(ct))
-            {
-                var table = reader.GetString(0);
-                graph.Nodes.Add(new TopologyNode
-                {
-                    Id = $"ledger-table-{table}",
-                    Name = table,
-                    NodeType = TopologyNodeType.Ledger,
-                    Status = "Active",
-                    Properties = { ["SourceTable"] = table }
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Ledger discovery degraded");
-        }
-    }
+    private Task DiscoverWalletsAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct) =>
+        DiscoverNodesAsync(conn, graph, TopologyNodeType.Wallet,
+            ["%wallet%", "%Wallet%"], "Wallet", ct);
 
-    private async Task DiscoverWalletsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
-    {
-        try
-        {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%wallet%' OR table_name LIKE '%Wallet%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
+    private Task DiscoverConnectorsAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct) =>
+        DiscoverNodesAsync(conn, graph, TopologyNodeType.Connector,
+            ["%connector%", "%Connector%", "%adapter%", "%Adapter%", "%router%", "%Router%"],
+            "Connector", ct);
 
-            while (await reader.ReadAsync(ct))
-            {
-                var table = reader.GetString(0);
-                graph.Nodes.Add(new TopologyNode
-                {
-                    Id = $"wallet-table-{table}",
-                    Name = table,
-                    NodeType = TopologyNodeType.Wallet,
-                    Status = "Active",
-                    Properties = { ["SourceTable"] = table }
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Wallet discovery degraded");
-        }
-    }
+    private Task DiscoverTreasuryNodesAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct) =>
+        DiscoverNodesAsync(conn, graph, TopologyNodeType.TreasuryNode,
+            ["%treasury%", "%Treasury%"], "Treasury", ct);
 
-    private async Task DiscoverConnectorsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
-    {
-        try
-        {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%connector%' OR table_name LIKE '%Connector%'
-                    OR table_name LIKE '%adapter%' OR table_name LIKE '%Adapter%'
-                    OR table_name LIKE '%router%' OR table_name LIKE '%Router%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
+    private Task DiscoverLiquidityPoolsAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct) =>
+        DiscoverNodesAsync(conn, graph, TopologyNodeType.LiquidityPool,
+            ["%liquidity%", "%Liquidity%", "%pool%", "%Pool%"], "Liquidity pool", ct);
 
-            while (await reader.ReadAsync(ct))
-            {
-                var table = reader.GetString(0);
-                graph.Nodes.Add(new TopologyNode
-                {
-                    Id = $"connector-table-{table}",
-                    Name = table,
-                    NodeType = TopologyNodeType.Connector,
-                    Status = "Active",
-                    Properties = { ["SourceTable"] = table }
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Connector discovery degraded");
-        }
-    }
-
-    private async Task DiscoverTreasuryNodesAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
-    {
-        try
-        {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%treasury%' OR table_name LIKE '%Treasury%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-
-            while (await reader.ReadAsync(ct))
-            {
-                var table = reader.GetString(0);
-                graph.Nodes.Add(new TopologyNode
-                {
-                    Id = $"treasury-table-{table}",
-                    Name = table,
-                    NodeType = TopologyNodeType.TreasuryNode,
-                    Status = "Active",
-                    Properties = { ["SourceTable"] = table }
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Treasury discovery degraded");
-        }
-    }
-
-    private async Task DiscoverLiquidityPoolsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
-    {
-        try
-        {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%liquidity%' OR table_name LIKE '%Liquidity%'
-                    OR table_name LIKE '%pool%' OR table_name LIKE '%Pool%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-
-            while (await reader.ReadAsync(ct))
-            {
-                var table = reader.GetString(0);
-                graph.Nodes.Add(new TopologyNode
-                {
-                    Id = $"pool-table-{table}",
-                    Name = table,
-                    NodeType = TopologyNodeType.LiquidityPool,
-                    Status = "Active",
-                    Properties = { ["SourceTable"] = table }
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Liquidity pool discovery degraded");
-        }
-    }
-
-    private async Task DiscoverVaultPairingsAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverVaultPairingsAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
             // Look for vault pairing tables
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%pairing%' OR table_name LIKE '%Pairing%'
-                    OR table_name LIKE '%pair%' OR table_name LIKE '%Pair%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            var tables = await DiscoverTablesAsync(conn,
+                ["%pairing%", "%Pairing%", "%pair%", "%Pair%"], ct);
 
-            while (await reader.ReadAsync(ct))
+            foreach (var (schema, table) in tables)
             {
-                var table = reader.GetString(0);
                 // Create an edge for the discovered pairing relationship
                 graph.Edges.Add(new TopologyEdge
                 {
-                    Id = $"pairing-{table}",
-                    SourceNodeId = $"vault-table-{table}",
-                    TargetNodeId = $"vault-table-{table}-target",
+                    Id = $"pairing-{schema}.{table}",
+                    SourceNodeId = $"vault-table-{schema}.{table}",
+                    TargetNodeId = $"vault-table-{schema}.{table}-target",
                     EdgeType = TopologyEdgeType.VaultPairing,
-                    Label = $"Vault pairing from {table}",
-                    Properties = { ["SourceTable"] = table }
+                    Label = $"Vault pairing from {schema}.{table}",
+                    Properties = { ["SourceTable"] = $"{schema}.{table}" }
                 });
             }
         }
@@ -355,30 +192,23 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverSettlementRoutesAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverSettlementRoutesAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         try
         {
-            const string sql = """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND (table_name LIKE '%settlement%' OR table_name LIKE '%Settlement%'
-                    OR table_name LIKE '%route%' OR table_name LIKE '%Route%')
-                """;
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            var tables = await DiscoverTablesAsync(conn,
+                ["%settlement%", "%Settlement%", "%route%", "%Route%"], ct);
 
-            while (await reader.ReadAsync(ct))
+            foreach (var (schema, table) in tables)
             {
-                var table = reader.GetString(0);
                 graph.Edges.Add(new TopologyEdge
                 {
-                    Id = $"settlement-route-{table}",
+                    Id = $"settlement-route-{schema}.{table}",
                     SourceNodeId = "system",
-                    TargetNodeId = $"settlement-{table}",
+                    TargetNodeId = $"settlement-{schema}.{table}",
                     EdgeType = TopologyEdgeType.SettlementRoute,
-                    Label = $"Settlement route from {table}",
-                    Properties = { ["SourceTable"] = table }
+                    Label = $"Settlement route from {schema}.{table}",
+                    Properties = { ["SourceTable"] = $"{schema}.{table}" }
                 });
             }
         }
@@ -388,7 +218,7 @@ public sealed class TopologyDiscoveryService
         }
     }
 
-    private async Task DiscoverCorridorLinksAsync(NpgsqlConnection conn, TopologyGraph graph, CancellationToken ct)
+    private async Task DiscoverCorridorLinksAsync(SqlConnection conn, TopologyGraph graph, CancellationToken ct)
     {
         // Link corridor nodes to vault/account nodes where relationships exist
         var corridorNodes = graph.Nodes.Where(n => n.NodeType == TopologyNodeType.Corridor).ToList();
