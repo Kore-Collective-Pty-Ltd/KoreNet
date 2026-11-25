@@ -1,3 +1,4 @@
+{{- if (.Values.node | default dict).enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -174,3 +175,4 @@ spec:
         resources:
           requests:
             storage: {{ .Values.persistence.size | quote }}
+{{- end }}
