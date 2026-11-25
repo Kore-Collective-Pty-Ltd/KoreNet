@@ -726,9 +726,15 @@ benign. Assignment-indirection class now CLOSED.
 loader → canonical shared-first resolution; two-dialect vocabulary
 map documented.
 
+**W18-BOOL-CLAIMS** (commit `510cdd0bf0`, 164 files, ~680 relabels) —
+`recall_possible: False`→`True` fail-safe; ~48 compliance booleans +
+~85 dataclass defaults `True`→`False`; awanprop terminal-state records;
+`node_desk_status: FINAL`→`NOT_SUBMITTED` (~14 sites incl. crm-portal
+locally-minted `pasa_rail_crossed`); `finality: ACHIEVED`→`UNVERIFIED`;
+COMPLETED step-records name-aware mapped; SQL DDL claim defaults;
+provider `success`→`AVAILABLE` capped at `COMPLETED`.
+
 **Remaining (final residue):**
-- W18-BOOL-CLAIMS in flight at commit time (boolean claim fields,
-  step-records, SQL DDL defaults) — lands as follow-up.
 - `emergency_payroll_paypack.py:~L2906` STAMPED_AND_SEALED remains —
   paired test update needed.
 - Same-class fabricators flagged: `_bank_reference()` mints BK-REF-*;
