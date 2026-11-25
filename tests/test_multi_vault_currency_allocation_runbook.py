@@ -136,7 +136,9 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
     entry_end = inert_registry.index("\n  },", runbook_entry)
     entry = inert_registry[runbook_entry:entry_end]
     assert "Cards, Insurance, and Escrow Multi-Currency Allocation" in entry
-    assert "specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml'" in entry
+    assert (
+        "specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml'" in entry
+    )
     assert "disabledForExecution: true" in entry
     assert "executable: false" in entry
     assert "directExecutionSupported: false" in entry
