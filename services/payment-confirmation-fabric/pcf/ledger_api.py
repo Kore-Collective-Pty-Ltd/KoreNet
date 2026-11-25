@@ -197,13 +197,30 @@ def _related(subject_key: str) -> List[ll.LedgerEvent]:
 
 
 def _publish_decision(
-    subject_key: str, decision: lt.LedgerTruthDecision, supersession: List[str]
+    subject_key: str,
+    decision: lt.LedgerTruthDecision,
+    supersession: List[str],
+    events: Optional[List[ll.LedgerEvent]] = None,
 ) -> List[str]:
     emitted = []
     prev = _DECISIONS.get(subject_key)
     _DECISIONS[subject_key] = decision
     corr = subject_key.split(":", 1)[1]
     body = {"subject": subject_key, "decision": decision.as_dict()}
+    # Beneficiary/account identity + finality vector state — populated only
+    # from evidence actually held for this subject; omitted when unknown.
+    accounts: List[str] = []
+    for e in events or []:
+        acct = getattr(e, "account_id", None)
+        if acct and str(acct) not in accounts:
+            accounts.append(str(acct))
+    if len(accounts) == 1:
+        body["accountId"] = accounts[0]
+    elif accounts:
+        # Multiple distinct accounts — report all, never pick one.
+        body["accountIds"] = sorted(accounts)
+    if decision.finality_state is not None:
+        body["finalityState"] = decision.finality_state.value
     if prev is None or prev.authoritative_state != decision.authoritative_state:
         name = ev_mod.LIFECYCLE_EVENT.get(
             decision.current_state
@@ -308,11 +325,12 @@ def _ingest(events: List[ll.LedgerEvent]) -> Dict[str, Any]:
                 supersession.setdefault(sk, []).append(r.supersession_conflict)
     decisions, raised = {}, []
     for sk in subjects:
+        related = _related(sk)
         d = lt.decide(
-            _related(sk), {"key": sk}, supersession_conflicts=supersession.get(sk, [])
+            related, {"key": sk}, supersession_conflicts=supersession.get(sk, [])
         )
         decisions[sk] = d.as_dict()
-        _publish_decision(sk, d, supersession.get(sk, []))
+        _publish_decision(sk, d, supersession.get(sk, []), events=related)
         if d.conflicts:
             raised += _escalate(
                 [

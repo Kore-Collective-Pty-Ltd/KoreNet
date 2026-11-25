@@ -2,9 +2,16 @@
 
 W10-INFRA-ORCH: every money-moving leg inside ``korenet_infrastructure``
 claims a durable ``(payment_id, instruction_hash)`` record BEFORE transport
-via ``Scripts/payment_idempotency.py::PaymentGuard`` (the same guard the
-Scripts-layer executors and ``emergency_payroll_orchestrator`` use — see
-``docs/omega-master-directive/fleet/W9-PAYROLL-ORCH.md``).
+via the canonical ``PaymentGuard``.
+
+W16-FABRIC-SHARED: the canonical ``PaymentGuard`` was promoted from the
+gitignored ``Scripts/payment_idempotency.py`` tree to the tracked
+``services/shared/payment_idempotency.py`` (itself built on
+``services/shared/payment_truth.py``). ``load_payment_idempotency_module``
+now resolves the shared module FIRST by file path — this package no longer
+depends on the Scripts layer at all. The old ``Scripts/`` location is kept
+only as a last-resort fallback for checkouts where ``services/shared`` is
+absent; dispatch callers still fail closed when neither loads.
 
 Identity doctrine (identical to W9):
 
@@ -19,9 +26,9 @@ Identity doctrine (identical to W9):
     -> ``rejected`` (safe retry); everything else (5xx, transport errors,
     ambiguous accept) -> ``indeterminate`` (never auto-resubmit).
 
-The guard module lives in the gitignored ``Scripts/`` tree; it is imported
-lazily so this package still loads where ``Scripts/`` is absent — dispatch
-callers then fail closed rather than moving money unguarded.
+The guard module is imported lazily so this package still loads where the
+shared module is absent — dispatch callers then fail closed rather than
+moving money unguarded.
 """
 
 from __future__ import annotations
@@ -43,13 +50,49 @@ STATUS_REJECTED = "rejected"
 STATUS_INDETERMINATE = "indeterminate"
 
 
+def _load_shared_module(repo: Path):
+    """Load ``services/shared/payment_idempotency.py`` by file path.
+
+    A unique module name is used so this never collides with a
+    ``Scripts/payment_idempotency.py`` shim already present in
+    ``sys.modules`` under the bare ``payment_idempotency`` name.
+    """
+    shared_file = repo / "services" / "shared" / "payment_idempotency.py"
+    if not shared_file.is_file():
+        return None
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "korenet_shared_payment_idempotency", shared_file
+    )
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def load_payment_idempotency_module():
-    """Import ``Scripts/payment_idempotency.py`` regardless of caller cwd."""
+    """Import the canonical PaymentGuard module regardless of caller cwd.
+
+    Resolution order (W16-FABRIC-SHARED):
+      1. ``services/shared/payment_idempotency.py`` — the tracked canonical
+         implementation (preferred; no Scripts dependency).
+      2. ``Scripts/payment_idempotency.py`` — legacy shim, last resort.
+    """
     global _MODULE, _MODULE_LOADED
     if _MODULE_LOADED:
         return _MODULE
     _MODULE_LOADED = True
     repo = Path(__file__).resolve().parents[2]
+    try:
+        _MODULE = _load_shared_module(repo)
+    except Exception as exc:  # noqa: BLE001 - fail closed at dispatch time
+        logger.warning("shared payment_idempotency unavailable: %s", exc)
+        _MODULE = None
+    if _MODULE is not None:
+        return _MODULE
     scripts_dir = repo / "Scripts"
     if scripts_dir.is_dir() and str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
