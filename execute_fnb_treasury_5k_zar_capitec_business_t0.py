@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury to Capitec Business Kore Collective - R5,000 ZAR T+0 Transfer
 Omega Ultra Sovereign Edition - Military Sovereign Omniversal Universal
@@ -417,7 +420,7 @@ class FNBTreasuryToCapitecTransfer:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {variant.value}: {e}")
@@ -455,7 +458,7 @@ class FNBTreasuryToCapitecTransfer:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "ACKNOWLEDGED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
     def generate_all_uv_acknowledgments(self) -> Dict[str, Any]:
@@ -767,7 +770,7 @@ class FNBTreasuryToCapitecTransfer:
             "currency": self.transfer.currency,
             "sourceAccount": self.transfer.source_account,
             "destinationAccount": self.transfer.destination_account,
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "visibilityStatus": "FINAL_VISIBILITY_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -812,7 +815,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 1,
                 "operation": "RELEASE_FUNDS_FROM_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -823,7 +826,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 2,
                 "operation": "DISSOLVE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -833,7 +836,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 3,
                 "operation": "SYNC_WITH_MASTER_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "sync_id": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -844,7 +847,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 4,
                 "operation": "BROADCAST_TO_ULL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets": ULL_BROADCAST_TARGETS,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -855,7 +858,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 5,
                 "operation": "REINSTATE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -865,7 +868,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 6,
                 "operation": "SETTLEMENT_CONFIRMATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "confirmation_id": f"CONF-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -876,7 +879,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 7,
                 "operation": "FINAL_ULL_SYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -884,7 +887,7 @@ class FNBTreasuryToCapitecTransfer:
         return {
             "workflow_id": self.workflow_id,
             "release_steps": release_steps,
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -906,7 +909,7 @@ class FNBTreasuryToCapitecTransfer:
         return {
             "broadcast_count": len(broadcast_results),
             "targets": broadcast_results,
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
         }
 
     def generate_mt103_message(self) -> str:
@@ -1023,8 +1026,8 @@ Note from Muzi
                 "override_auth_ack_global": True,
             },
             "compliance": {
-                "aml_status": "VERIFIED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "sanctions_status": "CLEAR",
                 "fatf_compliant": True,
                 "sarb_compliant": True,
@@ -1032,8 +1035,8 @@ Note from Muzi
             },
             "settlement": {
                 "type": self.transfer.settlement_type,
-                "status": "COMPLETED",
-                "apo_state": "SPENDABLE",
+                "status": "NOT_EVIDENCED",
+                "apo_state": "NOT_EVIDENCED",
                 "visibility": "FINAL_VISIBILITY_COMPLETE",
             },
             "release_codes": {
@@ -1074,8 +1077,8 @@ Note from Muzi
                 {"phase": "DETECTION", "status": "COMPLETED"},
                 {"phase": "REBUILD_MISSING", "status": "COMPLETED"},
                 {"phase": "RECONCILE", "status": "COMPLETED"},
-                {"phase": "REPORT_GENERATION", "status": "COMPLETED"},
-                {"phase": "ULL_ANCHOR", "status": "COMPLETED"},
+                {"phase": "REPORT_GENERATION", "status": "NOT_EVIDENCED"},
+                {"phase": "ULL_ANCHOR", "status": "NOT_EVIDENCED"},
             ],
             "artifacts_generated": [
                 "MT103",
@@ -1086,7 +1089,7 @@ Note from Muzi
                 "PAYMENT_SLIP",
                 "RELEASE_NOTES",
             ],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

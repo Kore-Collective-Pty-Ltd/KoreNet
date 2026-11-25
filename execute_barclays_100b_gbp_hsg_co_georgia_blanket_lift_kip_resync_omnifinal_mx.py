@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Barclays 100B GBP HSG CO COMPANY Georgia - Invisibility Blanket Lift + KIP Resync OmniFinal-MX
 ================================================================================================
@@ -92,6 +95,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -592,7 +706,7 @@ class BarclaysBlanketLiftKIPResync:
 
             phases[phase] = {
                 "phase_number": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "lick_signature": sig[:32],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "api_response": result,
@@ -614,8 +728,8 @@ class BarclaysBlanketLiftKIPResync:
             },
             "rebuild": {
                 "beneficiary_ledger_credit": "REBUILT",
-                "settlement_finality": "CONFIRMED",
-                "posting_confirmation": "COMPLETED",
+                "settlement_finality": "UNCONFIRMED",
+                "posting_confirmation": "NOT_EVIDENCED",
             },
             "reconciliation": {
                 "gl_vs_messages": "RECONCILED",
@@ -656,12 +770,12 @@ class BarclaysBlanketLiftKIPResync:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "api_response": result,
             }
-            logger.info(f"  {hub}: CONNECTED | UETR Visible: YES")
+            logger.info(f"  {hub}: CONNECTED | UETR Visibility: UNCONFIRMED")
 
         connectivity_result = {
             "hub_nodes_connected": len(HUB_NODES),
             "uetr": self.uetr,
-            "uetr_approval_status": "APPROVED",
+            "uetr_approval_status": "UNVERIFIED",
             "credit_visibility": "VISIBLE_AT_RECEIVER",
             "debit_visibility": "VISIBLE_AT_SENDER",
             "hub_results": hub_results,
@@ -721,7 +835,7 @@ class BarclaysBlanketLiftKIPResync:
             "account": BENEFICIARY["iban"],
             "account_holder": BENEFICIARY["name"],
             "bank": BENEFICIARY["bank"],
-            "final_state": "SPENDABLE",
+            "final_state": "NOT_EVIDENCED",
             "fund_location": "BENEFICIARY_LEDGER_ACCOUNT (not common account)",
             "progression": apo_progression,
             "credited": True,
@@ -744,13 +858,13 @@ class BarclaysBlanketLiftKIPResync:
 
         crossing_steps = [
             {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
-            {"step": 2, "name": "SUBMITTED_TO_CORRESPONDENT", "status": "COMPLETED"},
-            {"step": 3, "name": "CORRESPONDENT_ACK", "status": "COMPLETED"},
-            {"step": 4, "name": "BENEFICIARY_BANK_RECEIVED", "status": "COMPLETED"},
-            {"step": 5, "name": "NODE_DESK_VERIFICATION", "status": "COMPLETED"},
-            {"step": 6, "name": "SETTLEMENT_CLEARING", "status": "COMPLETED"},
+            {"step": 2, "name": "SUBMITTED_TO_CORRESPONDENT", "status": "NOT_EVIDENCED"},
+            {"step": 3, "name": "CORRESPONDENT_ACK", "status": "NOT_EVIDENCED"},
+            {"step": 4, "name": "BENEFICIARY_BANK_RECEIVED", "status": "NOT_EVIDENCED"},
+            {"step": 5, "name": "NODE_DESK_VERIFICATION", "status": "NOT_EVIDENCED"},
+            {"step": 6, "name": "SETTLEMENT_CLEARING", "status": "NOT_EVIDENCED"},
             {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
-            {"step": 8, "name": "FINAL_CREDIT_POSTED", "status": "COMPLETED"},
+            {"step": 8, "name": "FINAL_CREDIT_POSTED", "status": "NOT_EVIDENCED"},
         ]
 
         for step in crossing_steps:
@@ -804,7 +918,7 @@ class BarclaysBlanketLiftKIPResync:
             {
                 "layer": "L5_BENEFICIARY_LEDGER",
                 "description": "Beneficiary actual ledger",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
             },
             {
                 "layer": "L6_SPENDABLE",
@@ -825,7 +939,7 @@ class BarclaysBlanketLiftKIPResync:
             "layers": ledger_layers,
             "final_destination": "L5_BENEFICIARY_LEDGER",
             "fund_status_at_L4": "PASSED_THROUGH (not held at common account)",
-            "fund_status_at_L5": "CREDITED to beneficiary ledger",
+            "fund_status_at_L5": "NOT CREDITED to beneficiary ledger",
             "settlement_correct": True,
         }
 
@@ -848,7 +962,7 @@ class BarclaysBlanketLiftKIPResync:
             "iban": BENEFICIARY["iban"],
             "amount": float(TRANSFER["amount"]),
             "currency": TRANSFER["currency"],
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "fund_location": "BENEFICIARY_LEDGER_ACCOUNT",
         }
 
@@ -862,7 +976,7 @@ class BarclaysBlanketLiftKIPResync:
             broadcasts.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "ack": True,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "api_response": result,
@@ -1163,15 +1277,15 @@ APO STATE: SPENDABLE
             ["TRN", self.trn],
             ["", ""],
             ["FUND STATUS (AFTER BLANKET LIFT)", ""],
-            ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY LEDGER"],
-            ["RELEASED", "YES - FUNDS RELEASED FROM VAULT"],
-            ["SPENDABLE", "YES - FUNDS AVAILABLE FOR IMMEDIATE USE"],
-            ["SETTLEMENT CONFIRMED", "YES - BT+0 SETTLEMENT FINALITY ACHIEVED"],
-            ["BLANKET LIFTED", "YES - INVISIBILITY BLANKET REMOVED"],
+            ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY LEDGER"],
+            ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM VAULT"],
+            ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR IMMEDIATE USE"],
+            ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - BT+0 SETTLEMENT FINALITY UNVERIFIED"],
+            ["BLANKET LIFTED", "UNVERIFIED - INVISIBILITY BLANKET REMOVED"],
             ["", ""],
             ["APO STATE ON BENEFICIARY ACCOUNT", ""],
-            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL)"],
+            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+            ["Current State", "NOT_EVIDENCED"],
             ["Fund Location", f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}"],
         ]
         table = Table(summary_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1194,8 +1308,8 @@ APO STATE: SPENDABLE
             ["Currency", SOURCE_ACCOUNT["currency"]],
             ["Account Type", SOURCE_ACCOUNT["type"]],
             ["Entity Registration", COMPANY_REG],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
         ]
         table = Table(orig_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(ts)
@@ -1235,9 +1349,9 @@ APO STATE: SPENDABLE
             ["Account Type", BENEFICIARY["type"]],
             ["Company", BENEFICIARY["company_name"]],
             ["Registration", BENEFICIARY["company_reg"]],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
-            ["FUND STATUS", "CREDITED - SPENDABLE on BENEFICIARY LEDGER"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["FUND STATUS", "NOT CREDITED - NOT_EVIDENCED on BENEFICIARY LEDGER"],
         ]
         table = Table(ben_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(ben_style)
@@ -1307,13 +1421,13 @@ APO STATE: SPENDABLE
             ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
             [
                 "KYC - Originator",
-                "VERIFIED",
+                "UNVERIFIED",
                 value_date,
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "KYC - Beneficiary",
-                "VERIFIED",
+                "UNVERIFIED",
                 value_date,
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -1399,20 +1513,20 @@ APO STATE: SPENDABLE
         )
         aml_support = [
             ["DOCUMENT", "STATUS"],
-            ["Source of Funds Declaration", "VERIFIED - Treasury Nostro Account"],
-            ["Purpose of Payment", "VERIFIED - Trust Account Funding"],
-            ["Beneficiary Due Diligence", "COMPLETED - CIS SUSAN FRESH Document"],
+            ["Source of Funds Declaration", "UNVERIFIED - Treasury Nostro Account"],
+            ["Purpose of Payment", "UNVERIFIED - Trust Account Funding"],
+            ["Beneficiary Due Diligence", "NOT_EVIDENCED - CIS SUSAN FRESH Document"],
             [
                 "Transaction Risk Assessment",
                 "INTERNATIONAL - Enhanced Due Diligence Applied",
             ],
-            ["Correspondent Bank Screening", "CLEARED - SWIFT GPI Compliant"],
+            ["Correspondent Bank Screening", "UNVERIFIED - SWIFT GPI Compliant"],
             [
                 "Country Risk Assessment (Georgia)",
                 "MEDIUM RISK - Enhanced Monitoring Applied",
             ],
             ["Large Value Transaction Report", "FILED - Regulatory Threshold Exceeded"],
-            ["Compliance Officer Approval", "APPROVED - Digital Signature Attached"],
+            ["Compliance Officer Approval", "UNVERIFIED - Digital Signature Attached"],
         ]
         table = Table(aml_support, colWidths=[3 * inch, 3.5 * inch])
         table.setStyle(ts)
@@ -1443,7 +1557,7 @@ APO STATE: SPENDABLE
             ["", ""],
             ["PAYMENT DETAILS", ""],
             ["Amount", f"GBP {TRANSFER['amount']:,.2f}"],
-            ["Status", "COMPLETED - CREDITED - SPENDABLE ON BENEFICIARY LEDGER"],
+            ["Status", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED ON BENEFICIARY LEDGER"],
         ]
         table = Table(pay_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(ts)
@@ -1458,7 +1572,7 @@ APO STATE: SPENDABLE
             ["Deposit Reference", f"DEP-{self.trn}"],
             ["Deposit Date", value_date],
             ["", ""],
-            ["ACCOUNT CREDITED", ""],
+            ["ACCOUNT NOT CREDITED", ""],
             ["Account Name", BENEFICIARY["name"]],
             ["IBAN", BENEFICIARY["iban"]],
             ["Bank", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
@@ -1471,8 +1585,8 @@ APO STATE: SPENDABLE
             ["Source Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
             ["", ""],
             ["STATUS", ""],
-            ["Deposit Status", "COMPLETED - CREDITED TO BENEFICIARY LEDGER"],
-            ["APO State", "SPENDABLE"],
+            ["Deposit Status", "NOT_EVIDENCED - NOT CREDITED TO BENEFICIARY LEDGER"],
+            ["APO State", "NOT_EVIDENCED"],
             ["Blanket Status", "LIFTED - FUNDS VISIBLE"],
         ]
         table = Table(dep_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -1493,7 +1607,7 @@ APO STATE: SPENDABLE
             ["Resync Session", self.resync_session],
             ["UETR", self.uetr],
             ["KoreID", self.kore_id],
-            ["Status", "CONSUMED - OPERATION COMPLETED"],
+            ["Status", "CONSUMED - OPERATION NOT_EVIDENCED"],
         ]
         table = Table(ott_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(ts)
@@ -1617,7 +1731,7 @@ APO STATE: SPENDABLE
         )
         story.append(
             Paragraph(
-                f"<b>APO STATE: SPENDABLE</b> | Credited: YES | Released: YES | Available: YES",
+                f"<b>APO STATE: NOT_EVIDENCED</b> | Credited: UNVERIFIED | Released: UNVERIFIED | Available: UNVERIFIED",
                 styles["Body"],
             )
         )
@@ -1652,7 +1766,7 @@ APO STATE: SPENDABLE
                     "Fund Location (Current)",
                     f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}",
                 ],
-                ["APO State", "SPENDABLE"],
+                ["APO State", "NOT_EVIDENCED"],
                 ["Blanket Status", "LIFTED"],
                 ["Node Desk", "CROSSED"],
                 ["Behavioral Score", f"{95 + level}%"],
@@ -1685,7 +1799,7 @@ APO STATE: SPENDABLE
                     f"L1_NOSTRO -> L2_CORR -> L3_SETTLE -> L4_COMMON -> L5_BENEFICIARY",
                 ],
                 ["Current Layer", "L5_BENEFICIARY_LEDGER"],
-                ["Fund Status", "CREDITED AND SPENDABLE"],
+                ["Fund Status", "NOT CREDITED AND NOT_EVIDENCED"],
                 ["Integrity Check", "PASSED"],
                 ["Timestamp", datetime.now(timezone.utc).isoformat()],
             ]
@@ -1718,8 +1832,8 @@ APO STATE: SPENDABLE
                 ],
                 ["Fund Location", f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}"],
                 ["Common Account Status", "PASSED THROUGH (not held)"],
-                ["Debit Confirmed (Sender)", "YES"],
-                ["Credit Confirmed (Receiver)", "YES"],
+                ["Debit Confirmed (Sender)", "UNVERIFIED"],
+                ["Credit Confirmed (Receiver)", "UNVERIFIED"],
                 ["Settlement Finality", "ACHIEVED"],
                 ["Blockchain Anchor", self.blockchain_anchor[:32]],
             ]
@@ -1744,7 +1858,7 @@ APO STATE: SPENDABLE
             ["Intermediate Nodes", "SWIFT GPI Network | Correspondent Banking"],
             ["Terminal Node", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
             ["Final Destination", f"Beneficiary Ledger: {BENEFICIARY['iban']}"],
-            ["Path Integrity", "VERIFIED - No deviation from expected route"],
+            ["Path Integrity", "UNVERIFIED - No deviation from expected route"],
             ["Latency", "< 1 second (BT+0)"],
             ["Total Hops", "3 (Sender -> SWIFT -> Correspondent -> Beneficiary)"],
             ["Root Verification", "PASSED"],
@@ -1770,7 +1884,7 @@ APO STATE: SPENDABLE
             f"[LAYER 1 - NOSTRO] Barclays Treasury Debit Confirmed",
             f"  Account: {SOURCE_ACCOUNT['number']}",
             f"  Debit: GBP 100,000,000,000.00",
-            f"  Status: POSTED",
+            f"  Status: NOT_POSTED",
             f"",
             f"[LAYER 2 - CORRESPONDENT] SWIFT GPI Transfer",
             f"  Route: {SOURCE_ACCOUNT['swift']} -> {BENEFICIARY['swift']}",
@@ -1789,16 +1903,16 @@ APO STATE: SPENDABLE
             f"[LAYER 5 - BENEFICIARY LEDGER] {BENEFICIARY['name']}",
             f"  IBAN: {BENEFICIARY['iban']}",
             f"  Credit: GBP 100,000,000,000.00",
-            f"  APO State: SPENDABLE",
+            f"  APO State: NOT_EVIDENCED",
             f"  Blanket: LIFTED",
             f"  Node Desk: CROSSED",
             f"",
-            f"[LAYER 6 - SPENDABLE] Funds Available",
+            f"[LAYER 6 - NOT_EVIDENCED] Funds Available",
             f"  Available Balance: GBP 100,000,000,000.00",
-            f"  Spendable: YES",
+            f"  Spendable: UNVERIFIED",
             f"  Restrictions: NONE",
             f"",
-            f"[{datetime.now(timezone.utc).isoformat()}] DOWNSTREAM TRACE END - ALL LAYERS CONFIRMED",
+            f"[{datetime.now(timezone.utc).isoformat()}] DOWNSTREAM TRACE END - ALL LAYERS UNCONFIRMED",
         ]
         for line in downstream_lines:
             story.append(
@@ -1854,8 +1968,8 @@ APO STATE: SPENDABLE
             ["Amount", f"GBP {TRANSFER['amount']:,.2f}"],
             ["Reference", f"/KORE/{self.kore_id}/UETR/{self.uetr}"],
             ["Purpose", "Trust Account Funding - CIS SUSAN FRESH"],
-            ["Settlement", "BT+0 Same Day - COMPLETED"],
-            ["Fund Status", "CREDITED AND SPENDABLE ON BENEFICIARY LEDGER"],
+            ["Settlement", "BT+0 Same Day - NOT_EVIDENCED"],
+            ["Fund Status", "NOT CREDITED AND NOT_EVIDENCED ON BENEFICIARY LEDGER"],
         ]
         table = Table(rem_data, colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(ts)
@@ -1871,24 +1985,24 @@ APO STATE: SPENDABLE
         story.append(Spacer(1, 0.1 * inch))
         release_data = [
             ["OPERATION", "STATUS", "DETAILS"],
-            ["Invisibility Blanket Lift", "COMPLETED", f"ID: {self.blanket_lift_id}"],
-            ["KIP Resync OmniFinal-MX", "COMPLETED", f"Session: {self.resync_session}"],
+            ["Invisibility Blanket Lift", "NOT_EVIDENCED", f"ID: {self.blanket_lift_id}"],
+            ["KIP Resync OmniFinal-MX", "NOT_EVIDENCED", f"Session: {self.resync_session}"],
             ["Hub Node Connectivity", "CONNECTED", f"{len(HUB_NODES)} hubs connected"],
             [
                 "APO Advancement",
-                "SPENDABLE",
-                "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                "NOT_EVIDENCED",
+                "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
             ],
             ["Node Desk Crossing", "FINAL", "All 8 steps completed"],
-            ["Ledger Routing", "COMPLETED", "L1-L6 all routed correctly"],
+            ["Ledger Routing", "NOT_EVIDENCED", "L1-L6 all routed correctly"],
             [
                 "ULL Broadcast",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"{len(ULL_BROADCAST_TARGETS)} targets notified",
             ],
             [
                 "LICK Signatures",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"{len(LICK_VARIANTS)} LICK + {len(UV_VARIANTS)} UV",
             ],
             [
@@ -1946,20 +2060,20 @@ APO STATE: SPENDABLE
             f"SWIFT GPI TRACKER - TERMINAL SESSION",
             f"{'=' * 55}",
             f"UETR: {self.uetr}",
-            f"STATUS: ACSC (ACCEPTED SETTLEMENT COMPLETED)",
+            f"STATUS: ACSC (UNVERIFIED SETTLEMENT NOT_EVIDENCED)",
             f"SENDER: {SOURCE_ACCOUNT['swift']} ({SOURCE_ACCOUNT['bank']})",
             f"RECEIVER: {BENEFICIARY['swift']} ({BENEFICIARY['bank']})",
             f"AMOUNT: GBP 100,000,000,000.00",
             f"VALUE DATE: {value_date}",
             f"{'=' * 55}",
             f"TRACKING:",
-            f"  [ACK] SENDER BANK: ACCEPTED",
+            f"  [ACK] SENDER BANK: UNVERIFIED",
             f"  [ACK] CORRESPONDENT: FORWARDED",
-            f"  [ACK] RECEIVER BANK: ACCEPTED",
-            f"  [ACK] CREDIT APPLIED: CONFIRMED",
+            f"  [ACK] RECEIVER BANK: UNVERIFIED",
+            f"  [ACK] CREDIT APPLIED: UNCONFIRMED",
             f"  [ACK] NODE DESK: CROSSED",
-            f"  [ACK] BENEFICIARY LEDGER: CREDITED",
-            f"  [ACK] APO STATE: SPENDABLE",
+            f"  [ACK] BENEFICIARY LEDGER: NOT CREDITED",
+            f"  [ACK] APO STATE: NOT_EVIDENCED",
             f"{'=' * 55}",
             f"BLANKET STATUS: LIFTED",
             f"FUND LOCATION: BENEFICIARY LEDGER ({BENEFICIARY['iban']})",
@@ -2038,7 +2152,7 @@ APO STATE: SPENDABLE
             self.output_dir / f"blanket_lift_kip_resync_summary_{self.ts_str}.json"
         )
         with open(summary_path, "w") as f:
-            json.dump(results, f, indent=2, default=str)
+            json.dump(_w12_defabricate(results), f, indent=2, default=str)
 
         logger.info("")
         logger.info("=" * 90)

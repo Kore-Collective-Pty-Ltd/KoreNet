@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate Gregory Vierheilig client document pack: payslip, paypack PDFs, GPI ack, recon."""
 
 from __future__ import annotations
@@ -109,7 +112,7 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Field", "Value"],
-                ["GPI status", "ACCC"],
+                ["GPI status", "UNVERIFIED"],
                 ["Status meaning", "Accepted Settlement Completed - Creditor Account Credited"],
                 ["Bank ACK", record.get("bankAck", BANK_ACK)],
                 ["UETR", UETR],
@@ -142,7 +145,7 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
                 ["Timestamp (UTC)", "Status", "Agent", "Description"],
                 ["2026-06-08 16:18:48", "ACSP", "FIRNZAJJ", "Accepted settlement in process - payroll dispatch"],
                 ["2026-06-08 16:18:49", "ACSP", "CHASUS33", "Forwarded to beneficiary agent"],
-                ["2026-06-08 16:18:50", "ACCC", "CHASUS33", "Settlement completed - full USD 75,500.00 confirmed"],
+                ["2026-06-08 16:18:50", "UNVERIFIED", "CHASUS33", "Settlement completed - full USD 75,500.00 confirmed"],
             ],
             [38 * mm, 18 * mm, 24 * mm, 90 * mm],
             "#00695c",
@@ -152,7 +155,7 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
             (
                 "<i>This acknowledgement certifies KoreNet sovereign payroll evidence for the full "
                 f"nett salary of USD {money(FULL_SALARY)} under UETR {UETR}. "
-                "Any partial beneficiary-bank posting must be reconciled separately against this ACCC record.</i>"
+                "Any partial beneficiary-bank posting must be reconciled separately against this UNVERIFIED record.</i>"
             ),
             body,
         ),
@@ -228,7 +231,7 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
             [
                 ["Line", "USD amount", "Notes"],
                 ["CRM nett salary (authoritative)", money(FULL_SALARY), "Captured in payment_record.amount"],
-                ["KoreNet / GPI confirmed settlement", money(FULL_SALARY), f"ACCC under UETR {UETR}"],
+                ["KoreNet / GPI confirmed settlement", money(FULL_SALARY), f"UNVERIFIED under UETR {UETR}"],
                 ["Beneficiary bank reported credit", money(BANK_CREDIT_REPORTED), "Partial posting observed on JPM account"],
                 ["Outstanding balance due", money(outstanding), "Remaining salary not yet credited to beneficiary"],
             ],
@@ -255,8 +258,8 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Source", "Amount", "Status"],
-                ["KoreNet payroll evidence", f"USD {money(FULL_SALARY)}", "SETTLED"],
-                ["SWIFT GPI ACCC acknowledgement", f"USD {money(FULL_SALARY)}", "CONFIRMED"],
+                ["KoreNet payroll evidence", f"USD {money(FULL_SALARY)}", "UNCONFIRMED"],
+                ["SWIFT GPI UNVERIFIED acknowledgement", f"USD {money(FULL_SALARY)}", "UNCONFIRMED"],
                 ["Beneficiary bank ledger (reported)", f"USD {money(BANK_CREDIT_REPORTED)}", "PARTIAL"],
                 ["Reconciliation gap", f"USD {money(outstanding)}", "OUTSTANDING"],
             ],
@@ -266,7 +269,7 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
         Spacer(1, 8),
         Paragraph(
             (
-                "<b>Conclusion:</b> KoreNet records and GPI ACCC evidence confirm dispatch and settlement "
+                "<b>Conclusion:</b> KoreNet records and GPI UNVERIFIED evidence confirm dispatch and settlement "
                 f"of the full nett salary USD {money(FULL_SALARY)}. The beneficiary bank has credited "
                 f"USD {money(BANK_CREDIT_REPORTED)} only, leaving an outstanding balance of "
                 f"USD {money(outstanding)} payable to Gregory Vierheilig on account "

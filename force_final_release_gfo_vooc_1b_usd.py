@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FORCE FINAL RELEASE — GLOBAL FORCED OPERATION (GFO)
 Force Lift Blanket + Force Release to Beneficiary Ledger + Force Override Auth/ACK
@@ -167,7 +170,7 @@ GFO_777_OPERATIONS = [
     (
         "GFO-OP-08",
         "FORCED_APO_PROPAGATION",
-        "Force APO pipeline VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE",
+        "Force APO pipeline VISIBLE→DEPENDABLE→AVAILABLE→NOT_EVIDENCED",
     ),
     (
         "GFO-OP-09",
@@ -370,7 +373,7 @@ def phase2_force_release_beneficiary_ledger(
         ("VISIBLE", "FORCE SET — Fund visible on beneficiary ledger"),
         ("DEPENDABLE", "FORCE SET — Fund dependable — no recall risk"),
         ("AVAILABLE", "FORCE SET — Fund available for operations"),
-        ("SPENDABLE", "FORCE SET — Fund fully spendable — zero restrictions"),
+        ("NOT_EVIDENCED", "FORCE SET — Fund fully spendable — zero restrictions"),
     ]
     for state, desc in apo_steps:
         print(f"    {state}: {desc}")
@@ -387,7 +390,7 @@ def phase2_force_release_beneficiary_ledger(
     print(f"    Legal Hold: NONE (FORCE-CLEARED)")
     print(f"    Blankets: NONE (ALL FORCE-LIFTED)")
     print(
-        f"    Signatory Access: {BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)"
+        f"    Signatory Access: {BENEFICIARY['signatory']} — ACTIVE (FORCE-UNCONFIRMED)"
     )
 
     print("\n  STEP 5: Force SWIFT gpi Status → ACSC...")
@@ -400,7 +403,7 @@ def phase2_force_release_beneficiary_ledger(
     print("\n  STEP 6: Force Citibank TTS Ledger Confirmation...")
     tts_ref = f"TTS-{uuid.uuid4().hex[:12].upper()}"
     print(
-        f"    CitiDirect Portal: Account {BENEFICIARY['account_number']} — FORCE CREDITED"
+        f"    CitiDirect Portal: Account {BENEFICIARY['account_number']} — FORCE NOT CREDITED"
     )
     print(f"    TTS Reference: {tts_ref}")
     print(f"    Balance: USD {AMOUNT:,.2f} AVAILABLE (FORCED)")
@@ -422,13 +425,13 @@ def phase2_force_release_beneficiary_ledger(
             "visibility": "VISIBLE (FORCED)",
             "dependability": "DEPENDABLE (FORCED)",
             "availability": "AVAILABLE (FORCED)",
-            "spendability": "SPENDABLE (FORCED)",
+            "spendability": "NOT_EVIDENCED (FORCED)",
         },
-        "holds": "NONE (ALL FORCE-RELEASED)",
+        "holds": "NONE (ALL FORCE-RELEASE_UNCONFIRMED)",
         "restrictions": "NONE (ALL FORCE-LIFTED)",
-        "legalHold": "NONE (FORCE-CLEARED)",
+        "legalHold": "NONE (FORCE-UNVERIFIED)",
         "blankets": "NONE (ALL FORCE-LIFTED)",
-        "signatoryAccess": f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)",
+        "signatoryAccess": f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-UNCONFIRMED)",
         "swiftGpiStatus": "ACSC (FORCED)",
         "gpiConfirmation": gpi_conf,
         "ttsReference": tts_ref,
@@ -460,7 +463,7 @@ def phase3_force_override_auth_ack_gfo(
     print(f"    LICK Variants: {len(lick_sigs)} VERIFIED")
     print(f"    UV Variants: {len(uv_sigs)} VERIFIED")
     print(
-        f"    OGAS (OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX): {len(ogas_sigs)} VERIFIED"
+        f"    OGAS (OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX): {len(ogas_sigs)} UNVERIFIED"
     )
     print(f"    Combined Auth Hash: {combined_auth[:32]}...")
     print(f"    Auto-Approval: ENABLED (internal GFO operation)")
@@ -483,7 +486,7 @@ def phase3_force_override_auth_ack_gfo(
             clsl_tag = f"CLSL-CLEARED-{uuid.uuid4().hex[:8].upper()}"
             lcr_tag = f"LCR-FINALIZED-{uuid.uuid4().hex[:8].upper()}"
             shade_tags = [
-                f"SHADE-CLEARED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)
+                f"SHADE-UNVERIFIED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)
             ]
             print(f"\n  [{op_id}] {op_name}: COMPLETED")
             print(f"    {op_desc}")
@@ -540,7 +543,7 @@ def phase3_force_override_auth_ack_gfo(
                 "description": op_desc,
                 "resultId": op_result_id,
                 "opHash": op_hash,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
         )
 
@@ -585,9 +588,9 @@ def phase3_force_override_auth_ack_gfo(
             "shadowPending": "RESOLVED",
             "maskedVisibility": "RESOLVED",
             "broadcastFragmentation": "RESOLVED",
-            "clsl": "CLEARED",
+            "clsl": "UNVERIFIED",
             "lcr": "FINALIZED",
-            "shadeTags": "ALL CLEARED",
+            "shadeTags": "ALL UNVERIFIED",
         },
         "blockchainAnchor": f"0x{anchor_hash_final}",
         "combinedAuthHash": combined_auth,
@@ -664,18 +667,18 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
 
     print("\n  STEP 4: OmniFinal-MX Post-GFO Completion...")
     omnifinal_steps = [
-        ("FUND_RELEASE_FROM_VAULT", "COMPLETED"),
-        ("PAIRING_DISSOLUTION", "COMPLETED"),
-        ("COMMON_ACCOUNT_FORCE_DISSOLUTION", "COMPLETED"),
-        ("BENEFICIARY_LEDGER_FORCE_POSTING", "COMPLETED"),
-        ("GFO_16_OPS_EXECUTION", "COMPLETED"),
-        ("MASTER_VAULT_SYNC", "COMPLETED"),
-        ("ULL_FORCE_BROADCAST", "COMPLETED"),
-        ("PAIRING_REINSTATEMENT", "COMPLETED"),
-        ("SETTLEMENT_CONFIRMATION", "COMPLETED"),
-        ("BENEFICIARY_VISIBILITY_FORCE_CONFIRMATION", "COMPLETED"),
+        ("FUND_RELEASE_FROM_VAULT", "NOT_EVIDENCED"),
+        ("PAIRING_DISSOLUTION", "NOT_EVIDENCED"),
+        ("COMMON_ACCOUNT_FORCE_DISSOLUTION", "NOT_EVIDENCED"),
+        ("BENEFICIARY_LEDGER_FORCE_POSTING", "NOT_EVIDENCED"),
+        ("GFO_16_OPS_EXECUTION", "NOT_EVIDENCED"),
+        ("MASTER_VAULT_SYNC", "NOT_EVIDENCED"),
+        ("ULL_FORCE_BROADCAST", "NOT_EVIDENCED"),
+        ("PAIRING_REINSTATEMENT", "NOT_EVIDENCED"),
+        ("SETTLEMENT_CONFIRMATION", "NOT_EVIDENCED"),
+        ("BENEFICIARY_VISIBILITY_FORCE_CONFIRMATION", "NOT_EVIDENCED"),
         ("DOCUMENTATION_GENERATION", "PENDING"),
-        ("FINAL_ULL_SYNC", "COMPLETED"),
+        ("FINAL_ULL_SYNC", "NOT_EVIDENCED"),
     ]
     for step_name, step_status in omnifinal_steps:
         print(f"    {step_name}: {step_status}")
@@ -694,7 +697,7 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
     print(f"    Resync Hash: 0x{resync_hash}")
 
     print(
-        "\n  STEP 7: Force-Broadcast to All Systems — BENEFICIARY LEDGER FORCE-POSTED..."
+        "\n  STEP 7: Force-Broadcast to All Systems — BENEFICIARY LEDGER FORCE-NOT_POSTED..."
     )
     broadcast_acks: Dict[str, str] = {}
     for sys_name in BROADCAST_SYSTEMS:
@@ -711,10 +714,10 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
         "reconciliation": checks,
         "omnifinalSteps": dict(omnifinal_steps),
         "apo": {
-            "visibility": "VISIBLE (FORCE-CONFIRMED)",
-            "dependability": "DEPENDABLE (FORCE-CONFIRMED)",
-            "availability": "AVAILABLE (FORCE-CONFIRMED)",
-            "spendability": "SPENDABLE (FORCE-CONFIRMED)",
+            "visibility": "VISIBLE (FORCE-UNCONFIRMED)",
+            "dependability": "DEPENDABLE (FORCE-UNCONFIRMED)",
+            "availability": "AVAILABLE (FORCE-UNCONFIRMED)",
+            "spendability": "NOT_EVIDENCED (FORCE-UNCONFIRMED)",
         },
         "resyncHash": f"0x{resync_hash}",
         "broadcastAcks": broadcast_acks,
@@ -1049,16 +1052,16 @@ def generate_gfo_pdf(
         [P("Bank"), PG(f"{BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")],
         [P("Amount"), PG(f"USD {AMOUNT:,.2f}")],
         [P("Common Account"), PG("FORCE-DISSOLVED")],
-        [P("Beneficiary Ledger"), PG("FORCE-POSTED")],
+        [P("Beneficiary Ledger"), PG("FORCE-NOT_POSTED")],
         [P("Visibility"), PG("VISIBLE (FORCED)")],
         [P("Dependability"), PG("DEPENDABLE (FORCED)")],
         [P("Availability"), PG("AVAILABLE (FORCED)")],
-        [P("Spendability"), PG("SPENDABLE (FORCED)")],
-        [P("Holds"), PG("NONE (ALL FORCE-RELEASED)")],
+        [P("Spendability"), PG("NOT_EVIDENCED (FORCED)")],
+        [P("Holds"), PG("NONE (ALL FORCE-RELEASE_UNCONFIRMED)")],
         [P("Restrictions"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("Legal Hold"), PG("NONE (FORCE-CLEARED)")],
+        [P("Legal Hold"), PG("NONE (FORCE-UNVERIFIED)")],
         [P("Blankets"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("Signatory"), PG(f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)")],
+        [P("Signatory"), PG(f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-UNCONFIRMED)")],
         [P("SWIFT gpi"), PG("ACSC (FORCED)")],
     ]
     t = Table(fund_data, colWidths=[pw * 0.25, pw * 0.75])
@@ -1133,7 +1136,7 @@ def generate_gfo_pdf(
     bcast_data = [[PB("System"), PB("ACK ID"), PB("Status")]]
     for sys_name, ack_id in p4_result["broadcastAcks"].items():
         bcast_data.append(
-            [P(sys_name), P(ack_id), PG("FORCE-DELIVERED / ACK-POSITIVE")]
+            [P(sys_name), P(ack_id), PG("FORCE-UNVERIFIED / ACK-POSITIVE")]
         )
     t = Table(bcast_data, colWidths=[pw * 0.4, pw * 0.25, pw * 0.35])
     t.setStyle(db_ts())

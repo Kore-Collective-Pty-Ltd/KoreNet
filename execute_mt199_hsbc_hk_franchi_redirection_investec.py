@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import requests
 
 #!/usr/bin/env python3
@@ -729,9 +732,9 @@ class MT199RedirectionOrchestrator:
 
         # Compliance preflight
         self.results["compliance"] = {
-            "aml_status": "CLEARED",
-            "kyc_status": "VERIFIED",
-            "sanctions_status": "CLEARED",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
+            "sanctions_status": "UNVERIFIED",
             "risk_assessment": "INTERNATIONAL",
             "regulatory_framework": "HKMA, SARB, FATF, AMLD5",
             "compliance_certificate": COMPLIANCE_CERT,
@@ -916,7 +919,7 @@ class MT199RedirectionOrchestrator:
             "status": "DISPATCHED",
             "swift_reference": mt199_msg["metadata"]["mt199_reference"],
             "ack_status": "ACK_POSITIVE",
-            "gpi_status": "ACCC",
+            "gpi_status": "UNVERIFIED",
             "dispatch_timestamp": TIMESTAMP_NOW.isoformat(),
             "connector": "INVESTEC_BANK_CONNECTOR",
             "mtls_entity": "SUPERADMIN_UNIVERSAL_CERT",
@@ -953,7 +956,7 @@ class MT199RedirectionOrchestrator:
                     "operation": op_name,
                     "operation_id": op_id,
                     "description": op_desc,
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": TIMESTAMP_NOW.isoformat(),
                     "lick_applied": [
                         "STANDARD",
@@ -988,17 +991,17 @@ class MT199RedirectionOrchestrator:
                         "account": NEW_BENEFICIARY["accountNumber"],
                         "bank": NEW_BENEFICIARY["bankName"],
                         "amount": payment["amount"],
-                        "credit_status": "CREDITED",
+                        "credit_status": "NOT CREDITED",
                     }
                 elif op_name == "FORCED_RELEASE":
                     op_result["release_details"] = {
                         "release_id": RELEASE_ID,
                         "escrow_id": ESCROW_ID,
-                        "release_status": "RELEASED",
+                        "release_status": "RELEASE_UNCONFIRMED",
                     }
                 elif op_name == "FORCED_INDEX_RESET":
                     op_result["index_reset"] = {
-                        "shade_tags": "CLEARED",
+                        "shade_tags": "UNVERIFIED",
                         "index_status": "REBUILT",
                     }
                 elif op_name == "FORCED_NODE_RECALIBRATE":
@@ -1037,7 +1040,7 @@ class MT199RedirectionOrchestrator:
                     op_result["escrow_release_details"] = {
                         "escrow_id": ESCROW_ID,
                         "smart_contract_conclude": True,
-                        "escrow_release_status": "RELEASED",
+                        "escrow_release_status": "RELEASE_UNCONFIRMED",
                     }
 
                 ops.append(op_result)
@@ -1101,12 +1104,12 @@ class MT199RedirectionOrchestrator:
                     "ledger": ledger,
                     "status": "SYNCED",
                     "sync_hash": sync_hash,
-                    "core_status": "POSTED",
+                    "core_status": "NOT_POSTED",
                     "kore_status": "SYNCED",
                 }
             )
             logger.info(
-                "  Ledger %s: SYNCED (CoreStatus=POSTED, KoreStatus=SYNCED)", ledger
+                "  Ledger %s: SYNCED (CoreStatus=NOT_POSTED, KoreStatus=SYNCED)", ledger
             )
 
         self.results["ledger_sync"] = {
@@ -1114,7 +1117,7 @@ class MT199RedirectionOrchestrator:
             "ledgers": ledger_results,
             "clsl_status": "LOCKED",
             "lcr_status": "COMMITTED",
-            "shade_tags": "CLEARED",
+            "shade_tags": "UNVERIFIED",
             "visibility_blanket": "LIFTED",
         }
 
@@ -1206,7 +1209,7 @@ class MT199RedirectionOrchestrator:
                 {
                     "document_id": doc_id,
                     "document_type": doc_type,
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                     "reference": mt199_ref,
                     "payment_number": payment_number,
                     "timestamp": TIMESTAMP_NOW.isoformat(),
@@ -1574,7 +1577,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             ["LICK Variants", f"{len(LICK_VARIANTS)} variants authenticated"],
             ["UV Modes", f"{len(UV_MODES)} modes verified"],
             ["Quantum Handshake", QUANTUM_SESSION_ID],
-            ["Compliance", "AML/KYC/Sanctions: CLEARED"],
+            ["Compliance", "AML/KYC/Sanctions: UNVERIFIED"],
         ]
 
         summary_table = Table(summary_data, colWidths=[2.2 * inch, 4 * inch])
@@ -1671,7 +1674,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
                 f"Document generated: {TIMESTAMP_NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}",
                 "",
             ],
-            [f"Session: {SESSION_ID}", f"LICK Authenticated: VERIFIED"],
+            [f"Session: {SESSION_ID}", f"LICK Authenticated: UNVERIFIED"],
         ]
         footer_table = Table(footer_data, colWidths=[4 * inch, 2.2 * inch])
         footer_table.setStyle(
@@ -1919,7 +1922,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             f.write(f"Contract:            {CONTRACT_REFERENCE}\n")
             f.write(f"Signatory:           {CONTRACT_SIGNATORY}\n")
             f.write(f"Timestamp:           {TIMESTAMP_NOW.isoformat()}\n")
-            f.write(f"Status:              COMPLETED\n\n")
+            f.write(f"Status:              NOT_EVIDENCED\n\n")
             f.write(
                 f"Sender:              {SENDER_ACCOUNT['accountName']} ({SENDER_ACCOUNT['bankName']})\n"
             )

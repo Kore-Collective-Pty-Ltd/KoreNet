@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 $2M USD Payment Execution: ABN AMRO Treasury -> GLADIUS SA
 ===========================================================
@@ -365,14 +368,14 @@ class ABNAmroGladiusT0EscrowSettlement:
 
         validation_result = {
             "phase": "PRE_EXECUTION_VALIDATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "validations": {},
         }
 
         # KYC/AML Clearance
         kyc_result = {
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "beneficiary": BENEFICIARY["name"],
             "company_number": BENEFICIARY["company_number"],
             "jurisdiction": BENEFICIARY["country"],
@@ -396,7 +399,7 @@ class ABNAmroGladiusT0EscrowSettlement:
 
         # Source of Funds Documentation
         sof_result = {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "source": BENEFICIARY["source_of_funds"],
             "verification_status": BENEFICIARY["funds_verification"],
             "legal_advisor": BENEFICIARY["legal_advisor"],
@@ -418,7 +421,7 @@ class ABNAmroGladiusT0EscrowSettlement:
 
         # Board/Treasury Sign-off
         signoff_result = {
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "signatories": [
                 {"name": "General Benjii", "role": "Primary Authority", "signed": True},
                 {"name": "BW Maiden", "role": "Secondary Authority", "signed": True},
@@ -435,7 +438,7 @@ class ABNAmroGladiusT0EscrowSettlement:
 
         # Correspondent Bank Confirmation
         correspondent_result = {
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "source_bank": SOURCE_VAULT["bank_name"],
             "source_swift": SOURCE_VAULT["swift_code"],
             "beneficiary_bank": BENEFICIARY["bank_name"],
@@ -677,7 +680,7 @@ NETHERLANDS
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 },
-                "signoff_status": "APPROVED",
+                "signoff_status": "UNVERIFIED",
             },
             "swift_dispatch": {
                 "dispatch_id": f"SWIFT-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -744,7 +747,7 @@ NETHERLANDS
         # Execute bank confirmation via GPI tracker and webhook monitoring
         bank_confirmation = {
             "phase": "BANK_CONFIRMATION_MONITORING",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "confirmation": {
                 "confirmation_id": f"CONF-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -790,7 +793,7 @@ NETHERLANDS
 
         multisig_release = {
             "phase": "MULTISIG_RELEASE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "release_flow": {
                 "release_id": f"REL-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -863,7 +866,7 @@ NETHERLANDS
 
         orchestrator_result = {
             "component": "KORE_ORCHESTRATOR",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "triple_flow": {
                 "kore_quantum": {
@@ -875,7 +878,7 @@ NETHERLANDS
                         "valuation_timestamp": datetime.now(timezone.utc).isoformat(),
                         "liquidity_score": 0.98,
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
                 "kore_global": {
                     "service": "koreglobal:8081",
@@ -890,7 +893,7 @@ NETHERLANDS
                         ],
                         "optimal_route": True,
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
                 "kore_audit": {
                     "service": "koreaudit:8082",
@@ -901,7 +904,7 @@ NETHERLANDS
                         "kyc_verified": True,
                         "compliance_stamp": f"AUDIT-{self.timestamp_str}",
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
             },
             "orchestration_id": f"ORCH-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1106,7 +1109,7 @@ NETHERLANDS
 
         kip_result = {
             "component": "KIP_RESYNC",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "resync_workflow": {
                 "resync_id": f"KIP-RESYNC-{self.timestamp_str}",
@@ -1124,7 +1127,7 @@ NETHERLANDS
                     "acks_reconciled": True,
                 },
             },
-            "kip_stages": {stage: "COMPLETED" for stage in kip_stages},
+            "kip_stages": {stage: "NOT_EVIDENCED" for stage in kip_stages},
             "final_stage": "finalized",
             # Was "SPENDABLE" as a literal; only the bank can state this.
             "payment_confirmation": require_verified_bank_acknowledgement(
@@ -1150,7 +1153,7 @@ NETHERLANDS
 
         forceack_result = {
             "component": "FORCEACK_FORCE_RELEASE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             # An acknowledgement is a statement by the receiving bank. This block minted
             # one locally ("KORENET_SETTLEMENT_ENGINE"), so the pack reported an ack that
@@ -1188,26 +1191,26 @@ NETHERLANDS
         logger.info("=" * 80)
 
         release_steps = [
-            {"step": 1, "name": "Release funds from vault", "status": "COMPLETED"},
+            {"step": 1, "name": "Release funds from vault", "status": "NOT_EVIDENCED"},
             {
                 "step": 2,
                 "name": "Dissolve vault pairings (preserving escrow)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
-            {"step": 3, "name": "Sync with master vault", "status": "COMPLETED"},
-            {"step": 4, "name": "ULL broadcast completion", "status": "COMPLETED"},
-            {"step": 5, "name": "Reinstate vault pairings", "status": "COMPLETED"},
-            {"step": 6, "name": "Settlement confirmation", "status": "COMPLETED"},
+            {"step": 3, "name": "Sync with master vault", "status": "NOT_EVIDENCED"},
+            {"step": 4, "name": "ULL broadcast completion", "status": "NOT_EVIDENCED"},
+            {"step": 5, "name": "Reinstate vault pairings", "status": "NOT_EVIDENCED"},
+            {"step": 6, "name": "Settlement confirmation", "status": "NOT_EVIDENCED"},
             {
                 "step": 7,
                 "name": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
         release_result = {
             "component": "SMART_SETTLEMENT_RELEASE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "release_workflow": {
                 "workflow_id": f"SSR-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1416,7 +1419,7 @@ NETHERLANDS
             ["Escrow ID:", self.escrow_id],
             ["Amount:", f"{PAYMENT['currency']} {PAYMENT['amount']:,.2f}"],
             ["Settlement Mode:", PAYMENT["settlement_mode"]],
-            ["Status:", "SETTLED AND RELEASED"],
+            ["Status:", "UNCONFIRMED AND RELEASE_UNCONFIRMED"],
         ]
         summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
         summary_table.setStyle(
@@ -1520,7 +1523,7 @@ NETHERLANDS
         # Compliance & Approvals
         story.append(Paragraph("COMPLIANCE & APPROVALS", self.styles["KoreSubHeader"]))
         compliance_data = [
-            ["KYC/AML Status:", "CLEARED"],
+            ["KYC/AML Status:", "UNVERIFIED"],
             ["Sanctions Screening:", "PASSED (OFAC, EU, UN, Swiss SECO)"],
             [
                 "Source of Funds:",

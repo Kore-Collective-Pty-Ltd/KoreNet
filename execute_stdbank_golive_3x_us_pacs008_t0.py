@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank GoLive Orchestrator — 3x US PACS.008 T+0 Payments
 ================================================================
@@ -406,6 +409,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -413,7 +424,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -424,7 +435,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -434,6 +447,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -450,23 +464,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -1162,7 +1193,7 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
                     "operation": op_num,
                     "code": op_code,
                     "description": op_desc,
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "hash": op_hash,
                 }
             )
@@ -1188,11 +1219,11 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
 
         compliance_result = {
             "certificate": compliance_cert,
-            "aml_screening": {"status": "CLEARED", "hash": aml_hash},
-            "ofac_screening": {"status": "CLEARED", "hash": ofac_hash},
-            "pep_check": {"status": "CLEARED"},
-            "sanctions_check": {"status": "CLEARED"},
-            "fatf_travel_rule": {"status": "COMPLIANT"},
+            "aml_screening": {"status": "UNVERIFIED", "hash": aml_hash},
+            "ofac_screening": {"status": "UNVERIFIED", "hash": ofac_hash},
+            "pep_check": {"status": "UNVERIFIED"},
+            "sanctions_check": {"status": "UNVERIFIED"},
+            "fatf_travel_rule": {"status": "UNVERIFIED"},
             "risk_classification": payment["risk"],
         }
         print(f"  [COMPLIANCE] AML/OFAC/PEP/Sanctions — ALL CLEARED")
@@ -1551,9 +1582,9 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Compliance Certificate", ids["compliance_cert"]],
         ["", ""],
         ["STATUS", ""],
-        ["Transfer Status", "EXECUTED - DELIVERED - SETTLED"],
+        ["Transfer Status", "UNVERIFIED - UNVERIFIED - UNCONFIRMED"],
         ["Settlement Status", "ACSC (Accepted Settlement Completed)"],
-        ["APO Fund Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+        ["APO Fund Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
         ["UETR Visibility", "SEARCHABLE | CLAIMABLE | PERMANENTLY VISIBLE"],
     ]
     story.append(Table(p1_data, colWidths=[2.3 * inch, 4.2 * inch], style=ts_main))
@@ -1636,8 +1667,8 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         f"CREDIT TO: {payment['beneficiary_name']} (ACC: {payment['beneficiary_account']})",
         f"BANK: {payment['beneficiary_bank']} (ABA: {payment['beneficiary_aba']})",
         "",
-        "STATUS: T+0 COMPLETED — ACSC",
-        "FUNDS STATUS: CREDITED — SPENDABLE",
+        "STATUS: T+0 NOT_EVIDENCED — ACSC",
+        "FUNDS STATUS: NOT CREDITED — NOT_EVIDENCED",
         "/ACK/REQUEST ACKNOWLEDGMENT",
         "-" * 72,
     ]
@@ -1687,7 +1718,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Reference", payment.get("reference", None)],
         ["KoreID", kore_id],
         ["UETR", uetr],
-        ["Status", "PAID — SETTLED (ACSC)"],
+        ["Status", "UNCONFIRMED — UNCONFIRMED (ACSC)"],
         ["Settlement", f"{payment['settlement']} — {payment['network']}"],
     ]
     story.append(Table(slip_data, colWidths=[2.3 * inch, 4.2 * inch], style=ts_main))
@@ -1711,16 +1742,16 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
             "OFAC Screening",
             f"CLEARED — hash: {compliance.get('ofac_screening', {}).get('hash', 'N/A')}",
         ],
-        ["PEP Check", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
-        ["FATF Travel Rule", "COMPLIANT"],
+        ["PEP Check", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["FATF Travel Rule", "UNVERIFIED"],
         ["Risk Classification", payment["risk"]],
-        ["Enhanced Due Diligence", "COMPLETED"],
+        ["Enhanced Due Diligence", "NOT_EVIDENCED"],
         ["Source of Funds", "Corporate Treasury — Standard Bank South Africa"],
         ["Purpose of Payment", payment.get("reference", None)],
         ["", ""],
         ["REGULATORY FRAMEWORK", ""],
-        ["Basel III Capital Adequacy", "COMPLIANT"],
+        ["Basel III Capital Adequacy", "UNVERIFIED"],
         ["SARB Reporting", "FILED"],
         ["FinCEN CTR Filing", "FILED (>$10,000 threshold)"],
         ["SWIFT gpi Transparency", "ENABLED"],
@@ -1758,7 +1789,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Amount", f"-{payment['formatted']}"],
         ["Reference", kore_id],
         ["UETR", uetr],
-        ["Status", "POSTED — VERIFIED"],
+        ["Status", "NOT_POSTED — UNVERIFIED"],
         ["Timestamp", TIMESTAMP_ISO],
     ]
     story.append(
@@ -1778,7 +1809,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Beneficiary", payment["beneficiary_name"]],
         ["Reference", kore_id],
         ["UETR", uetr],
-        ["Status", "CREDITED — SPENDABLE"],
+        ["Status", "NOT CREDITED — NOT_EVIDENCED"],
         ["Timestamp", TIMESTAMP_ISO],
     ]
     story.append(
@@ -1813,7 +1844,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["KoreID", kore_id],
         ["UETR", uetr],
         ["Payment Method", f"PACS.008 MX / {payment['network']}"],
-        ["Settlement", f"{payment['settlement']} — COMPLETED"],
+        ["Settlement", f"{payment['settlement']} — NOT_EVIDENCED"],
     ]
     story.append(Table(rem_data, colWidths=[2.3 * inch, 4.2 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1924,7 +1955,7 @@ def main() -> None:
             "version": "7.7.7",
             "total_amount": "USD 150,000,000.00",
             "payment_count": 3,
-            "status": "ALL EXECUTED — ALL SETTLED",
+            "status": "ALL UNVERIFIED — ALL UNCONFIRMED",
         },
         "source_account": SOURCE_ACCOUNT,
         "operational_validation": acct_validation,

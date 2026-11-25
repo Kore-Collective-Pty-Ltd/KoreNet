@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Card Pairing Resync Production Script
 Resync all card pairings, load 1M ZAR, transfer 1M ZAR to accounts with T+0 settlement,
@@ -972,7 +975,7 @@ class ComprehensiveCardResyncProduction:
                         "card_type": card_info["card_type"],
                         "operation": "LOAD_1M_ZAR",
                         "transaction_id": transaction_id,
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "amount": 1000000.0,
                     }
                 )
@@ -1086,7 +1089,7 @@ class ComprehensiveCardResyncProduction:
                         "account_number": account_info["account_number"],
                         "operation": "TRANSFER_1M_ZAR_T0",
                         "transfer_id": transfer_id,
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "amount": 1000000.0,
                         "settlement_mode": "T+0",
                     }
@@ -1198,7 +1201,7 @@ class ComprehensiveCardResyncProduction:
                             "vault_name": vault_name,
                             "vault_id": vault_id,
                             "release_id": release_id,
-                            "status": "RELEASED",
+                            "status": "RELEASE_UNCONFIRMED",
                         }
                     )
 
@@ -1296,7 +1299,7 @@ class ComprehensiveCardResyncProduction:
                     {
                         "operation": "MASTER_VAULT_SYNC",
                         "sync_id": sync_id,
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "master_vault_id": self.master_vault_id,
                     }
                 )

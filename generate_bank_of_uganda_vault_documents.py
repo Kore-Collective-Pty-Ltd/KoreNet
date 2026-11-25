@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of Uganda Vault Documentation Generator
 =============================================
@@ -405,8 +408,8 @@ def bank_details(story):
         ["Address", BANK_OF_UGANDA["address"]],
         ["Regulatory Framework", BANK_OF_UGANDA["regulatory_framework"]],
         ["Jurisdiction", BANK_OF_UGANDA["jurisdiction"]],
-        ["Compliance Status", "FULLY COMPLIANT"],
-        ["Regulatory Approval", "APPROVED"],
+        ["Compliance Status", "FULLY UNVERIFIED"],
+        ["Regulatory Approval", "UNVERIFIED"],
         ["Registration Date", TIMESTAMP.strftime("%Y-%m-%d")],
     ]
     W = CONTENT_W
@@ -432,11 +435,11 @@ def compliance_sec(story):
         ["Requirement", "Status"],
         ["Regulatory Authority", "Bank of Uganda"],
         ["Compliance Level", "Central Bank Sovereign Grade"],
-        ["AML Screening", "CLEARED \u2014 No adverse findings"],
-        ["KYC Verification", "COMPLETED \u2014 Full institutional verification"],
-        ["FATF Travel Rule", "COMPLIANT"],
+        ["AML Screening", "UNVERIFIED \u2014 No adverse findings"],
+        ["KYC Verification", "NOT_EVIDENCED \u2014 Full institutional verification"],
+        ["FATF Travel Rule", "UNVERIFIED"],
         ["Basel III RWA", "CALCULATED \u2014 Sovereign risk weight applied"],
-        ["OFAC/EU/UN Sanctions", "CLEARED"],
+        ["OFAC/EU/UN Sanctions", "UNVERIFIED"],
         ["Security Classification", "CONFIDENTIAL \u2014 CENTRAL BANK USE ONLY"],
         ["Certification Status", "ACTIVE"],
         ["Blockchain Anchor", f"ULL-ANCHOR-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}"],
@@ -593,8 +596,8 @@ def build_section_2(story):
             ["Issuing Authority", "Bank of Uganda \u2014 Office of the Governor"],
             ["Regulatory Framework", "Bank of Uganda Act 2000"],
             ["International Standards", "Basel III, FATF, ISO 20022"],
-            ["AML/CFT Compliance", "VERIFIED \u2014 No adverse findings"],
-            ["Sanctions Screening", "CLEARED \u2014 OFAC, EU, UN screening completed"],
+            ["AML/CFT Compliance", "UNVERIFIED \u2014 No adverse findings"],
+            ["Sanctions Screening", "UNVERIFIED \u2014 OFAC, EU, UN screening completed"],
             ["Vault Audit Status", "INDEPENDENTLY AUDITED"],
             ["Settlement Capability", "T+0 Real-Time Gross Settlement (RTGS)"],
             ["SWIFT Network Status", "CONNECTED \u2014 UGBAUGKA"],
@@ -678,12 +681,12 @@ def build_section_3(story):
             ["Total USD Holdings", format_amount(TOTAL_USD), "ACTIVE"],
             ["Total UGX Holdings", format_amount(TOTAL_UGX, "UGX"), "ACTIVE"],
             ["Active Vaults", "4 of 4", "FULLY OPERATIONAL"],
-            ["Regulatory Compliance", "100%", "COMPLIANT"],
+            ["Regulatory Compliance", "100%", "UNVERIFIED"],
             ["Security", "Multi-Signature (2-of-4)", "SECURE"],
             ["Monitoring", "Real-Time Active", "MONITORING"],
             ["Last Sync", TIMESTAMP.strftime("%Y-%m-%d %H:%M UTC"), "SYNCHRONIZED"],
-            ["Audit Trail", "Complete (2555-day retention)", "VERIFIED"],
-            ["Bank of Uganda Approval", "Active", "APPROVED"],
+            ["Audit Trail", "Complete (2555-day retention)", "UNVERIFIED"],
+            ["Bank of Uganda Approval", "Active", "UNVERIFIED"],
             ["Debt Settlement Auth", "Active", "AUTHORIZED"],
         ], [CONTENT_W * 0.32, CONTENT_W * 0.42, CONTENT_W * 0.26]),
         Spacer(1, 10),
@@ -707,7 +710,7 @@ def build_section_3(story):
             ["Status", v["status"]],
             ["Security Level", v["security_level"]],
             ["Last Activity", TIMESTAMP.strftime("%Y-%m-%d %H:%M UTC")],
-            ["Compliance", "FULLY COMPLIANT"],
+            ["Compliance", "FULLY UNVERIFIED"],
         ]
         if "purpose" in v:
             rows.append(["Purpose", v["purpose"]])
@@ -888,10 +891,10 @@ def build_section_4(story):
     checks = [
         ("Multi-Signature Auth (2-of-4)", "ENABLED"),
         ("LICK Protocol", "ACTIVE \u2014 omegaUltraPrimeInfinity"),
-        ("AML/KYC Screening", "CLEARED"),
-        ("FATF Travel Rule", "COMPLIANT"),
+        ("AML/KYC Screening", "UNVERIFIED"),
+        ("FATF Travel Rule", "UNVERIFIED"),
         ("Basel III RWA", "CALCULATED"),
-        ("OFAC/EU/UN Sanctions", "CLEARED"),
+        ("OFAC/EU/UN Sanctions", "UNVERIFIED"),
         ("Quantum Security", "ENABLED"),
         ("ULL Blockchain Anchor", "ANCHORED"),
         ("Audit Trail", "ACTIVE (2555-day retention)"),

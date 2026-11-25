@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R40,000 ZAR Payment to Asindile Sipungu at Capitec 1476485516
 with OmniFinal MX (ISO 20022), T+0 Settlement, Monitoring, and Final Pack PDF
@@ -583,7 +586,7 @@ def generate_blackscreen_png(
         ("SETTLEMENT:", "T+0 (SAME DAY)", white),
         ("FORMAT:", "ISO 20022 MX (pacs.008.001.08)", white),
         ("", "", white),
-        ("STATUS:", status, green if "COMPLETED" in status else yellow),
+        ("STATUS:", status, green if "NOT_EVIDENCED" in status else yellow),
         ("TIMESTAMP:", now.strftime("%Y-%m-%d %H:%M:%S UTC"), white),
         ("", "", white),
         ("PROCESSING ENTITY:", "Kore Collective Pty Ltd", white),
@@ -721,7 +724,7 @@ def generate_final_pack_pdf(
         ["OmniFinal State:", result.omnifinal_state],
         ["MX Status:", result.mx_status],
         ["Visibility State:", result.visibility_state],
-        ["PASA Rail Crossed:", "YES" if result.pasa_rail_crossed else "PENDING"],
+        ["PASA Rail Crossed:", "UNVERIFIED" if result.pasa_rail_crossed else "PENDING"],
         ["Node Desk Status:", result.node_desk_status],
     ]
 
@@ -888,12 +891,12 @@ def generate_final_pack_pdf(
     story.append(Paragraph("COMPLIANCE VERIFICATION", section_style))
     compliance_data = [
         ["AML Screening:", "PASSED"],
-        ["Sanctions Check:", "CLEARED"],
-        ["KYC Verification:", "VERIFIED"],
-        ["Source of Funds:", "VERIFIED - Treasury Operations"],
-        ["SARB Compliance:", "COMPLIANT"],
+        ["Sanctions Check:", "UNVERIFIED"],
+        ["KYC Verification:", "UNVERIFIED"],
+        ["Source of Funds:", "UNVERIFIED - Treasury Operations"],
+        ["SARB Compliance:", "UNVERIFIED"],
         ["Risk Assessment:", "DOMESTIC (LOW)"],
-        ["PACS.008 Compliance:", "COMPLIANT"],
+        ["PACS.008 Compliance:", "UNVERIFIED"],
     ]
     compliance_table = Table(compliance_data, colWidths=[120, 320])
     compliance_table.setStyle(

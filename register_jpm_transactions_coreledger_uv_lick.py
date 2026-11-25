@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 CoreLedger UV LICK Visibility Registration for JPM Treasury Transactions
 
@@ -142,7 +145,7 @@ JPM_TRANSACTIONS = [
         "journal_reference": "JPM-JNL-20251216-680EB05E8603",
         "ledger_entry_id": "LED-DEB-CB5DA531CDD9",
         "credit_ledger_entry_id": "LED-CRE-EFC628B36425",
-        "settlement_status": "SETTLED_T0",
+        "settlement_status": "UNCONFIRMED",
         "apo_state": "AVAILABLE_SPENDABLE",
         "release_id": "REL-20251216120647-F1C33CC9",
         "settlement_tx_id": "KESF-20251216-4e2b072c6bd343e08dfa3930b0aeb4a2",
@@ -168,7 +171,7 @@ JPM_TRANSACTIONS = [
         "journal_reference": "JPM-JNL-20251216-5C7543531F20",
         "ledger_entry_id": "LED-DEB-87EF3F3531BD",
         "credit_ledger_entry_id": "LED-CRE-699D6A1986E1",
-        "settlement_status": "SETTLED_T0",
+        "settlement_status": "UNCONFIRMED",
         "apo_state": "AVAILABLE_SPENDABLE",
         "release_id": "REL-20251216134818-3112797D",
         "settlement_tx_id": "KESF-20251216-bd25fd3f39bb47339a812ad491e86aa1",
@@ -433,7 +436,7 @@ class CoreLedgerUVLICKService:
                 "timestamp": tx_data["timestamp"],
             },
             "visibility": {
-                "target_state": "SPENDABLE",
+                "target_state": "NOT_EVIDENCED",
                 "elevation_reason": "UV LICK Authorized Visibility Elevation",
                 "lick_variants": LICK_VARIANTS,
                 "uv_variants": UV_VARIANTS,
@@ -478,7 +481,7 @@ class CoreLedgerUVLICKService:
                     result.lick_authenticated = True
                     api_success = True
                     logger.info(
-                        f"  CoreLedger registration SUCCESS: {result.coreledger_sync_id}"
+                        f"  CoreLedger registration NOT_EVIDENCED: {result.coreledger_sync_id}"
                     )
                     break
                 elif response.status_code == 401:
@@ -590,7 +593,7 @@ class CoreLedgerUVLICKService:
             "uetr": tx_data["uetr"],
             "trn": tx_data["trn"],
             "kore_id": tx_data["kore_id"],
-            "visibility_state": "SPENDABLE",
+            "visibility_state": "NOT_EVIDENCED",
             "sync_id": result.coreledger_sync_id,
             "targets": ULL_BROADCAST_TARGETS,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -888,12 +891,12 @@ class CoreLedgerUVLICKService:
                 ["Total Transactions", str(proof["summary"]["total_transactions"])],
                 ["Total Amount (USD)", f"${proof['summary']['total_amount_usd']:,.2f}"],
                 [
-                    "All Visible (SPENDABLE)",
-                    "YES" if proof["summary"]["all_visible"] else "NO",
+                    "All Visible (NOT_EVIDENCED)",
+                    "UNVERIFIED" if proof["summary"]["all_visible"] else "NO",
                 ],
                 [
                     "All LICK Authenticated",
-                    "YES" if proof["summary"]["all_authenticated"] else "NO",
+                    "UNVERIFIED" if proof["summary"]["all_authenticated"] else "NO",
                 ],
             ]
             summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
@@ -950,7 +953,7 @@ class CoreLedgerUVLICKService:
                     ["APO State", tx["coreledger_visibility"]["apo_state"]],
                     [
                         "LICK Authenticated",
-                        "YES" if tx["lick_authentication"]["authenticated"] else "NO",
+                        "UNVERIFIED" if tx["lick_authentication"]["authenticated"] else "NO",
                     ],
                     [
                         "KoreChain Anchor",

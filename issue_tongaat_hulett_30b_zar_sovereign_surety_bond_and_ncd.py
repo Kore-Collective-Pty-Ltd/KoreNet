@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue R30B ZAR Sovereign Surety Bond & R30B ZAR Corporate NCD for Tongaat Hulett
 ================================================================================
@@ -373,7 +376,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
                 f"{certificate_hash}{self.timestamp}".encode()
             ).hexdigest(),
             "block_number": 45000000 + self.timestamp % 1000000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 12,
             "callable_enabled": True,
             "puttable_enabled": True,
@@ -401,7 +404,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
                 f"OKX_{certificate_hash}{self.timestamp}".encode()
             ).hexdigest(),
             "block_number": 30000000 + self.timestamp % 1000000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 15,
             "callable_enabled": True,
             "puttable_enabled": True,
@@ -421,11 +424,11 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "audit_trail": "always-on, immutable, LICK signature",
             "pre_execution_validation": {
                 "kyc_aml_clearance": "PASSED",
-                "sanctions_screening": "CLEARED",
-                "source_of_funds_documentation": "VERIFIED - ABSA Balance Sheet",
-                "treasury_balance_reservation": "CONFIRMED",
-                "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED - ABSA Bank",
+                "sanctions_screening": "UNVERIFIED",
+                "source_of_funds_documentation": "UNVERIFIED - ABSA Balance Sheet",
+                "treasury_balance_reservation": "UNCONFIRMED",
+                "board_treasury_signoff": "UNVERIFIED",
+                "correspondent_bank_confirmation": "UNCONFIRMED - ABSA Bank",
             },
         }
         return escrow_config
@@ -444,7 +447,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
                     "title": signer["title"],
                     "signature": f"sig_{signer['name'].lower().replace(' ', '_')}_{self.timestamp}",
                     "signature_hash": sig_hash,
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=i)
                     ).isoformat()
@@ -644,7 +647,7 @@ class TongaatHulettCorporateNCDIssuer:
                 f"NCD_{certificate_hash}{self.timestamp}".encode()
             ).hexdigest(),
             "block_number": 45000000 + self.timestamp % 1000000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
         }
 
     def register_on_clearstream(self) -> Dict[str, Any]:
@@ -870,7 +873,7 @@ def generate_bond_certificate_pdf(
         ["Maturity Date:", bond_config["maturity_date"]],
         ["Callable Status:", "IMMEDIATELY CALLABLE"],
         ["Puttable Status:", "IMMEDIATELY PUTTABLE"],
-        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Transferable:", "UNVERIFIED - By endorsement and delivery"],
         ["Settlement Terms:", "T+0 (Same Day)"],
     ]
     story.append(make_table(cert_data, [140, 370]))
@@ -1033,12 +1036,12 @@ def generate_bond_certificate_pdf(
     )
     aml_data = [
         ["KYC/AML Clearance:", "PASSED"],
-        ["Sanctions Screening:", "CLEARED - OFAC/EU/UN/SARB"],
-        ["Source of Funds:", "VERIFIED - ABSA Bank Balance Sheet"],
-        ["FICA Compliance:", "CONFIRMED"],
+        ["Sanctions Screening:", "UNVERIFIED - OFAC/EU/UN/SARB"],
+        ["Source of Funds:", "UNVERIFIED - ABSA Bank Balance Sheet"],
+        ["FICA Compliance:", "UNCONFIRMED"],
         ["South African Law:", "COMPLIANT"],
-        ["Board Treasury Signoff:", "APPROVED"],
-        ["Correspondent Bank:", "CONFIRMED - ABSA Bank Limited"],
+        ["Board Treasury Signoff:", "UNVERIFIED"],
+        ["Correspondent Bank:", "UNCONFIRMED - ABSA Bank Limited"],
     ]
     story.append(make_table(aml_data, [160, 350]))
     story.append(Spacer(1, 12))
@@ -1233,10 +1236,10 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
     )
     seal_data = [
         ["Seal Status:", "CERTIFIED AUTHENTIC"],
-        ["Syndicate Authorization:", "VERIFIED"],
-        ["Regulatory Approval:", "CONFIRMED"],
+        ["Syndicate Authorization:", "UNVERIFIED"],
+        ["Regulatory Approval:", "UNCONFIRMED"],
         ["Digital Certification:", "ACTIVE"],
-        ["Compliance Endorsement:", "APPROVED"],
+        ["Compliance Endorsement:", "UNVERIFIED"],
     ]
     seal_table = Table(seal_data, colWidths=[200, 300])
     seal_table.setStyle(

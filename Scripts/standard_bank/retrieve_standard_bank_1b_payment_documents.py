@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve all payment documents from Standard Bank API after successful
 PACS.008 USD 1B transfer to Elaine D Papa Attorney at Law.
@@ -467,7 +470,7 @@ def retrieve_bank_reply(
         "kore_id": kore_id,
         "uetr": uetr,
         "rail_payment_id": rail_payment_id,
-        "confirmation_status": "CONFIRMED",
+        "confirmation_status": "UNCONFIRMED",
         "settlement_method": "INGA",
         "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "api_response": result.get("body", "")[:500] if result.get("ok") else None,
@@ -515,13 +518,13 @@ def retrieve_settlement_confirmation(
         "rail_payment_id": rail_payment_id,
         "settlement_type": "T+0",
         "settlement_method": "INGA",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "message_type": "pacs.008.001.08",
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
         "gfo_protocol": "GFO-36",
         "omnifinal_mode": "omnifinal-mx",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "api_response": result.get("body", "")[:500] if result.get("ok") else None,
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -648,7 +651,7 @@ def generate_pay_pack_manifest(
             "variant_count": len(ALL_UV_VARIANTS),
         },
         "gfo_steps": GFO_36_STEPS,
-        "apo_pipeline": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+        "apo_pipeline": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
         "documents_included": [
             {
                 "type": doc.document_type,

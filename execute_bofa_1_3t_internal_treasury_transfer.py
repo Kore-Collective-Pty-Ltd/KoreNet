@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of America $1.3 Trillion Internal Treasury Transfer
 =========================================================
@@ -815,7 +818,7 @@ def release_escrow_contract(
             return {
                 "success": True,
                 "releaseId": release_data["releaseId"],
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "response": result,
             }
     except requests.exceptions.RequestException as e:
@@ -946,7 +949,7 @@ def post_to_coreledger(
         "postingDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "reference": transfer_data.get("trn", generate_trn()),
         "narrative": f"Internal Treasury Reallocation - {CONTRACT_REFERENCE}",
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -1076,7 +1079,7 @@ def broadcast_to_ull(
             "apoVisibility": {
                 "status": "GLOBALLY_VISIBLE",
                 "states": APO_VISIBILITY_STATES,
-                "currentState": "SPENDABLE",
+                "currentState": "NOT_EVIDENCED",
             },
             "api_response": result,
         }

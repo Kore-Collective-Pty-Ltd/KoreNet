@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Rollback 2x EUR 250,000,000 UBS Treasury Transfers as if Never Existed
 with Rollback Certificate and NCD Issuance on UBS Balance Sheet
@@ -1059,7 +1062,7 @@ class UBSRollbackNCDExecutor:
             ["Successful:", str(gfo_results["successful_operations"])],
             [
                 "Status:",
-                "ALL OPERATIONS EXECUTED" if gfo_results["success"] else "PARTIAL",
+                "ALL OPERATIONS UNVERIFIED" if gfo_results["success"] else "PARTIAL",
             ],
         ]
         gft = Table(gfo_data, colWidths=[55 * mm, 115 * mm])

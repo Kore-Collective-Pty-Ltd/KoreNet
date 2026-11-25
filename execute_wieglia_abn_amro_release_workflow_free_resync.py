@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Wieglia Beheer B.V. ABN AMRO Release Workflow with Free Resync
 ===============================================================
@@ -924,7 +927,7 @@ class WiegliaReleaseWorkflow:
                 "reference": WIEGLIA_ACCOUNT["reference"],
                 "koreId": self.kore_id,
                 "uetr": self.uetr,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
 
@@ -998,7 +1001,7 @@ class WiegliaReleaseWorkflow:
             "releaseReference": self.release_reference,
             "resyncId": self.resync_id,
             "account": WIEGLIA_ACCOUNT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "phasesCompleted": self.phases_completed,
             "lickVariantsAuthenticated": len(LICK_VARIANTS),
             "uvVariantsEnabled": len(UV_VARIANTS),

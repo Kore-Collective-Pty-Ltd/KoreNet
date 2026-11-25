@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Force Credit Execution - Khadja Perfumes at Emirates Islamic Bank
 Executes forced credit transfer with escrow smart contract, ULL broadcast,
@@ -910,7 +913,7 @@ SOUTH AFRICA
                 [
                     check["check"],
                     check.get("status", "unknown"),
-                    "YES" if check["verified"] else "NO",
+                    "UNVERIFIED" if check["verified"] else "NO",
                 ]
             )
 

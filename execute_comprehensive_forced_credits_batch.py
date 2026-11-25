@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Forced Credit Batch Execution with Escrow Smart Contract, ULL Broadcast,
 Release Workflow, KIP Resync, and T+0 Settlement
@@ -384,7 +387,7 @@ class ComprehensiveForcedCreditExecutor:
         }
 
         self.log_operation(
-            f"ESCROW_CREATE_{payment['name']}", "SUCCESS", {"escrow_id": escrow_id}
+            f"ESCROW_CREATE_{payment['name']}", "NOT_EVIDENCED", {"escrow_id": escrow_id}
         )
         return escrow_contract
 
@@ -463,7 +466,7 @@ class ComprehensiveForcedCreditExecutor:
             "swift": payment["swift_code"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "status": "CREDITED",
+            "status": "NOT CREDITED",
             "settlement_mode": "T+0",
             "forced_credit": True,
             "executed_at": datetime.now(timezone.utc).isoformat(),
@@ -556,7 +559,7 @@ class ComprehensiveForcedCreditExecutor:
         }
 
         self.log_operation(
-            f"KIP_RESYNC_{payment['name']}", "SUCCESS", {"kip_id": kip_id}
+            f"KIP_RESYNC_{payment['name']}", "NOT_EVIDENCED", {"kip_id": kip_id}
         )
         return kip_result
 
@@ -572,7 +575,7 @@ class ComprehensiveForcedCreditExecutor:
             "settlement_id": settlement_id,
             "escrow_id": escrow["escrow_id"],
             "transfer_id": transfer.get("transfer_id", None),
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settlement_type": "T+0",
             "bank_confirmation": True,
             "multisig_release": True,
@@ -614,7 +617,7 @@ class ComprehensiveForcedCreditExecutor:
             "master_vault_sync": "COMPLETE",
             "ull_broadcast": "COMPLETE",
             "pairing_reinstatement": "COMPLETE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "released_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -692,7 +695,7 @@ SOUTH AFRICA
                 "bank_name": SOURCE_VAULT["bank_name"],
                 "swift_code": SOURCE_VAULT["swift_code"],
             },
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "settlement_type": "T+0",
             "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "execution_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -702,10 +705,10 @@ SOUTH AFRICA
             ),
             "compliance": {
                 "aml_screening": "PASSED",
-                "kyc_verification": "CONFIRMED",
-                "sanctions_check": "CLEARED",
-                "acb_validation": "APPROVED",
-                "afra_validation": "APPROVED",
+                "kyc_verification": "UNCONFIRMED",
+                "sanctions_check": "UNVERIFIED",
+                "acb_validation": "UNVERIFIED",
+                "afra_validation": "UNVERIFIED",
             },
             "digital_signatures": [
                 {

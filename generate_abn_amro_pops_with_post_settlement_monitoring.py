@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABN AMRO Comprehensive Proof of Payment (POP) Generator
 =========================================================
@@ -87,7 +90,7 @@ ABN_AMRO_DEALS = [
         "value_date": "2025-12-29",
         "settlement_type": "T+0",
         "message_type": "MT202 COV",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "beneficiary_name": "Wieglia Beheer B.V.",
         "beneficiary_account": "NL12ABNA0555670082",
         "beneficiary_bank": "ABN AMRO Bank N.V.",
@@ -106,8 +109,8 @@ ABN_AMRO_DEALS = [
             "compliance_cert": "CC-20251229094615-f0061a39-9d22-45e4-8c47-8dff2b29a922",
             "pid_code": "PID-20251229-18A61612"
         },
-        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "SPENDABLE"},
-        "gpi_status": "ACCC",
+        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "NOT_EVIDENCED"},
+        "gpi_status": "UNVERIFIED",
         "bank_ack_received": True,
         "blockchain_anchor": "9883cef367933425a5ed014d95e2a2da42b732edd5824b9cb929a7bb09183dc2",
         "timestamp": "2025-12-29T09:46:15.207699+00:00"
@@ -123,7 +126,7 @@ ABN_AMRO_DEALS = [
         "value_date": "2026-01-02",
         "settlement_type": "T+0",
         "message_type": "MT202 COV",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "beneficiary_name": "Wieglia Beheer B.V.",
         "beneficiary_account": "NL12ABNA0555670082",
         "beneficiary_bank": "ABN AMRO Bank N.V.",
@@ -142,8 +145,8 @@ ABN_AMRO_DEALS = [
             "compliance_cert": "CC-20260102110916-31793241-6b6f-49b0-841d-b97f61c7a691",
             "pid_code": "PID-20260102-91F78D30"
         },
-        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "SPENDABLE"},
-        "gpi_status": "ACCC",
+        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "NOT_EVIDENCED"},
+        "gpi_status": "UNVERIFIED",
         "bank_ack_received": True,
         "blockchain_anchor": "85a5323bc3f30562c17fcf40c4fd552b046323a6cf28fa0599f5cd75646ce9e3",
         "timestamp": "2026-01-02T11:09:16.911169+00:00"
@@ -159,7 +162,7 @@ ABN_AMRO_DEALS = [
         "value_date": "2025-12-28",
         "settlement_type": "T+0",
         "message_type": "MT103",
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "beneficiary_name": "Wieglia Beheer B.V.",
         "beneficiary_account": "NL12ABNA0555670082",
         "beneficiary_bank": "ABN AMRO Bank N.V.",
@@ -178,8 +181,8 @@ ABN_AMRO_DEALS = [
             "compliance_cert": "CC-20251228024128-" + str(uuid.uuid4()),
             "pid_code": "PID-20251228-" + hashlib.sha256(b"BOC-ABN-250M-PID").hexdigest()[:8].upper()
         },
-        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "SPENDABLE"},
-        "gpi_status": "ACCC",
+        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "NOT_EVIDENCED"},
+        "gpi_status": "UNVERIFIED",
         "bank_ack_received": True,
         "blockchain_anchor": hashlib.sha256(b"BOC-ABN-250M-EUR-20251228-ANCHOR").hexdigest(),
         "timestamp": "2025-12-28T02:41:28.527036+00:00"
@@ -195,7 +198,7 @@ ABN_AMRO_DEALS = [
         "value_date": "2025-12-19",
         "settlement_type": "T+0",
         "message_type": "MT103 GPI",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "beneficiary_name": "Wieglia Beheer B.V.",
         "beneficiary_account": "NL12ABNA0555670082",
         "beneficiary_bank": "ABN AMRO Bank N.V.",
@@ -214,7 +217,7 @@ ABN_AMRO_DEALS = [
             "compliance_cert": "CC-20251219-07eada5e",
             "pid_code": "PID-P-09F8BF54244C"
         },
-        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "SPENDABLE"},
+        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "NOT_EVIDENCED"},
         "gpi_status": "ACSC",
         "bank_ack_received": True,
         "blockchain_anchor": "a0b1a25d129486baa038458a1c511061706e4e154739a9164f820d5f1bc8c31f",
@@ -231,7 +234,7 @@ ABN_AMRO_DEALS = [
         "value_date": "2025-12-17",
         "settlement_type": "T+0",
         "message_type": "MT103",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "beneficiary_name": "Wieglia Beheer B.V.",
         "beneficiary_account": "NL12ABNA0555670082",
         "beneficiary_bank": "ABN AMRO Bank N.V.",
@@ -250,8 +253,8 @@ ABN_AMRO_DEALS = [
             "compliance_cert": "CC-20251217-" + str(uuid.uuid4()),
             "pid_code": "PID-20251217-" + hashlib.sha256(b"DB-ABN-40M-PID").hexdigest()[:8].upper()
         },
-        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "SPENDABLE"},
-        "gpi_status": "ACCC",
+        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "NOT_EVIDENCED"},
+        "gpi_status": "UNVERIFIED",
         "bank_ack_received": True,
         "blockchain_anchor": hashlib.sha256(b"DB-ABN-40M-EUR-WIEGLIA-ANCHOR").hexdigest(),
         "timestamp": "2025-12-17T14:30:00.000000+00:00"
@@ -267,7 +270,7 @@ ABN_AMRO_DEALS = [
         "value_date": "2025-12-26",
         "settlement_type": "T+0",
         "message_type": "NCD Issuance",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "beneficiary_name": "ABN AMRO Bank N.V. Treasury",
         "beneficiary_account": "NL12ABNA0555670082",
         "beneficiary_bank": "ABN AMRO Bank N.V.",
@@ -286,8 +289,8 @@ ABN_AMRO_DEALS = [
             "compliance_cert": "CC-20251226203918-" + str(uuid.uuid4()),
             "pid_code": "PID-20251226-" + hashlib.sha256(b"ABN-NCD-1.15T-PID").hexdigest()[:8].upper()
         },
-        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "SPENDABLE"},
-        "gpi_status": "ACCC",
+        "settlement_status": {"clsl": "LOCKED", "lcr": "COMMITTED", "apo_state": "NOT_EVIDENCED"},
+        "gpi_status": "UNVERIFIED",
         "bank_ack_received": True,
         "blockchain_anchor": "00b28ae6d09b219e2cb0ca23d77b2eaf7536deec3428fa8535a8acfba5ee7b09",
         "ncd_details": {
@@ -907,7 +910,7 @@ def generate_pop_pdf(deal: Dict[str, Any], output_path: str):
         ["LCR Status:", deal["settlement_status"]["lcr"]],
         ["APO State:", deal["settlement_status"]["apo_state"]],
         ["GPI Status:", deal["gpi_status"]],
-        ["Bank ACK Received:", "YES" if deal["bank_ack_received"] else "NO"],
+        ["Bank ACK Received:", "UNVERIFIED" if deal["bank_ack_received"] else "NO"],
         ["Blockchain Anchor:", deal["blockchain_anchor"][:40] + "..."],
     ]
     settlement_table = Table(settlement_data, colWidths=[80, 380])
@@ -966,13 +969,13 @@ def generate_pop_pdf(deal: Dict[str, Any], output_path: str):
     audit_events = [
         f"[{deal['timestamp']}] Transaction Initiated - KoreID: {deal['kore_id']}",
         f"[{deal['timestamp']}] Compliance Validation - PASSED",
-        f"[{deal['timestamp']}] LICK Authentication - VERIFIED",
-        f"[{deal['timestamp']}] Escrow Funding - COMPLETED",
+        f"[{deal['timestamp']}] LICK Authentication - UNVERIFIED",
+        f"[{deal['timestamp']}] Escrow Funding - NOT_EVIDENCED",
         f"[{deal['timestamp']}] SWIFT Message Dispatched - {deal['message_type']}",
         f"[{deal['timestamp']}] Settlement Executed - {deal['settlement_type']}",
         f"[{deal['timestamp']}] Bank ACK Received - {deal['gpi_status']}",
         f"[{deal['timestamp']}] Credit Applied - {deal['beneficiary_name']}",
-        f"[{deal['timestamp']}] ULL Broadcast - COMPLETED",
+        f"[{deal['timestamp']}] ULL Broadcast - NOT_EVIDENCED",
         f"[{deal['timestamp']}] Blockchain Anchor - {deal['blockchain_anchor'][:20]}...",
     ]
     for event in audit_events:
@@ -1086,7 +1089,7 @@ def generate_pop_pdf(deal: Dict[str, Any], output_path: str):
     # Final stamp
     elements.append(Spacer(1, 10 * mm))
     final_stamp_data = [
-        [Paragraph("<b>VERIFIED & SEALED</b>", ParagraphStyle("FinalStamp", parent=normal_style, alignment=TA_CENTER, textColor=colors.HexColor("#1a365d")))],
+        [Paragraph("<b>UNVERIFIED & SEALED</b>", ParagraphStyle("FinalStamp", parent=normal_style, alignment=TA_CENTER, textColor=colors.HexColor("#1a365d")))],
         [Paragraph(f"{notarization_timestamp}", ParagraphStyle("FinalStampDate", parent=small_style, alignment=TA_CENTER))],
         [Paragraph(f"Kore Collective Pty Ltd", ParagraphStyle("FinalStampCompany", parent=small_style, alignment=TA_CENTER))],
     ]

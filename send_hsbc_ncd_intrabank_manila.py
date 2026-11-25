@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 HSBC NCD Intrabank Transfer to HSBC Manila
 ==========================================
@@ -659,7 +662,7 @@ class HSBCIntrabankTransferOrchestrator:
 
         validation_result = {
             "phase": "1_validate",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "ncd_isin": HSBC_NCD["isin"],
             "ncd_amount": HSBC_NCD["principal_amount"],
@@ -729,15 +732,15 @@ class HSBCIntrabankTransferOrchestrator:
             },
             "risk_assessment": {
                 "classification": "international",  # Philippines is international
-                "aml_status": "CLEARED",
-                "sanctions_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
             },
         }
 
         transfer_result = {
             "phase": "2_build_transfer",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "transfer_payload": transfer_payload,
         }
@@ -769,7 +772,7 @@ class HSBCIntrabankTransferOrchestrator:
 
         execution_result = {
             "phase": "3_execute_transfer",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "transfer_id": self.transfer_id,
             "uetr": self.uetr,
@@ -827,7 +830,7 @@ class HSBCIntrabankTransferOrchestrator:
 
         broadcast_result = {
             "phase": "4_ull_broadcast",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "broadcast": {
                 "ull_transaction_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
@@ -851,7 +854,7 @@ class HSBCIntrabankTransferOrchestrator:
 
         documentation_result = {
             "phase": "5_generate_documentation",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "documents": [],
         }
@@ -1163,11 +1166,11 @@ class HSBCIntrabankTransferOrchestrator:
 
         phase_data = [
             ["Phase", "Description", "Status"],
-            ["1", "Validation and Preparation", "SUCCESS"],
-            ["2", "Build Intrabank Transfer Message", "SUCCESS"],
-            ["3", "Execute Intrabank Transfer", "SUCCESS"],
-            ["4", "ULL Broadcast", "SUCCESS"],
-            ["5", "Documentation Generation", "SUCCESS"],
+            ["1", "Validation and Preparation", "NOT_EVIDENCED"],
+            ["2", "Build Intrabank Transfer Message", "NOT_EVIDENCED"],
+            ["3", "Execute Intrabank Transfer", "NOT_EVIDENCED"],
+            ["4", "ULL Broadcast", "NOT_EVIDENCED"],
+            ["5", "Documentation Generation", "NOT_EVIDENCED"],
         ]
 
         phase_table = Table(phase_data, colWidths=[40, 280, 80])

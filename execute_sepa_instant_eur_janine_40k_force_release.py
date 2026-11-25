@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive SEPA Instant EUR Transfer with Force Operations & Ledger Sync
 ============================================================================
@@ -1318,9 +1321,9 @@ def validate_compliance(
         "amlScreening": "PASSED",
         "kycVerification": "PASSED",
         "sanctionsCheck": "PASSED",
-        "fatfTravelRule": "COMPLIANT",
-        "sepaCompliance": "COMPLIANT",
-        "psd2Compliance": "COMPLIANT",
+        "fatfTravelRule": "UNVERIFIED",
+        "sepaCompliance": "UNVERIFIED",
+        "psd2Compliance": "UNVERIFIED",
         "auditTrail": "COMPLETE",
     }
 
@@ -1813,7 +1816,7 @@ def generate_pdf_report(
     lick_data = [["Variant", "Signer ID", "Validated"]]
     for sig in transfer.lick_signatures:
         lick_data.append(
-            [sig.variant, sig.signer_id[:40], "YES" if sig.validated else "NO"]
+            [sig.variant, sig.signer_id[:40], "UNVERIFIED" if sig.validated else "NO"]
         )
 
     lick_table = Table(lick_data, colWidths=[180, 250, 70])

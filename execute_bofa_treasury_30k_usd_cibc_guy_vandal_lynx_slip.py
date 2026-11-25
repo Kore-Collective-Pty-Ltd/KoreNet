@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of America Treasury $30,000 USD Wire Transfer to CIBC Canada - Guy R Vandal
 ================================================================================
@@ -262,6 +265,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -269,7 +280,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -278,67 +289,75 @@ _W12_NOTE = (
 def _w12_defabricate(obj, _path=""):
     """Recursively relabel fabricated payment-outcome claims in artifacts.
 
-    Non-mutating: returns the original object untouched when nothing needs
-    relabelling, otherwise a rebuilt copy with honest labels + truthNote.
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
-        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         changed = False
-        new = {}
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         for k, v in obj.items():
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
                         "apo", "gpi", "desk", "finality", "settlement",
                     )
                 )
-                nv = None
                 if vu in ("POSTED",):
-                    nv = "NOT_POSTED"
+                    obj[k] = "NOT_POSTED"
+                    changed = True
                 elif vu in ("SPENDABLE",):
-                    nv = "NOT_EVIDENCED"
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
                 elif vu in ("RELEASED",):
-                    nv = "RELEASE_UNCONFIRMED"
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
-                    nv = "UNCONFIRMED_NOT_EVIDENCED"
-                elif vu in ("CREDITED", "CONFIRMED"):
-                    nv = "UNCONFIRMED"
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
-                        nv = "NOT_EVIDENCED"
-                if nv is not None and nv != v:
-                    new[k] = nv
-                    changed = True
-                else:
-                    new[k] = v
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
             elif isinstance(v, (dict, list)):
-                nv = _w12_defabricate(v, _path + "|" + str(k))
-                new[k] = nv
-                if nv is not v:
-                    changed = True
-            else:
-                new[k] = v
+                _w12_defabricate(v, _path + "|" + str(k))
         if changed:
-            new.setdefault("truthNote", _W12_NOTE)
+            obj.setdefault("truthNote", _W12_NOTE)
             if not _path:
-                new["canonicalEvidenceClass"] = None
-            return new
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
-        out = [_w12_defabricate(item, _path) for item in obj]
-        if any(n is not o for n, o in zip(out, obj)):
-            return out
+        for item in obj:
+            _w12_defabricate(item, _path)
         return obj
     return obj
 
@@ -691,15 +710,15 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
     logger.info("=" * 80)
 
     validation = {
-        "kyc_clearance": "APPROVED",
+        "kyc_clearance": "UNVERIFIED",
         "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": f"VERIFIED - {SOURCE_ACCOUNT['name']}",
-        "treasury_balance": f"CONFIRMED - ${SOURCE_ACCOUNT['available_balance']:,.2f}",
-        "authorization": "AUTO-APPROVED - Treasury Operation",
-        "beneficiary_verification": f"VERIFIED - {BENEFICIARY['name']}",
-        "account_validation": "CONFIRMED",
-        "international_transfer_check": "APPROVED - US to Canada Transfer",
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
+        "treasury_balance": f"UNCONFIRMED - ${SOURCE_ACCOUNT['available_balance']:,.2f}",
+        "authorization": "AUTO-UNVERIFIED - Treasury Operation",
+        "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY['name']}",
+        "account_validation": "UNCONFIRMED",
+        "international_transfer_check": "UNVERIFIED - US to Canada Transfer",
         "compliance_level": "STANDARD_INTERNATIONAL",
         "risk_classification": "INTERNATIONAL",
         "validation_timestamp": TIMESTAMP.isoformat(),
@@ -758,7 +777,7 @@ def step4_reserve_treasury_funds() -> Dict[str, Any]:
         "available_before": SOURCE_ACCOUNT["available_balance"],
         "reserved_amount": AMOUNT_USD,
         "available_after": SOURCE_ACCOUNT["available_balance"] - AMOUNT_USD,
-        "reservation_status": "CONFIRMED",
+        "reservation_status": "UNCONFIRMED",
         "reserved_at": TIMESTAMP.isoformat(),
     }
 
@@ -924,9 +943,9 @@ def step9_execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         ],
         "kore_router_status": "ROUTED",
         "escrow_status": "FUNDS_RELEASED",
-        "ull_broadcast_status": "COMPLETED",
+        "ull_broadcast_status": "NOT_EVIDENCED",
         "master_vault_sync": "SYNCHRONIZED",
-        "workflow_status": "COMPLETED",
+        "workflow_status": "NOT_EVIDENCED",
         "completed_at": TIMESTAMP.isoformat(),
     }
 
@@ -952,9 +971,9 @@ def step10_broadcast_to_ull() -> Dict[str, Any]:
         "broadcast_id": f"ULL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "targets": ULL_BROADCAST_TARGETS,
         "targets_reached": len(ULL_BROADCAST_TARGETS),
-        "apo_status": APOStatus.SPENDABLE.value,
-        "ledger_state": LedgerState.SETTLED.value,
-        "broadcast_status": "COMPLETED",
+        "apo_status": APOStatus.NOT_EVIDENCED.value,
+        "ledger_state": LedgerState.UNCONFIRMED.value,
+        "broadcast_status": "NOT_EVIDENCED",
         "broadcasted_at": TIMESTAMP.isoformat(),
     }
 
@@ -1267,12 +1286,12 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
     elements.append(Paragraph("COMPLIANCE CERTIFICATION", heading_style))
     compliance_data = [
         ["Check", "Status"],
-        ["KYC Clearance", "APPROVED"],
+        ["KYC Clearance", "UNVERIFIED"],
         ["AML Screening", "PASSED"],
-        ["Sanctions Check", "CLEARED"],
-        ["Source of Funds", "VERIFIED"],
-        ["Beneficiary Verification", "VERIFIED"],
-        ["International Transfer Check", "APPROVED"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED"],
+        ["Beneficiary Verification", "UNVERIFIED"],
+        ["International Transfer Check", "UNVERIFIED"],
         ["Risk Classification", "INTERNATIONAL"],
     ]
 

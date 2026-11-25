@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 HSBC HK Settlements KIP Report Pack Generator
 Generates comprehensive KIP report packs for the 3 HSBC HK settlement payments:
@@ -177,7 +180,7 @@ class HSBCHKSettlementsKIPPackGenerator:
             "uetr": settlement["uetr"],
             "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
             "correspondent_bank": "CITIUS33",
-            "status": "FLASH_SETTLED",
+            "status": "UNCONFIRMED",
         }
 
     def _generate_payment_confirmation_component(
@@ -199,7 +202,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                 datetime.datetime.now()
                 - datetime.timedelta(days=30 - settlement["day"])
             ).isoformat(),
-            "confirmation_status": "EXECUTED",
+            "confirmation_status": "UNVERIFIED",
             "settlement_status": "FINAL",
             "uetr": settlement["uetr"],
             "swift_network_status": "SETTLEMENT_CONFIRMED",
@@ -269,7 +272,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                         datetime.datetime.now()
                         - datetime.timedelta(days=30 - settlement["day"])
                     ).strftime("%Y-%m-%d"),
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                 },
             ],
         }
@@ -283,7 +286,7 @@ class HSBCHKSettlementsKIPPackGenerator:
             "certificate_id": f"COMP-CERT-{settlement['transaction_ref']}",
             "compliance_framework": "PACS.008.001.08",
             "aml_screening": "PASSED",
-            "kyc_verification": "VERIFIED",
+            "kyc_verification": "UNVERIFIED",
             "sanctions_check": "CLEAR",
             "regulatory_compliance": [
                 "PACS008_COMPLIANT",
@@ -424,7 +427,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                     datetime.datetime.now()
                     - datetime.timedelta(days=30 - settlement["day"])
                 ).isoformat(),
-                "anchor_status": "CONFIRMED",
+                "anchor_status": "UNCONFIRMED",
             },
         }
 
@@ -440,7 +443,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                         datetime.datetime.now()
                         - datetime.timedelta(days=30 - settlement["day"])
                     ).isoformat(),
-                    "event_status": "COMPLETED",
+                    "event_status": "NOT_EVIDENCED",
                     "event_data": {
                         "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
                         "amount": settlement["amount"],
@@ -453,7 +456,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                         datetime.datetime.now()
                         - datetime.timedelta(days=30 - settlement["day"])
                     ).isoformat(),
-                    "event_status": "COMPLETED",
+                    "event_status": "NOT_EVIDENCED",
                     "event_data": {
                         "destination_account": "747-215838-838",
                         "beneficiary": "G'LAVIE ART CAPITAL LIMITED",
@@ -467,7 +470,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                         datetime.datetime.now()
                         - datetime.timedelta(days=30 - settlement["day"])
                     ).isoformat(),
-                    "event_status": "COMPLETED",
+                    "event_status": "NOT_EVIDENCED",
                     "event_data": {
                         "ull_nodes": ["primary", "secondary", "tertiary"],
                         "sync_status": "SYNCHRONIZED",
@@ -496,7 +499,7 @@ class HSBCHKSettlementsKIPPackGenerator:
                     "artifact_type": "PACS008_CONFIRMATIONS",
                     "artifact_id": f"PACS008-{settlement['transaction_ref']}",
                     "uetr": settlement["uetr"],
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                 },
                 {
                     "artifact_type": "COMPLIANCE_BUNDLES",
@@ -551,7 +554,7 @@ class HSBCHKSettlementsKIPPackGenerator:
             ["HSBC Account:", "747-215838-838"],
             ["Nostro Account:", "INVESTEC-NOSTRO-MARJORIE-20B"],
             ["Correspondent Bank:", "CITIUS33"],
-            ["Settlement Status:", "FLASH_SETTLED"],
+            ["Settlement Status:", "UNCONFIRMED"],
             ["KIP Pack ID:", report_pack["report_pack_id"]],
         ]
 

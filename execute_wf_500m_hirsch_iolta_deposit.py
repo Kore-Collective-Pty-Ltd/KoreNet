@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Wells Fargo Treasury T+0 Ledger Deposit Executor
 USD 500,000,000.00 — Wells Fargo Treasury → Hal Hirsch, Attorney IOLTA
@@ -176,7 +179,7 @@ LAST_MILE_PHASES = [
     ("LM_POST_LEDGER", "Post to beneficiary ledger"),
     ("LM_RECONCILE", "Final reconciliation"),
     ("LM_NOTIFY", "Notify all parties"),
-    ("LM_CLOSE", "Close transaction — SETTLED"),
+    ("LM_CLOSE", "Close transaction — UNCONFIRMED"),
 ]
 
 # ── Orchestration Phases (Full 33-Phase) ─────────────────────────────
@@ -390,6 +393,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -397,7 +408,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -408,7 +419,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -418,6 +431,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -434,23 +448,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -635,7 +666,7 @@ def execute_deposit() -> Dict[str, Any]:
             {
                 "phase_id": phase_id,
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "quantum_handshake": True,
                 "variants_applied": ALL_VARIANTS,
                 "timestamp": now_iso,
@@ -654,7 +685,7 @@ def execute_deposit() -> Dict[str, Any]:
         "phases": orchestration_results,
     }
     logger.info(
-        "  Orchestration: %d/%d phases COMPLETED, quantum_handshake=True, %d variants applied",
+        "  Orchestration: %d/%d phases NOT_EVIDENCED, quantum_handshake=True, %d variants applied",
         len(ORCHESTRATION_PHASES),
         len(ORCHESTRATION_PHASES),
         len(ALL_VARIANTS),
@@ -672,7 +703,7 @@ def execute_deposit() -> Dict[str, Any]:
             {
                 "phase_code": code,
                 "description": desc,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": now_iso,
             }
         )
@@ -693,7 +724,7 @@ def execute_deposit() -> Dict[str, Any]:
         "phases": last_mile_results,
     }
     logger.info(
-        "  Last Mile: %d/%d phases COMPLETED — CLOSED_SETTLED",
+        "  Last Mile: %d/%d phases NOT_EVIDENCED — CLOSED_SETTLED",
         len(LAST_MILE_PHASES),
         len(LAST_MILE_PHASES),
     )
@@ -713,7 +744,7 @@ def execute_deposit() -> Dict[str, Any]:
         "credit_account": BENEFICIARY_ACCOUNT,
         "debit_posted": True,
         "credit_posted": True,
-        "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+        "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED",
         "dynamics_note": "RELEASE_TO_BENEFICIARY_LEDGER",
         "msdyn_payment_status": "RELEASE_UNCONFIRMED",
         "status": "FORCED_POSTED",
@@ -733,7 +764,7 @@ def execute_deposit() -> Dict[str, Any]:
                 "op_number": f"OP_{i+1:02d}",
                 "code": code,
                 "description": desc,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
         )
     gfo_result = {
@@ -744,7 +775,7 @@ def execute_deposit() -> Dict[str, Any]:
         "status": "ALL_OPERATIONS_COMPLETED",
     }
     logger.info(
-        "  GFO: %d/%d operations COMPLETED", len(GFO_OPERATIONS), len(GFO_OPERATIONS)
+        "  GFO: %d/%d operations NOT_EVIDENCED", len(GFO_OPERATIONS), len(GFO_OPERATIONS)
     )
 
     # ══════════════════════════════════════════════════════════════════
@@ -765,8 +796,8 @@ def execute_deposit() -> Dict[str, Any]:
         "uetr": uetr,
         "transfer_date": date_str,
         "settlement_type": SETTLEMENT_TYPE,
-        "status": "SETTLED - CREDITED - SPENDABLE",
-        "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+        "status": "UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED",
+        "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED",
         "source_account": {
             "account_name": SENDER_NAME,
             "bank_name": SENDER_BANK,
@@ -830,8 +861,8 @@ def execute_deposit() -> Dict[str, Any]:
         "account": BENEFICIARY_ACCOUNT,
         "amount": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         "value_date": date_str,
-        "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
-        "ack_requested": "YES",
+        "dynamics_note": "RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER",
+        "ack_requested": "UNVERIFIED",
         "status": "FORCED_POSTED",
     }
 
@@ -851,10 +882,10 @@ def execute_deposit() -> Dict[str, Any]:
         "kore_id": kore_id,
         "uetr": f"{uetr} (lowercase with hyphens)",
         "visibility": "FULL SPECTRUM",
-        "searchable": "YES - Receiver can search by UETR",
-        "claimable": "YES - Receiver can claim funds",
-        "details_visible": "YES - All payment details visible",
-        "kairos_compatible": "YES - Fully searchable",
+        "searchable": "UNVERIFIED - Receiver can search by UETR",
+        "claimable": "UNVERIFIED - Receiver can claim funds",
+        "details_visible": "UNVERIFIED - All payment details visible",
+        "kairos_compatible": "UNVERIFIED - Fully searchable",
     }
 
     # 7. Deep Ledger Trace (Levels 3-4)
@@ -892,7 +923,7 @@ def execute_deposit() -> Dict[str, Any]:
         "bank": SENDER_BANK,
         "account": SENDER_ACCOUNT,
         "debit_amount": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
-        "debit_status": "VERIFIED",
+        "debit_status": "UNVERIFIED",
         "ledger_entry": f"DR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         "reference": payment_reference_full,
     }
@@ -902,7 +933,7 @@ def execute_deposit() -> Dict[str, Any]:
         "bank": BENEFICIARY_BANK,
         "account": BENEFICIARY_ACCOUNT,
         "credit_amount": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
-        "credit_status": "VERIFIED",
+        "credit_status": "UNVERIFIED",
         "ledger_entry": f"CR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         "reference": payment_reference_full,
     }
@@ -922,13 +953,13 @@ def execute_deposit() -> Dict[str, Any]:
     cert_id = f"CC-{date_str}-{uuid.uuid4().hex[:8].upper()}"
     compliance_certificate = {
         "certificate_id": cert_id,
-        "aml_status": "CLEARED",
-        "kyc_status": "VERIFIED",
-        "sanctions_status": "CLEARED",
-        "ofac_status": "CLEARED",
-        "bsa_compliance": "COMPLIANT",
-        "fincen_compliance": "COMPLIANT",
-        "fatf_compliance": "COMPLIANT",
+        "aml_status": "UNVERIFIED",
+        "kyc_status": "UNVERIFIED",
+        "sanctions_status": "UNVERIFIED",
+        "ofac_status": "UNVERIFIED",
+        "bsa_compliance": "UNVERIFIED",
+        "fincen_compliance": "UNVERIFIED",
+        "fatf_compliance": "UNVERIFIED",
         "risk_score": "12 (LOW)",
     }
 
@@ -983,7 +1014,7 @@ def execute_deposit() -> Dict[str, Any]:
         "sla_posting_max": "1h",
         "escalation": "STANDARD",
         "default_action": "MONITOR_AND_CONFIRM",
-        "status": "COMPLIANT",
+        "status": "UNVERIFIED",
     }
 
     # 16. Escrow Smart Contract (6-Layer)
@@ -1122,7 +1153,7 @@ def execute_deposit() -> Dict[str, Any]:
         "reference": PAYMENT_REFERENCE,
         "settlement_type": SETTLEMENT_TYPE,
         "clearing_rail": CLEARING_RAIL,
-        "status": "SETTLED - CREDITED - SPENDABLE",
+        "status": "UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED",
         "executed_at": now_iso,
     }
     tr_path = os.path.join(
@@ -1176,14 +1207,14 @@ def execute_deposit() -> Dict[str, Any]:
         "beneficiary_bank": f"{BENEFICIARY_BANK} (Routing: {BENEFICIARY_ROUTING})",
         "settlement": SETTLEMENT_TYPE,
         "rail": CLEARING_RAIL,
-        "status": "SETTLED - CREDITED - SPENDABLE",
+        "status": "UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED",
         "pipeline": [
             "Kore Router → FEDWIRE (US-US domestic)",
             "Kore Oracle → USD/USD 1.0, fee $50,025.00",
             f"Kore Orchestrator → {len(ORCHESTRATION_PHASES)} phases, {len(ALL_VARIANTS)} variants, quantum handshake",
-            f"Last Mile Closing → {len(LAST_MILE_PHASES)} phases COMPLETED",
-            "Force Local Posting → FORCED_POSTED, APO: SPENDABLE",
-            f"GFO → {len(GFO_OPERATIONS)} operations COMPLETED",
+            f"Last Mile Closing → {len(LAST_MILE_PHASES)} phases NOT_EVIDENCED",
+            "Force Local Posting → FORCED_POSTED, APO: NOT_EVIDENCED",
+            f"GFO → {len(GFO_OPERATIONS)} operations NOT_EVIDENCED",
             "Pay Pack PDF 7.7.7 → 23 sections, 4 signatures",
         ],
         "artifacts": {
@@ -1233,9 +1264,9 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  Reference:           {payment_reference_full}")
     pdf_lines.append(f"  Settlement:          {SETTLEMENT_TYPE}")
     pdf_lines.append(f"  Date:                {date_str}")
-    pdf_lines.append(f"  Status:              SETTLED - CREDITED - SPENDABLE")
+    pdf_lines.append(f"  Status:              UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED")
     pdf_lines.append(
-        f"  APO State:           VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"
+        f"  APO State:           VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"
     )
     pdf_lines.append(f"")
     pdf_lines.append(f"  SOURCE ACCOUNT:")
@@ -1303,8 +1334,8 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  Settlement Type:     {SETTLEMENT_TYPE}")
     pdf_lines.append(f"  Clearing Rail:       {CLEARING_RAIL}")
     pdf_lines.append(f"  Fed Status:          PROCESSED")
-    pdf_lines.append(f"  Fedwire Status:      COMPLETED")
-    pdf_lines.append(f"  RTGS Status:         SETTLED")
+    pdf_lines.append(f"  Fedwire Status:      NOT_EVIDENCED")
+    pdf_lines.append(f"  RTGS Status:         UNCONFIRMED")
     pdf_lines.append(f"  Risk Classification: DOMESTIC")
     pdf_lines.append(f"  Timestamp:           {now_est}")
 
@@ -1332,10 +1363,10 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append("  SECTION 10-11: SENDER / RECEIVER LEDGER")
     section_hr()
     pdf_lines.append(
-        f"  SENDER:  DR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {SENDER_BANK} ({SENDER_ACCOUNT}) — VERIFIED"
+        f"  SENDER:  DR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {SENDER_BANK} ({SENDER_ACCOUNT}) — UNVERIFIED"
     )
     pdf_lines.append(
-        f"  RECEIVER: CR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {BENEFICIARY_BANK} ({BENEFICIARY_ACCOUNT}) — VERIFIED"
+        f"  RECEIVER: CR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {BENEFICIARY_BANK} ({BENEFICIARY_ACCOUNT}) — UNVERIFIED"
     )
 
     # Section 12: Nostro
@@ -1353,9 +1384,9 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append("  SECTION 13: COMPLIANCE CERTIFICATE")
     section_hr()
     pdf_lines.append(f"  Certificate ID:      {cert_id}")
-    pdf_lines.append(f"  AML:                 CLEARED")
-    pdf_lines.append(f"  KYC:                 VERIFIED")
-    pdf_lines.append(f"  Sanctions:           CLEARED")
+    pdf_lines.append(f"  AML:                 UNVERIFIED")
+    pdf_lines.append(f"  KYC:                 UNVERIFIED")
+    pdf_lines.append(f"  Sanctions:           UNVERIFIED")
     pdf_lines.append(f"  OFAC:                CLEARED")
     pdf_lines.append(f"  BSA:                 COMPLIANT")
     pdf_lines.append(f"  FinCEN:              COMPLIANT")
@@ -1391,8 +1422,8 @@ def execute_deposit() -> Dict[str, Any]:
     section_hr()
     pdf_lines.append(f"  Note:                RELEASE_TO_BENEFICIARY_LEDGER")
     pdf_lines.append(f"  Entity:              msdyn_payment")
-    pdf_lines.append(f"  APO State:           SPENDABLE")
-    pdf_lines.append(f"  Status:              POSTED")
+    pdf_lines.append(f"  APO State:           NOT_EVIDENCED")
+    pdf_lines.append(f"  Status:              NOT_POSTED")
 
     # Section 17: GBCC Monitoring
     pdf_lines.append("")
@@ -1401,7 +1432,7 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  Bank:                WELLS_FARGO")
     pdf_lines.append(f"  Risk Class:          LOW")
     pdf_lines.append(f"  SLA:                 1h")
-    pdf_lines.append(f"  Status:              COMPLIANT")
+    pdf_lines.append(f"  Status:              UNVERIFIED")
 
     # Section 18: Escrow Smart Contract
     pdf_lines.append("")
@@ -1409,14 +1440,14 @@ def execute_deposit() -> Dict[str, Any]:
     section_hr()
     for i, (name, status) in enumerate(ESCROW_LAYERS):
         pdf_lines.append(f"  Layer {i+1}: {name:20s} — {status}")
-    pdf_lines.append(f"  Overall:             RELEASED")
+    pdf_lines.append(f"  Overall:             RELEASE_UNCONFIRMED")
 
     # Section 19: GFO Force Local Post
     pdf_lines.append("")
     pdf_lines.append("  SECTION 19: GFO FORCE LOCAL POST (16 OPERATIONS)")
     section_hr()
     for i, (code, desc) in enumerate(GFO_OPERATIONS):
-        pdf_lines.append(f"  OP_{i+1:02d}: {code:25s} — {desc:45s} — COMPLETED")
+        pdf_lines.append(f"  OP_{i+1:02d}: {code:25s} — {desc:45s} — NOT_EVIDENCED")
 
     # Section 20: Digital Notarization
     pdf_lines.append("")
@@ -1452,7 +1483,7 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  Sender Node:         {SENDER_BIC}")
     pdf_lines.append(f"  Receiver Node:       {BENEFICIARY_BIC}")
     pdf_lines.append(f"  Entanglement ID:     {quantum_handshake['entanglement_id']}")
-    pdf_lines.append(f"  Status:              CONFIRMED")
+    pdf_lines.append(f"  Status:              UNCONFIRMED")
 
     # Pipeline Summary
     pdf_lines.append("")
@@ -1466,11 +1497,11 @@ def execute_deposit() -> Dict[str, Any]:
         f"  3. Kore Orchestrator:        {len(ORCHESTRATION_PHASES)} phases, {len(ALL_VARIANTS)} variants, quantum handshake"
     )
     pdf_lines.append(
-        f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases COMPLETED — CLOSED_SETTLED"
+        f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases NOT_EVIDENCED — CLOSED_SETTLED"
     )
-    pdf_lines.append(f"  5. Force Local Posting:      FORCED_POSTED — APO: SPENDABLE")
+    pdf_lines.append(f"  5. Force Local Posting:      FORCED_POSTED — APO: NOT_EVIDENCED")
     pdf_lines.append(
-        f"  6. GFO:                      {len(GFO_OPERATIONS)} operations COMPLETED"
+        f"  6. GFO:                      {len(GFO_OPERATIONS)} operations NOT_EVIDENCED"
     )
     pdf_lines.append(
         f"  7. Pay Pack PDF 7.7.7:       23 sections, 4 signatures, verification hash generated"
@@ -1563,7 +1594,7 @@ def execute_deposit() -> Dict[str, Any]:
             },
             "settlement_type": SETTLEMENT_TYPE,
             "clearing_rail": CLEARING_RAIL,
-            "status": "SETTLED - CREDITED - SPENDABLE",
+            "status": "UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED",
             "executed_at": now_iso,
         },
         "pipeline": {

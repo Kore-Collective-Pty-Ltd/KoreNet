@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Production Comprehensive Force Credit Operations for KoreNet
 Execute real production force credit operations for all pending transfers
@@ -574,7 +577,7 @@ class ProductionComprehensiveForceCredit:
             ],
             [
                 "HTTP Acknowledged",
-                "YES" if "DISPATCHED" in force_result["status"] else "NO",
+                "UNVERIFIED" if "DISPATCHED" in force_result["status"] else "NO",
             ],
         ]
 

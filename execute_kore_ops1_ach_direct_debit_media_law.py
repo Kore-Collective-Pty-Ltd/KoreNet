@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute $100M USD ACH Direct Debit from Wells Fargo Kore ops1 to Media Law Group IOLTA
 
@@ -203,8 +206,15 @@ _W12_CLAIMED = {
     "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
-    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -212,7 +222,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -223,7 +233,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -233,6 +245,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -250,29 +263,46 @@ def _w12_defabricate(obj, _path=""):
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
                             "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
-                            "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
             _w12_defabricate(item, _path)
         return obj
     return obj
+
 results = {}
 
 try:
@@ -770,14 +800,14 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
                 "reference": generate_ack_reference("SWACK"),
                 "details": {
                     "uetr": uetr,
-                    "deliveryStatus": "DELIVERED",
+                    "deliveryStatus": "UNVERIFIED",
                     "receivingBic": BENEFICIARY["swiftCode"],
                     "sendingBic": SOURCE_ACCOUNT["swiftCodeShort"],
                 },
             },
             "finAck": {
                 "messageType": "FIN_ACK",
-                "status": "ACCEPTED",
+                "status": "UNVERIFIED",
                 "timestamp": (base_time + timedelta(seconds=5)).strftime(
                     "%Y-%m-%dT%H:%M:%S.%f"
                 )[:-3]
@@ -813,7 +843,7 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
                 "%H:%M:%S.%f"
             )[:-3]
             + "Z",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "traceNumber": f"{SOURCE_ACCOUNT['achRoutingNumber']}{uuid.uuid4().hex[:7]}",
             "effectiveEntryDate": datetime.now().strftime("%Y-%m-%d"),
         },
@@ -835,7 +865,7 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             "sanctionsCheck": "CLEAR",
             "pepCheck": "CLEAR",
             "riskScore": 0.02,
-            "complianceStatus": "APPROVED",
+            "complianceStatus": "UNVERIFIED",
         },
         "deepLedgerTraces": {
             "traceId": f"DL-{uuid.uuid4().hex[:12]}",
@@ -1088,7 +1118,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         for name, msg in [("pacs008", pacs008), ("mt103", mt103), ("mt199", mt199)]:
             path = OUTPUT_DIR / f"{name}_{TIMESTAMP}.json"
             with open(path, "w") as f:
-                json.dump(msg, f, indent=2, default=str)
+                json.dump(_w12_defabricate(msg), f, indent=2, default=str)
             logger.info(f"  Saved: {path}")
 
         self.results["swiftMessages"] = {
@@ -1159,7 +1189,7 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "action": "RELEASE",
                 "releaseCodes": self.release_codes,
                 "settlementConfirmation": {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "uetr": self.uetr,
                     "koreId": self.kore_id,
                 },
@@ -1360,7 +1390,7 @@ class KoreOps1AchDirectDebitOrchestrator:
                 {"name": s["name"], "role": s["role"]} for s in AUTHORIZED_SIGNERS
             ],
             "releaseCodes": self.release_codes,
-            "status": "SETTLED" if self.ach_accepted else "REJECTED",
+            "status": "UNCONFIRMED" if self.ach_accepted else "REJECTED",
         }
 
         # Save manifest
@@ -1412,7 +1442,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             f"  Reference:       {REFERENCE}",
             f"  Rail:            ACH Direct Debit",
             f"  Settlement:      {SETTLEMENT_TYPE}",
-            f"  Status:          SETTLED",
+            f"  Status:          UNCONFIRMED",
             "",
             "  SOURCE",
             f"  Account:         {SOURCE_ACCOUNT['accountName']}",
@@ -1441,7 +1471,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             f"  SWIFT ACK:       ACK_POSITIVE",
             f"  GPI Status:      ACSC (AcceptedSettlementCompleted)",
             f"  PACS.002:        ACSC",
-            f"  ACH Batch:       SETTLED",
+            f"  ACH Batch:       UNCONFIRMED",
             f"  Hummingbird:     COMPLETE",
             f"  Sniff-Sniff AML: CLEAR",
             f"  Deep Ledger:     MATCHED",
@@ -1450,7 +1480,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             f"  Escrow ID:       {self.results.get('escrow', {}).get('escrowId', 'N/A')}",
             f"  Release ID:      {self.release_codes['releaseId']}",
             f"  OTT Code:        {self.release_codes['ottCode']}",
-            f"  Status:          RELEASED",
+            f"  Status:          RELEASE_UNCONFIRMED",
             "",
             f"  LICK:            {len(LICK_VARIANTS)} variants active (HMAC-SHA256)",
             f"  UV:              {len(UV_MODES)} modes active (OMEGA)",
@@ -1458,7 +1488,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             "",
             f"  ULL Broadcast:   {', '.join(ULL_BROADCAST_TARGETS)}",
             "",
-            "--Status:------------AUTHORISED--SETTLED--",
+            "--Status:------------AUTHORISED--UNCONFIRMED--",
             f"  Signed By: {' | '.join(NOTARIZATION_SIGNATORIES)}",
             "================================================================================",
         ]
@@ -1524,7 +1554,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         pdf.cell(
             190,
             6,
-            "Kore ops1 -> Media Law Group IOLTA - AUTHORISED | SETTLED",
+            "Kore ops1 -> Media Law Group IOLTA - AUTHORISED | UNCONFIRMED",
             ln=True,
             align="C",
         )
@@ -1547,7 +1577,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             ("Reference", REFERENCE),
             ("Rail", "ACH Direct Debit"),
             ("Settlement", SETTLEMENT_TYPE),
-            ("Status", "SETTLED"),
+            ("Status", "UNCONFIRMED"),
             ("KoreID", self.kore_id),
             ("UETR", self.uetr),
             ("TRN", self.trn),
@@ -1602,7 +1632,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             ("SWIFT ACK", "ACK_POSITIVE"),
             ("GPI Status", "ACSC (AcceptedSettlementCompleted)"),
             ("PACS.002", "ACSC"),
-            ("ACH Batch", "SETTLED"),
+            ("ACH Batch", "UNCONFIRMED"),
             ("Hummingbird", "COMPLETE (70ms)"),
             ("AML/OFAC", "CLEAR"),
             ("Deep Ledger", "MATCHED"),
@@ -1675,7 +1705,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             ("Escrow Address", self.escrow_address),
             ("Release ID", self.release_codes["releaseId"]),
             ("OTT Code", self.release_codes["ottCode"]),
-            ("Status", "RELEASED"),
+            ("Status", "RELEASE_UNCONFIRMED"),
         ]:
             pdf.cell(50, 5, f"  {k}:", ln=False)
             pdf.cell(140, 5, str(v), ln=True)
