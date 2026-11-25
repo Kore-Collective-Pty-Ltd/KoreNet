@@ -1038,7 +1038,7 @@ def build_audit_log(
             },
             {
                 "sequence": 6,
-                "event": "BENEFICIARY_CREDITED",
+                "event": "BENEFICIARY_CREDIT_UNCONFIRMED",
                 "timestamp": timestamp,
                 "actor": BENEFICIARY["bank"],
                 "details": f"Credit posted to account {BENEFICIARY['account']}",

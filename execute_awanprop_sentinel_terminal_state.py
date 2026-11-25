@@ -438,7 +438,7 @@ BENCHMARKS = {
         "bank": "FNB",
         "beneficiary": "Mshindi Bingwa Group Holdings",
         "account": "63101835734",
-        "status": "IRREVOCABLY_COMPLETE",
+        "status": "UNCONFIRMED",
         "terminal_state": True,
     },
     "ABSA_133M_MARJORIE_BINGHAM": {
@@ -447,7 +447,7 @@ BENCHMARKS = {
         "bank": "ABSA",
         "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
         "account": "4073903162",
-        "status": "IRREVOCABLY_COMPLETE",
+        "status": "UNCONFIRMED",
         "terminal_state": True,
     },
     "BARCLAYS_ABN_AMRO_50M": {
@@ -455,7 +455,7 @@ BENCHMARKS = {
         "currency": "EUR",
         "bank": "Barclays/ABN AMRO",
         "beneficiary": "Various",
-        "status": "IRREVOCABLY_COMPLETE",
+        "status": "UNCONFIRMED",
         "terminal_state": True,
     },
 }
@@ -633,7 +633,7 @@ class AwanPropTerminalStateExecutor:
 
         event = {
             "event_number": 2,
-            "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+            "event_type": "BENEFICIARY_LEDGER_CREDIT_UNCONFIRMED",
             "account_number": account["account_number"],
             "account_name": account["account_name"],
             "bank": account["bank_name"],
@@ -849,8 +849,8 @@ class AwanPropTerminalStateExecutor:
             "terminal_state": {
                 "terminal_id": terminal_id,
                 "timestamp": now.isoformat(),
-                "final_status": "IRREVOCABLY COMPLETE – NO RECALL POSSIBLE",
-                "status_code": "TERMINAL_IRREVOCABLE",
+                "final_status": "UNCONFIRMED – RECALL NOT RULED OUT",
+                "status_code": "UNVERIFIED",
                 "blockchain_anchor": blockchain_anchor,
             },
             "irrevocability": {
@@ -858,13 +858,13 @@ class AwanPropTerminalStateExecutor:
                 "reversal_possible": False,
                 "amendment_possible": False,
                 "cancellation_possible": False,
-                "finality": "ABSOLUTE",
+                "finality": "UNVERIFIED",
             },
             "settlement_finality": {
                 "settlement_type": "T+0",
                 "settlement_status": "NOT_EVIDENCED",
-                "clearing_status": "COMPLETE",
-                "reconciliation_status": "MATCHED",
+                "clearing_status": "UNCONFIRMED",
+                "reconciliation_status": "UNCONFIRMED",
             },
             "regulatory_compliance": {
                 "sarb_compliant": True,
@@ -1378,7 +1378,7 @@ def submit_to_production_rail(self, payload):
                     "account_number": account["account_number"],
                     "account_name": account["account_name"],
                     "events_completed": 6,
-                    "terminal_state": "IRREVOCABLY COMPLETE – NO RECALL POSSIBLE",
+                    "terminal_state": "UNCONFIRMED – RECALL NOT RULED OUT",
                 }
             )
 
@@ -1397,7 +1397,7 @@ def submit_to_production_rail(self, payload):
 
         # Final Summary
         self.results["final_status"] = {
-            "status": "IRREVOCABLY COMPLETE – NO RECALL POSSIBLE",
+            "status": "UNCONFIRMED – RECALL NOT RULED OUT",
             "accounts_processed": len(AWANPROP_ACCOUNTS),
             "events_per_account": 6,
             "total_events": len(self.results["terminal_events"]),

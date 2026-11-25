@@ -346,8 +346,8 @@ def execute_payment_with_escrow(
             "amount": payment_config["amount"],
             "currency": payment_config["currency"],
             "beneficiary": payment_config["beneficiary"]["account_name"],
-            "status": "POSTED_AND_RELEASED",
-            "visibility": "VISIBLE_AND_SPENDABLE",
+            "status": "UNCONFIRMED",
+            "visibility": "UNCONFIRMED",
         }
 
     except Exception as e:

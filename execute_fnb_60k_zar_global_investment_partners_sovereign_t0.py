@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1384,7 +1385,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
         story.append(Paragraph("ULL BROADCAST TARGETS", styles["SubHeader"]))
         ull_data = [["#", "Target", "Status"]]
         for i, target in enumerate(ULL_BROADCAST_TARGETS, 1):
-            ull_data.append([str(i), target, "DELIVERED"])
+            ull_data.append([str(i), target, "UNVERIFIED"])
         t = Table(ull_data, colWidths=[30, 310, 150])
         t.setStyle(table_style)
         story.append(t)

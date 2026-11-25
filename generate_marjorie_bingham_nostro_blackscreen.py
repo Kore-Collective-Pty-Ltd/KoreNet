@@ -188,7 +188,7 @@ MT199_REDIRECTS_LINGLAN = [
         "swift": "HSBCHKHHHKH",
         "message_type": "Beneficiary Redirect",
         "kip_report": "KIP-REDIRECT-20251027_002418-1",
-        "status": "SETTLED_AND_RELEASED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-27T00:24:18",
     },
     {
@@ -203,7 +203,7 @@ MT199_REDIRECTS_LINGLAN = [
         "swift": "HSBCHKHHHKH",
         "message_type": "Beneficiary Redirect",
         "kip_report": "KIP-REDIRECT-20251027_002418-2",
-        "status": "SETTLED_AND_RELEASED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-27T00:24:18",
     },
     {
@@ -218,7 +218,7 @@ MT199_REDIRECTS_LINGLAN = [
         "swift": "HSBCHKHHHKH",
         "message_type": "Beneficiary Redirect",
         "kip_report": "KIP-REDIRECT-20251027_002418-3",
-        "status": "SETTLED_AND_RELEASED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-27T00:24:18",
     },
     {
@@ -233,7 +233,7 @@ MT199_REDIRECTS_LINGLAN = [
         "swift": "HSBCHKHHHKH",
         "message_type": "Beneficiary Redirect",
         "kip_report": "KIP-REDIRECT-20251027_002418-4",
-        "status": "SETTLED_AND_RELEASED",
+        "status": "UNCONFIRMED",
         "timestamp": "2025-10-27T00:24:18",
     },
 ]

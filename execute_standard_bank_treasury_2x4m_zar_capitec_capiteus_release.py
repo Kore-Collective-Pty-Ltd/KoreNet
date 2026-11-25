@@ -1446,7 +1446,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "forcedBy": "GFO_PROTOCOL",
             "autoApproval": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "FORCE_POSTED",
+            "status": "FORCE_POST_UNCONFIRMED",
         }
         t.results["forced_manual_posting"] = manual_posting
         print(f"  Posting ID: {manual_posting['postingId']}")

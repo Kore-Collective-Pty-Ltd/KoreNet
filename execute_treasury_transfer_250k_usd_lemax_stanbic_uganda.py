@@ -775,7 +775,7 @@ class TreasuryTransferExecutor:
                 "treasury_release_approved",
                 "client_portal_visibility_flag_set",
             ],
-            "fundsStatus": "VISIBLE_AND_SPENDABLE",
+            "fundsStatus": "UNCONFIRMED",
             "releaseTimestamp": datetime.datetime.now(
                 datetime.timezone.utc
             ).isoformat(),
@@ -1324,7 +1324,7 @@ AUTHORIZATION: LICK-APPROVED
             "authorized_signers": self.authorized_signers,
             "execution_steps": self.results,
             "status": "NOT_EVIDENCED",
-            "funds_status": "VISIBLE_AND_SPENDABLE",
+            "funds_status": "UNCONFIRMED",
         }
 
         with open(results_filename, "w") as f:

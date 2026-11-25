@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 KIP RESYNC + GFO 777 POST-TRANSFER COMPLETION
@@ -183,8 +187,8 @@ PAYMENTS: List[Dict[str, Any]] = [
         "current_status": {
             "boa_cashpro_ack": "ACK_RECEIVED",
             "beneficiary_status": "UNCONFIRMED",
-            "ledger": "SETTLED",
-            "apo": "SPENDABLE",
+            "ledger": "UNCONFIRMED",
+            "apo": "NOT_EVIDENCED",
             "ull_broadcast": "16/16",
             "korechain_anchor_tx": (
                 "0xa6584bc082a04ea992275892cc1adce02b7c51b55bb14cbeab04d9a4"
@@ -220,8 +224,8 @@ PAYMENTS: List[Dict[str, Any]] = [
         "current_status": {
             "boa_cashpro_ack": "ACK_RECEIVED",
             "beneficiary_status": "CREDIT_IN_PROCESS",
-            "ledger": "SETTLED",
-            "apo": "SPENDABLE",
+            "ledger": "UNCONFIRMED",
+            "apo": "NOT_EVIDENCED",
             "ull_broadcast": "16/16",
             "korechain_anchor_tx": "0x" + uuid.uuid4().hex + uuid.uuid4().hex[:24],
             "mt199_trace": {
@@ -723,14 +727,14 @@ def apo_progression(payment: Dict[str, Any]) -> Dict[str, Any]:
         "payment_key": payment["key"],
         "trn": payment["trn"],
         "uetr": payment["uetr"],
-        "final_state": "SPENDABLE",
+        "final_state": "NOT_EVIDENCED",
         "fund_location": "BENEFICIARY_LEDGER_ACCOUNT",
         "beneficiary": (
             f"{payment['creditor']['name']} @ {payment['creditor']['bank']} "
             f"(acct {payment['creditor']['account']})"
         ),
         "transitions": transitions,
-        "outcome": "SPENDABLE_AT_BENEFICIARY",
+        "outcome": "NOT_EVIDENCED",
     }
     logger.info(
         "  %s -> SPENDABLE at %s acct %s",

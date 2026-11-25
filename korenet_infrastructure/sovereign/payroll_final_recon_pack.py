@@ -171,7 +171,8 @@ def build_employee_final_recon(
     uetr = str(payment.get("uetr") or m1_recon.get("uetr") or "")
     trn = str(payment.get("trn") or payment.get("eft_reference") or "")
     rail = str(payment.get("rail") or m1_recon.get("rail") or "")
-    status = str(payment.get("status") or m1_recon.get("paymentStatus") or "SETTLED").upper()
+    # W17-CLEANUP: absent status evidence must not read as SETTLED.
+    status = str(payment.get("status") or m1_recon.get("paymentStatus") or "UNCONFIRMED").upper()
     settled = status in ("SETTLED", "READY", "COMPLETED")
 
     # --- Policy guard: KMIRROR must never back customer-visible supply ---

@@ -667,7 +667,9 @@ def generate_kore_collective_payslip_pdf(
                 ["Credit facility", "Kore Collective Payroll Vault"],
                 ["Credit line draw", f"{sym}{amount:,.2f} {ccy}"],
                 ["M1 token", m1_token],
-                ["UV pipeline", str(enriched.get("apo_state") or "SETTLED")],
+                # W17-CLEANUP: absent UV evidence fails closed to PENDING,
+                # never SETTLED/SPENDABLE.
+                ["UV pipeline", str(enriched.get("apo_state") or "PENDING")],
                 ["GPI / settlement", str(enriched.get("gpi_status") or "ACCC")],
                 ["Bank ACK", str(enriched.get("bank_ack") or pay.get("bank_ack") or "N/A")],
             ],
@@ -1006,12 +1008,14 @@ def _enrich_tx_with_settlement_evidence(
                 confirmed.get("gpi_verdict")
                 or ("GPI_CONFIRMED" if gpi_status in {"ACCC", "ACSC"} else "")
             ),
-            "apo_state": str(tracker.get("apoState") or "SPENDABLE"),
+            # W17-CLEANUP: absent tracker evidence must not assert SPENDABLE
+            # or SETTLED — fail closed.
+            "apo_state": str(tracker.get("apoState") or "PENDING"),
             "settlement_status": str(
                 tracker.get("status")
                 or pay.get("status")
                 or confirmed.get("status")
-                or "SETTLED"
+                or "UNCONFIRMED"
             ),
             "confirmed_settlement": bool(
                 pay.get("confirmedSettlement")
@@ -1105,7 +1109,8 @@ def _enrich_tx_with_reconciliation_evidence(
         {
             "reconciliation_status": recon_status or "UNCONFIRMED",
             "reconciliation_verdict": str(
-                line.get("gpi_verdict") or line.get("verdict") or recon_status or "CONFIRMED"
+                # W17-CLEANUP: no verdict evidence must not read as CONFIRMED.
+                line.get("gpi_verdict") or line.get("verdict") or recon_status or "UNCONFIRMED"
             ),
             "reconciliation_notes": notes,
             "reconciliation_passed": recon_passed,
@@ -1546,7 +1551,8 @@ def write_per_employee_evidence_pdfs(
         f"Finality Certificate on Settlement - {name}",
         [
             ["Settlement state", "FINAL" if settled or recon_passed else status or "PENDING"],
-            ["UV pipeline", str(enriched.get("apo_state") or "SETTLED")],
+            # W17-CLEANUP: absent UV evidence fails closed to PENDING.
+            ["UV pipeline", str(enriched.get("apo_state") or "PENDING")],
             ["Vault lock ID", lock_id or "PENDING"],
             ["Employee", name],
             ["Amount", f"{ccy} {amount:,.2f}"],

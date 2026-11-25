@@ -1596,7 +1596,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             "currency": TRANSFER_CURRENCY,
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
             "dynamicsNote": "FORCE RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER",
-            "status": "FORCE_POSTED",
+            "status": "FORCE_POST_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         print(f"    MT910 Reference: {mt910['mt910Ref']}")
@@ -2066,7 +2066,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             ["Account", BENEFICIARY_ACCOUNT["accountNumber"]],
             ["Amount", f"{TRANSFER_CURRENCY} {txn.amount:,.2f}"],
             ["Dynamics Note", "FORCE RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER"],
-            ["Status", "FORCE_POSTED"],
+            ["Status", "FORCE_POST_UNCONFIRMED"],
         ]
         elements.append(make_table(mt910_data, "#fce4ec"))
         elements.append(Spacer(1, 12))

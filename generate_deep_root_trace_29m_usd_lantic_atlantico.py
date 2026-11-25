@@ -387,7 +387,7 @@ def build_story(styles, table_style):
         ['L1', 'Transaction Initiation', 'ORIGINATOR DEBIT CAPTURED', 'CAPTURED', TX['posting_debit_time'], bene],
         ['L2', 'Compliance Gateway', 'AML/KYC/SANCTIONS PASSED', 'PASSED', TX['posting_debit_time'], bene],
         ['L3', 'Settlement Submission', 'SWIFT GPI SUBMISSION CAPTURED', 'CAPTURED', NOW.strftime('%Y-%m-%dT05:57:11Z'), bene],
-        ['L4', 'Settlement Confirmation', 'ACSC CONFIRMATION RECEIVED', 'CAPTURED', TX['posting_settlement_time'], bene],
+        ['L4', 'Settlement Confirmation', 'ACSC UNVERIFIED', 'CAPTURED', TX['posting_settlement_time'], bene],
         ['L5', 'Credit Posting', 'BENEFICIARY CR POSTING DETECTED', 'CAPTURED', TX['posting_credit_time'], bene],
         ['L6', 'Funds Available', 'NOT_EVIDENCED STATUS UNCONFIRMED', 'UNCONFIRMED', TX['posting_credit_time'], bene],
     ]
@@ -449,7 +449,7 @@ def build_story(styles, table_style):
         ['Settlement System Amount', TX['formatted_amount']],
         ['Settlement Node', TX['settlement_node']],
         ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
-        ['Settlement Finality', 'ACHIEVED - IRREVOCABLE'],
+        ['Settlement Finality', 'UNVERIFIED'],
         ['Settlement Time', TX['posting_settlement_time']],
         ['Beneficiary CR Amount', f'+{TX["formatted_amount"]}'],
         ['Beneficiary Bank', f'{TX["beneficiary_bank"]} ({TX["beneficiary_swift"]})'],

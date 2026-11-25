@@ -810,7 +810,7 @@ T+0 UNIVERSAL SETTLEMENT
             "settlement_type": "T+0",
             "finality_time": "IMMEDIATE",
             "bank_confirmation": "PENDING_CREDIT",
-            "escrow_status": "FUNDS_RELEASED",
+            "escrow_status": "FUNDS_RELEASE_UNCONFIRMED",
             "timestamp": self.timestamp.isoformat(),
         }
 

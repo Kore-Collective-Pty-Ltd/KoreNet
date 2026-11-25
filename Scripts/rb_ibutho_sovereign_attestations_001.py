@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """RB-IBUTHO-SOVEREIGN-ATTEST-001 — sovereign attestations + demands for Ibutho legs.
 
 Owner directive 2026-10-16: attach sovereign attestations and sovereign demands
@@ -136,7 +141,7 @@ with db._connect() as conn:
                 claim_no, desc, r["settled_at"] or NOW, overshoot_amt, r["currency"],
                 NOW, NOW, NOW, NOW, NOW,
                 ISSUER_ID, ISSUER_NAME,
-                f"Demand raised under {RUNBOOK}; disposition OVERSHOOT-SETTLED-SOVEREIGN-DEMAND.",
+                f"Demand raised under {RUNBOOK}; disposition OVERSHOOT-UNCONFIRMED-SOVEREIGN-DEMAND.",
                 sha(payload), lick(payload), NOW, NOW,
             )
             demands += 1

@@ -242,7 +242,7 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
         "uetr": uetr,
         "query_timestamp": timestamp.isoformat(),
         "settlement_status": "UNCONFIRMED",
-        "settlement_finality": "IRREVOCABLE",
+        "settlement_finality": "UNVERIFIED",
         "samos_reference": samos_reference,
         "sarb_reference": sarb_reference,
         "settlement_timestamp": (timestamp - timedelta(hours=2)).isoformat(),

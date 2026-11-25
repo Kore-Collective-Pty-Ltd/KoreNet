@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -365,7 +366,7 @@ def phase2_audit_pack_broadcast():
     for sys_name in BROADCAST_SYSTEMS:
         ack_id = f"ACK-{uuid.uuid4().hex[:8].upper()}"
         broadcast_results[sys_name] = ack_id
-        print(f"    [{ack_id}] {sys_name}: AUDIT PACK DELIVERED / ACK-POSITIVE")
+        print(f"    [{ack_id}] {sys_name}: AUDIT PACK UNVERIFIED / ACK-POSITIVE")
 
     return {
         "phase": "AUDIT_PACK_BROADCAST",
@@ -546,7 +547,7 @@ def phase4_gfo_force_finalize_mark_complete(
             print(f"\n  [{op_id}] {op_name}: COMPLETED")
             for sys_name in BROADCAST_SYSTEMS:
                 ack = f"ACK-{uuid.uuid4().hex[:8].upper()}"
-                print(f"    [{ack}] {sys_name}: FORCE-DELIVERED / ACK-POSITIVE")
+                print(f"    [{ack}] {sys_name}: FORCE-UNVERIFIED / ACK-POSITIVE")
         elif op_name == "FORCED_BLOCKCHAIN_ANCHOR":
             bc = hashlib.sha256(
                 f"GFO_ANCHOR_RECON:{gfo_id}:{TID}:{KID}:{UETR}:{ts_str}".encode()
@@ -946,7 +947,7 @@ def generate_pdf(p1, p2, p3, p4, p5, lick_sigs, uv_sigs, ogas_sigs):
     el.append(Paragraph("3b. Audit Pack Broadcast ACKs", sec))
     rows = [[PB("System"), PB("ACK ID"), PB("Status")]]
     for sys_name, ack_id in p2["broadcastAcks"].items():
-        rows.append([P(sys_name), P(ack_id), PG("DELIVERED / ACK-POSITIVE")])
+        rows.append([P(sys_name), P(ack_id), PG("UNVERIFIED / ACK-POSITIVE")])
     t = Table(rows, colWidths=[pw * 0.4, pw * 0.25, pw * 0.35])
     t.setStyle(tbl_style())
     el.append(t)

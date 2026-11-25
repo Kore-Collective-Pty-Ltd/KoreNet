@@ -221,7 +221,7 @@ def run_final_release(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
         )
         results["phases"][phase] = {"http": code, "response": data}
 
-    results["finalStatus"] = "RELEASED_SPENDABLE"
+    results["finalStatus"] = "UNCONFIRMED"
     results["apoState"] = "NOT_EVIDENCED"
     return results
 
@@ -292,7 +292,7 @@ def main() -> int:
     if master_path.exists():
         master = json.loads(master_path.read_text(encoding="utf-8"))
         master["finalRelease"] = {
-            "status": "RELEASED_SPENDABLE",
+            "status": "UNCONFIRMED",
             "folder": str(release_dir),
             "correlationId": release_results["correlationId"],
             "releasedAt": datetime.now(timezone.utc).isoformat(),
