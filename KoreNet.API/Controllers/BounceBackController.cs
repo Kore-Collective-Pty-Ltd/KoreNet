@@ -84,6 +84,9 @@ namespace KoreNet.API.Controllers
     /// <c>GET /api/v1/bounce-back/audit/{uetr}</c>.
     /// </summary>
     [ApiController]
+    // TODO(owner): requires signature verification — currently anonymous.
+    // Class-level [AllowAnonymous] is deliberate: this is a bounce/callback replay
+    // receiver that performs its own LICK-header / Bearer validation in-code.
     [AllowAnonymous]
     [EnableRequestBodyBuffering]
     public sealed class BounceBackController : ControllerBase
