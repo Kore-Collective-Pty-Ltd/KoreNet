@@ -1,3 +1,9 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 import os
 
 #!/usr/bin/env python3
@@ -416,7 +422,7 @@ def execute_kore_orchestrator_workflow():
         "stages": [
             {
                 "stage": "1_INITIATION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "request_number": PAYMENT_CONFIG["request_number"],
@@ -428,7 +434,7 @@ def execute_kore_orchestrator_workflow():
             },
             {
                 "stage": "2_COMPLIANCE_CHECK",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "aml_screening": "PASSED",
@@ -441,7 +447,7 @@ def execute_kore_orchestrator_workflow():
             },
             {
                 "stage": "3_ESCROW_CREATION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "escrow_id": TRANSACTION_IDS["escrow_id"],
@@ -452,7 +458,7 @@ def execute_kore_orchestrator_workflow():
             },
             {
                 "stage": "4_ROUTING",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "router_session_id": TRANSACTION_IDS["router_session_id"],
@@ -463,7 +469,7 @@ def execute_kore_orchestrator_workflow():
             },
             {
                 "stage": "5_SWIFT_MESSAGE_GENERATION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "message_type": "MT103",
@@ -475,7 +481,7 @@ def execute_kore_orchestrator_workflow():
             },
             {
                 "stage": "6_SETTLEMENT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
@@ -487,7 +493,7 @@ def execute_kore_orchestrator_workflow():
             },
             {
                 "stage": "7_ULL_BROADCAST",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "broadcast_systems": [

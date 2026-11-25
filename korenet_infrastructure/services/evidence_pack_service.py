@@ -1,3 +1,10 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Execute payroll audit, deal finality, and employment contract pack generators (no stubs)."""
 
 from __future__ import annotations
@@ -139,7 +146,7 @@ def execute_payroll_audit_pack(
         "outputDir": out,
         "zip": result.get("zip"),
         "manifest": summary,
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
     }
 
 
@@ -209,7 +216,7 @@ def execute_deal_finality_pack(
         "zip": result.get("zip"),
         "manifest": summary,
         "finalityScope": "SINCE_INCEPTION",
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
     }
 
 

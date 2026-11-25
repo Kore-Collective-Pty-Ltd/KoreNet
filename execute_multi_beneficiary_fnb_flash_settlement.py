@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 
 import datetime
 import json
@@ -211,7 +217,7 @@ def pair_with_fnb_institutional_vault(
             pairing_results[beneficiary["name"]] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
-                "pairing_status": "COMPLETED",
+                "pairing_status": "UNCONFIRMED",
                 "real_time_settlement": "ENABLED",
             }
 
@@ -354,7 +360,7 @@ def execute_release_workflow(
             workflow_results[step] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             }
 
     return workflow_results
@@ -424,7 +430,7 @@ def withdraw_to_recipient_accounts(
             withdrawal_results[beneficiary_name] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
-                "withdrawal_status": "COMPLETED",
+                "withdrawal_status": "UNCONFIRMED",
                 "named_ledger_update": "COMPLETED",
                 "available_balance": "UPDATED",
                 "final_credit": "CONFIRMED",
@@ -500,7 +506,7 @@ def sync_all_ledgers_and_broadcast_ull(
             sync_results[operation] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             }
 
     return sync_results

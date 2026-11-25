@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute R98,756,766 ZAR Transfer from Standard Bank Treasury to Royal Sikhomo Group (PTY) Ltd
 T+0 Universal Settlement with Monitoring and Nostro Reconciliation
@@ -497,7 +503,7 @@ results = {
         "traces": {
             "deepLedgerTrace": {
                 "level": 5,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "hops": [
                     {
                         "hop": 1,
@@ -533,18 +539,18 @@ results = {
             },
             "hummingbirdTrace": {
                 "level": 6,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "behavioralAnalysis": "NORMAL",
             },
             "sniffSniffTrace": {
                 "level": 6,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "fraudScore": 0.02,
                 "anomalyDetected": False,
             },
             "deepRootTrace": {
                 "level": 5,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "rootAnalysis": "VERIFIED",
             },
         },
@@ -643,22 +649,22 @@ results = {
         "uetr": uetr,
         "releaseCodes": escrow_details["releaseCodes"],
         "releaseSteps": [
-            {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
+            {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "UNCONFIRMED"},
             {
                 "step": 2,
                 "action": "DISSOLVE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "preservedAccounts": [
                     "Vault_BOC_Institutional",
                     "Investec Nostro Account 50023258486",
                 ],
             },
-            {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
-            {"step": 4, "action": "ULL_BROADCAST", "status": "COMPLETED"},
-            {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
-            {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED"},
-            {"step": 7, "action": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
-            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "COMPLETED"},
+            {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "UNCONFIRMED"},
+            {"step": 4, "action": "ULL_BROADCAST", "status": "UNCONFIRMED"},
+            {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "UNCONFIRMED"},
+            {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "UNCONFIRMED"},
+            {"step": 7, "action": "DOCUMENTATION_GENERATION", "status": "COMPLETED_LOCAL"},
+            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "UNCONFIRMED"},
         ],
         "digitalNotarization": {
             "notarizedBy": [

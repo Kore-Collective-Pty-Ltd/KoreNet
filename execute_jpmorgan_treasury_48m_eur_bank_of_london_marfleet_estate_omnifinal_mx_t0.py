@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute 48,324,544 EUR Payment from JP Morgan Treasury Account to Bank of London
 via JPMORGAN CHASE BANK (CHASGB2LXXX) - MARFLEET ESTATE INVESTMENTS LIMITED
@@ -910,7 +916,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
             logger.info(f"  Executing OmniFinal-MX Phase: {phase}")
             phase_result = {
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": {},
             }
@@ -1359,7 +1365,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
                 "phase": i,
                 "name": phase_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
                     :16
@@ -1508,22 +1514,22 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
             "states": [
                 {
                     "state": "VISIBLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds visible in {BENEFICIARY['account_holder']} ledger at {BENEFICIARY['bank_name']}",
                 },
                 {
                     "state": "DEPENDABLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds confirmed by {BENEFICIARY['bank_name']} ({BENEFICIARY['bic']})",
                 },
                 {
                     "state": "AVAILABLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds posted to {BENEFICIARY['account_holder']} account {BENEFICIARY['iban_formatted']}",
                 },
                 {
                     "state": "NOT_EVIDENCED",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds available for use by {BENEFICIARY['account_holder']}",
                 },
             ],

@@ -1,4 +1,11 @@
 # -*- coding: utf-8 -*-
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -714,7 +721,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     manifest = build_payroll_final_recon_pack(
         employees, output_dir=Path(args.output_dir), payroll_id=args.payroll_id,
         period_label=args.period, runbook_id=args.runbook_id, audit_ref=args.audit_ref)
-    print(json.dumps({"status": "COMPLETED", "employeeCount": manifest["employeeCount"],
+    print(json.dumps({"status": "COMPLETED_LOCAL", "employeeCount": manifest["employeeCount"],
                       "masterSummaryPdf": manifest["masterSummaryPdf"],
                       "outputDir": str(Path(args.output_dir).resolve()),
                       "reportlabAvailable": REPORTLAB_AVAILABLE}, indent=2))

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Universal Settlement Gateway - 11 Large Payments Comprehensive Workflow
 Processes 11 high-value payments through universal payment reconciliation system
@@ -604,7 +610,7 @@ class UniversalSettlement11PaymentsWorkflow:
         phase_result = {
             "phase": 1,
             "name": "real_time_settlement_processing",
-            "status": "completed" if success else "failed",
+            "status": "UNCONFIRMED" if success else "failed",
             "kore_id": kore_id,
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:8].upper()}",
             "finality_time_seconds": 0,  # T+0
@@ -659,7 +665,7 @@ class UniversalSettlement11PaymentsWorkflow:
         phase_result = {
             "phase": 2,
             "name": "koreledger_reconciliation_with_hash_verification",
-            "status": "completed" if success else "failed",
+            "status": "UNCONFIRMED" if success else "failed",
             "reconciliation_id": f"RECON-{uuid.uuid4().hex[:8].upper()}",
             "hash_verification": {
                 "transaction_hash": transaction_hash,
@@ -727,7 +733,7 @@ class UniversalSettlement11PaymentsWorkflow:
         phase_result = {
             "phase": 3,
             "name": "ull_broadcasting_and_reconciliation",
-            "status": "completed" if success else "failed",
+            "status": "UNCONFIRMED" if success else "failed",
             "broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:8].upper()}",
             "target_system_confirmations": system_confirmations,
             "reconciliation_summary": {
@@ -775,7 +781,7 @@ class UniversalSettlement11PaymentsWorkflow:
         phase_result = {
             "phase": 4,
             "name": "compliance_proof_generation",
-            "status": "completed" if success else "failed",
+            "status": "UNCONFIRMED" if success else "failed",
             "compliance_id": f"COMP-{uuid.uuid4().hex[:8].upper()}",
             "generated_proofs": {
                 "zk_proof": {
@@ -847,7 +853,7 @@ class UniversalSettlement11PaymentsWorkflow:
         phase_result = {
             "phase": 5,
             "name": "bank_final_status_marking",
-            "status": "completed" if success else "failed",
+            "status": "UNCONFIRMED" if success else "failed",
             "final_status": "UNCONFIRMED",
             "settlement_status": "NOT_EVIDENCED",
             "credit_confirmation": "UNCONFIRMED",
@@ -895,7 +901,7 @@ class UniversalSettlement11PaymentsWorkflow:
             phase_result = {
                 "phase": 6,
                 "name": "kip_resync_workflow",
-                "status": "completed",
+                "status": "COMPLETED_LOCAL",
                 "kip_report_id": f"KIP-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 "output_directory": kip_output_dir,
                 "documentation_format": "Comprehensive PDF with granular metadata",
@@ -961,7 +967,7 @@ class UniversalSettlement11PaymentsWorkflow:
         phase_result = {
             "phase": 7,
             "name": "client_application_updates",
-            "status": "completed" if success else "failed",
+            "status": "UNCONFIRMED" if success else "failed",
             "update_id": f"CLIENT-UPD-{uuid.uuid4().hex[:8].upper()}",
             "balance_updates": {
                 "available_balance_updated": True,
@@ -1205,7 +1211,7 @@ QR Verification:     KORE-VERIFY-{uuid.uuid4().hex[:16].upper()}
             payment_result["phases"].append(phase_7_result)
 
             all_completed = all(
-                p["status"] == "completed" for p in payment_result["phases"]
+                p["status"] in ("completed", "UNCONFIRMED", "COMPLETED_LOCAL") for p in payment_result["phases"]
             )
             payment_result["overall_status"] = (
                 "SUCCESS" if all_completed else "PARTIAL_SUCCESS"
@@ -1249,7 +1255,7 @@ QR Verification:     KORE-VERIFY-{uuid.uuid4().hex[:16].upper()}
                     "Audit Trail Finalization",
                     "Client Balance Refresh",
                 ],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Capitec Treasury 4M ZAR Local T+0 Transfer to Capiteus Pty Ltd
 With GFO Post-Transfer Completion Workflow (16 LICK Operations)
@@ -648,7 +654,7 @@ def execute_gfo_workflow(transfer: dict) -> dict:
                 "sequence": i,
                 "code": op_code,
                 "name": op_name,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )

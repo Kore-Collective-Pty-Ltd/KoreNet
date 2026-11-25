@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute KIP Resync Workflow for 10K ZAR FNB Transfer
 Post-transfer processing: Fund release → Dissolve pairings → Master vault sync → ULL broadcast → Reinstate pairings
@@ -487,27 +493,27 @@ def step6_generate_release_notes(
         "releaseWorkflow": {
             "step1_fundRelease": {
                 "releaseId": release_data["releaseId"],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": release_data["timestamp"],
             },
             "step2_dissolvePairings": {
                 "dissolveId": dissolve_data["dissolveId"],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": dissolve_data["timestamp"],
             },
             "step3_masterVaultSync": {
                 "syncId": sync_data["syncId"],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": sync_data["timestamp"],
             },
             "step4_ullBroadcast": {
                 "broadcastId": broadcast_data["broadcastId"],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": broadcast_data["timestamp"],
             },
             "step5_reinstatePairings": {
                 "reinstateId": reinstate_data["reinstateId"],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": reinstate_data["timestamp"],
             },
         },
