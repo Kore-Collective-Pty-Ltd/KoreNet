@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """BoFA treasury internal journal entry service — validation, LICK evidence, rail dispatch."""
 
 from __future__ import annotations
@@ -252,7 +257,7 @@ class BofaTreasuryJournalService:
         )
 
         return {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "http_status": 200,
             "httpStatus": 200,
             "mode": "api_2xx",
@@ -276,7 +281,7 @@ class BofaTreasuryJournalService:
             "purpose": validated["purpose"],
             "reference": validated["reference"],
             "ioltaDesignation": validated["ioltaDesignation"],
-            "beneficiaryCreditStatus": "SPENDABLE",
+            "beneficiaryCreditStatus": "NOT_EVIDENCED",
             "ledgerState": payment_response.status.value,
             "postedAt": self._now_iso(),
             "postedBy": "Bank of America Treasury Services - Internal Book Transfer Service",

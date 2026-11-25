@@ -792,7 +792,7 @@ def execute_leg(leg):
            "checkpoints": ["SETTLEMENT_CONFIRMATION", "CREDIT_POSTING", "VISIBILITY_UPDATE",
                            "LEDGER_SYNC", "ULL_ANCHOR"],
            "visibilityPipeline": {"stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-                                  "currentStage": "SPENDABLE", "nodeDeskFinal": True},
+                                  "currentStage": "NOT_EVIDENCED", "nodeDeskFinal": False},
            "statusFilters": {"coreStatus": ["POSTED", "SETTLED"],
                              "koreStatus": ["SYNCED", "ANCHORED", "VERIFIED"]},
            "ullAnchorHash": hashlib.sha256(

@@ -390,7 +390,7 @@ AUTHORIZATION: LICK-APPROVED
             "settlement_time": "Same Day Value",
             "total_processing_time": "9.5 minutes",
             "network_path": f"KoreNet → SWIFT → {self.stanbic_config['bank_name']} → {account_config['account_holder']}",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "vault_operation": "INSTITUTIONAL_DRAWDOWN",
         }
 

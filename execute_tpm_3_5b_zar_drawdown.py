@@ -856,7 +856,7 @@ def submit_to_production_rail(self, payload):
             "ledger_entries": [
                 {"ledger": "KoreNet Sovereign Ledger", "status": "NOT_POSTED"},
                 {"ledger": "Escrow Multi-Bank Ledger", "status": "NOT_POSTED"},
-                {"ledger": "Capitec Bank Local Ledger", "status": "FORCE_POSTED"},
+                {"ledger": "Capitec Bank Local Ledger", "status": "FORCE_POST_UNCONFIRMED"},
                 {"ledger": "Clearstream Registry", "status": "UPDATED"},
                 {"ledger": "Binance Asset Registry", "status": "UPDATED"},
                 {"ledger": "ISIN Global Registry", "status": "UPDATED"},

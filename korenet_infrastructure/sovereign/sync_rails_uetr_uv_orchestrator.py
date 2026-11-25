@@ -1,4 +1,12 @@
 """SyncRailsUETRUVOrchestrator - real LICK-anchored rails/UETR/UV sync orchestrator."""
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -177,7 +185,7 @@ class SyncRailsUETRUVOrchestrator:
         transaction_id: str,
         rails: Optional[List[str]] = None,
         uetr_status: str = "SYNCED",
-        uv_state: str = "SPENDABLE",
+        uv_state: str = "NOT_EVIDENCED",
     ) -> Dict[str, Any]:
         """LICK-seal rail + UETR + UV sync evidence for one payment leg."""
         rail_list = rails or ["SWIFT", "SWIFT_PACS008"]
@@ -213,7 +221,7 @@ class SyncRailsUETRUVOrchestrator:
                     transaction_id=bundle["transactionId"],
                     rails=bundle.get("rails"),
                     uetr_status=bundle.get("uetrStatus", "SYNCED"),
-                    uv_state=bundle.get("uvState", "SPENDABLE"),
+                    uv_state=bundle.get("uvState", "NOT_EVIDENCED"),
                 )
             )
 

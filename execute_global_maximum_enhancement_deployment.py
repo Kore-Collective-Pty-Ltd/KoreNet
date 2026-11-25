@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1695,7 +1696,7 @@ def phase_9_global_go_live():
             "timestamp": datetime.now().isoformat(),
         }
         phase_results["ull_broadcasts"].append(broadcast)
-        print(f"    Broadcast: {system} - DELIVERED")
+        print(f"    Broadcast: {system} - UNVERIFIED")
 
     # LICK Authentication
     print("\n  Executing LICK Authentication...")
@@ -1982,7 +1983,7 @@ def generate_comprehensive_pdf():
     story.append(Paragraph("<b>ULL SYSTEMS - ACTIVE</b>", section_style))
     ull_data = [["System", "Status", "Broadcast"]]
     for system in ULL_SYSTEMS:
-        ull_data.append([system, "ACTIVE", "DELIVERED"])
+        ull_data.append([system, "ACTIVE", "UNVERIFIED"])
     ull_table = Table(ull_data, colWidths=[2.5 * inch, 1.5 * inch, 1.5 * inch])
     ull_table.setStyle(
         TableStyle(

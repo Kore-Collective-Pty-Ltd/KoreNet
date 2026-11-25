@@ -225,10 +225,11 @@ def _normalize(path: str, data: dict) -> Optional[Dict[str, Any]]:
             "execution.status",
         )
         or _find_key(data, "status")
-        or "SETTLED"
+        # W17-CLEANUP: no status evidence must not read as SETTLED.
+        or "UNCONFIRMED"
     )
     if isinstance(status, dict):
-        status = status.get("status") or "SETTLED"
+        status = status.get("status") or "UNCONFIRMED"
 
     rec = {
         "amount": amount or 0.0,

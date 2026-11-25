@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -898,7 +899,7 @@ def generate_swift_acknowledgement(
         sender_bic=SOURCE_BANK["swift_code"],
         receiver_bic=BENEFICIARY["swift_bic"],
         ack_timestamp=ts.isoformat(),
-        network_delivery_status="DELIVERED",
+        network_delivery_status="UNVERIFIED",
         bank_reference=f"BARC-REF-{uuid.uuid4().hex[:12].upper()}",
         mt199_message=mt199_message,
         pacs002_status=pacs002_status,
@@ -907,7 +908,7 @@ def generate_swift_acknowledgement(
             "value_date": VALUE_DATE,
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
-            "beneficiary_credited": True,
+            "beneficiary_credited": "UNVERIFIED",
         },
     )
 
@@ -992,10 +993,10 @@ def execute_post_settlement_monitoring(
         uetr=uetr,
         kore_id=kore_id,
         gpi_status="UNCONFIRMED_NOT_EVIDENCED",
-        clsl_status="LOCKED",
-        lcr_status="COMMITTED",
+        clsl_status="UNVERIFIED",
+        lcr_status="UNVERIFIED",
         apo_state="NOT_EVIDENCED",
-        bank_ack_received=True,
+        bank_ack_received=False,
         gpi_tracker=gpi_tracker,
         timestamp=datetime.now(timezone.utc).isoformat(),
         sentinel_status=sentinel_status,
@@ -1121,7 +1122,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         deep_ledger_traces=deep_ledger_traces,
         deep_downstream_traces=deep_downstream_traces,
         monitoring_level="MAXIMUM",
-        status="COMPLETE",
+        status="COMPLETED_LOCAL",
         timestamp=ts.isoformat(),
     )
 
@@ -1140,8 +1141,8 @@ def broadcast_to_ull(
     broadcast_status = {}
 
     for target in ULL_TARGETS:
-        broadcast_status[target] = "DELIVERED"
-        logger.info(f"  ULL Broadcast to {target}: DELIVERED")
+        broadcast_status[target] = "UNVERIFIED"
+        logger.info(f"  ULL Broadcast to {target}: UNVERIFIED")
 
     return broadcast_status
 
@@ -1294,10 +1295,10 @@ def execute_vault_release_workflow(
         vault_id=SOURCE_BANK["vault_id"],
         amount_released=amount,
         currency=TRANSFER_CURRENCY,
-        dissolution_status="COMPLETED",
-        master_vault_sync="SYNCHRONIZED",
-        ull_broadcast_status="DELIVERED",
-        pairing_reinstatement="COMPLETED",
+        dissolution_status="UNVERIFIED",
+        master_vault_sync="UNVERIFIED",
+        ull_broadcast_status="UNVERIFIED",
+        pairing_reinstatement="UNVERIFIED",
         timestamp=ts.isoformat(),
         steps=steps,
     )

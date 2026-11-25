@@ -672,7 +672,7 @@ def generate_comprehensive_document_pack(deep_trace: Dict[str, Any]) -> Dict[str
             "status": "NOT CREDITED",
         },
         {
-            "event": "SETTLEMENT_CONFIRMED",
+            "event": "SETTLEMENT_UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
             "actor": "SETTLEMENT_SERVICE",
             "status": "NOT_EVIDENCED",

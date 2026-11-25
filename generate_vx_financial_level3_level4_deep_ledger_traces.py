@@ -70,7 +70,7 @@ def generate_level3_deep_ledger_trace():
             "settlement_method": "Real-Time Gross Settlement (RTGS)",
             "clearing_house": "Federal Reserve Wire Network",
             "settlement_time": "T+0 (Immediate)",
-            "finality_confirmation": "IRREVOCABLE",
+            "finality_confirmation": "UNVERIFIED",
         },
     }
 

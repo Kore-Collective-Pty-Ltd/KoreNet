@@ -367,7 +367,7 @@ def build_deep_root_trace():
         },
         {
             "level": 18,
-            "name": "GPI CONFIRMATION (ACSC)",
+            "name": "GPI CONFIRMATION (UNVERIFIED)",
             "component": "SWIFT GPI Tracker",
             "account_name": DESTINATION_ACCOUNT_NAME,
             "account_number": DESTINATION_ACCOUNT_NUMBER,
@@ -376,7 +376,7 @@ def build_deep_root_trace():
             "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:06.000Z",
             "hash": hashlib.sha256(f"GPI-ACSC-{UETR}-18".encode()).hexdigest()[:32],
-            "details": f"Settlement Completed | Status: ACSC | UETR: {UETR} | Final credit at HSBC UK Account {DESTINATION_ACCOUNT_NUMBER}",
+            "details": f"Settlement UNCONFIRMED | Status: UNVERIFIED | UETR: {UETR} | Final credit at HSBC UK Account {DESTINATION_ACCOUNT_NUMBER}",
         },
     ]
 
@@ -1070,7 +1070,7 @@ class DeepTracePDFGenerator:
             ["Secondary PID", PID_SECONDARY],
             ["OTT Code", OTT_CODE],
             ["Settlement Mode", "T+0 Flash Settlement"],
-            ["Status", "ACSC - Settlement Completed"],
+            ["Status", "UNVERIFIED - Settlement UNCONFIRMED"],
             ["Generated", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
         story.append(
@@ -1831,7 +1831,7 @@ class DeepTracePDFGenerator:
             ["KoreLedger", "VISIBLE", "4", "Omega"],
             ["OmniView", "ANCHORED", "1", "OmniView"],
             ["ULL Global Network", "BROADCAST", "8", "Universal"],
-            ["SWIFT GPI Tracker", "ACSC", "2", "Sovereign"],
+            ["SWIFT GPI Tracker", "UNVERIFIED", "2", "Sovereign"],
             ["Validator Network", "VALIDATED", "8", "Validation"],
             ["KorePulse", "SYNCED", "4", "Corporate"],
             ["KoreGuard", "MONITORED", "4", "KYC"],

@@ -777,7 +777,7 @@ def build_gpi_tracker(
         "trackingEvents": [
             {
                 "eventTime": timestamp,
-                "eventType": "ACSC",
+                "eventType": "UNVERIFIED",
                 "description": "Accepted Settlement Completed at Originator",
                 "bank": KORENET_SOURCE["swift_code"],
             },

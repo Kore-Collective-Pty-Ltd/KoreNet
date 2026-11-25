@@ -1788,7 +1788,7 @@ class FiveBillionDTCComprehensiveRelease:
         settlement_status = {
             "verification_type": "SETTLEMENT_STATUS",
             "status": {
-                "coreStatus": "SETTLED",
+                "coreStatus": "UNCONFIRMED",
                 "koreStatus": "VERIFIED",
                 "fedwireStatus": "PROCESSED",
                 "chipsStatus": "CLEARED",
@@ -2027,7 +2027,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "description": description,
                 "amount": TRANSFER_CONFIG["amount"],
                 "currency": TRANSFER_CONFIG["currency"],
-                "posting_status": "FORCED_POSTED",
+                "posting_status": "FORCED_POST_UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             force_posting["postings"].append(posting_result)
@@ -3064,7 +3064,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "amount": TRANSFER_CONFIG["amount"],
                 "vault_id": TRANSFER_CONFIG["destination"]["vault_id"],
                 "swift": TRANSFER_CONFIG["destination"]["swift"],
-                "status": "CREDITED_AND_SPENDABLE",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -3340,7 +3340,7 @@ class FiveBillionDTCComprehensiveRelease:
         apo_pipeline["fund_location"] = {
             "bank": TRANSFER_CONFIG["destination"]["name"],
             "vault_id": TRANSFER_CONFIG["destination"]["vault_id"],
-            "status": "CREDITED_AND_SPENDABLE",
+            "status": "NOT_EVIDENCED",
         }
 
         logger.info("")

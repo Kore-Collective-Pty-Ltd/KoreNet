@@ -806,7 +806,7 @@ class WellsFargo50MAchDebitT0Transfer:
                     "details": f"ACH settlement completed T+0 for payment {self.payment_id}",
                 },
                 {
-                    "event": "FUNDS_AVAILABLE",
+                    "event": "FUNDS_AVAILABLE_UNCONFIRMED",
                     "timestamp": self.timestamp.isoformat(),
                     "actor": "WELLS_FARGO_CORE_BANKING",
                     "details": f"Funds made available in beneficiary account {self.beneficiary_account['account_number']}",

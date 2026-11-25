@@ -952,7 +952,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             f"   Crediting {self.beneficiary['name']} - {self.beneficiary['account']}"
         )
         workflow_results["beneficiary_credit"] = {
-            "status": "BENEFICIARY_CREDITED",
+            "status": "BENEFICIARY_CREDIT_UNCONFIRMED",
             "creditId": f"CR-{uuid.uuid4().hex[:8].upper()}",
             "beneficiaryAccount": self.beneficiary["account"],
             "beneficiaryName": self.beneficiary["name"],

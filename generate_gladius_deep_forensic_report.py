@@ -1369,7 +1369,7 @@ STATUS: PROCESSING COMPLETED
                 {
                     "sequence": 8,
                     "timestamp": self.timestamp.isoformat(),
-                    "change_type": "SETTLEMENT_CONFIRMED",
+                    "change_type": "SETTLEMENT_UNCONFIRMED",
                     "actor": "USER",
                     "actor_id": "GENERAL-BENJII",
                     "description": "Settlement confirmed and finalized",

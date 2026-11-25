@@ -525,32 +525,32 @@ def execute_post_settlement_monitoring(transfer_id: str, uetr: str) -> Dict[str,
     checkpoints = [
         {
             "checkpoint": "TRANSFER_INITIATED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
-            "checkpoint": "DEBIT_POSTED",
-            "status": "COMPLETED",
+            "checkpoint": "DEBIT_POST_UNCONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
             "checkpoint": "TREASURY_EXECUTED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
-            "checkpoint": "CREDIT_POSTED",
-            "status": "COMPLETED",
+            "checkpoint": "CREDIT_POST_UNCONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
-            "checkpoint": "SETTLEMENT_CONFIRMED",
-            "status": "COMPLETED",
+            "checkpoint": "SETTLEMENT_UNCONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
         {
             "checkpoint": "BENEFICIARY_NOTIFIED",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
         },
     ]
@@ -561,7 +561,7 @@ def execute_post_settlement_monitoring(transfer_id: str, uetr: str) -> Dict[str,
         "uetr": uetr,
         "status": "MONITORING_COMPLETE",
         "checkpoints": checkpoints,
-        "finalStatus": "SETTLEMENT_CONFIRMED",
+        "finalStatus": "SETTLEMENT_UNCONFIRMED",
         "completionTimestamp": timestamp.isoformat(),
     }
 
