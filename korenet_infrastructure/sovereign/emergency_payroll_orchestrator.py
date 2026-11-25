@@ -13,7 +13,6 @@ import json
 import logging
 import os
 import re
-import sys
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -86,32 +85,20 @@ REQUIRED_APPROVAL_STATEMENT = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
 EXECUTION_STATUS_READY = "READY"
 EXECUTION_STATUS_BLOCKED = "BLOCKED"
 
-# W9-PAYROLL-ORCH: durable per-leg idempotency. The PaymentGuard lives in
-# Scripts/payment_idempotency.py (gitignored Scripts tree); it is imported
-# lazily so this module still loads where Scripts/ is absent — dispatch then
-# fails closed rather than moving money unguarded.
-_IDEM_MODULE = None
-_IDEM_MODULE_LOADED = False
-
-
+# W9-PAYROLL-ORCH: durable per-leg idempotency. Resolution is delegated to
+# the canonical shared-first loader in
+# korenet_infrastructure/payment/idempotency.py, which resolves
+# services/shared/payment_idempotency.py first and keeps Scripts/ only as a
+# last-resort fallback. The module is imported lazily so this file still
+# loads where neither location is present — dispatch then fails closed
+# rather than moving money unguarded.
 def _load_payment_idempotency_module():
-    """Import Scripts/payment_idempotency.py regardless of caller cwd."""
-    global _IDEM_MODULE, _IDEM_MODULE_LOADED
-    if _IDEM_MODULE_LOADED:
-        return _IDEM_MODULE
-    _IDEM_MODULE_LOADED = True
-    repo = Path(__file__).resolve().parents[2]
-    scripts_dir = repo / "Scripts"
-    if scripts_dir.is_dir() and str(scripts_dir) not in sys.path:
-        sys.path.insert(0, str(scripts_dir))
-    try:
-        import payment_idempotency as pi  # type: ignore
+    """Return the canonical PaymentGuard module via shared-first resolution."""
+    from korenet_infrastructure.payment.idempotency import (
+        load_payment_idempotency_module,
+    )
 
-        _IDEM_MODULE = pi
-    except Exception as exc:  # noqa: BLE001 - fail closed at dispatch time
-        logger.warning("payment_idempotency unavailable: %s", exc)
-        _IDEM_MODULE = None
-    return _IDEM_MODULE
+    return load_payment_idempotency_module()
 
 
 @dataclass
