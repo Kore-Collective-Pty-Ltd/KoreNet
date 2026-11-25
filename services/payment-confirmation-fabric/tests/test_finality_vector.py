@@ -71,13 +71,25 @@ def test_vector_has_all_ten_dimensions_with_required_fields():
         }
 
 
-def test_full_evidence_with_attestations_is_final():
+def test_classified_evidence_with_attestations_is_not_authenticated_finality():
     v = _vector(
         _merge(*FULL), instruction_validation=VALID, compliance_authorization=APPROVED
     )
-    assert v.finality_state is FinalityState.FINAL
-    assert all(a.status is DimensionStatus.VERIFIED for a in v.dimensions.values())
-    assert v.as_dict()["final"] is True
+    assert v.finality_state is FinalityState.NOT_FINAL
+    assert _status(v, Dimension.EVIDENCE_AUTHENTICITY) is DimensionStatus.INSUFFICIENT_EVIDENCE
+    assert v.as_dict()["final"] is False
+
+
+def test_missing_required_leg_cannot_be_verified():
+    from pcf.convergence import DeliveryLeg
+    from pcf.finality_vector import _from_legs
+
+    conv = evaluate_convergence(PAYMENT, _merge(*FULL), DEFAULT)
+    incomplete = dict(conv.legs)
+    incomplete.pop(DeliveryLeg.VISIBLE)
+    assessment = _from_legs(Dimension.BENEFICIARY_CREDIT, incomplete)
+    assert assessment.status is not DimensionStatus.VERIFIED
+    assert any("missing from convergence report" in c for c in assessment.outstanding_conditions)
 
 
 def test_full_evidence_without_compliance_attestation_is_not_final():
