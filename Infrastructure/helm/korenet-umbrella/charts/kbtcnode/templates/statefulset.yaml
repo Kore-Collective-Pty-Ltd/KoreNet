@@ -1,3 +1,4 @@
+{{- if (.Values.node | default dict).enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -27,16 +28,40 @@ spec:
       {{- if .Values.federation.enabled }}
       # -------------------------------------------------------------------
       # Init container: federation 2-of-3 challenge
-      # Runs federation-check.py before bitcoind starts.
+      # Runs the federation check before bitcoind starts.
       # Reads pubkeys and threshold from K8s secret.
+      # NOTE: the node image ships bash but no python3 — the check is inline
+      # bash, mirroring federation-init-job.yaml in this chart.
       # -------------------------------------------------------------------
       initContainers:
         - name: federation-check
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command:
-            - python3
-            - /usr/local/bin/federation-check.py
+            - /bin/bash
+            - -euo
+            - pipefail
+            - -c
+            - |
+              echo "[federation-check] Reading pubkeys from secret..."
+              PUBKEYS_RAW="${KOREBTC_FEDERATION_PUBKEYS}"
+              THRESHOLD="${KOREBTC_FEDERATION_THRESHOLD:-2}"
+
+              VALID=0
+              IFS=',' read -ra PUBKEYS <<< "${PUBKEYS_RAW}"
+              for pk in "${PUBKEYS[@]}"; do
+                pk="$(echo "${pk}" | tr -d '[:space:]')"
+                if [[ -n "${pk}" && "${#pk}" -ge 64 ]]; then
+                  VALID=$((VALID + 1))
+                fi
+              done
+
+              if [[ "${VALID}" -lt "${THRESHOLD}" ]]; then
+                echo "[federation-check] FATAL: only ${VALID} valid pubkeys found, need ${THRESHOLD}." >&2
+                exit 1
+              fi
+
+              echo "[federation-check] Federation challenge passed: ${VALID} pubkeys valid (threshold=${THRESHOLD})."
           env:
             - name: KOREBTC_FEDERATION_PUBKEYS
               valueFrom:
@@ -165,3 +190,4 @@ spec:
         resources:
           requests:
             storage: {{ .Values.persistence.size | quote }}
+{{- end }}
