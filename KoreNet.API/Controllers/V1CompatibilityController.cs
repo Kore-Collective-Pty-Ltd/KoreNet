@@ -50,7 +50,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("escrow/postpaymentreport")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(Models.PostPaymentReportResult), 200)]
         [ProducesResponseType(400)]
         public async Task<IActionResult> GeneratePostPaymentReportV1(
@@ -258,7 +257,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/admin/treasury/link-account
         /// </summary>
         [HttpPost("admin/treasury/link-account")]
-        [AllowAnonymous]
         public async Task<IActionResult> LinkAccountToTreasury([FromBody] TreasuryLinkAccountRequest request)
         {
             try
@@ -302,7 +300,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/admin/vault/{vaultId}/pair-account
         /// </summary>
         [HttpPost("admin/vault/{vaultId}/pair-account")]
-        [AllowAnonymous]
         public async Task<IActionResult> PairAccountWithVault(string vaultId, [FromBody] VaultPairAccountRequest request)
         {
             try

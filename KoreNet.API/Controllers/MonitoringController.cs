@@ -16,6 +16,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/monitoring")]
+    [Authorize]
     public class MonitoringController : ControllerBase
     {
         private readonly ISreMonitoringService _monitoringService;
