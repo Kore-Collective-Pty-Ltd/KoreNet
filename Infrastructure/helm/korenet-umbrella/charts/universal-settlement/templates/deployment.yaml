@@ -171,6 +171,10 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
+            {{- if .Values.pnrStatePersistence.enabled }}
+            - name: pnr-golive-state
+              mountPath: /var/lib/korenet/pnr-state
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
@@ -185,6 +189,11 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+        {{- if .Values.pnrStatePersistence.enabled }}
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: {{ .Values.pnrStatePersistence.claimName }}
+        {{- end }}
 ---
 {{- if (.Values.autoscaling | default dict).enabled }}
 apiVersion: autoscaling/v2
