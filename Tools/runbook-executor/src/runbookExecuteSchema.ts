@@ -26,4 +26,7 @@ export const runbookExecuteInputSchema = {
   approvalEnvelope: approvalEnvelopeSchema.describe(
     'Required short-lived, context-bound RS256 approval from the trusted authority registry',
   ),
+  checkerApprovalEnvelope: approvalEnvelopeSchema.optional().describe(
+    'Required only when the runbook spec declares contract.dualApprovalRequired: a second RS256 approval (checker) from a distinct trusted authority, bound to the same runbookId, correlationId and parametersSha256',
+  ),
 };
