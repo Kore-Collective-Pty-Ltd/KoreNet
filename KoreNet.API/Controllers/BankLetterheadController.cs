@@ -22,6 +22,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/v1/bank-letterhead")]
 
+[Authorize]
+
 public class BankLetterheadController : ControllerBase
 
 {
