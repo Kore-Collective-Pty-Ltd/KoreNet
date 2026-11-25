@@ -1136,7 +1136,12 @@ class EmergencyPayrollOrchestrator:
                     "idempotency": idem_status,
                 }
             )
-            if ok and is_payment_bank_ack_satisfied(bank_ack, self._env):
+            # W19-MICRO truthNote: pass the raw dispatch API response so the
+            # ACK gate verifies provenance (the ref must appear in the rail
+            # response's ack fields), not just ACK* syntax.
+            if ok and is_payment_bank_ack_satisfied(
+                bank_ack, self._env, dispatch_response=payload.get("api")
+            ):
                 pay.status = "UNCONFIRMED_NOT_EVIDENCED"
             elif ok:
                 override = evaluate_sovereign_stack_override(self._env)

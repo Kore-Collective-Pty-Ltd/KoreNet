@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 JPM Treasury 10M USD Fedwire Transfer to Media Law Group IOLTA
 --------------------------------------------------------------
@@ -637,7 +643,7 @@ def build_deep_ledger_trace(
                 "hop": 1,
                 "node": "KoreNet Settlement Node",
                 "type": "ORIGINATOR",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": timestamp,
                 "details": {
                     "vault_id": JPM_TREASURY_VAULT_ID,
@@ -1146,7 +1152,7 @@ def execute_transfer():
         "uetr": UETR,
         "session_id": SESSION_ID,
         "timestamp": TIMESTAMP.isoformat(),
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "settlement_type": PAYMENT_CONFIG["settlement_type"],
         "routing_method": PAYMENT_CONFIG["routing_method"],
         "amount": PAYMENT_CONFIG["amount"],

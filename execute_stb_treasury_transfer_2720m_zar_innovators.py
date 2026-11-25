@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Standard Bank Treasury Transfer - R 2,720,007,000.00
 From: Standard Bank Treasury Account
@@ -422,14 +428,14 @@ def execute_korerouter_routing() -> dict:
                 "institution": "Standard Bank Treasury",
                 "swift": "SBZAZAJJ",
                 "action": "DEBIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 2,
                 "institution": "Standard Bank Corporate",
                 "swift": "SBZAZAJJ",
                 "action": "CREDIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
         ],
         "routing_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -442,16 +448,16 @@ def execute_koreorchestrator_workflow() -> dict:
     return {
         "workflow_id": workflow_id,
         "workflow_type": "TREASURY_TRANSFER_T0",
-        "orchestration_status": "COMPLETED",
+        "orchestration_status": "COMPLETED_LOCAL",
         "stages": [
             {
                 "stage": "INITIATION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             {
                 "stage": "VALIDATION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             {
@@ -694,7 +700,7 @@ def execute_ull_broadcast() -> dict:
     """Execute ULL (Universal Ledger Layer) broadcast"""
     return {
         "ull_broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:12].upper()}",
-        "broadcast_status": "COMPLETED",
+        "broadcast_status": "UNCONFIRMED",
         "broadcast_scope": "ALL_HUBS",
         "hubs_broadcasted": {
             "ULL_HUB_1": {

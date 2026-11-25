@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Gated dispatcher for Universal Liquidity Ledger (ULL) runbooks.
 
@@ -270,8 +277,8 @@ def _ull_orchestration_evidence(operation: str) -> Dict[str, Any]:
     if operation == "ULL_BANKING_INTEGRATE":
         return {
             "phase": "banking_integrate",
-            "sync": {"operation": "SYNC", "status": "COMPLETED", **base},
-            "integrate": {"operation": "INTEGRATE", "status": "COMPLETED", **base},
+            "sync": {"operation": "SYNC", "status": "COMPLETED_LOCAL", **base},
+            "integrate": {"operation": "INTEGRATE", "status": "COMPLETED_LOCAL", **base},
             "broadcast": {
                 "message_type": "ULL_BANKING_INTEGRATION",
                 "rails": ["PASA", "SAMOS", "SWIFT", "FEDWIRE"],
@@ -362,7 +369,7 @@ def execute_runbook(
         "orchestration": orchestration,
         "liveApi": live,
         "parameters": parameters,
-        "status": "COMPLETED" if live_ok else "FAILED",
+        "status": "COMPLETED_LOCAL" if live_ok else "FAILED",
     }
 
     receipt_path = out_dir / "runbook_receipt.json"

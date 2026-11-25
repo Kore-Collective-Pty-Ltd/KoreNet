@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -467,7 +473,7 @@ def run_post_payment_orchestration(payment: Dict[str, Any]) -> Dict[str, Any]:
     _post("ledger-sync/full-orchestration", {**tx_ref}, op="FullLedger")
 
     print(f"[{payment['name']}] Post-payment orchestration complete.")
-    return {"status": "COMPLETED", "success": True}
+    return {"status": "COMPLETED_LOCAL", "success": True}
 
 
 def execute_comprehensive_workflow(payment: Dict[str, Any]) -> Dict[str, Any]:
@@ -514,7 +520,7 @@ def execute_comprehensive_workflow(payment: Dict[str, Any]) -> Dict[str, Any]:
     )
 
     all_success = all(
-        r.get("success", False) or r.get("status") == "COMPLETED"
+        r.get("success", False) or r.get("status") in ("COMPLETED", "COMPLETED_LOCAL")
         for r in workflow_results["workflows"].values()
     )
     workflow_results["overall_status"] = "SUCCESS" if all_success else "PARTIAL_SUCCESS"

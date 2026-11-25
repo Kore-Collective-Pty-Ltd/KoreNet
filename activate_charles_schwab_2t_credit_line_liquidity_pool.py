@@ -1321,7 +1321,9 @@ class CharlesSchwabFacilityOrchestrator:
             ],
             ["Overdraft ID:", self.overdraft_id],
             ["Overdraft Limit:", format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)],
-            ["Status:", "ACTIVE"],
+            # W19-MICRO truthNote: was hardcoded "ACTIVE" — no Schwab/bank
+            # activation evidence exists; fail closed.
+            ["Status:", "UNVERIFIED"],
         ]
         credit_table = Table(credit_data, colWidths=[2 * inch, 4.5 * inch])
         credit_table.setStyle(
@@ -1347,7 +1349,9 @@ class CharlesSchwabFacilityOrchestrator:
                 "Available Balance:",
                 format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY),
             ],
-            ["Status:", "ACTIVE"],
+            # W19-MICRO truthNote: was hardcoded "ACTIVE" — pool creation was
+            # never evidenced by the liquidity API; fail closed.
+            ["Status:", "UNVERIFIED"],
         ]
         pool_table = Table(pool_data, colWidths=[2 * inch, 4.5 * inch])
         pool_table.setStyle(

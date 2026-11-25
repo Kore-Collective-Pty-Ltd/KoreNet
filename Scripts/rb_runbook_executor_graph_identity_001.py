@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 # W17-TRUTH: asserted payment/settlement statuses in operator/report
 # output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
@@ -321,7 +328,7 @@ def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
         )
         require(run(["kubectl", "-n", NAMESPACE, "rollout", "status", f"deployment/{DEPLOYMENT}", "--timeout=300s"], 330), "executor rollout")
         evidence = verify(identity_record, issuer, graph_sp["id"])
-        return {"status": "COMPLETED", "plan": plan, "evidence": evidence}
+        return {"status": "COMPLETED_LOCAL", "plan": plan, "evidence": evidence}
     except Exception as error:
         if previous_env:
             run(["kubectl", "-n", NAMESPACE, "set", "env", f"deployment/{DEPLOYMENT}", f"{ENV_NAME}={previous_env}"])

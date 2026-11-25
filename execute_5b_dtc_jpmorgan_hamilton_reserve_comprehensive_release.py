@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 5B USD DTC JP MORGAN → HAMILTON RESERVE COMPREHENSIVE RELEASE WORKFLOW
 =======================================================================
@@ -1219,7 +1225,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1309,7 +1315,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1384,7 +1390,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1513,7 +1519,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("  Initializing Orchestrator Session...")
         init_result = {
             "phase": "INITIALIZATION",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "session_id": self.orchestrator_session_id,
             "workflow_type": "COMPREHENSIVE_DTC_RELEASE",
             "components": ["ESCROW", "ROUTER", "VAULT", "ULL", "GFO"],
@@ -1533,7 +1539,7 @@ class FiveBillionDTCComprehensiveRelease:
         for wf_name in completed_workflows:
             phase_result = {
                 "phase": wf_name,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             orchestrator["phases"].append(phase_result)
@@ -1543,7 +1549,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("  Finalizing Orchestrator Session...")
         finalize_result = {
             "phase": "FINALIZATION",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "phases_completed": len(orchestrator["phases"]),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1621,27 +1627,27 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": 1,
                 "type": "SWIFT_GPI_MESSAGE",
                 "rail": "SWIFT_GPI",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "step": 2,
                 "type": "FEDWIRE_SETTLEMENT",
                 "rail": "FEDWIRE",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "step": 3,
                 "type": "CHIPS_CLEARING",
                 "rail": "CHIPS",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "step": 4,
                 "type": "LEDGER_UPDATE",
                 "rail": "KORENET_LEDGER",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
-            {"step": 5, "type": "ULL_BROADCAST", "rail": "ULL", "status": "COMPLETED"},
+            {"step": 5, "type": "ULL_BROADCAST", "rail": "ULL", "status": "UNCONFIRMED"},
         ]
 
         router["routing_path"] = routing_path
@@ -1708,7 +1714,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "phase": i,
                 "name": phase_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
                     :16
@@ -1943,7 +1949,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             if step_name == "BENEFICIARY_CREDIT_VERIFICATION":
@@ -2171,7 +2177,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "operation_name": operation["name"],
                 "operation_id": op_id,
                 "description": operation["description"],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "is_tail_operation": operation["is_tail"],
                 "lick_signature": lick_sig,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -3329,7 +3335,7 @@ class FiveBillionDTCComprehensiveRelease:
             state_result = {
                 "state": state,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             apo_pipeline["states"].append(state_result)

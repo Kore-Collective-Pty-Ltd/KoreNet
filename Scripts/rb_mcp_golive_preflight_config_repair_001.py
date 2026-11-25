@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Repair the mcp-golive PNR preflight configuration under runbook governance."""
 
 from __future__ import annotations
@@ -259,7 +266,7 @@ def execute_repair(parameters: dict[str, Any]) -> dict[str, Any]:
         "mcp-golive PNR preflight configuration repair completed",
         observed=expected,
     )
-    return {"status": "COMPLETED", "previous": previous, "observed": expected}
+    return {"status": "COMPLETED_LOCAL", "previous": previous, "observed": expected}
 
 
 def main() -> int:
