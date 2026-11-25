@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class EnterpriseController : ControllerBase
     {
         private readonly IEnterpriseFeatureService _enterpriseService;

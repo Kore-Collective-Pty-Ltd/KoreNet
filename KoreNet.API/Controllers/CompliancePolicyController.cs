@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/compliance")]
+    [Authorize]
     public class CompliancePolicyController : ControllerBase
     {
         private readonly ICompliancePolicyService _service;

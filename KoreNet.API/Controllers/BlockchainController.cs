@@ -17,6 +17,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class BlockchainController : ControllerBase
     {
     private readonly ILogger<BlockchainController> _logger;
@@ -63,7 +64,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("transfer")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteBlockchainTransfer([FromBody] BlockchainTransferRequest request)
         {
             try
