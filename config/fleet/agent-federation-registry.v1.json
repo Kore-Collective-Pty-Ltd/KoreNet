@@ -1496,7 +1496,9 @@
     {
       "slug": "eternal-dragon-kingdom",
       "displayName": "Eternal Dragon Kingdom",
-      "aliases": [],
+      "aliases": [
+        "eternal-dragon"
+      ],
       "names": [
         "Eternal Dragon Kingdom"
       ],
@@ -1921,7 +1923,9 @@
     {
       "slug": "inspector-gadget",
       "displayName": "Inspector Gadget",
-      "aliases": [],
+      "aliases": [
+        "inspectorgadget"
+      ],
       "names": [
         "Inspector Gadget"
       ],
