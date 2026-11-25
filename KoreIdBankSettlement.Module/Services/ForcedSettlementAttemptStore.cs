@@ -1,29 +1,40 @@
 using System.Text.Json;
 using KoreIdBankSettlement.Module.Config;
 using KoreIdBankSettlement.Module.Models;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace KoreIdBankSettlement.Module.Services;
 
+/// <summary>
+/// Azure SQL Server implementation of <see cref="IForcedSettlementAttemptStore"/>.
+/// Persists forced settlement attempts to koreid_control.forced_settlement_attempts
+/// on the managed Azure SQL estate (was PostgreSQL/koreid_control on korenetprog).
+/// Idempotent insert preserves the former ON CONFLICT (correlation_id) DO NOTHING
+/// semantics via a unique-violation swallow.
+/// </summary>
 public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedSettlementAttemptStore
 {
     public async Task StartAsync(ForceBankSettlementRequest request, CancellationToken ct)
     {
         const string sql = """
-            INSERT INTO koreid_control.forced_settlement_attempts
-                (correlation_id, idempotency_key, kore_id, requested_by, bank_name,
-                 bank_request_reference, settlement_rail, operator_notes, sovereign_override,
-                 status, requested_at_utc, created_at_utc)
-            VALUES
-                (@correlation_id, @idempotency_key, @kore_id, @requested_by, @bank_name,
-                 @bank_request_reference, @settlement_rail, @operator_notes, @sovereign_override,
-                 'STARTED', @requested_at_utc, NOW() AT TIME ZONE 'utc')
-            ON CONFLICT (correlation_id) DO NOTHING;
+            BEGIN TRY
+                INSERT INTO koreid_control.forced_settlement_attempts
+                    (correlation_id, idempotency_key, kore_id, requested_by, bank_name,
+                     bank_request_reference, settlement_rail, operator_notes, sovereign_override,
+                     status, requested_at_utc, created_at_utc)
+                VALUES
+                    (@correlation_id, @idempotency_key, @kore_id, @requested_by, @bank_name,
+                     @bank_request_reference, @settlement_rail, @operator_notes, @sovereign_override,
+                     'STARTED', @requested_at_utc, SYSUTCDATETIME());
+            END TRY
+            BEGIN CATCH
+                IF ERROR_NUMBER() NOT IN (2601, 2627) THROW;
+            END CATCH;
             """;
 
-        await using var connection = new NpgsqlConnection(config.AttemptLogConnectionString);
+        await using var connection = new SqlConnection(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new SqlCommand(sql, connection);
         command.Parameters.AddWithValue("correlation_id", request.CorrelationId);
         command.Parameters.AddWithValue("idempotency_key", request.IdempotencyKey);
         command.Parameters.AddWithValue("kore_id", request.KoreId);
@@ -43,14 +54,14 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
         const string sql = """
             UPDATE koreid_control.forced_settlement_attempts
             SET status = @status,
-                result_json = CAST(@result_json AS jsonb),
-                completed_at_utc = NOW() AT TIME ZONE 'utc'
+                result_json = @result_json,
+                completed_at_utc = SYSUTCDATETIME()
             WHERE correlation_id = @correlation_id;
             """;
 
-        await using var connection = new NpgsqlConnection(config.AttemptLogConnectionString);
+        await using var connection = new SqlConnection(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new SqlCommand(sql, connection);
         command.Parameters.AddWithValue("status", status);
         command.Parameters.AddWithValue("result_json", JsonSerializer.Serialize(result));
         command.Parameters.AddWithValue("correlation_id", request.CorrelationId);
