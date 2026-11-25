@@ -410,6 +410,32 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
     }
 
     [Fact]
+    public async Task Certificate_proof_references_external_not_internal_evidence()
+    {
+        var graph = _f.Get<IFinalityEvidenceGraph>();
+        var corr = KsscpFixture.Correlation();
+        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var internalCredit = await graph.AppendAsync(KsscpFixture.Evidence(koreId,
+            TruthDimension.BeneficiaryCredit, EvidenceClass.H), corr);
+        foreach (var (dim, cls) in new[]
+        {
+            (TruthDimension.SourceFunds, EvidenceClass.B), (TruthDimension.Debit, EvidenceClass.B),
+            (TruthDimension.RailTransport, EvidenceClass.E), (TruthDimension.DestinationReception, EvidenceClass.F),
+            (TruthDimension.BankAcceptance, EvidenceClass.F), (TruthDimension.DestinationLedger, EvidenceClass.B),
+            (TruthDimension.CorePosting, EvidenceClass.B), (TruthDimension.BeneficiaryCredit, EvidenceClass.C),
+            (TruthDimension.SettlementAssetMovement, EvidenceClass.A), (TruthDimension.Nostro, EvidenceClass.D),
+            (TruthDimension.SuspenseClear, EvidenceClass.B), (TruthDimension.Reconciliation, EvidenceClass.C)
+        })
+            await graph.AppendAsync(KsscpFixture.Evidence(koreId, dim, cls), corr);
+        var chain = await graph.GetChainAsync(koreId);
+        var externalCredit = chain.Single(e => e.Dimension == TruthDimension.BeneficiaryCredit && e.IsExternal);
+        var certificate = await _f.Get<IFinalityCertificateService>()
+            .IssueAsync(koreId, "1.00", "ZAR", "ZA", "RTGS");
+        certificate.BeneficiaryCreditProof.Should().Be(externalCredit.EvidenceHash);
+        certificate.BeneficiaryCreditProof.Should().NotBe(internalCredit.EvidenceHash);
+    }
+
+    [Fact]
     public async Task Ledger_observation_and_late_reconciliation_do_not_prove_account_delivery()
     {
         var graph = _f.Get<IFinalityEvidenceGraph>();
