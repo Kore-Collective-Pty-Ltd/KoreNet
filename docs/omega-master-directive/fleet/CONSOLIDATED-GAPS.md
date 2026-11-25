@@ -435,6 +435,37 @@ Six parallel streams; reports `W11-*.md` in this directory.
 - `fix_production_authentication.py` has two full script copies;
   de-duplication deferred (copy-1 import is load-bearing).
 
+## Wave-12 remediation (commit `879d392a48`)
+
+Five parallel streams; reports `W12-*.md` + `W12-UNWIRED-MONEY-DISPATCHERS.txt`.
+
+**Closed:**
+- **Syntax sweep**: 4,798 files scanned; **375 scripts repaired** — the
+  repo-wide `submit_to_production_rail` dedent bug (374
+  return-outside-function + 1 silent-semantic variant). All compile.
+- **Banking rails transport**: `__init_subclass__` wraps every connector
+  `initiate_payment` in durable PaymentGuard (~20 connectors); ambiguous
+  re-POST double-dispatch hole closed; aceudo GAB h2h claimed.
+- Overdraft de-fabrication complete (24 files); treasury rails stack
+  `success` no longer always-True; bank_onboarding compat stubs rebuilt
+  to .NET-parity derived values (7/7 tests); 6 PDF generators fixed.
+- **Final audit**: definitive matrix — 198 wired / 996 verified
+  non-dispatch / **1,046 unwired money dispatchers itemized**
+  (W12-UNWIRED-MONEY-DISPATCHERS.txt); 15 trillion-dollar-class
+  dispatchers wired + 5 de-fabricated this wave.
+
+**Remaining (W13+):**
+- ~990 root `execute_*` scripts share the identical
+  `submit_to_production_rail`→`/v1/payments/settle` template — bulk
+  wiring feasible, needs batched verified passes.
+- ~640 money-context files retain COMPLETED/SETTLED/SPENDABLE literals.
+- 33 services/+korenet_infrastructure files need dispatch-semantics review.
+- `execute_real_sunnex_alpha_refinery_level34_traces.py` duplicate-arg
+  SyntaxError (different defect); `execute_stanbic_uganda_sunex_*`
+  commented-block NameError; FNB sugar-creek dedent-orphan defect.
+- `hydrate_nostro` fallback `success: True`; `_http_post_form` token
+  double-post (harmless); ~940 PDF-truth residual files.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
