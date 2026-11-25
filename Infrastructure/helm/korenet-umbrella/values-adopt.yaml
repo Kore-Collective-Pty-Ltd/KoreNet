@@ -22741,8 +22741,9 @@ wise:
   - name: FABRIC_GATEWAY_CREDENTIAL_SECRET_REF
     value: korenet-secrets/fabric-gateway-credential
   image:
-    digest: sha256:c6b17440f329907398c54e31313a5953b250be63bbef683947a8901953f264e9
+    digest: sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3
     repository: korenetsacr.azurecr.io/wise-portal
+    tag: "7.7.7"
   readinessProbe:
     failureThreshold: 3
     httpGet:
