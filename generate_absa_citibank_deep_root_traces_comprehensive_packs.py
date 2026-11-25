@@ -275,7 +275,7 @@ def generate_deep_root_trace(
             "component": gpi_hub,
             "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
-            "details": "GPI tracking confirmed - ACSC status",
+            "details": "GPI tracking UNCONFIRMED - ACSC UNVERIFIED",
             "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
             "gpi_tracker": f"https://gpi.swift.com/tracker/{transfer['uetr']}",
             "hash": hashlib.sha256(f"L9-{transfer['uetr']}-GPI".encode()).hexdigest()[
@@ -365,7 +365,7 @@ def generate_deep_root_trace(
             "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Final GPI confirmation received - Settlement Complete",
-            "gpi_final_status": "ACSC",
+            "gpi_final_status": "UNVERIFIED",
             "settlement_confirmation": "UNCONFIRMED",
             "hash": hashlib.sha256(
                 f"L15-{transfer['uetr']}-FINAL".encode()
@@ -602,7 +602,7 @@ def generate_comprehensive_document_pack(
             "status": "NOT CREDITED",
         },
         {
-            "event": "SETTLEMENT_CONFIRMED",
+            "event": "SETTLEMENT_UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
             "actor": "GPI_TRACKER",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
@@ -668,7 +668,7 @@ def generate_comprehensive_document_pack(
         "settlementType": transfer["settlement_type"],
         "settlementStatus": "NOT_EVIDENCED",
         "settlementTimestamp": timestamp.isoformat(),
-        "gpiStatus": "ACSC",
+        "gpiStatus": "UNVERIFIED",
         "creditConfirmation": "UNCONFIRMED",
         "bankAcknowledgment": "UNVERIFIED",
     }

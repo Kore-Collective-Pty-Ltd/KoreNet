@@ -1445,7 +1445,7 @@ def generate_payment_txt(
     add(f"  Payment Amount:        {format_amount(amount, currency)}")
     add(f"  Document Hash:         {doc_hash}")
     add()
-    add(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT DOCUMENT':^{w-4}}")
+    add(f"  {'BANK SEAL APPLIED - UNVERIFIED PAYMENT DOCUMENT':^{w-4}}")
     add(
         f"  {'This document is issued by First National Bank and is verifiable.':^{w-4}}"
     )
@@ -1621,7 +1621,7 @@ def main() -> None:
     summary_lines.append(f"  Reg. No:            {FNB_BANK['registration']}")
     summary_lines.append(f"  FSP:                {FNB_BANK['fsp_number']}")
     summary_lines.append(f"  Document Hash:      {summary_hash}")
-    summary_lines.append(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT SUMMARY':^96}")
+    summary_lines.append(f"  {'BANK SEAL APPLIED - UNVERIFIED PAYMENT SUMMARY':^96}")
     summary_lines.append("*" * 100)
 
     summary_filepath = os.path.join(

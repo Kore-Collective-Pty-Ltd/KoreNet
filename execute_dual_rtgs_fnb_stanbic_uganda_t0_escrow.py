@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 Execute Dual RTGS Telegraphic Transfers with T+0 Escrow Settlement
@@ -593,9 +597,9 @@ def generate_comprehensive_documentation(
                 "master_vault_sync": "COMPLETED",
                 "ull_broadcast": "COMPLETED",
                 "pairing_reinstatement": "COMPLETED",
-                "settlement_confirmation": "CONFIRMED",
-                "posting_status": "POSTED_AND_SETTLED",
-                "workflow_status": "FULLY_CONCLUDED",
+                "settlement_confirmation": "UNCONFIRMED",
+                "posting_status": "UNCONFIRMED",
+                "workflow_status": "NOT_EVIDENCED",
                 "force_ack": "ENABLED",
                 "force_release": "ENABLED",
                 "release_to_customer": "IMMEDIATE",

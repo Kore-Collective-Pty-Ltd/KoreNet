@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -982,7 +983,7 @@ class BarclaysBlanketLiftKIPResync:
                     "api_response": result,
                 }
             )
-            logger.info(f"  {target}: DELIVERED")
+            logger.info(f"  {target}: UNVERIFIED")
 
         return {
             "broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:12].upper()}",

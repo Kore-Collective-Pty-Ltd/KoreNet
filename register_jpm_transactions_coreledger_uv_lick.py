@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -148,7 +156,7 @@ JPM_TRANSACTIONS = [
         "ledger_entry_id": "LED-DEB-CB5DA531CDD9",
         "credit_ledger_entry_id": "LED-CRE-EFC628B36425",
         "settlement_status": "UNCONFIRMED",
-        "apo_state": "AVAILABLE_SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "release_id": "REL-20251216120647-F1C33CC9",
         "settlement_tx_id": "KESF-20251216-4e2b072c6bd343e08dfa3930b0aeb4a2",
         "compliance_cert": "CC-20251216-D877D770",
@@ -174,7 +182,7 @@ JPM_TRANSACTIONS = [
         "ledger_entry_id": "LED-DEB-87EF3F3531BD",
         "credit_ledger_entry_id": "LED-CRE-699D6A1986E1",
         "settlement_status": "UNCONFIRMED",
-        "apo_state": "AVAILABLE_SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "release_id": "REL-20251216134818-3112797D",
         "settlement_tx_id": "KESF-20251216-bd25fd3f39bb47339a812ad491e86aa1",
         "compliance_cert": "CC-20251216-2E0051C7",
@@ -233,7 +241,7 @@ class CoreLedgerVisibilityResult:
     # Visibility Status
     coreledger_registered: bool = False
     coreledger_sync_id: str = ""
-    apo_visibility_state: str = "SPENDABLE"
+    apo_visibility_state: str = "NOT_EVIDENCED"
     apo_state_history: List[str] = field(default_factory=list)
 
     # LICK Authentication
@@ -512,7 +520,7 @@ class CoreLedgerUVLICKService:
 
         # Elevate APO visibility through all states
         result.apo_state_history = self._elevate_apo_visibility(tx_data, result)
-        result.apo_visibility_state = "SPENDABLE"
+        result.apo_visibility_state = "NOT_EVIDENCED"
         result.visibility_elevation_timestamp = datetime.now(timezone.utc).isoformat()
 
         # Broadcast to ULL networks

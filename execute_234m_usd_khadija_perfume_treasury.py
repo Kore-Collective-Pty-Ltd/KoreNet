@@ -815,12 +815,12 @@ def main():
             },
             {
                 "sequence": 10,
-                "event": "SETTLEMENT_COMPLETE",
+                "event": "SETTLEMENT_UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                "details": "T+0 settlement complete - Funds SPENDABLE",
+                "details": "T+0 settlement UNCONFIRMED - Funds NOT_EVIDENCED",
             },
         ],
-        "final_status": "SETTLEMENT_COMPLETE",
+        "final_status": "SETTLEMENT_UNCONFIRMED",
         "funds_status": "NOT_EVIDENCED",
     }
 

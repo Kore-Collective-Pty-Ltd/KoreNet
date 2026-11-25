@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -414,7 +415,7 @@ def phase2_force_release_beneficiary_ledger(
         "forceReleaseId": release_id,
         "forcePostingId": posting_id,
         "commonAccountStatus": "FORCE_DISSOLVED",
-        "beneficiaryLedgerStatus": "FORCE_POSTED",
+        "beneficiaryLedgerStatus": "FORCE_POST_UNCONFIRMED",
         "accountNumber": BENEFICIARY["account_number"],
         "accountName": BENEFICIARY["account_holder"],
         "bank": BENEFICIARY["bank_name"],
@@ -519,7 +520,7 @@ def phase3_force_override_auth_ack_gfo(
             print(f"    Result ID: {op_result_id}")
             for sys_name in BROADCAST_SYSTEMS:
                 ack_id = f"ACK-{uuid.uuid4().hex[:8].upper()}"
-                print(f"    [{ack_id}] {sys_name}: FORCE-DELIVERED / ACK-POSITIVE")
+                print(f"    [{ack_id}] {sys_name}: FORCE-UNVERIFIED / ACK-POSITIVE")
         elif op_name == "FORCED_BLOCKCHAIN_ANCHOR":
             anchor_hash = hashlib.sha256(
                 f"GFO_ANCHOR:{gfo_id}:{TRANSFER_ID}:{KORE_ID}:{UETR}:{ts_str}".encode()
@@ -703,7 +704,7 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
     for sys_name in BROADCAST_SYSTEMS:
         ack_id = f"ACK-{uuid.uuid4().hex[:8].upper()}"
         broadcast_acks[sys_name] = ack_id
-        print(f"    [{ack_id}] {sys_name}: FORCE-DELIVERED / ACK-POSITIVE")
+        print(f"    [{ack_id}] {sys_name}: FORCE-UNVERIFIED / ACK-POSITIVE")
 
     return {
         "phase": "KIP_RESYNC_POST_GFO",

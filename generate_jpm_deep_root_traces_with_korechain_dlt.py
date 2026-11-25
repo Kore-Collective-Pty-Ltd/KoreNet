@@ -411,7 +411,7 @@ def generate_deep_root_trace(tx_data: Dict[str, Any]) -> Dict[str, Any]:
             "monitoring_points": [
                 {
                     "point": "VAULT_EXIT",
-                    "status": "FUNDS_RELEASED",
+                    "status": "FUNDS_RELEASE_UNCONFIRMED",
                     "timestamp": (timestamp - timedelta(seconds=3)).isoformat(),
                 },
                 {

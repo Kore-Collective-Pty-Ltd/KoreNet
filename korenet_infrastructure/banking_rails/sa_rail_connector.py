@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet South Africa Banking Rail Connector
 
@@ -779,7 +784,7 @@ class SARailConnector(BankingRailConnector):
                 "sarb_reference": payment.sarb_reference,
             },
             "settlement": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "date": payment.settlement_date,
                 "method": (
                     "SAMOS RTGS"

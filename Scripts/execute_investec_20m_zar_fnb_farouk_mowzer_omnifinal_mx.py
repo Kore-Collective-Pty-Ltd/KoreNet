@@ -33,6 +33,14 @@ Workflow:
 9. Deep Route Trace Downstream (levels 3-5) with UETR visibility enforcement
 10. Generate Pay Pack PDF v7.7.7 LOCKED TEMPLATE
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import hashlib
 import hmac
@@ -928,7 +936,7 @@ def execute_universal_settlement(
                 logger.info("Universal Settlement executed successfully")
                 return {
                     "success": True,
-                    "status": result.get("status", "SETTLED"),
+                    "status": result.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
                     "settlement_time": result.get(
                         "settlementTime",
                         datetime.now(timezone.utc).isoformat(),

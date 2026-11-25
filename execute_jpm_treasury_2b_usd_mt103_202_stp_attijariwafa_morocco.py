@@ -1308,7 +1308,7 @@ def force_local_post() -> Dict[str, Any]:
         logger.debug(f"Force local post API call: {e}")
 
     result = {
-        "status": "FORCE_POSTED",
+        "status": "FORCE_POST_UNCONFIRMED",
         "posting_id": f"FLP-{uuid.uuid4().hex[:12].upper()}",
         "trn": TRN,
         "uetr": UETR,
