@@ -432,7 +432,7 @@ results = {
             "visible": True,
             "dependable": True,
             "available": True,
-            "spendable": True,
+            "spendable": False,
         },
         "settlementConfirmation": {
             "debitConfirmed": True,

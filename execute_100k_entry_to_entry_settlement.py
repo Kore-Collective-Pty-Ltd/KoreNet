@@ -910,7 +910,7 @@ class EntryToEntrySettlement:
                 "finality_timestamp": datetime.datetime.now(
                     datetime.timezone.utc
                 ).isoformat(),
-                "irrevocable": True,
+                "irrevocable": False,
                 "certification": f"Transaction {self.trn} marked as Bank-Final",
             }
 

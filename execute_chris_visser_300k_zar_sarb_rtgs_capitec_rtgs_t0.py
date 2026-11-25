@@ -1392,7 +1392,7 @@ class ChrisVisser300KZARSarbRtgsCapitecRtgsExecutor:
                 "role": signatory["role"],
                 "signature": signature,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "verified": True,
+                "verified": False,
             }
             logger.info(
                 f"  {signatory['name']} ({signatory['role']}): SIGNED - {signature[:16]}..."

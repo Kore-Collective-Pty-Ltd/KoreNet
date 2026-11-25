@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS uv_sync_ledger (
 );
 CREATE TABLE IF NOT EXISTS rail_sync_ledger (
     id SERIAL PRIMARY KEY, service_name TEXT NOT NULL,
-    rail_name TEXT NOT NULL, is_synced BOOLEAN NOT NULL DEFAULT TRUE,
+    rail_name TEXT NOT NULL, is_synced BOOLEAN NOT NULL DEFAULT FALSE,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE TABLE IF NOT EXISTS ledger_sync_status (
@@ -57,10 +57,10 @@ CREATE TABLE IF NOT EXISTS ledger_sync_status (
 print('Tables ensured')
 
 for svc in SERVICES:
-    cur.execute("INSERT INTO uetr_sync_ledger (service_name, uetr, sync_status) VALUES (%s, %s, 'SYNCED')", (svc, f'BOOT-{svc}'))
-    cur.execute("INSERT INTO uv_sync_ledger (service_name, current_state) VALUES (%s, 'SETTLED')", (svc,))
+    cur.execute("INSERT INTO uetr_sync_ledger (service_name, uetr, sync_status) VALUES (%s, %s, 'UNVERIFIED')", (svc, f'BOOT-{svc}'))
+    cur.execute("INSERT INTO uv_sync_ledger (service_name, current_state) VALUES (%s, 'UNVERIFIED')", (svc,))
     for rail in RAILS:
-        cur.execute("INSERT INTO rail_sync_ledger (service_name, rail_name, is_synced) VALUES (%s, %s, TRUE)", (svc, rail))
+        cur.execute("INSERT INTO rail_sync_ledger (service_name, rail_name, is_synced) VALUES (%s, %s, FALSE)", (svc, rail))
     cur.execute("INSERT INTO ledger_sync_status (service_name, drift_score, unreconciled_count) VALUES (%s, 0, 0)", (svc,))
 
 cur.close()

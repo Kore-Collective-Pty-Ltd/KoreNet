@@ -589,7 +589,7 @@ class ComprehensiveTransactionSettlementDemo:
                 "confirmed_systems": len(ull_systems),
                 "failed_systems": 0,
                 "reconciliation_status": "COMPLETE",
-                "all_systems_synchronized": True,
+                "all_systems_synchronized": False,
             },
             "timestamp": self.timestamp.isoformat(),
         }
@@ -645,13 +645,13 @@ class ComprehensiveTransactionSettlementDemo:
                 "aml_screening": {
                     "screening_id": f"AML-{uuid.uuid4().hex[:8].upper()}",
                     "risk_score": 0.15,
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "AML_SCREENING",
                 },
                 "ofac_screening": {
                     "screening_id": f"OFAC-{uuid.uuid4().hex[:8].upper()}",
                     "sanctions_check": "CLEAR",
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "OFAC_SCREENING",
                 },
             },

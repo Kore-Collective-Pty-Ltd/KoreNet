@@ -1554,13 +1554,13 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "settlement_id": t.settlement_id,
             "settlement_type": "T+0",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
-            "finality": "ACHIEVED",
+            "finality": "UNVERIFIED",
             "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "fund_location": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         ptc_steps.append(settlement_conf)
-        print(f"       Settlement: SETTLED_IRREVOCABLE (T+0)")
+        print(f"       Settlement: UNCONFIRMED")
         print(f"       APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
 
         t.results["post_transfer_completion"] = {
@@ -1661,12 +1661,12 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "layerSettlement": [
-                {"layer": 1, "name": "VALIDATION", "settled": True},
+                {"layer": 1, "name": "VALIDATION", "settled": False},
                 {"layer": 2, "name": "SETTLEMENT", "settled": False},
-                {"layer": 3, "name": "LEDGER", "settled": True},
-                {"layer": 4, "name": "RECONCILIATION", "settled": True},
-                {"layer": 5, "name": "EXECUTION", "settled": True},
-                {"layer": 6, "name": "INTEGRATION", "settled": True},
+                {"layer": 3, "name": "LEDGER", "settled": False},
+                {"layer": 4, "name": "RECONCILIATION", "settled": False},
+                {"layer": 5, "name": "EXECUTION", "settled": False},
+                {"layer": 6, "name": "INTEGRATION", "settled": False},
             ],
             "ullBroadcast": "COMPLETE",
             "releasedAt": datetime.now(timezone.utc).isoformat(),

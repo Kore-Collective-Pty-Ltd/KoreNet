@@ -660,12 +660,12 @@ KoreID: {data['kore_id']}
                 "reference": f"{payment_id}-{step}-{uuid.uuid4().hex[:8].upper()}",
             }
             results.append(step_result)
-            logger.info(f"   Settlement Step: {step} - COMPLETED")
+            logger.info(f"   Settlement Step: {step} - UNCONFIRMED")
 
         settlement_result = {
             "payment_id": payment_id,
             "settlement_mode": "T+0",
-            "finality": "INTRADAY_FINALITY_ACHIEVED",
+            "finality": "UNVERIFIED",
             "steps": results,
             "completion_timestamp": dt.now(timezone.utc).isoformat(),
         }
@@ -910,18 +910,18 @@ KoreID: {data['kore_id']}
                 "signatory": signatory,
                 "signature": lick_signature,
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(f"   {signatory}: {lick_signature[:16]}...")
 
         data["digital_signatures"] = signatures
 
         return {
-            "status": "completed",
+            "status": "COMPLETED_LOCAL",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
-            "digital_notarization": "completed",
+            "verification_status": "UNVERIFIED",
+            "digital_notarization": "UNVERIFIED",
         }
 
     def generate_compliance_data(self, payment_id: str) -> Dict:
@@ -1263,7 +1263,7 @@ KoreID: {data['kore_id']}
             ["Status", "EXECUTED_AND_SETTLED"],
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Settlement Mode", "T+0 (Same-day)"],
-            ["Finality", "INTRADAY_FINALITY_ACHIEVED"],
+            ["Finality", "UNVERIFIED"],
         ]
         summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
         summary_table.setStyle(
@@ -1718,7 +1718,7 @@ LEVEL 4 - SETTLEMENT
 LEVEL 5 - CONFIRMATION
 - Sentinel confirmation: {self.sentinel_states.get(payment_id, SentinelMonitoringState(payment_id, '', '')).sentinel_trace_id}
 - Blockchain anchor: {release_codes.get('verification_hash', 'N/A')}
-- Finality: INTRADAY_FINALITY_ACHIEVED"""
+- Finality: UNVERIFIED"""
         story.append(
             Paragraph(hb_trace_text.replace("\n", "<br/>"), styles["KoreCode"])
         )
@@ -1789,7 +1789,7 @@ Settlement Status:
 - Posting: POSTED
 - Settlement: SETTLED
 - Availability: AVAILABLE
-- Finality: INTRADAY_FINALITY_ACHIEVED
+- Finality: UNVERIFIED
 
 Funds are now POSTED, SETTLED, and AVAILABLE in the beneficiary account."""
         story.append(

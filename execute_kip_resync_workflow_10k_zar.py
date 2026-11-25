@@ -523,9 +523,9 @@ def step6_generate_release_notes(
             "immutableRecord": True,
         },
         "fundsStatus": {
-            "released": True,
+            "released": False,
             "visible": True,
-            "spendable": True,
+            "spendable": False,
             "beneficiaryAccount": transfer_data["transfer"]["beneficiary"][
                 "accountNumber"
             ],

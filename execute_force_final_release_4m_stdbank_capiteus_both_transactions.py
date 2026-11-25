@@ -1218,7 +1218,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
                 "layer": layer_num,
                 "name": layer_name,
                 "description": layer_desc,
-                "settled": True,
+                "settled": False,
                 "force_mode": True,
                 "settlement_hash": layer_hash,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1648,14 +1648,14 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             "settlement_id": txn.settlement_id,
             "settlement_type": "T+0 SAMOS RTGS",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
-            "finality": "ACHIEVED",
+            "finality": "UNVERIFIED",
             "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "fund_location": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         print(f"    Settlement ID: {txn.settlement_id}")
-        print(f"    Status: FORCE_SETTLED_IRREVOCABLE")
-        print(f"    Finality: ACHIEVED")
+        print(f"    Status: UNCONFIRMED")
+        print(f"    Finality: UNVERIFIED")
         print(f"    Fund Location: {settlement_conf['fund_location']}")
 
         txn.results["force_final_release"] = {

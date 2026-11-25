@@ -181,7 +181,7 @@ def run_final_release(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
         (
             "visibility_confirm",
             "/visibility/confirm",
-            {**bp, "confirmed": True, "spendable": _OPERATOR_FUNDS_STATE_FLAGS},
+            {**bp, "confirmed": False, "spendable": _OPERATOR_FUNDS_STATE_FLAGS},
         ),
         (
             "index_force_reset",

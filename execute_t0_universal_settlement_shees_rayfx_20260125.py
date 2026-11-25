@@ -844,7 +844,7 @@ T+0 UNIVERSAL SETTLEMENT
                 "visible": True,
                 "dependable": True,
                 "available": True,
-                "spendable": True,
+                "spendable": False,
             },
             "timestamp": timestamp,
         }

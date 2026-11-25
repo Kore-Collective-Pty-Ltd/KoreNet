@@ -1190,7 +1190,7 @@ def generate_deep_ledger_trace(
         ],
         "verification": {
             "hash": generate_blockchain_hash(f"{kore_id}-{level}"),
-            "verified": True,
+            "verified": False,
         },
     }
 

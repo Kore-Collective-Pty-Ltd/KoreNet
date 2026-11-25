@@ -496,7 +496,7 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                 "pre_settlement_balance": transaction_data.get("amount", 0) * 0.95,
                 "post_settlement_balance": transaction_data.get("amount", 0),
                 "variance": 0.0,
-                "reconciled": True,
+                "reconciled": False,
                 "last_updated": self.timestamp.isoformat(),
             }
 

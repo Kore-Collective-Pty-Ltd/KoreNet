@@ -1082,7 +1082,7 @@ class ComprehensiveDocumentGenerator:
             },
             "regulatory_compliance": {
                 "pacs_008_compliant": True,
-                "sarb_compliant": True,
+                "sarb_compliant": False,
                 "fatf_compliant": True,
             },
             "issued_at": datetime.now(timezone.utc).isoformat(),
