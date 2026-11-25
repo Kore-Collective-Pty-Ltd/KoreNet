@@ -1,0 +1,81 @@
+name: MQSGA independent release handoff
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Verify predeployment or postdeployment signed review
+        type: choice
+        options: [pre, post]
+        required: true
+      evidence_run_id:
+        description: GitHub Actions run ID holding independently signed evidence
+        type: string
+        required: true
+      artifact_name:
+        description: Evidence artifact name
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mqsga-independent-${{ inputs.phase }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Independent signed evidence handoff
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: ${{ inputs.phase == 'pre' && 'mqsga-independent-pre' || 'mqsga-independent-post' }}
+    steps:
+      - name: Require protected release branch
+        env:
+          RUN_ID: ${{ inputs.evidence_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_REF_PROTECTED" == true ]]
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$ARTIFACT_NAME" =~ ^[a-zA-Z0-9._-]+$ ]]
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Scripts/mqsga
+            config/supernodes
+      - name: Download signed review package
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.evidence_run_id }}
+          name: ${{ inputs.artifact_name }}
+          path: ${{ runner.temp }}/mqsga-package
+      - name: Verify independent signatures and exact release scope
+        env:
+          MQSGA_RELEASE_AUTHORITY_ID: ${{ vars.MQSGA_RELEASE_AUTHORITY_ID }}
+          MQSGA_INDEPENDENT_AUDITOR_ID: ${{ vars.MQSGA_INDEPENDENT_AUDITOR_ID }}
+          RELEASE_PUBLIC_KEY: ${{ secrets.MQSGA_RELEASE_PUBLIC_KEY_PEM }}
+          AUDITOR_PUBLIC_KEY: ${{ secrets.MQSGA_AUDITOR_PUBLIC_KEY_PEM }}
+          AUDIT_PHASE: ${{ inputs.phase }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$RELEASE_PUBLIC_KEY" && test -n "$AUDITOR_PUBLIC_KEY"
+          printf '%s\n' "$RELEASE_PUBLIC_KEY" > "$RUNNER_TEMP/release.pem"
+          printf '%s\n' "$AUDITOR_PUBLIC_KEY" > "$RUNNER_TEMP/auditor.pem"
+          python3 Scripts/mqsga/verify_independent_handoff.py \
+            --package "$RUNNER_TEMP/mqsga-package" \
+            --commit "$GITHUB_SHA" --phase "$AUDIT_PHASE" \
+            --release-key "$RUNNER_TEMP/release.pem" \
+            --auditor-key "$RUNNER_TEMP/auditor.pem" \
+            --output "$RUNNER_TEMP/mqsga-handoff.json"
+      - name: Publish non-certifying handoff receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqsga-validated-handoff-${{ inputs.phase }}-${{ github.sha }}
+          path: ${{ runner.temp }}/mqsga-handoff.json
+          if-no-files-found: error
+          retention-days: 30
