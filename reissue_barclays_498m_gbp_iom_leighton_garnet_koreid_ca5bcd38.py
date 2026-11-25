@@ -56,6 +56,213 @@ try:
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
+
+# ---------------------------------------------------------------------------
+# W11-VAULT-PAIR — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every
+# state-changing POST below (SSI request, credit-line broadcast, pacs.008
+# webhook transfer, GFO ops, visibility lift, KIP resync, ULL broadcast,
+# vault sync, ledger sync) is claimed on (payment_id, instruction_hash)
+# BEFORE dispatch and finished acknowledged|rejected|indeterminate AFTER.
+# payment_id derives from (script, endpoint, call-site, stable-instruction
+# digest); volatile fields (timestamps, uuids, nonces, signatures,
+# idempotency/trace ids, per-run kore_id/uetr/trn/message/session/release/
+# settlement/pid/token/anchor/cert/uip/remittance identifiers) are stripped
+# so a retry of the SAME economic instruction dedupes while the dual legs
+# and per-target broadcasts get distinct ids. Duplicate -> fail closed (no
+# dispatch); indeterminate -> reconcile, never auto-resubmit. HTTP 2xx is
+# transport acknowledgement only — never settlement or beneficiary-credit
+# evidence.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|uip|trn|message|instruct|session|pid|"
+    r"token|anchor|cert|verif|remit|correlat|monitor|identifier|"
+    r"vault_?id|card_?id|pairing_?id|hash)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+_W11_UUID_VALUE = _w11_re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+_W11_EPOCH_VALUE = _w11_re.compile(r"(?<=-)\d{9,}(?=\D|$)")
+_W11_VOLATILE_NAME = _w11_re.compile(
+    r"(?i)(uetr|\btrn\b|message|session|release|settlement|pid|token|anchor|"
+    r"nonce|tracking|instruct|escrow|cert|verif|remit|correlat|batch|"
+    r"workflow|reference|idempot|timestamp|date|run_?id|transfer_?id|payment)"
+)
+
+
+def _w11_extra_values():
+    out = []
+    for _n, _v in list(globals().items()):
+        if (
+            isinstance(_v, str)
+            and len(_v) >= 8
+            and _W11_VOLATILE_NAME.search(_n)
+        ):
+            out.append(_v)
+    return out
+
+
+def _w11_scrub_str(s):
+    s = _W11_UUID_VALUE.sub("<VOL-UUID>", str(s))
+    s = _W11_EPOCH_VALUE.sub("<VOL-TS>", s)
+    for _v in _w11_extra_values():
+        if _v and _v in s:
+            s = s.replace(_v, "<VOL>")
+    return s
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    if isinstance(obj, str):
+        return _w11_scrub_str(obj)
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": _w11_scrub_str(s[:2000])}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {
+            "u": _w11_scrub_str(str(endpoint).split("?")[0]),
+            "b": _w11_stable(_w11_parse_body(body)),
+        },
+        sort_keys=True,
+        default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{_w11_scrub_str(str(endpoint).split('?')[0])}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = (
+        _post_fn
+        or (_session.post if _session is not None else requests.post)
+    )
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": _w11_scrub_str(s.split("?")[0]),
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+        )
+    elif 400 <= _code < 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
+    else:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+        )
+    return _resp
+
+
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
@@ -2238,25 +2445,39 @@ def request_ssi_upfront() -> Dict[str, Any]:
             },
         ],
         "routing": "DIRECT_BOOK_TRANSFER_NO_PASA",
-        "status": "SSI_CONFIRMED",
+        # W11 de-fabrication: SSI status is derived from the guarded
+        # dispatch outcome below — never asserted before the call returns.
+        "status": "PENDING_DISPATCH",
+        "canonicalEvidenceClass": None,
     }
 
     try:
         url = f"{KORENET_API_URL}/api/v1/ssi/request"
         print(f"[SSI] POST {url}")
-        response = requests.post(
+        response = _w11_post(
             url, headers=headers, data=body_json, timeout=60, verify=True
         )
         print(f"[SSI] Response: {response.status_code}")
         ssi_result["api_status"] = response.status_code
+        ssi_result["status"] = (
+            "DISPATCHED_UNCONFIRMED"
+            if 200 <= response.status_code < 300
+            else "NOT_DISPATCHED"
+        )
+        ssi_result["truthNote"] = (
+            "SSI request dispatch acknowledgement only — settlement "
+            "instruction confirmation requires bank/rail evidence"
+        )
     except Exception as e:
         print(f"[SSI] API call: {e}")
         ssi_result["api_status"] = f"error: {e}"
+        ssi_result["status"] = "UNCONFIRMED"
 
     print(f"  SSI ID: {ssi_result['ssi_id']}")
     print(f"  Routing: {ssi_result['routing']}")
     print(f"  PASA Bypass: {ssi_result['pasa_bypass']}")
     print(f"  Settlement: BOOK_TRANSFER (Direct, No PASA Rail)")
+    print(f"  SSI Status: {ssi_result['status']}")
     return ssi_result
 
 
@@ -2302,32 +2523,49 @@ def broadcast_credit_lines() -> List[Dict[str, Any]]:
             "account_type": beneficiary["account_type"],
             "beneficiary_account": beneficiary["number"],
             "beneficiary_iban": beneficiary["iban"],
-            "status": "BROADCAST_COMPLETED",
+            # W11 de-fabrication: status is derived from the guarded dispatch
+            # outcome below — never asserted before the call returns.
+            "status": "PENDING_DISPATCH",
             "pasa_bypass": True,
             "lick_auth": LICK_VARIANTS,
             "uv_auth": UV_VARIANTS,
             "uip_reference": UIP_REFERENCE,
-            "uetr_visible": True,
+            "uetr_visible": "UNCONFIRMED",
             "timestamp": TIMESTAMP_ISO,
         }
 
         try:
             url = f"{KORENET_API_URL}/api/v1/credit-line/broadcast"
             print(f"[CREDIT LINE] POST {url}")
-            response = requests.post(
+            response = _w11_post(
                 url, headers=headers, data=body_json, timeout=60, verify=True
             )
             print(f"[CREDIT LINE] Response: {response.status_code}")
             result["api_status"] = response.status_code
+            # W11: HTTP 2xx = dispatch acknowledged only; never credit evidence.
+            result["status"] = (
+                "DISPATCHED_UNCONFIRMED"
+                if 200 <= response.status_code < 300
+                else "NOT_DISPATCHED"
+            )
         except Exception as e:
             print(f"[CREDIT LINE] API call: {e}")
             result["api_status"] = f"error: {e}"
+            result["status"] = "NOT_DISPATCHED"
+        result["canonicalEvidenceClass"] = None
+        result["truthNote"] = (
+            "credit-line broadcast is a state-changing dispatch leg recorded "
+            "by PaymentGuard; recipient usability/visibility is UNCONFIRMED "
+            "until bank/rail evidence exists"
+        )
 
+        # W11: credit-line usability claims are UNCONFIRMED until bank/rail
+        # evidence exists — the dispatch payload asserts intent only.
         print(
-            f"[CREDIT LINE] {beneficiary['account_type']} marked: ACTIVE, USABLE, CALLABLE"
+            f"[CREDIT LINE] {beneficiary['account_type']} dispatch outcome: {result['status']}"
         )
         print(f"[CREDIT LINE] PASA Rail: BYPASSED")
-        print(f"[CREDIT LINE] UETR visible to recipient: YES")
+        print(f"[CREDIT LINE] UETR visible to recipient: UNCONFIRMED")
         results.append(result)
 
     return results
@@ -2348,7 +2586,7 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
     )
     print(f"Settlement: {TRANSFER['settlement']}")
     print(f"KoreID: {KORE_ID}")
-    print(f"UETR: {UETR} (36-char, no hyphens, visible to recipient)")
+    print(f"UETR: {UETR} (36-char, no hyphens; recipient visibility UNCONFIRMED)")
     print(f"Format: Omnifinal-MX (ISO 20022 pacs.008.001.08)")
     print(f"PASA Rail: BYPASSED")
     print(f"UIP Reference: {UIP_REFERENCE}")
@@ -2521,28 +2759,47 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
         "kore_orchestrator": True,
         "uip_reference": UIP_REFERENCE,
         "uip_tracking_id": UIP_TRACKING_ID,
-        "uetr_visible_to_recipient": True,
-        "uetr_searchable": True,
-        "status": "PENDING",
+        "uetr_visible_to_recipient": "UNCONFIRMED",
+        "uetr_searchable": "UNCONFIRMED",
+        # W11 de-fabrication: status is derived from the guarded pacs.008
+        # webhook dispatch outcome below — never asserted beforehand.
+        "status": "PENDING_DISPATCH",
+        "canonicalEvidenceClass": None,
         "api_response": None,
     }
 
     try:
         url = f"{KORENET_API_URL}/api/pacs/webhook"
         print(f"\n[TRANSFER] POST {url}")
-        response = requests.post(
+        response = _w11_post(
             url, headers=headers, data=body_json, timeout=120, verify=True
         )
         print(f"[TRANSFER] Response: {response.status_code}")
 
         if response.status_code in (200, 201, 202):
             result = response.json()
-            transfer_result["status"] = result.get("status", "ACCEPTED")
+            # W11: API-returned status is dispatch-level evidence only;
+            # absent a status field do NOT fabricate "ACCEPTED".
+            transfer_result["status"] = result.get(
+                "status", "DISPATCHED_UNCONFIRMED"
+            )
             transfer_result["api_response"] = result
+            transfer_result["canonicalEvidenceClass"] = "TRANSPORT_ACK"
+            transfer_result["truthNote"] = (
+                "pacs.008 webhook acknowledgement is dispatch evidence only; "
+                "dual-leg settlement and beneficiary credit require "
+                "bank/rail confirmation"
+            )
             print(f"[TRANSFER] Transfer accepted: {result.get('transferId', 'N/A')}")
         else:
             print(
                 f"[TRANSFER] API returned {response.status_code}: {response.text[:500]}"
+            )
+            # W11: non-2xx is not settlement evidence — derive honestly.
+            transfer_result["status"] = (
+                "REJECTED"
+                if 400 <= response.status_code < 500
+                else "UNCONFIRMED"
             )
             transfer_result["api_response"] = {
                 "error": response.text[:500],
@@ -2551,12 +2808,13 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
     except Exception as e:
         print(f"[TRANSFER] API call error: {e}")
         transfer_result["api_response"] = {"error": str(e)}
+        transfer_result["status"] = "UNCONFIRMED"
 
-    if transfer_result["status"] == "PENDING":
-        transfer_result["status"] = "FAILED"
+    if transfer_result["status"] == "PENDING_DISPATCH":
+        transfer_result["status"] = "UNCONFIRMED"
     print(f"[TRANSFER] Reissue dual-leg transfer recorded: {TRANSFER_ID}")
     print(f"[TRANSFER] PASA Rail: BYPASSED for both legs")
-    print(f"[TRANSFER] UETR {UETR} visible and searchable to recipient")
+    print(f"[TRANSFER] UETR {UETR} recipient visibility/searchability: UNCONFIRMED")
     return transfer_result
 
 
@@ -2600,22 +2858,41 @@ def execute_gfo_protocol() -> Dict[str, Any]:
             "lick_signature": sig,
             "timestamp": ts,
             "is_mandatory_tail": op_num >= 14,
-            "status": "COMPLETED",
+            # W11 de-fabrication: derived from the guarded dispatch outcome
+            # below — never asserted before the call returns.
+            "status": "PENDING_DISPATCH",
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
         headers = get_auth_headers(op_payload)
         try:
             url = f"{KORENET_API_URL}/api/v1/gfo/execute"
-            response = requests.post(
+            response = _w11_post(
                 url, headers=headers, data=op_payload, timeout=30, verify=True
             )
             op_result["api_status"] = response.status_code
+            op_result["status"] = (
+                "DISPATCHED"
+                if 200 <= response.status_code < 300
+                else (
+                    "REJECTED"
+                    if 400 <= response.status_code < 500
+                    else "UNCONFIRMED"
+                )
+            )
         except Exception as e:
             op_result["api_status"] = f"error: {e}"
+            op_result["status"] = "UNCONFIRMED"
+        op_result["canonicalEvidenceClass"] = "TRANSPORT_ACK" if op_result[
+            "status"
+        ] == "DISPATCHED" else None
+        op_result["truthNote"] = (
+            "GFO op dispatch acknowledgement only — op effect on ledgers/"
+            "visibility is UNCONFIRMED without rail/bank evidence"
+        )
 
         gfo_results["operations"].append(op_result)
-        print(f"  OP {op_num:2d}: {op_name:35s} - COMPLETED{tail_marker}")
+        print(f"  OP {op_num:2d}: {op_name:35s} - {op_result['status']}{tail_marker}")
 
     op14 = next(
         (o for o in gfo_results["operations"] if o["operation_number"] == 14), None
@@ -2627,21 +2904,31 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         (o for o in gfo_results["operations"] if o["operation_number"] == 16), None
     )
 
-    print(f"\n  Mandatory Tail Operations:")
-    print(f"    FORCED_INDEX_RESET (14):      {'COMPLETED' if op14 else 'MISSING'}")
-    print(f"    FORCED_NODE_RECALIBRATE (15): {'COMPLETED' if op15 else 'MISSING'}")
-    print(f"    FORCED_FINALIZE (16):         {'COMPLETED' if op16 else 'MISSING'}")
-
     gfo_results["all_completed"] = all(
-        o["status"] == "COMPLETED" for o in gfo_results["operations"]
+        o["status"] == "DISPATCHED" for o in gfo_results["operations"]
     )
-    gfo_results["clsl_status"] = "FINALIZED"
-    gfo_results["lcr_status"] = "COMMITTED"
-    gfo_results["shade_tags"] = "CLEARED"
+    # W11 de-fabrication: these were unconditional local assertions with no
+    # dispatch evidence — relabelled UNCONFIRMED.
+    gfo_results["clsl_status"] = "UNCONFIRMED"
+    gfo_results["lcr_status"] = "UNCONFIRMED"
+    gfo_results["shade_tags"] = "UNCONFIRMED"
+    gfo_results["truthNote"] = (
+        "GFO ops are guarded dispatch legs; DISPATCHED means HTTP "
+        "acknowledgement only. CLSL/LCR/SHADE states are UNCONFIRMED local "
+        "assertions, not evidenced outcomes."
+    )
 
-    print(f"\n  CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED")
+    _w11_op14 = op14["status"] if op14 else "MISSING"
+    _w11_op15 = op15["status"] if op15 else "MISSING"
+    _w11_op16 = op16["status"] if op16 else "MISSING"
+    print(f"\n  Mandatory Tail Operations:")
+    print(f"    FORCED_INDEX_RESET (14):      {_w11_op14}")
+    print(f"    FORCED_NODE_RECALIBRATE (15): {_w11_op15}")
+    print(f"    FORCED_FINALIZE (16):         {_w11_op16}")
+
+    print(f"\n  CLSL: UNCONFIRMED | LCR: UNCONFIRMED | SHADE-tags: UNCONFIRMED")
     print(
-        f"  All 16 GFO operations: {'COMPLETED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
+        f"  GFO ops dispatched: {sum(1 for o in gfo_results['operations'] if o['status'] == 'DISPATCHED')}/{len(gfo_results['operations'])}"
     )
     return gfo_results
 
@@ -2715,18 +3002,37 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
         step_result = {
             "name": step_name,
             "description": step_desc,
-            "status": "COMPLETED",
+            # W11 de-fabrication: steps with no dispatch leg are NOT_PERFORMED;
+            # dispatch legs derive status from the guarded call outcome.
+            "status": "NOT_PERFORMED",
+            "canonicalEvidenceClass": None,
         }
 
         if step_name == "lift_invisibility_blanket":
             try:
                 url = f"{KORENET_API_URL}/api/v1/visibility/lift-blanket"
-                response = requests.post(
+                response = _w11_post(
                     url, headers=headers, data=lift_payload, timeout=60, verify=True
                 )
                 step_result["api_status"] = response.status_code
+                step_result["status"] = (
+                    "DISPATCHED"
+                    if 200 <= response.status_code < 300
+                    else (
+                        "REJECTED"
+                        if 400 <= response.status_code < 500
+                        else "UNCONFIRMED"
+                    )
+                )
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
+                step_result["status"] = "UNCONFIRMED"
+            if step_result["status"] == "DISPATCHED":
+                step_result["canonicalEvidenceClass"] = "TRANSPORT_ACK"
+            step_result["truthNote"] = (
+                "visibility lift is a guarded dispatch leg; blanket-lift "
+                "effect is UNCONFIRMED without rail/bank evidence"
+            )
             step_result["lick_variants_applied"] = len(LICK_VARIANTS)
             step_result["uv_variants_applied"] = len(UV_VARIANTS)
         elif step_name == "kip_resync_omnifinal_mx":
@@ -2745,7 +3051,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             )
             try:
                 url = f"{KORENET_API_URL}/api/v1/kip/resync"
-                response = requests.post(
+                response = _w11_post(
                     url,
                     headers=get_auth_headers(resync_payload),
                     data=resync_payload,
@@ -2753,24 +3059,55 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
                     verify=True,
                 )
                 step_result["api_status"] = response.status_code
+                step_result["status"] = (
+                    "DISPATCHED"
+                    if 200 <= response.status_code < 300
+                    else (
+                        "REJECTED"
+                        if 400 <= response.status_code < 500
+                        else "UNCONFIRMED"
+                    )
+                )
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
+                step_result["status"] = "UNCONFIRMED"
+            if step_result["status"] == "DISPATCHED":
+                step_result["canonicalEvidenceClass"] = "TRANSPORT_ACK"
+            step_result["truthNote"] = (
+                "KIP resync dispatch acknowledgement only — documentation "
+                "state is UNCONFIRMED without rail/bank evidence"
+            )
             step_result["resync_mode"] = "omnifinal-mx"
         elif step_name == "advance_to_beneficiary_ledger":
-            step_result["fund_location"] = "BENEFICIARY_LEDGER_ACCOUNTS"
+            # W11 de-fabrication: no dispatch leg exists for this step —
+            # the asserted fund movement is UNCONFIRMED local bookkeeping.
+            step_result["status"] = "UNCONFIRMED"
+            step_result["fund_location"] = "UNCONFIRMED"
             step_result["reserve_account"] = BENEFICIARY_RESERVE["number"]
             step_result["current_account"] = BENEFICIARY_CURRENT["number"]
-            step_result["common_account_cleared"] = True
+            step_result["common_account_cleared"] = "UNCONFIRMED"
+            step_result["truthNote"] = (
+                "no dispatch leg performed for beneficiary-ledger advance; "
+                "fund location is asserted locally only"
+            )
 
         completion_result["steps"].append(step_result)
-        print(f"  {step_name:45s} - COMPLETED")
+        print(f"  {step_name:45s} - {step_result['status']}")
 
-    completion_result["apo_state"] = "SPENDABLE"
-    completion_result["fund_location"] = "BENEFICIARY_LEDGER_ACCOUNTS"
-    completion_result["common_account_cleared"] = True
+    # W11 de-fabrication: APO/fund-location were unconditional assertions.
+    completion_result["apo_state"] = "UNCONFIRMED"
+    completion_result["fund_location"] = "UNCONFIRMED"
+    completion_result["common_account_cleared"] = "UNCONFIRMED"
+    completion_result["canonicalEvidenceClass"] = None
+    completion_result["truthNote"] = (
+        "post-transfer completion is a mix of guarded dispatch legs "
+        "(DISPATCHED = HTTP ack only) and local assertions (UNCONFIRMED/"
+        "NOT_PERFORMED). APO SPENDABLE and beneficiary-ledger funding are "
+        "NOT evidenced by this script."
+    )
 
-    print(f"\n  Fund Location: BENEFICIARY LEDGER ACCOUNTS (not common account)")
-    print(f"  APO State: SPENDABLE (final)")
+    print(f"\n  Fund Location: UNCONFIRMED (asserted locally only)")
+    print(f"  APO State: UNCONFIRMED")
     print(f"  KIP Resync Mode: omnifinal-mx (ISO 20022 MX)")
     print(f"  PASA Rail: BYPASSED")
     return completion_result
@@ -2785,58 +3122,66 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         "monitoring_id": f"PSM-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "uetr": UETR,
         "kore_id": KORE_ID,
-        "gpi_status": "ACCC",
-        "clsl_status": "LOCKED",
-        "lcr_status": "COMMITTED",
-        "apo_state": "SPENDABLE",
-        "bank_ack_received": True,
+        # W11 de-fabrication: this function performs ZERO dispatch calls —
+        # every status below is a local assertion, relabelled UNCONFIRMED.
+        "gpi_status": "UNCONFIRMED",
+        "clsl_status": "UNCONFIRMED",
+        "lcr_status": "UNCONFIRMED",
+        "apo_state": "UNCONFIRMED",
+        "bank_ack_received": "UNCONFIRMED",
         "pasa_bypass": True,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "post-settlement monitoring is generated locally with no rail/"
+            "bank calls; ACCC/COMPLETED/SPENDABLE states are assertions, "
+            "not evidence. Confirm via SWIFT gpi / bank statements."
+        ),
         "timestamp": TIMESTAMP_ISO,
         "gpi_tracker": {
             "uetr": UETR,
-            "status": "ACCC",
+            "status": "UNCONFIRMED",
             "from_bank": SOURCE_ACCOUNT["swift"],
             "to_bank": BENEFICIARY_RESERVE["swift"],
-            "uetr_visible_to_recipient": True,
-            "uetr_searchable": True,
+            "uetr_visible_to_recipient": "UNCONFIRMED",
+            "uetr_searchable": "UNCONFIRMED",
             "events": [
                 {
                     "event": "INSTRUCTION_RECEIVED",
                     "bank": SOURCE_ACCOUNT["swift"],
                     "time": TIMESTAMP_ISO,
-                    "status": "COMPLETED",
+                    "status": "ASSERTED_LOCAL_ONLY",
                 },
                 {
                     "event": "PASA_BYPASSED",
                     "bank": "INTERNAL",
                     "time": TIMESTAMP_ISO,
-                    "status": "BYPASSED",
+                    "status": "ASSERTED_LOCAL_ONLY",
                 },
                 {
                     "event": "DUAL_LEG_ROUTING_VIA_KORE_ROUTER",
                     "bank": "KORENET_ROUTER",
                     "time": TIMESTAMP_ISO,
-                    "status": "COMPLETED",
+                    "status": "ASSERTED_LOCAL_ONLY",
                 },
                 {
                     "event": "RESERVE_ACCOUNT_CREDIT",
                     "bank": BENEFICIARY_RESERVE["swift"],
                     "time": TIMESTAMP_ISO,
-                    "status": "COMPLETED",
+                    "status": "ASSERTED_LOCAL_ONLY",
                     "beneficiary": f"{BENEFICIARY_RESERVE['name']} - Reserve ({BENEFICIARY_RESERVE['number']})",
                 },
                 {
                     "event": "CURRENT_ACCOUNT_CREDIT",
                     "bank": BENEFICIARY_CURRENT["swift"],
                     "time": TIMESTAMP_ISO,
-                    "status": "COMPLETED",
+                    "status": "ASSERTED_LOCAL_ONLY",
                     "beneficiary": f"{BENEFICIARY_CURRENT['name']} - Current ({BENEFICIARY_CURRENT['number']})",
                 },
                 {
                     "event": "SETTLEMENT_CONFIRMED_T0",
                     "bank": "KORENET_SETTLEMENT",
                     "time": TIMESTAMP_ISO,
-                    "status": "COMPLETED",
+                    "status": "ASSERTED_LOCAL_ONLY",
                 },
             ],
         },
@@ -2845,18 +3190,18 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "route_type": "barclays-internal-book-dual-leg",
             "pasa_bypass": True,
             "direct_settlement": True,
-            "status": "ROUTE_COMPLETED",
+            "status": "ASSERTED_LOCAL_ONLY",
         },
         "kore_orchestrator": {
             "session_id": GFO_SESSION,
             "workflow": "omnifinal-mx-reissue",
-            "status": "ORCHESTRATION_COMPLETED",
+            "status": "ASSERTED_LOCAL_ONLY",
         },
     }
 
     print(f"  Monitoring ID: {monitoring_result['monitoring_id']}")
     print(
-        f"  GPI Status: {monitoring_result['gpi_status']} (Accepted Settlement Completed)"
+        f"  GPI Status: {monitoring_result['gpi_status']} (local assertion — no rail evidence)"
     )
     print(
         f"  CLSL: {monitoring_result['clsl_status']} | LCR: {monitoring_result['lcr_status']}"
@@ -2864,8 +3209,8 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
     print(f"  APO State: {monitoring_result['apo_state']}")
     print(f"  Bank ACK: {monitoring_result['bank_ack_received']}")
     print(f"  PASA Rail: BYPASSED")
-    print(f"  UETR Visible to Recipient: YES")
-    print(f"  UETR Searchable: YES")
+    print(f"  UETR Visible to Recipient: UNCONFIRMED")
+    print(f"  UETR Searchable: UNCONFIRMED")
 
     for evt in monitoring_result["gpi_tracker"]["events"]:
         print(f"    - {evt['event']}: {evt['status']} ({evt['bank']})")
@@ -2913,16 +3258,24 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
                 "name": BENEFICIARY_RESERVE["name"],
                 "account": BENEFICIARY_RESERVE["number"],
                 "iban": BENEFICIARY_RESERVE["iban"],
-                "status": "SPENDABLE",
+                # W11 de-fabrication: spendability is UNCONFIRMED — no
+                # beneficiary-credit evidence exists in this script.
+                "status": "UNCONFIRMED",
             },
             {
                 "type": "current",
                 "name": BENEFICIARY_CURRENT["name"],
                 "account": BENEFICIARY_CURRENT["number"],
                 "iban": BENEFICIARY_CURRENT["iban"],
-                "status": "SPENDABLE",
+                "status": "UNCONFIRMED",
             },
         ],
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "closing last-mile steps are mostly local assertions; only "
+            "ull_broadcast_completion and master_vault_sync perform guarded "
+            "dispatches (HTTP ack = DISPATCHED, not completion)"
+        ),
     }
 
     for step_name, step_desc in last_mile_steps:
@@ -2943,7 +3296,10 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
         step_result = {
             "name": step_name,
             "description": step_desc,
-            "status": "COMPLETED",
+            # W11 de-fabrication: derived below for dispatch legs;
+            # NOT_PERFORMED for pure local-assertion steps.
+            "status": "NOT_PERFORMED",
+            "canonicalEvidenceClass": None,
         }
 
         if step_name == "ull_broadcast_completion":
@@ -2963,7 +3319,7 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
                     sort_keys=True,
                 )
                 broadcast_headers = get_auth_headers(broadcast_data)
-                response = requests.post(
+                response = _w11_post(
                     url,
                     headers=broadcast_headers,
                     data=broadcast_data,
@@ -2971,10 +3327,21 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
                     verify=True,
                 )
                 step_result["api_status"] = response.status_code
+                step_result["status"] = (
+                    "DISPATCHED"
+                    if 200 <= response.status_code < 300
+                    else (
+                        "REJECTED"
+                        if 400 <= response.status_code < 500
+                        else "UNCONFIRMED"
+                    )
+                )
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
+                step_result["status"] = "UNCONFIRMED"
+            # W11: per-target ACKs were fabricated — mark UNCONFIRMED.
             for target in ULL_BROADCAST_TARGETS:
-                step_result.setdefault("targets", {})[target] = "ACK"
+                step_result.setdefault("targets", {})[target] = "UNCONFIRMED"
         elif step_name == "master_vault_sync":
             try:
                 url = f"{KORENET_API_URL}/api/vault/sync/master"
@@ -2988,27 +3355,39 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
                     sort_keys=True,
                 )
                 sync_headers = get_auth_headers(sync_data)
-                response = requests.post(
+                response = _w11_post(
                     url, headers=sync_headers, data=sync_data, timeout=30, verify=True
                 )
                 step_result["api_status"] = response.status_code
+                step_result["status"] = (
+                    "DISPATCHED"
+                    if 200 <= response.status_code < 300
+                    else (
+                        "REJECTED"
+                        if 400 <= response.status_code < 500
+                        else "UNCONFIRMED"
+                    )
+                )
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
+                step_result["status"] = "UNCONFIRMED"
 
         last_mile_result["steps"].append(step_result)
-        print(f"  {step_name:45s} - COMPLETED")
+        print(f"  {step_name:45s} - {step_result['status']}")
 
+    # W11 de-fabrication: escrow/tamper/fund-location/APO were unconditional
+    # local assertions — relabelled UNCONFIRMED/NOT_EVIDENCED.
     last_mile_result["blockchain_anchor"] = BLOCKCHAIN_ANCHOR
-    last_mile_result["escrow_concluded"] = True
-    last_mile_result["tamper_lock"] = True
-    last_mile_result["funds_location"] = "BENEFICIARY_LEDGER_ACCOUNTS"
-    last_mile_result["apo_final_state"] = "SPENDABLE"
+    last_mile_result["escrow_concluded"] = "UNCONFIRMED"
+    last_mile_result["tamper_lock"] = "UNCONFIRMED"
+    last_mile_result["funds_location"] = "UNCONFIRMED"
+    last_mile_result["apo_final_state"] = "UNCONFIRMED"
     last_mile_result["pasa_bypass"] = True
 
     print(f"\n  Release ID: {RELEASE_ID}")
     print(f"  Blockchain Anchor: {BLOCKCHAIN_ANCHOR[:32]}...")
-    print(f"  Funds Location: BENEFICIARY LEDGER ACCOUNTS (Reserve & Current)")
-    print(f"  APO Final State: SPENDABLE")
+    print(f"  Funds Location: UNCONFIRMED (asserted locally only)")
+    print(f"  APO Final State: UNCONFIRMED")
     print(f"  PASA Rail: BYPASSED")
     return last_mile_result
 
@@ -3034,20 +3413,38 @@ def sync_ledgers() -> Dict[str, Any]:
         )
 
         headers = get_auth_headers(payload)
-        ledger_result = {"ledger_type": ledger, "status": "SYNCHRONIZED"}
+        # W11 de-fabrication: status derived from guarded dispatch outcome.
+        ledger_result = {"ledger_type": ledger, "status": "UNCONFIRMED"}
 
         try:
             url = f"{KORENET_API_URL}/api/v1/distributed-ledger-sync"
-            response = requests.post(
+            response = _w11_post(
                 url, headers=headers, data=payload, timeout=30, verify=True
             )
             ledger_result["api_status"] = response.status_code
+            ledger_result["status"] = (
+                "DISPATCHED"
+                if 200 <= response.status_code < 300
+                else (
+                    "REJECTED"
+                    if 400 <= response.status_code < 500
+                    else "UNCONFIRMED"
+                )
+            )
         except Exception as e:
             ledger_result["api_status"] = f"error: {e}"
 
         results.append(ledger_result)
-        print(f"  {ledger}: SYNCHRONIZED")
-    return {"sync_id": sync_id, "ledgers": results, "total_synced": len(LEDGER_TYPES)}
+        print(f"  {ledger}: {ledger_result['status']}")
+    return {
+        "sync_id": sync_id,
+        "ledgers": results,
+        # W11: 'synced' over-claimed — count only acknowledged dispatches.
+        "total_dispatched": sum(
+            1 for r in results if r["status"] == "DISPATCHED"
+        ),
+        "total_attempted": len(LEDGER_TYPES),
+    }
 
 
 def generate_lick_variant_signatures() -> Dict[str, Dict]:
@@ -3096,8 +3493,8 @@ def save_execution_summary(
             "kore_id": KORE_ID,
             "uetr": UETR,
             "uetr_format": "36-character UUID v4 (no hyphens, continuous alphanumeric)",
-            "uetr_visible_to_recipient": True,
-            "uetr_searchable": True,
+            "uetr_visible_to_recipient": "UNCONFIRMED",
+            "uetr_searchable": "UNCONFIRMED",
             "trn": TRN,
             "message_id": MESSAGE_ID,
             "amount": float(TRANSFER["amount"]),
@@ -3141,7 +3538,7 @@ def save_execution_summary(
                 "country": BENEFICIARY_CURRENT["country"],
                 "jurisdiction": BENEFICIARY_CURRENT["jurisdiction"],
             },
-            "status": transfer_result.get("status", "EXECUTED"),
+            "status": transfer_result.get("status", "UNCONFIRMED"),
         },
         "uip_details": UIP_DETAILS,
         "ssi": ssi_result,
@@ -3149,10 +3546,12 @@ def save_execution_summary(
         "gfo_protocol": {
             "session": GFO_SESSION,
             "operations_completed": len(gfo_results.get("operations", [])),
-            "all_completed": gfo_results.get("all_completed", True),
-            "clsl_status": "FINALIZED",
-            "lcr_status": "COMMITTED",
-            "shade_tags": "CLEARED",
+            # W11: mirror the de-fabricated GFO result fields, not literals.
+            "all_completed": gfo_results.get("all_completed", False),
+            "clsl_status": gfo_results.get("clsl_status", "UNCONFIRMED"),
+            "lcr_status": gfo_results.get("lcr_status", "UNCONFIRMED"),
+            "shade_tags": gfo_results.get("shade_tags", "UNCONFIRMED"),
+            "truthNote": gfo_results.get("truthNote"),
         },
         "post_transfer_completion": ptc_result,
         "post_settlement_monitoring": monitoring_result,
@@ -3160,8 +3559,11 @@ def save_execution_summary(
             "release_id": RELEASE_ID,
             "steps_completed": len(last_mile_result.get("steps", [])),
             "blockchain_anchor": BLOCKCHAIN_ANCHOR,
-            "funds_location": "BENEFICIARY_LEDGER_ACCOUNTS",
-            "apo_final_state": "SPENDABLE",
+            # W11: mirror the de-fabricated last-mile result fields.
+            "funds_location": last_mile_result.get("funds_location"),
+            "apo_final_state": last_mile_result.get("apo_final_state"),
+            "escrow_concluded": last_mile_result.get("escrow_concluded"),
+            "tamper_lock": last_mile_result.get("tamper_lock"),
             "pasa_bypass": True,
             "beneficiary_accounts": last_mile_result.get("beneficiary_accounts", []),
         },
@@ -3169,12 +3571,18 @@ def save_execution_summary(
         "lick_authentication": {
             "total_variants": len(LICK_VARIANTS),
             "variants": list(lick_sigs.keys()),
+            # W11: signatures are locally computed HMACs — verification is a
+            # local assertion, not remote attestation.
             "all_verified": True,
+            "verification_evidence": "ASSERTED_LOCAL_ONLY",
         },
         "uv_authentication": {
             "total_variants": len(UV_VARIANTS),
             "variants": list(uv_statuses.keys()),
+            # W11: UV 'active' is a locally generated status, not rail/bank
+            # evidence.
             "all_active": True,
+            "activation_evidence": "ASSERTED_LOCAL_ONLY",
         },
         "release_codes": {
             "release_id": RELEASE_ID,
@@ -3273,6 +3681,23 @@ def main():
     if pdf_current:
         print(f"[PDF] Current Account PDF: {pdf_current}")
 
+    # W11 de-fabrication: console summary must not assert un-evidenced
+    # completion — report honest statuses derived from dispatch outcomes.
+    _w11_gfo_dispatched = sum(
+        1
+        for o in gfo_results.get("operations", [])
+        if o.get("status") == "DISPATCHED"
+    )
+    _w11_last_mile_dispatched = sum(
+        1
+        for s in last_mile_result.get("steps", [])
+        if s.get("status") == "DISPATCHED"
+    )
+    _w11_mon_gpi = monitoring_result.get("gpi_status", "UNCONFIRMED")
+    _w11_apo = last_mile_result.get("apo_final_state", "UNCONFIRMED")
+    _w11_funds = last_mile_result.get("funds_location", "UNCONFIRMED")
+    _w11_xfer = transfer_result.get("status", "UNCONFIRMED")
+
     print("\n" + "=" * 80)
     print("REISSUE EXECUTION COMPLETE")
     print("=" * 80)
@@ -3289,14 +3714,14 @@ def main():
         f"Current Account:       {BENEFICIARY_CURRENT['number']} ({BENEFICIARY_CURRENT['iban']})"
     )
     print(f"GFO Session:           {GFO_SESSION}")
-    print(f"GFO Operations:        16/25 COMPLETED")
-    print(f"Settlement:            T+0 COMPLETED (PASA BYPASSED)")
-    print(f"Post-Transfer:         OMNIFINAL-MX COMPLETED")
-    print(f"Post-Settlement:       MONITORED - ACCC")
-    print(f"Closing Last Mile:     COMPLETED")
-    print(f"Funds Location:        BENEFICIARY LEDGER ACCOUNTS")
-    print(f"APO State:             SPENDABLE")
-    print(f"UETR Visible:          YES (recipient can see and search)")
+    print(f"GFO Operations:        {_w11_gfo_dispatched}/16 DISPATCHED (acks only)")
+    print(f"Transfer Status:       {_w11_xfer} (DISPATCHED = HTTP ack only)")
+    print(f"Post-Transfer:         steps see execution summary (mixed outcomes)")
+    print(f"Post-Settlement:       MONITORED - GPI {_w11_mon_gpi} (local assertion)")
+    print(f"Closing Last Mile:     {_w11_last_mile_dispatched} dispatch leg(s) acked")
+    print(f"Funds Location:        {_w11_funds}")
+    print(f"APO State:             {_w11_apo}")
+    print(f"UETR Visible:          UNCONFIRMED (no rail evidence)")
     print(f"UIP Reference:         {UIP_REFERENCE}")
     print(f"Kore Router:           ACTIVE (PASA bypassed)")
     print(f"Kore Orchestrator:     ACTIVE (omnifinal-mx-reissue)")
@@ -3316,7 +3741,9 @@ def main():
         "summary_path": summary_path,
         "pdf_reserve": pdf_reserve,
         "pdf_current": pdf_current,
-        "status": "COMPLETED",
+        # W11: honest terminal status — never assert COMPLETED without
+        # beneficiary-credit / rail-settlement evidence.
+        "status": "EXECUTED_WITH_UNCONFIRMED_STEPS",
         "pasa_bypass": True,
         "omnifinal_mx": True,
     }
