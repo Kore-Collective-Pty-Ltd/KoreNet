@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -847,7 +848,7 @@ def retrieve_hsbc_treasury_accounts_via_openbanking() -> Dict[str, Any]:
         }
         retrieval_results["cards"].append(card_info)
     
-    retrieval_results["status"] = "COMPLETED"
+    retrieval_results["status"] = "COMPLETED_LOCAL"
     retrieval_results["completed_at"] = datetime.now(timezone.utc).isoformat()
     
     logger.info("\n" + "=" * 80)

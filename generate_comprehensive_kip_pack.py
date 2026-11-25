@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -28,7 +29,7 @@ SWIFT_CODE = "BRINIDJAXXX"
 ACCOUNT = "018618000009304"
 SOURCE_VAULT = "1560706447"
 SETTLEMENT = "T+0"
-STATUS = "COMPLETED"
+STATUS = "COMPLETED_LOCAL"
 
 def generate_comprehensive_kip_pack():
     """Generate comprehensive KIP pack PDF with all traces and documentation"""

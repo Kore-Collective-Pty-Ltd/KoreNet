@@ -27,6 +27,7 @@ state machine.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -38,6 +39,57 @@ from typing import Any, Dict, Optional
 from korenet_infrastructure.api._sovereign_gate import emit_error_event
 
 logger = logging.getLogger("KoreNet.LifeBridge.FinalityBridge")
+
+# ---------------------------------------------------------------------------
+# W15-VAULT-RELEASE — durable payment idempotency on the finality boundary
+#
+# The POSTs below (/api/payment/initiate, .../instruction-accepted,
+# .../interbank-settled) assert payment lifecycle state — money-adjacent
+# dispatch. Each POST now claims a durable (payment_id, instruction_hash)
+# record BEFORE transport via the shared in-package guard
+# (``korenet_infrastructure.payment.idempotency`` →
+# ``Scripts/payment_idempotency.py::PaymentGuard``) and records
+# acknowledged|rejected|indeterminate AFTER. Guard unavailability fails
+# closed — an unguarded state assertion is never sent. Read-only GETs pass
+# through unguarded. payment_id is the stable economic identity
+# (koreId + transition op); the full instruction body is claimed so any
+# mutation raises PaymentConflict (fail-closed).
+# ---------------------------------------------------------------------------
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10 pattern)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _leg_identity(method: str, path: str, body: Optional[Dict[str, Any]]) -> str:
+    """Stable economic leg identity for a finality transition."""
+    kid = ""
+    if isinstance(body, dict):
+        kid = str(body.get("koreId") or "")
+    if not kid:
+        parts = [p for p in str(path).split("/") if p]
+        # /api/payment/{koreId}/<op>
+        if len(parts) >= 3 and parts[0] == "api" and parts[1] == "payment":
+            kid = parts[2]
+    op = str(path).rstrip("/").split("/")[-1] or method.lower()
+    if not kid:
+        canon = json.dumps({"p": path, "b": body}, sort_keys=True, default=str)
+        kid = hashlib.sha256(canon.encode("utf-8")).hexdigest()[:16]
+    return f"LIFE-FINALITY:{kid}:{op}"
 
 _TIMEOUT_S = 30
 
@@ -65,6 +117,32 @@ def _call(method: str, path: str, body: Optional[Dict[str, Any]]) -> Dict[str, A
     responses that represent a real refusal (400/409). 404 is returned as
     ``{"_not_found": True}`` so callers can treat a missing row as "mint it".
     """
+    is_post = method.upper() == "POST"
+    idem = _payment_idempotency() if is_post else None
+    guard = idem.new_payment_guard() if idem is not None else None
+    leg_id = instruction = None
+    if is_post:
+        if guard is None:
+            raise RuntimeError(
+                f"PaymentFinality {method} {path} refused: payment idempotency "
+                "guard unavailable — an unguarded state assertion is never sent"
+            )
+        leg_id = _leg_identity(method, path, body)
+        instruction = {"endpoint": path, "body": body}
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_id, instruction, channel="life-bridge-finality"
+        )
+        cstatus = getattr(claim, "status", None) if claim is not None else None
+        if claim is None or cstatus != "proceed":
+            cdetail = (
+                (getattr(claim, "detail", "") or claim_err or "")
+                if claim is not None
+                else (claim_err or "")
+            )
+            raise RuntimeError(
+                f"PaymentFinality {method} {path} not dispatched: {cdetail}"
+            )
+
     req = urllib.request.Request(
         f"{_api_base()}{path}",
         method=method,
@@ -74,8 +152,21 @@ def _call(method: str, path: str, body: Optional[Dict[str, Any]]) -> Dict[str, A
     try:
         with urllib.request.urlopen(req, timeout=_TIMEOUT_S) as resp:
             raw = resp.read().decode("utf-8")
-            return json.loads(raw) if raw else {}
+            result = json.loads(raw) if raw else {}
+        if is_post:
+            idem.finish_leg(
+                guard, leg_id, instruction, idem.STATUS_ACKNOWLEDGED,
+                detail=f"HTTP {getattr(resp, 'status', 200)}",
+            )
+        return result
     except urllib.error.HTTPError as exc:
+        if is_post:
+            idem.finish_leg(
+                guard, leg_id, instruction,
+                idem.STATUS_REJECTED if 400 <= exc.code < 500
+                else idem.STATUS_INDETERMINATE,
+                detail=f"HTTP {exc.code}",
+            )
         detail = ""
         try:
             detail = exc.read().decode("utf-8")[:500]
@@ -87,6 +178,11 @@ def _call(method: str, path: str, body: Optional[Dict[str, Any]]) -> Dict[str, A
             f"PaymentFinality {method} {path} refused: HTTP {exc.code} {detail}"
         ) from exc
     except (urllib.error.URLError, ValueError, OSError) as exc:
+        if is_post:
+            idem.finish_leg(
+                guard, leg_id, instruction, idem.STATUS_INDETERMINATE,
+                detail=f"{type(exc).__name__}: {exc}",
+            )
         raise RuntimeError(
             f"PaymentFinality {method} {path} unreachable: {exc}"
         ) from exc

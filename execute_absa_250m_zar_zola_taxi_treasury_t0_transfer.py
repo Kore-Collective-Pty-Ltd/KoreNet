@@ -783,7 +783,7 @@ def post_transfer_completion_workflow(
         "broadcast_id": f"ULL-BCAST-{int(time.time())}",
         "targets": ull_targets,
         "responses": {},
-        "status": "BROADCAST_COMPLETE",
+        "status": "UNCONFIRMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     for target in ull_targets:

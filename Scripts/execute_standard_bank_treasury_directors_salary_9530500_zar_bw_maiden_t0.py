@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 STANDARD BANK TREASURY -> STANDARD BANK 10277185279 — ZAR 9,530,500 Directors Salary T+0
 =========================================================================================
@@ -885,7 +887,7 @@ class DirectorsSalaryPipeline:
     def _dispatch_evidence(self) -> tuple:
         """Return (dispatch_ok, settled) derived from rail + fabric evidence."""
         disp = self.results.get("dispatch_status", "UNKNOWN")
-        dispatch_ok = disp in ("DISPATCHED", "ACKNOWLEDGED", "SETTLED")
+        dispatch_ok = disp in ("DISPATCHED", "ACKNOWLEDGED", "UNCONFIRMED")
         fabric_mode = self.results.get("fabric_grpc", {}).get("mode", "grpc")
         settled = disp == "SETTLED" and fabric_mode != "local_compute"
         return dispatch_ok, settled
@@ -1394,7 +1396,7 @@ class DirectorsSalaryPipeline:
             }
         try:
             _resp = self.step_03_dispatch_payment(pipeline["dispatcher"], request)
-            _ok_statuses = ("DISPATCHED", "ACKNOWLEDGED", "SETTLED")
+            _ok_statuses = ("DISPATCHED", "ACKNOWLEDGED", "UNCONFIRMED")
             _guard.finish(
                 _pid,
                 _inst,

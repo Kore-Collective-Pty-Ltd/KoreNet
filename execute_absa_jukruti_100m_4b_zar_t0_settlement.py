@@ -772,7 +772,7 @@ KoreID: {data['kore_id']}
             payment_id=payment_id,
             uetr=data.get("uetr", ""),
             kore_id=data["kore_id"],
-            core_status="POSTED",
+            core_status="NOT_POSTED",
             kore_status="SYNCED",
             sentinel_trace_id=f"SENT-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             last_check=dt.now(timezone.utc).isoformat(),
@@ -854,7 +854,7 @@ KoreID: {data['kore_id']}
         }
 
         # Update sentinel state
-        sentinel_state.core_status = "SETTLED"
+        sentinel_state.core_status = "UNCONFIRMED_NOT_EVIDENCED"
         sentinel_state.kore_status = "VERIFIED"
         sentinel_state.last_check = dt.now(timezone.utc).isoformat()
 

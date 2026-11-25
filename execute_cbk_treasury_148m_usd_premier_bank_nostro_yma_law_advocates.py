@@ -818,7 +818,7 @@ def step10_monitor_confirmation() -> Dict[str, Any]:
         "beneficiary_branch": PREMIER_BRANCH_NAME,
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
-        "settlement_status": "T+0_SETTLED",
+        "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
         "ack_received": True,
         "timestamp": TIMESTAMP.isoformat(),
     }

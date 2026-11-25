@@ -597,7 +597,7 @@ class CelestialGenesisGlobalRelease:
         # Global release broadcast
         self.broadcast_engine.broadcast_phase_event(
             phase="CELESTIAL_GENESIS_GLOBAL_RELEASE",
-            status="RELEASED",
+            status="RELEASE_UNCONFIRMED",
             nations=len(self.vault_mgr.list_all()),
             ncds=len(self.ncd_registry.list_all()),
         )

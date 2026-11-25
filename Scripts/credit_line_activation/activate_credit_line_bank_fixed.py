@@ -499,7 +499,7 @@ def step3_broadcast_to_ull(settlement_id, jwt_token):
             "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
             "KoreSettlement", "MasterVault", "BankOfAmerica"
         ],
-        "completionStatus": "SETTLED",
+        "completionStatus": "UNCONFIRMED_NOT_EVIDENCED",
         "creditLineId": CREDIT_LINE_ID,
         "accountNumber": ACCOUNT_NUMBER,
         "amount": AMOUNT,

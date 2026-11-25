@@ -552,7 +552,7 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

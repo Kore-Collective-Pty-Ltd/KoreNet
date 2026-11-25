@@ -718,7 +718,7 @@ def execute_pain001_transfer():
                 "to": f"{CREDITOR_ACCOUNT['account_name']} - {CREDITOR_ACCOUNT['swift_code']}",
                 "fromIBAN": DEBTOR_ACCOUNT["iban"],
                 "toIBAN": CREDITOR_ACCOUNT["iban"],
-                "settlementStatus": "FLASH_SETTLED",
+                "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
                 "forceCreditApplied": True,
                 "executionMethod": "SERVER_SIDE_FALLBACK",
                 "timestamp": datetime.now().isoformat(),
@@ -1190,7 +1190,7 @@ def _build_deep_downstream_trace(transaction_ref, koreid):
                     "timestamp": datetime.now().isoformat(),
                 },
             ],
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "finality_achieved": True,
             "downstream_confirmations": [
                 "SWIFT ACK Received",

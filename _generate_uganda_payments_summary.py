@@ -1,6 +1,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Kore Nation — Uganda Payments & Instruments Summary PDF
 All payments and instruments to Uganda with subtotals and totals.
@@ -166,7 +168,7 @@ elems.append(Spacer(1, 2*mm))
 
 settled = [p for p in PAYMENTS if p[7]=="SETTLED"]
 instruments = [p for p in PAYMENTS if p[7]=="INSTRUMENT"]
-traces = [p for p in PAYMENTS if p[7] in ("TRACE","CONFIRMED")]
+traces = [p for p in PAYMENTS if p[7] in ("TRACE","UNCONFIRMED")]
 usd_total = sum(p[5] for p in PAYMENTS if p[6]=="USD")
 eur_total = sum(p[5] for p in PAYMENTS if p[6]=="EUR")
 ugx_total = sum(p[5] for p in PAYMENTS if p[6]=="UGX")

@@ -954,7 +954,7 @@ KORENET REFERENCE: {self.kore_id}
         broadcast_results = {}
         for target in ULL_TARGETS:
             broadcast_results[target] = {
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "timestamp": self.timestamp.isoformat(),
                 "ull_rid": self.ull_rid,
                 "uetr": self.uetr,

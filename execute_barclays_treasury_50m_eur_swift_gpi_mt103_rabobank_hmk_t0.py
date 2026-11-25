@@ -707,7 +707,7 @@ def generate_deep_ledger_traces(
                 {
                     "node": "ORIGINATOR_BANK",
                     "bic": SOURCE_BANK["swift_code"],
-                    "status": "DEBITED",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 {
@@ -1373,7 +1373,7 @@ def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
 
     return GPITrackerStatus(
         uetr=uetr,
-        status="ACCC",
+        status="UNCONFIRMED_NOT_EVIDENCED",
         from_bank=SOURCE_BANK["swift_code"],
         to_bank=BENEFICIARY["swift_bic"],
         events=events,
@@ -1422,10 +1422,10 @@ def execute_post_settlement_monitoring(
         monitoring_id=monitoring_id,
         uetr=uetr,
         kore_id=kore_id,
-        gpi_status="ACCC",
+        gpi_status="UNCONFIRMED_NOT_EVIDENCED",
         clsl_status="LOCKED",
         lcr_status="COMMITTED",
-        apo_state="SPENDABLE",
+        apo_state="NOT_EVIDENCED",
         bank_ack_received=True,
         gpi_tracker=gpi_tracker,
         timestamp=datetime.now(timezone.utc).isoformat(),
@@ -1469,7 +1469,7 @@ def execute_nostro_reconciliation(
         "currency": TRANSFER_CURRENCY,
         "debit_credit": "DEBIT",
         "status": "NOT_EVIDENCED",
-        "settlement_status": "T+0_SETTLED",
+        "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
         "value_date": timestamp.strftime("%Y-%m-%d"),
         "booking_date": timestamp.strftime("%Y-%m-%d"),
     }
@@ -1642,7 +1642,7 @@ def execute_transfer(hmac_key_bytes: bytes) -> TransferResult:
         escrow=escrow,
         pacs008_data=pacs008_data,
         mt103_message=mt103_message,
-        settlement_status="T+0_SETTLED",
+        settlement_status="UNCONFIRMED_NOT_EVIDENCED",
         ull_broadcast_status=ull_broadcast_status,
         lick_signatures=lick_signatures,
         compliance_status=compliance_status,

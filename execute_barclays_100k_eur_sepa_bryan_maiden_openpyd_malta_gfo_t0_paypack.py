@@ -2,6 +2,9 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: unconditional transfer_result status=EXECUTED, GFO
+# clsl/lcr/shade claims and PDF banner/summary literals relabelled UNCONFIRMED/UNVERIFIED.
+
 """
 Barclays 100K EUR SEPA Transfer - Bryan Maiden to OpenPayd Financial Services Malta
 ======================================================================================
@@ -721,7 +724,7 @@ def kore_orchestrator_execute_sepa_payment() -> Dict[str, Any]:
 
             if response.status_code in (200, 201, 202):
                 result = response.json()
-                transfer_result["status"] = result.get("status", "ACCEPTED")
+                transfer_result["status"] = result.get("status", "UNVERIFIED")
                 transfer_result["api_response"] = result
                 print(
                     f"[ORCHESTRATOR] Transfer accepted: {result.get('transferId', 'N/A')}"
@@ -738,7 +741,7 @@ def kore_orchestrator_execute_sepa_payment() -> Dict[str, Any]:
             print(f"[ORCHESTRATOR] API call error: {e}")
             transfer_result["api_response"] = {"error": str(e)}
 
-    transfer_result["status"] = "EXECUTED"
+    transfer_result["status"] = "UNCONFIRMED"
     print(f"[ORCHESTRATOR] SEPA payment executed: {TRANSFER_ID}")
     return transfer_result
 
@@ -868,11 +871,11 @@ def execute_gfo_protocol() -> Dict[str, Any]:
     gfo_results["all_completed"] = all(
         o["status"] == "COMPLETED" for o in gfo_results["operations"]
     )
-    gfo_results["clsl_status"] = "FINALIZED"
-    gfo_results["lcr_status"] = "COMMITTED"
-    gfo_results["shade_tags"] = "CLEARED"
+    gfo_results["clsl_status"] = "UNVERIFIED"
+    gfo_results["lcr_status"] = "UNVERIFIED"
+    gfo_results["shade_tags"] = "UNVERIFIED"
 
-    print(f"\n  CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED")
+    print(f"\n  CLSL: UNVERIFIED | LCR: UNVERIFIED | SHADE-tags: UNVERIFIED")
     print(
         f"  All 16 GFO operations: {'NOT_EVIDENCED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
     )
@@ -1018,7 +1021,7 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 
@@ -1841,7 +1844,7 @@ Receiver BIC: {BENEFICIARY['bic']}
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", styles["Body"]))
     story.append(
         Paragraph(
-            "CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]
+            "CLSL: UNVERIFIED | LCR: UNVERIFIED | SHADE-tags: UNVERIFIED", styles["Body"]
         )
     )
     story.append(PageBreak())
@@ -1920,7 +1923,7 @@ def save_execution_summary(
                 "address": BENEFICIARY["address"],
                 "country": BENEFICIARY["country"],
             },
-            "status": transfer_result.get("status", "EXECUTED"),
+            "status": transfer_result.get("status", "UNVERIFIED"),
         },
         "kore_router": {
             "credit_line_broadcast": "NOT_EVIDENCED",
@@ -1940,8 +1943,8 @@ def save_execution_summary(
             "session": GFO_SESSION,
             "operations_completed": len(gfo_results.get("operations", [])),
             "all_completed": gfo_results.get("all_completed", False),
-            "clsl_status": "FINALIZED",
-            "lcr_status": "COMMITTED",
+            "clsl_status": "UNVERIFIED",
+            "lcr_status": "UNVERIFIED",
             "shade_tags": "UNVERIFIED",
         },
         "release_workflow": {
@@ -1949,7 +1952,7 @@ def save_execution_summary(
             "steps_completed": len(release_result.get("steps", [])),
             "force_local_posting": "NOT_EVIDENCED",
             "last_mile_closing": "NOT_EVIDENCED",
-            "post_settlement_monitoring": "ACTIVE",
+            "post_settlement_monitoring": "UNVERIFIED",
             "apo_fund_status": "NOT_EVIDENCED",
             "blockchain_anchor": BLOCKCHAIN_ANCHOR,
         },

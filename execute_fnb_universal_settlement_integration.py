@@ -621,7 +621,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "settlementRail": self.fnb_config["settlement_rail"],
             "bankCode": self.fnb_config["bank_code"],
             "accountNumber": self.fnb_config["account_number"],
-            "confirmationType": "BANK_FINAL",
+            "confirmationType": "UNCONFIRMED_NOT_EVIDENCED",
         }
 
         success, result = self.execute_api_call_with_lick(
@@ -636,7 +636,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "component": "Universal Settlement Gateway",
             "status": "completed" if success else "failed",
             "bank_final_id": f"FINAL-FNB-{uuid.uuid4().hex[:8].upper()}",
-            "finality_status": "BANK_FINAL_CONFIRMED",
+            "finality_status": "UNCONFIRMED_NOT_EVIDENCED",
             "irrevocable": True,
             "settlement_complete": True,
             "timestamp": self.timestamp.isoformat(),
@@ -706,7 +706,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
                 "account": self.fnb_config["account_number"],
                 "amount": transaction_data.get("amount"),
                 "currency": transaction_data.get("currency"),
-                "status": "AVAILABLE_SPENDABLE",
+                "status": "NOT_EVIDENCED",
             },
         }
 
@@ -857,7 +857,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "component": "FNB Direct Banking API",
             "status": "completed" if success else "failed",
             "transfer_id": f"FNB-API-{uuid.uuid4().hex[:8].upper()}",
-            "bank_confirmation": "FNB_CONFIRMED",
+            "bank_confirmation": "UNCONFIRMED_NOT_EVIDENCED",
             "account_credited": True,
             "endpoint": f"{self.fnb_api_config['base_url']}{self.fnb_api_config['transfer_endpoint']}",
             "timestamp": self.timestamp.isoformat(),

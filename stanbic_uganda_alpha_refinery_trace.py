@@ -160,7 +160,7 @@ class StanbicUgandaAlphaRefineryTraceGenerator:
                 ),
                 timestamp=base_time + timedelta(minutes=9, seconds=30),
                 action="Final beneficiary account credit via Stanbic Uganda",
-                status="CREDITED",
+                status="UNCONFIRMED",
                 processing_time_seconds=120,
             ),
         ]

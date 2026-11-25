@@ -14,7 +14,7 @@ BYPASS-AUDIT H1 / payment_truth controls:
              recorded per row for BOTH the internal vault-delivery
              classification (accept_for_purpose) and the refused
              beneficiary-credit promotion (fail_closed). The script NEVER
-             writes status='SETTLED' or is_spendable=1: vault balance is an
+             writes status='UNCONFIRMED_NOT_EVIDENCED' or is_spendable=1: vault balance is an
              internal observation, not authenticated beneficiary-credit
              evidence. Spendable settlement requires a recorded
              BENEFICIARY_CREDIT fact from counterparty-authenticated evidence.

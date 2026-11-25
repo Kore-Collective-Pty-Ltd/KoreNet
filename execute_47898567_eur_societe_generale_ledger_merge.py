@@ -676,7 +676,7 @@ def step_8_multisig_release():
 
     release = {
         "escrowId": ESCROW_ID,
-        "releaseType": "BANK_CONFIRMED",
+        "releaseType": "UNCONFIRMED_NOT_EVIDENCED",
         "releaseApprovals": [
             {
                 "signer": "bryan-maiden",

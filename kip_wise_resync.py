@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KIP Wise Payments Fast-Track Resync
 Specifically handles all Wise payments identified for priority processing
@@ -107,7 +110,7 @@ class KIPWisePaymentResync:
                     self.wise_payments.append(execution_record)
 
                     if result.returncode == 0:
-                        print(f"   ✅ SUCCESS: {payment_script['description']}")
+                        print(f"   ✅ NOT_EVIDENCED: {payment_script['description']}")
                     else:
                         print(f"   ❌ FAILED: {payment_script['description']}")
                         print(f"   Error: {result.stderr[:200]}...")

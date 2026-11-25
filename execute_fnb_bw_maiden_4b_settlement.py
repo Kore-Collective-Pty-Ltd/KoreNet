@@ -398,7 +398,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
             "fnb_transaction_reference": f"FNB{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
             "actual_cost": 125.00,  # Higher cost for 4B institutional transfer
             "settlement_rail": "SASWITCH",
-            "bank_confirmation": "FNB_CONFIRMED",
+            "bank_confirmation": "UNCONFIRMED_NOT_EVIDENCED",
             "bw_maiden_account": self.fnb_config["bw_maiden_account"],
             "timestamp": self.timestamp.isoformat(),
         }
@@ -482,7 +482,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
             "workflowId": self.workflow_id,
             "finalStatus": "UNCONFIRMED",
             "settlementConfirmation": "FNB_INSTITUTIONAL_IMMEDIATE",
-            "availableBalance": "VERIFIED_4B_ZAR",
+            "availableBalance": "UNVERIFIED",
             "reconciliationStatus": "SUCCESSFUL",
             "bankCode": "FNB",
             "accountNumber": self.fnb_config["bw_maiden_account"],
@@ -503,8 +503,8 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
             "status": "completed" if success else "failed",
             "final_status": "UNCONFIRMED",
             "settlement_status": "FNB_INSTITUTIONAL_COMPLETED",
-            "credit_confirmation": "IMMEDIATE_4B_ZAR",
-            "available_balance": "VERIFIED_4B_ZAR",
+            "credit_confirmation": "UNCONFIRMED",
+            "available_balance": "UNVERIFIED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
             "fnb_specific_confirmations": {

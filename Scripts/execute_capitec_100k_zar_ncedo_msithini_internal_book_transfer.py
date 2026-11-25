@@ -459,7 +459,7 @@ def build_credit_confirmation(
         },
         "settlementDetails": {
             "settlementType": "INTERNAL_BOOK_TRANSFER",
-            "settlementStatus": "COMPLETED",
+            "settlementStatus": "NOT_EVIDENCED",
             "settlementMethod": "CAPITEC_INTERNAL_BOOK",
             "settlementTimestamp": timestamp.isoformat(),
         },
@@ -524,14 +524,14 @@ def build_deep_ledger_trace(
             "accountName": SOURCE_ACCOUNT["account_holder"],
             "entryType": "DEBIT",
             "amount": f"-{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
         "receiverLedger": {
             "accountId": BENEFICIARY["account_number"],
             "accountName": BENEFICIARY["account_holder"],
             "entryType": "CREDIT",
             "amount": f"+{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
     }
 

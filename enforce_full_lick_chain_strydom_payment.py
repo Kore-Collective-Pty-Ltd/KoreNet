@@ -372,7 +372,7 @@ class FullLickChainEnforcement:
             "settlement": {
                 "method": "T+0 SARB SAMOS",
                 "route": PAYMENT_DETAILS["settlement_route"],
-                "status": "SETTLED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "timestamp": PAYMENT_DETAILS["original_execution_time"],
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),

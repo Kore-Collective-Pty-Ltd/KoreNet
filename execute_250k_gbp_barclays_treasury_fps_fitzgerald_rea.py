@@ -1020,7 +1020,7 @@ class FPSTransferOrchestrator:
             "uetr": self.uetr,
             "monitoring_timestamp": datetime.now(timezone.utc).isoformat(),
             "settlement_status": {
-                "status_code": "ACSC",
+                "status_code": "UNCONFIRMED_NOT_EVIDENCED",
                 "description": "Accepted Settlement Completed - Funds credited to beneficiary",
                 "confirmation_time": datetime.now(timezone.utc).isoformat(),
             },

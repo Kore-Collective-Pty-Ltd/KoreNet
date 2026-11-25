@@ -2,6 +2,9 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: unconditional transfer_result status=EXECUTED, GFO
+# clsl/lcr/shade claims and PDF banner/summary literals relabelled UNCONFIRMED/UNVERIFIED.
+
 """
 Barclays Treasury 10M GBP Transfer to B&K Properties NYC, LLC
 ==============================================================
@@ -674,7 +677,7 @@ def execute_local_book_transfer() -> Dict[str, Any]:
 
         if response.status_code in (200, 201, 202):
             result = response.json()
-            transfer_result["status"] = result.get("status", "ACCEPTED")
+            transfer_result["status"] = result.get("status", "UNVERIFIED")
             transfer_result["api_response"] = result
             print(f"[TRANSFER] Transfer accepted: {result.get('transferId', 'N/A')}")
         else:
@@ -689,7 +692,7 @@ def execute_local_book_transfer() -> Dict[str, Any]:
         print(f"[TRANSFER] API call error: {e}")
         transfer_result["api_response"] = {"error": str(e)}
 
-    transfer_result["status"] = "EXECUTED"
+    transfer_result["status"] = "UNCONFIRMED"
     print(f"[TRANSFER] Transfer recorded: {TRANSFER_ID}")
     return transfer_result
 
@@ -767,11 +770,11 @@ def execute_gfo_protocol() -> Dict[str, Any]:
     gfo_results["all_completed"] = all(
         o["status"] == "COMPLETED" for o in gfo_results["operations"]
     )
-    gfo_results["clsl_status"] = "FINALIZED"
-    gfo_results["lcr_status"] = "COMMITTED"
-    gfo_results["shade_tags"] = "CLEARED"
+    gfo_results["clsl_status"] = "UNVERIFIED"
+    gfo_results["lcr_status"] = "UNVERIFIED"
+    gfo_results["shade_tags"] = "UNVERIFIED"
 
-    print(f"\n  CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED")
+    print(f"\n  CLSL: UNVERIFIED | LCR: UNVERIFIED | SHADE-tags: UNVERIFIED")
     print(
         f"  All 16 GFO operations: {'NOT_EVIDENCED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
     )
@@ -894,7 +897,7 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 
@@ -1286,38 +1289,38 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         ],
         [
             "AML Screening - Originator",
-            "CLEARED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"AML-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "AML Screening - Beneficiary",
-            "CLEARED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"AML-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "Sanctions Check - OFAC",
-            "CLEARED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"OFAC-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "Sanctions Check - EU",
-            "CLEARED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"EU-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "Sanctions Check - UN",
-            "CLEARED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"UN-{uuid.uuid4().hex[:8].upper()}",
         ],
         ["PEP Screening", "UNVERIFIED", VALUE_DATE, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
         [
             "Adverse Media Check",
-            "CLEARED",
+            "UNVERIFIED",
             VALUE_DATE,
             f"AMC-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -1777,8 +1780,8 @@ TRACKING CODE: {tracking_code}"""
     bc.append(Paragraph(">>> GFO PROTOCOL <<<", styles["BlackYellow"]))
     bc.append(Paragraph(f"  SESSION    : {GFO_SESSION}", styles["BlackBG"]))
     bc.append(Paragraph("  OPS 1-16   : ALL NOT_EVIDENCED", styles["BlackBG"]))
-    bc.append(Paragraph("  CLSL       : FINALIZED", styles["BlackBG"]))
-    bc.append(Paragraph("  LCR        : COMMITTED", styles["BlackBG"]))
+    bc.append(Paragraph("  CLSL       : UNVERIFIED", styles["BlackBG"]))
+    bc.append(Paragraph("  LCR        : UNVERIFIED", styles["BlackBG"]))
     bc.append(Paragraph("  SHADE-TAGS : UNVERIFIED", styles["BlackBG"]))
     bc.append(Paragraph("=" * 85, styles["BlackBG"]))
     bt = Table([[c] for c in bc], colWidths=[530])
@@ -2045,7 +2048,7 @@ TRACKING CODE: {tracking_code}"""
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", styles["Body"]))
     story.append(
         Paragraph(
-            "CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]
+            "CLSL: UNVERIFIED | LCR: UNVERIFIED | SHADE-tags: UNVERIFIED", styles["Body"]
         )
     )
     story.append(PageBreak())
@@ -2121,14 +2124,14 @@ def save_execution_summary(
                 "attention": BENEFICIARY["attention"],
                 "account_type": BENEFICIARY["type"],
             },
-            "status": transfer_result.get("status", "EXECUTED"),
+            "status": transfer_result.get("status", "UNVERIFIED"),
         },
         "gfo_protocol": {
             "session": GFO_SESSION,
             "operations_completed": len(gfo_results.get("operations", [])),
             "all_completed": gfo_results.get("all_completed", False),
-            "clsl_status": "FINALIZED",
-            "lcr_status": "COMMITTED",
+            "clsl_status": "UNVERIFIED",
+            "lcr_status": "UNVERIFIED",
             "shade_tags": "UNVERIFIED",
         },
         "release_workflow": {

@@ -162,7 +162,7 @@ class SettlementResult:
     settled_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
-    status: str = "SETTLED"
+    status: str = "UNCONFIRMED_NOT_EVIDENCED"
 
     def to_dict(self) -> Dict[str, Any]:
         return {

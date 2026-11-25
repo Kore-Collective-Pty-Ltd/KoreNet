@@ -713,7 +713,7 @@ class CitibankFedwireTransfer:
         broadcast_result = {
             "broadcast_id": f"ULL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}",
             "targets": ull_targets,
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp": self.timestamp.isoformat(),
         }
         for target in ull_targets:
@@ -900,7 +900,7 @@ def submit_to_production_rail(self, payload):
         results["mt103"] = self.generate_mt103()
         results["pacs008"] = self.generate_pacs008()
         results["ull_broadcast"] = self.broadcast_to_ull(results)
-        results["final_status"] = "COMPLETED"
+        results["final_status"] = "UNCONFIRMED"
 
         logger.info("=" * 80)
         logger.info("TRANSFER EXECUTION COMPLETE")

@@ -539,7 +539,7 @@ TRANSFER_2 = {
     "destination_account": "4055-3953",
     "destination_name": "Charles Schwab Co. Inc.",
     "routing": "021000089",
-    "status": "ACSC",
+    "status": "UNCONFIRMED_NOT_EVIDENCED",
 }
 
 

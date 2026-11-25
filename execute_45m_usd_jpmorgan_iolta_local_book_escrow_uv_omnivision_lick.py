@@ -973,7 +973,7 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
                     escrow=escrow,
                     mt103_reference=mt103_ref,
                     pacs008_reference=pacs008_ref,
-                    settlement_status="COMPLETED",
+                    settlement_status="NOT_EVIDENCED",
                     apo_state="VISIBLE",
                     timestamp=TIMESTAMP.isoformat(),
                 )

@@ -446,7 +446,7 @@ class ITTOrchestrationEngine:
     ) -> Dict[str, Any]:
         """Generate ITT ledger posting"""
         return {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "postingId": f"ITT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "postedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "journal": {

@@ -495,7 +495,7 @@ class BWMaidenFNBPaymentExecutor:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "status": "RELEASED_AND_SETTLED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "amount": self.amount,
             "currency": self.currency,
             "beneficiary": self.beneficiary_name,

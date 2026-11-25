@@ -791,7 +791,7 @@ class ReleaseWorkflow:
         print(f"  ULL broadcast complete to {len(ull_systems)} systems")
 
         return {
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "systems": broadcast_results,
             "broadcastId": str(uuid.uuid4()),
             "timestamp": self.timestamp.isoformat(),

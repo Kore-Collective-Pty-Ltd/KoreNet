@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Node Desk Proofs of Payment - 2026-11-22 (ABN AMRO SEPA pair)
 =============================================================
@@ -187,7 +189,7 @@ def draw_pop(p):
     y = row("Reference:", p["reference"], y, mono=True)
     y = row("Settlement ref:", p["settlement_ref"], y, mono=True)
     y = row("Settled at (UTC):", p["settled_at"], y, mono=True)
-    y = row("Status:", "SETTLED (final - desk does not reopen)", y)
+    y = row("Status:", "UNCONFIRMED (final - desk does not reopen)", y)
 
     y -= 4 * mm
     c.setFont("Helvetica-Bold", 11)

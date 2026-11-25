@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute EUR 70,000,000 Local Book Transfer — Lloyd's Operational Account → GB63LOYD30801211847201
 =================================================================================================
@@ -2975,7 +2977,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
     print(f"Destination:      {BENEFICIARY['iban']}")
     print(f"Rail:             {TRANSFER_CONFIG['rail']}")
     print(f"Settlement:       {TRANSFER_CONFIG['settlement_type']}")
-    _gfo_ok = sum(1 for r in gfo_results if r.status in ("COMPLETED", "EXECUTED", "SUCCESS"))
+    _gfo_ok = sum(1 for r in gfo_results if r.status in ("NOT_EVIDENCED", "UNVERIFIED", "NOT_EVIDENCED"))
     print(f"GFO 777:          {_gfo_ok}/{len(gfo_results)} operations confirmed by API")
     print(f"Release Steps:    {len(release_workflow['steps'])} recorded")
     print(f"Journal Status:   {journal_entry.get('status')}")

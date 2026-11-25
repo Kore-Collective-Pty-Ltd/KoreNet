@@ -373,7 +373,7 @@ def build_deep_root_trace():
             "account_number": DESTINATION_ACCOUNT_NUMBER,
             "bank": DESTINATION_BANK,
             "swift": DESTINATION_SWIFT,
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": f"{TIMESTAMP.strftime('%Y-%m-%dT')}06:00:06.000Z",
             "hash": hashlib.sha256(f"GPI-ACSC-{UETR}-18".encode()).hexdigest()[:32],
             "details": f"Settlement Completed | Status: ACSC | UETR: {UETR} | Final credit at HSBC UK Account {DESTINATION_ACCOUNT_NUMBER}",
@@ -1995,7 +1995,7 @@ def main():
         "deep_ledger_trace_level_5": ledger_l5,
         "lick_signatures": generate_all_lick_signatures(),
         "pdf_path": pdf_path,
-        "status": "ACSC - SETTLEMENT NOT_EVIDENCED",
+        "status": "UNCONFIRMED_NOT_EVIDENCED - SETTLEMENT NOT_EVIDENCED",
     }
     with open(json_path, "w") as f:
         json.dump(results, f, indent=2, default=str)

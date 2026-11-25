@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-DICT-COLON: dict-bound settlement statuses drawn into the PDF ledger relabelled.
 """
 Generate High-Resolution Blackscreen PDF WITH Verifiable System Ledger
 Marjorie Bingham's Investec Nostro Account
@@ -172,9 +173,9 @@ BOFA_REDIRECTS = [
 # Vale Settlement Movements
 VALE_SETTLEMENTS = [
     {"ref": "VALE-SETTLE-001", "source": "Citibank NY", "amount": 5_000_000_000.00, "status": "UNCONFIRMED"},
-    {"ref": "VALE-SETTLE-002", "source": "Capitec ZA", "amount": 3_000_000_000.00, "status": "SETTLED"},
-    {"ref": "VALE-SETTLE-003", "source": "JP Morgan", "amount": 7_000_000_000.00, "status": "SETTLED"},
-    {"ref": "VALE-SETTLE-004", "source": "Bank of China", "amount": 5_000_000_000.00, "status": "SETTLED"}
+    {"ref": "VALE-SETTLE-002", "source": "Capitec ZA", "amount": 3_000_000_000.00, "status": "UNCONFIRMED"},
+    {"ref": "VALE-SETTLE-003", "source": "JP Morgan", "amount": 7_000_000_000.00, "status": "UNCONFIRMED"},
+    {"ref": "VALE-SETTLE-004", "source": "Bank of China", "amount": 5_000_000_000.00, "status": "UNCONFIRMED"}
 ]
 
 def format_currency(amount, currency="USD"):

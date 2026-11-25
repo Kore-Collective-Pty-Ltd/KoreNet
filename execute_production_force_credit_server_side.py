@@ -760,7 +760,7 @@ def main():
                         response_data = json.loads(stdout.split("\n")[0])
                         result_data = {
                             "status": "DISPATCHED_UNCONFIRMED",
-                            "dispatch_status": "ACKNOWLEDGED",
+                            "dispatch_status": "NOT_EVIDENCED",
                             "note": "HTTP 200/201 acknowledgement - credit/settlement NOT evidenced",
                             "kore_id": response_data.get(
                                 "koreId",
@@ -840,7 +840,7 @@ def main():
         if status == "DISPATCHED_UNCONFIRMED" and api_response:
             result_data = {
                 "status": "DISPATCHED_UNCONFIRMED",
-                "dispatch_status": "ACKNOWLEDGED",
+                "dispatch_status": "NOT_EVIDENCED",
                 "note": "HTTP acknowledgement - credit/settlement NOT evidenced",
                 "kore_id": api_response.get(
                     "koreId",

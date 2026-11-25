@@ -501,7 +501,7 @@ def submit_to_production_rail(self, payload):
 
         logger.info("✅ STEP 6: Verify Settlement")
         settlement_step = {
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "settlement_time": data["timestamp"],
             "beneficiary_credited": True,
             "settlement_mode": "T+0",

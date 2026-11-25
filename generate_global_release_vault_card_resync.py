@@ -177,7 +177,7 @@ def execute_global_vault_release():
                 status = "PRESERVED"
                 release_code = None
             else:
-                status = "RELEASED"
+                status = "RELEASE_UNCONFIRMED"
                 release_code = f"REL-{uuid.uuid4().hex[:8].upper()}"
                 total_released += 1
             

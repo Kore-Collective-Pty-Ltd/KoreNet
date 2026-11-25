@@ -968,7 +968,7 @@ class UniversalSovereignLickForcedCredit:
                 result = {
                     "success": True,
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "message": "Force credit dispatch acknowledged - credit/settlement NOT evidenced",
                     "truthNote": "HTTP acknowledgement is dispatch-level evidence only - rail settlement and beneficiary credit are NOT evidenced",
                     "transfer_id": transfer_id,

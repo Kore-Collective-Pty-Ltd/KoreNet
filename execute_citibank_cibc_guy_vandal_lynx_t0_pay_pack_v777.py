@@ -958,7 +958,7 @@ def step9_execute_kore_orchestrator_workflow() -> Dict[str, Any]:
             "LEDGER_POSTING",
         ],
         "kore_router_status": "ROUTED",
-        "escrow_status": "FUNDS_RELEASED",
+        "escrow_status": "NOT_EVIDENCED",
         "ull_broadcast_status": "NOT_EVIDENCED",
         "master_vault_sync": "SYNCHRONIZED",
         "workflow_status": "NOT_EVIDENCED",

@@ -714,7 +714,7 @@ class NostroReconciliationService:
                 "bic": "VALLMTMT",
                 "bank": "Bank of Valletta p.l.c.",
                 "role": "Beneficiary Bank",
-                "status": "ACSC",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
             },
         ]
         for bank in correspondent_chain:
@@ -775,7 +775,7 @@ class NostroReconciliationService:
                 "RECONCILED" if variance == Decimal("0.00") else "VARIANCE_DETECTED"
             ),
             correspondent_chain=correspondent_chain,
-            gpi_status="ACSC",
+            gpi_status="UNCONFIRMED_NOT_EVIDENCED",
             settlement_method="TARGET2",
             value_date=value_date,
             execution_time=execution_time,
@@ -801,7 +801,7 @@ class NostroReconciliationService:
             beneficiary_name=DESTINATION_ACCOUNT["account_name"],
             value_date=value_date,
             execution_time=execution_time,
-            gpi_status="ACSC",
+            gpi_status="UNCONFIRMED_NOT_EVIDENCED",
             nostro_reconciliation=nostro_recon,
         )
 

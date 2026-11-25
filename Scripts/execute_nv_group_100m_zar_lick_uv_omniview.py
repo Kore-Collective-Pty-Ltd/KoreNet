@@ -180,7 +180,7 @@ class UVEnforcement:
 
     enabled: bool = True
     visibility_status: str = "ENFORCED"
-    apo_state: str = "SPENDABLE"
+    apo_state: str = "NOT_EVIDENCED"
     omniview_status: str = "ACTIVE"
     repair_plan_status: str = "NONE_REQUIRED"
 
@@ -712,7 +712,7 @@ def execute_nv_group_100m_payment() -> NVGroupPaymentResult:
     uv_enforcement = UVEnforcement(
         enabled=True,
         visibility_status="ENFORCED",
-        apo_state="SPENDABLE",
+        apo_state="NOT_EVIDENCED",
         omniview_status="ACTIVE",
         repair_plan_status="NONE_REQUIRED",
     )
@@ -751,7 +751,7 @@ def execute_nv_group_100m_payment() -> NVGroupPaymentResult:
         "currency": PAYMENT_CURRENCY,
         "beneficiary_name": BENEFICIARY["name"],
         "beneficiary_account": BENEFICIARY["account_number"],
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     }
     esc_anchor = esc_service.create_payment_anchor(
         transaction_data, lick_all_forms, uv_enforcement, omniview_integration

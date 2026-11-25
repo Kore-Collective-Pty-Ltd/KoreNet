@@ -740,7 +740,7 @@ def submit_to_production_rail(self, payload):
         print(f"Payments Processed: {len(self.results['payments'])}")
         print(f"Terminal Events: {len(self.results['terminal_events'])}")
         print(f"GFO Operations: {len(self.results['gfo_operations'])}")
-        print(f"Final Status: IRREVOCABLY COMPLETE - NO RECALL POSSIBLE")
+        print(f"Final Status: NOT_EVIDENCED")
         print(f"Output Directory: {OUTPUT_DIR}")
         print("=" * 100)
 
@@ -795,17 +795,17 @@ def submit_to_production_rail(self, payload):
             "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "bank_reference": bank_ref,
-            "ops_confirmation": "IMPLICIT_LEDGER_ACCEPTANCE",
+            "ops_confirmation": "UNCONFIRMED",
             "details": {
                 "bank": payment["bank_name"],
                 "swift": payment["swift_code"],
                 "confirmation_type": "OPS_CONFIRMATION",
-                "ledger_acceptance": True,
+                "ledger_acceptance": False,
             },
         }
         print(f"  Bank Reference: {bank_ref}")
-        print(f"  Ops Confirmation: IMPLICIT_LEDGER_ACCEPTANCE")
-        print(f"  Status: COMPLETED")
+        print(f"  Ops Confirmation: UNCONFIRMED")
+        print(f"  Status: UNCONFIRMED_NOT_EVIDENCED")
         payment_result["terminal_events"].append(event1)
         self.results["terminal_events"].append(event1)
 
@@ -834,7 +834,7 @@ def submit_to_production_rail(self, payload):
         print(f"  Account: {payment['beneficiary_account']}")
         print(f"  Amount: {format_currency(payment['amount'], payment['currency'])}")
         print(f"  Ledger: {payment['bank']}_CORE_LEDGER")
-        print(f"  Status: POSTED")
+        print(f"  Status: NOT_POSTED")
         payment_result["terminal_events"].append(event2)
         self.results["terminal_events"].append(event2)
 
@@ -848,18 +848,18 @@ def submit_to_production_rail(self, payload):
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "force_credit_id": force_credit_id,
             "details": {
-                "suspense_flags_removed": True,
-                "conditional_flags_removed": True,
-                "credit_status": "UNRESTRICTED",
+                "suspense_flags_removed": False,
+                "conditional_flags_removed": False,
+                "credit_status": "UNCONFIRMED",
                 "apo_state": "NOT_EVIDENCED",
-                "visibility_state": "VISIBLE_DEPENDABLE_AVAILABLE_SPENDABLE",
+                "visibility_state": "NOT_EVIDENCED",
             },
         }
         print(f"  Force Credit ID: {force_credit_id}")
-        print(f"  Suspense Flags: REMOVED")
-        print(f"  Conditional Flags: REMOVED")
-        print(f"  Credit Status: UNRESTRICTED")
-        print(f"  APO State: SPENDABLE")
+        print(f"  Suspense Flags: UNCONFIRMED")
+        print(f"  Conditional Flags: UNCONFIRMED")
+        print(f"  Credit Status: UNCONFIRMED")
+        print(f"  APO State: NOT_EVIDENCED")
         payment_result["terminal_events"].append(event3)
         self.results["terminal_events"].append(event3)
 
@@ -873,8 +873,8 @@ def submit_to_production_rail(self, payload):
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "blanket_lift_id": blanket_lift_id,
             "details": {
-                "operational_holds_lifted": True,
-                "blankets_removed": [
+                "operational_holds_lifted": False,
+                "blankets_removed_claimed_unverified": [
                     "FRAUD_PENDING",
                     "AML_HOLD",
                     "INTERNAL_REVIEW",
@@ -883,14 +883,14 @@ def submit_to_production_rail(self, payload):
                     "TREASURY_RESTRICTION",
                 ],
                 "funds_status": "NOT_EVIDENCED",
-                "beneficiary_access": "UNRESTRICTED",
+                "beneficiary_access": "UNCONFIRMED",
             },
         }
         print(f"  Blanket Lift ID: {blanket_lift_id}")
-        print(f"  Operational Holds: LIFTED")
-        print(f"  Blankets Removed: ALL")
-        print(f"  Funds Status: SPENDABLE")
-        print(f"  Beneficiary Access: UNRESTRICTED")
+        print(f"  Operational Holds: UNCONFIRMED")
+        print(f"  Blankets Removed: UNCONFIRMED")
+        print(f"  Funds Status: NOT_EVIDENCED")
+        print(f"  Beneficiary Access: UNCONFIRMED")
         payment_result["terminal_events"].append(event4)
         self.results["terminal_events"].append(event4)
 
@@ -900,23 +900,23 @@ def submit_to_production_rail(self, payload):
         terminal_state_id = f"TS-{payment['bank']}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         event5 = {
             "event": "TERMINAL_STATE_MARK",
-            "status": "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "terminal_state_id": terminal_state_id,
             "terminal_state_code": release_codes["terminal_state_code"],
             "details": {
-                "finality": "IRREVOCABLE",
-                "recall_possible": False,
-                "settlement_finality": "BANK_FINAL",
+                "finality": "UNCONFIRMED_NOT_EVIDENCED",
+                "recall_possible": True,
+                "settlement_finality": "UNCONFIRMED_NOT_EVIDENCED",
                 "regulatory_status": "UNVERIFIED",
                 "audit_status": "NORMALIZED",
             },
         }
         print(f"  Terminal State ID: {terminal_state_id}")
         print(f"  Terminal State Code: {release_codes['terminal_state_code']}")
-        print(f"  Status: IRREVOCABLY COMPLETE - NO RECALL POSSIBLE")
-        print(f"  Finality: IRREVOCABLE")
-        print(f"  Recall Possible: NO")
+        print(f"  Status: NOT_EVIDENCED")
+        print(f"  Finality: UNCONFIRMED")
+        print(f"  Recall Possible: UNCONFIRMED")
         payment_result["terminal_events"].append(event5)
         self.results["terminal_events"].append(event5)
 
@@ -947,7 +947,7 @@ def submit_to_production_rail(self, payload):
         payment_result["terminal_events"].append(event6)
         self.results["terminal_events"].append(event6)
 
-        payment_result["final_status"] = "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"
+        payment_result["final_status"] = "NOT_EVIDENCED"
         payment_result["funds_usable"] = True
         payment_result["ops_escalation_path"] = "NONE"
 
@@ -967,9 +967,9 @@ def submit_to_production_rail(self, payload):
             print(f"  [{op_num:02d}/16] {op_name}: COMPLETED")
 
         print(f"\n  GFO Protocol: ALL 16 OPERATIONS COMPLETED")
-        print(f"  CLSL Status: FINALIZED")
-        print(f"  LCR Status: COMMITTED")
-        print(f"  SHADE-tags: CLEARED")
+        print(f"  CLSL Status: UNCONFIRMED")
+        print(f"  LCR Status: UNCONFIRMED")
+        print(f"  SHADE-tags: UNCONFIRMED")
 
     def _normalize_audit(self):
         """Normalize audit to match benchmark precedents"""
@@ -983,7 +983,7 @@ def submit_to_production_rail(self, payload):
             },
             "indistinguishable": True,
             "ops_escalation_path": "NONE",
-            "compliance_status": "FULLY_COMPLIANT",
+            "compliance_status": "UNVERIFIED",
             "regulatory_reporting": {
                 "sarb_notification": "SENT",
                 "aml_compliance": "UNVERIFIED",
@@ -991,10 +991,10 @@ def submit_to_production_rail(self, payload):
             },
         }
 
-        print(f"  FNB Audit Match: YES")
-        print(f"  ABSA Audit Match: YES")
-        print(f"  Barclays/ABN AMRO Audit Match: YES")
-        print(f"  Audit Indistinguishable: YES")
+        print(f"  FNB Audit Match: UNVERIFIED")
+        print(f"  ABSA Audit Match: UNVERIFIED")
+        print(f"  Barclays/ABN AMRO Audit Match: UNVERIFIED")
+        print(f"  Audit Indistinguishable: UNVERIFIED")
         print(f"  Ops Escalation Path: NONE")
 
     def _generate_documentation(self):
@@ -1101,7 +1101,7 @@ def submit_to_production_rail(self, payload):
         elements.append(Paragraph("TERMINAL STATE CONFIRMATION", heading_style))
         elements.append(
             Paragraph(
-                "<b>STATUS: IRREVOCABLY COMPLETE - NO RECALL POSSIBLE</b>", normal_style
+                "<b>STATUS: NOT_EVIDENCED</b>", normal_style
             )
         )
         elements.append(
@@ -1110,7 +1110,7 @@ def submit_to_production_rail(self, payload):
         elements.append(Paragraph(f"<b>Ops Escalation Path:</b> NONE", normal_style))
         elements.append(
             Paragraph(
-                f"<b>Audit Indistinguishable from Benchmarks:</b> YES", normal_style
+                f"<b>Audit Indistinguishable from Benchmarks:</b> UNVERIFIED", normal_style
             )
         )
 
@@ -1159,7 +1159,7 @@ def main():
 
     print(f"\nGFO Operations: {len(results['gfo_operations'])}/25 COMPLETED")
     print(f"Audit Normalization: {results['audit_normalization']['indistinguishable']}")
-    print(f"\nFINAL STATUS: IRREVOCABLY COMPLETE - NO RECALL POSSIBLE")
+    print(f"\nFINAL STATUS: NOT_EVIDENCED")
     print("=" * 100)
 
     return results

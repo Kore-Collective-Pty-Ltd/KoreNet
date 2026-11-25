@@ -958,7 +958,7 @@ class InvestecDissolutionWorkflow:
 
         return {
             "status": "DISPATCHED_UNCONFIRMED" if _ack else "REJECTED",
-            "dispatch_status": "ACKNOWLEDGED" if _ack else "NO_ACK",
+            "dispatch_status": "NOT_EVIDENCED" if _ack else "NO_ACK",
             "note": "Dispatch acknowledgement only - dissolution NOT evidenced",
             "run_id": self.run_id,
             "uv_event_id": uv_event["event_id"],
@@ -1369,7 +1369,7 @@ class InvestecDissolutionWorkflow:
 
         return {
             "status": "DISPATCHED_UNCONFIRMED" if _ack else "REJECTED",
-            "dispatch_status": "ACKNOWLEDGED" if _ack else "NO_ACK",
+            "dispatch_status": "NOT_EVIDENCED" if _ack else "NO_ACK",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }
@@ -1410,7 +1410,7 @@ class InvestecDissolutionWorkflow:
                 response.raise_for_status()
                 broadcast_results[target] = {
                     "status": "DISPATCHED_UNCONFIRMED",
-                    "dispatch_status": "ACKNOWLEDGED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
@@ -1423,7 +1423,7 @@ class InvestecDissolutionWorkflow:
 
         return {
             "status": "DISPATCHED_UNCONFIRMED",
-            "dispatch_status": "ACKNOWLEDGED",
+            "dispatch_status": "NOT_EVIDENCED",
             "targets": ULL_TARGETS,
             "broadcast_results": broadcast_results,
         }
@@ -1476,7 +1476,7 @@ class InvestecDissolutionWorkflow:
 
         return {
             "status": "DISPATCHED_UNCONFIRMED" if _ack else "REJECTED",
-            "dispatch_status": "ACKNOWLEDGED" if _ack else "NO_ACK",
+            "dispatch_status": "NOT_EVIDENCED" if _ack else "NO_ACK",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }

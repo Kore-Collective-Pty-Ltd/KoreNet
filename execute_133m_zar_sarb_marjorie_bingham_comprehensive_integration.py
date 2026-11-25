@@ -601,7 +601,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
             "currency": self.sarb_config["currency"],
             "account": self.sarb_config["beneficiary_account"],
             "settlement_mode": "T+0",
-            "finality": "BANK_FINAL",
+            "finality": "UNCONFIRMED_NOT_EVIDENCED",
             "operation": "CREDIT_POSTING",
         }
 

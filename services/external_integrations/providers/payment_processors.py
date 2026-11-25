@@ -7,12 +7,122 @@ Manages all payment processor integrations through Fabric-first architecture
 import asyncio
 import json
 import logging
+import re
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 import aiohttp
 import hashlib
 import hmac
 from urllib.parse import urljoin
+
+# ---------------------------------------------------------------------------
+# W15-VAULT-RELEASE — durable payment idempotency on processor dispatches
+#
+# Every money-moving POST below (Razorpay order/refund, Stripe
+# payment_intent, Paystack initialize, Flutterwave payment, VertoFX
+# transfer) now claims a durable (payment_id, instruction_hash) record via
+# the shared PaymentGuard (``Scripts/payment_idempotency.py``, reached
+# through ``korenet_infrastructure.payment.idempotency`` when that package
+# is importable) BEFORE the aiohttp dispatch and records
+# acknowledged|rejected|indeterminate AFTER. payment_id is the stable
+# economic leg identity (transaction_id/reference when supplied, else a
+# hash of the economic fields — never timestamps or run ids); the full
+# instruction is claimed so any mutation raises PaymentConflict
+# (fail-closed). Duplicate -> refused; indeterminate -> reconcile, never
+# auto-resubmit. Guard unavailability refuses the dispatch — an unguarded
+# payment is never sent. Read-only GETs (health checks, payment lookups,
+# signature verification fetches) pass through unguarded.
+# ---------------------------------------------------------------------------
+_IDEM_GUARD = None
+_IDEM_GUARD_FAILED = False
+_IDEM_VOLATILE_KEY = re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|x[-_]|")
+_STATUS_ACK = "acknowledged"
+_STATUS_REJ = "rejected"
+_STATUS_IND = "indeterminate"
+
+
+class _IdemRefused(RuntimeError):
+    """Raised when the idempotency claim refuses a processor dispatch."""
+
+
+def _idem_guard():
+    """Lazily build the shared PaymentGuard, or None when unavailable."""
+    global _IDEM_GUARD, _IDEM_GUARD_FAILED
+    if _IDEM_GUARD is not None or _IDEM_GUARD_FAILED:
+        return _IDEM_GUARD
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM_GUARD = _idem_mod.new_payment_guard()
+    except Exception:  # noqa: BLE001
+        try:
+            import payment_idempotency as _pi
+
+            _IDEM_GUARD = _pi.PaymentGuard()
+        except Exception:  # noqa: BLE001
+            _IDEM_GUARD = None
+    _IDEM_GUARD_FAILED = _IDEM_GUARD is None
+    return _IDEM_GUARD
+
+
+class _GuardedAiohttpPost:
+    """``async with`` wrapper around ``session.post`` with claim→finish."""
+
+    def __init__(self, mgr, session, url, payment_id, instruction, **kwargs):
+        self._mgr = mgr
+        self._session = session
+        self._url = url
+        self._pid = payment_id
+        self._instr = instruction
+        self._kwargs = kwargs
+        self._guard = None
+        self._resp = None
+
+    async def __aenter__(self):
+        g = _idem_guard()
+        if g is None:
+            raise _IdemRefused(
+                f"{self._pid}: payment idempotency guard unavailable — "
+                "refusing unguarded dispatch"
+            )
+        claim = g.claim(self._pid, self._instr, channel="payment-processor")
+        cstatus = getattr(claim, "status", None)
+        if cstatus == "duplicate":
+            raise _IdemRefused(
+                f"{self._pid}: {getattr(claim, 'detail', '') or 'already dispatched — refusing duplicate'}"
+            )
+        if cstatus == "indeterminate":
+            raise _IdemRefused(
+                f"{self._pid}: {getattr(claim, 'detail', '') or 'prior outcome unknown — reconcile, never auto-resubmit'}"
+            )
+        self._guard = g
+        try:
+            self._resp = await self._session.post(self._url, **self._kwargs)
+        except Exception as exc:  # noqa: BLE001 - transport failure = ambiguous
+            self._finish(_STATUS_IND, f"{type(exc).__name__}: {exc}")
+            raise
+        return self._resp
+
+    def _finish(self, outcome, detail=""):
+        try:
+            self._guard.finish(self._pid, self._instr, outcome, detail=detail[:500])
+        except Exception:  # noqa: BLE001 - audit must never break dispatch
+            pass
+
+    async def __aexit__(self, exc_type, exc, tb):
+        if exc_type is not None:
+            self._finish(_STATUS_IND, f"{exc_type.__name__}: {exc}")
+            return False
+        code = getattr(self._resp, "status", 0) or 0
+        if code >= 500:
+            self._finish(_STATUS_IND, f"HTTP {code}")
+        elif 400 <= code < 500:
+            self._finish(_STATUS_REJ, f"HTTP {code}")
+        else:
+            self._finish(_STATUS_ACK, f"HTTP {code}")
+        return False
 
 
 class PaymentProcessorManager:
@@ -75,6 +185,49 @@ class PaymentProcessorManager:
 
         # Active sessions
         self.sessions: Dict[str, aiohttp.ClientSession] = {}
+
+    # -- W15 idempotent dispatch helpers ----------------------------------
+
+    @staticmethod
+    def _leg_ids(kind: str, data: Dict[str, Any]):
+        """Stable (payment_id, instruction) for a processor dispatch leg."""
+        txn = (
+            data.get("transaction_id")
+            or data.get("payment_id")
+            or data.get("reference")
+            or data.get("tx_ref")
+        )
+        if txn:
+            pid = f"PMP:{kind}:{txn}"
+        else:
+            economic = {
+                k: data.get(k)
+                for k in (
+                    "amount", "currency", "customer_email", "customer_name",
+                    "recipient_name", "recipient_account", "recipient_bank",
+                    "payment_method", "description",
+                )
+                if data.get(k) is not None
+            }
+            canon = json.dumps(
+                {"kind": kind, "e": economic}, sort_keys=True, default=str
+            )
+            pid = f"PMP:{kind}:{hashlib.sha256(canon.encode('utf-8')).hexdigest()[:20]}"
+        instruction = {
+            "processor_kind": kind,
+            "transaction": {
+                k: v for k, v in dict(data).items()
+                if not _IDEM_VOLATILE_KEY.search(str(k))
+            },
+        }
+        return pid, instruction
+
+    def _guarded_post(self, session, url, *, kind, leg_data, **kwargs):
+        """Return an async-with POST wrapper with durable claim→finish."""
+        pid, instruction = self._leg_ids(kind, leg_data)
+        return _GuardedAiohttpPost(
+            self, session, url, pid, instruction, **kwargs
+        )
 
     async def initialize_provider(self, processor_id: str) -> bool:
         """Initialize specific payment processor"""
@@ -264,8 +417,12 @@ class PaymentProcessorManager:
             },
         }
 
-        async with session.post(
-            "https://api.razorpay.com/v1/orders", json=order_data
+        async with self._guarded_post(
+            session,
+            "https://api.razorpay.com/v1/orders",
+            kind="razorpay-order",
+            leg_data=payment_data,
+            json=order_data,
         ) as response:
             result = await response.json()
 
@@ -360,8 +517,11 @@ class PaymentProcessorManager:
             if notes:
                 refund_data["notes"] = notes
 
-            async with session.post(
+            async with self._guarded_post(
+                session,
                 f"https://api.razorpay.com/v1/payments/{payment_id}/refund",
+                kind="razorpay-refund",
+                leg_data={"payment_id": payment_id, "amount": amount, "notes": notes},
                 json=refund_data,
             ) as response:
                 result = await response.json()
@@ -404,8 +564,12 @@ class PaymentProcessorManager:
             },
         }
 
-        async with session.post(
-            "https://api.stripe.com/v1/payment_intents", data=stripe_data
+        async with self._guarded_post(
+            session,
+            "https://api.stripe.com/v1/payment_intents",
+            kind="stripe-payment-intent",
+            leg_data=payment_data,
+            data=stripe_data,
         ) as response:
             result = await response.json()
 
@@ -442,8 +606,12 @@ class PaymentProcessorManager:
             },
         }
 
-        async with session.post(
-            "https://api.paystack.co/transaction/initialize", json=paystack_data
+        async with self._guarded_post(
+            session,
+            "https://api.paystack.co/transaction/initialize",
+            kind="paystack-initialize",
+            leg_data=payment_data,
+            json=paystack_data,
         ) as response:
             result = await response.json()
 
@@ -482,8 +650,12 @@ class PaymentProcessorManager:
             "meta": {"korenet_transaction_id": payment_data.get("transaction_id", "")},
         }
 
-        async with session.post(
-            "https://api.flutterwave.com/v3/payments", json=flutterwave_data
+        async with self._guarded_post(
+            session,
+            "https://api.flutterwave.com/v3/payments",
+            kind="flutterwave-payment",
+            leg_data=payment_data,
+            json=flutterwave_data,
         ) as response:
             result = await response.json()
 
@@ -525,8 +697,12 @@ class PaymentProcessorManager:
             },
         }
 
-        async with session.post(
-            "https://api.vertofx.com/v1/transfers", json=vertofx_data
+        async with self._guarded_post(
+            session,
+            "https://api.vertofx.com/v1/transfers",
+            kind="vertofx-transfer",
+            leg_data=payment_data,
+            json=vertofx_data,
         ) as response:
             result = await response.json()
 

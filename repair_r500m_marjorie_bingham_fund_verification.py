@@ -257,7 +257,7 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
         "debit_confirmation": {
             "bank": TRANSFER_DETAILS["source"]["bank_name"],
             "swift": TRANSFER_DETAILS["source"]["swift_code"],
-            "status": "DEBITED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": (timestamp - timedelta(hours=2, minutes=10)).isoformat(),
         },
         "credit_confirmation": {

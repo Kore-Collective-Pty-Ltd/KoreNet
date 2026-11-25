@@ -702,7 +702,7 @@ def generate_comprehensive_kip_documentation(transaction_id, transaction_data):
                 "ull_broadcast": "COMPLETED",
                 "pairing_reinstatement": "COMPLETED",
                 "settlement_confirmation": "UNCONFIRMED",
-                "workflow_status": "FULLY_CONCLUDED",
+                "workflow_status": "NOT_EVIDENCED",
             },
             "generated_documents": {
                 "comprehensive_pdf": f"FNB_Awanprop_1B_ZAR_Comprehensive_Pack_{timestamp}.pdf",

@@ -618,7 +618,7 @@ class KCSAToJPMorganVaultTransfer:
                 "currency": TRANSFER_CURRENCY,
                 "reference": self.transfer_id,
                 "kore_id": self.kore_id,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
             {
                 "date": self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -628,7 +628,7 @@ class KCSAToJPMorganVaultTransfer:
                 "currency": TRANSFER_CURRENCY,
                 "reference": self.transfer_id,
                 "kore_id": self.kore_id,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
         ]
 
@@ -904,7 +904,7 @@ class KCSAToJPMorganVaultTransfer:
                     "uetr": getattr(self, "uetr", ""),
                     "amount": getattr(self, "amount", 0),
                     "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
             )

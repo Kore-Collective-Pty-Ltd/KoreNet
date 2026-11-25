@@ -2,6 +2,8 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 METROBANK MANILA 500M CHF - INTRABANK T+0 SOVEREIGN TRANSFER + GFO 777 + PAY PACK v7.7.7
 =========================================================================================
@@ -1822,7 +1824,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             "sovereignMode": True,
         }
         resp = api_call_safe("POST", endpoint, payload)
-        status = resp.get("status", "COMPLETED")
+        status = resp.get("status", "NOT_EVIDENCED")
         results.append({"step": step_name, "status": status, "endpoint": endpoint})
         print(f"  {step_name}: {status}")
 

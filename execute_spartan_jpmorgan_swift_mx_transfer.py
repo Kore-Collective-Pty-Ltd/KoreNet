@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Kore Collective Pty Ltd Vault to JP Morgan Chase SWIFT MX PACS.008 Transfer
 -------------------------------------------------------------------
@@ -592,7 +595,7 @@ class SpartanJPMorganTransferOrchestrator:
                 f"Escrow API call failed: {e} - continuing with local escrow"
             )
 
-        self.log_operation("Create Escrow", "SUCCESS", escrow_config)
+        self.log_operation("Create Escrow", "NOT_EVIDENCED", escrow_config)
         self.results["escrow"] = escrow_config
         return True
 
@@ -710,7 +713,7 @@ class SpartanJPMorganTransferOrchestrator:
             "omnivision_cleared": True,
             "uv_cleared": True,
             "lick_authenticated": True,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "released_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -740,7 +743,7 @@ class SpartanJPMorganTransferOrchestrator:
                 f"Vault release API call failed: {e} - continuing with local release"
             )
 
-        self.log_operation("Vault Release", "SUCCESS", release_config)
+        self.log_operation("Vault Release", "NOT_EVIDENCED", release_config)
         self.results["vault_release"] = release_config
         return True
 
@@ -762,7 +765,7 @@ class SpartanJPMorganTransferOrchestrator:
             "currency": TRANSFER_CURRENCY,
             "settlement_type": "T+0",
             "settlement_method": "SWIFT_MX",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settled_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -781,7 +784,7 @@ class SpartanJPMorganTransferOrchestrator:
             "settlement_id": self.settlement_id,
             "targets": ull_targets,
             "validation_status": "VALIDATED",
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "broadcast_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -812,8 +815,8 @@ class SpartanJPMorganTransferOrchestrator:
                 f"Settlement API call failed: {e} - continuing with local settlement"
             )
 
-        self.log_operation("Escrow Settlement", "SUCCESS", settlement_config)
-        self.log_operation("ULL Broadcast", "SUCCESS", ull_broadcast)
+        self.log_operation("Escrow Settlement", "NOT_EVIDENCED", settlement_config)
+        self.log_operation("ULL Broadcast", "NOT_EVIDENCED", ull_broadcast)
 
         self.results["settlement"] = settlement_config
         self.results["ull_broadcast"] = ull_broadcast
@@ -843,9 +846,9 @@ class SpartanJPMorganTransferOrchestrator:
             "transfer_id": self.transfer_id,
             "uetr": self.uetr,
             "artifacts": kip_artifacts,
-            "detection_phase": "COMPLETED",
-            "rebuild_phase": "COMPLETED",
-            "reconciliation_phase": "COMPLETED",
+            "detection_phase": "NOT_EVIDENCED",
+            "rebuild_phase": "NOT_EVIDENCED",
+            "reconciliation_phase": "NOT_EVIDENCED",
             "status": "SYNCED",
             "resynced_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -872,7 +875,7 @@ class SpartanJPMorganTransferOrchestrator:
                 f"KIP resync API call failed: {e} - continuing with local resync"
             )
 
-        self.log_operation("KIP Resync", "SUCCESS", kip_resync)
+        self.log_operation("KIP Resync", "NOT_EVIDENCED", kip_resync)
         self.results["kip_resync"] = kip_resync
         return True
 
@@ -933,7 +936,7 @@ class SpartanJPMorganTransferOrchestrator:
                 }
                 for sig in DIGITAL_SIGNATORIES
             ],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         # Save confirmation

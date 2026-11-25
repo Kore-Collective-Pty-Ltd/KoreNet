@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Tolerant collector for Standard Bank transactions/instruments from committed
 KoreNet execution-evidence directories. Normalizes the many summary schemas
 into a single record shape used by the Standard Bank report generators.

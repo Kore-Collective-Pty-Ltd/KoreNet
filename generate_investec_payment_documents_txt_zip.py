@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Investec Bank Limited Official Payment Documents - Branded & Stamped TXT + ZIP
 ==============================================================
@@ -218,7 +221,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-INV-AMC-100K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-amc-100k-lick").hexdigest(),
         "blockchain_anchor": "0xinvamc100klick00000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -247,7 +250,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-1B-INST",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-1b-institutional-lick").hexdigest(),
         "blockchain_anchor": "0xinv1binstitutionallick",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -276,7 +279,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-500M-WEALTH",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-500m-wealth-lick").hexdigest(),
         "blockchain_anchor": "0xinv500mwealthlick00000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -305,7 +308,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-250M-PB",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-250m-private-lick").hexdigest(),
         "blockchain_anchor": "0xinv250mprivatelick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -334,7 +337,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-100M-PROP",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-100m-property-lick").hexdigest(),
         "blockchain_anchor": "0xinv100mpropertylick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -363,7 +366,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-50M-SP",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-50m-structured-lick").hexdigest(),
         "blockchain_anchor": "0xinv50mstructuredlick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -392,7 +395,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-10M-ESCROW",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-10m-escrow-lick").hexdigest(),
         "blockchain_anchor": "0xinv10mescrowlick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -421,7 +424,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-5M-SEC",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-5m-securities-lick").hexdigest(),
         "blockchain_anchor": "0xinv5msecuritieslick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -450,7 +453,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-1M-FX",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-1m-forex-lick").hexdigest(),
         "blockchain_anchor": "0xinv1mforexlick00000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -479,7 +482,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-500K-ADV",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-500k-advisory-lick").hexdigest(),
         "blockchain_anchor": "0xinv500kadvisorylick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -508,7 +511,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-RECV-200M-ABSA",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-recv-200m-absa-lick").hexdigest(),
         "blockchain_anchor": "0xinvrecv200mabsalick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -727,7 +730,7 @@ def generate_payment_txt(
     sep("=")
     add(f"{'INVESTEC BANK LIMITED':^{w}}")
     add(f"{'OFFICIAL PAYMENT DOCUMENT':^{w}}")
-    add(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
+    add(f"{'UNVERIFIED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
     sep("=")
     add()
     add(f"  Bank:                  {INVESTEC_BANK['bank_name']}")
@@ -994,7 +997,7 @@ def main() -> None:
     summary_lines.append("=" * 100)
     summary_lines.append(f"{'INVESTEC BANK LIMITED':^100}")
     summary_lines.append(f"{'OFFICIAL PAYMENT SUMMARY - ALL INVESTEC PAYMENTS':^100}")
-    summary_lines.append(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
+    summary_lines.append(f"{'UNVERIFIED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
     summary_lines.append("=" * 100)
     summary_lines.append("")
     summary_lines.append(f"  Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")

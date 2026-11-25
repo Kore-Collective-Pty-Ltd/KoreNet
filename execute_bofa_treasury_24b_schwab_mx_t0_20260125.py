@@ -837,7 +837,7 @@ class BofATreasury24BSettlementWorkflow:
             "uetr": uetr,
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "status": "ACSC",  # Accepted Settlement Completed
+            "status": "UNCONFIRMED_NOT_EVIDENCED",  # Accepted Settlement Completed
             "settlement_method": "FEDWIRE",
             "value_date": self.timestamp.strftime("%Y-%m-%d"),
             "completion_time": datetime.now(timezone.utc).isoformat(),

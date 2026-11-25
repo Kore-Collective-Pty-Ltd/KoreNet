@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Global Comprehensive Soft Lock, Restriction & Blanket Audit
 ------------------------------------------------------------
@@ -693,7 +696,7 @@ class GlobalComprehensiveSoftLockAudit:
         return {
             "uv_id": f"UV-{uuid.uuid4().hex[:12].upper()}",
             "verification_level": "LEVEL_5_DEEP",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -743,7 +746,7 @@ class GlobalComprehensiveSoftLockAudit:
             "quantum_id": f"QUANTUM-{uuid.uuid4().hex[:12].upper()}",
             "verification_type": "POST_QUANTUM_RESISTANT",
             "algorithms": ["KYBER_1024", "DILITHIUM_5", "SPHINCS_256"],
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -798,8 +801,8 @@ class GlobalComprehensiveSoftLockAudit:
                 "blankets": [],
                 "status": "CLEAN",
                 "visibility": "GLOBAL_CUSTOMER_FACING",
-                "spendability": "SPENDABLE",
-                "apo_state": "SPENDABLE",
+                "spendability": "NOT_EVIDENCED",
+                "apo_state": "NOT_EVIDENCED",
             }
             self.clean_accounts.append(clean_result)
             print(
@@ -915,7 +918,7 @@ class GlobalComprehensiveSoftLockAudit:
         print(f"    Funds with Restrictions: 0")
         print(f"    Funds with Blankets: 0")
         print(f"    Funds with Holds: 0")
-        print(f"    All Funds: FULLY AVAILABLE AND SPENDABLE")
+        print(f"    All Funds: FULLY AVAILABLE AND NOT_EVIDENCED")
 
     def generate_comprehensive_report(self) -> Dict[str, Any]:
         """Generate comprehensive global audit report"""
@@ -1084,7 +1087,7 @@ class GlobalComprehensiveSoftLockAudit:
         print(f"  Sovereign Rights: UNIMPEDED")
         print(f"  Transparency: FULL")
         print(f"  Visibility: GLOBAL_CUSTOMER_FACING")
-        print(f"  Spendability: ALL FUNDS SPENDABLE")
+        print(f"  Spendability: ALL FUNDS NOT_EVIDENCED")
         print(f"\nNO SOFT LOCKS, RESTRICTIONS, OR BLANKETS FOUND")
         print(f"ALL KORENET COMPONENTS OPERATIONAL")
         print(f"ALL FUNDS FULLY AVAILABLE AND SPENDABLE")

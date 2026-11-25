@@ -1071,7 +1071,7 @@ class FiveBillionDTCComprehensiveRelease:
         escrow_release["amount_released"] = TRANSFER_CONFIG["amount"]
         escrow_release["currency"] = TRANSFER_CONFIG["currency"]
         escrow_release["beneficiary"] = TRANSFER_CONFIG["destination"]["name"]
-        escrow_release["status"] = "RELEASED"
+        escrow_release["status"] = "RELEASE_UNCONFIRMED"
 
         logger.info(f"  Escrow Release: EXECUTED")
         logger.info(
@@ -1393,7 +1393,7 @@ class FiveBillionDTCComprehensiveRelease:
             "ledger_progression": {
                 "coreLedger": ["PENDING", "POSTED", "SETTLED"],
                 "koreLedger": ["SYNCED", "ANCHORED", "VERIFIED"],
-                "currentState": "VERIFIED",
+                "currentState": "NOT_EVIDENCED",
             },
             "status": "VERIFIED",
         }
@@ -2931,7 +2931,7 @@ class FiveBillionDTCComprehensiveRelease:
             apo_pipeline["states"].append(state_result)
             logger.info(f"  [{i}/{len(states)}] {state}: COMPLETED - {description}")
 
-        apo_pipeline["current_state"] = "SPENDABLE"
+        apo_pipeline["current_state"] = "NOT_EVIDENCED"
         apo_pipeline["pipeline_complete"] = True
         apo_pipeline["fund_location"] = {
             "bank": TRANSFER_CONFIG["destination"]["name"],

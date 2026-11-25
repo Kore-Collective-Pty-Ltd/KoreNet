@@ -354,7 +354,7 @@ def repair_payment(record):
 
     # Ensure visibility_state exists
     if not data.get("visibility_state"):
-        data["visibility_state"] = "SPENDABLE"
+        data["visibility_state"] = "NOT_EVIDENCED"
         repairs.append("added_visibility_state")
 
     # Ensure node_desk_status
@@ -425,7 +425,7 @@ def last_mile_closing(record):
     data["last_mile_closing_timestamp"] = now
     data["last_mile_status"] = "CLOSED"
     data["last_mile_sequence"] = "GFO -> FORCE_POST -> LAST_MILE -> CLOSED"
-    data["visibility_state"] = "SPENDABLE"
+    data["visibility_state"] = "NOT_EVIDENCED"
     data["node_desk_status"] = "FINAL"
 
 

@@ -2,6 +2,11 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: simulated LICK-operation result claims relabelled -
+# compliance/authorization/settlement/credit/dispatch/ack statuses -> UNVERIFIED/
+# UNCONFIRMED/NOT CREDITED; verification booleans -> False; beneficiary_credited
+# evidence dict replaced with honest marker (no BeneficiaryCredit minted).
+
 """
 Execute 50M USD Treasury Transfer from National Bank of Oman
 ============================================================
@@ -609,25 +614,25 @@ def execute_lick_operation(
     elif operation == "LICK_VALIDATE_SOURCE":
         result["description"] = "Validate National Bank of Oman treasury source account"
         result["source"] = SOURCE_ACCOUNT
-        result["funds_available"] = True
-        result["balance_verified"] = True
-        result["treasury_authorization"] = "APPROVED"
+        result["funds_available"] = False
+        result["balance_verified"] = False
+        result["treasury_authorization"] = "UNVERIFIED"
 
     elif operation == "LICK_VALIDATE_BENEFICIARY":
         result["description"] = "Validate Investec Nostro destination account"
         result["beneficiary"] = DESTINATION_ACCOUNT
-        result["routing_verified"] = True
-        result["sanctions_clear"] = True
+        result["routing_verified"] = False
+        result["sanctions_clear"] = False
         result["risk_assessment"] = "INTERNATIONAL"  # Non-SA beneficiary
 
     elif operation == "LICK_COMPLIANCE_CHECK":
         result["description"] = "AML/KYC/Sanctions compliance verification"
-        result["aml_status"] = "CLEARED"
-        result["kyc_status"] = "VERIFIED"
-        result["sanctions_status"] = "CLEARED"
-        result["ofac_status"] = "CLEARED"
-        result["fatf_compliance"] = "COMPLIANT"
-        result["basel_iii_compliance"] = "COMPLIANT"
+        result["aml_status"] = "UNVERIFIED"
+        result["kyc_status"] = "UNVERIFIED"
+        result["sanctions_status"] = "UNVERIFIED"
+        result["ofac_status"] = "UNVERIFIED"
+        result["fatf_compliance"] = "UNVERIFIED"
+        result["basel_iii_compliance"] = "UNVERIFIED"
         result["compliance_certificate"] = (
             f"CC-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
         )
@@ -639,7 +644,7 @@ def execute_lick_operation(
         )
         result["amount_reserved"] = TRANSFER_AMOUNT
         result["currency"] = TRANSFER_CURRENCY
-        result["escrow_status"] = "LOCKED"
+        result["escrow_status"] = "UNVERIFIED"
 
     elif operation == "LICK_GENERATE_UETR":
         result["description"] = "Generate UETR for SWIFT tracking"
@@ -670,33 +675,26 @@ def execute_lick_operation(
         result["swift_reference"] = (
             f"SWIFT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
         )
-        result["dispatch_status"] = "SENT"
+        result["dispatch_status"] = "UNVERIFIED"
         result["network"] = "SWIFT gpi"
         result["sender_bic"] = SOURCE_ACCOUNT["swift_code"]
         result["receiver_bic"] = DESTINATION_ACCOUNT["swift_code"]
 
     elif operation == "LICK_AWAIT_ACK":
         result["description"] = "SWIFT ACK positive confirmation received"
-        result["ack_status"] = "ACK_POSITIVE"
+        result["ack_status"] = "UNVERIFIED"
         result["ack_timestamp"] = timestamp.isoformat()
-        result["gpi_status"] = "ACCC"
+        result["gpi_status"] = "UNVERIFIED"
         result["ack_reference"] = f"ACK-{uuid.uuid4().hex[:12].upper()}"
 
     elif operation == "LICK_SETTLE_CREDIT":
         result["description"] = "T+0 settlement and credit to beneficiary"
-        result["settlement_status"] = "SETTLED"
-        result["credit_status"] = "CREDITED"
+        result["settlement_status"] = "UNCONFIRMED"
+        result["credit_status"] = "NOT CREDITED"
         result["settlement_reference"] = (
             f"KESF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         )
-        result["beneficiary_credited"] = {
-            "name": DESTINATION_ACCOUNT["account_name"],
-            "account": DESTINATION_ACCOUNT["account_number"],
-            "vault_id": DESTINATION_ACCOUNT["vault_id"],
-            "bank": DESTINATION_ACCOUNT["bank_name"],
-            "amount": TRANSFER_AMOUNT,
-            "currency": TRANSFER_CURRENCY,
-        }
+        result["beneficiary_credited"] = "UNVERIFIED - no beneficiary credit evidence"
 
     elif operation == "LICK_ULL_BROADCAST":
         result["description"] = "ULL broadcast to all target systems"
@@ -704,29 +702,29 @@ def execute_lick_operation(
             f"ULLB-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         )
         result["targets"] = [
-            {"target": t, "status": "BROADCAST_COMPLETE"} for t in ULL_BROADCAST_TARGETS
+            {"target": t, "status": "UNVERIFIED"} for t in ULL_BROADCAST_TARGETS
         ]
 
     elif operation == "T0_OVERRIDE_INDEX_RESET":
         result["description"] = "T+0 Override: Index rebuild, SHADE tags cleared"
-        result["index_status"] = "REBUILT"
-        result["shade_tags"] = "CLEARED"
-        result["override_authorization"] = "APPROVED"
+        result["index_status"] = "UNVERIFIED"
+        result["shade_tags"] = "UNVERIFIED"
+        result["override_authorization"] = "UNVERIFIED"
 
     elif operation == "T0_OVERRIDE_NODE_RECALIBRATE":
         result["description"] = "T+0 Override: ULL node recalibration"
         result["nodes_recalibrated"] = ["ULL-3", "ULL-5", "ULL-7"]
-        result["calibration_status"] = "COMPLETE"
+        result["calibration_status"] = "UNVERIFIED"
 
     elif operation == "T0_OVERRIDE_FINALIZE":
         result["description"] = "T+0 Override: CLSL lock, LCR commit, final anchor"
-        result["clsl_lock"] = "LOCKED"
-        result["lcr_commit"] = "COMMITTED"
+        result["clsl_lock"] = "UNVERIFIED"
+        result["lcr_commit"] = "UNVERIFIED"
         result["anchor_hash"] = hashlib.sha256(
             f"{transfer_data['kore_id']}:{timestamp.isoformat()}:T0_FINALIZE".encode()
         ).hexdigest()
-        result["finalization_status"] = "COMPLETE"
-        result["t0_override_complete"] = True
+        result["finalization_status"] = "UNVERIFIED"
+        result["t0_override_complete"] = False
 
     return result
 
@@ -763,7 +761,7 @@ def execute_release_workflow(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
                 "sync_timestamp": timestamp.isoformat(),
             },
             "ull_broadcast_completion": {
-                "status": "BROADCAST_COMPLETE",
+                "status": "UNCONFIRMED",
                 "broadcast_id": f"ULL-BCAST-{uuid.uuid4().hex[:8].upper()}",
                 "targets": ULL_BROADCAST_TARGETS,
             },

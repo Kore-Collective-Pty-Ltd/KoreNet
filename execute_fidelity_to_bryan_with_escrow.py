@@ -408,7 +408,7 @@ transfer_record = {
     "execution_time": datetime.now(timezone.utc).isoformat(),
     "blockchain": "Bitcoin Mainnet",
     "confirmations": 0,
-    "escrow_status": "RELEASED",
+    "escrow_status": "RELEASE_UNCONFIRMED",
 }
 
 with open(

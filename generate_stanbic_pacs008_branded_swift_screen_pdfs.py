@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Stanbic Bank Uganda - pacs.008 PDF, Branded Bank-Issued PDF, and Black SWIFT Screen PDF
 ========================================================================================
@@ -589,7 +592,7 @@ def generate_branded_pacs008_pdf(beneficiary: Dict[str, Any], output_dir: Path) 
 
     # QR on right side
     ack_qr_data = (
-        f"ACK:{beneficiary['uetr']}|DELIVERED:100%|"
+        f"ACK:{beneficiary['uetr']}|UNVERIFIED:100%|"
         f"TYPE:PACS008|SWIFT:{beneficiary['swift']}|DT:{EXECUTION_DATE}"
     )
     ack_qr_path = generate_qr_code_image(ack_qr_data)
@@ -598,7 +601,7 @@ def generate_branded_pacs008_pdf(beneficiary: Dict[str, Any], output_dir: Path) 
 
     write_centered_separator("{XMT DELIVERY REPORT}")
     write_line(f"MESSAGE TYPE: PACS.008 CREDIT TRANSFER", bold=True)
-    write_line(f"STATUS: 100% DELIVERED")
+    write_line(f"STATUS: 100% UNVERIFIED")
     write_line(f"SIZE: {len(qr_data):04d}")
     write_line(f"LICENSE: MPL")
     write_line(f"PKI SIGNATURE: MAC-EQUIVALENT")

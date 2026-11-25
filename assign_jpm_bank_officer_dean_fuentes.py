@@ -266,7 +266,7 @@ class JPMBankOfficerAssignment:
 
             if response.status_code in [200, 201]:
                 logger.info(f"Bank officer assigned via API: {response.status_code}")
-                return {"status": "SUCCESS", "api_response": response.json()}
+                return {"status": "UNVERIFIED", "api_response": response.json()}
             else:
                 raise RuntimeError(
                     f"Production enforcement: API returned {response.status_code}. "
