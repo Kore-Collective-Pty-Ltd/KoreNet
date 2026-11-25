@@ -4,6 +4,11 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet 7-Step Payment Tracking System
 Implements comprehensive evidence collection for all payments following Capitec-to-FNB model
@@ -84,7 +89,7 @@ class Step5_Inbound_Settlement:
     value_date: str
     beneficiary_account: str
     hold_reject_code: Optional[str] = None
-    settlement_status: str = "CREDITED"
+    settlement_status: str = "NOT CREDITED"
 
 
 @dataclass

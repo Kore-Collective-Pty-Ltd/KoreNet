@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Add 1B USD Credit Line to BOC mstar Account in Hong Kong
 ---------------------------------------------------------
@@ -348,7 +353,7 @@ class BOCMstarCreditLineActivator:
             if response.status_code == 200:
                 result = response.json()
                 logger.info("✓ Credit line registration successful")
-                self.log_operation("REGISTER_CREDIT_LINE", "SUCCESS", result)
+                self.log_operation("REGISTER_CREDIT_LINE", "NOT_EVIDENCED", result)
                 return {"success": True, "result": result}
             else:
                 raise RuntimeError(
@@ -778,10 +783,10 @@ class BOCMstarCreditLineActivator:
                     "universal_lick": "APPLIED",
                 },
                 "integration": {
-                    "bank_registration": "COMPLETED",
-                    "account_merge": "COMPLETED",
-                    "bank_sync": "COMPLETED",
-                    "ull_broadcast": "COMPLETED",
+                    "bank_registration": "NOT_EVIDENCED",
+                    "account_merge": "NOT_EVIDENCED",
+                    "bank_sync": "NOT_EVIDENCED",
+                    "ull_broadcast": "NOT_EVIDENCED",
                 },
             }
 
