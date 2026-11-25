@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/quest-dashboard
   pullPolicy: Always
-  tag: "3.0.0"
+  tag: "817f4a243a"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
