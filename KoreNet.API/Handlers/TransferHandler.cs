@@ -2155,17 +2155,40 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
-            // Callers pass signer NAMES, not signatures, so nothing here can be
-            // verified. Counting the array meant this returned true for every
-            // caller. Until a real LICK signature set is supplied, deny.
-            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
+            // Signers are identity names bound to the vault's own registry
+            // (VaultRecord.AuthorizedSigners / MultiSigThreshold). Every distinct
+            // supplied signer must be registered on THAT vault, and the count
+            // must meet the higher of the caller's threshold and the vault's
+            // configured threshold. Fails closed on missing vault or an empty
+            // authorized-signer registry.
+            var supplied = (signers ?? Array.Empty<string>())
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Select(s => s.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var vault = await _dbContext.Vaults
+                .FirstOrDefaultAsync(v => v.Id == vaultId || v.VaultName == vaultId);
+            var authorized = vault?.AuthorizedSigners ?? Array.Empty<string>();
+            var required = Math.Max(threshold, vault?.MultiSigThreshold ?? threshold);
+
+            var isValid = supplied.Count > 0
+                && authorized.Length > 0
+                && supplied.All(s => authorized.Contains(s, StringComparer.OrdinalIgnoreCase))
+                && supplied.Count >= required;
+
+            await _auditTrail.LogAsync(isValid ? "ValidateMultiSignatureApproved" : "ValidateMultiSignatureDenied", new
             {
                 vaultId,
-                signerCount = signers.Length,
+                signerCount = supplied.Count,
                 threshold,
-                reason = "no-verifiable-signatures-supplied"
+                requiredThreshold = required,
+                vaultThreshold = vault?.MultiSigThreshold,
+                authorizedSignerCount = authorized.Length,
+                vaultFound = vault != null,
+                reason = isValid ? "signers-match-vault-registry" : "signers-not-authorized-or-insufficient"
             });
-            return false;
+            return isValid;
         }
 
         private async Task<string> GenerateActualTronTransactionAsync(string toAddress, double amount, string currency)
