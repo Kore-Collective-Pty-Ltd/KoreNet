@@ -3,56 +3,485 @@
   "description": "KoreNet single-source-of-truth MCP hub registry. Authoritative list of every sovereign surface the gateway (KoreNet.API SovereignEndpointRegistry) exposes via /api/v1/mcp + control-plane/mesh/memory reads. Scope model 'b': tier=Read is visible fleet-wide (any agent may load/invoke); tier=WriteGated requires an explicit grant and stays behind the state-change gate (confirmation phrase + PNR preflight; writes route via fabric-proxy). deployed=false entries are DOCUMENTED here but EXCLUDED from the served catalog until a live endpoint exists (never advertise a dead server). URLs are env-overridable via baseUrlEnvVar. This file is loaded fail-safe: if absent/invalid the gateway uses its built-in fallback list unchanged.",
   "version": "1.0.0",
   "servers": [
-    { "key": "benjii-controlplane", "kind": "ControlPlane", "baseUrlEnvVar": "BENJII_CONTROLPLANE_URL", "defaultBaseUrl": "http://benjii-controlplane.default.svc.cluster.local", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "Benjii Prime control-plane host (governed orchestration). Verified 2026-11-24 (W3-MCP-HUB): upstream exposes gated writes (memory/remember LICK-sealed, governance/override, incidents, evidence packs, /api/messages) but the gateway serves ControlPlane kind as GET {statusPath} only — no mutation path via the hub surface; tier Read confirmed." },
-    { "key": "mcp-control-plane", "kind": "ControlPlane", "baseUrlEnvVar": "MCP_CONTROL_PLANE_URL", "defaultBaseUrl": "https://mcp-control-plane.korenet.cloud", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "MCP control-plane server (service health + recovery runbooks)." },
-    { "key": "korenet-platform", "kind": "ControlPlane", "baseUrlEnvVar": "KORENET_PLATFORM_URL", "defaultBaseUrl": "http://korenet-platform.korenet-copilot.svc.cluster.local:8080", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "Unified Platform and Agent control plane (Tool Hub, MCP catalogue, governed agent registry). Verified 2026-11-24 (W3-MCP-HUB): upstream KoreNet.Platform exposes registry/orchestration/approval mutations (toolhub register/enable/disable/rollback/promote/delete, orchestrations/run, approvals approve/reject, agents register/delete) but the gateway serves ControlPlane kind as GET {statusPath} only — registry mutations are not served at this tier; Read confirmed." },
-    { "key": "apex-elite", "kind": "ControlPlane", "baseUrlEnvVar": "APEX_ELITE_URL", "defaultBaseUrl": "https://apex.korenet.cloud", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "Apex Elite master control plane (health and governed topology surface). Verified 2026-11-24 (W3-MCP-HUB): upstream apex-elite exposes gated POST mutations under /api/apex-elite/* (toggles, corridors, connectors, trading/crypto, teams send, eventbus publish, fabric execute, payments) behind a fail-closed service-key write gate, but the gateway serves ControlPlane kind as GET {statusPath} only — no mutation path via the hub surface; tier Read confirmed." },
-    { "key": "pnr", "kind": "ControlPlane", "baseUrlEnvVar": "PNR_PREFLIGHT_URL", "defaultBaseUrl": "http://koreops-pnr.korenet.svc.cluster.local:8080", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "PNR service health; authenticated go-live state remains on the governed preflight path." },
-    { "key": "sentinel", "kind": "ControlPlane", "baseUrlEnvVar": "SENTINEL_URL", "defaultBaseUrl": "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "Sentinel MCP security control plane (posture and integration health)." },
-    { "key": "koreoracle", "kind": "ControlPlane", "baseUrlEnvVar": "KOREORACLE_URL", "defaultBaseUrl": "http://koreoracle.korenet.svc.cluster.local:8080", "statusPath": "/health/ready", "tier": "Read", "deployed": true, "description": "KoreOracle price/market/provenance control plane readiness (read)." },
-
-    { "key": "korenet", "kind": "Mcp", "baseUrlEnvVar": "MCP_KORENET_URL", "defaultBaseUrl": "https://mcp-korenet.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "KoreNet observability MCP." },
-    { "key": "eventbus", "kind": "Mcp", "baseUrlEnvVar": "MCP_EVENTBUS_URL", "defaultBaseUrl": "https://mcp-eventbus.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "EventBus MCP (peek/receive/publish; publish/ack are gated writes)." },
-    { "key": "graph", "kind": "Mcp", "baseUrlEnvVar": "MCP_GRAPH_URL", "defaultBaseUrl": "https://mcp-graph.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "Microsoft Graph MCP (Teams messaging; posting is a gated write)." },
-    { "key": "runbook", "kind": "Mcp", "baseUrlEnvVar": "MCP_RUNBOOK_URL", "defaultBaseUrl": "https://mcp-runbook-executor.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "Runbook executor MCP (gated: confirmation phrase + PNR preflight)." },
-    { "key": "payments", "kind": "Mcp", "baseUrlEnvVar": "MCP_PAYMENTS_URL", "defaultBaseUrl": "https://mcp-payments.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "Payments observability MCP (read)." },
-    { "key": "bank", "kind": "Mcp", "baseUrlEnvVar": "MCP_BANK_URL", "defaultBaseUrl": "https://mcp-bank.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "Bank integration MCP (read-only bank, correspondent, onboarding, connectivity, nostro, and transaction observability)." },
-    { "key": "settlement", "kind": "Mcp", "baseUrlEnvVar": "MCP_SETTLEMENT_URL", "defaultBaseUrl": "https://mcp-settlement.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "Settlement observability MCP (read)." },
-    { "key": "ull", "kind": "Mcp", "baseUrlEnvVar": "MCP_ULL_URL", "defaultBaseUrl": "https://mcp-ull.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "ULL liquidity MCP (read)." },
-    { "key": "koreoracle-mcp", "kind": "Mcp", "baseUrlEnvVar": "MCP_KOREORACLE_URL", "defaultBaseUrl": "https://mcp-koreoracle.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "KoreOracle MCP (price/market/provenance read)." },
-    { "key": "atomic-settlement", "kind": "Mcp", "baseUrlEnvVar": "MCP_ATOMIC_SETTLEMENT_URL", "defaultBaseUrl": "https://mcp-atomic-settlement.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "Atomic settlement MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are GET reads (getMetrics/getCrossIntegrationStatus/getDocumentStatus/getRuntimeEndpoint/getSwap/getActiveSwaps/getAtomicModuleHealth); atomicSettlement_proposeRunbook returns a gated runbook proposal only — no state change." },
-    { "key": "escrow-smart-contracts", "kind": "Mcp", "baseUrlEnvVar": "MCP_ESCROW_URL", "defaultBaseUrl": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "Escrow smart-contracts MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are READ-ONLY GET proxies (contract status/list/metrics/escrow/stats/audit-trail/settlement-preview/monitor/runtime-endpoints/anchoring-policy); no contract-write capability is exposed." },
-    { "key": "control-plane", "kind": "Mcp", "baseUrlEnvVar": "MCP_CONTROL_PLANE_RPC_URL", "defaultBaseUrl": "https://mcp-control-plane.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "Control-plane MCP (service health)." },
-    { "key": "github", "kind": "Mcp", "baseUrlEnvVar": "MCP_GITHUB_URL", "defaultBaseUrl": "https://mcp-github.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "GitHub MCP (repo/PR/actions read; commentOnIssue is a gated write)." },
-    { "key": "fabric-proxy", "kind": "Mcp", "baseUrlEnvVar": "MCP_FABRIC_PROXY_URL", "defaultBaseUrl": "https://mcp-fabric-proxy.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "Fabric-proxy MCP (governed writes; all mesh writes route here)." },
-    { "key": "postgres", "kind": "Mcp", "baseUrlEnvVar": "MCP_POSTGRES_URL", "defaultBaseUrl": "https://mcp-postgres.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "Postgres MCP (read-only SELECT)." },
-    { "key": "devin", "kind": "Mcp", "baseUrlEnvVar": "MCP_DEVIN_URL", "defaultBaseUrl": "https://mcp-devin.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "Devin automation MCP (gated: spawns/drives autonomous sessions)." },
-    { "key": "logicapps", "kind": "Mcp", "baseUrlEnvVar": "MCP_LOGICAPPS_URL", "defaultBaseUrl": "https://mcp-logicapps.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "Azure Logic Apps MCP: subscription-wide read-only discovery (list/get/getRunHistory/getRun/listTriggers via Azure Resource Graph + ARM) plus triggerRun, a PNR-gated write. Associations: writes route through the same PNR preflight gate as fabric-proxy/koreoracle; many KoreNet Logic Apps (settlement callbacks, treasury dispatch, sentinel escalation) are the ARM-side counterpart of events fabric-proxy/eventbus already observe." },
-
-    { "key": "verification", "kind": "Mcp", "baseUrlEnvVar": "MCP_VERIFICATION_URL", "defaultBaseUrl": "https://mcp-verification.korenet.cloud/mcp", "tier": "Read", "deployed": true, "description": "KoreNet Verification Suite MCP (read-only platform verification)." },
-    { "key": "skills", "kind": "Mcp", "baseUrlEnvVar": "MCP_SKILLS_URL", "defaultBaseUrl": "https://mcp-skills.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "Skills MCP (read catalog; authoring operations remain gated writes)." },
-    { "key": "testing", "kind": "Mcp", "baseUrlEnvVar": "MCP_TESTING_URL", "defaultBaseUrl": "https://mcp-testing.korenet.cloud/mcp", "tier": "WriteGated", "deployed": true, "description": "Testing MCP (read results; execution and result recording remain gated writes)." },
-
-    { "key": "fleet-topology", "kind": "Mesh", "baseUrlEnvVar": "MESH_TOPOLOGY_URL", "defaultBaseUrl": "http://127.0.0.1", "statusPath": "/api/v1/fleet/agents", "tier": "Read", "deployed": true, "description": "Fleet topology + agent registry (mesh membership)." },
-
-    { "key": "vectormesh", "kind": "Memory", "baseUrlEnvVar": "VECTORMESH_GATEWAY_URL", "defaultBaseUrl": "http://benjii-prime.default.svc.cluster.local", "statusPath": "/api/memory/health", "tier": "WriteGated", "deployed": true, "description": "VectorMesh unified durable memory (retrieve is read; write is gated)." },
-
-    { "key": "eternal-gateway", "kind": "ControlPlane", "baseUrlEnvVar": "ETERNAL_GATEWAY_URL", "defaultBaseUrl": "http://eternal-gateway.korenet.svc.cluster.local", "statusPath": "/health/live", "tier": "Read", "deployed": true, "description": "Eternal Gateway treaty registry (read status only)." },
-    { "key": "fastpass", "kind": "ControlPlane", "baseUrlEnvVar": "FASTPASS_URL", "defaultBaseUrl": "http://fastpass.korenet.svc.cluster.local", "statusPath": "/health/live", "tier": "Read", "deployed": true, "description": "FastPass settlement fast-path (read status only; no execution via gateway)." },
-    { "key": "swiftnet", "kind": "ControlPlane", "baseUrlEnvVar": "SWIFT_GATEWAY_URL", "defaultBaseUrl": "http://swift-gateway.default.svc.cluster.local:8080", "statusPath": "/api/SwiftNet/health", "tier": "Read", "deployed": true, "description": "KoreSwiftNet SWIFT gateway (read status only; no transmit via gateway)." },
-    { "key": "koreops", "kind": "ControlPlane", "baseUrlEnvVar": "KOREOPS_URL", "defaultBaseUrl": "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "KoreOps Helm-owned operations control plane (read status only)." },
-    { "key": "gbcc", "kind": "ControlPlane", "baseUrlEnvVar": "GBCC_URL", "defaultBaseUrl": "http://gbcc.default.svc.cluster.local:8080", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "GBCC governance / arm control plane (read status only; no arm via gateway)." },
-    { "key": "watchdog", "kind": "ControlPlane", "baseUrlEnvVar": "WATCHDOG_URL", "defaultBaseUrl": "http://korenet-watchdog.korenet.svc.cluster.local:8080", "statusPath": "/health/ready", "tier": "Read", "deployed": true, "description": "Watchdog MCP-fleet uptime and registry readiness (read status only)." },
-    { "key": "kors", "kind": "ControlPlane", "baseUrlEnvVar": "KORS_URL", "defaultBaseUrl": "http://kors-golive.default.svc.cluster.local:8080", "statusPath": "/health", "tier": "Read", "deployed": true, "description": "KORS go-live readiness control plane (read status only; no go-live via gateway)." },
-    {"key": "memory", "kind": "Memory", "baseUrlEnvVar": "MEMORY_MCP_URL", "defaultBaseUrl": "http://mcp-memory.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Knowledge Memory Fabric (korenet_brain.memory_fabric): cross-agent, cross-session memory. memory_search/get/recent/lineage/stats are read; store/reinforce/forget/supersede are audited writes."},
-    {"key": "presence", "kind": "Mesh", "baseUrlEnvVar": "PRESENCE_MCP_URL", "defaultBaseUrl": "http://mcp-presence.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Presence Mesh (korenet_brain.presence_mesh): fleet heartbeats, attention, environment, situational snapshot. get/snapshot/history are read; heartbeat/setAttention/recordEnvironment are awareness writes."},
-    {"key": "knowledge-graph", "kind": "Memory", "baseUrlEnvVar": "KNOWLEDGE_GRAPH_MCP_URL", "defaultBaseUrl": "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Knowledge Graph (korenet_brain.knowledge_graph): entity/relation graph with traversal and shortest-path; soft-delete only."},
-    {"key": "intent", "kind": "Mesh", "baseUrlEnvVar": "INTENT_MCP_URL", "defaultBaseUrl": "http://mcp-intent.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Intent Mesh (korenet_brain.intent_mesh): intent declaration, goal decomposition, preferences, deterministic next-goal prediction (never executed)."},
-    {"key": "coordinator", "kind": "Mesh", "baseUrlEnvVar": "COORDINATOR_MCP_URL", "defaultBaseUrl": "http://mcp-coordinator.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Multi-Agent Coordinator (korenet_brain.coord_mesh): capability directory, atomic task claims, load-aware routing, quorum voting."},
-    {"key": "dream", "kind": "Memory", "baseUrlEnvVar": "DREAM_MCP_URL", "defaultBaseUrl": "http://mcp-dream.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Dream/Training (korenet_brain.dream_fabric): recursive memory evolution over the Memory Fabric; decay/reinforce/distill; dryRun default."},
-    {"key": "genesis", "kind": "ControlPlane", "baseUrlEnvVar": "GENESIS_MCP_URL", "defaultBaseUrl": "http://mcp-genesis.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Genesis Block 07 truth anchoring (korenet_brain.genesis_block): append-only SHA-256 hash chain; verifyChain/get/list/provenance are read."},
-    {"key": "economic-brain", "kind": "Mcp", "baseUrlEnvVar": "ECONOMIC_BRAIN_MCP_URL", "defaultBaseUrl": "http://mcp-economic-brain.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "SHADOW-MODE monetary reasoning (korenet_brain.economic_brain): liquidity/policy/capital/corridor analysis; any execute attempt fails closed to korenet-compliance-errors. econ_getSignals/econ_getAnalyses are read; econ_recordSignal INSERTs signals and econ_analyzeLiquidity/econ_simulatePolicy/econ_optimizeCapital/econ_reasonCorridor persist analyses + publish econ events — tier corrected Read→WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-economic-brain-server/src/index.ts)."},
-    {"key": "simulation", "kind": "Mcp", "baseUrlEnvVar": "SIMULATION_MCP_URL", "defaultBaseUrl": "http://mcp-simulation.korenet-copilot.svc.cluster.local:8080/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "Deterministic counterfactual engine (korenet_brain.sim_lab): scenario define/run/compare with exact arithmetic; compute only, no execution. sim_getScenario/sim_listScenarios/sim_getRuns/sim_runAdHoc/sim_compare are read/compute; sim_defineScenario upserts scenarios and sim_run persists runs + publishes sim events — tier corrected Read→WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-simulation-server/src/index.ts)."},
-    {"key": "sovereign-gateway", "kind": "Mcp", "baseUrlEnvVar": "SOVEREIGN_GATEWAY_MCP_URL", "defaultBaseUrl": "https://mcp-sovereign.korenet.cloud/mcp", "statusPath": "/readyz", "tier": "WriteGated", "deployed": true, "description": "KoreNet Sovereign Intelligence — ChatGPT-facing MCP plugin (Tools/mcp-sovereign-gateway-server). Governed surface over /api/v1/mcp+controlplane+mesh+memory+fabric+governance; hosts STATE-CHANGING nodedesk.usettl_admit and nodedesk.crossing_create (confirm-phrase gated) plus korenet.mcp_call universal proxy — tier corrected Read→WriteGated 2026-11-22 (orchestrator evidence: SURFACE-AGENTS). Every tool result carries a §2.4 provenance envelope; global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED until a verified external endpoint exists. Public endpoint mcp-sovereign.korenet.cloud; inbound bearer (SOVEREIGN-MCP-AUTH-TOKEN in koreconfigsa) until OAuth 2.1+PKCE."}
+    {
+      "key": "benjii-controlplane",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "BENJII_CONTROLPLANE_URL",
+      "defaultBaseUrl": "http://benjii-controlplane.default.svc.cluster.local",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Benjii Prime control-plane host (governed orchestration). Verified 2026-11-24 (W3-MCP-HUB): upstream exposes gated writes (memory/remember LICK-sealed, governance/override, incidents, evidence packs, /api/messages) but the gateway serves ControlPlane kind as GET {statusPath} only \u00e2\u20ac\u201d no mutation path via the hub surface; tier Read confirmed."
+    },
+    {
+      "key": "mcp-control-plane",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "MCP_CONTROL_PLANE_URL",
+      "defaultBaseUrl": "https://mcp-control-plane.korenet.cloud",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "MCP control-plane server (service health + recovery runbooks)."
+    },
+    {
+      "key": "korenet-platform",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "KORENET_PLATFORM_URL",
+      "defaultBaseUrl": "http://korenet-platform.korenet-copilot.svc.cluster.local:8080",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Unified Platform and Agent control plane (Tool Hub, MCP catalogue, governed agent registry). Verified 2026-11-24 (W3-MCP-HUB): upstream KoreNet.Platform exposes registry/orchestration/approval mutations (toolhub register/enable/disable/rollback/promote/delete, orchestrations/run, approvals approve/reject, agents register/delete) but the gateway serves ControlPlane kind as GET {statusPath} only \u00e2\u20ac\u201d registry mutations are not served at this tier; Read confirmed."
+    },
+    {
+      "key": "apex-elite",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "APEX_ELITE_URL",
+      "defaultBaseUrl": "https://apex.korenet.cloud",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Apex Elite master control plane (health and governed topology surface). Verified 2026-11-24 (W3-MCP-HUB): upstream apex-elite exposes gated POST mutations under /api/apex-elite/* (toggles, corridors, connectors, trading/crypto, teams send, eventbus publish, fabric execute, payments) behind a fail-closed service-key write gate, but the gateway serves ControlPlane kind as GET {statusPath} only \u00e2\u20ac\u201d no mutation path via the hub surface; tier Read confirmed."
+    },
+    {
+      "key": "pnr",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "PNR_PREFLIGHT_URL",
+      "defaultBaseUrl": "http://koreops-pnr.korenet.svc.cluster.local:8080",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "PNR service health; authenticated go-live state remains on the governed preflight path."
+    },
+    {
+      "key": "sentinel",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "SENTINEL_URL",
+      "defaultBaseUrl": "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Sentinel MCP security control plane (posture and integration health)."
+    },
+    {
+      "key": "koreoracle",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "KOREORACLE_URL",
+      "defaultBaseUrl": "http://koreoracle.korenet.svc.cluster.local:8080",
+      "statusPath": "/health/ready",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KoreOracle price/market/provenance control plane readiness (read)."
+    },
+    {
+      "key": "korenet",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_KORENET_URL",
+      "defaultBaseUrl": "https://mcp-korenet.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KoreNet observability MCP."
+    },
+    {
+      "key": "eventbus",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_EVENTBUS_URL",
+      "defaultBaseUrl": "https://mcp-eventbus.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "EventBus MCP (peek/receive/publish; publish/ack are gated writes)."
+    },
+    {
+      "key": "graph",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_GRAPH_URL",
+      "defaultBaseUrl": "https://mcp-graph.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Microsoft Graph MCP (Teams messaging; posting is a gated write)."
+    },
+    {
+      "key": "runbook",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_RUNBOOK_URL",
+      "defaultBaseUrl": "https://mcp-runbook-executor.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Runbook executor MCP (gated: confirmation phrase + PNR preflight)."
+    },
+    {
+      "key": "payments",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_PAYMENTS_URL",
+      "defaultBaseUrl": "https://mcp-payments.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Payments observability MCP (read)."
+    },
+    {
+      "key": "bank",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_BANK_URL",
+      "defaultBaseUrl": "https://mcp-bank.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Bank integration MCP (read-only bank, correspondent, onboarding, connectivity, nostro, and transaction observability)."
+    },
+    {
+      "key": "settlement",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_SETTLEMENT_URL",
+      "defaultBaseUrl": "https://mcp-settlement.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Settlement observability MCP (read)."
+    },
+    {
+      "key": "ull",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_ULL_URL",
+      "defaultBaseUrl": "https://mcp-ull.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "ULL liquidity MCP (read)."
+    },
+    {
+      "key": "koreoracle-mcp",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_KOREORACLE_URL",
+      "defaultBaseUrl": "https://mcp-koreoracle.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KoreOracle MCP (price/market/provenance read)."
+    },
+    {
+      "key": "atomic-settlement",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_ATOMIC_SETTLEMENT_URL",
+      "defaultBaseUrl": "https://mcp-atomic-settlement.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Atomic settlement MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are GET reads (getMetrics/getCrossIntegrationStatus/getDocumentStatus/getRuntimeEndpoint/getSwap/getActiveSwaps/getAtomicModuleHealth); atomicSettlement_proposeRunbook returns a gated runbook proposal only \u00e2\u20ac\u201d no state change."
+    },
+    {
+      "key": "escrow-smart-contracts",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_ESCROW_URL",
+      "defaultBaseUrl": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Escrow smart-contracts MCP (read). Verified 2026-11-24 (W3-MCP-HUB): all served tools are READ-ONLY GET proxies (contract status/list/metrics/escrow/stats/audit-trail/settlement-preview/monitor/runtime-endpoints/anchoring-policy); no contract-write capability is exposed."
+    },
+    {
+      "key": "control-plane",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_CONTROL_PLANE_RPC_URL",
+      "defaultBaseUrl": "https://mcp-control-plane.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Control-plane MCP (service health)."
+    },
+    {
+      "key": "github",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_GITHUB_URL",
+      "defaultBaseUrl": "https://mcp-github.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "GitHub MCP (repo/PR/actions read; commentOnIssue is a gated write)."
+    },
+    {
+      "key": "fabric-proxy",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_FABRIC_PROXY_URL",
+      "defaultBaseUrl": "https://mcp-fabric-proxy.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Fabric-proxy MCP (governed writes; all mesh writes route here)."
+    },
+    {
+      "key": "postgres",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_POSTGRES_URL",
+      "defaultBaseUrl": "https://mcp-postgres.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Postgres MCP (read-only SELECT)."
+    },
+    {
+      "key": "devin",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_DEVIN_URL",
+      "defaultBaseUrl": "https://mcp-devin.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Devin automation MCP (gated: spawns/drives autonomous sessions)."
+    },
+    {
+      "key": "logicapps",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_LOGICAPPS_URL",
+      "defaultBaseUrl": "https://mcp-logicapps.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Azure Logic Apps MCP: subscription-wide read-only discovery (list/get/getRunHistory/getRun/listTriggers via Azure Resource Graph + ARM) plus triggerRun, a PNR-gated write. Associations: writes route through the same PNR preflight gate as fabric-proxy/koreoracle; many KoreNet Logic Apps (settlement callbacks, treasury dispatch, sentinel escalation) are the ARM-side counterpart of events fabric-proxy/eventbus already observe."
+    },
+    {
+      "key": "verification",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_VERIFICATION_URL",
+      "defaultBaseUrl": "https://mcp-verification.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KoreNet Verification Suite MCP (read-only platform verification)."
+    },
+    {
+      "key": "skills",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_SKILLS_URL",
+      "defaultBaseUrl": "https://mcp-skills.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Skills MCP (read catalog; authoring operations remain gated writes)."
+    },
+    {
+      "key": "testing",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_TESTING_URL",
+      "defaultBaseUrl": "https://mcp-testing.korenet.cloud/mcp",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Testing MCP (read results; execution and result recording remain gated writes)."
+    },
+    {
+      "key": "fleet-topology",
+      "kind": "Mesh",
+      "baseUrlEnvVar": "MESH_TOPOLOGY_URL",
+      "defaultBaseUrl": "http://127.0.0.1",
+      "statusPath": "/api/v1/fleet/agents",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Fleet topology + agent registry (mesh membership)."
+    },
+    {
+      "key": "vectormesh",
+      "kind": "Memory",
+      "baseUrlEnvVar": "VECTORMESH_GATEWAY_URL",
+      "defaultBaseUrl": "http://benjii-prime.default.svc.cluster.local",
+      "statusPath": "/api/memory/health",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "VectorMesh unified durable memory (retrieve is read; write is gated)."
+    },
+    {
+      "key": "eternal-gateway",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "ETERNAL_GATEWAY_URL",
+      "defaultBaseUrl": "http://eternal-gateway.korenet.svc.cluster.local",
+      "statusPath": "/health/live",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Eternal Gateway treaty registry (read status only)."
+    },
+    {
+      "key": "fastpass",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "FASTPASS_URL",
+      "defaultBaseUrl": "http://fastpass.korenet.svc.cluster.local",
+      "statusPath": "/health/live",
+      "tier": "Read",
+      "deployed": true,
+      "description": "FastPass settlement fast-path (read status only; no execution via gateway)."
+    },
+    {
+      "key": "swiftnet",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "SWIFT_GATEWAY_URL",
+      "defaultBaseUrl": "http://swift-gateway.default.svc.cluster.local:8080",
+      "statusPath": "/api/SwiftNet/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KoreSwiftNet SWIFT gateway (read status only; no transmit via gateway)."
+    },
+    {
+      "key": "koreops",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "KOREOPS_URL",
+      "defaultBaseUrl": "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KoreOps Helm-owned operations control plane (read status only)."
+    },
+    {
+      "key": "gbcc",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "GBCC_URL",
+      "defaultBaseUrl": "http://gbcc.default.svc.cluster.local:8080",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "GBCC governance / arm control plane (read status only; no arm via gateway)."
+    },
+    {
+      "key": "watchdog",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "WATCHDOG_URL",
+      "defaultBaseUrl": "http://korenet-watchdog.korenet.svc.cluster.local:8080",
+      "statusPath": "/health/ready",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Watchdog MCP-fleet uptime and registry readiness (read status only)."
+    },
+    {
+      "key": "kors",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "KORS_URL",
+      "defaultBaseUrl": "http://kors-golive.default.svc.cluster.local:8080",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KORS go-live readiness control plane (read status only; no go-live via gateway)."
+    },
+    {
+      "key": "memory",
+      "kind": "Memory",
+      "baseUrlEnvVar": "MEMORY_MCP_URL",
+      "defaultBaseUrl": "http://mcp-memory.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Knowledge Memory Fabric (korenet_brain.memory_fabric): cross-agent, cross-session memory. memory_search/get/recent/lineage/stats are read; store/reinforce/forget/supersede are audited writes."
+    },
+    {
+      "key": "presence",
+      "kind": "Mesh",
+      "baseUrlEnvVar": "PRESENCE_MCP_URL",
+      "defaultBaseUrl": "http://mcp-presence.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Presence Mesh (korenet_brain.presence_mesh): fleet heartbeats, attention, environment, situational snapshot. get/snapshot/history are read; heartbeat/setAttention/recordEnvironment are awareness writes."
+    },
+    {
+      "key": "knowledge-graph",
+      "kind": "Memory",
+      "baseUrlEnvVar": "KNOWLEDGE_GRAPH_MCP_URL",
+      "defaultBaseUrl": "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Knowledge Graph (korenet_brain.knowledge_graph): entity/relation graph with traversal and shortest-path; soft-delete only."
+    },
+    {
+      "key": "intent",
+      "kind": "Mesh",
+      "baseUrlEnvVar": "INTENT_MCP_URL",
+      "defaultBaseUrl": "http://mcp-intent.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Intent Mesh (korenet_brain.intent_mesh): intent declaration, goal decomposition, preferences, deterministic next-goal prediction (never executed)."
+    },
+    {
+      "key": "coordinator",
+      "kind": "Mesh",
+      "baseUrlEnvVar": "COORDINATOR_MCP_URL",
+      "defaultBaseUrl": "http://mcp-coordinator.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Multi-Agent Coordinator (korenet_brain.coord_mesh): capability directory, atomic task claims, load-aware routing, quorum voting."
+    },
+    {
+      "key": "dream",
+      "kind": "Memory",
+      "baseUrlEnvVar": "DREAM_MCP_URL",
+      "defaultBaseUrl": "http://mcp-dream.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Dream/Training (korenet_brain.dream_fabric): recursive memory evolution over the Memory Fabric; decay/reinforce/distill; dryRun default."
+    },
+    {
+      "key": "genesis",
+      "kind": "ControlPlane",
+      "baseUrlEnvVar": "GENESIS_MCP_URL",
+      "defaultBaseUrl": "http://mcp-genesis.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Genesis Block 07 truth anchoring (korenet_brain.genesis_block): append-only SHA-256 hash chain; verifyChain/get/list/provenance are read."
+    },
+    {
+      "key": "economic-brain",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "ECONOMIC_BRAIN_MCP_URL",
+      "defaultBaseUrl": "http://mcp-economic-brain.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "SHADOW-MODE monetary reasoning (korenet_brain.economic_brain): liquidity/policy/capital/corridor analysis; any execute attempt fails closed to korenet-compliance-errors. econ_getSignals/econ_getAnalyses are read; econ_recordSignal INSERTs signals and econ_analyzeLiquidity/econ_simulatePolicy/econ_optimizeCapital/econ_reasonCorridor persist analyses + publish econ events \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-economic-brain-server/src/index.ts)."
+    },
+    {
+      "key": "simulation",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "SIMULATION_MCP_URL",
+      "defaultBaseUrl": "http://mcp-simulation.korenet-copilot.svc.cluster.local:8080/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "Deterministic counterfactual engine (korenet_brain.sim_lab): scenario define/run/compare with exact arithmetic; compute only, no execution. sim_getScenario/sim_listScenarios/sim_getRuns/sim_runAdHoc/sim_compare are read/compute; sim_defineScenario upserts scenarios and sim_run persists runs + publishes sim events \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-simulation-server/src/index.ts)."
+    },
+    {
+      "key": "sovereign-gateway",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "SOVEREIGN_GATEWAY_MCP_URL",
+      "defaultBaseUrl": "https://mcp-sovereign.korenet.cloud/mcp",
+      "statusPath": "/readyz",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "KoreNet Sovereign Intelligence \u00e2\u20ac\u201d ChatGPT-facing MCP plugin (Tools/mcp-sovereign-gateway-server). Governed surface over /api/v1/mcp+controlplane+mesh+memory+fabric+governance; hosts STATE-CHANGING nodedesk.usettl_admit and nodedesk.crossing_create (confirm-phrase gated) plus korenet.mcp_call universal proxy \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-22 (orchestrator evidence: SURFACE-AGENTS). Every tool result carries a \u00c2\u00a72.4 provenance envelope; global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED until a verified external endpoint exists. Public endpoint mcp-sovereign.korenet.cloud; inbound bearer (SOVEREIGN-MCP-AUTH-TOKEN in koreconfigsa) until OAuth 2.1+PKCE."
+    },
+    {
+      "key": "korepay",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_KOREPAY_URL",
+      "defaultBaseUrl": "https://mcp-korepay.korenet.cloud/mcp",
+      "statusPath": "/readyz",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KorePay observability MCP (Tools/mcp-korepay-server). Read-only KorePay API GET surface: korepay_listPayments/korepay_getPayment/korepay_getPaymentOverview/korepay_getPaymentTrends/korepay_listRefunds/korepay_getRefund. Deployed via deploy/k8s/mcp-extras-fleet.yaml (mcp-korepay.korenet.cloud, MCP_HTTP_ENABLED=true). Registered 2026-11-25 \u2014 was granted in 44 agent manifests but absent from hub."
+    },
+    {
+      "key": "ledger",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_LEDGER_URL",
+      "defaultBaseUrl": "https://mcp-ledger.korenet.cloud/mcp",
+      "statusPath": "/readyz",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Ledger observability MCP (Tools/mcp-ledger-server). Read-only ledger-dashboard GETs: status/overview/metrics/layers/entries/finality/truth-state/BALKC. Deployed via deploy/k8s/mcp-readonly-fleet.yaml (mcp-ledger.korenet.cloud). Registered 2026-11-25."
+    },
+    {
+      "key": "korevaults",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_KOREVAULTS_URL",
+      "defaultBaseUrl": "https://mcp-korevaults.korenet.cloud/mcp",
+      "statusPath": "/readyz",
+      "tier": "Read",
+      "deployed": true,
+      "description": "KoreVaults observability MCP (Tools/mcp-korevaults-server). Vault metadata/operations read surface with response filtering + mTLS posture. Deployed via deploy/k8s/mcp-korevaults/ + mcp-extras-fleet.yaml (mcp-korevaults.korenet.cloud, korenet-copilot ns, workload-identity SA). Registered 2026-11-25."
+    },
+    {
+      "key": "flashloan",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_FLASHLOAN_URL",
+      "defaultBaseUrl": "https://mcp-flashloan.korenet.cloud/mcp",
+      "statusPath": "/readyz",
+      "tier": "Read",
+      "deployed": true,
+      "description": "Flash-loan observability MCP (Tools/mcp-flashloan-server). Read-only: operation status/history, per-chain config, module health (tools.json declares GET-only paths). Deployed via deploy/k8s/mcp-readonly-fleet.yaml (mcp-flashloan.korenet.cloud). Registered 2026-11-25."
+    }
   ]
 }
