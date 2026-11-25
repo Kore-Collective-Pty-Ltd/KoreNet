@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 MASS Agent Orchestrator
 
@@ -784,7 +789,7 @@ class MASSOrchestrator:
         # -- Finalise result -----------------------------------------------
         self.result.completed_at = datetime.now(timezone.utc).isoformat()
         self.result.fleet_status = (
-            "COMPLETED" if not self.result.errors else "COMPLETED_WITH_WARNINGS"
+            "NOT_EVIDENCED" if not self.result.errors else "NOT_EVIDENCED"
         )
 
         logger.info(

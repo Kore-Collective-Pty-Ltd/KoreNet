@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Cancel PB 10M USD Bond
 Bond ID: SSB_1763177589_BOND2_10000000_USD
@@ -40,10 +45,10 @@ def cancel_bond():
         "cancelled_by": "Bryan Maiden (bryan@korechain.cloud)",
         "reason": "Cancellation requested by Bryan Maiden for PB 10M bond",
         "authorization": {
-            "method": "AUTO_APPROVED_INTERNAL_OPERATION",
+            "method": "UNVERIFIED",
             "authorized_by": "Bryan Maiden",
             "authorization_timestamp": datetime.now(timezone.utc).isoformat(),
-            "lick_signature": "AUTO_APPROVED"
+            "lick_signature": "UNVERIFIED"
         },
         "original_bond_details": {
             "bond_number": "#2",
@@ -63,7 +68,7 @@ def cancel_bond():
             "escrow_status": "RELEASE_UNCONFIRMED",
             "lloyds_insurance": "TERMINATED",
             "binance_registry": "DEACTIVATED",
-            "treasury_hold": "RELEASED"
+            "treasury_hold": "RELEASE_UNCONFIRMED"
         },
         "compliance": {
             "regulatory_notification": "REQUIRED",
@@ -72,7 +77,7 @@ def cancel_bond():
             "binance_notification": "REQUIRED",
             "audit_trail": "COMPLETE"
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "completion_timestamp": datetime.now(timezone.utc).isoformat()
     }
     
@@ -85,7 +90,7 @@ def cancel_bond():
     print(f"📋 Cancellation ID: {cancellation_id}")
     print(f"📄 Cancellation Record: {output_file}")
     print(f"🚫 Bond Status: CANCELLED")
-    print(f"🔓 Escrow Status: RELEASED")
+    print(f"🔓 Escrow Status: RELEASE_UNCONFIRMED")
     print(f"📡 Lloyd's Insurance: TERMINATED")
     print(f"📡 Binance Registry: DEACTIVATED")
     print("=" * 80)
@@ -110,10 +115,10 @@ REASON FOR CANCELLATION:
 Cancellation requested by Bryan Maiden for PB 10M bond
 
 AUTHORIZATION:
-├─ Method: AUTO_APPROVED_INTERNAL_OPERATION
+├─ Method: UNVERIFIED
 ├─ Authorized By: Bryan Maiden
 ├─ Authorization Level: GOVERNOR
-└─ LICK Signature: AUTO_APPROVED
+└─ LICK Signature: UNVERIFIED
 
 ORIGINAL BOND INFORMATION:
 ├─ KoreID: KORE-TXN-RVDNRABA-RIXG
@@ -127,10 +132,10 @@ ORIGINAL BOND INFORMATION:
 CANCELLATION EFFECTS:
 ├─ Bond Status: CANCELLED (Previously: ACTIVE)
 ├─ Callable Status: DISABLED (Previously: IMMEDIATELY_CALLABLE)
-├─ Escrow Status: RELEASED (Previously: ACTIVE)
+├─ Escrow Status: RELEASE_UNCONFIRMED (Previously: ACTIVE)
 ├─ Lloyd's Insurance: TERMINATED (Previously: ACTIVE)
 ├─ Binance Registry: DEACTIVATED (Previously: ACTIVE)
-└─ Treasury Hold: RELEASED (Previously: ACTIVE)
+└─ Treasury Hold: RELEASE_UNCONFIRMED (Previously: ACTIVE)
 
 NOTIFICATIONS REQUIRED:
 ├─ Beneficiary: Vandal Enterprises INC (contact@vandalenterprises.com)

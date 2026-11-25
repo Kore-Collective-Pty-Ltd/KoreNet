@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """In-memory store for bank onboarding compatibility routes (FastAPI / .NET parity)."""
 
 from __future__ import annotations
@@ -196,7 +201,7 @@ class BankOnboardingCompatStore:
             completed = all(s.status == "completed" for s in wf.steps)
             return {
                 "isComplete": completed,
-                "status": "COMPLETED" if completed else "IN_PROGRESS",
+                "status": "NOT_EVIDENCED" if completed else "IN_PROGRESS",
                 "workflowId": workflow_id,
                 "applicationId": application_id,
             }
@@ -222,7 +227,7 @@ class BankOnboardingCompatStore:
                     for s in wf.steps
                 ],
                 "isComplete": all(s.status == "completed" for s in wf.steps),
-                "status": "COMPLETED"
+                "status": "NOT_EVIDENCED"
                 if all(s.status == "completed" for s in wf.steps)
                 else "IN_PROGRESS",
             }

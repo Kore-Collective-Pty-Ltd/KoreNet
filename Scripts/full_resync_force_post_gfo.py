@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KORENET FULL RESYNC — Force Local Post + GFO After Repair + Last Mile Closing
 ------------------------------------------------------------------------------
@@ -393,7 +398,7 @@ def force_local_post(record):
 
     data["force_local_post"] = True
     data["force_local_post_timestamp"] = now
-    data["local_post_status"] = "FORCE_POSTED"
+    data["local_post_status"] = "NOT_POSTED"
     data["local_post_method"] = "GFO_AFTER_PASA"
 
     if record.get("category") == "SA":
@@ -410,7 +415,7 @@ def gfo_after_repair(record):
     data["gfo_applied"] = True
     data["gfo_timestamp"] = now
     data["gfo_operation"] = "FORCE_POST_AFTER_REPAIR"
-    data["gfo_status"] = "COMPLETED"
+    data["gfo_status"] = "NOT_EVIDENCED"
     data["gfo_sequence"] = "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE"
 
 

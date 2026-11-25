@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Orchestrate KUSD -> ETH via VALE_EXCHANGE into a new KoreSafe wallet.
 
 Flow (fail-closed):
@@ -242,7 +247,7 @@ def execute_koresafe_vale_transfer(
         return result
 
     receipt = orch.execute(request)
-    result["phase"] = "EXECUTED"
+    result["phase"] = "UNVERIFIED"
     result["receipt"] = receipt.to_dict()
     result["success"] = receipt.status == "SETTLED"
     return result
