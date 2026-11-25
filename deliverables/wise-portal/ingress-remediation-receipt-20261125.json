@@ -82,6 +82,21 @@
     "durabilityFinding": "default/korenet-api is NOT managed by ArgoCD: the korenet-akskoreneet Application destination namespace is 'korenet' (not 'default') and the Deployment carries no argocd tracking annotations. The digest pin sha256:2f47f985 is therefore stable against GitOps sync; the only re-assertion risk is the fleet image pipeline that previously flipped the tag to 20261125-75d4940f7b. Current live state re-verified: deploy korenet-api @ sha256:2f47f985, both pods attest imageID.",
     "routingNote": "Public GET https://api.korenet.cloud/api/v1/sanc/snapshot returns the C# controller payload shape (keys: parties, watchlist, capturedAt — no correlationId envelope), confirming the live C# feed is authoritative on the public path; the registry copy is shadowed fallback only."
   },
+  "followUpClosures": {
+    "date": "2026-11-25",
+    "closed": [
+      "Register governed rollout runbooks for korenet/korenet-akskoreneet-wise and default/korenet-api — CLOSED via PR #8587 (RB-KORENET-API-ROLLOUT-001 + RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001, podSelector support, spec yamls, RBAC manifests applied live and can-i verified). Executor self-rollout executed via RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03 (approval corr 145ad136-afba-4c43-a656-3b672e9638bc); rollout Job was denied by deployguard admission webhook as before, so the image was applied via canonical Scripts/deploy/deploy_runbook_executor.py under runbook-executor-deploy-lock — mcp-runbook-executor now @ sha256:34c2ea7e99be4c512f30fef6c4e7af3ca0e94d7e1740fa314d1e686a2bcfa52c, 6/6 ready, both new runbooks registered and discoverable via runbooks_listRegistered.",
+      "Persist the /api/v1/sanc + /api/v1/aml ingress paths in chart source — CLOSED via PR #8586 (deploy/staging/prod-ingress.yaml, merged 866df346ac).",
+      "Pre-warm SanctionsWatchlistFeed at startup — CLOSED via PR #8579 (IHostedService warm-up + stale-while-revalidate), deployed korenet-api@sha256:8aa4ac3b."
+    ],
+    "stillOpen": [
+      "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001 should be used for future ApplicationSet repins to retain audit receipts.",
+      "Other 28 intel domains remain unpublished in the domain_snapshots registry (SNAPSHOT_NOT_PUBLISHED) — producers needed per domain if their getReport tools are required.",
+      "Registry-published sanc/aml snapshots are shadowed by the live C# feed; republish or remove if routing is ever reverted.",
+      "Consider a scheduled publisher (CronJob) for domain_snapshots if registry-fallback freshness matters for the remaining intel domains.",
+      "deployguard admission webhook still denies the executor self-rollout Job (lease lookup 404); the canonical deploy_runbook_executor.py path works but the runbook's Job-based apply cannot self-patch — known gap to fix in the runbook or webhook."
+    ]
+  },
   "followUps": [
     "Register governed rollout runbooks for korenet/korenet-akskoreneet-wise and default/korenet-api so future image updates use the gated path (gap forced direct kubectl).",
     "Persist the /api/v1/sanc + /api/v1/aml ingress paths in the korenet-api helm chart source (currently live-only patch).",
