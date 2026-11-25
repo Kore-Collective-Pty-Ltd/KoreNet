@@ -52,7 +52,7 @@ public class GPITrackerUetrSearchService : IGPITrackerUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
+        // Query transaction store via Fabric (Azure SQL)
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;

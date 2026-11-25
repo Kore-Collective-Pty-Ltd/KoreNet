@@ -33,10 +33,7 @@ public static class DependencyInjection
         // Register database context - SQL Server via KoreDb provider-neutral resolution.
         // PostgreSQL is no longer an application persistence provider; the legacy
         // pgConnectionString arguments are ignored by UseKoreDb.
-        var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+        var connectionString = KoreDb.ResolveConnectionString(configuration, "LedgerFinalityDb");
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
