@@ -37,7 +37,8 @@ _IDEM_GUARD = None
 _IDEM_GUARD_FAILED = False
 _IDEM_VOLATILE_KEY = re.compile(
     r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
-    r"trace|correlation|x[-_]|")
+    r"trace|correlation|x[-_])"  # W16: was "x[-_]|" — empty branch matched every key
+)
 _STATUS_ACK = "acknowledged"
 _STATUS_REJ = "rejected"
 _STATUS_IND = "indeterminate"
@@ -722,49 +723,86 @@ class PaymentProcessorManager:
                     "processor": "vertofx",
                 }
 
+    # -- W16 stub fail-close -------------------------------------------------
+    #
+    # These three transaction types previously returned a FABRICATED
+    # ``success: True`` + minted ``{processor}-PAYOUT/REFUND/TRANSFER-
+    # <timestamp>`` id with NO provider dispatch — a downstream caller could
+    # treat that shape as a settled payout/refund/transfer (W15-VAULT-RELEASE
+    # flag). Per the repo anti-fabrication convention
+    # (services/shared/fabricated_write_guard.py: an outcome may only be
+    # reported by the system that produced it), they now fail closed:
+    # ``success: False`` + ``status: "NOT_IMPLEMENTED"`` naming the missing
+    # provider endpoint. ``process_transaction`` still logs the attempt to
+    # Fabric as "completed" with this refusal payload — the log records what
+    # was requested and refused, not a settlement.
+    #
+    # The one real provider call that exists in this file for these shapes —
+    # Razorpay refunds (``razorpay_refund``, already idempotency-guarded) —
+    # is wired through when the caller supplies ``original_payment_id``.
+
+    @staticmethod
+    def _not_implemented(kind: str, processor_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "success": False,
+            "status": "NOT_IMPLEMENTED",
+            "error": "no_backend_integration",
+            "processor": processor_id,
+            "transaction_type": kind,
+            "amount": data.get("amount"),
+            "currency": data.get("currency"),
+            "message": (
+                f"{processor_id} {kind} is not wired to a provider payout/"
+                "refund/transfer endpoint; refusing to report an outcome "
+                "that was never dispatched (anti-fabrication policy)."
+            ),
+        }
+
     async def _process_payout(
         self, processor_id: str, payout_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process payout transaction"""
+        """Process payout transaction — NOT IMPLEMENTED (fail closed)."""
 
-        return {
-            "success": True,
-            "payout_id": f"{processor_id}-PAYOUT-{datetime.now().timestamp()}",
-            "processor": processor_id,
-            "amount": payout_data.get("amount"),
-            "currency": payout_data.get("currency"),
-            "status": "processing",
-        }
+        self.logger.warning(
+            "payout requested on %s but no provider payout endpoint is wired — "
+            "refusing fabricated success", processor_id,
+        )
+        return self._not_implemented("payout", processor_id, payout_data)
 
     async def _process_refund(
         self, processor_id: str, refund_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process refund transaction"""
+        """Process refund transaction.
 
-        return {
-            "success": True,
-            "refund_id": f"{processor_id}-REFUND-{datetime.now().timestamp()}",
-            "processor": processor_id,
-            "amount": refund_data.get("amount"),
-            "currency": refund_data.get("currency"),
-            "original_payment_id": refund_data.get("original_payment_id"),
-            "status": "processing",
-        }
+        Razorpay refunds dispatch to the real ``razorpay_refund`` provider
+        call when ``original_payment_id`` is supplied; every other
+        processor/type combination fails closed NOT_IMPLEMENTED.
+        """
+
+        original_payment_id = refund_data.get("original_payment_id")
+        if processor_id == "razorpay" and original_payment_id:
+            return await self.razorpay_refund(
+                payment_id=str(original_payment_id),
+                amount=refund_data.get("amount"),
+                notes=refund_data.get("notes"),
+            )
+
+        self.logger.warning(
+            "refund requested on %s without a wired provider refund endpoint — "
+            "refusing fabricated success", processor_id,
+        )
+        return self._not_implemented("refund", processor_id, refund_data)
 
     async def _process_transfer(
         self, processor_id: str, transfer_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process transfer transaction"""
+        """Process transfer transaction — NOT IMPLEMENTED (fail closed)."""
 
-        return {
-            "success": True,
-            "transfer_id": f"{processor_id}-TRANSFER-{datetime.now().timestamp()}",
-            "processor": processor_id,
-            "amount": transfer_data.get("amount"),
-            "currency": transfer_data.get("currency"),
-            "recipient": transfer_data.get("recipient"),
-            "status": "processing",
-        }
+        self.logger.warning(
+            "transfer requested on %s but no provider transfer endpoint is "
+            "wired — refusing fabricated success", processor_id,
+        )
+        return self._not_implemented("transfer", processor_id, transfer_data)
 
     async def _log_payment_transaction(
         self, processor_id: str, status: str, data: Dict[str, Any]

@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: phase-table COMPLETED fallbacks and workflow/overdraft status literals reaching the confirmation PDF + text summary relabelled to honest UNCONFIRMED/COMPLETED_LOCAL.
 """
 Execute 20M ZAR Overdraft with Courtesy Deposit - BW Maiden FNB Account
 =========================================================================
@@ -786,7 +787,7 @@ class BWMaidenOverdraftWorkflow:
                 f"  Documentation generated: {phase11_result.get('status', 'COMPLETED')}"
             )
 
-            workflow_result["status"] = "COMPLETED"
+            workflow_result["status"] = "COMPLETED_LOCAL"  # W16: local phases only; rendered into PDF/text summary
             workflow_result["completion_timestamp"] = datetime.now(
                 timezone.utc
             ).isoformat()
@@ -800,7 +801,7 @@ class BWMaidenOverdraftWorkflow:
                 overdraft_amount=OVERDRAFT_CONFIG["overdraftAmount"],
                 courtesy_deposit_amount=OVERDRAFT_CONFIG["courtesyDepositAmount"],
                 currency=OVERDRAFT_CONFIG["currency"],
-                status="COMPLETED",
+                status="COMPLETED_LOCAL",  # W16: local workflow record only; no bank-side overdraft evidence
                 kore_id=workflow_result["phases"]["orchestrator_init"].get(
                     "kore_id", generate_kore_id()
                 ),
@@ -1816,9 +1817,9 @@ class BWMaidenOverdraftWorkflow:
         phases_data = [["Phase", "Status"]]
         for phase_name, phase_data in workflow_result.get("phases", {}).items():
             status = (
-                phase_data.get("status", "COMPLETED")
+                phase_data.get("status", "UNCONFIRMED")  # W16: no fabricated COMPLETED default
                 if isinstance(phase_data, dict)
-                else "COMPLETED"
+                else "UNCONFIRMED"  # W16: non-dict phase has no evidenced status
             )
             phases_data.append([phase_name.replace("_", " ").title(), status])
 

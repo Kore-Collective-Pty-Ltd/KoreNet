@@ -2,6 +2,7 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: dissolution/workflow status literals reaching the confirmation PDF, text summary and MT199 notices relabelled COMPLETED -> COMPLETED_LOCAL (local phase bookkeeping only; no bank-side dissolution evidence).
 """
 Comprehensive Dissolution Operations - FNB, ABN AMRO, and NCD Courtesy Deposits
 ================================================================================
@@ -668,7 +669,7 @@ class ComprehensiveDissolutionWorkflow:
                 self.generate_comprehensive_documentation(workflow_result)
             )
 
-            workflow_result["status"] = "COMPLETED"
+            workflow_result["status"] = "COMPLETED_LOCAL"  # W16: local phases only; rendered into confirmation PDF/text summary
             workflow_result["uv_events"] = self.uv_events
             workflow_result["lick_signatures_count"] = len(self.lick_signatures)
 
@@ -839,7 +840,7 @@ class ComprehensiveDissolutionWorkflow:
             target_description=config["description"],
             amount=config["amount"],
             currency=config["currency"],
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",  # W16: local dissolution record only; rendered into PDF/text/MT199 docs
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
@@ -990,7 +991,7 @@ class ComprehensiveDissolutionWorkflow:
             target_description=config["description"],
             amount=total_eur,
             currency="EUR",
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",  # W16: local dissolution record only; rendered into PDF/text/MT199 docs
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
@@ -1082,7 +1083,7 @@ class ComprehensiveDissolutionWorkflow:
             target_description=config["description"],
             amount=total_amount,
             currency="EUR",
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",  # W16: local dissolution record only; rendered into PDF/text/MT199 docs
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
