@@ -109,12 +109,12 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: database-connection-string
+                key: postgres-connection-string
           - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: database-connection-string
+                key: postgres-connection-string
           - name: KORE_DB_PROVIDER
             value: sqlserver
           - name: FABRIC_DB_PROVIDER
