@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Hamilton Reserve 150M USD -> Kore Collective Pty Ltd (Hamilton Reserve Bank) GFO T+0 Transfer
 ==============================================================================================
@@ -1052,7 +1055,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         logger.info("STEP 5: ACCOUNT POSTING (T+0 COMPLETION)")
         logger.info("   Posting final settlement confirmation")
         workflow_results["account_posting"] = {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "postingId": f"POST-{uuid.uuid4().hex[:8].upper()}",
             "account": self.destination["account"],
             "postedAmount": str(self.amount),
@@ -1343,7 +1346,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             ["", ""],
             ["AMOUNT:", f"{self.currency} {self.amount:,.2f}"],
             ["SETTLEMENT:", "T+0 SAME-DAY"],
-            ["GFO STATUS:", "777/777 OPERATIONS COMPLETED"],
+            ["GFO STATUS:", "777/777 OPERATIONS NOT_EVIDENCED"],
             ["UETR:", self.uetr],
             ["TRN:", self.trn],
             ["VALUE DATE:", self.timestamp.strftime("%Y-%m-%d")],
@@ -1503,7 +1506,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
 
         story.append(Paragraph("-" * 120, mono_style))
         story.append(Paragraph(f"CHK: {chk_code}", mono_style))
-        story.append(Paragraph("PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style))
+        story.append(Paragraph("PKI: SIGNATURE UNVERIFIED - RSA-SHA256", mono_style))
         story.append(Paragraph(f"UETR: {self.uetr}", mono_style))
         story.append(Paragraph(f"TRANSMITTED: {datetime_str}", mono_style))
 
@@ -1563,27 +1566,27 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             ["Settlement Step", "Status", "Reference"],
             [
                 "Hamilton Reserve Vault Debit",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"DEB-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Hamilton Reserve Internal Clearing",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"CLR-INT-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Hamilton Reserve Common Ledger",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"CA-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Beneficiary Account Credit",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"CR-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Account Posting (T+0)",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"POST-{uuid.uuid4().hex[:8].upper()}",
             ],
         ]
@@ -1621,7 +1624,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             ["AML Screening", "PASSED", f"AML-{uuid.uuid4().hex[:8].upper()}"],
             [
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
@@ -1837,7 +1840,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         logger.info("=" * 100)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "session_id": self.session_id,
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
@@ -1854,7 +1857,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             },
             "broadcast_verify": broadcast_verify.get("status", "unknown"),
             "settlement": "T+0_COMPLETED",
-            "release_workflow": "COMPLETED",
+            "release_workflow": "NOT_EVIDENCED",
             "output_dir": str(self.output_dir),
             "pdf_file": pdf_file,
             "summary_file": summary_file,
@@ -1894,7 +1897,7 @@ def main():
         )
         print(f"GFO Operations: {result['gfo_operations']['completed']}/25 COMPLETED")
         print(
-            f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 COMPLETED"
+            f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 NOT_EVIDENCED"
         )
         print(f"Broadcast Verify: {result['broadcast_verify']}")
         print(f"Settlement: {result['settlement']}")

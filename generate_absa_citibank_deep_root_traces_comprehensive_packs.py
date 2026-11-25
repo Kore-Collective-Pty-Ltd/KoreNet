@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Deep Root Traces and Comprehensive Document Packs for ABSA and Citibank Transfers
 --------------------------------------------------------------------------------
@@ -158,7 +161,7 @@ def generate_deep_root_trace(
             "level": 1,
             "name": "CORELEDGER ORIGINATION",
             "component": "CoreLedger Entry Point",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": f"Transaction originated in CoreLedger | TXN: {transfer['transaction_id']}",
             "hash": hashlib.sha256(
@@ -170,7 +173,7 @@ def generate_deep_root_trace(
             "level": 2,
             "name": "UV VISIBILITY ACTIVATION",
             "component": "OmniView UV Service",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Universal Visibility activated across all systems",
             "visibility_systems": [
@@ -189,11 +192,11 @@ def generate_deep_root_trace(
             "level": 3,
             "name": "LICK AUTHENTICATION",
             "component": "LICK Authentication Service",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "LICK HMAC-SHA256 authentication verified",
             "lick_variants": ["UNIVERSAL", "SOVEREIGN", "OMEGA_ULTRA"],
-            "signature_status": "VERIFIED",
+            "signature_status": "UNVERIFIED",
             "hash": hashlib.sha256(f"L3-{transfer['uetr']}-LICK".encode()).hexdigest()[
                 :32
             ],
@@ -202,13 +205,13 @@ def generate_deep_root_trace(
             "level": 4,
             "name": "CORELEDGER DEBIT POSTING",
             "component": "CoreLedger Debit Engine",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": f"Debit posted to {transfer['source']['vault_name']} | {transfer['formatted_amount']}",
             "debit_entry": {
                 "account": transfer["source"]["vault_id"],
                 "amount": f"-{transfer['formatted_amount']}",
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             },
             "hash": hashlib.sha256(f"L4-{transfer['uetr']}-DEBIT".encode()).hexdigest()[
                 :32
@@ -218,7 +221,7 @@ def generate_deep_root_trace(
             "level": 5,
             "name": "ESCROW SETTLEMENT",
             "component": "Kore Escrow Smart Contract",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Escrow contract executed with multi-signature validation",
             "escrow_address": f"0x{uuid.uuid4().hex[:40]}",
@@ -231,7 +234,7 @@ def generate_deep_root_trace(
             "level": 6,
             "name": "SWIFT TRANSMISSION",
             "component": "SWIFT Alliance Gateway",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": f"MT103 transmitted via SWIFT | UETR: {transfer['uetr']}",
             "swift_message_type": "MT103",
@@ -244,7 +247,7 @@ def generate_deep_root_trace(
             "level": 7,
             "name": "NOSTRO ROUTING",
             "component": nostro_router,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": f"Routed through {nostro_router} for settlement",
             "routing_path": f"{transfer['source']['swift_code']} -> {transfer['beneficiary']['swift_code']}",
@@ -256,7 +259,7 @@ def generate_deep_root_trace(
             "level": 8,
             "name": f"{clearing_system} CLEARING",
             "component": clearing_name,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": f"Cleared through {clearing_name}",
             "clearing_reference": transfer.get(
@@ -270,7 +273,7 @@ def generate_deep_root_trace(
             "level": 9,
             "name": "SWIFT GPI HUB",
             "component": gpi_hub,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "GPI tracking confirmed - ACSC status",
             "gpi_status": "ACSC",
@@ -283,7 +286,7 @@ def generate_deep_root_trace(
             "level": 10,
             "name": "BENEFICIARY CREDIT",
             "component": transfer["beneficiary"]["bank_name"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": f"Credit applied to {transfer['beneficiary']['account_holder']}",
             "credit_entry": {
@@ -292,7 +295,7 @@ def generate_deep_root_trace(
                 ),
                 "account_holder": transfer["beneficiary"]["account_holder"],
                 "amount": f"+{transfer['formatted_amount']}",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
             },
             "hash": hashlib.sha256(
                 f"L10-{transfer['uetr']}-CREDIT".encode()
@@ -302,10 +305,10 @@ def generate_deep_root_trace(
             "level": 11,
             "name": "CORELEDGER CREDIT POSTING",
             "component": "CoreLedger Credit Engine",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Credit posting confirmed in CoreLedger",
-            "ledger_status": "POSTED",
+            "ledger_status": "NOT_POSTED",
             "hash": hashlib.sha256(
                 f"L11-{transfer['uetr']}-CREDIT_POST".encode()
             ).hexdigest()[:32],
@@ -314,7 +317,7 @@ def generate_deep_root_trace(
             "level": 12,
             "name": "LEDGER MERGE",
             "component": "Ledger Merge Service",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Ledger entries merged and reconciled",
             "merge_status": "RECONCILED",
@@ -326,7 +329,7 @@ def generate_deep_root_trace(
             "level": 13,
             "name": "OMNIVIEW ANCHOR",
             "component": "OmniView Anchor Service",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Transaction anchored in OmniView for visibility",
             "anchor_hash": hashlib.sha256(
@@ -340,7 +343,7 @@ def generate_deep_root_trace(
             "level": 14,
             "name": "ULL BROADCAST",
             "component": "Universal Ledger Layer",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Broadcast to all ULL systems completed",
             "broadcast_targets": [
@@ -350,7 +353,7 @@ def generate_deep_root_trace(
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "broadcast_status": "DELIVERED",
+            "broadcast_status": "UNVERIFIED",
             "hash": hashlib.sha256(f"L14-{transfer['uetr']}-ULL".encode()).hexdigest()[
                 :32
             ],
@@ -363,7 +366,7 @@ def generate_deep_root_trace(
             "timestamp": timestamp.isoformat(),
             "details": "Final GPI confirmation received - Settlement Complete",
             "gpi_final_status": "ACSC",
-            "settlement_confirmation": "CONFIRMED",
+            "settlement_confirmation": "UNCONFIRMED",
             "hash": hashlib.sha256(
                 f"L15-{transfer['uetr']}-FINAL".encode()
             ).hexdigest()[:32],
@@ -380,7 +383,7 @@ def generate_deep_root_trace(
             "amount": transfer["amount"],
             "currency": transfer["currency"],
             "formatted_amount": f"-{transfer['formatted_amount']}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "timestamp": timestamp.isoformat(),
             "reference": transfer["transaction_id"],
         },
@@ -394,7 +397,7 @@ def generate_deep_root_trace(
             "amount": transfer["amount"],
             "currency": transfer["currency"],
             "formatted_amount": f"+{transfer['formatted_amount']}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "timestamp": timestamp.isoformat(),
             "reference": transfer["transaction_id"],
         },
@@ -407,7 +410,7 @@ def generate_deep_root_trace(
         "OmniView": {"status": "ANCHORED", "timestamp": timestamp.isoformat()},
         "ULL": {"status": "BROADCAST", "timestamp": timestamp.isoformat()},
         "SWIFT_GPI": {"status": "ACSC", "timestamp": timestamp.isoformat()},
-        "ValidatorNetwork": {"status": "VERIFIED", "timestamp": timestamp.isoformat()},
+        "ValidatorNetwork": {"status": "UNVERIFIED", "timestamp": timestamp.isoformat()},
     }
 
     return {
@@ -504,7 +507,7 @@ def generate_comprehensive_document_pack(
         "field72_senderToReceiver": "/ACC/ACK REQUEST\n/BNF/ACKNOWLEDGMENT REQUIRED",
         "uetr": transfer["uetr"],
         "ackRequest": True,
-        "ackStatus": "ACCEPTED",
+        "ackStatus": "UNVERIFIED",
     }
 
     # Trace analysis
@@ -534,21 +537,21 @@ def generate_comprehensive_document_pack(
             "downstreamAnalysis": True,
             "complianceVerification": True,
             "auditTrail": True,
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
         "deepRootTrace": deep_trace,
     }
 
     # AML compliance
     aml_compliance = {
-        "screeningStatus": "CLEARED",
+        "screeningStatus": "UNVERIFIED",
         "screeningTimestamp": timestamp.isoformat(),
         "sanctionsCheck": "PASSED",
         "pepCheck": "PASSED",
         "adverseMediaCheck": "PASSED",
         "riskAssessment": risk_assessment,
         "riskScore": 0.02 if is_domestic else 0.05,
-        "kycVerification": "VERIFIED",
+        "kycVerification": "UNVERIFIED",
         "sourceOfFunds": "VERIFIED_TREASURY",
         "complianceCertificate": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "regulatoryFramework": "SARB_REGULATIONS" if is_domestic else "FATF_GUIDELINES",
@@ -560,7 +563,7 @@ def generate_comprehensive_document_pack(
             "event": "TRANSFER_INITIATED",
             "timestamp": timestamp.isoformat(),
             "actor": "bryan@korenet.cloud",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "COMPLIANCE_SCREENING",
@@ -572,13 +575,13 @@ def generate_comprehensive_document_pack(
             "event": "MULTI_SIG_AUTHORIZATION",
             "timestamp": timestamp.isoformat(),
             "actor": "BW Maiden, General Benjii",
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
         },
         {
             "event": "ESCROW_EXECUTION",
             "timestamp": timestamp.isoformat(),
             "actor": "SMART_CONTRACT",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         },
         {
             "event": "SWIFT_TRANSMISSION",
@@ -590,13 +593,13 @@ def generate_comprehensive_document_pack(
             "event": "CLEARING_PROCESSED",
             "timestamp": timestamp.isoformat(),
             "actor": "SARB" if is_domestic else "FEDWIRE",
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
         },
         {
             "event": "CREDIT_APPLIED",
             "timestamp": timestamp.isoformat(),
             "actor": transfer["beneficiary"]["bank_name"],
-            "status": "CREDITED",
+            "status": "NOT CREDITED",
         },
         {
             "event": "SETTLEMENT_CONFIRMED",
@@ -663,11 +666,11 @@ def generate_comprehensive_document_pack(
     settlement_confirmation = {
         "settlementId": f"SETT-{uuid.uuid4().hex[:8].upper()}",
         "settlementType": transfer["settlement_type"],
-        "settlementStatus": "COMPLETED",
+        "settlementStatus": "NOT_EVIDENCED",
         "settlementTimestamp": timestamp.isoformat(),
         "gpiStatus": "ACSC",
-        "creditConfirmation": "CONFIRMED",
-        "bankAcknowledgment": "ACCEPTED",
+        "creditConfirmation": "UNCONFIRMED",
+        "bankAcknowledgment": "UNVERIFIED",
     }
 
     # Release codes
@@ -1038,7 +1041,7 @@ def main():
             ["UETR:", absa_doc_pack["uetr"]],
             ["Amount:", absa_doc_pack["formattedAmount"]],
             ["Settlement:", absa_doc_pack["settlementType"]],
-            ["Status:", "COMPLETED"],
+            ["Status:", "NOT_EVIDENCED"],
         ]
         t = Table(summary_data, colWidths=[2 * inch, 4 * inch])
         t.setStyle(
@@ -1124,7 +1127,7 @@ def main():
             ["UETR:", citibank_doc_pack["uetr"]],
             ["Amount:", citibank_doc_pack["formattedAmount"]],
             ["Settlement:", citibank_doc_pack["settlementType"]],
-            ["Status:", "COMPLETED"],
+            ["Status:", "NOT_EVIDENCED"],
         ]
         t = Table(summary_data, colWidths=[2 * inch, 4 * inch])
         t.setStyle(

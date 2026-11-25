@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 98M EUR GPI Automatic MT103 Transfer: ABN AMRO Treasury -> Piraeus Bank (NYATH GROUP)
 ======================================================================================
@@ -281,6 +284,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -288,7 +299,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -299,7 +310,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -309,6 +322,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -325,23 +339,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -718,14 +749,14 @@ class ABNAmroPiraeusGPIMT103Settlement:
 
         validation_result = {
             "phase": "PRE_EXECUTION_VALIDATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "validations": {},
         }
 
         # KYC/AML Clearance
         kyc_result = {
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "beneficiary": BENEFICIARY["name"],
             "jurisdiction": BENEFICIARY["country"],
             "verification_date": datetime.now(timezone.utc).isoformat(),
@@ -748,7 +779,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
 
         # Source of Funds Documentation
         sof_result = {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "source": "ABN AMRO Treasury Escrow Account",
             "verification_status": "Verified",
             "vault_id": SOURCE_VAULT["vault_id"],
@@ -770,7 +801,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
 
         # Board/Treasury Sign-off
         signoff_result = {
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "signatories": [
                 {"name": "General Benjii", "role": "Primary Authority", "signed": True},
                 {"name": "BW Maiden", "role": "Secondary Authority", "signed": True},
@@ -1045,7 +1076,7 @@ NETHERLANDS
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 },
-                "signoff_status": "APPROVED",
+                "signoff_status": "UNVERIFIED",
             },
             "swift_dispatch": {
                 "dispatch_id": f"SWIFT-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1240,7 +1271,7 @@ NETHERLANDS
 
         orchestrator_result = {
             "component": "KORE_ORCHESTRATOR",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "triple_flow": {
                 "kore_quantum": {
@@ -1252,7 +1283,7 @@ NETHERLANDS
                         "valuation_timestamp": datetime.now(timezone.utc).isoformat(),
                         "liquidity_score": 0.99,
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
                 "kore_global": {
                     "service": "koreglobal:8081",
@@ -1268,7 +1299,7 @@ NETHERLANDS
                         "optimal_route": True,
                         "gpi_enabled": True,
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
                 "kore_audit": {
                     "service": "koreaudit:8082",
@@ -1279,7 +1310,7 @@ NETHERLANDS
                         "kyc_verified": True,
                         "compliance_stamp": f"AUDIT-{self.timestamp_str}",
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
             },
             "orchestration_id": f"ORCH-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1591,7 +1622,7 @@ NETHERLANDS
 
         kip_result = {
             "component": "KIP_RESYNC",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "resync_workflow": {
                 "resync_id": f"KIP-RESYNC-{self.timestamp_str}",
@@ -1616,7 +1647,7 @@ NETHERLANDS
                     "gpi_status_reconciled": True,
                 },
             },
-            "kip_stages": {stage: "COMPLETED" for stage in kip_stages},
+            "kip_stages": {stage: "NOT_EVIDENCED" for stage in kip_stages},
             "final_stage": "finalized",
             # Was "SPENDABLE" as a literal; only the bank can state this.
             "payment_confirmation": require_verified_bank_acknowledgement(
@@ -1624,7 +1655,7 @@ NETHERLANDS
             ),
             "ull_anchor": {
                 "anchored": True,
-                "anchor_hash": f"0x{hashlib.sha256(f'KIP-{self.kore_id}'.encode()).hexdigest()}",
+                "anchor_hash": f"0x{hashlib.sha256(f'KIP-'.encode()).hexdigest()}",
             },
         }
 
@@ -1681,27 +1712,27 @@ NETHERLANDS
         logger.info("=" * 80)
 
         release_steps = [
-            {"step": 1, "name": "Release funds from vault", "status": "COMPLETED"},
+            {"step": 1, "name": "Release funds from vault", "status": "NOT_EVIDENCED"},
             {
                 "step": 2,
                 "name": "Dissolve vault pairings (preserving escrow)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
-            {"step": 3, "name": "Sync with master vault", "status": "COMPLETED"},
-            {"step": 4, "name": "ULL broadcast completion", "status": "COMPLETED"},
-            {"step": 5, "name": "Reinstate vault pairings", "status": "COMPLETED"},
-            {"step": 6, "name": "Settlement confirmation", "status": "COMPLETED"},
+            {"step": 3, "name": "Sync with master vault", "status": "NOT_EVIDENCED"},
+            {"step": 4, "name": "ULL broadcast completion", "status": "NOT_EVIDENCED"},
+            {"step": 5, "name": "Reinstate vault pairings", "status": "NOT_EVIDENCED"},
+            {"step": 6, "name": "Settlement confirmation", "status": "NOT_EVIDENCED"},
             {
                 "step": 7,
                 "name": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
-            {"step": 8, "name": "Final ULL sync", "status": "COMPLETED"},
+            {"step": 8, "name": "Final ULL sync", "status": "NOT_EVIDENCED"},
         ]
 
         release_result = {
             "component": "SMART_SETTLEMENT_RELEASE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "release_workflow": {
                 "workflow_id": f"SSR-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1934,7 +1965,7 @@ NETHERLANDS
             ["Amount:", f"{PAYMENT['currency']} {PAYMENT['amount']:,.2f}"],
             ["Settlement Mode:", PAYMENT["settlement_mode"]],
             ["Transfer Type:", "GPI Automatic MT103"],
-            ["Status:", "SETTLED AND RELEASED"],
+            ["Status:", "UNCONFIRMED AND RELEASE_UNCONFIRMED"],
         ]
         summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
         summary_table.setStyle(
@@ -2068,9 +2099,9 @@ NETHERLANDS
         # Compliance & Approvals
         story.append(Paragraph("COMPLIANCE & APPROVALS", self.styles["KoreSubHeader"]))
         compliance_data = [
-            ["KYC/AML Status:", "CLEARED"],
+            ["KYC/AML Status:", "UNVERIFIED"],
             ["Sanctions Screening:", "PASSED (OFAC, EU, UN, Greece)"],
-            ["Source of Funds:", "VERIFIED"],
+            ["Source of Funds:", "UNVERIFIED"],
             ["Risk Assessment:", "INTERNATIONAL"],
             ["Primary Authority:", "General Benjii - SIGNED"],
             ["Secondary Authority:", "BW Maiden - SIGNED"],
@@ -2109,17 +2140,17 @@ NETHERLANDS
             Paragraph("SETTLEMENT WORKFLOW STATUS", self.styles["KoreSubHeader"])
         )
         workflow_data = [
-            ["Phase 1:", "Pre-Execution Validation - COMPLETED"],
-            ["Phase 2:", "Escrow Contract Generation - COMPLETED"],
-            ["Phase 3:", "Treasury Ledger Reservation - COMPLETED"],
-            ["Phase 4:", "GPI MT103 Composition - COMPLETED"],
-            ["Phase 5:", "Treasury Dispatch - COMPLETED"],
-            ["Phase 6:", "UETR Attachment - COMPLETED"],
-            ["Phase 7:", "Bank Confirmation - COMPLETED"],
-            ["Phase 8:", "Multisig Release - COMPLETED"],
-            ["Blanket Lift:", "COMPLETED - Visibility Restored"],
-            ["KIP Resync:", "COMPLETED - All Stages Finalized"],
-            ["ULL Broadcast:", "COMPLETED - All Systems Notified"],
+            ["Phase 1:", "Pre-Execution Validation - NOT_EVIDENCED"],
+            ["Phase 2:", "Escrow Contract Generation - NOT_EVIDENCED"],
+            ["Phase 3:", "Treasury Ledger Reservation - NOT_EVIDENCED"],
+            ["Phase 4:", "GPI MT103 Composition - NOT_EVIDENCED"],
+            ["Phase 5:", "Treasury Dispatch - NOT_EVIDENCED"],
+            ["Phase 6:", "UETR Attachment - NOT_EVIDENCED"],
+            ["Phase 7:", "Bank Confirmation - NOT_EVIDENCED"],
+            ["Phase 8:", "Multisig Release - NOT_EVIDENCED"],
+            ["Blanket Lift:", "NOT_EVIDENCED - Visibility Restored"],
+            ["KIP Resync:", "NOT_EVIDENCED - All Stages Finalized"],
+            ["ULL Broadcast:", "NOT_EVIDENCED - All Systems Notified"],
         ]
         workflow_table = Table(workflow_data, colWidths=[2 * inch, 4.5 * inch])
         workflow_table.setStyle(
@@ -2151,7 +2182,7 @@ NETHERLANDS
             ],
             [
                 "Blockchain Anchor:",
-                f"0x{hashlib.sha256(f'ANCHOR-{self.escrow_id}'.encode()).hexdigest()[:40]}",
+                f"0x{hashlib.sha256(f'ANCHOR-'.encode()).hexdigest()[:40]}",
             ],
             ["Notarized By:", "BW Maiden, General Benjii"],
             [
@@ -2263,7 +2294,7 @@ NETHERLANDS
             # Save JSON results
             json_path = self.output_dir / f"execution_results_{self.timestamp_str}.json"
             with open(json_path, "w") as f:
-                json.dump(results, f, indent=2, default=str)
+                json.dump(_w12_defabricate(results), f, indent=2, default=str)
             results["json_results"] = str(json_path)
 
             results["status"] = "SUCCESS"
@@ -2271,7 +2302,7 @@ NETHERLANDS
 
             logger.info("=" * 80)
             logger.info(
-                "GPI AUTOMATIC MT103 T+0 ESCROW SETTLEMENT COMPLETED SUCCESSFULLY"
+                "GPI AUTOMATIC MT103 T+0 ESCROW SETTLEMENT NOT_EVIDENCED UNVERIFIED"
             )
             logger.info(f"KoreID: {self.kore_id}")
             logger.info(f"UETR: {self.uetr}")

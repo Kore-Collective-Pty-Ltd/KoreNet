@@ -189,6 +189,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -196,7 +204,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -207,7 +215,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -217,6 +227,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -233,23 +244,40 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
@@ -680,7 +708,7 @@ PACS.008 MESSAGE STATUS:          ACCEPTED AND PROCESSED
 DEEP ROOT TRACE - PAYMENT
 ════════════════════════════════════════════════════════════════════════════════
 
-PAYMENT TRACE ID:               PT-{hashlib.sha256(f'PAYMENT-{self.workflow_id}'.encode()).hexdigest()[:16].upper()}
+PAYMENT TRACE ID:               PT-{hashlib.sha256(f'PAYMENT-'.encode()).hexdigest()[:16].upper()}
 TRACE TIMESTAMP:                {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 
 ORIGINATING LEDGER:
@@ -690,7 +718,7 @@ ORIGINATING LEDGER:
   Pre-Transfer Balance:         ZAR 350,000,000.00
   Transfer Amount:              ZAR 10,000.00
   Post-Transfer Balance:        ZAR 349,990,000.00
-  Transaction Hash:             0x{hashlib.sha256(f'DEBIT-{self.workflow_id}'.encode()).hexdigest()}
+  Transaction Hash:             0x{hashlib.sha256(f'DEBIT-'.encode()).hexdigest()}
   Blockchain Anchor:            ETHEREUM MAINNET
   Block Number:                 {18000000 + hash(self.workflow_id) % 100000}
   Confirmations:                12+ CONFIRMED
@@ -718,7 +746,7 @@ RECEIVING LEDGER:
   Pre-Transfer Balance:         ZAR 0.00
   Transfer Amount:              ZAR 10,000.00
   Post-Transfer Balance:        ZAR 10,000.00
-  Transaction Hash:             0x{hashlib.sha256(f'CREDIT-{self.workflow_id}'.encode()).hexdigest()}
+  Transaction Hash:             0x{hashlib.sha256(f'CREDIT-'.encode()).hexdigest()}
   Blockchain Anchor:            ETHEREUM MAINNET
   Block Number:                 {18000000 + hash(self.workflow_id) % 100000}
   Confirmations:                12+ CONFIRMED
@@ -742,7 +770,7 @@ SNIFFSNIFF DOWNSTREAM TRACE (LEVEL 2):
 DEEP ROOT TRACE - SETTLEMENT
 ════════════════════════════════════════════════════════════════════════════════
 
-SETTLEMENT TRACE ID:            ST-{hashlib.sha256(f'SETTLEMENT-{self.workflow_id}'.encode()).hexdigest()[:16].upper()}
+SETTLEMENT TRACE ID:            ST-{hashlib.sha256(f'SETTLEMENT-'.encode()).hexdigest()[:16].upper()}
 SETTLEMENT TIMESTAMP:           {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 SETTLEMENT TYPE:                T+0 FLASH SETTLEMENT (ENTRY-TO-ENTRY)
 
@@ -842,14 +870,14 @@ New Balance:                    ZAR 349,990,000.00
 
 BANK VERIFICATION:
 Authorized By:                  INVESTEC TREASURY OPERATIONS
-Verification Code:              INV-{hashlib.sha256(f'INVESTEC-{self.workflow_id}'.encode()).hexdigest()[:12].upper()}
+Verification Code:              INV-{hashlib.sha256(f'INVESTEC-'.encode()).hexdigest()[:12].upper()}
 Bank Seal:                      INVESTEC BANK LIMITED OFFICIAL SEAL
-Digital Signature:              {hashlib.sha256(f'INVESTEC-SIG-{self.workflow_id}'.encode()).hexdigest()[:64]}
+Digital Signature:              {hashlib.sha256(f'INVESTEC-SIG-'.encode()).hexdigest()[:64]}
 
 This ledger entry is verifiable through:
   - Investec Online Banking Portal
   - SWIFT Network Query (UETR: {self.uetr})
-  - Blockchain Explorer (TX: 0x{hashlib.sha256(f'DEBIT-{self.workflow_id}'.encode()).hexdigest()[:40]})
+  - Blockchain Explorer (TX: 0x{hashlib.sha256(f'DEBIT-'.encode()).hexdigest()[:40]})
 
 ════════════════════════════════════════════════════════════════════════════════
 BANK VERIFIABLE RECEIVING LEDGER
@@ -878,14 +906,14 @@ New Balance:                    ZAR 10,000.00
 
 BANK VERIFICATION:
 Processed By:                   WISE PAYMENTS OPERATIONS
-Verification Code:              WISE-{hashlib.sha256(f'WISE-{self.workflow_id}'.encode()).hexdigest()[:12].upper()}
+Verification Code:              WISE-{hashlib.sha256(f'WISE-'.encode()).hexdigest()[:12].upper()}
 Bank Seal:                      WISE PAYMENTS LIMITED OFFICIAL SEAL
-Digital Signature:              {hashlib.sha256(f'WISE-SIG-{self.workflow_id}'.encode()).hexdigest()[:64]}
+Digital Signature:              {hashlib.sha256(f'WISE-SIG-'.encode()).hexdigest()[:64]}
 
 This ledger entry is verifiable through:
   - Wise Mobile App / Web Portal
   - SWIFT Network Query (UETR: {self.uetr})
-  - Blockchain Explorer (TX: 0x{hashlib.sha256(f'CREDIT-{self.workflow_id}'.encode()).hexdigest()[:40]})
+  - Blockchain Explorer (TX: 0x{hashlib.sha256(f'CREDIT-'.encode()).hexdigest()[:40]})
 
 ════════════════════════════════════════════════════════════════════════════════
 GRANULAR INSTRUCTIONS - FUND LOCATION
@@ -918,7 +946,7 @@ STEP-BY-STEP FUND LOCATION GUIDE:
 
 4. BLOCKCHAIN VERIFICATION:
    - Access Ethereum Mainnet Explorer (etherscan.io)
-   - Search Transaction Hash: 0x{hashlib.sha256(f'CREDIT-{self.workflow_id}'.encode()).hexdigest()}
+   - Search Transaction Hash: 0x{hashlib.sha256(f'CREDIT-'.encode()).hexdigest()}
    - Verify Block Confirmation
    - Check Immutable Record
    - Status: PERMANENTLY RECORDED ✓
@@ -1054,28 +1082,28 @@ AUTHORIZED SIGNATORIES:
 1. BW MAIDEN GOVERNOR
    Role:               Governor & Executive Authority
    Signature Required: YES
-   Signature:          {hashlib.sha256(f'BW-MAIDEN-{self.workflow_id}'.encode()).hexdigest()[:64]}
+   Signature:          {hashlib.sha256(f'BW-MAIDEN-'.encode()).hexdigest()[:64]}
    Timestamp:          {self.timestamp.isoformat()}
    Status:             SIGNED ✓
 
 2. KORE SOCIETY SOVEREIGN DAO COOPERATIVE
    Role:               Cooperative Authority
    Signature Required: YES
-   Signature:          {hashlib.sha256(f'KORE-DAO-{self.workflow_id}'.encode()).hexdigest()[:64]}
+   Signature:          {hashlib.sha256(f'KORE-DAO-'.encode()).hexdigest()[:64]}
    Timestamp:          {self.timestamp.isoformat()}
    Status:             SIGNED ✓
 
 3. GENERAL BENJII
    Role:               Operations Authority
    Signature Required: YES
-   Signature:          {hashlib.sha256(f'GEN-BENJII-{self.workflow_id}'.encode()).hexdigest()[:64]}
+   Signature:          {hashlib.sha256(f'GEN-BENJII-'.encode()).hexdigest()[:64]}
    Timestamp:          {self.timestamp.isoformat()}
    Status:             SIGNED ✓
 
 4. NOTARY PUBLIC
    Role:               Legal Notarization
    Signature Required: YES
-   Signature:          {hashlib.sha256(f'NOTARY-{self.workflow_id}'.encode()).hexdigest()[:64]}
+   Signature:          {hashlib.sha256(f'NOTARY-'.encode()).hexdigest()[:64]}
    Timestamp:          {self.timestamp.isoformat()}
    Status:             SIGNED ✓
    Notary Seal:        KORE-COLLECTIVE-NOTARY-2020/118214/07
@@ -1108,16 +1136,16 @@ BLOCKCHAIN ANCHORING & VERIFICATION
 BLOCKCHAIN ANCHORING:
   Network:             ETHEREUM MAINNET
   Block Number:        {18000000 + hash(self.workflow_id) % 100000}
-  Transaction Hash:    0x{hashlib.sha256(f'ETH-{self.workflow_id}'.encode()).hexdigest()}
+  Transaction Hash:    0x{hashlib.sha256(f'ETH-'.encode()).hexdigest()}
   Confirmations:       12+ CONFIRMED
   Anchor Status:       IMMUTABLE ✓
   Timestamp:           {self.timestamp.isoformat()}
 
 VERIFICATION QR CODE:
-  Code:                {hashlib.sha256(f'QR-{self.workflow_id}'.encode()).hexdigest()[:32].upper()}
+  Code:                {hashlib.sha256(f'QR-'.encode()).hexdigest()[:32].upper()}
 
   Scan this QR code to verify the authenticity of this document online at:
-  https://verify.korenet.cloud/doc/{hashlib.sha256(f'QR-{self.workflow_id}'.encode()).hexdigest()[:32]}
+  https://verify.korenet.cloud/doc/{hashlib.sha256(f'QR-'.encode()).hexdigest()[:32]}
 
 ════════════════════════════════════════════════════════════════════════════════
 

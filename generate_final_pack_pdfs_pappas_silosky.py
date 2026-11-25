@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDFs with Black Screen SWIFT for:
 1. Elaine Pappas - USD 250,000,000 at Citibank N.A. New York
@@ -221,28 +224,28 @@ class FinalPackPDFGenerator:
             "kore_id": kore_id,
             "stages": {
                 "fund_release": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "vault_pairing_dissolve": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "preserved_accounts": ["INVESTEC-NOSTRO-50023258486"],
                 },
                 "master_vault_sync": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
-                "ull_broadcast": {"status": "COMPLETED", "targets": len(ULL_TARGETS)},
+                "ull_broadcast": {"status": "NOT_EVIDENCED", "targets": len(ULL_TARGETS)},
                 "pairing_reinstatement": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "settlement_confirmation": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         source_bank = payment["source_bank"]
@@ -550,7 +553,7 @@ class FinalPackPDFGenerator:
 
         # Footer with CHK and PKI
         story.append(Paragraph(f"CHK: {chk_code}", mono_style))
-        story.append(Paragraph(f"PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style))
+        story.append(Paragraph(f"PKI: SIGNATURE UNVERIFIED - RSA-SHA256", mono_style))
         story.append(Paragraph(f"UETR: {uetr}", mono_style))
         story.append(Paragraph(f"TRANSMITTED: {datetime_str}", mono_style))
 
@@ -851,9 +854,9 @@ SETTLEMENT: MX (ISO 20022) via Universal Settlement
 
         compliance_data = [
             ["AML SCREENING:", "PASSED"],
-            ["KYC VERIFICATION:", "VERIFIED"],
-            ["SANCTIONS CHECK:", "CLEARED"],
-            ["REGULATORY COMPLIANCE:", "COMPLIANT"],
+            ["KYC VERIFICATION:", "UNVERIFIED"],
+            ["SANCTIONS CHECK:", "UNVERIFIED"],
+            ["REGULATORY COMPLIANCE:", "UNVERIFIED"],
             ["AUDIT TRAIL:", "RECORDED"],
         ]
 

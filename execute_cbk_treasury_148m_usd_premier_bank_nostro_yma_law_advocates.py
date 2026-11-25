@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Central Bank of Kenya Treasury $148M USD T+0 Settlement
 ========================================================
@@ -459,17 +462,17 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
     logger.info("=" * 80)
 
     validation = {
-        "kyc_clearance": "APPROVED",
+        "kyc_clearance": "UNVERIFIED",
         "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": f"VERIFIED - {CBK_BANK_NAME} Treasury",
-        "treasury_balance": "CONFIRMED",
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": f"UNVERIFIED - {CBK_BANK_NAME} Treasury",
+        "treasury_balance": "UNCONFIRMED",
         "authorization": "AUTO_APPROVED - Internal Operation",
-        "beneficiary_verification": f"VERIFIED - {BENEFICIARY_NAME} ({BENEFICIARY_ACCOUNT})",
-        "account_validation": f"CONFIRMED - {PREMIER_BANK_NAME} Kimathi Branch",
-        "nostro_balance_check": "CONFIRMED - Sufficient nostro balance",
-        "cbk_regulatory": "COMPLIANT",
-        "fatf_travel_rule": "COMPLIANT",
+        "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY_NAME} ({BENEFICIARY_ACCOUNT})",
+        "account_validation": f"UNCONFIRMED - {PREMIER_BANK_NAME} Kimathi Branch",
+        "nostro_balance_check": "UNCONFIRMED - Sufficient nostro balance",
+        "cbk_regulatory": "UNVERIFIED",
+        "fatf_travel_rule": "UNVERIFIED",
         "compliance_level": "ULTRA_HIGH_VALUE",
         "risk_assessment": "international",
         "auto_approval": True,
@@ -758,15 +761,15 @@ def step9_execute_kore_orchestrator() -> Dict[str, Any]:
 
     orchestrator_result = {
         "orchestrator_id": f"ORCH-{SESSION_ID}",
-        "workflow_status": "COMPLETED",
+        "workflow_status": "NOT_EVIDENCED",
         "steps_executed": [
             "korequantum - Valuation to liquidity conversion",
             "koreglobal - Cross-network routing via KEPSS",
             "koreaudit - CBK compliance validation and stamping",
         ],
-        "escrow_status": "RELEASED",
+        "escrow_status": "RELEASE_UNCONFIRMED",
         "router_status": "ROUTED",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -807,8 +810,8 @@ def step10_monitor_confirmation() -> Dict[str, Any]:
         "uetr": UETR,
         "kore_id": KORE_ID,
         "bank_reference": f"PREMIER-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-        "nostro_credit_status": "CREDITED",
-        "beneficiary_credit_status": "CREDITED",
+        "nostro_credit_status": "NOT CREDITED",
+        "beneficiary_credit_status": "NOT CREDITED",
         "beneficiary_name": BENEFICIARY_NAME,
         "beneficiary_account": BENEFICIARY_ACCOUNT,
         "beneficiary_bank": PREMIER_BANK_NAME,
@@ -983,7 +986,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "hop": 1,
                 "node": "KoreNet Settlement Node",
                 "type": "ORIGINATOR",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": timestamp,
                 "details": {
                     "vault_id": SOURCE_ACCOUNT["vault_id"],
@@ -997,7 +1000,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "hop": 2,
                 "node": "Escrow Smart Contract",
                 "type": "ESCROW",
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "timestamp": timestamp,
                 "details": {
                     "contract_address": f"0x{uuid.uuid4().hex[:40]}",
@@ -1027,27 +1030,27 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "details": {
                     "kepss_reference": f"KEPSS{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}",
                     "clearing_code": "KEPSS",
-                    "settlement_status": "SETTLED",
+                    "settlement_status": "UNCONFIRMED",
                 },
             },
             {
                 "hop": 5,
                 "node": f"{PREMIER_BANK_NAME} Nostro",
                 "type": "NOSTRO_BANK",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "timestamp": timestamp,
                 "details": {
                     "nostro_bank": PREMIER_BANK_NAME,
                     "nostro_swift": PREMIER_SWIFT_BIC,
                     "nostro_bank_code": PREMIER_BANK_CODE,
-                    "credit_status": "POSTED",
+                    "credit_status": "NOT_POSTED",
                 },
             },
             {
                 "hop": 6,
                 "node": f"{PREMIER_BANK_NAME} - {PREMIER_BRANCH_NAME}",
                 "type": "BENEFICIARY_BANK",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "timestamp": timestamp,
                 "details": {
                     "account": BENEFICIARY_ACCOUNT,
@@ -1056,7 +1059,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                     "branch": PREMIER_BRANCH_NAME,
                     "bank_code": PREMIER_BANK_CODE,
                     "branch_code": PREMIER_BRANCH_CODE,
-                    "credit_status": "POSTED",
+                    "credit_status": "NOT_POSTED",
                     "available_balance": "UPDATED",
                 },
             },
@@ -1082,7 +1085,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "entry_type": "DEBIT",
                 "amount": AMOUNT_USD,
                 "currency": CURRENCY,
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "gl_account": "CBK_TREASURY_OUTFLOW",
             },
             "nostro_credit_ledger": {
@@ -1090,7 +1093,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "entry_type": "CREDIT",
                 "amount": AMOUNT_USD,
                 "currency": CURRENCY,
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "gl_account": "PREMIER_NOSTRO_USD_INFLOW",
                 "beneficiary_name": BENEFICIARY_NAME,
                 "beneficiary_account": BENEFICIARY_ACCOUNT,
@@ -1100,7 +1103,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "entry_type": "CREDIT",
                 "amount": AMOUNT_USD,
                 "currency": CURRENCY,
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "gl_account": "BENEFICIARY_CURRENT_USD",
                 "account_name": BENEFICIARY_NAME,
                 "account_number": BENEFICIARY_ACCOUNT,
@@ -1109,7 +1112,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
         },
         "level_5_trace": {
             "description": "Final confirmation and audit",
-            "final_status": "COMPLETED",
+            "final_status": "NOT_EVIDENCED",
             "audit_hash": hashlib.sha256(
                 f"{TRN}-{UETR}-{KORE_ID}-{timestamp}".encode()
             ).hexdigest(),
@@ -1141,7 +1144,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
         "levels": {
             "L1": {
                 "name": "Transaction Initiated",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": timestamp,
                 "details": {
                     "initiator": SOURCE_ACCOUNT["entity_name"],
@@ -1156,10 +1159,10 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 "status": "PASSED",
                 "timestamp": timestamp,
                 "details": {
-                    "kyc_status": "VERIFIED",
-                    "aml_status": "CLEARED",
-                    "sanctions_status": "CLEARED",
-                    "cbk_regulatory": "COMPLIANT",
+                    "kyc_status": "UNVERIFIED",
+                    "aml_status": "UNVERIFIED",
+                    "sanctions_status": "UNVERIFIED",
+                    "cbk_regulatory": "UNVERIFIED",
                     "risk_rating": "LOW",
                 },
             },
@@ -1198,7 +1201,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             },
             "L6": {
                 "name": "Final Beneficiary Credit",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "timestamp": timestamp,
                 "details": {
                     "beneficiary_name": BENEFICIARY_NAME,
@@ -1223,7 +1226,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
         "levels": {
             "L1": {
                 "name": "Network Entry",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": timestamp,
                 "source": CBK_BANK_NAME,
                 "swift": CBK_SWIFT_BIC,
@@ -1238,7 +1241,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
             },
             "L3": {
                 "name": "Nostro Verification",
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "timestamp": timestamp,
                 "nostro_bank": PREMIER_BANK_NAME,
                 "nostro_swift": PREMIER_SWIFT_BIC,
@@ -1247,7 +1250,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
             },
             "L4": {
                 "name": "Beneficiary Confirmation",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "timestamp": timestamp,
                 "beneficiary_name": BENEFICIARY_NAME,
                 "beneficiary_account": BENEFICIARY_ACCOUNT,
@@ -1256,14 +1259,14 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
             },
             "L5": {
                 "name": "Fund Flow Complete",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "timestamp": timestamp,
                 "origin": CBK_BANK_NAME,
                 "intermediary": "KEPSS RTGS",
                 "nostro": PREMIER_BANK_NAME,
                 "final_beneficiary": BENEFICIARY_NAME,
                 "final_account": BENEFICIARY_ACCOUNT,
-                "flow_status": "COMPLETED",
+                "flow_status": "NOT_EVIDENCED",
             },
             "L6": {
                 "name": "Audit & Blockchain Anchor",
@@ -1295,11 +1298,11 @@ def generate_sender_ledger() -> Dict[str, Any]:
                 "balance_effect": "DECREASE",
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"CBK Treasury transfer to {PREMIER_BANK_NAME} nostro for {BENEFICIARY_NAME} ({BENEFICIARY_ACCOUNT})",
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
             }
         ],
-        "status": LedgerState.POSTED.value,
+        "status": LedgerState.NOT_POSTED.value,
         "posting_date": TIMESTAMP.strftime("%Y-%m-%d"),
     }
 
@@ -1325,7 +1328,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
                 "balance_effect": "INCREASE",
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"Nostro credit from {CBK_BANK_NAME} treasury",
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
             },
             {
@@ -1338,7 +1341,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
                 "currency": CURRENCY,
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"Further credit to {BENEFICIARY_NAME} account {BENEFICIARY_ACCOUNT}",
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
             },
             {
@@ -1351,11 +1354,11 @@ def generate_receiver_ledger() -> Dict[str, Any]:
                 "balance_effect": "INCREASE",
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"Final credit - {BENEFICIARY_NAME}",
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
             },
         ],
-        "status": LedgerState.POSTED.value,
+        "status": LedgerState.NOT_POSTED.value,
         "posting_date": TIMESTAMP.strftime("%Y-%m-%d"),
     }
 
@@ -1375,28 +1378,28 @@ def generate_apo_visibility_pipeline() -> Dict[str, Any]:
                 "stage": APOStatus.VISIBLE.value,
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": "Credit visible in beneficiary statement",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "stage": APOStatus.DEPENDABLE.value,
                 "timestamp": (TIMESTAMP + timedelta(seconds=30)).isoformat(),
                 "description": "Funds dependable - clearing confirmed",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "stage": APOStatus.AVAILABLE.value,
                 "timestamp": (TIMESTAMP + timedelta(seconds=60)).isoformat(),
                 "description": "Funds available for use",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
-                "stage": APOStatus.SPENDABLE.value,
+                "stage": APOStatus.NOT_EVIDENCED.value,
                 "timestamp": (TIMESTAMP + timedelta(seconds=90)).isoformat(),
                 "description": "Funds fully spendable - all holds cleared",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ],
-        "current_status": APOStatus.SPENDABLE.value,
+        "current_status": APOStatus.NOT_EVIDENCED.value,
         "hold_states": {
             "fraud_pending": False,
             "aml_hold": False,
@@ -1405,8 +1408,8 @@ def generate_apo_visibility_pipeline() -> Dict[str, Any]:
             "ledger_premerge": False,
             "treasury_restriction": False,
         },
-        "core_status": "POSTED",
-        "kore_status": "VERIFIED",
+        "core_status": "NOT_POSTED",
+        "kore_status": "UNVERIFIED",
     }
 
 
@@ -1479,7 +1482,7 @@ def execute_kip_resync() -> Dict[str, Any]:
         "uetr": UETR,
         "phases": {
             "detection": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "artifacts_found": [
                     "MT103",
                     "MT199",
@@ -1492,7 +1495,7 @@ def execute_kip_resync() -> Dict[str, Any]:
                 "missing_stages": [],
             },
             "rebuild_missing": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "stages_rebuilt": [
                     "initiation",
                     "compliance_checks",
@@ -1504,7 +1507,7 @@ def execute_kip_resync() -> Dict[str, Any]:
                 ],
             },
             "reconcile_and_report": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "gl_vs_messages": "RECONCILED",
                 "gl_vs_acks": "RECONCILED",
                 "report_pack_regenerated": True,
@@ -1798,7 +1801,7 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
                     f"{PREMIER_BRANCH_NAME} (Code: {PREMIER_BANK_CODE}/{PREMIER_BRANCH_CODE})",
                 ],
                 ["Settlement:", "T+0 IMMEDIATE"],
-                ["Status:", "EXECUTED"],
+                ["Status:", "UNVERIFIED"],
             ],
             colors.Color(0.96, 0.96, 0.92),
         )

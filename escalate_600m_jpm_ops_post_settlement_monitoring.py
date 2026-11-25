@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPM Ops Escalation - $600M USD Fedwire Post-Settlement Monitoring
 Implements Sentinel 6-Tier Escalation Workflow with Deep Ledger Traces
@@ -410,11 +413,11 @@ class JPMOpsEscalation:
             "pack_type": "REGULATORY_SUBMISSION_READY",
             "subject": f"Regulatory Pack: Material Obstruction - ${self.transfer_details['amount_formatted']} USD Transfer",
             "escalation_history": {
-                "tier_0_observation": {"status": "COMPLETED", "duration_hours": 24},
-                "tier_1_technical_nudge": {"status": "COMPLETED", "duration_hours": 48},
-                "tier_2_operations_escalation": {"status": "COMPLETED", "duration_hours": 72},
-                "tier_3_compliance_notice": {"status": "COMPLETED", "duration_hours": 120},
-                "tier_4_executive_notice": {"status": "COMPLETED", "duration_hours": 168}
+                "tier_0_observation": {"status": "NOT_EVIDENCED", "duration_hours": 24},
+                "tier_1_technical_nudge": {"status": "NOT_EVIDENCED", "duration_hours": 48},
+                "tier_2_operations_escalation": {"status": "NOT_EVIDENCED", "duration_hours": 72},
+                "tier_3_compliance_notice": {"status": "NOT_EVIDENCED", "duration_hours": 120},
+                "tier_4_executive_notice": {"status": "NOT_EVIDENCED", "duration_hours": 168}
             },
             "evidence_summary": {
                 "transfer_documentation": "COMPLETE",
@@ -477,7 +480,7 @@ class JPMOpsEscalation:
                     "account": self.transfer_details["source_bank"]["account_number"],
                     "debit_amount": self.transfer_details["amount_usd"],
                     "currency": "USD",
-                    "posting_status": "POSTED",
+                    "posting_status": "NOT_POSTED",
                     "posting_timestamp": self.timestamp.isoformat(),
                     "ledger_hash": hashlib.sha256(f"CITI-DEBIT-{self.kore_id}".encode()).hexdigest()
                 },
@@ -530,7 +533,7 @@ class JPMOpsEscalation:
                 "receiving_frb": "Federal Reserve Bank of New York",
                 "receiving_frb_routing": "021000018",
                 "settlement_account": "FEDWIRE-SETTLEMENT",
-                "settlement_status": "COMPLETED",
+                "settlement_status": "NOT_EVIDENCED",
                 "settlement_timestamp": self.timestamp.isoformat()
             },
             "correspondent_chain": [
@@ -546,7 +549,7 @@ class JPMOpsEscalation:
                     "position": 2,
                     "bank": "Federal Reserve",
                     "role": "SETTLEMENT_AGENT",
-                    "status": "SETTLED"
+                    "status": "UNCONFIRMED"
                 },
                 {
                     "position": 3,
@@ -559,7 +562,7 @@ class JPMOpsEscalation:
             ],
             "sniffsniff_level4": {
                 "deep_packet_inspection": "CLEAN",
-                "message_integrity": "VERIFIED",
+                "message_integrity": "UNVERIFIED",
                 "routing_anomalies": 0,
                 "timing_analysis": "WITHIN_NORMAL_RANGE"
             },
@@ -614,8 +617,8 @@ class JPMOpsEscalation:
             },
             "sniffsniff_level5": {
                 "full_chain_analysis": "COMPLETE",
-                "end_to_end_integrity": "VERIFIED",
-                "settlement_finality": "CONFIRMED",
+                "end_to_end_integrity": "UNVERIFIED",
+                "settlement_finality": "UNCONFIRMED",
                 "beneficiary_notification": "PENDING"
             },
             "hummingbird_level5": {
@@ -669,8 +672,8 @@ class JPMOpsEscalation:
                 "omad": self.omad
             },
             "settlement_status": {
-                "fedwire_dispatch": "COMPLETED",
-                "federal_reserve_settlement": "COMPLETED",
+                "fedwire_dispatch": "NOT_EVIDENCED",
+                "federal_reserve_settlement": "NOT_EVIDENCED",
                 "beneficiary_credit": "PENDING_CONFIRMATION",
                 "overall_status": "AWAITING_JPM_CONFIRMATION"
             },
@@ -877,7 +880,7 @@ def generate_escalation_pdf(escalation_result: dict, output_path: str):
         story.append(Paragraph(f"Trace ID: {trace['trace_id']}", small_style))
         
         if "ledger_entries" in trace:
-            story.append(Paragraph("Source Ledger: POSTED", small_style))
+            story.append(Paragraph("Source Ledger: NOT_POSTED", small_style))
             story.append(Paragraph("Destination Ledger: PENDING_CONFIRMATION", small_style))
         if "fedwire_path_analysis" in trace:
             story.append(Paragraph(f"Fedwire Settlement: {trace['fedwire_path_analysis']['settlement_status']}", small_style))

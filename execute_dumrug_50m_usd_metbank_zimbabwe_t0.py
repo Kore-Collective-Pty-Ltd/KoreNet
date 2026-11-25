@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 DumRug Trading 50M USD Payment to Metbank Zimbabwe T+0 via PASA Africa Rails
 =============================================================================
@@ -733,7 +736,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info("=" * 80)
         logger.info(
             "DUMRUG TRADING 50M USD -> METBANK ZIMBABWE T+0 VIA PASA AFRICA RAILS "
-            "WORKFLOW EXECUTED — settlement UNCONFIRMED"
+            "WORKFLOW UNVERIFIED — settlement UNCONFIRMED"
         )
         logger.info("=" * 80)
 
@@ -908,7 +911,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info(f"  Authenticated {len(LICK_VARIANTS)} LICK variants")
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "LICK_ALL_VARIANTS_AUTHENTICATION",
             "totalVariants": len(LICK_VARIANTS),
             "allVariantsAuthenticated": True,
@@ -961,7 +964,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info(f"  Activated {len(UV_VARIANTS)} UV variants + OmniVision GodMode")
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "UV_ALL_VARIANTS_ACTIVATION",
             "totalVariants": len(UV_VARIANTS),
             "allVariantsActivated": True,
@@ -1391,7 +1394,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             }
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "HUB_NODE_BROADCAST",
             "hubNodes": hub_nodes,
             # W11 honesty fix: connectivity/visibility are UNCONFIRMED.
@@ -1413,7 +1416,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def step10_settlement_reconciliation(self) -> Dict[str, Any]:
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "SETTLEMENT_RECONCILIATION",
             "sourceAmount": {"currency": "USD", "amount": float(PAYMENT_AMOUNT)},
             "intermediaryReceived": {
@@ -1453,7 +1456,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def step11_release_workflow(self) -> Dict[str, Any]:
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "RELEASE_WORKFLOW",
             "releaseId": self.release_id,
             "escrowId": self.escrow_id,
@@ -1490,7 +1493,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def step12_conclude_escrow(self) -> Dict[str, Any]:
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "CONCLUDE_ESCROW",
             "escrowId": self.escrow_id,
             "escrowContractHash": hashlib.sha256(
@@ -1517,7 +1520,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def step13_core_banking_sync(self) -> Dict[str, Any]:
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "CORE_BANKING_SYNC",
             # W11 honesty fix: NO core-banking sync dispatch occurred —
             # ledger entries below are locally asserted records only.
@@ -1535,7 +1538,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 "currency": PAYMENT_CURRENCY,
                 "entryType": "DEBIT",
                 "verifiable": True,
-                "coreStatus": "POSTED",
+                "coreStatus": "NOT_POSTED",
                 "koreStatus": "SYNCED",
             },
             "receiverLedger": {
@@ -1546,11 +1549,11 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 "currency": PAYMENT_CURRENCY,
                 "entryType": "CREDIT",
                 "verifiable": True,
-                "coreStatus": "SETTLED",
+                "coreStatus": "UNCONFIRMED",
                 "koreStatus": "ANCHORED",
             },
             "baselIiiRwa": {"calculated": True, "riskWeight": "100%"},
-            "amlScreening": {"status": "CLEARED", "sanctionsCheck": "PASSED"},
+            "amlScreening": {"status": "UNVERIFIED", "sanctionsCheck": "PASSED"},
             "riskClassification": "INTERNATIONAL",
             "africanRailsSync": {
                 "status": "SYNCED",
@@ -1657,7 +1660,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 pdf_path = None
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "GENERATE_DOCUMENTATION",
             "payPackPdf": pdf_path,
             "mt103Generated": True,
@@ -1847,12 +1850,12 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 "SADC Banking Association",
                 "CROSSED",
             ],
-            ["PAPSS", tx_data["african_rail_secondary"], "Afreximbank", "CONFIRMED"],
+            ["PAPSS", tx_data["african_rail_secondary"], "Afreximbank", "UNCONFIRMED"],
             [
                 "RTGS-ZW",
                 tx_data["african_rail_national"],
                 "Reserve Bank of Zimbabwe",
-                "SETTLED",
+                "UNCONFIRMED",
             ],
         ]
         t_rails = Table(rails_data, colWidths=[25 * mm, 60 * mm, 50 * mm, 40 * mm])
@@ -1907,24 +1910,24 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 f"Beneficiary: {tx_data['beneficiary_name']}",
             ],
             ["AML Screening", "PASSED", "No adverse findings"],
-            ["Sanctions Check", "CLEARED", "OFAC/EU/UN - No matches"],
+            ["Sanctions Check", "UNVERIFIED", "OFAC/EU/UN - No matches"],
             [
                 "FATF Travel Rule",
                 "COMPLIANT",
                 "Full originator/beneficiary info provided",
             ],
-            ["Source of Funds", "VERIFIED", f"Vault: {tx_data['originator_vault']}"],
+            ["Source of Funds", "UNVERIFIED", f"Vault: {tx_data['originator_vault']}"],
             [
                 "Risk Classification",
                 "INTERNATIONAL",
                 "Cross-border wire transfer ZA -> ZW",
             ],
             ["Basel III RWA", "CALCULATED", "Risk weight: 100%"],
-            ["Beneficiary TIN", "VERIFIED", tx_data["beneficiary_tin"]],
-            ["Beneficiary Reg", "VERIFIED", tx_data["beneficiary_registration"]],
+            ["Beneficiary TIN", "UNVERIFIED", tx_data["beneficiary_tin"]],
+            ["Beneficiary Reg", "UNVERIFIED", tx_data["beneficiary_registration"]],
             [
                 "Authorized Person",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"{tx_data['authorized_person']} (Passport: {tx_data['authorized_passport']})",
             ],
         ]
@@ -2258,7 +2261,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         mt199.append(f"PASA AFRICA RAILS: SADC-RTGS / PAPSS / RTGS-ZW")
         mt199.append(f"CROSSING ID: {self.crossing_id}")
         mt199.append(f"RAIL REFERENCE: {self.rail_reference}")
-        mt199.append("NODE DESK: CROSSED AND VERIFIED")
+        mt199.append("NODE DESK: CROSSED AND UNVERIFIED")
         mt199.append("PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION")
         mt199.append("/ACK/REQUEST ACKNOWLEDGMENT")
         mt199.append("-}")

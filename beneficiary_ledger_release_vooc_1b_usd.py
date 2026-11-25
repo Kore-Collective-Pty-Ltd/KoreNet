@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 BENEFICIARY LEDGER RELEASE — COMMON ACCOUNT TO BENEFICIARY ACCOUNT
 VOOC Educational Services / Citibank Singapore — USD 1,000,000,000.00
@@ -211,7 +214,7 @@ def phase1_beneficiary_ledger_release() -> Dict[str, Any]:
         ("VISIBLE", "Fund entry visible on beneficiary ledger"),
         ("DEPENDABLE", "Fund confirmed dependable — no recall/clawback risk"),
         ("AVAILABLE", "Fund available for beneficiary operations"),
-        ("SPENDABLE", "Fund fully spendable — no restrictions"),
+        ("NOT_EVIDENCED", "Fund fully spendable — no restrictions"),
     ]
     for state, desc in apo_steps:
         print(f"    {state}: {desc}")
@@ -247,7 +250,7 @@ def phase1_beneficiary_ledger_release() -> Dict[str, Any]:
         "beneficiaryReleaseId": beneficiary_release_id,
         "beneficiaryPostingId": beneficiary_posting_id,
         "commonAccountStatus": "DISSOLVED",
-        "beneficiaryLedgerStatus": "POSTED",
+        "beneficiaryLedgerStatus": "NOT_POSTED",
         "accountNumber": BENEFICIARY["account_number"],
         "accountName": BENEFICIARY["account_holder"],
         "bank": BENEFICIARY["bank_name"],
@@ -258,14 +261,14 @@ def phase1_beneficiary_ledger_release() -> Dict[str, Any]:
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
         "holds": "NONE",
         "restrictions": "NONE",
         "legalHold": "NONE",
         "signatoryAccess": f"{BENEFICIARY['signatory']} — ACTIVE",
         "swiftGpiStatus": "ACSC",
-        "swiftGpiTracker": "CREDITED TO BENEFICIARY ACCOUNT",
+        "swiftGpiTracker": "NOT CREDITED TO BENEFICIARY ACCOUNT",
         "lickSignatures": lick_sigs,
         "uvSignatures": uv_sigs,
         "ogasSignatures": ogas_sigs,
@@ -334,17 +337,17 @@ def phase2_kip_resync_omnifinal_mx_beneficiary() -> Dict[str, Any]:
 
     print("\n  STEP 4: OmniFinal-MX Post-Transfer Completion...")
     omnifinal_steps = [
-        ("FUND_RELEASE_FROM_VAULT", "COMPLETED"),
-        ("PAIRING_DISSOLUTION", "COMPLETED"),
-        ("COMMON_ACCOUNT_DISSOLUTION", "COMPLETED"),
-        ("BENEFICIARY_LEDGER_POSTING", "COMPLETED"),
-        ("MASTER_VAULT_SYNC", "COMPLETED"),
-        ("ULL_BROADCAST", "COMPLETED"),
-        ("PAIRING_REINSTATEMENT", "COMPLETED"),
-        ("SETTLEMENT_CONFIRMATION", "COMPLETED"),
-        ("BENEFICIARY_VISIBILITY_CONFIRMATION", "COMPLETED"),
+        ("FUND_RELEASE_FROM_VAULT", "NOT_EVIDENCED"),
+        ("PAIRING_DISSOLUTION", "NOT_EVIDENCED"),
+        ("COMMON_ACCOUNT_DISSOLUTION", "NOT_EVIDENCED"),
+        ("BENEFICIARY_LEDGER_POSTING", "NOT_EVIDENCED"),
+        ("MASTER_VAULT_SYNC", "NOT_EVIDENCED"),
+        ("ULL_BROADCAST", "NOT_EVIDENCED"),
+        ("PAIRING_REINSTATEMENT", "NOT_EVIDENCED"),
+        ("SETTLEMENT_CONFIRMATION", "NOT_EVIDENCED"),
+        ("BENEFICIARY_VISIBILITY_CONFIRMATION", "NOT_EVIDENCED"),
         ("DOCUMENTATION_GENERATION", "PENDING"),
-        ("FINAL_ULL_SYNC", "COMPLETED"),
+        ("FINAL_ULL_SYNC", "NOT_EVIDENCED"),
     ]
     for step_name, step_status in omnifinal_steps:
         print(f"    {step_name}: {step_status}")
@@ -382,7 +385,7 @@ def phase2_kip_resync_omnifinal_mx_beneficiary() -> Dict[str, Any]:
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
         "resyncHash": f"0x{resync_hash}",
         "broadcastAcks": broadcast_acks,
@@ -564,7 +567,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         [P("SWIFT/BIC"), P(BENEFICIARY["swift_code"])],
         [P("Signatory"), P(BENEFICIARY["signatory"])],
         [P("Address"), P(BENEFICIARY["address"])],
-        [P("Account Status"), PG("POSTED / CREDITED")],
+        [P("Account Status"), PG("NOT_POSTED / NOT CREDITED")],
         [P("Ledger Type"), PG("BENEFICIARY LEDGER")],
     ]
     t = Table(ben_data, colWidths=[page_w * 0.35, page_w * 0.65])
@@ -582,7 +585,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         [P("Visibility"), PG("VISIBLE")],
         [P("Dependability"), PG("DEPENDABLE")],
         [P("Availability"), PG("AVAILABLE")],
-        [P("Spendability"), PG("SPENDABLE")],
+        [P("Spendability"), PG("NOT_EVIDENCED")],
         [P("Holds"), PG("NONE")],
         [P("Restrictions"), PG("NONE")],
         [P("Legal Hold"), PG("NONE")],
@@ -590,7 +593,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         [P("Active Restrictions"), PG("0 (ALL 615 LIFTED)")],
         [P("Signatory Access"), PG(f"{BENEFICIARY['signatory']} — ACTIVE")],
         [P("Common Account"), PG("DISSOLVED — Funds Moved to Beneficiary Ledger")],
-        [P("Ledger Posting"), PG("CONFIRMED — BENEFICIARY LEDGER")],
+        [P("Ledger Posting"), PG("UNCONFIRMED — BENEFICIARY LEDGER")],
     ]
     t = Table(fund_data, colWidths=[page_w * 0.35, page_w * 0.65])
     t.setStyle(status_table_style())
@@ -604,7 +607,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         [PG("VISIBLE"), PG("COMPLETE"), P("Fund entry visible on beneficiary ledger at Citibank Singapore")],
         [PG("DEPENDABLE"), PG("COMPLETE"), P("Fund confirmed dependable — no recall/clawback risk")],
         [PG("AVAILABLE"), PG("COMPLETE"), P("Fund available for beneficiary operations and withdrawals")],
-        [PG("SPENDABLE"), PG("COMPLETE"), P("Fund fully spendable — zero restrictions, holds, or blankets")],
+        [PG("NOT_EVIDENCED"), PG("COMPLETE"), P("Fund fully spendable — zero restrictions, holds, or blankets")],
     ]
     t = Table(apo_data, colWidths=[page_w * 0.2, page_w * 0.2, page_w * 0.6])
     t.setStyle(status_table_style())
@@ -620,9 +623,9 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         [P("Beneficiary Release ID"), P(p1["beneficiaryReleaseId"])],
         [P("Beneficiary Posting ID"), P(p1["beneficiaryPostingId"])],
         [P("Common Account Status"), PG("DISSOLVED")],
-        [P("Beneficiary Ledger Status"), PG("POSTED")],
+        [P("Beneficiary Ledger Status"), PG("NOT_POSTED")],
         [P("SWIFT gpi Status"), PG("ACSC (AcceptedSettlementCompleted)")],
-        [P("SWIFT gpi Tracker"), PG("CREDITED TO BENEFICIARY ACCOUNT")],
+        [P("SWIFT gpi Tracker"), PG("NOT CREDITED TO BENEFICIARY ACCOUNT")],
     ]
     t = Table(blr_data, colWidths=[page_w * 0.35, page_w * 0.65])
     t.setStyle(db_table_style())
@@ -669,10 +672,10 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
     elements.append(Paragraph("10. Vault & Escrow Release", section_style))
     ve_data = [
         [PB("Component"), PB("ID"), PB("Status")],
-        [P("Vault Release"), P(VAULT_RELEASE_ID), PG("RELEASED")],
-        [P("Escrow Release"), P(ESCROW_ID), PG("RELEASED")],
+        [P("Vault Release"), P(VAULT_RELEASE_ID), PG("RELEASE_UNCONFIRMED")],
+        [P("Escrow Release"), P(ESCROW_ID), PG("RELEASE_UNCONFIRMED")],
         [P("Common Account Merge"), P(MERGE_ID), PG("DISSOLVED")],
-        [P("Beneficiary Ledger Posting"), P(p1["beneficiaryPostingId"]), PG("POSTED")],
+        [P("Beneficiary Ledger Posting"), P(p1["beneficiaryPostingId"]), PG("NOT_POSTED")],
     ]
     t = Table(ve_data, colWidths=[page_w * 0.25, page_w * 0.45, page_w * 0.3])
     t.setStyle(db_table_style())
@@ -688,7 +691,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         [P("UETR"), P(UETR)],
         [P("Transaction Reference"), P(TRANSFER_ID)],
         [P("Status"), PG("ACSC — AcceptedSettlementCompleted")],
-        [P("Tracker Update"), PG("CREDITED TO BENEFICIARY ACCOUNT")],
+        [P("Tracker Update"), PG("NOT CREDITED TO BENEFICIARY ACCOUNT")],
         [P("Beneficiary Account"), PG(f"{BENEFICIARY['account_number']} — {BENEFICIARY['account_holder']}")],
         [P("Beneficiary Bank"), P(f"{BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")],
         [P("Remittance Info"), P(f"/RFB/{TRANSFER_ID} /KOREID/{KORE_ID}")],
@@ -760,7 +763,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         [P("AML Screening"), PG("CLEAR — No matches")],
         [P("Sanctions Screening (OFAC/EU/UN)"), PG("CLEAR — No matches")],
         [P("PEP Screening"), PG("CLEAR — No matches")],
-        [P("Source of Funds"), PG("VERIFIED — Deutsche Bank Treasury Vault")],
+        [P("Source of Funds"), PG("UNVERIFIED — Deutsche Bank Treasury Vault")],
         [P("Transaction Monitoring"), PG("CLEAR — No alerts")],
         [P("Risk Classification"), P("International Transfer")],
         [P("Compliance Certificate"), P(RELEASE_CODES["complianceCertificateNumber"])],
@@ -813,7 +816,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         f"This document certifies that USD {AMOUNT:,.2f} has been released from common account, "
         f"posted to the beneficiary ledger at {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']}), "
         f"account {BENEFICIARY['account_number']} held by {BENEFICIARY['account_holder']}, "
-        f"and is confirmed VISIBLE, AVAILABLE, and SPENDABLE with zero restrictions, holds, or blankets. "
+        f"and is confirmed VISIBLE, AVAILABLE, and NOT_EVIDENCED with zero restrictions, holds, or blankets. "
         f"Signatory {BENEFICIARY['signatory']} has full access to the credited funds.",
         cert_style,
     ))
@@ -874,12 +877,12 @@ def execute_workflow():
         "swift": BENEFICIARY["swift_code"],
         "signatory": BENEFICIARY["signatory"],
         "commonAccountStatus": "DISSOLVED",
-        "beneficiaryLedgerStatus": "POSTED",
+        "beneficiaryLedgerStatus": "NOT_POSTED",
         "fundStatus": {
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
             "holds": "NONE",
             "restrictions": "NONE",
             "legalHold": "NONE",
@@ -891,7 +894,7 @@ def execute_workflow():
         "kipResyncId": p2["kipResyncId"],
         "omnifinalMxId": p2["omnifinalMxId"],
         "swiftGpiStatus": "ACSC",
-        "swiftGpiTracker": "CREDITED TO BENEFICIARY ACCOUNT",
+        "swiftGpiTracker": "NOT CREDITED TO BENEFICIARY ACCOUNT",
         "pdfPath": pdf_path,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

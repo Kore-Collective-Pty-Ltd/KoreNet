@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MORGAN STANLEY (MSNYUS33) — ACCOUNT CONFIRMATIONS WITH FULL SOVEREIGN STACK
 ============================================================================
@@ -507,7 +510,7 @@ def generate_all_lick_signatures(
                 "signature": sig,
                 "timestamp": ts,
                 "nonce": nonce,
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         )
     print(f"    {len(sigs)} LICK signatures generated")
@@ -898,7 +901,7 @@ def generate_confirmation_pdf(
     story.append(
         Paragraph(
             f"ACCOUNT CONFIRMATION LETTER &mdash; {account_data['label']}<br/>"
-            f"<font size=10>SOVEREIGN STACK VERIFIED</font>",
+            f"<font size=10>SOVEREIGN STACK UNVERIFIED</font>",
             heading_style,
         )
     )
@@ -942,7 +945,7 @@ def generate_confirmation_pdf(
         ["Contact Phone", COMPANY_PHONE],
         ["Contact Email", COMPANY_EMAIL],
         ["Status", "ACTIVE"],
-        ["Sovereign Verification", "VERIFIED (FULL STACK)"],
+        ["Sovereign Verification", "UNVERIFIED (FULL STACK)"],
         ["Confirmation Date", EXECUTION_DATE_LONG],
     ]
 
@@ -1047,7 +1050,7 @@ def generate_confirmation_pdf(
         [
             "...",
             f"Total: {len(lick_signatures)} variants signed",
-            "ALL VERIFIED",
+            "ALL UNVERIFIED",
         ]
     )
     t = Table(lick_data, colWidths=[70 * mm, 70 * mm, 30 * mm])

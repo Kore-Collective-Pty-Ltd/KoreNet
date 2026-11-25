@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import os
 import sys
@@ -195,7 +198,7 @@ class ComprehensiveRealSunnexKIPGenerator:
                 "intermediaryBank": self.real_sunnex_config["intermediary_bank"],
                 "intermediarySwift": self.real_sunnex_config["intermediary_swift"],
                 "settlementType": self.current_config["settlement_type"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "address": self.real_sunnex_config["address"],
                 "country": self.real_sunnex_config["country"],
                 "processingDate": datetime.now().strftime("%Y%m%d"),
@@ -233,7 +236,7 @@ class ComprehensiveRealSunnexKIPGenerator:
                 "vault_evidence": {
                     "source_vault": "KV-MASTER-EUR-500B",
                     "vault_operation": "DRAWDOWN",
-                    "authorization_level": "LICK-APPROVED",
+                    "authorization_level": "LICK-UNVERIFIED",
                     "compliance_checks": ["AML", "KYC", "SANCTIONS", "PEP", "OFAC"],
                     "audit_trail": "COMPLETE",
                     "vault_certificate": f"VAULT-CERT-REAL-SUNNEX-{hex(int(time.time()))[-8:].upper()}",
@@ -259,7 +262,7 @@ class ComprehensiveRealSunnexKIPGenerator:
                 },
                 "compliance_and_approvals": {
                     "regulatory_framework": "UGANDA_BANKING_ACT",
-                    "authorization": "LICK-APPROVED",
+                    "authorization": "LICK-UNVERIFIED",
                     "approved_by": [
                         "General Benjii",
                         "BW Maiden",
@@ -270,10 +273,10 @@ class ComprehensiveRealSunnexKIPGenerator:
                     "compliance_status": "FULLY_COMPLIANT",
                     "risk_assessment": "LOW_RISK",
                     "settlement_finality": "IRREVOCABLE",
-                    "aml_status": "CLEARED",
-                    "kyc_status": "VERIFIED",
+                    "aml_status": "UNVERIFIED",
+                    "kyc_status": "UNVERIFIED",
                     "sanctions_check": "PASSED",
-                    "pep_check": "CLEARED",
+                    "pep_check": "UNVERIFIED",
                     "ofac_check": "PASSED",
                     "aml_certificate": f"AML-CERT-REAL-SUNNEX-{hex(int(time.time()))[-8:].upper()}",
                     "kyc_certificate": f"KYC-CERT-REAL-SUNNEX-{hex(int(time.time()))[-8:].upper()}",
@@ -374,9 +377,9 @@ class ComprehensiveRealSunnexKIPGenerator:
                     "payment_slip": f"PAY-SLIP-REAL-SUNNEX-{hex(int(time.time()))[-8:].upper()}",
                     "branded_confirmation": f"BRAND-CONF-REAL-SUNNEX-{hex(int(time.time()))[-8:].upper()}",
                     "swift_confirmation": f"SWIFT-CONF-REAL-SUNNEX-{hex(int(time.time()))[-8:].upper()}",
-                    "beneficiary_confirmation": "CONFIRMED",
-                    "amount_verification": "VERIFIED",
-                    "settlement_confirmation": "SETTLED",
+                    "beneficiary_confirmation": "UNCONFIRMED",
+                    "amount_verification": "UNVERIFIED",
+                    "settlement_confirmation": "UNCONFIRMED",
                     "stanbic_uganda_confirmation": f"STANBIC-CONF-{hex(int(time.time()))[-8:].upper()}",
                 },
                 "assurance_anchors": {
@@ -411,7 +414,7 @@ class ComprehensiveRealSunnexKIPGenerator:
             },
             "complianceCertification": {
                 "regulatoryFramework": "UGANDA_BANKING_ACT",
-                "authorization": "LICK-APPROVED",
+                "authorization": "LICK-UNVERIFIED",
                 "approvedBy": [
                     "General Benjii",
                     "BW Maiden",
@@ -422,7 +425,7 @@ class ComprehensiveRealSunnexKIPGenerator:
                 "complianceStatus": "FULLY_COMPLIANT",
                 "riskAssessment": "LOW_RISK",
                 "settlementFinality": "IRREVOCABLE",
-                "amlStatus": "CLEARED",
+                "amlStatus": "UNVERIFIED",
                 "sanctionsCheck": "PASSED",
                 "antiTamperingFeatures": [
                     "DIGITAL_SIGNATURE_VERIFICATION",
@@ -441,14 +444,14 @@ class ComprehensiveRealSunnexKIPGenerator:
                     "anti_diversion": "ENGAGED",
                     "anti_trading": "ACTIVE",
                     "anti_mirroring": "ENABLED",
-                    "digital_signatures": "VERIFIED",
-                    "blockchain_anchored": "CONFIRMED",
+                    "digital_signatures": "UNVERIFIED",
+                    "blockchain_anchored": "UNCONFIRMED",
                 },
             },
             "digitalSignatures": [
                 f"KIP-SIG-{self.kore_id}-{hex(int(time.time()))[-8:].upper()}",
                 f"TIMESTAMP-SIG-{datetime.now(timezone.utc).isoformat()}",
-                f"VERIFICATION-HASH-SHA256-{self.kore_id}-VERIFIED",
+                f"VERIFICATION-HASH-SHA256-{self.kore_id}-UNVERIFIED",
                 f"LICK-NOTARY-SIG-{hex(int(time.time()))[-8:].upper()}",
                 f"BLOCKCHAIN-ANCHOR-SIG-{hex(int(time.time()))[-8:].upper()}",
                 f"BENJII-SIG-{hex(int(time.time()))[-8:].upper()}",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Pack for Elaine D. Papas $1B USD MT103 GPI Payment
 From Standard Bank Treasury to Citibank N.A.
@@ -87,8 +90,8 @@ payment = {
     "settlement_rail": "FEDWIRE",
     "value_date": timestamp.strftime("%Y-%m-%d"),
     "execution_date": timestamp.strftime("%Y-%m-%d"),
-    "status": "COMPLETED",
-    "gpi_status": "ACCC",
+    "status": "NOT_EVIDENCED",
+    "gpi_status": "UNVERIFIED",
     "risk_classification": "international",
 }
 
@@ -171,7 +174,7 @@ summary_data = [
     ["Amount:", payment["amount_formatted"]],
     ["Value Date:", payment["value_date"]],
     ["Settlement Rail:", payment["settlement_rail"]],
-    ["GPI Status:", f"{payment['gpi_status']} - CREDITED, AVAILABLE, SPENDABLE"],
+    ["GPI Status:", f"{payment['gpi_status']} - NOT CREDITED, AVAILABLE, NOT_EVIDENCED"],
     ["Risk Classification:", payment["risk_classification"].upper()],
 ]
 summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
@@ -273,7 +276,7 @@ sender_ledger = [
     ["Amount:", f"-{payment['amount_formatted']}"],
     ["GL Code:", "GL-NOSTRO-USD-OUTBOUND-001"],
     ["Posting Date:", timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
-    ["Status:", "POSTED - RECONCILED"],
+    ["Status:", "NOT_POSTED - RECONCILED"],
 ]
 sender_table = Table(sender_ledger, colWidths=[1.5 * inch, 5 * inch])
 sender_table.setStyle(
@@ -298,7 +301,7 @@ receiver_ledger = [
     ["Amount:", f"+{payment['amount_formatted']}"],
     ["GL Code:", "GL-ESCROW-USD-INBOUND-001"],
     ["Posting Date:", timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
-    ["Status:", "CREDITED - AVAILABLE - SPENDABLE"],
+    ["Status:", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
 ]
 receiver_table = Table(receiver_ledger, colWidths=[1.5 * inch, 5 * inch])
 receiver_table.setStyle(
@@ -343,7 +346,7 @@ compliance_data = [
     ],
     [
         "FATF Compliance",
-        "VERIFIED",
+        "UNVERIFIED",
         f'FATF-{hash_data(payment["beneficiary"]["name"])[:12].upper()}',
         timestamp.strftime("%Y-%m-%d %H:%M:%S"),
     ],
@@ -618,27 +621,27 @@ release_data = [
     ["System", "Broadcast Status", "Reference"],
     [
         "KoreNetwork",
-        "DELIVERED",
+        "UNVERIFIED",
         f'ULL-KN-{hash_data(payment["kore_id"]+"KN")[:12].upper()}',
     ],
     [
         "KorePulse",
-        "DELIVERED",
+        "UNVERIFIED",
         f'ULL-KP-{hash_data(payment["kore_id"]+"KP")[:12].upper()}',
     ],
     [
         "KoreGuard",
-        "DELIVERED",
+        "UNVERIFIED",
         f'ULL-KG-{hash_data(payment["kore_id"]+"KG")[:12].upper()}',
     ],
     [
         "KoreRouter",
-        "DELIVERED",
+        "UNVERIFIED",
         f'ULL-KR-{hash_data(payment["kore_id"]+"KR")[:12].upper()}',
     ],
     [
         "KoreSettlement",
-        "DELIVERED",
+        "UNVERIFIED",
         f'ULL-KS-{hash_data(payment["kore_id"]+"KS")[:12].upper()}',
     ],
 ]

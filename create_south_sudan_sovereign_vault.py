@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of South Sudan Sovereign Perpetual Vault Creation
 
@@ -672,7 +675,7 @@ class SovereignPerpetualVault:
                 "asset_type": "PROMISSORY_BOND",
                 "trading_enabled": False,
                 "custody_enabled": True,
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "registered_at": datetime.now(timezone.utc).isoformat()
             },
             "created_at": datetime.now(timezone.utc).isoformat(),
@@ -971,8 +974,8 @@ class SovereignPerpetualVault:
             "checkpoint_enabled": KORE_ORCHESTRATOR_CONFIG["checkpoint_enabled"],
             "idempotency_enabled": KORE_ORCHESTRATOR_CONFIG["idempotency_enabled"],
             "workflows": [
-                {"name": "vault_creation", "status": "COMPLETED"},
-                {"name": "escrow_setup", "status": "COMPLETED"},
+                {"name": "vault_creation", "status": "NOT_EVIDENCED"},
+                {"name": "escrow_setup", "status": "NOT_EVIDENCED"},
                 {"name": "bank_registration", "status": "COMPLETED"},
                 {"name": "binance_registration", "status": "COMPLETED"},
                 {"name": "ull_broadcast", "status": "PENDING"}
@@ -1279,7 +1282,7 @@ def generate_vault_pdf(results: Dict[str, Any], output_path: str) -> str:
         ["Lloyd's Wrap:", f"{PROMISSORY_BOND_CONFIG['lloyds_wrap_percentage']}%"],
         ["Binance Registered:", "YES" if PROMISSORY_BOND_CONFIG["binance_registered"] else "NO"],
         ["Maturity:", PROMISSORY_BOND_CONFIG["maturity"]],
-        ["Transferable:", "YES" if PROMISSORY_BOND_CONFIG["transferable"] else "NO"],
+        ["Transferable:", "UNVERIFIED" if PROMISSORY_BOND_CONFIG["transferable"] else "NO"],
         ["Status:", promissory_bond.get('status', 'N/A')]
     ]
     promissory_table = Table(promissory_data, colWidths=[150, 320])

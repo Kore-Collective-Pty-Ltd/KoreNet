@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Rerun 18 real-money payments via the full 777-op GFO protocol.
 
 This orchestrator reuses the canonical KoreNetClient from
@@ -903,7 +906,7 @@ def _run_777_for_payment_dispatch(
     for state_int, state_name in (
         (1, "DEPENDABLE"),
         (2, "AVAILABLE"),
-        (3, "SPENDABLE"),
+        (3, "NOT_EVIDENCED"),
     ):
         tx_body = {
             "targetState": state_int,

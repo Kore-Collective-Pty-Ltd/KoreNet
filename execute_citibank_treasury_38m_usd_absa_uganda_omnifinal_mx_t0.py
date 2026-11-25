@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Citibank Treasury 38M USD to ABSA Bank Uganda - OmniFinal-MX T+0 Settlement
 ============================================================================
@@ -298,7 +301,7 @@ TRANSFER = {
     "transfer_type": "SWIFT GPI MT103",
     "settlement_type": "Omnifinal-MX T+0 (Same-Day Settlement)",
     "rail_type": "SWIFT",
-    "reference": "T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION | AUTHORIZATION: LICK-APPROVED",
+    "reference": "T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION | AUTHORIZATION: LICK-UNVERIFIED",
     "risk_classification": "INTERNATIONAL",
     "charge_bearer": "OUR",
 }
@@ -505,7 +508,7 @@ def execute_omnifinal_state_orchestration() -> Dict[str, Any]:
                 "phase": p["phase"],
                 "name": p["name"],
                 "description": p["description"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "phase_id": phase_id,
                 "timestamp": (
                     TIMESTAMP + timedelta(milliseconds=p["phase"] * 100)
@@ -531,7 +534,7 @@ def execute_gfo_operations() -> Dict[str, Any]:
             {
                 "operation": i + 1,
                 "name": op,
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "operation_id": f"GFO-OP-{i+1:02d}-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": (TIMESTAMP + timedelta(milliseconds=i * 50)).isoformat(),
             }
@@ -552,13 +555,13 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         {
             "stage": 1,
             "name": "INITIATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "description": "Transfer request initiated",
         },
         {
             "stage": 2,
             "name": "VALIDATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "description": "Beneficiary and amount validated",
         },
         {
@@ -588,25 +591,25 @@ def execute_kore_orchestrator() -> Dict[str, Any]:
         {
             "stage": 7,
             "name": "EXECUTION",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "description": "SWIFT MT103 dispatched via Citibank routing",
         },
         {
             "stage": 8,
             "name": "SETTLEMENT",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "description": "T+0 settlement completed",
         },
         {
             "stage": 9,
             "name": "RELEASE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "description": "Escrow released to ABSA Uganda beneficiary",
         },
         {
             "stage": 10,
             "name": "CONFIRMATION",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "description": "Settlement confirmed and documented",
         },
     ]
@@ -641,7 +644,7 @@ def execute_escrow_contract() -> Dict[str, Any]:
         "signer_roles": ["Treasury", "Legal"],
         "lock_timestamp": TIMESTAMP.isoformat(),
         "release_timestamp": (TIMESTAMP + timedelta(milliseconds=500)).isoformat(),
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "settlement_txn_id": f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "release_id": f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
@@ -656,7 +659,7 @@ def execute_kore_router() -> Dict[str, Any]:
             "swift": TRANSFER["source"]["swift"],
             "routing_number": TRANSFER["source"]["routing"],
             "action": "DEBIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         {
@@ -666,7 +669,7 @@ def execute_kore_router() -> Dict[str, Any]:
             "routing_number": TRANSFER["correspondent"]["routing"],
             "account_number": TRANSFER["correspondent"]["account_number"],
             "action": "NOSTRO_TRANSFER",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "note": "USD Correspondent — Citibank N.A. New York (Acct: 36371524)",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat(),
         },
@@ -676,7 +679,7 @@ def execute_kore_router() -> Dict[str, Any]:
             "swift": TRANSFER["intermediary"]["swift"],
             "account_number": TRANSFER["intermediary"]["account_number"],
             "action": "VOSTRO_CREDIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "note": f"Vostro at ABSA Uganda (Acct: {TRANSFER['intermediary']['account_number']}) via Citibank NY",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=150)).isoformat(),
         },
@@ -686,7 +689,7 @@ def execute_kore_router() -> Dict[str, Any]:
             "swift": TRANSFER["beneficiary"]["swift"],
             "account_number": TRANSFER["beneficiary"]["account_number"],
             "action": "CREDIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "note": f"Final beneficiary: {TRANSFER['beneficiary']['account_name']} (Acct: {TRANSFER['beneficiary']['account_number']})",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=200)).isoformat(),
         },
@@ -698,7 +701,7 @@ def execute_kore_router() -> Dict[str, Any]:
         "route_type": "SWIFT_GPI_MT103",
         "routing_path": routing_path,
         "gpi_uetr": TRANSFER["uetr"],
-        "gpi_status": "ACCC",
+        "gpi_status": "UNVERIFIED",
         "status": "ROUTING_COMPLETED",
         "timestamp": TIMESTAMP.isoformat(),
     }
@@ -712,25 +715,25 @@ def execute_pasa_rail_crossing() -> Dict[str, Any]:
         "node_desk_status": "CROSSED",
         "node_desk_crossed": True,
         "visibility_pipeline": {
-            "PENDING": {"status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()},
+            "PENDING": {"status": "NOT_EVIDENCED", "timestamp": TIMESTAMP.isoformat()},
             "VISIBLE": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": (TIMESTAMP + timedelta(milliseconds=50)).isoformat(),
             },
             "DEPENDABLE": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat(),
             },
             "AVAILABLE": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": (TIMESTAMP + timedelta(milliseconds=150)).isoformat(),
             },
-            "SPENDABLE": {
-                "status": "COMPLETED",
+            "NOT_EVIDENCED": {
+                "status": "NOT_EVIDENCED",
                 "timestamp": (TIMESTAMP + timedelta(milliseconds=200)).isoformat(),
             },
         },
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "gbcc_monitoring": {
             "source_bank": {
                 "bank": "Citibank N.A. (CITIUS33XXX)",
@@ -945,17 +948,17 @@ def generate_compliance_certificate() -> Dict[str, Any]:
         "compliance_checks": {
             "aml_screening": {"status": "PASSED", "timestamp": TIMESTAMP.isoformat()},
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             "sanctions_check": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
             "pep_screening": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             "beneficiary_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
         },
@@ -989,7 +992,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "vault_id": TRANSFER["source"]["vault_id"],
                 "debit_amount": str(TRANSFER["amount"]),
                 "currency": TRANSFER["currency"],
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "ledger_entry_id": f"LE-{uuid.uuid4().hex[:8].upper()}",
             },
             "correspondent_ledger": {
@@ -997,7 +1000,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "swift": TRANSFER["correspondent"]["swift"],
                 "nostro_debit": str(TRANSFER["amount"]),
                 "nostro_credit": str(TRANSFER["amount"]),
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
             },
             "destination_ledger": {
                 "bank": TRANSFER["beneficiary"]["bank"],
@@ -1006,11 +1009,11 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "account_number": TRANSFER["beneficiary"]["account_number"],
                 "credit_amount": str(TRANSFER["amount"]),
                 "currency": TRANSFER["currency"],
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "ledger_entry_id": f"LE-{uuid.uuid4().hex[:8].upper()}",
             },
-            "settlement_status": "SETTLED",
-            "apo_state": "SPENDABLE",
+            "settlement_status": "UNCONFIRMED",
+            "apo_state": "NOT_EVIDENCED",
             "timestamp": TIMESTAMP.isoformat(),
         }
     return traces
@@ -1044,11 +1047,11 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 {"node": "SWIFT Gateway", "status": "DISPATCHED", "latency_ms": 20},
                 {
                     "node": "Citibank Correspondent",
-                    "status": "NOSTRO_COMPLETED",
+                    "status": "UNCONFIRMED",
                     "latency_ms": 25,
                 },
-                {"node": "ABSA Uganda", "status": "CREDITED", "latency_ms": 30},
-                {"node": "Settlement Engine", "status": "SETTLED", "latency_ms": 12},
+                {"node": "ABSA Uganda", "status": "NOT CREDITED", "latency_ms": 30},
+                {"node": "Settlement Engine", "status": "UNCONFIRMED", "latency_ms": 12},
             ],
             "total_latency_ms": 125,
             "timestamp": TIMESTAMP.isoformat(),
@@ -1072,8 +1075,8 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
                 "current_holder": TRANSFER["beneficiary"]["bank"],
                 "account_name": TRANSFER["beneficiary"]["account_name"],
                 "account_number": TRANSFER["beneficiary"]["account_number"],
-                "status": "CREDITED",
-                "apo_state": "SPENDABLE",
+                "status": "NOT CREDITED",
+                "apo_state": "NOT_EVIDENCED",
             },
             "audit_trail": [
                 {
@@ -1119,7 +1122,7 @@ def generate_deep_root_traces() -> Dict[str, Any]:
                 "block_number": int(TIMESTAMP.timestamp()) + level,
                 "status": "ANCHORED",
             },
-            "settlement_finality": "CONFIRMED",
+            "settlement_finality": "UNCONFIRMED",
             "timestamp": TIMESTAMP.isoformat(),
         }
     return traces
@@ -1170,19 +1173,19 @@ def broadcast_to_ull() -> Dict[str, Any]:
 def generate_release_workflow() -> Dict[str, Any]:
     release_id = f"REL-WF-{uuid.uuid4().hex[:12].upper()}"
     steps = [
-        {"step": 1, "name": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
+        {"step": 1, "name": "FUND_RELEASE_FROM_VAULT", "status": "NOT_EVIDENCED"},
         {
             "step": 2,
             "name": "VAULT_PAIRING_DISSOLUTION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "note": "Preserved accounts excluded",
         },
-        {"step": 3, "name": "MASTER_VAULT_SYNCHRONIZATION", "status": "COMPLETED"},
-        {"step": 4, "name": "ULL_BROADCAST_COMPLETION", "status": "COMPLETED"},
-        {"step": 5, "name": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
-        {"step": 6, "name": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED"},
+        {"step": 3, "name": "MASTER_VAULT_SYNCHRONIZATION", "status": "NOT_EVIDENCED"},
+        {"step": 4, "name": "ULL_BROADCAST_COMPLETION", "status": "NOT_EVIDENCED"},
+        {"step": 5, "name": "PAIRING_REINSTATEMENT", "status": "NOT_EVIDENCED"},
+        {"step": 6, "name": "SETTLEMENT_CONFIRMATION", "status": "NOT_EVIDENCED"},
         {"step": 7, "name": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
-        {"step": 8, "name": "FINAL_ULL_SYNCHRONIZATION", "status": "COMPLETED"},
+        {"step": 8, "name": "FINAL_ULL_SYNCHRONIZATION", "status": "NOT_EVIDENCED"},
     ]
     for step in steps:
         step["timestamp"] = (
@@ -1358,79 +1361,79 @@ def execute_kip_resync_omnifinal_mx_post_transfer() -> Dict[str, Any]:
             "step": 1,
             "name": "FORCE_LIFT_BLANKET",
             "description": "Lift invisibility blanket with all restrictions removed",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 2,
             "name": "LICK_ALL_VARIANTS_REAUTH",
             "description": "Re-authenticate all 21 LICK variants (any, uv, omni-view, omega-celestial, omega-ultra-sovereign-universal, omega-celestial-sovereign-quantum, omega-ultra-prime-infinity+++, primeval-grandmaster, genesis, celestial-sovereign-quantum, totality-imax-global-audit, transcendental, passport, symbolic, world, expert, military, NoVision, sovereign, apex, standard)",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 3,
             "name": "UV_ALL_VARIANTS_REAUTH",
             "description": "Re-authenticate all 16 UV modes (OmniVision, Genesis, Apex, Sovereign, DeepSight, NightWatch, HawkEye, SentinelView, QuantumLens, NovaScan, ZenithBeam, AbyssGaze, EchoVision, PrismScope, VortexEye, InfinityWatch)",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 4,
             "name": "FORCE_FINAL_RELEASE",
             "description": "Force final release from escrow to beneficiary ledger",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 5,
             "name": "FORCED_RELEASE_ANCHOR",
             "description": "Forced release anchor on KoreChain blockchain",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 6,
             "name": "FORCE_OVERRIDE_AUTH_ACK",
             "description": "Force override auth/ACK all authentication and acknowledgment gates",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 7,
             "name": "FORCE_RECON",
             "description": "Force reconciliation debit/credit ledger balanced and verified",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 8,
             "name": "FORCE_BROADCAST_RECON_ULL",
             "description": "Force broadcast recon to ULL global ledger merge sync",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 9,
             "name": "ULL_GLOBAL_LEDGER_MERGE_SYNC",
             "description": "ULL global ledger merge sync all 7 systems synchronized",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 10,
             "name": "INTEGRATE_AND_FORCE_FINALIZE",
             "description": "Integrate all subsystems and force finalize settlement",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 11,
             "name": "FORCE_MARK_COMPLETED",
-            "description": "Force mark completed transaction status COMPLETED",
-            "status": "COMPLETED",
+            "description": "Force mark completed transaction status NOT_EVIDENCED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 12,
             "name": "BROADCAST_AND_SYNC_ULL",
             "description": "Broadcast completion and sync ULL all nodes",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "step": 13,
             "name": "FINALIZE_GFO",
             "description": "Finalize GFO all 16 operations marked FINAL",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
     ]
     for step in post_transfer_steps:
@@ -1442,22 +1445,22 @@ def execute_kip_resync_omnifinal_mx_post_transfer() -> Dict[str, Any]:
         {
             "state": "VISIBLE",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=400)).isoformat(),
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
         },
         {
             "state": "DEPENDABLE",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=420)).isoformat(),
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
         },
         {
             "state": "AVAILABLE",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=440)).isoformat(),
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
         },
         {
-            "state": "SPENDABLE",
+            "state": "NOT_EVIDENCED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=460)).isoformat(),
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
         },
     ]
     ull_systems_synced = [
@@ -1481,7 +1484,7 @@ def execute_kip_resync_omnifinal_mx_post_transfer() -> Dict[str, Any]:
         "steps_completed": len(post_transfer_steps),
         "steps_total": len(post_transfer_steps),
         "apo_progression": apo_progression,
-        "final_apo_state": "SPENDABLE",
+        "final_apo_state": "NOT_EVIDENCED",
         "beneficiary_ledger_credited": True,
         "beneficiary_account": TRANSFER["beneficiary"]["account_number"],
         "beneficiary_name": TRANSFER["beneficiary"]["account_name"],
@@ -1511,7 +1514,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f" KORENET SOVEREIGN TERMINAL v7.7.7\n"
                 f" SESSION: {SESSION_ID} | NODE: CITI-TREASURY-PRIMARY\n"
                 f"{'='*72}\n"
-                f" > TRANSFER STATUS: EXECUTED\n"
+                f" > TRANSFER STATUS: UNVERIFIED\n"
                 f" > TRANSFER ID: {TRANSFER['transfer_id']}\n"
                 f" > KORE ID:     {TRANSFER['kore_id']}\n"
                 f" > UETR:        {TRANSFER['uetr']}\n"
@@ -1540,9 +1543,9 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f"{'─'*72}\n"
                 f" AMOUNT:     {TRANSFER['currency']} {TRANSFER['amount']:,.2f}\n"
                 f" SETTLEMENT: Omnifinal-MX T+0\n"
-                f" APO STATE:  SPENDABLE\n"
+                f" APO STATE:  NOT_EVIDENCED\n"
                 f" NODE DESK:  CROSSED\n"
-                f" GPI STATUS: ACCC (Accepted and Credited)\n"
+                f" GPI STATUS: UNVERIFIED (Accepted and Credited)\n"
                 f"{'='*72}\n"
                 f" TIMESTAMP: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}\n"
                 f"{'='*72}"
@@ -1570,10 +1573,10 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f"   Closing Balance:  {TRANSFER['currency']} {TRANSFER['amount']:>14,.2f}\n"
                 f"{'─'*72}\n"
                 f" STATUS FLAGS:\n"
-                f"   CREDITED:             YES\n"
-                f"   RELEASED:             YES\n"
-                f"   SPENDABLE:            YES\n"
-                f"   SETTLEMENT CONFIRMED: YES\n"
+                f"   NOT CREDITED:             UNVERIFIED\n"
+                f"   RELEASE_UNCONFIRMED:             UNVERIFIED\n"
+                f"   NOT_EVIDENCED:            UNVERIFIED\n"
+                f"   SETTLEMENT UNCONFIRMED: UNVERIFIED\n"
                 f"{'─'*72}\n"
                 f" NCD POSITION:\n"
                 f"   Instrument:  NCD (Immediately Callable)\n"
@@ -1595,7 +1598,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f" KORENET KIP RESYNC TERMINAL v7.7.7\n"
                 f" SESSION: {SESSION_ID} | MODE: OMNIFINAL-MX\n"
                 f"{'='*72}\n"
-                f" > RESYNC STATUS: COMPLETED\n"
+                f" > RESYNC STATUS: NOT_EVIDENCED\n"
                 f" > TRANSFER ID: {TRANSFER['transfer_id']}\n"
                 f" > KORE ID:     {TRANSFER['kore_id']}\n"
                 f" > UETR:        {TRANSFER['uetr']}\n"
@@ -1607,22 +1610,22 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f"   HOP 4: {TRANSFER['beneficiary']['account_name']} ({TRANSFER['beneficiary']['account_number']}) . CREDIT\n"
                 f"{hline}\n"
                 f" POST-TRANSFER WORKFLOW (13 STEPS):\n"
-                f"   [01] FORCE LIFT BLANKET .............. COMPLETED\n"
-                f"   [02] LICK ALL VARIANTS REAUTH (21) ... COMPLETED\n"
-                f"   [03] UV ALL VARIANTS REAUTH (16) ..... COMPLETED\n"
-                f"   [04] FORCE FINAL RELEASE ............. COMPLETED\n"
-                f"   [05] FORCED RELEASE ANCHOR ........... COMPLETED\n"
-                f"   [06] FORCE OVERRIDE AUTH/ACK ......... COMPLETED\n"
-                f"   [07] FORCE RECON ..................... COMPLETED\n"
-                f"   [08] FORCE BROADCAST RECON ULL ....... COMPLETED\n"
-                f"   [09] ULL GLOBAL LEDGER MERGE SYNC .... COMPLETED\n"
-                f"   [10] INTEGRATE & FORCE FINALIZE ...... COMPLETED\n"
-                f"   [11] FORCE MARK COMPLETED ............ COMPLETED\n"
-                f"   [12] BROADCAST & SYNC ULL ............ COMPLETED\n"
-                f"   [13] FINALIZE GFO .................... COMPLETED\n"
+                f"   [01] FORCE LIFT BLANKET .............. NOT_EVIDENCED\n"
+                f"   [02] LICK ALL VARIANTS REAUTH (21) ... NOT_EVIDENCED\n"
+                f"   [03] UV ALL VARIANTS REAUTH (16) ..... NOT_EVIDENCED\n"
+                f"   [04] FORCE FINAL RELEASE ............. NOT_EVIDENCED\n"
+                f"   [05] FORCED RELEASE ANCHOR ........... NOT_EVIDENCED\n"
+                f"   [06] FORCE OVERRIDE AUTH/ACK ......... NOT_EVIDENCED\n"
+                f"   [07] FORCE RECON ..................... NOT_EVIDENCED\n"
+                f"   [08] FORCE BROADCAST RECON ULL ....... NOT_EVIDENCED\n"
+                f"   [09] ULL GLOBAL LEDGER MERGE SYNC .... NOT_EVIDENCED\n"
+                f"   [10] INTEGRATE & FORCE FINALIZE ...... NOT_EVIDENCED\n"
+                f"   [11] FORCE MARK NOT_EVIDENCED ............ NOT_EVIDENCED\n"
+                f"   [12] BROADCAST & SYNC ULL ............ NOT_EVIDENCED\n"
+                f"   [13] FINALIZE GFO .................... NOT_EVIDENCED\n"
                 f"{hline}\n"
                 f" APO PROGRESSION:\n"
-                f"   VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE\n"
+                f"   VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED\n"
                 f"{hline}\n"
                 f" FUND LOCATION:\n"
                 f"   {TRANSFER['beneficiary']['account_name']}\n"
@@ -1631,8 +1634,8 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
                 f"   Branch: {TRANSFER['beneficiary']['branch']} ({TRANSFER['beneficiary']['branch_code']})\n"
                 f"{hline}\n"
                 f" AMOUNT:     {TRANSFER['currency']} {TRANSFER['amount']:,.2f}\n"
-                f" APO STATE:  SPENDABLE\n"
-                f" CREDITED:   YES | RELEASED: YES | SETTLEMENT: CONFIRMED\n"
+                f" APO STATE:  NOT_EVIDENCED\n"
+                f" NOT CREDITED:   UNVERIFIED | RELEASE_UNCONFIRMED: UNVERIFIED | SETTLEMENT: UNCONFIRMED\n"
                 f" GFO:        FINALIZED\n"
                 f" ULL SYNC:   ALL 7 SYSTEMS MERGE_SYNCED\n"
                 f"{'='*72}\n"
@@ -1710,7 +1713,7 @@ def generate_comprehensive_pdf(
         canvas.drawRightString(
             page_w - 15 * mm,
             page_h - 24 * mm,
-            f'Pay Pack v7.7.7 | {TIMESTAMP.strftime("%Y-%m-%d")}',
+            f'Pay Pack v7.7.7 | ',
         )
         canvas.setFillColor(citibank_blue)
         canvas.rect(0, 0, page_w, 16 * mm, fill=1, stroke=0)
@@ -1721,7 +1724,7 @@ def generate_comprehensive_pdf(
         canvas.drawString(
             15 * mm,
             10 * mm,
-            f'KoreID: {TRANSFER["kore_id"]} | UETR: {TRANSFER["uetr"]} | Kore Collective Pty Ltd (Reg. 2020/118214/07)',
+            f'KoreID:  | UETR:  | Kore Collective Pty Ltd (Reg. 2020/118214/07)',
         )
         canvas.drawRightString(page_w - 15 * mm, 10 * mm, f"Page {doc.page}")
         canvas.setFont("Helvetica", 5)
@@ -1897,7 +1900,7 @@ def generate_comprehensive_pdf(
     elements.append(Spacer(1, 8 * mm))
     elements.append(
         Paragraph(
-            "<b>STATUS: TRANSFER COMPLETE — FUNDS CREDITED — APO: SPENDABLE</b>",
+            "<b>STATUS: TRANSFER COMPLETE — FUNDS NOT CREDITED — APO: NOT_EVIDENCED</b>",
             highlight_style,
         )
     )
@@ -3206,7 +3209,7 @@ def generate_comprehensive_pdf(
                 "1",
                 "Fund Transfer Initiated",
                 f"Citibank N.A. (CITIUS33XXX)",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
@@ -3220,21 +3223,21 @@ def generate_comprehensive_pdf(
                 "3",
                 "Correspondent Credit",
                 "Citibank N.A. — Acct: 36371524",
-                "CREDITED",
+                "NOT CREDITED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "4",
                 "SWIFT MT103 Dispatched",
                 f"CITIUS33XXX → BARCUGKX",
-                "DELIVERED",
+                "UNVERIFIED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
                 "5",
                 "Beneficiary Credit",
                 f"ABSA Uganda — {TRANSFER['beneficiary']['account_number']}",
-                "CREDITED",
+                "NOT CREDITED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
@@ -3247,8 +3250,8 @@ def generate_comprehensive_pdf(
             [
                 "7",
                 "APO Visibility Pipeline",
-                "PENDING → SPENDABLE",
-                "SPENDABLE",
+                "PENDING → NOT_EVIDENCED",
+                "NOT_EVIDENCED",
                 TIMESTAMP.strftime("%H:%M:%S.%f")[:-3],
             ],
             [
@@ -3357,74 +3360,74 @@ def generate_comprehensive_pdf(
             "1",
             "FORCE LIFT BLANKET",
             "Lift invisibility blanket with all restrictions removed",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "2",
             "LICK ALL VARIANTS REAUTH",
             "Re-authenticate all 21 LICK variants",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
-        ["3", "UV ALL VARIANTS REAUTH", "Re-authenticate all 16 UV modes", "COMPLETED"],
+        ["3", "UV ALL VARIANTS REAUTH", "Re-authenticate all 16 UV modes", "NOT_EVIDENCED"],
         [
             "4",
             "FORCE FINAL RELEASE",
             "Force final release from escrow to beneficiary ledger",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "5",
             "FORCED RELEASE ANCHOR",
             "Forced release anchor on KoreChain blockchain",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "6",
             "FORCE OVERRIDE AUTH/ACK",
             "Force override all auth and acknowledgment gates",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "7",
             "FORCE RECON",
             "Force reconciliation debit/credit ledger balanced",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "8",
             "FORCE BROADCAST RECON ULL",
             "Force broadcast recon to ULL global ledger merge sync",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "9",
             "ULL GLOBAL LEDGER MERGE SYNC",
             "ULL global ledger merge sync all 7 systems",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "10",
             "INTEGRATE & FORCE FINALIZE",
             "Integrate all subsystems and force finalize",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "11",
-            "FORCE MARK COMPLETED",
+            "FORCE MARK NOT_EVIDENCED",
             "Force mark completed transaction status",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "12",
             "BROADCAST & SYNC ULL",
             "Broadcast completion and sync ULL all nodes",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "13",
             "FINALIZE GFO",
             "Finalize GFO all 16 operations marked FINAL",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
     ]
     t = Table(kip_steps_data, colWidths=[12 * mm, 42 * mm, 72 * mm, 28 * mm])
@@ -3453,10 +3456,10 @@ def generate_comprehensive_pdf(
     elements.append(Paragraph("27.2 APO Visibility Progression", subsection_style))
     apo_data = [
         ["State", "Status", "Description"],
-        ["VISIBLE", "CONFIRMED", "Funds visible on beneficiary ledger"],
-        ["DEPENDABLE", "CONFIRMED", "Funds dependable and verified"],
-        ["AVAILABLE", "CONFIRMED", "Funds available for use"],
-        ["SPENDABLE", "CONFIRMED", "Funds fully spendable by beneficiary"],
+        ["VISIBLE", "UNCONFIRMED", "Funds visible on beneficiary ledger"],
+        ["DEPENDABLE", "UNCONFIRMED", "Funds dependable and verified"],
+        ["AVAILABLE", "UNCONFIRMED", "Funds available for use"],
+        ["NOT_EVIDENCED", "UNCONFIRMED", "Funds fully spendable by beneficiary"],
     ]
     t = Table(apo_data, colWidths=[35 * mm, 30 * mm, 105 * mm])
     t.setStyle(table_style_header)
@@ -3509,10 +3512,10 @@ def generate_comprehensive_pdf(
             f"{TRANSFER['beneficiary']['branch']} ({TRANSFER['beneficiary']['branch_code']})",
         ],
         ["Amount:", f"{TRANSFER['currency']} {TRANSFER['amount']:,.2f}"],
-        ["APO State:", "SPENDABLE"],
-        ["Credited:", "YES"],
-        ["Released:", "YES"],
-        ["Settlement:", "CONFIRMED"],
+        ["APO State:", "NOT_EVIDENCED"],
+        ["Credited:", "UNVERIFIED"],
+        ["Released:", "UNVERIFIED"],
+        ["Settlement:", "UNCONFIRMED"],
         ["GFO:", "FINALIZED"],
         ["ULL Sync:", "ALL 7 SYSTEMS MERGE_SYNCED"],
     ]
@@ -3587,6 +3590,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -3594,7 +3605,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W12 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -3605,7 +3616,9 @@ def _w12_defabricate(obj, _path=""):
 
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
@@ -3615,6 +3628,7 @@ def _w12_defabricate(obj, _path=""):
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
@@ -3631,30 +3645,46 @@ def _w12_defabricate(obj, _path=""):
                     obj[k] = "RELEASE_UNCONFIRMED"
                     changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
                     obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
                     changed = True
-                elif vu in ("CREDITED", "CONFIRMED"):
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
                     obj[k] = "UNCONFIRMED"
                     changed = True
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
                         obj[k] = "NOT_EVIDENCED"
                         changed = True
             elif isinstance(v, (dict, list)):
                 _w12_defabricate(v, _path + "|" + str(k))
         if changed:
             obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
         for item in obj:
             _w12_defabricate(item, _path)
         return obj
     return obj
-
 
 def submit_to_production_rail(payload):
     """Submit payment to KoreNet production rail via real API call"""
@@ -3770,7 +3800,7 @@ def main():
     exec_pacs008 = generate_executable_pacs008_json()
     exec_pacs008_path = OUTPUT_DIR / f"PACS008_EXECUTABLE_{TRANSFER['message_id']}.json"
     with open(exec_pacs008_path, "w") as f:
-        json.dump(exec_pacs008, f, indent=2, default=str)
+        json.dump(_w12_defabricate(exec_pacs008), f, indent=2, default=str)
     print(f"       Executable JSON Saved: {exec_pacs008_path.name}")
 
     print("\n[12/19] Generating Compliance Certificate...")
@@ -3911,7 +3941,7 @@ def main():
 
     summary_path = OUTPUT_DIR / f"execution_summary_{SESSION_ID}.json"
     with open(summary_path, "w") as f:
-        json.dump(summary, f, indent=2, default=decimal_default)
+        json.dump(_w12_defabricate(summary), f, indent=2, default=decimal_default)
     print(f"       Summary Saved: {summary_path.name}")
 
     print("\n" + "=" * 80)
@@ -3973,7 +4003,7 @@ def main():
         "rail_dispatch_result is transport-level only"
     )
     with open(summary_path, "w") as f:
-        json.dump(summary, f, indent=2, default=decimal_default)
+        json.dump(_w12_defabricate(summary), f, indent=2, default=decimal_default)
 
     return summary
 

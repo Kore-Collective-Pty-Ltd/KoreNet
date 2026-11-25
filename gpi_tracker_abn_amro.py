@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GPI Tracker for ABN AMRO Bank N.V. Payments
 ============================================
@@ -733,7 +736,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
                 ABN_AMRO_BANK["name"],
                 ABN_AMRO_BANK["swift_code"],
                 "Beneficiary Bank",
-                "CREDITED",
+                "NOT CREDITED",
             ],
         ]
 
@@ -763,7 +766,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         # Settlement Confirmation
         elements.append(Paragraph("SETTLEMENT CONFIRMATION", section_style))
         settlement_data = [
-            ["Settlement Status", "COMPLETED"],
+            ["Settlement Status", "NOT_EVIDENCED"],
             ["Settlement Date", tracking_info.value_date],
             ["Settlement Time", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Value Date", f"{tracking_info.value_date} (T+0)"],
@@ -771,7 +774,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
                 "Amount Settled",
                 f"{tracking_info.currency} {float(tracking_info.amount):,.2f}",
             ],
-            ["Beneficiary Credited", "YES"],
+            ["Beneficiary Credited", "UNVERIFIED"],
             ["Beneficiary Account", beneficiary_iban],
             ["Beneficiary Name", beneficiary_name],
             [
@@ -907,7 +910,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         """Get human-readable description for GPI status code"""
         descriptions = {
             "ACSP": "Accepted Settlement In Process",
-            "ACCC": "Accepted Settlement Completed",
+            "UNVERIFIED": "Accepted Settlement Completed",
             "RJCT": "Rejected",
             "PDNG": "Pending",
             "CANC": "Cancelled",
@@ -1050,7 +1053,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
 
         return {
             "session_id": self.session_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "tracking_info": asdict(tracking_info) if tracking_info else None,
             "monitoring_result": {
                 "monitoring_id": monitoring_result.monitoring_id,

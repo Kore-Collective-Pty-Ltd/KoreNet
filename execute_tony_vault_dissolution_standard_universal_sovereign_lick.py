@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Tony Vault Dissolution with Standard LICK, Universal LICK, and Sovereign LICK Authentication
 ---------------------------------------------------------------------------------------------
@@ -1326,7 +1329,7 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
                 "Integration Type",
                 TONY_VAULT_CONFIG["mstar_pairing"]["integration_type"],
             ],
-            ["Sync Enabled", "YES"],
+            ["Sync Enabled", "UNVERIFIED"],
             ["Bidirectional Sync", "ENABLED"],
             ["Real-Time Settlement", "ENABLED"],
         ]

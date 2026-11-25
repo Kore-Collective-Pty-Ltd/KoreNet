@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of America and JP Morgan Chase 8x 500M USD NCD Issuance
 ============================================================
@@ -722,7 +725,7 @@ class NCDIssuanceOrchestrator:
 
         validation_result = {
             "phase": "1_validation",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "validations": {
                 "bank_config": True,
@@ -776,7 +779,7 @@ class NCDIssuanceOrchestrator:
 
         isin_result = {
             "phase": "2_isin_registration",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "isin": self.isin,
             "isin_record": self.isin_record,
@@ -839,7 +842,7 @@ class NCDIssuanceOrchestrator:
 
         instrument_result = {
             "phase": "3_create_instrument",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "instrument": instrument,
         }
@@ -870,20 +873,20 @@ class NCDIssuanceOrchestrator:
             "ncd_reference": self.certificate_id,
             "isin": self.isin,
             "beneficiary": LAUREN_CAPITAL["name"],
-            "status": "POSTED",
-            "ledger_state": "SETTLED",
-            "kore_state": "VERIFIED",
+            "status": "NOT_POSTED",
+            "ledger_state": "UNCONFIRMED",
+            "kore_state": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "lick_authentication": {
                 "variants_applied": LICK_VARIANTS,
                 "uv_omnivision_variants": UV_OMNIVISION_VARIANTS,
-                "authentication_status": "VERIFIED",
+                "authentication_status": "UNVERIFIED",
             },
         }
 
         deposit_result = {
             "phase": "4_coreledger_deposit",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "deposit": deposit_record,
         }
@@ -927,7 +930,7 @@ class NCDIssuanceOrchestrator:
 
         clearstream_result = {
             "phase": "5_clearstream_registration",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "clearstream": clearstream_record,
         }
@@ -961,7 +964,7 @@ class NCDIssuanceOrchestrator:
                 "UAL",
                 "UBL",
             ],
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "acknowledgments": {
                 "KoreNetwork": "ACK",
                 "KorePulse": "ACK",
@@ -979,7 +982,7 @@ class NCDIssuanceOrchestrator:
 
         ull_result = {
             "phase": "6_ull_broadcast",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "broadcast": ull_broadcast,
         }
@@ -998,7 +1001,7 @@ class NCDIssuanceOrchestrator:
 
         documentation_result = {
             "phase": "7_generate_documentation",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "documents": [],
         }
@@ -1801,7 +1804,7 @@ def execute_global_ledger_merge_sync_broadcast(
     # Phase 1: Ledger Merge
     logger.info("Phase 1: Executing Ledger Merge...")
     global_operation["phases"]["ledger_merge"] = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "ledgers_merged": [
             "CoreLedger",
@@ -1822,7 +1825,7 @@ def execute_global_ledger_merge_sync_broadcast(
     # Phase 2: Ledger Sync
     logger.info("Phase 2: Executing Ledger Sync...")
     global_operation["phases"]["ledger_sync"] = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "sync_targets": [
             "KoreNetwork",
@@ -1843,7 +1846,7 @@ def execute_global_ledger_merge_sync_broadcast(
     # Phase 3: Integration
     logger.info("Phase 3: Executing Integration...")
     global_operation["phases"]["integration"] = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "integration_points": [
             "Clearstream Banking S.A.",
@@ -1857,7 +1860,7 @@ def execute_global_ledger_merge_sync_broadcast(
     # Phase 4: Broadcast
     logger.info("Phase 4: Executing Broadcast...")
     global_operation["phases"]["broadcast"] = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": [
             "KoreNetwork",
@@ -1873,7 +1876,7 @@ def execute_global_ledger_merge_sync_broadcast(
             "Clearstream",
             "SWIFT Network",
         ],
-        "broadcast_status": "COMPLETED",
+        "broadcast_status": "NOT_EVIDENCED",
         "acknowledgments_received": 12,
     }
 
@@ -1964,7 +1967,7 @@ def main():
         },
         "global_operation": global_operation,
         "ncd_results": all_results,
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "completion_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

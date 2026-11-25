@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Priority FNB-20B-DRAWDOWN Release Operations with Comprehensive Documentation Pack
 Implements full workflow: release → dissolve pairing → re-add pairing → sync with master vault → broadcast
@@ -394,7 +397,7 @@ def generate_aml_documentation(operation_data: Dict) -> Dict:
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "operation_id": operation_data.get("kore_id", "UNKNOWN"),
             "risk_rating": "LOW",
-            "compliance_status": "APPROVED",
+            "compliance_status": "UNVERIFIED",
             "screening_results": {
                 "sanctions_check": "CLEAR",
                 "pep_check": "CLEAR",
@@ -441,7 +444,7 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
     if result:
         logging.info("✅ Priority fund release executed successfully")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "release_id": result.get("releaseId", f"REL_{uuid.uuid4().hex[:8]}"),
             "vault_id": vault_data.get("vaultId"),
             "amount": PRIORITY_OPERATION["amount"],
@@ -496,7 +499,7 @@ def dissolve_vault_pairings(vault_data: Dict) -> Dict:
 
     logging.info(f"✅ Dissolved {len(dissolved_pairings)} pairings")
     return {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "dissolved_pairings": dissolved_pairings,
         "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
@@ -521,7 +524,7 @@ def sync_with_master_vault() -> Dict:
 
     logging.info(f"✅ Master vault sync completed: {sync_id}")
     return {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "sync_id": sync_id,
         "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
@@ -550,7 +553,7 @@ def re_add_vault_pairings(dissolved_pairings: List[Dict]) -> Dict:
 
     logging.info(f"✅ Re-added {len(reinstated_pairings)} pairings")
     return {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "reinstated_pairings": reinstated_pairings,
         "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
@@ -565,7 +568,7 @@ def broadcast_to_all_systems(operation_data: Dict) -> Dict:
         "reference": PRIORITY_OPERATION["reference"],
         "koreId": PRIORITY_OPERATION["kore_id"],
         "amount": PRIORITY_OPERATION["amount"],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "targets": ["ALL_SYSTEMS", "SETTLEMENT", "COMPLIANCE", "AUDIT"],
     }
 
@@ -580,7 +583,7 @@ def broadcast_to_all_systems(operation_data: Dict) -> Dict:
 
     logging.info(f"✅ Broadcast completed: {broadcast_id}")
     return {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "broadcast_id": broadcast_id,
         "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
@@ -736,7 +739,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
                 )
             )
             story.append(
-                Paragraph(f"Blockchain Anchoring: CONFIRMED", styles["Normal"])
+                Paragraph(f"Blockchain Anchoring: UNCONFIRMED", styles["Normal"])
             )
         story.append(Spacer(1, 0.2 * inch))
 
@@ -881,7 +884,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["KoreID", actual_operation_data["kore_id"]],
         ["Vault ID", actual_operation_data["vault_id"]],
         ["Funds Source", "Bank Cashbox"],
-        ["Settlement Status", "COMPLETED"],
+        ["Settlement Status", "NOT_EVIDENCED"],
     ]
     sender_table = Table(sender_ledger_data, colWidths=[2 * inch, 4 * inch])
     sender_table.setStyle(
@@ -909,7 +912,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["Reference", actual_operation_data["reference"]],
         ["KoreID", actual_operation_data["kore_id"]],
         ["Vault Source", actual_operation_data["vault_id"]],
-        ["Settlement Status", "COMPLETED"],
+        ["Settlement Status", "NOT_EVIDENCED"],
         [
             "Confirmation Time",
             datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -963,7 +966,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     wire_data = [
         ["Wire Reference", f"WIRE-{actual_operation_data['reference']}"],
         ["Settlement Network", "SARB SAMOS"],
-        ["Confirmation Status", "SETTLED"],
+        ["Confirmation Status", "UNCONFIRMED"],
         ["Settlement Time", "T+0 IMMEDIATE"],
         ["Remittance Info", f"FNB 20B DRAWDOWN - {actual_operation_data['kore_id']}"],
         ["Source Vault", actual_operation_data["vault_id"]],

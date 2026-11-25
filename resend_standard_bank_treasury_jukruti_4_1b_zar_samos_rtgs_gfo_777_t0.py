@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """RESEND — Standard Bank Treasury → Jukruti Logistics ABSA — ZAR 4,100,000,000
 =================================================================================
 
@@ -1114,7 +1117,7 @@ def build_execution_summary(
             "VISIBLE",
             "DEPENDABLE",
             "AVAILABLE",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
         ],
         "apoProgressionStatus": "NOT_VERIFIED",
         # W10-ROOT-EXEC honesty fix: dispatch acknowledgement is not

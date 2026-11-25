@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ALL Global Payments Dynamics Case Orchestration - Treasury/Suspense Release Workflow
 -------------------------------------------------------------------------------------
@@ -529,7 +532,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {auth_level.value}: {e}")
@@ -582,7 +585,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "ACKNOWLEDGED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
     def generate_all_uv_acknowledgments(
@@ -1170,7 +1173,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "beneficiaryLedgerId": case.beneficiary_ledger_id,
             "postingType": "CREDIT",
             "visibilityLevel": "CUSTOMER_VISIBLE",
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "uvAcknowledgments": uv_acks,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1216,7 +1219,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
                 "beneficiary": case.beneficiary_name,
                 "account": case.beneficiary_account,
                 "bank": case.bank_name,
-                "apo_state": "SPENDABLE",
+                "apo_state": "NOT_EVIDENCED",
                 "visibility": "CUSTOMER_VISIBLE",
                 "uv_acknowledgments": len(uv_acks),
                 "status": case.status.value,
@@ -1425,7 +1428,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "authentication_chain": [
                 level.value for level in self.authentication_chain
             ],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         self.results["symbolic_genesis_completed"] = True
@@ -1491,7 +1494,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "uv_variants": [variant.value for variant in self.uv_variants],
             "signatories": SIGNATORIES,
             "cases": [asdict(case) for case in self.dynamics_cases],
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
         }
 
         summary_file = os.path.join(

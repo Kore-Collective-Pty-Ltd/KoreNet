@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GLOBAL VISIBILITY INFINITY++ - NO FILTERS
 ==========================================
@@ -340,7 +343,7 @@ class HB777ForensicService:
                 "ledger_type": "SETTLEMENT_POOL",
                 "ledger_id": f"SETTLE-{tx.transaction_id[:8]}",
                 "timestamp": tx.settled_at or tx.created_at,
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             }
         )
 
@@ -351,7 +354,7 @@ class HB777ForensicService:
                 "ledger_type": "COMMON_LEDGER",
                 "ledger_id": f"CL-{tx.beneficiary.bank_swift or 'INTERNAL'}",
                 "timestamp": tx.posted_at or tx.created_at,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             }
         )
 
@@ -428,9 +431,9 @@ class HB777ForensicService:
         if tx.created_at:
             chain.append({"event": "CREATED", "timestamp": tx.created_at})
         if tx.settled_at:
-            chain.append({"event": "SETTLED", "timestamp": tx.settled_at})
+            chain.append({"event": "UNCONFIRMED", "timestamp": tx.settled_at})
         if tx.posted_at:
-            chain.append({"event": "POSTED", "timestamp": tx.posted_at})
+            chain.append({"event": "NOT_POSTED", "timestamp": tx.posted_at})
         if tx.visible_at:
             chain.append({"event": "VISIBLE", "timestamp": tx.visible_at})
 
@@ -1184,7 +1187,7 @@ class PDFReportGenerator:
                 datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
             ],
             ["Total Transactions", str(len(transactions))],
-            ["Pipeline", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+            ["Pipeline", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
             ["System", "KoreNet Global Visibility System"],
             ["Version", "INFINITY++"],
         ]
@@ -1424,7 +1427,7 @@ class PDFReportGenerator:
                             else "N/A"
                         ),
                         (
-                            "CONFIRMED"
+                            "UNCONFIRMED"
                             if all(tx.ull_broadcast.confirmation_status.values())
                             else "PENDING"
                         ),
@@ -1828,7 +1831,7 @@ class GlobalVisibilityInfinityPP:
             "report_files": self.reports_generated,
             "json_outputs": json_outputs,
             "apo_summary": self._get_apo_summary(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         # Save summary

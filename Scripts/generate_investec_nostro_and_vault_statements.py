@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Open Banking Statements - Investec Nostro + Vault
 ==================================================
@@ -122,7 +125,7 @@ INVESTEC_TRANSACTIONS = [
         "swift_ref": "FT25365INV4BVAULT",
         "settlement_type": "T+0",
         "payment_method": "VAULT_TRANSFER",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     },
     {
         "date": datetime(2026, 1, 13, 13, 54, 44, tzinfo=timezone.utc),  # From R20B POP
@@ -138,7 +141,7 @@ INVESTEC_TRANSACTIONS = [
         "swift_ref": "FT26013INV20BNM",
         "settlement_type": "T+0",
         "payment_method": "SARB_RTGS",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     }
 ]
 
@@ -158,7 +161,7 @@ VAULT_TRANSACTIONS = [
         "swift_ref": "FT25365VAULT4BBWM",
         "settlement_type": "T+0",
         "payment_method": "RTGS",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     }
 ]
 

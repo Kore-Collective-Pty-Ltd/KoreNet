@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Create Wells Fargo Operational Account "Kore ops1" — $10B USD
 Linked to Treasury Account WFC-KC-TREASURY-USD-001
@@ -1569,7 +1572,7 @@ class KoreOps1AccountCreator:
             f"  Type:            {KORE_OPS1_ACCOUNT['accountType']} / {KORE_OPS1_ACCOUNT['accountSubType']}",
             f"  Currency:        {KORE_OPS1_ACCOUNT['currency']}",
             f"  Balance:         {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}",
-            f"  Status:          PROVISIONING_DISPATCHED (ACTIVE/SPENDABLE UNCONFIRMED)",
+            f"  Status:          PROVISIONING_DISPATCHED (ACTIVE/NOT_EVIDENCED UNCONFIRMED)",
             "",
             "  TREASURY LINK",
             f"  Treasury Acct:   {TREASURY_ACCOUNT['accountNumber']}",
@@ -1766,7 +1769,7 @@ class KoreOps1AccountCreator:
             ),
             ("Currency", KORE_OPS1_ACCOUNT["currency"]),
             ("Balance", format_currency(KORE_OPS1_ACCOUNT["initialBalance"])),
-            ("Status", "ACTIVE | SPENDABLE | CUSTOMER_FACING_APPROVED"),
+            ("Status", "ACTIVE | NOT_EVIDENCED | CUSTOMER_FACING_APPROVED"),
         ]:
             pdf.cell(60, 6, f"  {k}:", ln=False)
             pdf.cell(130, 6, str(v), ln=True)

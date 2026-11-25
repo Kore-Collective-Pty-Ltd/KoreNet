@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import requests
 
 #!/usr/bin/env python3
@@ -592,8 +595,8 @@ def broadcast_to_ull_and_all_systems_with_apo(
         "targets": ULL_BROADCAST_TARGETS,
         "transferData": transfer_data,
         "apoVisibility": {
-            "targetState": "SPENDABLE",
-            "states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+            "targetState": "NOT_EVIDENCED",
+            "states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
         },
     }
 
@@ -675,7 +678,7 @@ def execute_escrow_settlement_smart_contract(
     return {
         "escrowContractId": escrow_id,
         "timestamp": timestamp.isoformat(),
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "recon": {
             "status": "RECONCILED",
             "reconId": f"RECON-{uuid.uuid4().hex[:8].upper()}",
@@ -689,15 +692,15 @@ def execute_escrow_settlement_smart_contract(
             "deliveryConfirmation": "ALL_DELIVERED",
         },
         "deed": {
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "deedId": f"DEED-{uuid.uuid4().hex[:8].upper()}",
             "executionTimestamp": timestamp.isoformat(),
             "signatories": [s["name"] for s in SIGNATORIES],
         },
         "origin": {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "originId": f"ORIGIN-{uuid.uuid4().hex[:8].upper()}",
-            "sourceVerification": "CONFIRMED",
+            "sourceVerification": "UNCONFIRMED",
             "sourceVault": "KORE_COLLECTIVE_TREASURY",
         },
         "proofOfFunds": {
@@ -710,7 +713,7 @@ def execute_escrow_settlement_smart_contract(
         },
         "settlement": {
             "mode": "T+0_REAL_TIME",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "settlementId": f"SETTLE-{uuid.uuid4().hex[:8].upper()}",
             "ncdIssued": ncd_data["ncdNumber"],
             "isin": ncd_data["isin"],
@@ -796,12 +799,12 @@ def broadcast_credit_line() -> Dict[str, Any]:
         "broadcast": {
             "status": "BROADCAST_COMPLETE",
             "targets": ULL_BROADCAST_TARGETS,
-            "instructionToPost": "CONFIRMED",
-            "postingStatus": "POSTED",
+            "instructionToPost": "UNCONFIRMED",
+            "postingStatus": "NOT_POSTED",
         },
         "visibility": {
             "global": True,
-            "apoStatus": "SPENDABLE",
+            "apoStatus": "NOT_EVIDENCED",
             "totalitySovereign": True,
         },
     }
@@ -1130,7 +1133,7 @@ def generate_treasury_account_confirmation_pdf(
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 9)
     c.drawString(
-        40, y - 35, "VISIBLE: Yes | DEPENDABLE: Yes | AVAILABLE: Yes | SPENDABLE: Yes"
+        40, y - 35, "VISIBLE: Yes | DEPENDABLE: Yes | AVAILABLE: Yes | NOT_EVIDENCED: Yes"
     )
     c.drawString(
         40, y - 50, "Global Visibility: ENABLED | Totality Sovereign Visibility: ACTIVE"
@@ -1147,7 +1150,7 @@ def generate_treasury_account_confirmation_pdf(
     c.drawCentredString(
         width / 2,
         y - 20,
-        f"TRANSFER CONFIRMED - FUNDS ON {bank_config['bank_name'].upper()} BALANCE SHEET",
+        f"TRANSFER UNCONFIRMED - FUNDS ON {bank_config['bank_name'].upper()} BALANCE SHEET",
     )
 
     # Footer
@@ -1271,7 +1274,7 @@ def generate_deep_route_trace_pdf(
     c.drawString(30, y - 54, f"ISIN: {ncd_data['isin']}")
     c.drawString(30, y - 66, f"Clearstream ID: {ncd_data['clearstreamId']}")
     c.drawString(
-        30, y - 78, f"APO Status: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+        30, y - 78, f"APO Status: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"
     )
 
     y = y - 100
@@ -1307,11 +1310,11 @@ def generate_deep_route_trace_pdf(
             f"6. Amount: {format_amount(bank_config['amount'], bank_config['currency'])}",
         )
         c.drawString(
-            30, y - 122, f"7. Status: DELIVERED VIA CORRESPONDENT - FOR FURTHER CREDIT"
+            30, y - 122, f"7. Status: UNVERIFIED VIA CORRESPONDENT - FOR FURTHER CREDIT"
         )
         c.drawString(30, y - 134, f"8. NCD Reference: {ncd_data['ncdNumber']}")
         c.drawString(30, y - 146, f"9. Clearstream: {ncd_data['clearstreamId']}")
-        c.drawString(30, y - 158, f"10. APO Visibility: GLOBALLY VISIBLE & SPENDABLE")
+        c.drawString(30, y - 158, f"10. APO Visibility: GLOBALLY VISIBLE & NOT_EVIDENCED")
     else:
         c.drawString(
             30,
@@ -1329,7 +1332,7 @@ def generate_deep_route_trace_pdf(
         c.drawString(30, y - 98, f"5. Status: ON BALANCE SHEET - FULL CONTROL")
         c.drawString(30, y - 110, f"6. NCD Reference: {ncd_data['ncdNumber']}")
         c.drawString(30, y - 122, f"7. Clearstream: {ncd_data['clearstreamId']}")
-        c.drawString(30, y - 134, f"8. APO Visibility: GLOBALLY VISIBLE & SPENDABLE")
+        c.drawString(30, y - 134, f"8. APO Visibility: GLOBALLY VISIBLE & NOT_EVIDENCED")
 
     # Footer
     c.setFillColorRGB(0.5, 0.5, 0.5)
@@ -1496,7 +1499,7 @@ def execute_single_bank_transfer(
             "account_confirmation": account_conf_pdf,
             "deep_route_trace": route_trace_pdf,
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": timestamp.isoformat(),
     }
 

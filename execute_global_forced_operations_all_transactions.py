@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Global Forced Operations - ALL Transactions
 ====================================================
@@ -1268,7 +1271,7 @@ class GlobalForcedOperationsOrchestrator:
             "successful": successful,
             "skipped": skipped,
             "operations_results": [asdict(r) for r in operations_results],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def execute_global(

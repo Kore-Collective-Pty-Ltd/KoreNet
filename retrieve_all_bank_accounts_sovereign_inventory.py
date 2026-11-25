@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Bank Account Inventory — Full Sovereign Stack + Biometrics
 =========================================================================
@@ -2215,19 +2218,19 @@ def generate_bank_pdf(bank_id: str, bank_data: Dict, output_dir: str) -> str:
         [
             "LICK Sovereign Stack",
             f"{len(ALL_LICK_VARIANTS)} variants",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(ALL_LICK_VARIANTS[:8]) + "...",
         ],
         [
             "UV (Universal Visibility)",
             f"{len(ALL_UV_MODES)} modes",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(ALL_UV_MODES[:5]) + "...",
         ],
         [
             "Biometric Multi-Factor",
             f"{len(BIOMETRIC_METHODS)} methods",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(BIOMETRIC_METHODS),
         ],
         ["Quantum Handshake", "QU.E.S.T-v1.0.0", "ACTIVE", "Entangled key exchange"],

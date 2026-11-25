@@ -236,6 +236,14 @@ _W12_CLAIMED = {
     "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
     "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
     "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
 }
 _W12_STRONG_CTX = _w12_re.compile(
     r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
@@ -243,7 +251,7 @@ _W12_STRONG_CTX = _w12_re.compile(
     r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
 )
 _W12_NOTE = (
-    "locally generated artifact — asserted outcome relabelled by W13 de-"
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
     "fabrication pass; no rail/ledger/beneficiary evidence exists "
     "(canonicalEvidenceClass=None)"
 )
@@ -252,69 +260,303 @@ _W12_NOTE = (
 def _w12_defabricate(obj, _path=""):
     """Recursively relabel fabricated payment-outcome claims in artifacts.
 
-    Non-mutating: returns the original object untouched when nothing needs
-    relabelling, otherwise a rebuilt copy with honest labels + truthNote.
     ``_path`` is the chain of ancestor dict keys only (never sibling keys),
     so money-context detection reflects where the claim sits in the artifact
-    tree, not unrelated top-level sections.
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
     """
     if isinstance(obj, dict):
         money_ctx = bool(_W12_STRONG_CTX.search(_path))
-        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         changed = False
-        new = {}
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
         for k, v in obj.items():
             if isinstance(v, str) and v.upper() in claimed_upper:
                 ku = str(k).lower()
                 vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
                 outcome_key = any(
                     t in ku for t in (
                         "status", "state", "outcome", "result", "posting",
                         "apo", "gpi", "desk", "finality", "settlement",
                     )
                 )
-                nv = None
                 if vu in ("POSTED",):
-                    nv = "NOT_POSTED"
+                    obj[k] = "NOT_POSTED"
+                    changed = True
                 elif vu in ("SPENDABLE",):
-                    nv = "NOT_EVIDENCED"
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
                 elif vu in ("RELEASED",):
-                    nv = "RELEASE_UNCONFIRMED"
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
                 elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
-                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE"):
-                    nv = "UNCONFIRMED_NOT_EVIDENCED"
-                elif vu in ("CREDITED", "CONFIRMED"):
-                    nv = "UNCONFIRMED"
-                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE"):
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
                     # Generic step bookkeeping is left alone unless the claim
                     # sits under a money-movement subtree AND uses an outcome
-                    # key — local phase COMPLETED stays honest bookkeeping.
-                    if money_ctx and outcome_key:
-                        nv = "NOT_EVIDENCED"
-                if nv is not None and nv != v:
-                    new[k] = nv
-                    changed = True
-                else:
-                    new[k] = v
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
             elif isinstance(v, (dict, list)):
-                nv = _w12_defabricate(v, _path + "|" + str(k))
-                new[k] = nv
-                if nv is not v:
-                    changed = True
-            else:
-                new[k] = v
+                _w12_defabricate(v, _path + "|" + str(k))
         if changed:
-            new.setdefault("truthNote", _W12_NOTE)
+            obj.setdefault("truthNote", _W12_NOTE)
             if not _path:
-                new["canonicalEvidenceClass"] = None
-            return new
+                obj.setdefault("canonicalEvidenceClass", None)
         return obj
     if isinstance(obj, list):
-        out = [_w12_defabricate(item, _path) for item in obj]
-        if any(n is not o for n, o in zip(out, obj)):
-            return out
+        for item in obj:
+            _w12_defabricate(item, _path)
         return obj
     return obj
+
+# ---------------------------------------------------------------------------
+# W14-SUBPROCESS - guarded CLI/subprocess money-dispatch surface.
+# ``_w12_run`` is a drop-in ``subprocess.run`` replacement: argv is classified
+# BEFORE dispatch and money-moving transports (grpcurl ``-d`` RPC calls,
+# kubectl exec remote curl/wget/dotnet/python dispatch, direct curl/wget POSTs
+# to payment endpoints, bitcoin-cli send*, sibling money-script invocations)
+# are claimed on (endpoint, stable instruction digest) via PaymentGuard and
+# finished acknowledged|rejected|indeterminate AFTER. Non-money commands
+# (kubectl get/describe/secret reads, port-forwards, package installs, auth
+# endpoints, Get*/List*/report RPCs, file writes, psql, balance/status
+# queries, doc/trace generators) pass straight through to subprocess.run.
+# Non-zero returncode / transport exception -> INDETERMINATE (reconcile,
+# never auto-resubmit); duplicate -> fail closed.
+# ---------------------------------------------------------------------------
+_w12_RUN_URL = _w12_re.compile(r"https?://[^\"'\s)\\]+|[a-zA-Z0-9.-]+:\d{2,5}/[A-Za-z0-9_./~%\-]*")
+_w12_RUN_PATH_MONEY = _w12_re.compile(
+    r"(?i)(transfer|payment|settle|liquidity|vault|forced-credit|execute|"
+    r"disburse|payout|remit|nostro|bitcoin|validator|trc20|erc20|release|"
+    r"drawdown|swift|wise|pacs|mt\d{3}|samos|kip|escrow|treasury|card|"
+    r"bridge|lick|/v1/)"
+)
+_w12_RUN_PATH_PASS = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status|"
+    r"/version|/api/version)"
+)
+_w12_RPC_READ = _w12_re.compile(
+    r"(?i)^(get|list|describe|balance|status|health|ping|query|fetch|read|"
+    r"view|check|estimate|decode|generate|report|notify|audit|trace|"
+    r"snapshot|probe)"
+)
+_w12_RPC_MONEY = _w12_re.compile(
+    r"(?i)(execute|process|send|transfer|release|dissolve|settle|submit|"
+    r"initiate|move|withdraw|pay|dispatch|apply|create|register|provision|"
+    r"sync|resync|kip|fund|charge|debit|credit|mint|issue|broadcast|"
+    r"anchor|approve|confirm|cancel|reverse|block|unblock|hold|capture|"
+    r"void|refund|chargeback|post|put|patch|update|delete|remove|add|set|"
+    r"enable|disable|activate|deactivate|open|close|lock|unlock|freeze|"
+    r"unfreeze|seize|forfeit|escheat|abandon|claim|redeem|exercise|"
+    r"convert|swap|bridge|wrap|unwrap|stake|unstake|delegate|undelegate|"
+    r"vote|propose|elect|appoint|nominate|designate|assign|allocate|"
+    r"distribute|dividend|interest|accrue|amortize|depreciate|appreciate)"
+)
+
+
+def _w12_run_text(argv):
+    if isinstance(argv, (list, tuple)):
+        return " ".join(str(a) for a in argv)
+    if isinstance(argv, (bytes, bytearray)):
+        try:
+            return bytes(argv).decode("utf-8", "replace")
+        except Exception:
+            return ""
+    return str(argv)
+
+
+def _w12_urls_money(t):
+    for m in _w12_RUN_URL.finditer(t):
+        u = m.group(0)
+        if _w12_RUN_PATH_PASS.search(u):
+            continue
+        if _w12_RUN_PATH_MONEY.search(u):
+            return True
+    return False
+
+
+def _w12_is_money_argv(argv):
+    t = _w12_run_text(argv)
+    low = t.lower()
+    if not t.strip():
+        return False
+    # --- grpcurl ---
+    if "grpcurl" in low:
+        has_payload = bool(_w12_re.search(r"(^|\s)(-d|--data|--data-raw)(\s|=|$)", low))
+        meth = ""
+        for tok in reversed(t.replace("\n", " ").split()):
+            tok = tok.strip("\"'(),")
+            if not tok or tok.startswith("-"):
+                continue
+            if "/" in tok:
+                cand = tok.split("/")[-1]
+            elif "." in tok and tok[0].islower():
+                cand = tok.split(".")[-1]
+            else:
+                continue
+            if cand and cand[0].isupper():
+                meth = cand
+                break
+        if meth:
+            if _w12_RPC_READ.match(meth):
+                return False
+            if _w12_RPC_MONEY.search(meth):
+                return True
+        return bool(has_payload)
+    # --- bitcoin-cli ---
+    if "bitcoin-cli" in low:
+        if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|\bsend\b", low) and not _w12_re.search(
+            r"getbalance|gettransaction|getnewaddress|estimate|getblock|decoderaw|getwalletinfo|listunspent|getaddressinfo|verifymessage", low
+        ):
+            return True
+        return False
+    # --- kubectl / aks remote command ---
+    if "kubectl" in low or "command invoke" in low:
+        # remote file writes / reads / chmod are not dispatch
+        if _w12_re.search(r"cat\s*>|cat\s*<<|cat\s+/|chmod\s|mkdir\s|tee\s", low):
+            return False
+        strong = bool(
+            _w12_re.search(
+                r"curl\b[^|;]*(--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s)|"
+                r"wget\b[^|;]*(--post|--method=POST|--body-data|--post-file)|"
+                r"dotnet\b[^|;]*(transfer|vault\s+(release|dissolve|release-funds)|release-funds|drawdown|execute-nostro|nostro|settle)|"
+                r"dotnet\s+script\b|"
+                r"python3?\s+/tmp/[A-Za-z0-9_.-]*|"
+                r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b|"
+                r"sendtoaddress|sendmany|sendwithcomment",
+                low,
+            )
+        )
+        if _w12_re.search(r"psql|pg_isready|kubectl\s+(get|describe|logs|top|version|config|auth|port-forward|cp|wait|rollout|diff|apply|delete|label|annotate|scale|patch|create\s+ns)|jsonpath|-o\s+(json|yaml|name|wide)|grep\s", low) and not strong:
+            return False
+        # positive dispatch signatures
+        if _w12_re.search(r"curl\b", low) and _w12_re.search(r"--data|-d\s|-d'|-d\"|-X\s*POST|-X\s*PUT|-X\s*PATCH|--post|-T\s|--post-file|--method=POST|--body-data", low):
+            return _w12_urls_money(t) or True
+        if _w12_re.search(r"wget\b", low) and _w12_re.search(r"--post|--method=POST|--body-data|--post-file", low):
+            return True
+        if _w12_re.search(r"dotnet\s+script\b", low):
+            return True
+        if _w12_re.search(r"dotnet\b", low) and _w12_re.search(r"transfer|vault\s+(release|dissolve|release-funds)|release-funds|drawdown|execute-nostro|nostro|settle", low):
+            return True
+        if _w12_re.search(r"python3?\s+/tmp/[A-Za-z0-9_.-]*", low):
+            return bool(_w12_re.search(r"transfer|payment|settle|release|dispatch|execute|remit|payout|wire|fund", low)) and not _w12_re.search(r"jwt|token|gen_|sign|cert|report|trace|doc|balance|query|status|health", low)
+        if _w12_re.search(r"/[A-Za-z0-9_.-]*(transfer|payment|settle|release|dispatch|execute)\.(py|sh|cs)\b", low):
+            return True
+        if _w12_re.search(r"sendtoaddress|sendmany|sendwithcomment", low):
+            return True
+        return False
+    # --- direct curl / wget ---
+    if _w12_re.search(r"\bcurl\b", low):
+        if _w12_re.search(r"-X\s*(POST|PUT|PATCH)|--data|-d\s|-d'|-d\"|--post|-T\s|--upload|-F\s", low):
+            return _w12_urls_money(t)
+        return False
+    if _w12_re.search(r"\bwget\b", low):
+        return bool(_w12_re.search(r"--post|--method=POST|--body-data|--post-file", low)) and _w12_urls_money(t)
+    # --- sibling python script dispatch ---
+    if _w12_re.search(r"\.py\b", t) and _w12_re.search(r"python", low):
+        m = _w12_re.search(r"[A-Za-z0-9_./\\-]+\.py", t)
+        if m:
+            name = m.group(0).replace("\\", "/").split("/")[-1].lower()
+            if _w12_re.search(r"trace|pdf|doc|report|generate_|signer|jwt|token|notariz|probe|audit|verify|check|status|balance|query|mint|envelope|approval", name):
+                return False
+            return bool(_w12_re.search(r"payment|transfer|settle|execute|resync|release|dispatch|process|transmit|send_|remit|payout|wire|fund|credit|debit|escrow|vault|kip", name))
+    # --- dotnet local tool ---
+    if "dotnet" in low:
+        return bool(_w12_re.search(r"transfer|vault\s+(release|dissolve)|settle|payment|release-funds|drawdown|script\s+/tmp", low)) and not _w12_re.search(r"signer|jwt|gen_|cert", low)
+    return False
+
+
+def _w12_run_endpoint(argv):
+    t = _w12_run_text(argv)
+    low = t.lower()
+    m = _w12_re.search(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*/[A-Z][A-Za-z0-9_]*", t)
+    if not m:
+        m = _w12_re.search(r"[a-z][A-Za-z0-9_.]*\.[A-Z][A-Za-z0-9_]*\s*$", t)
+    if m and "grpcurl" in low:
+        return "grpc:" + m.group(0)[:120]
+    if "kubectl" in low or "command invoke" in low:
+        m = _w12_RUN_URL.search(t)
+        if m:
+            return "kubectl-exec:" + m.group(0).split("?")[0][:120]
+        m = _w12_re.search(r"(--\s+|python3?\s+|dotnet\s+|/tmp/|/var/|/app/|sh\s+-c\s+|bash\s+-c\s+)([^\s|;&]+)", t)
+        return "kubectl-exec:" + (m.group(0)[:120] if m else "remote")
+    if "bitcoin-cli" in low:
+        m = _w12_re.search(r"(sendtoaddress|sendmany|sendwithcomment|fundrawtransaction|getbalance|gettransaction|send|listunspent|getnewaddress)", low)
+        return "bitcoin-cli:" + (m.group(1) if m else "rpc")
+    if _w12_re.search(r"\bcurl\b", low):
+        m = _w12_RUN_URL.search(t)
+        if m:
+            return "curl:" + m.group(0).split("?")[0][:120]
+        return "curl:dispatch"
+    if _w12_re.search(r"\.py\b", t):
+        m = _w12_re.search(r"[A-Za-z0-9_./\\-]+\.py", t)
+        if m:
+            return "subprocess:" + m.group(0).replace("\\", "/").split("/")[-1][:120]
+    return "cli-dispatch"
+
+
+def _w12_run(argv, **run_kwargs):
+    """subprocess.run drop-in: PaymentGuard claim/finish for money argv.
+
+    Non-money argv passes through to subprocess.run untouched. Money argv is
+    claimed BEFORE dispatch on (endpoint, stable instruction digest) and
+    finished acknowledged|rejected|indeterminate AFTER; rc!=0 or transport
+    exception -> INDETERMINATE (reconcile, never auto-resubmit).
+    """
+    import subprocess as _w12_sp
+
+    if not _w12_is_money_argv(argv):
+        return _w12_sp.run(argv, **run_kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _endpoint = _w12_run_endpoint(argv)
+    _pid = _w12_pid(_endpoint, _site, argv)
+    _instruction = {
+        "endpoint": _endpoint,
+        "site": _site,
+        "argv": _w12_stable(_w12_parse_body(argv)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w14-cli-dispatch")
+    try:
+        _res = _w12_sp.run(argv, **run_kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _rc = getattr(_res, "returncode", None)
+    if _rc == 0:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail="rc=0")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"rc={_rc}")
+    return _res
+
+
 
 AMOUNT = 19000000.00
 CURRENCY = "USD"
@@ -460,7 +702,7 @@ def execute_emirates_payment():
 
     try:
         print(f"\n  Executing gRPC call...")
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        result = _w12_run(cmd, capture_output=True, text=True, timeout=180)
 
         print(f"\n  Return code: {result.returncode}")
 

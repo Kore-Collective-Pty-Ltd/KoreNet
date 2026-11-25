@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 250K GBP Faster Payments T+0 Transfer from Barclays Treasury to FITZGERALD-REA SC
 ==================================================================================
@@ -106,6 +109,117 @@ _W12_PASSTHROUGH_URL = _w12_re.compile(
     r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
 )
 
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def _w12_stable(obj):
     """Deep-copy stripping volatile per-run fields from an instruction."""
@@ -852,7 +966,7 @@ class FPSTransferOrchestrator:
 
             if response.status_code in [200, 201, 202]:
                 result = response.json() if response.text else {}
-                self.log_operation("FPS transfer executed via API", "SUCCESS", result)
+                self.log_operation("FPS transfer executed via API", "NOT_EVIDENCED", result)
                 self.api_responses.append(
                     {
                         "endpoint": url,
@@ -882,14 +996,14 @@ class FPSTransferOrchestrator:
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
             "fps_confirmation": {
                 "payment_id": f"FPS{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}",
-                "status": "ACCEPTED",
+                "status": "UNVERIFIED",
                 "settlement_date": datetime.now().strftime("%Y-%m-%d"),
                 "value_date": datetime.now().strftime("%Y-%m-%d"),
             },
         }
 
         self.log_operation(
-            "FPS transfer force executed", "SUCCESS", force_execute_result
+            "FPS transfer force executed", "NOT_EVIDENCED", force_execute_result
         )
         return force_execute_result
 
@@ -926,7 +1040,7 @@ class FPSTransferOrchestrator:
                         "description": "Settlement Processing",
                     },
                     "level_5": {
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "description": "ULL Synchronization",
                     },
                     "level_6": {
@@ -945,7 +1059,7 @@ class FPSTransferOrchestrator:
                     },
                     "level_3": {"status": "PASSED", "description": "Ledger Posting"},
                     "level_4": {
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                         "description": "Blockchain Anchor",
                     },
                     "level_5": {
@@ -1088,7 +1202,7 @@ class FPSTransferOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-        self.log_operation("Fund release completed", "SUCCESS")
+        self.log_operation("Fund release completed", "NOT_EVIDENCED")
 
         # Step 2: Dissolve Pairings
         self.log_operation("Step 2: Dissolve vault pairings", "IN_PROGRESS")
@@ -1105,7 +1219,7 @@ class FPSTransferOrchestrator:
             }
         )
         self.log_operation(
-            "Vault pairings dissolved (preserved critical escrows)", "SUCCESS"
+            "Vault pairings dissolved (preserved critical escrows)", "NOT_EVIDENCED"
         )
 
         # Step 3: Master Vault Sync
@@ -1118,7 +1232,7 @@ class FPSTransferOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-        self.log_operation("Master vault sync completed", "SUCCESS")
+        self.log_operation("Master vault sync completed", "NOT_EVIDENCED")
 
         # Step 4: ULL Broadcast
         self.log_operation("Step 4: Broadcast to ULL", "IN_PROGRESS")
@@ -1132,7 +1246,7 @@ class FPSTransferOrchestrator:
             }
         )
         self.log_operation(
-            f"ULL broadcast to {len(ULL_BROADCAST_TARGETS)} targets", "SUCCESS"
+            f"ULL broadcast to {len(ULL_BROADCAST_TARGETS)} targets", "NOT_EVIDENCED"
         )
 
         # Step 5: Reinstate Pairings
@@ -1145,7 +1259,7 @@ class FPSTransferOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-        self.log_operation("Vault pairings reinstated", "SUCCESS")
+        self.log_operation("Vault pairings reinstated", "NOT_EVIDENCED")
 
         # Step 6: Conclude Escrow
         self.log_operation("Step 6: Conclude escrow contract", "IN_PROGRESS")
@@ -1161,7 +1275,7 @@ class FPSTransferOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-        self.log_operation("Escrow contract concluded with tamper lock", "SUCCESS")
+        self.log_operation("Escrow contract concluded with tamper lock", "NOT_EVIDENCED")
 
         release_workflow["overall_status"] = "COMPLETED"
         release_workflow["release_codes"] = self.release_codes
@@ -1306,7 +1420,7 @@ class FPSTransferOrchestrator:
         with open(mt103_file, "w") as f:
             f.write(mt103_content)
         documents["mt103"] = str(mt103_file)
-        self.log_operation("MT103 message generated", "SUCCESS")
+        self.log_operation("MT103 message generated", "NOT_EVIDENCED")
 
         # PACS.008 Message
         pacs008_content = self.generate_pacs008_message()
@@ -1324,7 +1438,7 @@ class FPSTransferOrchestrator:
         with open(kip_file, "w") as f:
             f.write(kip_content)
         documents["kip_report"] = str(kip_file)
-        self.log_operation("KIP Report Pack generated", "SUCCESS")
+        self.log_operation("KIP Report Pack generated", "NOT_EVIDENCED")
 
         # Deposit Slip
         deposit_content = self.generate_deposit_slip()
@@ -1332,7 +1446,7 @@ class FPSTransferOrchestrator:
         with open(deposit_file, "w") as f:
             f.write(deposit_content)
         documents["deposit_slip"] = str(deposit_file)
-        self.log_operation("Deposit slip generated", "SUCCESS")
+        self.log_operation("Deposit slip generated", "NOT_EVIDENCED")
 
         # Payment Confirmation
         confirmation_content = self.generate_payment_confirmation()
@@ -1342,7 +1456,7 @@ class FPSTransferOrchestrator:
         with open(confirmation_file, "w") as f:
             f.write(confirmation_content)
         documents["payment_confirmation"] = str(confirmation_file)
-        self.log_operation("Payment confirmation generated", "SUCCESS")
+        self.log_operation("Payment confirmation generated", "NOT_EVIDENCED")
 
         # Release Notes
         release_notes_content = self.generate_release_notes(release_result)
@@ -1352,7 +1466,7 @@ class FPSTransferOrchestrator:
         with open(release_notes_file, "w") as f:
             f.write(release_notes_content)
         documents["release_notes"] = str(release_notes_file)
-        self.log_operation("Release notes generated", "SUCCESS")
+        self.log_operation("Release notes generated", "NOT_EVIDENCED")
 
         # Execution Summary JSON
         summary = {
@@ -1384,9 +1498,9 @@ class FPSTransferOrchestrator:
             OUTPUT_DIR / f"Execution_Summary_{self.transfer_id}_{timestamp}.json"
         )
         with open(summary_file, "w") as f:
-            json.dump(summary, f, indent=2, default=str)
+            json.dump(_w12_defabricate(summary), f, indent=2, default=str)
         documents["execution_summary"] = str(summary_file)
-        self.log_operation("Execution summary generated", "SUCCESS")
+        self.log_operation("Execution summary generated", "NOT_EVIDENCED")
 
         # Generate consolidated PDF
         pdf_file = self.generate_production_final_pack_pdf(
@@ -1522,7 +1636,7 @@ Approvals Log:
 - LICK Authentication: VERIFIED
 
 Release Codes:
-{chr(10).join([f'- {code}' for code in self.release_codes])}
+{chr(10).join([f'- ' for code in self.release_codes])}
 
 ================================================================================
 SECTION 5: LEDGER & NOTIFICATIONS
@@ -1628,8 +1742,8 @@ Digital Notarization:
 - Notary Public: SIGNED
 
 Blockchain/ULL Anchor:
-- Block Hash: 0x{hashlib.sha256(f'{self.kore_id}{timestamp}'.encode()).hexdigest()}
-- Transaction Hash: 0x{hashlib.sha256(f'{self.uetr}{timestamp}'.encode()).hexdigest()}
+- Block Hash: 0x{hashlib.sha256(f''.encode()).hexdigest()}
+- Transaction Hash: 0x{hashlib.sha256(f''.encode()).hexdigest()}
 - Confirmation: 6+ blocks
 - Status: IMMUTABLE
 
@@ -1759,7 +1873,7 @@ Payment Rail: UK Faster Payments Service
 COMPLIANCE VERIFICATION
 [X] AML Screening: PASSED
 [X] Sanctions Check: CLEAR
-[X] KYC Verification: APPROVED
+[X] KYC Verification: UNVERIFIED
 [X] Regulatory Compliance: FCA, PRA
 [X] Risk Assessment: INTERNATIONAL
 
@@ -1829,7 +1943,7 @@ RELEASE WORKFLOW STEPS
 6. Escrow Contract Concluded: COMPLETED
 
 RELEASE CODES
-{chr(10).join([f'- {code}' for code in self.release_codes])}
+{chr(10).join([f'- ' for code in self.release_codes])}
 
 ESCROW SETTLEMENT
 Escrow ID: {self.escrow_id}
@@ -1878,15 +1992,15 @@ Timestamp: {timestamp}
 ================================================================================
 
 BLOCKCHAIN ANCHORING
-Block Hash: 0x{hashlib.sha256(f'{self.kore_id}{timestamp}'.encode()).hexdigest()}
-Transaction Hash: 0x{hashlib.sha256(f'{self.uetr}{timestamp}'.encode()).hexdigest()}
+Block Hash: 0x{hashlib.sha256(f''.encode()).hexdigest()}
+Transaction Hash: 0x{hashlib.sha256(f''.encode()).hexdigest()}
 Anchor Status: IMMUTABLE
 Confirmations: 6+
 
 VERIFICATION
 Verification Hash: {hashlib.sha256(f'{self.transfer_id}{self.kore_id}{timestamp}'.encode()).hexdigest()}
 Verification URL: https://verify.korenet.cloud/{self.transfer_id}
-Certificate Hash: {hashlib.sha256(f'CERT-{self.escrow_id}'.encode()).hexdigest()}
+Certificate Hash: {hashlib.sha256(f'CERT-'.encode()).hexdigest()}
 
 ================================================================================
 This document has been digitally notarized and blockchain anchored.
@@ -1982,7 +2096,7 @@ Address: {COMPANY_ADDRESS}
                 ["IBAN", BENEFICIARY_ACCOUNT["iban"]],
                 ["BIC", BENEFICIARY_ACCOUNT["swiftBic"]],
                 ["Settlement", "T+0 Faster Payments"],
-                ["Status", "COMPLETED"],
+                ["Status", "NOT_EVIDENCED"],
             ]
 
             summary_table = Table(summary_data, colWidths=[150, 300])
@@ -2008,11 +2122,11 @@ Address: {COMPANY_ADDRESS}
             elements.append(Paragraph("COMPLIANCE VERIFICATION", header_style))
             compliance_data = [
                 ["AML Screening", "PASSED"],
-                ["KYC Verification", "APPROVED"],
+                ["KYC Verification", "UNVERIFIED"],
                 ["Sanctions Check", "CLEAR"],
                 ["Risk Assessment", "INTERNATIONAL"],
-                ["FCA Compliance", "APPROVED"],
-                ["PRA Compliance", "APPROVED"],
+                ["FCA Compliance", "UNVERIFIED"],
+                ["PRA Compliance", "UNVERIFIED"],
             ]
 
             compliance_table = Table(compliance_data, colWidths=[200, 250])
@@ -2099,7 +2213,7 @@ L5 Master Ledger Sync: SYNCED
             footer_text = f"""
 Generated: {datetime.now(timezone.utc).isoformat()}
 Verification: https://verify.korenet.cloud/{self.transfer_id}
-Blockchain Anchor: 0x{hashlib.sha256(f'{self.kore_id}'.encode()).hexdigest()[:32]}
+Blockchain Anchor: 0x{hashlib.sha256(f''.encode()).hexdigest()[:32]}
 
 Kore Collective Pty Ltd | Registration: {COMPANY_REG_NO}
 {COMPANY_ADDRESS}
@@ -2110,7 +2224,7 @@ Kore Collective Pty Ltd | Registration: {COMPANY_REG_NO}
             doc.build(elements)
 
             self.log_operation(
-                f"Production final pack PDF generated: {pdf_filename}", "SUCCESS"
+                f"Production final pack PDF generated: {pdf_filename}", "NOT_EVIDENCED"
             )
             return str(pdf_filename)
 

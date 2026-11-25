@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Real Sunnex 25M USD Level 4/5 Deep Ledger Trace PDF with UETR and TRN
 Comprehensive trace documentation for Stanbic Uganda payment
@@ -82,7 +85,7 @@ class AlphaRefinery25MLevel45TraceGenerator:
                     "level4_advanced_analysis": {
                         "blockchain_verification": {
                             "transaction_hash": f"0x{int(time.time()):x}",
-                            "immutable_record": "VERIFIED",
+                            "immutable_record": "UNVERIFIED",
                         }
                     },
                 }
@@ -162,7 +165,7 @@ class AlphaRefinery25MLevel45TraceGenerator:
                     "quantum_audit_trail": {
                         "immutable_quantum_logging": "ENABLED",
                         "quantum_timestamping": "ACTIVE",
-                        "post_quantum_signatures": "VERIFIED",
+                        "post_quantum_signatures": "UNVERIFIED",
                         "quantum_key_distribution": "SECURE",
                     },
                 },

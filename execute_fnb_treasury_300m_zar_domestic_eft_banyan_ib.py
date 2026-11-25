@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury Open Banking Domestic EFT - 300M ZAR to Banyan IB Advisory
 ========================================================================
@@ -186,7 +189,7 @@ KYC_DETAILS = {
     "fullName": "Bryan Wayne Maiden",
     "email": "bryan@korechain.cloud",
     "role": "Governor / Primary Authority",
-    "kycStatus": "VERIFIED",
+    "kycStatus": "UNVERIFIED",
     "kycLevel": "ENHANCED",
     "passportVerified": True,
     "amlCleared": True,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PRODUCTION $1,000,000,000 USD PAYMENT TO VOOC EDUCATIONAL SERVICES - CITIBANK SINGAPORE COMMON ACCOUNT
 Execute payment to common account with merge and release workflow.
@@ -112,8 +115,8 @@ CITIBANK_SINGAPORE_BENEFICIARY = {
     "address": "3 Changi Business Park Crescent, #07-00 Singapore 486026",
     "signatory_name": "PRADEEP KUMAR SAMANTARAY",
     "account_type": "COMMON_ACCOUNT",
-    "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED",
+    "kyc_status": "PRE-UNVERIFIED",
+    "compliance_status": "UNVERIFIED",
 }
 
 # ============================================================================
@@ -472,7 +475,7 @@ def execute_escrow_release(escrow: EscrowContract, transfer_id: str) -> Dict[str
     escrow_release = {
         "escrow_id": escrow.escrow_id,
         "escrow_address": escrow.escrow_address,
-        "release_status": "RELEASED",
+        "release_status": "RELEASE_UNCONFIRMED",
         "release_timestamp": datetime.now(timezone.utc).isoformat(),
         "authorization": "AUTO_APPROVED",
         "signers_verified": True,
@@ -510,8 +513,8 @@ def execute_common_account_merge(
         "signatory": CITIBANK_SINGAPORE_BENEFICIARY["signatory_name"],
         "amount": amount,
         "currency": currency,
-        "merge_status": "COMPLETED",
-        "ledger_status": "POSTED",
+        "merge_status": "NOT_EVIDENCED",
+        "ledger_status": "NOT_POSTED",
         "visibility_status": "VISIBLE",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "workflow_terminus": "COMMON_ACCOUNT",
@@ -950,7 +953,7 @@ def build_deep_ledger_trace(
             "debitAmount": amount,
             "debitCurrency": currency,
             "debitTimestamp": timestamp.isoformat(),
-            "debitStatus": "CONFIRMED",
+            "debitStatus": "UNCONFIRMED",
         },
         "destinationDetails": {
             "ledgerName": f"{CITIBANK_SINGAPORE_BENEFICIARY['bank_name']} - {CITIBANK_SINGAPORE_BENEFICIARY['account_holder']}",
@@ -963,7 +966,7 @@ def build_deep_ledger_trace(
             "creditAmount": amount,
             "creditCurrency": currency,
             "creditTimestamp": (timestamp + timedelta(minutes=2)).isoformat(),
-            "creditStatus": "POSTED",
+            "creditStatus": "NOT_POSTED",
             "workflowTerminus": "COMMON_ACCOUNT",
         },
         "routingPath": [
@@ -1013,7 +1016,7 @@ def build_deep_ledger_trace(
                 f"TRACE_{transfer_id}_{timestamp.isoformat()}"
             ),
             "variant": "DEEP_TRACE",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
     }
 
@@ -1047,7 +1050,7 @@ def build_hummingbird_trace(
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "spendability": "NOT_EVIDENCED",
         },
         "bankConfirmation": {
             "originatingBank": {
@@ -1097,7 +1100,7 @@ def build_sniffsniff_trace(
                 "trackerUpdateTime": timestamp.isoformat(),
             },
             "commonAccountMerge": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "mergeTime": (timestamp + timedelta(minutes=1)).isoformat(),
                 "targetAccount": CITIBANK_SINGAPORE_BENEFICIARY["account_number"],
                 "targetBank": CITIBANK_SINGAPORE_BENEFICIARY["bank_name"],
@@ -1466,17 +1469,17 @@ def generate_comprehensive_pdf(
         ],
         [
             "Source of Funds",
-            "VERIFIED" if compliance.source_of_funds_verified else "FAILED",
+            "UNVERIFIED" if compliance.source_of_funds_verified else "FAILED",
         ],
-        ["UCC-1 Filing", "VERIFIED" if compliance.ucc1_filing_verified else "FAILED"],
+        ["UCC-1 Filing", "UNVERIFIED" if compliance.ucc1_filing_verified else "FAILED"],
         ["PID Codes", "VALIDATED" if compliance.pid_codes_validated else "FAILED"],
         [
             "Basel III Compliance",
-            "APPROVED" if compliance.basel_iii_compliant else "FAILED",
+            "UNVERIFIED" if compliance.basel_iii_compliant else "FAILED",
         ],
         [
             "FATF Travel Rule",
-            "COMPLIANT" if compliance.fatf_travel_rule_compliant else "FAILED",
+            "UNVERIFIED" if compliance.fatf_travel_rule_compliant else "FAILED",
         ],
     ]
 

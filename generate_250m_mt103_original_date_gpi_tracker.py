@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate 250M USD MT103 with Original Date (November 26, 2025)
 Includes Sovereign LICK signing, comprehensive GPI tracker, and global nostro search
@@ -254,9 +257,9 @@ def generate_gpi_tracker():
                 "total_charges": "0.00 USD",
             },
             "compliance": {
-                "aml_status": "CLEARED",
+                "aml_status": "UNVERIFIED",
                 "sanctions_status": "NO_MATCH",
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "compliance_certificate": f"CC-{ORIGINAL_DATE.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             },
             "authentication": {
@@ -298,7 +301,7 @@ def search_global_nostro():
                 "booking_date": ORIGINAL_DATE.strftime("%Y-%m-%d"),
                 "reference": TRN,
                 "uetr": UETR,
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "counterparty": {
                     "name": BENEFICIARY_NAME,
                     "iban": BENEFICIARY_IBAN,
@@ -321,7 +324,7 @@ def search_global_nostro():
                 "coreledger": "REGISTERED",
                 "koreledger": "REGISTERED",
                 "omniview": "VISIBLE",
-                "global_nostro": "CONFIRMED",
+                "global_nostro": "UNCONFIRMED",
             },
         }
     }
@@ -584,7 +587,7 @@ def add_global_nostro_search_page(elements, styles):
     results_data = [
         ["SEARCH RESULTS"],
         ["Search ID:", gns["search_id"]],
-        ["Found:", "YES - CONFIRMED"],
+        ["Found:", "UNVERIFIED - UNCONFIRMED"],
         ["Match Confidence:", "100%"],
         ["Nostro Accounts Searched:", "47"],
         ["Matching Entries:", "1"],
@@ -621,7 +624,7 @@ def add_global_nostro_search_page(elements, styles):
         ["Value Date:", ORIGINAL_DATE.strftime("%Y-%m-%d")],
         ["Reference:", TRN],
         ["UETR:", UETR],
-        ["Status:", "SETTLED"],
+        ["Status:", "UNCONFIRMED"],
     ]
 
     entry_table = Table(entry_data, colWidths=[2 * inch, 5 * inch])
@@ -651,7 +654,7 @@ def add_global_nostro_search_page(elements, styles):
         ["CoreLedger:", "REGISTERED"],
         ["KoreLedger:", "REGISTERED"],
         ["OmniView:", "VISIBLE"],
-        ["Global Nostro:", "CONFIRMED"],
+        ["Global Nostro:", "UNCONFIRMED"],
     ]
 
     vis_table = Table(vis_data, colWidths=[2 * inch, 5 * inch])
@@ -704,7 +707,7 @@ def add_sovereign_lick_page(elements, styles):
         ["Timestamp:", lick["timestamp"]],
         ["Expires At:", lick["expires_at"]],
         ["Status:", "VALID"],
-        ["Verified:", "YES"],
+        ["Verified:", "UNVERIFIED"],
     ]
 
     lick_table = Table(lick_data, colWidths=[2 * inch, 5 * inch])
@@ -917,8 +920,8 @@ def main():
         ["Original Date:", ORIGINAL_DATE.strftime("%B %d, %Y")],
         ["Settlement:", "T+0"],
         ["LICK Level:", "Sovereign LICK (Level 2)"],
-        ["GPI Status:", "ACSC - SETTLED"],
-        ["Global Nostro:", "CONFIRMED"],
+        ["GPI Status:", "ACSC - UNCONFIRMED"],
+        ["Global Nostro:", "UNCONFIRMED"],
     ]
 
     summary_table = Table(summary_data, colWidths=[2 * inch, 5 * inch])

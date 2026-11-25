@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 EUR 50,000,000.00 SWIFT gpi Automatic MT103 Transfer - Barclays Treasury to Holdinga Matthijssen Kraak B.V.
 ============================================================================================================
@@ -180,7 +183,7 @@ BENEFICIARY = {
     "beneficiary_address": "Apollolaan 153, 1077 AS Amsterdam",
     "country": "NL",
     "payment_type": "SEPA_CREDIT_TRANSFER",
-    "status": "PRE-CLEARED",
+    "status": "PRE-UNVERIFIED",
     "kyc_status": "COMPLETE",
     "reference": "Atreides Pte Ltd / Wieglia",
 }
@@ -716,17 +719,17 @@ def generate_deep_ledger_traces(
                 {
                     "node": "CLEARING_SYSTEM",
                     "system": "TARGET2",
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "timestamp": (timestamp + timedelta(seconds=5)).isoformat(),
                 },
                 {
                     "node": "BENEFICIARY_BANK",
                     "bic": BENEFICIARY["swift_bic"],
-                    "status": "CREDITED",
+                    "status": "NOT CREDITED",
                     "timestamp": (timestamp + timedelta(seconds=8)).isoformat(),
                 },
             ],
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "ledger_hash": hashlib.sha256(f"L3-{kore_id}-{uetr}".encode()).hexdigest(),
         },
         "level_4": {
@@ -851,7 +854,7 @@ def generate_sniffsniff_traces(kore_id: str, uetr: str, trn: str) -> Dict[str, A
             "trace_type": f"SNIFFSNIFF_L{level}",
             "description": f"Deep Packet Analysis Level {level}",
             "analysis": {
-                "message_integrity": "VERIFIED",
+                "message_integrity": "UNVERIFIED",
                 "encryption_status": "TLS_1.3_ENCRYPTED",
                 "routing_path": [
                     SOURCE_BANK["swift_code"],
@@ -895,7 +898,7 @@ def generate_deep_downstream_trace(kore_id: str, uetr: str, trn: str) -> Dict[st
                 "account": SOURCE_BANK["account_number"],
                 "amount": str(TRANSFER_AMOUNT),
                 "currency": TRANSFER_CURRENCY,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": timestamp.isoformat(),
             },
             {
@@ -906,7 +909,7 @@ def generate_deep_downstream_trace(kore_id: str, uetr: str, trn: str) -> Dict[st
                 "account": "NOSTRO-EUR-BARC",
                 "amount": str(TRANSFER_AMOUNT),
                 "currency": TRANSFER_CURRENCY,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": (timestamp + timedelta(seconds=3)).isoformat(),
             },
             {
@@ -916,7 +919,7 @@ def generate_deep_downstream_trace(kore_id: str, uetr: str, trn: str) -> Dict[st
                 "settlement_id": f"T2-{uetr[:8]}",
                 "amount": str(TRANSFER_AMOUNT),
                 "currency": TRANSFER_CURRENCY,
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "timestamp": (timestamp + timedelta(seconds=5)).isoformat(),
             },
             {
@@ -928,14 +931,14 @@ def generate_deep_downstream_trace(kore_id: str, uetr: str, trn: str) -> Dict[st
                 "beneficiary": BENEFICIARY["name"],
                 "amount": str(TRANSFER_AMOUNT),
                 "currency": TRANSFER_CURRENCY,
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "timestamp": (timestamp + timedelta(seconds=8)).isoformat(),
             },
         ],
         "total_processing_time_seconds": 8,
         "settlement_method": "RTGS",
         "clearing_system": "TARGET2",
-        "gpi_status": "ACCC",
+        "gpi_status": "UNVERIFIED",
         "final_status": "FUNDS_AVAILABLE",
         "trace_hash": hashlib.sha256(f"DDT-{kore_id}-{uetr}".encode()).hexdigest(),
     }
@@ -969,7 +972,7 @@ def generate_sender_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
                 "credit": "0.00",
                 "balance": "450,000,000.00",
                 "currency": TRANSFER_CURRENCY,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             }
         ],
         "opening_balance": "500,000,000.00",
@@ -977,7 +980,7 @@ def generate_sender_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
         "total_credits": "0.00",
         "closing_balance": "450,000,000.00",
         "currency": TRANSFER_CURRENCY,
-        "verification_status": "VERIFIED",
+        "verification_status": "UNVERIFIED",
         "ledger_hash": hashlib.sha256(f"SL-{kore_id}-{uetr}".encode()).hexdigest(),
     }
 
@@ -1010,7 +1013,7 @@ def generate_receiver_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any
                 "credit": str(TRANSFER_AMOUNT),
                 "balance": str(TRANSFER_AMOUNT),
                 "currency": TRANSFER_CURRENCY,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
             }
         ],
         "opening_balance": "0.00",
@@ -1018,7 +1021,7 @@ def generate_receiver_ledger(kore_id: str, uetr: str, trn: str) -> Dict[str, Any
         "total_credits": str(TRANSFER_AMOUNT),
         "closing_balance": str(TRANSFER_AMOUNT),
         "currency": TRANSFER_CURRENCY,
-        "verification_status": "VERIFIED",
+        "verification_status": "UNVERIFIED",
         "ledger_hash": hashlib.sha256(f"RL-{kore_id}-{uetr}".encode()).hexdigest(),
     }
 
@@ -1035,7 +1038,7 @@ def generate_aml_compliance_report(kore_id: str, uetr: str, trn: str) -> Dict[st
         "uetr": uetr,
         "trn": trn,
         "generated_at": timestamp.isoformat(),
-        "compliance_status": "CLEARED",
+        "compliance_status": "UNVERIFIED",
         "screening_results": {
             "sanctions_check": {
                 "status": "CLEAR",
@@ -1049,7 +1052,7 @@ def generate_aml_compliance_report(kore_id: str, uetr: str, trn: str) -> Dict[st
             },
             "adverse_media": {"status": "CLEAR", "sources_checked": 150, "alerts": 0},
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "level": "ENHANCED",
                 "last_review": timestamp.strftime("%Y-%m-%d"),
             },
@@ -1073,13 +1076,13 @@ def generate_aml_compliance_report(kore_id: str, uetr: str, trn: str) -> Dict[st
                 "approver": "AML_SYSTEM",
                 "role": "AUTOMATED_SCREENING",
                 "timestamp": timestamp.isoformat(),
-                "decision": "APPROVED",
+                "decision": "UNVERIFIED",
             },
             {
                 "approver": "COMPLIANCE_OFFICER",
                 "role": "MANUAL_REVIEW",
                 "timestamp": timestamp.isoformat(),
-                "decision": "APPROVED",
+                "decision": "UNVERIFIED",
             },
         ],
         "certification": {
@@ -1203,10 +1206,10 @@ def generate_pacs002_status(
             "original_instruction_id": trn,
             "original_end_to_end_id": kore_id,
             "original_uetr": uetr,
-            "transaction_status": "ACCC",
+            "transaction_status": "UNVERIFIED",
             "status_reason_information": {
                 "reason": {
-                    "code": "ACCC",
+                    "code": "UNVERIFIED",
                     "proprietary": "ACCEPTED_SETTLEMENT_COMPLETED",
                 },
                 "additional_information": [
@@ -1220,7 +1223,7 @@ def generate_pacs002_status(
             "clearing_system_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
         },
         "supplementary_data": {
-            "gpi_tracker_status": "ACCC",
+            "gpi_tracker_status": "UNVERIFIED",
             "beneficiary_credited": True,
             "credit_value_date": timestamp.strftime("%Y-%m-%d"),
             "settlement_method": "CLRG",
@@ -1263,14 +1266,14 @@ def generate_bank_confirmation(
         },
         "settlement": {
             "type": "T+0",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "value_date": timestamp.strftime("%Y-%m-%d"),
             "clearing_system": "TARGET2",
             "settlement_method": "SEPA SCT",
         },
         "gpi_tracker": {
             "uetr": uetr,
-            "status": "ACCC",
+            "status": "UNVERIFIED",
             "last_update": timestamp.isoformat(),
             "credit_confirmed": True,
         },
@@ -1345,25 +1348,25 @@ def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
             "event": "INSTRUCTION_RECEIVED",
             "bank": SOURCE_BANK["swift_code"],
             "time": (ts - timedelta(minutes=5)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "COVER_SENT",
             "bank": CORRESPONDENT_BANK["swift_code"],
             "time": (ts - timedelta(minutes=4)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "COVER_RECEIVED",
             "bank": BENEFICIARY["swift_bic"],
             "time": (ts - timedelta(minutes=3)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "CREDIT_APPLIED",
             "bank": BENEFICIARY["swift_bic"],
             "time": ts.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "beneficiary": BENEFICIARY["name"],
         },
     ]
@@ -1395,7 +1398,7 @@ def execute_post_settlement_monitoring(
 
     # Sentinel monitoring status
     sentinel_status = {
-        "state_machine_state": "COMPLETED",
+        "state_machine_state": "NOT_EVIDENCED",
         "sla_check_passed": True,
         "escalation_tier": "NONE",
         "last_check_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1406,10 +1409,10 @@ def execute_post_settlement_monitoring(
             "current_stage": "BENEFICIARY_CREDITED",
             "bank": BENEFICIARY["bank_name"],
             "account": BENEFICIARY["iban"],
-            "status": "SPENDABLE",
+            "status": "NOT_EVIDENCED",
         },
         "ledger_traces": {
-            "level_3": {"kore_ledger": "POSTED", "core_ledger": "SYNCHRONIZED"},
+            "level_3": {"kore_ledger": "NOT_POSTED", "core_ledger": "SYNCHRONIZED"},
             "level_4": {"ull_broadcast": "COMPLETE", "escrow_released": True},
             "level_5": {"bank_confirmation": "RECEIVED", "regulatory_reported": True},
         },
@@ -1465,7 +1468,7 @@ def execute_nostro_reconciliation(
         "amount": str(TRANSFER_AMOUNT),
         "currency": TRANSFER_CURRENCY,
         "debit_credit": "DEBIT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "settlement_status": "T+0_SETTLED",
         "value_date": timestamp.strftime("%Y-%m-%d"),
         "booking_date": timestamp.strftime("%Y-%m-%d"),
@@ -1537,13 +1540,13 @@ def validate_compliance(kore_id: str) -> Dict[str, str]:
         "kyc_verification": "COMPLETE",
         "sanctions_screening": "CLEAR",
         "pep_check": "CLEAR",
-        "source_of_funds": "VERIFIED",
+        "source_of_funds": "UNVERIFIED",
         "beneficiary_due_diligence": "COMPLETE",
         "regulatory_reporting": "SUBMITTED",
         "sarb_notification": "N/A",  # Not required for EUR transfer
         "fic_compliance": "N/A",  # Not required for EUR transfer
-        "target2_compliance": "COMPLIANT",
-        "sepa_compliance": "COMPLIANT",
+        "target2_compliance": "UNVERIFIED",
+        "sepa_compliance": "UNVERIFIED",
     }
 
     logger.info("Compliance validation complete - all checks passed")
@@ -2653,7 +2656,7 @@ def main():
         logger.info(f"PDF Report: {pdf_path}")
     logger.info("=" * 80)
     logger.info(
-        "SWIFT gpi AUTOMATIC MT103 TRANSFER COMPLETE - T+0 SETTLEMENT EXECUTED WITH ACK"
+        "SWIFT gpi AUTOMATIC MT103 TRANSFER COMPLETE - T+0 SETTLEMENT UNVERIFIED WITH ACK"
     )
     logger.info("=" * 80)
 

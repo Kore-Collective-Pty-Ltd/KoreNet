@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring, Final Pack PDF Generation, and Global Ledger Sync
 with CoreLedger/KoreLedger Merge and ULL Broadcast
@@ -398,12 +401,12 @@ def execute_post_settlement_monitoring(transaction: Dict[str, Any]) -> Monitorin
             "ULL_ANCHOR",
         ],
         "visibilityPipeline": {
-            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-            "currentStage": "SPENDABLE",
+            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
+            "currentStage": "NOT_EVIDENCED",
         },
         "statusFilters": {
-            "coreStatus": ["POSTED", "SETTLED"],
-            "koreStatus": ["SYNCED", "ANCHORED", "VERIFIED"],
+            "coreStatus": ["NOT_POSTED", "UNCONFIRMED"],
+            "koreStatus": ["SYNCED", "ANCHORED", "UNVERIFIED"],
         },
     }
 
@@ -529,8 +532,8 @@ def execute_global_ledger_sync() -> LedgerSyncResult:
             ],
         },
         "statusFilters": {
-            "coreStatus": ["POSTED", "SETTLED"],
-            "koreStatus": ["SYNCED", "ANCHORED", "VERIFIED"],
+            "coreStatus": ["NOT_POSTED", "UNCONFIRMED"],
+            "koreStatus": ["SYNCED", "ANCHORED", "UNVERIFIED"],
         },
     }
 
@@ -916,7 +919,7 @@ def generate_final_pack_pdf(
         ],
         ["Payment Rail", "DOMESTIC_EFT"],
         ["Settlement Type", "T+0"],
-        ["Status", "SETTLED"],
+        ["Status", "UNCONFIRMED"],
         ["Risk Assessment", "DOMESTIC"],
     ]
 
@@ -960,7 +963,7 @@ def generate_final_pack_pdf(
             ],
             ["Amount", f"{transaction['currency']} {transaction['amount']:,.2f}"],
             ["Timestamp", datetime.now(timezone.utc).isoformat()],
-            ["Verification", "VERIFIED"],
+            ["Verification", "UNVERIFIED"],
         ]
 
         trace_table = Table(trace_data, colWidths=[40 * mm, 110 * mm])
@@ -1086,14 +1089,14 @@ def generate_final_pack_pdf(
 
     aml_data = [
         ["AML Screening", "PASSED"],
-        ["Sanctions Check", "CLEARED"],
-        ["KYC Verification", "VERIFIED"],
-        ["Source of Funds", "VERIFIED - Treasury Operations"],
-        ["SARB Compliance", "COMPLIANT"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["KYC Verification", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED - Treasury Operations"],
+        ["SARB Compliance", "UNVERIFIED"],
         ["Risk Rating", "LOW"],
         ["PEP Check", "NOT APPLICABLE"],
         ["Adverse Media", "NONE FOUND"],
-        ["Transaction Monitoring", "APPROVED"],
+        ["Transaction Monitoring", "UNVERIFIED"],
         ["Compliance Officer", "Auto-Approved (Threshold < R500,000)"],
     ]
 

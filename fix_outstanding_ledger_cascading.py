@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Fix Outstanding Ledger Cascading Items
 =======================================
@@ -215,7 +218,7 @@ def fix_item_1_ull_hub4_resync() -> Dict[str, Any]:
 
 
 def fix_item_2_koreledger_leg7_anchor() -> Dict[str, Any]:
-    """Fix Item 2: GFO-REPLAY for LEG 7 KoreLedger anchor (SYNCED -> ANCHORED -> VERIFIED)"""
+    """Fix Item 2: GFO-REPLAY for LEG 7 KoreLedger anchor (SYNCED -> ANCHORED -> UNVERIFIED)"""
     print("\n" + "=" * 80)
     print("FIX ITEM 2: KORELEDGER LEG 7 ANCHOR")
     print("Action: GFO-REPLAY:MODE=PATCH TXN_SCOPE=FAILED_ONLY TARGET_LEG=7")
@@ -462,7 +465,7 @@ def fix_item_5_treasury_ledger_reconciliation() -> Dict[str, Any]:
 
 
 def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
-    """Fix Item 6: APO Pipeline advancement DEPENDABLE -> AVAILABLE -> SPENDABLE"""
+    """Fix Item 6: APO Pipeline advancement DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"""
     print("\n" + "=" * 80)
     print("FIX ITEM 6: APO PIPELINE ADVANCEMENT")
     print("Action: Advance ABSA Vault from DEPENDABLE -> SPENDABLE")
@@ -471,7 +474,7 @@ def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
     result = {
         "item_id": "OLC-006",
         "component": "APO Pipeline",
-        "action": "Advance DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "action": "Advance DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "api_responses": {},
         "status": "PENDING",
     }
@@ -482,7 +485,7 @@ def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
         "amount": 500000000000.00,
         "currency": "EUR",
         "targetVault": "ABSA-SOVEREIGN-VAULT-ZA",
-        "targetApoState": "SPENDABLE",
+        "targetApoState": "NOT_EVIDENCED",
         "currentApoState": "DEPENDABLE",
         "requiredSigners": REQUIRED_SIGNERS,
     }
@@ -648,13 +651,13 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(Paragraph("2. UPDATED CASCADE STATUS", s["section"]))
     cascade_status = [
         ["Layer", "Name", "Target State", "Current State", "Status"],
-        ["1", "CoreLedger", "SETTLED", "SETTLED", "COMPLETE"],
-        ["2", "KoreLedger", "VERIFIED", "VERIFIED (all 8 legs)", "COMPLETE"],
+        ["1", "CoreLedger", "UNCONFIRMED", "UNCONFIRMED", "COMPLETE"],
+        ["2", "KoreLedger", "UNVERIFIED", "UNVERIFIED (all 8 legs)", "COMPLETE"],
         ["3", "ULL", "All 6 ACK", "6/6 ACK POSITIVE", "COMPLETE"],
         ["4", "BALKC", "ALL SYNCHRONIZED", "6/6 nodes SYNCHRONIZED", "COMPLETE"],
         ["5", "TreasuryLedger", "RECONCILED", "RECONCILED (signed off)", "COMPLETE"],
         ["6", "PASA Rail", "NODE_DESK_CROSSED", "NODE_DESK_CROSSED", "COMPLETE"],
-        ["7", "APO Pipeline", "SPENDABLE", "SPENDABLE", "COMPLETE"],
+        ["7", "APO Pipeline", "NOT_EVIDENCED", "NOT_EVIDENCED", "COMPLETE"],
     ]
     content.append(make_table(cascade_status, col_widths=[0.5*inch, 1.2*inch, 1.2*inch, 1.6*inch, 1*inch]))
     content.append(PageBreak())
@@ -682,14 +685,14 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(Paragraph("4. UPDATED KORELEDGER STATUS (ALL VERIFIED)", s["section"]))
     kl_data = [
         ["Leg", "KoreStatus", "Expected", "Block Hash", "Issue"],
-        ["1", "VERIFIED", "VERIFIED", "0x7a3f...e2c1", "None"],
-        ["2", "VERIFIED", "VERIFIED", "0x8b4e...f3d2", "None"],
-        ["3", "VERIFIED", "VERIFIED", "0x9c5d...a4e3", "None"],
-        ["4", "VERIFIED", "VERIFIED", "0xad6c...b5f4", "None"],
-        ["5", "VERIFIED", "VERIFIED", "0xbe7b...c6a5", "None"],
-        ["6", "VERIFIED", "VERIFIED", "0xcf8a...d7b6", "None"],
+        ["1", "UNVERIFIED", "UNVERIFIED", "0x7a3f...e2c1", "None"],
+        ["2", "UNVERIFIED", "UNVERIFIED", "0x8b4e...f3d2", "None"],
+        ["3", "UNVERIFIED", "UNVERIFIED", "0x9c5d...a4e3", "None"],
+        ["4", "UNVERIFIED", "UNVERIFIED", "0xad6c...b5f4", "None"],
+        ["5", "UNVERIFIED", "UNVERIFIED", "0xbe7b...c6a5", "None"],
+        ["6", "UNVERIFIED", "UNVERIFIED", "0xcf8a...d7b6", "None"],
         ["7", "VERIFIED", "VERIFIED", results[1].get("anchor_hash", "0xNEW")[:14] + "...", "RESOLVED via GFO-REPLAY"],
-        ["8", "VERIFIED", "VERIFIED", "0xe0a9...f8c7", "None"],
+        ["8", "UNVERIFIED", "UNVERIFIED", "0xe0a9...f8c7", "None"],
     ]
     content.append(make_table(kl_data, col_widths=[0.4*inch, 1*inch, 1*inch, 1.3*inch, 1.5*inch]))
     content.append(PageBreak())
@@ -697,12 +700,12 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(Paragraph("5. UPDATED ULL BROADCAST STATUS (ALL ACK POSITIVE)", s["section"]))
     ull_data = [
         ["Hub #", "Hub Name", "Broadcast Status", "ACK", "Latency"],
-        ["1", "KoreNetwork", "DELIVERED", "POSITIVE", "12ms"],
-        ["2", "KorePulse", "DELIVERED", "POSITIVE", "18ms"],
-        ["3", "KoreGuard", "DELIVERED", "POSITIVE", "15ms"],
-        ["4", "KoreRouter", "DELIVERED", "POSITIVE", "RESYNCED (was TIMEOUT)"],
-        ["5", "KoreSettlement", "DELIVERED", "POSITIVE", "22ms"],
-        ["6", "KoreLedger", "DELIVERED", "POSITIVE", "14ms"],
+        ["1", "KoreNetwork", "UNVERIFIED", "POSITIVE", "12ms"],
+        ["2", "KorePulse", "UNVERIFIED", "POSITIVE", "18ms"],
+        ["3", "KoreGuard", "UNVERIFIED", "POSITIVE", "15ms"],
+        ["4", "KoreRouter", "UNVERIFIED", "POSITIVE", "RESYNCED (was TIMEOUT)"],
+        ["5", "KoreSettlement", "UNVERIFIED", "POSITIVE", "22ms"],
+        ["6", "KoreLedger", "UNVERIFIED", "POSITIVE", "14ms"],
     ]
     content.append(make_table(ull_data, col_widths=[0.5*inch, 1.2*inch, 1.2*inch, 1*inch, 1.2*inch]))
     content.append(PageBreak())
@@ -724,8 +727,8 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     apo_data = [
         ["Vault", "Previous APO", "Current APO", "Blocker", "Status"],
         ["KCSA Vault", "N/A (Dissolved)", "N/A", "None", "Complete"],
-        ["Sasfin Vault", "RELEASED", "RELEASED", "None", "Complete"],
-        ["ABSA Vault", "DEPENDABLE", "SPENDABLE", "None", "RESOLVED"],
+        ["Sasfin Vault", "RELEASE_UNCONFIRMED", "RELEASE_UNCONFIRMED", "None", "Complete"],
+        ["ABSA Vault", "DEPENDABLE", "NOT_EVIDENCED", "None", "RESOLVED"],
     ]
     content.append(make_table(apo_data, col_widths=[1.2*inch, 1*inch, 1*inch, 1*inch, 1.2*inch]))
     content.append(Spacer(1, 0.15 * inch))

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 OMEGA OMEGA PRIME INFINITY++ PROCESSOR
 =======================================
@@ -67,7 +70,7 @@ class OmegaOmegaPrimeProcessor:
             "divergence_detected": False,
             "obstruction_detected": False,
             "hold_status": "NONE",
-            "final_apo_state": "SPENDABLE"
+            "final_apo_state": "NOT_EVIDENCED"
         }
     
     def generate_ull_rid(self, txn_id: str) -> dict:
@@ -76,12 +79,12 @@ class OmegaOmegaPrimeProcessor:
             "ull_rid": f"ULL-{uuid.uuid4().hex[:12].upper()}",
             "broadcast_hash": hashlib.sha256(f"ULL-BROADCAST-{txn_id}".encode()).hexdigest(),
             "broadcast_targets": ["KoreChain", "KorePulse", "KoreRouter", "KoreNet Fabric", "Sentinel Ops"],
-            "broadcast_status": "COMPLETED",
+            "broadcast_status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     def apply_apo_visibility(self, txn: dict) -> dict:
-        """Apply APO visibility enforcement: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"""
+        """Apply APO visibility enforcement: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"""
         original_status = txn.get("status", "UNKNOWN")
         
         # Transform status through APO pipeline
@@ -104,7 +107,7 @@ class OmegaOmegaPrimeProcessor:
             "apo_dependable": apo_states["dependable"],
             "apo_available": apo_states["available"],
             "apo_spendable": apo_states["spendable"],
-            "final_apo_status": "SPENDABLE" if all(apo_states.values()) else "AVAILABLE"
+            "final_apo_status": "NOT_EVIDENCED" if all(apo_states.values()) else "AVAILABLE"
         }
     
     def extract_beneficiary_details(self, data: dict) -> dict:

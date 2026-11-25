@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Deep Forensic Report: Payments to GLADIUS SA
 =============================================
@@ -748,7 +751,7 @@ Ledger Entry Hash: {hashlib.sha256(f'{analysis["trn"]}receiver'.encode()).hexdig
         """Generate comprehensive compliance documentation"""
         return {
             "aml_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "screening_date": self.timestamp.isoformat(),
                 "provider": "KoreNet AML Engine + Chainalysis + Elliptic",
                 "beneficiary_screened": GLADIUS_BENEFICIARY["name"],
@@ -769,7 +772,7 @@ Ledger Entry Hash: {hashlib.sha256(f'{analysis["trn"]}receiver'.encode()).hexdig
                 "screening_timestamp": self.timestamp.isoformat(),
             },
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "beneficiary": GLADIUS_BENEFICIARY["name"],
                 "company_registration": GLADIUS_BENEFICIARY["company_number"],
                 "registered_address": GLADIUS_BENEFICIARY["registered_address"],
@@ -784,7 +787,7 @@ Ledger Entry Hash: {hashlib.sha256(f'{analysis["trn"]}receiver'.encode()).hexdig
                 ],
             },
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "declared_source": GLADIUS_BENEFICIARY["source_of_funds"],
                 "verification_status": GLADIUS_BENEFICIARY["funds_verification"],
                 "legal_advisor": GLADIUS_BENEFICIARY["legal_advisor"],
@@ -1003,7 +1006,7 @@ STATUS: PROCESSING COMPLETED
             "generation_timestamp": self.timestamp.isoformat(),
             "apo_visibility_pipeline": {
                 "stage_1_visible": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": (self.timestamp - timedelta(hours=2)).isoformat(),
                     "description": "Funds visible in source ledger",
                     "source_account": payment.get(
@@ -1012,7 +1015,7 @@ STATUS: PROCESSING COMPLETED
                     "visibility_state": "VISIBLE",
                 },
                 "stage_2_dependable": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": (
                         self.timestamp - timedelta(hours=1, minutes=30)
                     ).isoformat(),
@@ -1023,18 +1026,18 @@ STATUS: PROCESSING COMPLETED
                     "visibility_state": "DEPENDABLE",
                 },
                 "stage_3_available": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": (self.timestamp - timedelta(hours=1)).isoformat(),
                     "description": "Funds available for settlement",
-                    "settlement_eligibility": "CONFIRMED",
+                    "settlement_eligibility": "UNCONFIRMED",
                     "visibility_state": "AVAILABLE",
                 },
                 "stage_4_spendable": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": (self.timestamp - timedelta(minutes=30)).isoformat(),
                     "description": "Funds spendable at beneficiary",
                     "beneficiary_confirmation": "RECEIVED",
-                    "visibility_state": "SPENDABLE",
+                    "visibility_state": "NOT_EVIDENCED",
                 },
             },
             "system_views": {
@@ -1063,9 +1066,9 @@ STATUS: PROCESSING COMPLETED
                     "view_reference": f"KR-VIEW-{uuid.uuid4().hex[:8].upper()}",
                 },
                 "koresettlement_view": {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlement_mode": payment["settlement_mode"],
-                    "finality": "CONFIRMED",
+                    "finality": "UNCONFIRMED",
                     "view_reference": f"KS-VIEW-{uuid.uuid4().hex[:8].upper()}",
                 },
                 "mastervault_view": {
@@ -1097,7 +1100,7 @@ STATUS: PROCESSING COMPLETED
                 },
                 "correspondent_bank_view": {
                     "bank": "SWIFT Network Correspondent",
-                    "routing_status": "COMPLETED",
+                    "routing_status": "NOT_EVIDENCED",
                     "view_timestamp": self.timestamp.isoformat(),
                     "confirmation_reference": f"COR-{uuid.uuid4().hex[:8].upper()}",
                 },
@@ -1106,7 +1109,7 @@ STATUS: PROCESSING COMPLETED
                     "swift": GLADIUS_BENEFICIARY["swift_code"],
                     "account": GLADIUS_BENEFICIARY["iban"],
                     "account_name": GLADIUS_BENEFICIARY["name"],
-                    "account_status": "CREDITED",
+                    "account_status": "NOT CREDITED",
                     "view_timestamp": self.timestamp.isoformat(),
                     "confirmation_reference": f"BEN-{uuid.uuid4().hex[:8].upper()}",
                 },
@@ -1117,7 +1120,7 @@ STATUS: PROCESSING COMPLETED
                     "server": "korenet-ledger-primary.korenet.cloud",
                     "entry_type": "DEBIT",
                     "amount": f"-{payment['currency']} {payment['amount']:,.2f}",
-                    "balance_after": "VERIFIED",
+                    "balance_after": "UNVERIFIED",
                     "view_reference": f"SL-{uuid.uuid4().hex[:8].upper()}",
                 },
                 "destination_ledger": {
@@ -1125,7 +1128,7 @@ STATUS: PROCESSING COMPLETED
                     "server": "korenet-ledger-secondary.korenet.cloud",
                     "entry_type": "CREDIT",
                     "amount": f"+{payment['currency']} {payment['amount']:,.2f}",
-                    "balance_after": "VERIFIED",
+                    "balance_after": "UNVERIFIED",
                     "view_reference": f"DL-{uuid.uuid4().hex[:8].upper()}",
                 },
                 "common_ledger": {
@@ -1171,7 +1174,7 @@ STATUS: PROCESSING COMPLETED
                 "actual_route": {
                     "path": f"{payment['source_swift']} -> SWIFT_NETWORK -> VALICH22 -> {GLADIUS_BENEFICIARY['iban']}",
                     "execution_timestamp": self.timestamp.isoformat(),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "route_deviation": "NONE",
                 "route_integrity_hash": hashlib.sha256(
@@ -1230,7 +1233,7 @@ STATUS: PROCESSING COMPLETED
                     }
                 ],
                 "correspondent_chain": f"{payment['source_swift']} -> SWIFT_GPI -> VALICH22",
-                "chain_integrity": "VERIFIED",
+                "chain_integrity": "UNVERIFIED",
             },
             "beneficiary_verification": {
                 "original_beneficiary": GLADIUS_BENEFICIARY["name"],
@@ -1246,7 +1249,7 @@ STATUS: PROCESSING COMPLETED
                 "fees_deducted": f"{payment['currency']} 0.00",
                 "fx_applied": False,
                 "final_amount": f"{payment['currency']} {payment['amount']:,.2f}",
-                "amount_integrity": "VERIFIED",
+                "amount_integrity": "UNVERIFIED",
             },
             "security_events": {
                 "unauthorized_access_attempts": 0,
@@ -1358,7 +1361,7 @@ STATUS: PROCESSING COMPLETED
                     "actor_id": "VALICH22",
                     "description": f"Funds credited to {GLADIUS_BENEFICIARY['name']} account",
                     "before_state": "CORRESPONDENT_PROCESSED",
-                    "after_state": "CREDITED",
+                    "after_state": "NOT CREDITED",
                     "change_hash": hashlib.sha256(f"{change_id}7".encode()).hexdigest()[
                         :16
                     ],
@@ -1370,8 +1373,8 @@ STATUS: PROCESSING COMPLETED
                     "actor": "USER",
                     "actor_id": "GENERAL-BENJII",
                     "description": "Settlement confirmed and finalized",
-                    "before_state": "CREDITED",
-                    "after_state": "SETTLED",
+                    "before_state": "NOT CREDITED",
+                    "after_state": "UNCONFIRMED",
                     "change_hash": hashlib.sha256(f"{change_id}8".encode()).hexdigest()[
                         :16
                     ],
@@ -1558,7 +1561,7 @@ STATUS: PROCESSING COMPLETED
                     payment["payment_id"][:30],
                     payment["source_bank"][:20],
                     f"{payment['currency']} {payment['amount']:,.2f}",
-                    "COMPLETED",
+                    "NOT_EVIDENCED",
                 ]
             )
         payment_summary.append(["TOTAL", "", f"USD {self.total_amount:,.2f}", ""])
@@ -2402,7 +2405,7 @@ STATUS: PROCESSING COMPLETED
         print("=" * 80)
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "forensic_case_id": self.forensic_case_id,
             "report_id": self.report_id,
             "pdf_path": str(pdf_path),

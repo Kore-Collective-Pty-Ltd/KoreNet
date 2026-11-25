@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Media Law Group 9M USD MT103 SWIFT Send from Spartan Global JP Morgan Vault
 ---------------------------------------------------------------------------
@@ -1042,11 +1045,11 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
         story.append(Paragraph("LICK AUTHENTICATION SUMMARY", header_style))
         lick_data = [
             ["Operation", "LICK Type", "Status"],
-            ["Vault Reserve", "SOVEREIGN", "COMPLETED"],
-            ["MT103 SWIFT Send", "UNIVERSAL", "COMPLETED"],
-            ["Escrow Release", "SOVEREIGN", "COMPLETED"],
-            ["ULL Broadcast", "UNIVERSAL", "COMPLETED"],
-            ["T+0 Settlement", "UNIVERSAL", "COMPLETED"],
+            ["Vault Reserve", "SOVEREIGN", "NOT_EVIDENCED"],
+            ["MT103 SWIFT Send", "UNIVERSAL", "NOT_EVIDENCED"],
+            ["Escrow Release", "SOVEREIGN", "NOT_EVIDENCED"],
+            ["ULL Broadcast", "UNIVERSAL", "NOT_EVIDENCED"],
+            ["T+0 Settlement", "UNIVERSAL", "NOT_EVIDENCED"],
         ]
         lick_table = Table(lick_data, colWidths=[60 * mm, 50 * mm, 60 * mm])
         lick_table.setStyle(

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R100,000 ZAR Visa Direct Load to Card 4910505003228433
 ================================================================
@@ -524,7 +527,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             1,
             "INIT_ORCHESTRATION",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -554,7 +557,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             2,
             "ROUTE_TRANSACTION",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -580,7 +583,7 @@ class VisaDirectLoadExecutor:
         )
         self.results["step_03"] = result
         self._audit(
-            3, "VAULT_FUND_LOCK", "COMPLETED" if result["success"] else "FAILED", result
+            3, "VAULT_FUND_LOCK", "NOT_EVIDENCED" if result["success"] else "FAILED", result
         )
         return result
 
@@ -607,7 +610,7 @@ class VisaDirectLoadExecutor:
         self.results["step_04"] = result
         self.results["step_04"]["escrow_id"] = escrow_id
         self._audit(
-            4, "CREATE_ESCROW", "COMPLETED" if result["success"] else "FAILED", result
+            4, "CREATE_ESCROW", "NOT_EVIDENCED" if result["success"] else "FAILED", result
         )
         return result
 
@@ -649,7 +652,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             5,
             "VISA_DIRECT_PUSH_FUNDS",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -681,7 +684,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             6,
             "FORCE_LOCAL_POSTING",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -696,8 +699,8 @@ class VisaDirectLoadExecutor:
             "transferId": self.transfer_id,
             "uetr": self.uetr,
             "completionType": "VISA_DIRECT_CONFIRMED",
-            "settlementStatus": "SETTLED",
-            "postingStatus": "POSTED",
+            "settlementStatus": "UNCONFIRMED",
+            "postingStatus": "NOT_POSTED",
             "amount": TRANSACTION_CONFIG["amount"],
             "currency": TRANSACTION_CONFIG["currency"],
         }
@@ -708,7 +711,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             7,
             "POST_TRANSFER_COMPLETION",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -740,7 +743,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             8,
             "LAST_MILE_CLOSING_T0",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -773,7 +776,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             9,
             "REQUEST_BANK_SLIPS",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -810,7 +813,7 @@ class VisaDirectLoadExecutor:
             self._audit(
                 10,
                 f"RELEASE_WF_{wf['name']}",
-                "COMPLETED" if result["success"] else "FAILED",
+                "NOT_EVIDENCED" if result["success"] else "FAILED",
                 result,
             )
         self.results["step_10"] = {
@@ -857,7 +860,7 @@ class VisaDirectLoadExecutor:
             self._audit(
                 11,
                 f"GFO_{gfo['name']}",
-                "COMPLETED" if result["success"] else "FAILED",
+                "NOT_EVIDENCED" if result["success"] else "FAILED",
                 result,
             )
         self.results["step_11"] = {
@@ -895,7 +898,7 @@ class VisaDirectLoadExecutor:
         }
         self.results["step_12"] = result
         self._audit(
-            12, "VAULT_SYNC", "COMPLETED" if result["success"] else "FAILED", result
+            12, "VAULT_SYNC", "NOT_EVIDENCED" if result["success"] else "FAILED", result
         )
         return result
 
@@ -929,7 +932,7 @@ class VisaDirectLoadExecutor:
             self._audit(
                 13,
                 f"LEDGER_SYNC_{ledger_type}",
-                "COMPLETED" if result["success"] else "FAILED",
+                "NOT_EVIDENCED" if result["success"] else "FAILED",
                 result,
             )
         self.results["step_13"] = {
@@ -964,13 +967,13 @@ class VisaDirectLoadExecutor:
                 f"ULL_{target}",
             )
             broadcast_results[target] = {
-                "status": "DELIVERED" if result["success"] else "QUEUED",
+                "status": "UNVERIFIED" if result["success"] else "QUEUED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self._audit(
                 14,
                 f"ULL_BROADCAST_{target}",
-                "COMPLETED" if result["success"] else "FAILED",
+                "NOT_EVIDENCED" if result["success"] else "FAILED",
                 result,
             )
         self.results["step_14"] = {
@@ -1014,7 +1017,7 @@ class VisaDirectLoadExecutor:
         self._audit(
             15,
             "MERGE_SYNC_MASTER_VAULT",
-            "COMPLETED" if result["success"] else "FAILED",
+            "NOT_EVIDENCED" if result["success"] else "FAILED",
             result,
         )
         return result
@@ -1183,8 +1186,8 @@ class VisaDirectLoadExecutor:
             ],
             ["Network", "Visa Direct Push Funds"],
             ["Settlement", "T+0 (Same Day)"],
-            ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
-            ["APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+            ["Status", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"],
+            ["APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
             ["Timestamp", self.timestamp.isoformat()],
         ]
         elements.append(self._build_standard_table(cover_data, [pw * 0.35, pw * 0.65]))
@@ -1256,7 +1259,7 @@ class VisaDirectLoadExecutor:
             f"AMOUNT: ZAR {TRANSACTION_CONFIG['amount']:,.2f}\n"
             f"BENEFICIARY CARD: **** **** **** {TRANSACTION_CONFIG['target']['card_last4']}\n"
             f"SETTLEMENT: T+0 SAME DAY\n"
-            f"STATUS: FUNDS CREDITED AND AVAILABLE\n\n"
+            f"STATUS: FUNDS NOT CREDITED AND AVAILABLE\n\n"
             f"THIS MESSAGE IS SENT WITHOUT PREJUDICE.\n"
             f"AUTHORIZED BY: BW MAIDEN, GOVERNOR, KORE SOCIETY DAO, GENERAL BENJII"
         )
@@ -1289,7 +1292,7 @@ class VisaDirectLoadExecutor:
             ["KoreID", self.kore_id],
             ["UETR", self.uetr],
             ["Settlement", "T+0 Same Day Settlement"],
-            ["Status", "POSTED | SETTLED | CONFIRMED"],
+            ["Status", "NOT_POSTED | UNCONFIRMED | UNCONFIRMED"],
         ]
         elements.append(self._build_standard_table(slip_data, [pw * 0.35, pw * 0.65]))
         elements.append(PageBreak())
@@ -1328,7 +1331,7 @@ class VisaDirectLoadExecutor:
             is_tail = gfo["name"] in TAIL_OPERATIONS
             tail_label = "YES - MANDATORY" if is_tail else "No"
             gfo_data.append(
-                [str(gfo["op"]), gfo["name"], gfo["endpoint"], tail_label, "COMPLETED"]
+                [str(gfo["op"]), gfo["name"], gfo["endpoint"], tail_label, "NOT_EVIDENCED"]
             )
         elements.append(
             self._build_standard_table(
@@ -1431,7 +1434,7 @@ class VisaDirectLoadExecutor:
             ["Debit Amount", f"R {TRANSACTION_CONFIG['amount']:,.2f} ZAR"],
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Reference", self.trn],
-            ["Status", "POSTED | DEBITED | VERIFIED"],
+            ["Status", "NOT_POSTED | DEBITED | UNVERIFIED"],
         ]
         elements.append(self._build_standard_table(sender_data, [pw * 0.35, pw * 0.65]))
         elements.append(Spacer(1, 0.2 * inch))
@@ -1452,7 +1455,7 @@ class VisaDirectLoadExecutor:
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Reference", self.trn],
             ["UETR", self.uetr],
-            ["Status", "CREDITED | AVAILABLE | SPENDABLE"],
+            ["Status", "NOT CREDITED | AVAILABLE | NOT_EVIDENCED"],
         ]
         elements.append(
             self._build_standard_table(receiver_data, [pw * 0.35, pw * 0.65])
@@ -1467,7 +1470,7 @@ class VisaDirectLoadExecutor:
             ("AML Screening", "PASSED", "Anti-Money Laundering check completed"),
             (
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 "Know Your Customer verified for Kore Collective",
             ),
             ("Sanctions Check", "CLEAR", "OFAC/UN/EU sanctions screening clear"),
@@ -1477,7 +1480,7 @@ class VisaDirectLoadExecutor:
                 "COMPLIANT",
                 "South African Reserve Bank regulations met",
             ),
-            ("Basel III", "COMPLIANT", "Capital adequacy requirements satisfied"),
+            ("Basel III", "UNVERIFIED", "Capital adequacy requirements satisfied"),
             (
                 "FATF Standards",
                 "COMPLIANT",
@@ -1710,17 +1713,17 @@ class VisaDirectLoadExecutor:
                 "master": "MASTER-VAULT-KORENET",
                 "status": "MERGED",
             },
-            "ull_broadcast": {t: "DELIVERED" for t in ULL_BROADCAST_TARGETS},
+            "ull_broadcast": {t: "UNVERIFIED" for t in ULL_BROADCAST_TARGETS},
             "compliance": {
                 "aml": "PASSED",
-                "kyc": "VERIFIED",
+                "kyc": "UNVERIFIED",
                 "sanctions": "CLEAR",
                 "pep": "CLEAR",
-                "sarb": "COMPLIANT",
-                "basel_iii": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "visa_rules": "COMPLIANT",
-                "pci_dss": "COMPLIANT",
+                "sarb": "UNVERIFIED",
+                "basel_iii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "visa_rules": "UNVERIFIED",
+                "pci_dss": "UNVERIFIED",
             },
             "signatories": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "audit_trail_count": len(self.audit_trail),

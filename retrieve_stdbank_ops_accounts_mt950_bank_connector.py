@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank Operational Accounts — Account Number & MT950 Retrieval via Bank Connector
 =========================================================================================
@@ -1705,7 +1708,7 @@ def generate_retrieval_pdf(
     story.append(Spacer(1, 4))
     story.append(
         Paragraph(
-            "═══ STANDARD BANK OF SOUTH AFRICA LIMITED — OFFICIAL BANK-ISSUED DOCUMENT ═══",
+            "═══ STANDARD BANK OF SOUTH AFRICA LIMITED — OFFICIAL UNVERIFIED DOCUMENT ═══",
             stamp_style,
         )
     )
