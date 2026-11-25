@@ -102,8 +102,9 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         catch (Exception ex)
         {
             _log.LogError(ex, "PASA submit transport error for UETR {uetr}", req.Uetr);
-            await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
-            throw new InvalidOperationException($"PASA transport failure (fail-closed): {ex.Message}", ex);
+            // A transport failure may occur after remote acceptance. Never infer rejection.
+            await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
+            throw new InvalidOperationException("PASA transport outcome UNKNOWN; reconcile; do not redispatch.", ex);
         }
 
         if (resp.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
@@ -197,6 +198,8 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
     {
         if (!Guid.TryParse(r.Uetr, out _))
             throw new ArgumentException("UETR must be a valid UUID (fail-closed).");
+        if (string.IsNullOrWhiteSpace(r.CreditorAccount) || string.IsNullOrWhiteSpace(r.DebtorAccount))
+            throw new ArgumentException("Debtor and creditor accounts are required (fail-closed).");
         if (r.Amount <= 0)
             throw new ArgumentException("Amount must be > 0 (fail-closed).");
         if (string.IsNullOrWhiteSpace(r.NodeDeskId))
