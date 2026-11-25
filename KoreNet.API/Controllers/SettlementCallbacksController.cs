@@ -315,6 +315,29 @@ namespace KoreNet.API.Controllers
                     : Accepted(new { recorded = true, transferMatched = false, correlationId });
             }
 
+            // Transport authentication is not proof that the institution issued
+            // this observation. The current request DTO lacks a verified original
+            // account binding and authenticated bank-origin evidence.
+            // Until that verifier is wired, do not mutate funds, escrow, status or
+            // finality from a caller-supplied RTN classification.
+            if (isTerminal || rtnClass == "POSTING_ACCEPTED" || rtnClass == "EARLY_ACK")
+            {
+                await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Unverified", new
+                {
+                    transfer.TransferId, rtnClass, request.BankCode, request.BankId,
+                    request.NodeId, request.Uetr, request.UpstreamDigest, correlationId,
+                    timestamp = DateTime.UtcNow
+                });
+                return Conflict(new
+                {
+                    error = "AUTHENTICATED_INSTITUTIONAL_EVIDENCE_REQUIRED",
+                    correlationId,
+                    recorded = true,
+                    beneficiaryCreditVerified = false,
+                    retryAllowed = false
+                });
+            }
+
             // Two-ACK contract — anchored independently so authorization to
             // release can never be conflated with proof of beneficiary credit:
             //   POSTING_ACCEPTED / EARLY_ACK (non-terminal) = ACK_POSTING_ACCEPTED:
