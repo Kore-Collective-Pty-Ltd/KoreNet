@@ -58,8 +58,6 @@ execute_korenet_global_operational_fix_v777.py::119  digest
 execute_ovex_test_production.py::60  digest
 execute_production_transfers_final.py::169  digest
 execute_production_transfers_final.py::95  digest
-execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py::1106  digest
-execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py::1106  digest
 execute_sarah_emergency_payments_comprehensive.py::371  digest
 execute_uetr_cutoff_protection_lockin.py::276  digest
 execute_vale_binance_100k_usdt_erc20_withdrawal.py::389  random
