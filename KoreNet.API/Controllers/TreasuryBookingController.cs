@@ -26,14 +26,17 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TreasuryBookingController> _logger;
+        private readonly global::Common.Fabric.Services.ITreasuryBookingPostQueryService _bookingPostQuery;
 
         public TreasuryBookingController(ILogger<TreasuryBookingController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Services.ITreasuryBookingPostQueryService bookingPostQuery)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
+            _bookingPostQuery = bookingPostQuery;
         }
         /// <summary>
         /// Execute treasury booking post query for visibility synchronization
@@ -47,15 +50,67 @@ namespace KoreNet.API.Controllers
             [FromBody] TreasuryBookingPostRequest request,
             CancellationToken ct = default)
         {
-            // Truthful blocked: no treasury booking/ledger posting service is wired into this API surface; the previous stub fabricated POSTED/SPENDABLE/credited ledger results.
-            return StatusCode(501, new
+            // W25: real dispatch to Common.Fabric TreasuryBookingPostQueryService
+            // (Dynamics post entry + posting to all configured ledger targets +
+            // message-bus trigger). Visibility claims stay UNVERIFIED — ledger
+            // posting is internal evidence, never beneficiary credit.
+            var mapped = new global::Common.Fabric.Services.TreasuryBookingPostRequest
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury booking post query is not implemented on this surface.",
-                missingDependency = "Treasury booking ledger posting service (core ledger / booking store)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                KoreId = request.KoreId,
+                Uetr = request.Uetr,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                BeneficiaryName = request.BeneficiaryName,
+                BeneficiaryAccount = request.BeneficiaryAccount
+            };
+            try
+            {
+                var result = await _bookingPostQuery.TriggerPostQueryAsync(mapped, ct);
+                return Ok(new TreasuryBookingPostResult
+                {
+                    Success = result.Success,
+                    BookingId = result.PostId,
+                    KoreId = result.KoreId,
+                    Uetr = mapped.Uetr,
+                    Amount = mapped.Amount,
+                    Currency = mapped.Currency,
+                    BeneficiaryName = mapped.BeneficiaryName,
+                    BeneficiaryAccount = mapped.BeneficiaryAccount,
+                    PostingType = request.PostingType ?? "BENEFICIARY_LEDGER_POST_QUERY",
+                    LedgerResults = result.LedgerPostingResults.Select(p => new LedgerPostResult
+                    {
+                        LedgerName = p.LedgerTarget,
+                        Status = p.Status,
+                        PostedAt = p.PostedAt,
+                        TransactionHash = p.PostingHash ?? string.Empty,
+                        VisibilityState = "UNVERIFIED"
+                    }).ToList(),
+                    TotalLedgersPosted = result.LedgerPostingResults.Count(p => p.Success),
+                    VisibilityStatus = new TreasuryVisibilityStatus
+                    {
+                        ApoState = "UNVERIFIED",
+                        PortalVisibility = "UNVERIFIED",
+                        LedgerBalance = 0m,
+                        AvailableBalance = 0m,
+                        CreditedStatus = false,
+                        PostedStatus = result.Success,
+                        ReleasedStatus = false
+                    },
+                    PostedAt = result.CompletedAt == default ? result.StartedAt : result.CompletedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Treasury booking post query failed for KoreId {KoreId}", request.KoreId);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    status = "UNAVAILABLE",
+                    error = $"Treasury booking post query could not be dispatched: {ex.Message}",
+                    missingDependency = "TreasuryBookingPostQuery backing store / message bus",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Execute vault-to-account transfer for visibility

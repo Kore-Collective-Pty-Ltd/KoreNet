@@ -41,9 +41,9 @@ accounts:
     accountClass: OPERATING
     currency: SZL
     vaultId: KORE-VLT-4242141C-8008
-    status: VERIFIED
-    kycStatus: VERIFIED
-    amlStatus: CLEARED
+    status: PENDING
+    kycStatus: PENDING
+    amlStatus: PENDING
     verificationEvidence:
       documentType: BANK_ISSUED_ACCOUNT_CONFIRMATION
       documentRef: deliverables/sbukoacres-evidence/SBUKOACRES_SBICSZMX_account_confirmation_20261027.pdf

@@ -441,12 +441,15 @@ class FNBSoftLockVisibilityAudit:
                 },
                 "apo_state": {
                     "current": "VISIBLE",
-                    "expected": "SPENDABLE",
+                    # W24: desired-state declaration, not an achieved-state
+                    # claim — renamed so consumers cannot read it as evidence.
+                    "expected_target": "SPENDABLE",
                     "blocked_at": "DEPENDABLE"
                 },
                 "ledger_status": {
                     "core_status": "NOT_POSTED",
-                    "kore_status": "SYNCED",
+                    # W24: no ledger sync was performed or evidenced here.
+                    "kore_status": "UNVERIFIED",
                     "visibility": "RESTRICTED"
                 }
             }
@@ -551,7 +554,8 @@ class FNBSoftLockVisibilityAudit:
                 },
                 "apo_pipeline": {
                     "current_state": "VISIBLE",
-                    "target_state": "SPENDABLE",
+                    # W24: intended restore target, not an achieved state.
+                    "intended_target_state": "SPENDABLE",
                     "blocked_transition": "VISIBLE -> DEPENDABLE",
                     "block_reason": "FNB_SOFT_LOCK_ACTIVE"
                 },

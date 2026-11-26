@@ -800,16 +800,17 @@ class BeautifulHeavensBankOrchestrator:
             )
             self.notifications.append(f"Bank credit confirmation received")
 
-            # Update client portal to make funds visible and spendable
+            # W24: fail-safe — do NOT assert funds spendable; no settlement
+            # evidence exists. Request visibility only, spendable stays false.
             portal_result = self.make_authenticated_request(
                 "POST",
-                f"/escrow/settlement/portal/{self.escrow_id}?fundsVisible=true&spendable=true",
+                f"/escrow/settlement/portal/{self.escrow_id}?fundsVisible=true&spendable=false",
                 {},
             )
             if portal_result:
-                print(f"✓ Client portal updated: Funds visible and spendable")
+                print(f"✓ Client portal updated: visibility request sent (spendability UNVERIFIED)")
                 self.notifications.append(
-                    "Client portal updated: Funds visible and spendable"
+                    "Client portal visibility request sent; spendability UNVERIFIED"
                 )
 
             return True
@@ -1139,7 +1140,7 @@ class BeautifulHeavensBankOrchestrator:
                 "status": "UNVERIFIED",
                 "screening_date": self.datetime_utc.isoformat() + "Z",
                 "provider": "KoreNet Compliance Engine",
-                "sanctions_screening": "PASSED",
+                "sanctions_screening": "PENDING",
                 "kyc_verification": "UNVERIFIED",
                 "source_of_funds": "UNVERIFIED",
                 "compliance_certificates": [
@@ -1385,7 +1386,7 @@ Released From: Joint Escrow ({self.escrow_id})
 Released To: {KAZAKHSTAN_BANK_CONFIG['account_holder']}
 Account: {KAZAKHSTAN_BANK_CONFIG['account_number']}
 Settlement: T+0 (Immediate)
-Status: COMPLETED
+Status: UNCONFIRMED
 
 Authorized by:
 - BW Maiden Governor

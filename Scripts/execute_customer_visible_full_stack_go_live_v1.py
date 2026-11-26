@@ -13,7 +13,7 @@ Phases (per spec):
   2 settlement finality verification (artifacts)
   3 beneficiary bank reconciliation (M1 adjustment registry present)
   4 general ledger posting gate
-  5 customer layer promotion (APO SPENDABLE pipeline)
+  5 customer layer promotion (APO visibility pipeline — fail-safe labels)
   6/6b visibility registry refresh + CRM/NCD/M365 sync
   7 M1 vs coin/token policy seal + ULL anchor attestation
   8 post-go-live verification
@@ -197,7 +197,9 @@ def phase5(cid: str, execute: bool) -> dict:
                        leg=_mutation_leg(5, "customer_layer_promotion", url))
     ok = all(r["ok"] for r in res.values())
     return {"phase": 5, "name": "customer_layer_promotion",
-            "pipeline": "VISIBLE>DEPENDABLE>AVAILABLE>SPENDABLE",
+            # W24: fail-safe endpoint label — the pipeline's spendable rung is
+            # NOT_EVIDENCED until rail/ledger evidence exists.
+            "pipeline": "VISIBLE>DEPENDABLE>AVAILABLE>NOT_EVIDENCED",
             "checks": {k: v["status"] for k, v in res.items()}, "ok": ok}
 
 

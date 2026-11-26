@@ -1487,6 +1487,7 @@ def get_persona_insights(persona):
                 "predictions": insight.predictions,
                 "recommendations": insight.recommendations,
                 "risk_score": insight.risk_score,
+                "evidence_source": getattr(insight, "evidence_source", "unknown"),
                 "timestamp": insight.timestamp,
             }
         )

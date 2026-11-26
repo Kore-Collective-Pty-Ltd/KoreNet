@@ -16,7 +16,8 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Customer-account visible layer settlements feed for portal.korenet.cloud.
-    /// Serves SPENDABLE / FULLY_VISIBLE rows promoted via omega777 eternal visibility lift.
+    /// Serves the omega777 visibility registry — W24: fail-safe labels only
+    /// (apoPipeline ends NOT_EVIDENCED; no SPENDABLE claim is asserted).
     ///
     /// Source of truth is the live settlement ledger (SQL Server settlement_transactions).
     /// The on-disk visibility registry is only used as a resilience fallback when the
@@ -27,7 +28,9 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class CustomerLayerSettlementsController : ControllerBase
     {
-        private const string ApoPipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE";
+        // W24: fail-safe endpoint label — the pipeline's spendable rung is
+        // NOT_EVIDENCED until rail/ledger evidence exists.
+        private const string ApoPipeline = "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED";
         private const string SovereignProfile = "OMEGA_ULTRA omega777 godmode eternal";
 
         private readonly ILogger<CustomerLayerSettlementsController> _logger;
@@ -58,7 +61,7 @@ namespace KoreNet.API.Controllers
                     settlements = liveSettlements,
                     apoPipeline = ApoPipeline,
                     sovereignProfile = SovereignProfile,
-                    customerLayer = "VISIBLE",
+                    customerLayer = "NOT_EVIDENCED",
                     timestamp = DateTime.UtcNow,
                 });
             }
@@ -106,7 +109,7 @@ namespace KoreNet.API.Controllers
                     ledgerError = liveError,
                     apoPipeline = ApoPipeline,
                     sovereignProfile = SovereignProfile,
-                    customerLayer = "VISIBLE",
+                    customerLayer = "NOT_EVIDENCED",
                     timestamp = DateTime.UtcNow,
                 });
             }

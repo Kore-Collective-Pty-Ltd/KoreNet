@@ -158,31 +158,43 @@ try {
     $exitCode = $LASTEXITCODE
 
     if ($exitCode -eq 0) {
-        # W23-NONPY truthNote: this banner and the checklist below reflect only
-        # the Python wrapper's exit code — they are not independent settlement
-        # evidence. Verify bank-side confirmation (MT910/camt.054/gpi) before
-        # treating any SETTLED/COMPLETED claim as real.
+        # W24 remediation: this banner reflects ONLY the Python wrapper's exit
+        # code. It is NOT independent settlement evidence. Every status line
+        # below is wrapper-REPORTED and UNVERIFIED — confirm bank-side evidence
+        # (MT910/camt.054/gpi/Standard Bank confirmation) before treating any
+        # SETTLED/COMPLETED claim as real.
         Write-Host ""
-        Write-Host "================================================================" -ForegroundColor Green
-        Write-Host "  18M ZAR AGAPE T+0 SETTLEMENT COMPLETED SUCCESSFULLY" -ForegroundColor Green
-        Write-Host "================================================================" -ForegroundColor Green
+        Write-Host "================================================================" -ForegroundColor Yellow
+        Write-Host "  WRAPPER EXITED 0 - SETTLEMENT NOT INDEPENDENTLY VERIFIED" -ForegroundColor Yellow
+        Write-Host "================================================================" -ForegroundColor Yellow
+        Write-Host "  The Python workflow reported success. The following states are" -ForegroundColor Yellow
+        Write-Host "  wrapper-REPORTED only and remain UNVERIFIED until bank-side" -ForegroundColor Yellow
+        Write-Host "  evidence (MT910 / camt.054 / gpi / SBZAZAJJ confirmation) is" -ForegroundColor Yellow
+        Write-Host "  obtained and reconciled." -ForegroundColor Yellow
 
-        # Display post-execution summary
+        # Surface the tail of the wrapper output for the record
+        if ($result) {
+            Write-Host ""
+            Write-Host "  Wrapper output (last lines):" -ForegroundColor Cyan
+            $result | Select-Object -Last 30 | ForEach-Object { Write-Host "   $_" -ForegroundColor Gray }
+        }
+
+        # Display post-execution summary — all wrapper-reported, unverified
         Write-Host ""
-        Write-Host "  Post-Execution Status:" -ForegroundColor Cyan
-        Write-Host "   Authentication:     COMPLETED" -ForegroundColor Green
-        Write-Host "   Identifiers:        GENERATED (UETR RFC 4122 v4, TEN, KoreID, TRN)" -ForegroundColor Green
-        Write-Host "   UETR Sync:          PERPETUAL SYNC BROADCAST (7 subsystems)" -ForegroundColor Green
-        Write-Host "   UETR Search (pre):  COMPLETED (9 subsystems queried)" -ForegroundColor Green
-        Write-Host "   Rail:               INTRABANK (ExecuteIntrabankAsync)" -ForegroundColor Green
-        Write-Host "   Escrow:             CREATED AND RELEASED" -ForegroundColor Green
-        Write-Host "   Transfer:           EXECUTED (INTRABANK BOOK TRANSFER, PACS.008/009 MX)" -ForegroundColor Green
-        Write-Host "   Release Workflow:   COMPLETED (7 steps)" -ForegroundColor Green
-        Write-Host "   ULL Broadcast:      15 SYSTEMS SYNCHRONIZED" -ForegroundColor Green
-        Write-Host "   T+0 Settlement:     CONFIRMED (INTRABANK - no external clearing)" -ForegroundColor Green
-        Write-Host "   UETR Search (post): COMPLETED (consistency verified)" -ForegroundColor Green
-        Write-Host "   Sentinel Monitor:   ALL CHECKS PASSED" -ForegroundColor Green
-        Write-Host "   Documentation:      KIP REPORT PACK GENERATED" -ForegroundColor Green
+        Write-Host "  Post-Execution Status (wrapper-reported, UNVERIFIED):" -ForegroundColor Cyan
+        Write-Host "   Authentication:     COMPLETED (reported)" -ForegroundColor Yellow
+        Write-Host "   Identifiers:        GENERATED (UETR RFC 4122 v4, TEN, KoreID, TRN) (reported)" -ForegroundColor Yellow
+        Write-Host "   UETR Sync:          PERPETUAL SYNC BROADCAST (7 subsystems) (reported)" -ForegroundColor Yellow
+        Write-Host "   UETR Search (pre):  COMPLETED (9 subsystems queried) (reported)" -ForegroundColor Yellow
+        Write-Host "   Rail:               INTRABANK (ExecuteIntrabankAsync) (reported)" -ForegroundColor Yellow
+        Write-Host "   Escrow:             CREATED AND RELEASED (reported)" -ForegroundColor Yellow
+        Write-Host "   Transfer:           EXECUTED (INTRABANK BOOK TRANSFER, PACS.008/009 MX) (reported)" -ForegroundColor Yellow
+        Write-Host "   Release Workflow:   COMPLETED (7 steps) (reported)" -ForegroundColor Yellow
+        Write-Host "   ULL Broadcast:      15 SYSTEMS SYNCHRONIZED (reported)" -ForegroundColor Yellow
+        Write-Host "   T+0 Settlement:     CONFIRMED (INTRABANK - no external clearing) (reported, UNVERIFIED)" -ForegroundColor Yellow
+        Write-Host "   UETR Search (post): COMPLETED (consistency verified) (reported)" -ForegroundColor Yellow
+        Write-Host "   Sentinel Monitor:   ALL CHECKS PASSED (reported)" -ForegroundColor Yellow
+        Write-Host "   Documentation:      KIP REPORT PACK GENERATED (reported)" -ForegroundColor Yellow
 
         # Next steps
         Write-Host ""
@@ -222,6 +234,6 @@ try {
 
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Blue
-Write-Host "  18M ZAR Standard Bank AGAPE T+0 Settlement Complete" -ForegroundColor Blue
+Write-Host "  18M ZAR Standard Bank AGAPE T+0 - WRAPPER REPORTED COMPLETE (UNVERIFIED)" -ForegroundColor Yellow
 Write-Host "  Timestamp: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')) UTC" -ForegroundColor Gray
 Write-Host "================================================================" -ForegroundColor Blue
