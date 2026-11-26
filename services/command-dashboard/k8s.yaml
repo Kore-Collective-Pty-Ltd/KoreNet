@@ -76,6 +76,42 @@ spec:
             secretKeyRef:
               name: korenet-portal-auth
               key: KORENET_JWT_SECRET
+        # Workflow Fabric console proxy. The LICK key is the same Key Vault secret
+        # (kwf-lick-hmac-key) the fabric verifies; the page reports
+        # activation_required until it is synced.
+        - name: WORKFLOW_FABRIC_URL
+          value: "http://korewf-fabric.default.svc.cluster.local:8080"
+        - name: WORKFLOW_FABRIC_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korewf-fabric-secrets
+              key: lickHmacKey
+              optional: true
+        # Read-only desks. Upstreams verify the fleet LICK key (KORE-LICK-HMAC-KEY).
+        - name: KORENEXT_URL
+          value: "http://korenext.default.svc.cluster.local"
+        - name: KORENEXT_DESK_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
+        - name: GENESIS_BLOCK07_URL
+          value: "http://genesisblock07.default.svc.cluster.local"
+        - name: GENESIS_BLOCK07_DESK_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
+        - name: OMEGA777_URL
+          value: "http://omega777-api.default.svc.cluster.local:8777"
+        - name: OMEGA777_DESK_LICK_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+              optional: true
         envFrom:
         - secretRef:
             name: korenet-secrets
@@ -114,7 +150,7 @@ spec:
             memory: 128Mi
           limits:
             cpu: 250m
-            memory: 256Mi
+            memory: 512Mi
         volumeMounts:
         - name: tmp-volume
           mountPath: /tmp

@@ -1,11 +1,15 @@
 """Payment corridor: TymeBank Limited -> First National Bank (R302 full mesh)."""
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 
 def _utcnow() -> str:
@@ -17,7 +21,7 @@ class CorridorTransaction:
     txn_id: str = field(default_factory=lambda: f"COR-{uuid.uuid4().hex[:12].upper()}")
     from_bank: str = "TymeBank Limited"
     to_bank: str = "First National Bank"
-    from_bic: str = "TYMEZAJJ"
+    from_bic: str = "CBZAZAJJ"
     to_bic: str = "FIRNZAJJ"
     amount: float = 0.0
     currency: str = "ZAR"
@@ -44,7 +48,7 @@ class PaymentCorridorTymeToFNBR302:
             "corridor": "tyme_to_fnb",
             "from_bank": "TymeBank Limited",
             "to_bank": "First National Bank",
-            "from_bic": "TYMEZAJJ",
+            "from_bic": "CBZAZAJJ",
             "to_bic": "FIRNZAJJ",
             "total_transactions": len(self._transactions),
             "status": "ACTIVE",

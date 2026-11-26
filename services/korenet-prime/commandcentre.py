@@ -50,8 +50,9 @@ class CommandCentre:
         self._risks: Dict[str, Dict[str, Any]] = {}
 
     # -- ingestion (observability writes only; never financial) --------------
-    def record_heartbeat(self, agent_id: str, status: str,
-                         ts: Optional[float] = None) -> None:
+    def record_heartbeat(
+        self, agent_id: str, status: str, ts: Optional[float] = None
+    ) -> None:
         if not agent_id:
             raise CommandCentreError("agentId is required")
         if status not in HEARTBEAT_STATUSES:
@@ -59,8 +60,19 @@ class CommandCentre:
         with self._lock:
             self._heartbeats[agent_id] = {"status": status, "ts": ts or _now()}
 
-    def record_alert(self, alert_id: str, severity: str, source: str,
-                     summary: str) -> None:
+    def seed_heartbeat(self, agent_id: str) -> bool:
+        """Record an 'unknown' marker only if the agent has never reported."""
+        if not agent_id:
+            raise CommandCentreError("agentId is required")
+        with self._lock:
+            if agent_id in self._heartbeats:
+                return False
+            self._heartbeats[agent_id] = {"status": "unknown", "ts": _now()}
+            return True
+
+    def record_alert(
+        self, alert_id: str, severity: str, source: str, summary: str
+    ) -> None:
         if not alert_id:
             raise CommandCentreError("alertId is required")
         if severity not in SEVERITIES:
@@ -89,8 +101,9 @@ class CommandCentre:
                 "ts": _now(),
             }
 
-    def record_risk(self, risk_id: str, level: str, category: str,
-                    summary: str) -> None:
+    def record_risk(
+        self, risk_id: str, level: str, category: str, summary: str
+    ) -> None:
         if not risk_id:
             raise CommandCentreError("riskId is required")
         if level not in RISK_LEVELS:

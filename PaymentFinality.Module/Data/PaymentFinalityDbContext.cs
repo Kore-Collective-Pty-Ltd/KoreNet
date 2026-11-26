@@ -5,7 +5,7 @@ namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Database context for Payment Finality module.
-    /// Uses Azure PostgreSQL for production deployments.
+    /// Uses Azure SQL for production deployments.
     /// </summary>
     public class PaymentFinalityDbContext : DbContext
     {
@@ -48,7 +48,7 @@ namespace PaymentFinality.Module.Services
                 entity.HasIndex(e => new { e.Rail, e.CurrentState });
 
                 entity.Property(e => e.Amount).HasPrecision(38, 4);
-                entity.Property(e => e.MetadataJson).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
             });
 
             // PaymentFinalityTransitionEntity configuration
@@ -60,7 +60,7 @@ namespace PaymentFinality.Module.Services
                 entity.HasIndex(e => e.ToState);
                 entity.HasIndex(e => e.CorrelationId);
 
-                entity.Property(e => e.EvidenceJson).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.EvidenceJson).HasColumnType("jsonb");
 
                 entity.HasOne(e => e.PaymentFinality)
                     .WithMany()
@@ -78,7 +78,7 @@ namespace PaymentFinality.Module.Services
                 entity.HasIndex(e => e.CreatedAt);
 
                 entity.Property(e => e.Amount).HasPrecision(38, 4);
-                entity.Property(e => e.MetadataJson).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
 
                 entity.HasOne(e => e.PaymentFinality)
                     .WithMany()
@@ -103,7 +103,7 @@ namespace PaymentFinality.Module.Services
                 entity.Property(e => e.SubledgerSum).HasPrecision(38, 4);
                 entity.Property(e => e.NostroGLDifference).HasPrecision(38, 4);
                 entity.Property(e => e.GLSubledgerDifference).HasPrecision(38, 4);
-                entity.Property(e => e.MetadataJson).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
 
                 entity.HasOne(e => e.PaymentFinality)
                     .WithMany()
@@ -123,7 +123,7 @@ namespace PaymentFinality.Module.Services
                 entity.HasIndex(e => e.EscalationLevel);
                 entity.HasIndex(e => e.CreatedAt);
 
-                entity.Property(e => e.MetadataJson).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
 
                 entity.HasOne(e => e.PaymentFinality)
                     .WithMany()

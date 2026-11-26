@@ -13,13 +13,7 @@ from collections import defaultdict
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 OUT = os.path.join("artifacts", "contracts")
 
@@ -151,7 +145,7 @@ def main() -> None:
     pw = re.search(r"Password=([^;]+)", kv("FabricDb-ConnectionString")).group(1)
     lick_key = (kv("UNIVERSAL-LICK-HMAC-KEY") or "").encode() or b"korenet-local-seal"
 
-    conn = _sql_connect(
+    conn = psycopg2.connect(
         host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
         user="bryanadmin", password=pw, sslmode="require", connect_timeout=30,
     )
@@ -159,7 +153,7 @@ def main() -> None:
     cur.execute(
         """SELECT employee_id, full_name, position, department, salary_usd,
                   currency, start_date
-           FROM dbo.crm_payroll_employees
+           FROM public.crm_payroll_employees
            WHERE status = 'ACTIVE' ORDER BY full_name"""
     )
     employees = cur.fetchall()
@@ -167,8 +161,8 @@ def main() -> None:
     cur.execute(
         """SELECT eb.employee_id, s.name, s.category, s.value_type, s.value_usd,
                   s.pct_salary, s.taxable, eb.override_value
-           FROM dbo.crm_employee_benefits eb
-           JOIN dbo.crm_benefit_schemes s ON s.scheme_code = eb.scheme_code
+           FROM public.crm_employee_benefits eb
+           JOIN public.crm_benefit_schemes s ON s.scheme_code = eb.scheme_code
            WHERE s.status = 'ACTIVE'"""
     )
     benefits = defaultdict(list)

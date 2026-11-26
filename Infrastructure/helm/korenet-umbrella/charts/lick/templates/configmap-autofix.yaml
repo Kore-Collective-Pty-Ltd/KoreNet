@@ -80,38 +80,35 @@ data:
         log "WARN" "Deployment patch failed or already applied (exit code: ${PATCH_RESULT})"
     fi
     
-    # === OPERATION 2: Azure SQL Queue & Settlement Rebuild ===
-    log "INFO" "Operation 2: Requeueing failed transactions in KoreNetProd..."
-    
-    SQL_HOST="${SQL_HOST:-korenet-sql-san-prod.database.windows.net}"
-    SQL_DB="${SQL_DB:-KoreNetProd}"
-    SQLCMD_BIN="${SQLCMD_BIN:-sqlcmd}"
+    # === OPERATION 2: PostgreSQL Queue & Settlement Rebuild ===
+    log "INFO" "Operation 2: Requeueing failed transactions in lickdb..."
     
     # Backup settlements table state
-    SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.tsv"
-    "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G -W -s$'\t' \
-      -Q "SET NOCOUNT ON; SELECT * FROM fabric.settlements WHERE status IN ('failed','stuck','pending');" \
-      -o "${SETTLEMENTS_BACKUP}" 2>/dev/null
+    SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.sql"
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" \
+      -c "COPY (SELECT * FROM settlements WHERE status IN ('failed','stuck','pending')) TO STDOUT;" > "${SETTLEMENTS_BACKUP}" 2>/dev/null
     
     if [ $? -eq 0 ]; then
         log "INFO" "Settlements backup created: ${SETTLEMENTS_BACKUP}"
-        add_rollback "'${SQLCMD_BIN}' -S '${SQL_HOST},1433' -d '${SQL_DB}' -G -b -Q \"UPDATE fabric.settlements SET status = 'failed' WHERE status = 'requeued';\""
+        add_rollback "PGPASSWORD='${POSTGRES_PASSWORD}' psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:-bryanadmin}' -d '${POSTGRES_DB:-korenet_fabric}' -c \"UPDATE settlements SET status = 'failed' WHERE status = 'requeued';\""
     else
         log "WARN" "Could not backup settlements - database may not be available"
     fi
     
     # Execute settlement requeue
-    "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G -b \
-      -Q "BEGIN TRANSACTION; UPDATE fabric.settlements SET status = 'requeued', updated_at = SYSUTCDATETIME() WHERE status IN ('failed','stuck','pending'); COMMIT TRANSACTION;" \
-      2>&1 | tee -a "${LOG_FILE}"
-    "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G \
-      -Q "UPDATE STATISTICS fabric.settlements;" 2>&1 | tee -a "${LOG_FILE}"
+    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" <<'EOFPG' 2>&1 | tee -a "${LOG_FILE}"
+    BEGIN;
+    UPDATE settlements SET status = 'requeued', updated_at = NOW()
+    WHERE status IN ('failed','stuck','pending');
+    COMMIT;
+    VACUUM ANALYZE settlements;
+    EOFPG
     
-    SQL_RESULT=${PIPESTATUS[0]}
-    if [ $SQL_RESULT -eq 0 ]; then
-        log "INFO" "Azure SQL settlement requeue completed successfully"
-    elif [ $SQL_RESULT -ne 0 ]; then
-        log "ERROR" "Azure SQL operations failed (exit code: ${SQL_RESULT})"
+    PG_RESULT=$?
+    if [ $PG_RESULT -eq 0 ]; then
+        log "INFO" "PostgreSQL settlement requeue completed successfully"
+    elif [ $PG_RESULT -ne 0 ]; then
+        log "ERROR" "PostgreSQL operations failed (exit code: ${PG_RESULT})"
         execute_rollback
         exit 1
     fi
@@ -307,9 +304,9 @@ data:
         stack_health_url = f"{korenet_api_url.rstrip('/')}/api/v1/sovereign/stack/health"
 
         lick_hdr = lick_headers_for_payload('')
-        code, status = probe_url(f"{lick_api_url.rstrip('/')}/healthz", lick_hdr)
+        code, status = probe_url(f"{lick_api_url.rstrip('/')}/health", lick_hdr)
         results["lick_api_health"] = status if code == 200 else status
-        log('INFO', f'LICK API /healthz: {results["lick_api_health"]}')
+        log('INFO', f'LICK API /health: {results["lick_api_health"]}')
 
         code, status = probe_url(f"{korenet_api_url.rstrip('/')}/health", {})
         results["korenet_api_health"] = status if code == 200 else status
@@ -347,7 +344,7 @@ data:
     LICK_POD=$(kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name=lick -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
     
     if [ -n "$LICK_POD" ]; then
-        kubectl exec -n {{ .Release.Namespace }} "$LICK_POD" -- curl -s http://localhost:8080/healthz 2>&1 | tee -a "${LOG_FILE}"
+        kubectl exec -n {{ .Release.Namespace }} "$LICK_POD" -- curl -s http://localhost:8080/health 2>&1 | tee -a "${LOG_FILE}"
         HEALTH_RESULT=$?
         
         if [ $HEALTH_RESULT -eq 0 ]; then

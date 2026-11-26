@@ -109,8 +109,11 @@ def _ssl_context_for(url: str) -> ssl.SSLContext:
         host = (urlparse(url).hostname or "").lower()
     except Exception:
         host = ""
-    if not host or _is_ip_literal(host) or "." not in host or host.endswith(
-        _INTERNAL_HOST_SUFFIXES
+    if (
+        not host
+        or _is_ip_literal(host)
+        or "." not in host
+        or host.endswith(_INTERNAL_HOST_SUFFIXES)
     ):
         return _ssl_ctx
     return _ssl_ctx_verified
@@ -307,7 +310,12 @@ class TeamsChannel:
             card_content = card
         else:
             body_items = [
-                {"type": "TextBlock", "text": title, "weight": "bolder", "size": "medium"}
+                {
+                    "type": "TextBlock",
+                    "text": title,
+                    "weight": "bolder",
+                    "size": "medium",
+                }
             ]
             for k, v in body_fields.items():
                 body_items.append({"type": "TextBlock", "text": f"{k}: {v}"})
@@ -515,9 +523,7 @@ class EventBusChannel:
         # defaults to the generated event id.
         event_id = payload.get("event_id") or str(uuid.uuid4())
         correlation_id = (
-            payload.get("correlationId")
-            or payload.get("correlation_id")
-            or event_id
+            payload.get("correlationId") or payload.get("correlation_id") or event_id
         )
         envelope = {
             "schemaVersion": 1,
@@ -1134,6 +1140,9 @@ FLEET_AGENTS = [
     "the-scribe",
     "the-tart",
     "tokoloshe",
+    "omegafinal-certification-authority",
+    "omegafinal-librarian",
+    "omegafinal-training-director",
     "autonomous-operator",
 ]
 

@@ -18,6 +18,7 @@ See the design in
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Liveness/readiness + event sinks + backends snapshot |
+| GET | `/readyz` | Production dependency readiness: 200 only for SQL-backed memory/registry, the approved SQL database, configured trust and an acknowledged Service Bus send; otherwise 503 |
 | POST | `/api/v1/agents/register` | Register a fleet agent (id, capabilities, tier) |
 | GET | `/api/v1/agents` | List registered agents |
 | POST | `/api/v1/orchestrate` | Produce a **shadow** plan; Tier-2 steps flagged propose-only |
@@ -47,6 +48,14 @@ See the design in
 | GET | `/api/v1/graph/stats` | Graph statistics |
 
 ## Backends (full implementation, env-activated)
+
+`/health` is a diagnostic process snapshot, not evidence of durable SQL readiness.
+Use `/readyz` to distinguish a running process from production-ready dependencies.
+The readiness database probe executes only `SELECT DB_NAME()` and never initializes
+schema. It requires `KORENET_SQL_EXPECTED_DATABASE` and the existing SQL connection
+reference. Failure events disclose exception classes, not driver messages or
+credentials. Readiness does not convert an in-memory backend to SQL or replace
+ephemeral trust; those conditions return 503 rather than 404 or false success.
 
 | Concern | Preferred backend | Env | Fallback |
 |---|---|---|---|

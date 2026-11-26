@@ -29,6 +29,10 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 2
 
       - name: Setup .NET
@@ -65,7 +69,7 @@ jobs:
         run: |
           IMAGE_FULL="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
           echo "Building Docker image: $IMAGE_FULL"
-          docker build -f services/sentinel-krpt-api/Dockerfile -t $IMAGE_FULL .
+          docker build -f services/sentinel-krpt-api/Dockerfile -t $IMAGE_FULL services/sentinel-krpt-api/
           docker push $IMAGE_FULL
           echo "Successfully pushed $IMAGE_FULL"
 

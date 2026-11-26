@@ -1,8 +1,4 @@
 #!/bin/bash
-# RETIRED (PostgreSQL retirement): ULL schema now lives in KoreNetProd (Azure SQL) via the
-# SQL migration runner. The fabric-data psql target no longer exists. Provenance only - do not run.
-echo "RETIRED: PostgreSQL-era tool - provenance only, cannot run." >&2
-exit 13
 # Deploy ULL PostgreSQL schema to Fabric.Data
 
 set -e

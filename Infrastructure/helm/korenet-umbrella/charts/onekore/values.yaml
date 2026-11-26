@@ -37,19 +37,19 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: onekore.korenet.cloud
+  - host: one.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
-    - onekore.korenet.cloud
+    - one.korenet.cloud
   backend:
     service:
-      name: '{{ include "onekore.fullname" . }}'
+      name: onekore
       port:
-        number: 8080
+        number: 80
 resources:
   limits:
     cpu: 500m
@@ -269,7 +269,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5

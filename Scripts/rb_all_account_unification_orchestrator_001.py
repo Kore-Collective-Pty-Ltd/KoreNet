@@ -11,13 +11,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
 ACTION = "RUN_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR"
@@ -30,10 +24,31 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def connect_db(raw: str):
-    if "=" not in raw:
-        fail("SQL connection string is not in ADO/ODBC key=value form")
-    return _sql_connect(raw)
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
+
+
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def b64url(value: bytes) -> str:
@@ -68,14 +83,14 @@ def mint_service_token(signing_key: bytes) -> str:
 def count_onboarded_accounts(connection_string: str) -> int:
     query = """
         SELECT count(*)
-        FROM dbo.linked_bank_accounts
+        FROM public.linked_bank_accounts
         WHERE linked_at IS NOT NULL
           AND nullif(trim(id), '') IS NOT NULL
           AND nullif(trim(vault_id), '') IS NOT NULL
           AND nullif(trim(kore_id), '') IS NOT NULL
           AND nullif(trim(account_number), '') IS NOT NULL
     """
-    with connect_db(connection_string) as connection:
+    with connect_postgres(connection_string) as connection:
         connection.set_session(readonly=True, autocommit=True)
         with connection.cursor() as cursor:
             cursor.execute(query)
@@ -127,9 +142,9 @@ def main() -> None:
         print(json.dumps({"status": "DRY_RUN", "runbookId": RUNBOOK_ID}))
         return
 
-    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not connection_string:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
     try:
         signing_key = SIGNING_KEY_FILE.read_text(encoding="utf-8").strip().encode("utf-8")
     except OSError:

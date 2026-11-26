@@ -1,6 +1,7 @@
 using Common.Fabric.Messaging;
-using BlockchainMonitor.Module.Data;
 using BlockchainMonitor.Module.Services;
+using Fabric.Data;
+using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
 using Common.Fabric;
@@ -9,7 +10,6 @@ using Common.Fabric.Auth;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
@@ -38,13 +38,10 @@ builder.Services.AddSwaggerGen(c =>
 // HttpClientFactory required by BlockchainMonitorService RPC calls
 builder.Services.AddHttpClient("blockchain-monitor");
 
-// BlockchainMonitor persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
-var bcmConnectionString = builder.Configuration.GetConnectionString("BlockchainMonitorDb")
-    ?? Environment.GetEnvironmentVariable("BLOCKCHAINMONITOR_DB_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
-builder.Services.AddDbContext<BlockchainMonitorDbContext>(options =>
-    options.UseKoreDb(bcmConnectionString, builder.Configuration, sqlserver: sqlOptions =>
-        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor")));
+// BlockchainMonitor persistence — all data access via the Fabric data layer (SQL Server).
+// Connection resolves via ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING inside AddFabricData (fail-closed if absent).
+builder.Services.AddFabricData(builder.Configuration);
 
 // Add module services (scoped: consumes the scoped DbContext; only the gRPC service depends on it).
 builder.Services.AddScoped<IBlockchainMonitorService, BlockchainMonitorService>();
@@ -88,19 +85,14 @@ var app = builder.Build();
 // Ensure the blockchainmonitor schema exists on startup (mirrors the GSSC/Escrow module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<BlockchainMonitorDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+    await db.Database.MigrateAsync();
 }
 
 // Configure HTTP pipeline
 // Swagger enabled in all environments for API documentation
-// Fail-closed: swagger is off in Production unless KORENET_SWAGGER_ENABLED=true.
-if (!app.Environment.IsProduction()
-    || string.Equals(Environment.GetEnvironmentVariable("KORENET_SWAGGER_ENABLED"), "true", StringComparison.OrdinalIgnoreCase))
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 // In-cluster callers use plain HTTP on :8080; HTTPS redirect breaks .NET HttpClient (curl OK).
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("KUBERNETES_SERVICE_HOST")))
@@ -141,10 +133,10 @@ app.MapGet("/health", () => Results.Ok(new {
     declared_state = "omega-celestial-sovereign",
     evidence_basis = "process liveness only: the HTTP listener answered this request. No chain RPC, database, or downstream dependency was probed. Use /health/ready for a measured database check."
 }));
-app.MapGet("/health/ready", async (BlockchainMonitor.Module.Data.BlockchainMonitorDbContext db) =>
+app.MapGet("/health/ready", async (FabricDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
-    const string evidence = "measured: EF Core CanConnectAsync() round-trip against the BlockchainMonitor PostgreSQL database at request time. Chain RPC reachability is not covered by this endpoint.";
+    const string evidence = "measured: EF Core CanConnectAsync() round-trip against the shared Fabric SQL Server database at request time. Chain RPC reachability is not covered by this endpoint.";
     return dbOk
         ? Results.Ok(new { status = "ready", module = "BlockchainMonitor", version = "7.7.7", database = "connected", evidence_basis = evidence })
         : Results.Json(new { status = "not-ready", module = "BlockchainMonitor", version = "7.7.7", database = "unreachable", evidence_basis = evidence }, statusCode: 503);
@@ -195,7 +187,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
     // Configuration presence only — each value below is derived from an environment
     // variable this process can read, not from a capability test.
     configuration = new {
-        database = StateFromConfig(ConfiguredEnv("BLOCKCHAINMONITOR_DB_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING", "DATABASE_CONNECTION_STRING") is not null),
+        database = StateFromConfig(ConfiguredEnv("FABRIC_DB_CONNECTION_STRING", "AZURE_SQL_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING", "DATABASE_CONNECTION_STRING") is not null),
         ethereumRpc = StateFromConfig(ConfiguredEnv("ETHEREUM_INFURA_URL") is not null),
         bscRpc = StateFromConfig(ConfiguredEnv("BSC_NODE_URL") is not null),
         bitcoinNode = StateFromConfig(ConfiguredEnv("BITCOIN_NODE_URL") is not null),

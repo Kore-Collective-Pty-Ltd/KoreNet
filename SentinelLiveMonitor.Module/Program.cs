@@ -37,7 +37,7 @@ var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? throw new InvalidOperationException("Database connection string not configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING environment variable."); // Production: operation guard
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration));
+    options.UseKoreDb(connectionString));
 
 builder.Services.AddSentinelCore(builder.Configuration);
 

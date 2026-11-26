@@ -12,8 +12,6 @@ kind: ServiceAccount
 metadata:
   name: korenow
   namespace: korenow
-  annotations:
-    azure.workload.identity/client-id: "649bcfc9-cd8a-45ad-a0e2-4904e039a675"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -163,7 +161,6 @@ spec:
       labels:
         app: korenow
         version: "7.7.7"
-        azure.workload.identity/use: "true"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
@@ -181,7 +178,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: korenow
-        image: korenetsacr.azurecr.io/korenow:77.7.9-sql-cutover@sha256:1acdbb0c98106c07457c1720df4031984cf8e79d9692186827d11d5750a00af8
+        image: korenetsacr.azurecr.io/korenow:77.7.7@sha256:929bbcc98c9a3545e8db026aceab4524d59303eb2a732fc66cf6dd38b66f396b
         imagePullPolicy: Always
         ports:
         - name: http
@@ -234,9 +231,7 @@ spec:
           value: "korechain-validator-0.korenation:26657"
         - name: KOREID_SERVICE_ENDPOINT
           value: "koreid.koreid:50051"
-        - name: KORENET_DB_PROVIDER
-          value: "sqlserver"
-        - name: KORENET_SQL_CONNECTION_STRING
+        - name: POSTGRESQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenow-db-credentials
@@ -252,23 +247,6 @@ spec:
             secretKeyRef:
               name: lick-credentials
               key: hmac-secret
-        - name: LICK__HmacKey
-          valueFrom:
-            secretKeyRef:
-              name: lick-credentials
-              key: UNIVERSAL_LICK_HMAC_KEY
-        - name: WiseBusiness__ApiToken
-          valueFrom:
-            secretKeyRef:
-              name: wise-business-secrets
-              key: wise-api-token
-        - name: WiseBusiness__ProfileId
-          valueFrom:
-            secretKeyRef:
-              name: wise-business-secrets
-              key: wise-profile-id
-        - name: WiseBusiness__BaseUrl
-          value: "https://api.transferwise.com"
         - name: TLS_CERT_SECRET_NAME
           value: "wildcardcloudcert"
         volumeMounts:
@@ -280,11 +258,11 @@ spec:
           readOnly: true
         resources:
           requests:
-            memory: "1Gi"
-            cpu: "500m"
-          limits:
-            memory: "2Gi"
+            memory: "4Gi"
             cpu: "2000m"
+          limits:
+            memory: "8Gi"
+            cpu: "4000m"
         livenessProbe:
           httpGet:
             path: /health/live
@@ -367,6 +345,15 @@ spec:
             name: korenow
             port:
               number: 50055
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korenow-db-credentials
+  namespace: korenow
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korenow;Username=korenow;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

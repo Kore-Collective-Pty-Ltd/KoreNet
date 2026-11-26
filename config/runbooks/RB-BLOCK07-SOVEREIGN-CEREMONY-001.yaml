@@ -6,12 +6,11 @@ risk: CRITICAL
 registration:
   registered: true
   executable: true
-  disabledForExecution: false
+  disabledForExecution: true
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true
-  executionApproved: true
-  production: true
+  executionApproved: false
   blockedReason: >-
     Broadcasts real transactions and performs a permanent M1 burn. Requires
     RUNBOOK_DISABLE_BLOCK07_CEREMONY=false and a signed approval envelope.

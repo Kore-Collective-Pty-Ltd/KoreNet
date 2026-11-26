@@ -15,4 +15,8 @@
     <ProjectReference Include="../KoreLedger.Core/KoreLedger.Core.csproj" />
     <ProjectReference Include="../KoreLedger.Infrastructure/KoreLedger.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
+
 </Project>

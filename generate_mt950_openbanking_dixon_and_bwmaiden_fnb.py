@@ -13,10 +13,6 @@ Output: Comprehensive FNB-branded PDFs showing all funds in account
 Production Mode: ENABLED
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import base64
 import hashlib
 import hmac

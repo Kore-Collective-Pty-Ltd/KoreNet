@@ -28,7 +28,7 @@ export const koreopsReadonlyParametersSchema = z.object({
   mcpImage: z.string().regex(new RegExp(`^${mcpRepository}@sha256:[a-f0-9]{64}$`)).optional(),
   serviceAccountName: z.literal('mcp-readonly-sa'),
   credentials: z.object({
-    sql: referenceSchema, jwt: referenceSchema, serviceBus: referenceSchema,
+    postgres: referenceSchema, jwt: referenceSchema, serviceBus: referenceSchema,
     encryption: referenceSchema, bearer: referenceSchema,
   }).strict(),
   executionIntentObject: z.object({
@@ -111,7 +111,7 @@ function resources(parameters: Parameters, correlationId: string): Manifest[] {
             securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ['ALL'] } },
             ports: [{ name: 'http', containerPort: 8080 }], env: [
               { name: 'ASPNETCORE_ENVIRONMENT', value: 'Production' }, { name: 'ASPNETCORE_URLS', value: 'http://+:8080' },
-              secretEnv('KORENET_SQL_CONNECTION_STRING', parameters.credentials.sql),
+              secretEnv('KORENET_PG_CONNECTION_STRING', parameters.credentials.postgres),
               secretEnv('KORENET_JWT_SECRET', parameters.credentials.jwt),
               secretEnv('SERVICEBUS_CONNECTION_STRING', parameters.credentials.serviceBus),
               secretEnv('Encryption__Key', parameters.credentials.encryption),

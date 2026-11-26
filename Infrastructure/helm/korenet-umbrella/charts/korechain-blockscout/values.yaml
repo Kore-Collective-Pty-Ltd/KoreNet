@@ -24,7 +24,7 @@ keyVault:
   useVMManagedIdentity: "true"
   secrets:
     # Postgres connection string for Blockscout DB (separate DB from korechain-api).
-    # Must point at korenet-sql-san-prod.database.windows.net / DB blockscout.
+    # Must point at korenetprog.postgres.database.azure.com / DB blockscout.
     postgresConnectionString:
       keyVaultSecretName: BLOCKSCOUT-PG-CONNECTION-STRING
       envVar: DATABASE_URL
@@ -39,11 +39,11 @@ backend:
     - name: ETHEREUM_JSONRPC_VARIANT
       value: besu
     - name: ETHEREUM_JSONRPC_HTTP_URL
-      value: "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545"
+      value: "http://korechain-besu:8545"
     - name: ETHEREUM_JSONRPC_TRACE_URL
-      value: "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545"
+      value: "http://korechain-besu:8545"
     - name: ETHEREUM_JSONRPC_WS_URL
-      value: "ws://korechain-rpc.korechain-mainnet.svc.cluster.local:8546"
+      value: "ws://korechain-besu:8546"
     - name: NETWORK
       value: "KoreChain"
     - name: SUBNETWORK
@@ -110,11 +110,6 @@ backend:
 # Frontend (Next.js UI) -----------------------------------------------------------
 frontend:
   env:
-    # next-server binds $HOSTNAME (kubelet injects the pod name); force wildcard
-    # bind so the HTTP listener actually comes up on clusters where the pod
-    # hostname does not resolve early enough.
-    - name: HOSTNAME
-      value: "0.0.0.0"
     - name: NEXT_PUBLIC_APP_PROTOCOL
       value: "https"
     - name: NEXT_PUBLIC_APP_HOST
@@ -166,15 +161,13 @@ frontend:
         path: /
         port: 3000
       initialDelaySeconds: 20
-      periodSeconds: 15
-      timeoutSeconds: 15
+      periodSeconds: 10
     liveness:
       httpGet:
         path: /
         port: 3000
       initialDelaySeconds: 90
       periodSeconds: 30
-      timeoutSeconds: 15
 
 # Ingress -------------------------------------------------------------------------
 ingress:

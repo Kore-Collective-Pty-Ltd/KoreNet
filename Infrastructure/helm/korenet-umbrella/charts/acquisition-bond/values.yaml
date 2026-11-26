@@ -308,7 +308,7 @@ secrets:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/ready
     port: 8080
   initialDelaySeconds: 20
   periodSeconds: 10

@@ -579,3 +579,4 @@ Compress-Archive -Path ./lab-submission -DestinationPath ./lab-submission-$(date
 ```
 
 Submit the `.zip` file to the Academy Registrar via the credential portal within 30 minutes of session end. Late submissions are penalised at 5 marks per 30-minute period of delay. A submission without a LICK-signed shift log is not accepted and must be resubmitted with the log before marks are awarded.
+

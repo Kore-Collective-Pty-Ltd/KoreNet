@@ -23,7 +23,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    targetPort: 80
 env:
   - name: LICK__HmacKey
     valueFrom:
@@ -266,8 +266,8 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
-    port: 8080
+    path: /health/live
+    port: http
   initialDelaySeconds: 5
   periodSeconds: 10
 resources:

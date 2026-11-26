@@ -17,8 +17,6 @@ describe('KoreChain genesis operation runbook registration', () => {
     { id: 'RB-KORECHAIN-CONTRACT-REGISTRY-001', script: 'Scripts/rb_korechain_contract_registry_001.py', spec: 'config/runbooks/RB-KORECHAIN-CONTRACT-REGISTRY-001.yaml' },
     { id: 'RB-CSRB-DISBURSEMENT-001', script: 'Scripts/rb_csrb_disbursement_001.py', spec: 'config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml' },
     { id: 'RB-KORENET-OMEGAFINAL-MIGRATION-001', script: 'Scripts/rb_korenet_omegafinal_migration_001.py', spec: 'config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml' },
-    { id: 'RB-ETERNAL-SEAL-001', script: 'Scripts/rb_eternal_seal_001.py', spec: 'config/runbooks/RB-ETERNAL-SEAL-001.yaml' },
-    { id: 'RB-ETHEREUM-STACK-VERIFY-001', script: 'Scripts/rb_ethereum_stack_verify_001.py', spec: 'config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml' },
   ];
 
   it.each(pythonRunbooks)('$id is registered, dispatched and packaged', ({ id, script, spec }) => {

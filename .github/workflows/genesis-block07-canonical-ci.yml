@@ -26,6 +26,11 @@ on:
       - "korenet_infrastructure/middleware/**"
       - "GenesisBlock07.Module/**"
       - "Tools/mcp-genesis-server/**"
+      - "Tools/runbook-executor/src/genesis*.ts"
+      - "Tools/runbook-executor/Dockerfile"
+      - "Scripts/deploy/stage-runbook-executor-context.ps1"
+      - "config/blockchain/genesis-monetary-layers.v2.json"
+      - "config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml"
       - "Common.Fabric/**"
       - "KoreNet.Common/**"
       - "Fabric.Data/**"
@@ -47,15 +52,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  executor-genesis:
+    name: Executor Genesis verification and rollout contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Tools/runbook-executor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: Tools/runbook-executor/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Strictly type-check reviewed Genesis modules
+        run: |
+          node node_modules/typescript/bin/tsc --noEmit --target ES2022 \
+            --module commonjs --strict --esModuleInterop --skipLibCheck \
+            src/genesisMasterSequenceRunbook.ts src/genesisMcpRolloutRunbook.ts \
+            src/genesisMcpBuildEvidence.ts
+      - name: Run offline verifier and rollout regression suites
+        run: |
+          node node_modules/jest/bin/jest.js --runInBand --runTestsByPath \
+            src/genesisMasterSequenceRunbook.test.ts src/genesisMcpRolloutRunbook.test.ts \
+            --passWithNoTests=false
+
   mcp-transport:
     name: Genesis MCP HTTP transport
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: Tools/mcp-genesis-server
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -68,10 +111,15 @@ jobs:
 
   canonical:
     name: Block 07 canonical — commitment + orchestrator guards
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -112,10 +160,15 @@ jobs:
 
   module-build:
     name: GenesisBlock07.Module — build
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

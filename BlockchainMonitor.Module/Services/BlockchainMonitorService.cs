@@ -4,7 +4,8 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using BlockchainMonitor.Module.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.EntityFrameworkCore;
@@ -29,14 +30,14 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly BlockchainMonitorDbContext _db;
+    private readonly FabricDbContext _db;
 
     public BlockchainMonitorService(
         ILogger<BlockchainMonitorService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
         IHttpClientFactory httpClientFactory,
-        BlockchainMonitorDbContext db)
+        FabricDbContext db)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -81,7 +82,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     private async Task<ChainConfig> RequireChainAsync(string chainId)
     {
-        var e = await _db.Chains.AsNoTracking().FirstOrDefaultAsync(c => c.ChainId == chainId);
+        var e = await _db.BlockchainMonitorChains.AsNoTracking().FirstOrDefaultAsync(c => c.ChainId == chainId);
         if (e is null)
             throw new InvalidOperationException($"BlockchainMonitor: chain '{chainId}' is not configured (fail-closed).");
         if (!e.Enabled)
@@ -91,7 +92,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     private ChainConfig RequireChain(string chainId)
     {
-        var e = _db.Chains.AsNoTracking().FirstOrDefault(c => c.ChainId == chainId);
+        var e = _db.BlockchainMonitorChains.AsNoTracking().FirstOrDefault(c => c.ChainId == chainId);
         if (e is null)
             throw new InvalidOperationException($"BlockchainMonitor: chain '{chainId}' is not configured (fail-closed).");
         if (!e.Enabled)
@@ -110,15 +111,15 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     // ------------------------------------------------------------------ health
     public async Task<HealthCheckResult> GetHealthAsync()
     {
-        var enabledChains = await _db.Chains.AsNoTracking().Where(c => c.Enabled).ToListAsync();
+        var enabledChains = await _db.BlockchainMonitorChains.AsNoTracking().Where(c => c.Enabled).ToListAsync();
         var reachable = 0;
         foreach (var e in enabledChains)
         {
             try { await ProbeAsync(ToConfig(e)); reachable++; }
             catch { /* counted as unreachable; overall health decided below */ }
         }
-        var totalChains = await _db.Chains.AsNoTracking().CountAsync();
-        var watchedCount = await _db.WatchedAddresses.AsNoTracking().CountAsync();
+        var totalChains = await _db.BlockchainMonitorChains.AsNoTracking().CountAsync();
+        var watchedCount = await _db.BlockchainMonitorWatchedAddresses.AsNoTracking().CountAsync();
         var healthy = reachable == enabledChains.Count;
         return new HealthCheckResult(healthy, "7.7.7", DateTime.UtcNow, totalChains, watchedCount);
     }
@@ -144,7 +145,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     {
         // Materialise the chain list up-front so the concurrent per-chain network
         // probes below never touch the (non-thread-safe) DbContext in parallel.
-        var chains = await _db.Chains.AsNoTracking().ToListAsync();
+        var chains = await _db.BlockchainMonitorChains.AsNoTracking().ToListAsync();
         var tasks = chains.Select(async e =>
         {
             try
@@ -165,10 +166,10 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<bool> AddChainAsync(AddChainRequest request)
     {
-        var existing = await _db.Chains.FirstOrDefaultAsync(c => c.ChainId == request.ChainId);
+        var existing = await _db.BlockchainMonitorChains.FirstOrDefaultAsync(c => c.ChainId == request.ChainId);
         if (existing is null)
         {
-            _db.Chains.Add(new ChainConfigEntity
+            _db.BlockchainMonitorChains.Add(new ChainConfigEntity
             {
                 ChainId = request.ChainId,
                 Name = request.Name,
@@ -193,11 +194,11 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<bool> RemoveChainAsync(string chainId)
     {
-        var e = await _db.Chains.FirstOrDefaultAsync(c => c.ChainId == chainId);
+        var e = await _db.BlockchainMonitorChains.FirstOrDefaultAsync(c => c.ChainId == chainId);
         var removed = e is not null;
         if (removed)
         {
-            _db.Chains.Remove(e!);
+            _db.BlockchainMonitorChains.Remove(e!);
             await _db.SaveChangesAsync();
         }
         await _auditTrail.LogAsync("BlockchainMonitor.RemoveChain", new { chainId, removed, timestamp = DateTime.UtcNow });
@@ -206,7 +207,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<bool> EnableChainAsync(string chainId)
     {
-        var e = await _db.Chains.FirstOrDefaultAsync(c => c.ChainId == chainId);
+        var e = await _db.BlockchainMonitorChains.FirstOrDefaultAsync(c => c.ChainId == chainId);
         if (e is null) return false;
         e.Enabled = true;
         await _db.SaveChangesAsync();
@@ -216,7 +217,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<bool> DisableChainAsync(string chainId)
     {
-        var e = await _db.Chains.FirstOrDefaultAsync(c => c.ChainId == chainId);
+        var e = await _db.BlockchainMonitorChains.FirstOrDefaultAsync(c => c.ChainId == chainId);
         if (e is null) return false;
         e.Enabled = false;
         await _db.SaveChangesAsync();
@@ -371,10 +372,10 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     {
         _ = RequireChain(chainId);
         var key = $"{chainId}:{address.ToLowerInvariant()}";
-        var existing = await _db.WatchedAddresses.FindAsync(key);
+        var existing = await _db.BlockchainMonitorWatchedAddresses.FindAsync(key);
         if (existing is null)
         {
-            _db.WatchedAddresses.Add(new WatchedAddressEntity
+            _db.BlockchainMonitorWatchedAddresses.Add(new WatchedAddressEntity
             {
                 Key = key,
                 ChainId = chainId,
@@ -401,11 +402,11 @@ public class BlockchainMonitorService : IBlockchainMonitorService
     public async Task<bool> UnwatchAddressAsync(string chainId, string address)
     {
         var key = $"{chainId}:{address.ToLowerInvariant()}";
-        var existing = await _db.WatchedAddresses.FindAsync(key);
+        var existing = await _db.BlockchainMonitorWatchedAddresses.FindAsync(key);
         var removed = existing is not null;
         if (removed)
         {
-            _db.WatchedAddresses.Remove(existing!);
+            _db.BlockchainMonitorWatchedAddresses.Remove(existing!);
             await _db.SaveChangesAsync();
         }
         await _auditTrail.LogAsync("BlockchainMonitor.UnwatchAddress", new { chainId, address, removed, timestamp = DateTime.UtcNow });
@@ -414,7 +415,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<IEnumerable<WatchedAddress>> GetWatchedAddressesAsync(string? chainId = null)
     {
-        var list = await _db.WatchedAddresses.AsNoTracking()
+        var list = await _db.BlockchainMonitorWatchedAddresses.AsNoTracking()
             .Where(a => string.IsNullOrEmpty(chainId) || a.ChainId == chainId)
             .ToListAsync();
         return list.Select(ToWatchedAddress).ToList();
@@ -505,7 +506,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
         var severity = AlertSeverityFor(request.Type);
         var message = $"Alert {request.Type} on {request.ChainId} (condition: {request.Condition}; threshold: {request.Threshold?.ToString(CultureInfo.InvariantCulture) ?? "-"}; address: {request.Address ?? "-"})";
         var alert = new Alert(alertId, request.ChainId, request.Type, message, severity, DateTime.UtcNow, false);
-        _db.Alerts.Add(new AlertEntity
+        _db.BlockchainMonitorAlerts.Add(new AlertEntity
         {
             AlertId = alertId,
             ChainId = request.ChainId,
@@ -522,7 +523,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<IEnumerable<Alert>> GetActiveAlertsAsync(string? chainId = null)
     {
-        var list = await _db.Alerts.AsNoTracking()
+        var list = await _db.BlockchainMonitorAlerts.AsNoTracking()
             .Where(a => !a.IsAcknowledged)
             .Where(a => string.IsNullOrEmpty(chainId) || a.ChainId == chainId)
             .OrderByDescending(a => a.CreatedAt)
@@ -532,7 +533,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        var a = await _db.Alerts.FindAsync(alertId);
+        var a = await _db.BlockchainMonitorAlerts.FindAsync(alertId);
         if (a is null) return false;
         a.IsAcknowledged = true;
         await _db.SaveChangesAsync();
@@ -542,10 +543,10 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<bool> ConfigureAlertRuleAsync(AlertRule rule)
     {
-        var existing = await _db.AlertRules.FindAsync(rule.RuleId);
+        var existing = await _db.BlockchainMonitorAlertRules.FindAsync(rule.RuleId);
         if (existing is null)
         {
-            _db.AlertRules.Add(new AlertRuleEntity
+            _db.BlockchainMonitorAlertRules.Add(new AlertRuleEntity
             {
                 RuleId = rule.RuleId,
                 ChainId = rule.ChainId,
@@ -572,7 +573,7 @@ public class BlockchainMonitorService : IBlockchainMonitorService
 
     public async Task<IEnumerable<AlertRule>> GetAlertRulesAsync(string? chainId = null)
     {
-        var list = await _db.AlertRules.AsNoTracking()
+        var list = await _db.BlockchainMonitorAlertRules.AsNoTracking()
             .Where(r => string.IsNullOrEmpty(chainId) || r.ChainId == chainId)
             .ToListAsync();
         return list.Select(ToAlertRule).ToList();

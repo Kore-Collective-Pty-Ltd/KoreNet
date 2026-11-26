@@ -1,0 +1,49 @@
+{
+  "country": "GB",
+  "banks": {
+    "BARCLAYS": {
+      "bank_name": "Barclays Bank PLC",
+      "swift_code": "BARCGB22",
+      "accounts": 4,
+      "vaults": 1,
+      "documents": 11
+    },
+    "HSBC_UK": {
+      "bank_name": "HSBC UK Bank PLC",
+      "swift_code": "HBUKGB4B",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "LLOYDS": {
+      "bank_name": "Lloyds Bank PLC",
+      "swift_code": "LOYDGB2L",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "REVOLUT": {
+      "bank_name": "Revolut Ltd",
+      "swift_code": "REVOGB21",
+      "accounts": 4,
+      "vaults": 1,
+      "documents": 11
+    },
+    "TRUST": {
+      "bank_name": "Trust Bank (Standard Chartered Trust)",
+      "swift_code": "SCBLGB2L",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "WISE": {
+      "bank_name": "Wise Payments Limited",
+      "swift_code": "TRWIGB2L",
+      "accounts": 4,
+      "vaults": 1,
+      "documents": 11
+    }
+  },
+  "zip": "GB_Bank_Edge_Docs_20261030_100423.zip",
+  "total_documents": 60
+}

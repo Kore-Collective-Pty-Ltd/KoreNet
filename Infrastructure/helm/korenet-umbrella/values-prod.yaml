@@ -182,7 +182,7 @@ bitcoin-node:
   image:
     repository: bitcoin/bitcoin
     tag: "27.0"
-    digest: ""
+    digest: "sha256:bf3748000b46aa9515f856326abbe61ce9f4f7af2ebf9da38930974323634f30"
   persistence:
     enabled: true
     size: "16Ti"

@@ -11,7 +11,6 @@ KoreNet.API/Controllers/TreasuryBookingController.cs::161  digest
 KoreNet.API/Controllers/TreasuryBookingController.cs::337  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1699  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1782  digest
-Scripts/allocate_royal_dragon_vaults.py::331  random
 Scripts/anchor_visibility_omniview_lick_uv.py::349  random
 Scripts/anchor_visibility_omniview_lick_uv.py::477  random
 Scripts/execute_1_5m_usd_wells_fargo_ach_debit_hamilton_reserve.py::605  random
@@ -59,8 +58,6 @@ execute_korenet_global_operational_fix_v777.py::119  digest
 execute_ovex_test_production.py::60  digest
 execute_production_transfers_final.py::169  digest
 execute_production_transfers_final.py::95  digest
-execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py::1106  digest
-execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py::1106  digest
 execute_sarah_emergency_payments_comprehensive.py::371  digest
 execute_uetr_cutoff_protection_lockin.py::276  digest
 execute_vale_binance_100k_usdt_erc20_withdrawal.py::389  random

@@ -1113,10 +1113,18 @@
             try {
                 const response = await fetch(`${API_BASE}/vaults`, { credentials: 'include' });
                 if (response.ok) {
-                    vaults = await response.json();
+                    const data = await response.json();
+                    const items = Array.isArray(data) ? data : (data.vaults || data.items || []);
+                    vaults = items.map(v => ({
+                        ...v,
+                        vaultId: v.vaultId || v.vault_id || v.id,
+                        vaultName: v.vaultName || v.vault_name || v.name,
+                    }));
                     renderVaults();
                     updateStats();
                     populateVaultSelectors();
+                } else {
+                    console.error('Failed to load vaults:', response.status);
                 }
             } catch (error) {
                 console.error('Error loading vaults:', error);
@@ -1286,7 +1294,7 @@
             const formData = new FormData(event.target);
             
             try {
-                const response = await fetch(`${API_BASE}/vaults/create`, {
+                const response = await fetch(`${API_BASE}/vaults`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',

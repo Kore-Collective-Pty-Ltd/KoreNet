@@ -44,7 +44,7 @@ public sealed class HealthcareClaimService : IHealthcareClaimService
             Status = "SUBMITTED",
             CorrelationId = correlationId,
             SubmittedAt = DateTimeOffset.UtcNow,
-            SqlRef = $"healthcare_claims/{claim.ClaimId}/{claimHash[..16]}"
+            PostgresRef = $"healthcare_claims/{claim.ClaimId}/{claimHash[..16]}"
         };
         _claims[claim.ClaimId] = stamped;
 

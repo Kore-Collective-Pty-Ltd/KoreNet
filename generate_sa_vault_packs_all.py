@@ -295,7 +295,7 @@ SA_BANK_PROFILES: dict[str, dict] = {
     "TYMEBANK": {
         "bank_name": "TymeBank Limited",
         "short_name": "TymeBank",
-        "swift_code": "TYMEZAJJ",
+        "swift_code": "CBZAZAJJ",
         "branch_code": "678910",
         "branch_name": "TymeBank Sandton Head Office",
         "bank_address": "31 Beacon Road, Hyde Park, Sandton, 2196, South Africa",

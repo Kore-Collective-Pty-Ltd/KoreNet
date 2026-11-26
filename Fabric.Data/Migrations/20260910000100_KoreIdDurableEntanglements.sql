@@ -1,108 +1,68 @@
-IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'koreid')
-    EXEC (N'CREATE SCHEMA koreid');
+CREATE SCHEMA IF NOT EXISTS koreid;
 
-IF OBJECT_ID(N'koreid.entanglements', 'U') IS NULL
-CREATE TABLE koreid.entanglements (
-    tenant_id uniqueidentifier NOT NULL,
-    pairing_id nvarchar(450) NOT NULL,
-    record nvarchar(max) NOT NULL CHECK (ISJSON(record) = 1),
+CREATE TABLE IF NOT EXISTS koreid.entanglements (
+    tenant_id uuid NOT NULL,
+    pairing_id text NOT NULL,
+    record jsonb NOT NULL,
     PRIMARY KEY (tenant_id, pairing_id),
-    CHECK (JSON_VALUE(record, '$.PairingId') = pairing_id),
-    CHECK (COALESCE(LEN(JSON_VALUE(record, '$.KoreIdA')), 0) > 0),
-    CHECK (COALESCE(LEN(JSON_VALUE(record, '$.KoreIdB')), 0) > 0),
-    CHECK (JSON_VALUE(record, '$.KoreIdA') <> JSON_VALUE(record, '$.KoreIdB')),
-    CHECK (COALESCE(LEN(JSON_VALUE(record, '$.Purpose')), 0) > 0),
-    CHECK (JSON_VALUE(record, '$.Revoked') IN ('true', 'false')),
-    CHECK (JSON_VALUE(record, '$.Revoked') = 'false' OR
-        (COALESCE(LEN(JSON_VALUE(record, '$.RevokedReason')), 0) > 0
-         AND JSON_VALUE(record, '$.RevokedAtUtc') IS NOT NULL))
+    CHECK (record ->> 'PairingId' IS NOT NULL AND record ->> 'PairingId' = pairing_id),
+    CHECK (COALESCE(length(record ->> 'KoreIdA'), 0) > 0),
+    CHECK (COALESCE(length(record ->> 'KoreIdB'), 0) > 0),
+    CHECK (record ->> 'KoreIdA' <> record ->> 'KoreIdB'),
+    CHECK (COALESCE(length(record ->> 'Purpose'), 0) > 0),
+    CHECK (record ? 'Revoked' AND record -> 'Revoked' IN ('true'::jsonb, 'false'::jsonb)),
+    CHECK (record -> 'Revoked' = 'false'::jsonb OR
+        (COALESCE(length(record ->> 'RevokedReason'), 0) > 0
+         AND record ->> 'RevokedAtUtc' IS NOT NULL))
 );
 
-IF OBJECT_ID(N'koreid.entanglement_audit', 'U') IS NULL
-CREATE TABLE koreid.entanglement_audit (
-    tenant_id uniqueidentifier NOT NULL,
-    pairing_id nvarchar(450) NOT NULL,
-    event_type nvarchar(200) NOT NULL,
-    occurred_at_utc datetime2 NOT NULL,
-    evidence nvarchar(max) NOT NULL CHECK (ISJSON(evidence) = 1),
+CREATE TABLE IF NOT EXISTS koreid.entanglement_audit (
+    tenant_id uuid NOT NULL,
+    pairing_id text NOT NULL,
+    event_type text NOT NULL,
+    occurred_at_utc timestamptz NOT NULL,
+    evidence jsonb NOT NULL,
     PRIMARY KEY (tenant_id, pairing_id, event_type),
     FOREIGN KEY (tenant_id, pairing_id) REFERENCES koreid.entanglements (tenant_id, pairing_id),
     CHECK (event_type IN ('KoreIdEntanglement.Created', 'KoreIdEntanglement.Revoked'))
 );
 
-IF COL_LENGTH(N'koreid.entanglements', N'kore_id_a') IS NULL
-    ALTER TABLE koreid.entanglements
-        ADD kore_id_a AS CAST(JSON_VALUE(record, '$.KoreIdA') AS nvarchar(450));
+CREATE INDEX IF NOT EXISTS ix_koreid_entanglements_entity_a
+    ON koreid.entanglements (tenant_id, (record ->> 'KoreIdA'));
+CREATE INDEX IF NOT EXISTS ix_koreid_entanglements_entity_b
+    ON koreid.entanglements (tenant_id, (record ->> 'KoreIdB'));
 
-IF COL_LENGTH(N'koreid.entanglements', N'kore_id_b') IS NULL
-    ALTER TABLE koreid.entanglements
-        ADD kore_id_b AS CAST(JSON_VALUE(record, '$.KoreIdB') AS nvarchar(450));
-
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_koreid_entanglements_entity_a'
-    AND object_id = OBJECT_ID(N'koreid.entanglements'))
-CREATE INDEX ix_koreid_entanglements_entity_a
-    ON koreid.entanglements (tenant_id, kore_id_a);
-
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_koreid_entanglements_entity_b'
-    AND object_id = OBJECT_ID(N'koreid.entanglements'))
-CREATE INDEX ix_koreid_entanglements_entity_b
-    ON koreid.entanglements (tenant_id, kore_id_b);
-GO
-
-CREATE OR ALTER TRIGGER koreid.koreid_entanglement_mutation_guard
-    ON koreid.entanglements AFTER UPDATE, DELETE
-AS
+CREATE OR REPLACE FUNCTION koreid.guard_entanglement_mutation()
+RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    SET NOCOUNT ON;
-    IF EXISTS (SELECT 1 FROM deleted) AND NOT EXISTS (SELECT 1 FROM inserted)
-    BEGIN
-        ROLLBACK TRANSACTION;
-        THROW 50001, 'KoreID relationships cannot be deleted; revoke them', 1;
-    END;
-    IF EXISTS (
-        SELECT 1 FROM deleted d
-        WHERE NOT EXISTS (SELECT 1 FROM inserted i
-            WHERE i.tenant_id = d.tenant_id AND i.pairing_id = d.pairing_id))
-    BEGIN
-        ROLLBACK TRANSACTION;
-        THROW 50002, 'KoreID relationship identity and binding are immutable', 1;
-    END;
-    IF EXISTS (
-        SELECT 1 FROM inserted i JOIN deleted d
-            ON i.tenant_id = d.tenant_id AND i.pairing_id = d.pairing_id
-        WHERE JSON_MODIFY(JSON_MODIFY(JSON_MODIFY(d.record, '$.Revoked', NULL),
-                '$.RevokedAtUtc', NULL), '$.RevokedReason', NULL)
-            <> JSON_MODIFY(JSON_MODIFY(JSON_MODIFY(i.record, '$.Revoked', NULL),
-                '$.RevokedAtUtc', NULL), '$.RevokedReason', NULL))
-    BEGIN
-        ROLLBACK TRANSACTION;
-        THROW 50003, 'KoreID relationship identity and binding are immutable', 1;
-    END;
-    IF EXISTS (
-        SELECT 1 FROM inserted i JOIN deleted d
-            ON i.tenant_id = d.tenant_id AND i.pairing_id = d.pairing_id
-        WHERE JSON_VALUE(d.record, '$.Revoked') = 'true' AND i.record <> d.record)
-    BEGIN
-        ROLLBACK TRANSACTION;
-        THROW 50004, 'KoreID revocation evidence is permanent', 1;
-    END;
-    IF EXISTS (
-        SELECT 1 FROM inserted i JOIN deleted d
-            ON i.tenant_id = d.tenant_id AND i.pairing_id = d.pairing_id
-        WHERE i.record <> d.record AND JSON_VALUE(i.record, '$.Revoked') <> 'true')
-    BEGIN
-        ROLLBACK TRANSACTION;
-        THROW 50005, 'Only KoreID relationship revocation is permitted', 1;
-    END;
+    IF TG_OP = 'DELETE' THEN
+        RAISE EXCEPTION 'KoreID relationships cannot be deleted; revoke them';
+    END IF;
+    IF OLD.tenant_id <> NEW.tenant_id OR OLD.pairing_id <> NEW.pairing_id
+       OR (OLD.record - ARRAY['Revoked', 'RevokedAtUtc', 'RevokedReason'])
+          IS DISTINCT FROM (NEW.record - ARRAY['Revoked', 'RevokedAtUtc', 'RevokedReason']) THEN
+        RAISE EXCEPTION 'KoreID relationship identity and binding are immutable';
+    END IF;
+    IF OLD.record -> 'Revoked' = 'true'::jsonb AND OLD.record IS DISTINCT FROM NEW.record THEN
+        RAISE EXCEPTION 'KoreID revocation evidence is permanent';
+    END IF;
+    IF OLD.record IS DISTINCT FROM NEW.record AND NEW.record -> 'Revoked' <> 'true'::jsonb THEN
+        RAISE EXCEPTION 'Only KoreID relationship revocation is permitted';
+    END IF;
+    RETURN NEW;
 END;
-GO
+$$;
 
-CREATE OR ALTER TRIGGER koreid.koreid_entanglement_audit_guard
-    ON koreid.entanglement_audit AFTER UPDATE, DELETE
-AS
+CREATE OR REPLACE FUNCTION koreid.guard_entanglement_audit()
+RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    SET NOCOUNT ON;
-    ROLLBACK TRANSACTION;
-    THROW 50006, 'KoreID relationship audit records are append-only', 1;
+    RAISE EXCEPTION 'KoreID relationship audit records are append-only';
 END;
-GO
+$$;
+
+DROP TRIGGER IF EXISTS koreid_entanglement_mutation_guard ON koreid.entanglements;
+CREATE TRIGGER koreid_entanglement_mutation_guard BEFORE UPDATE OR DELETE
+    ON koreid.entanglements FOR EACH ROW EXECUTE FUNCTION koreid.guard_entanglement_mutation();
+DROP TRIGGER IF EXISTS koreid_entanglement_audit_guard ON koreid.entanglement_audit;
+CREATE TRIGGER koreid_entanglement_audit_guard BEFORE UPDATE OR DELETE
+    ON koreid.entanglement_audit FOR EACH ROW EXECUTE FUNCTION koreid.guard_entanglement_audit();

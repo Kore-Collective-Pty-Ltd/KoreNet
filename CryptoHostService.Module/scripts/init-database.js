@@ -5,9 +5,6 @@
  * Patented Technology: Livinci Codex • General Benjii • KoreID
  */
 
-// RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-throw new Error("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.");
-
 const { Sequelize, DataTypes, Model } = require('sequelize');
 const logger = require('../src/utils/logger');
 

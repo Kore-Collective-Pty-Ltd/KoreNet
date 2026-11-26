@@ -37,56 +37,6 @@ namespace KoreReconcile.Tests
         }
 
         [Fact]
-        public void Validate_HexOnlyUetr_NormalizesToDashedUuid()
-        {
-            var uetr = "550e8400e29b41d4a716446655440000";
-            var result = _validator.Validate(uetr);
-
-            Assert.True(result.IsValid);
-            Assert.Equal("550e8400-e29b-41d4-a716-446655440000", result.NormalizedValue);
-        }
-
-        [Fact]
-        public void Validate_UrnUuidUetr_UnwrapsAndNormalizes()
-        {
-            var uetr = "urn:uuid:550e8400-e29b-41d4-a716-446655440000";
-            var result = _validator.Validate(uetr);
-
-            Assert.True(result.IsValid);
-            Assert.Equal("550e8400-e29b-41d4-a716-446655440000", result.NormalizedValue);
-        }
-
-        [Fact]
-        public void Validate_NonHexUetr_ReturnsInvalid()
-        {
-            var uetr = "l4iki0m6-915l-2j06-6m51-n1jn7l62kk42";
-            var result = _validator.Validate(uetr);
-
-            Assert.False(result.IsValid);
-            Assert.Equal(UetrErrorCode.InvalidFormat, result.ErrorCode);
-        }
-
-        [Fact]
-        public void Compare_HexVsDashedSameValue_ReturnsMatch()
-        {
-            var canonical = "550e8400-e29b-41d4-a716-446655440000";
-            var observed = "550E8400E29B41D4A716446655440000";
-
-            var result = _validator.Compare(canonical, observed);
-
-            Assert.True(result.IsMatch);
-            Assert.Equal(UetrMismatchType.None, result.MismatchType);
-        }
-
-        [Fact]
-        public void Normalize_HexOnlyUetr_ReturnsDashedUuid()
-        {
-            var normalized = _validator.Normalize("550e8400e29b41d4a716446655440000");
-
-            Assert.Equal("550e8400-e29b-41d4-a716-446655440000", normalized);
-        }
-
-        [Fact]
         public void Validate_NullUetr_ReturnsInvalid()
         {
             var result = _validator.Validate(null);

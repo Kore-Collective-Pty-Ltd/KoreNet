@@ -11,8 +11,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Migrations\PostgreSql\**\*.cs" />
-
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.3" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
     <PackageReference Include="Grpc.Net.Client" Version="2.66.0" />
@@ -24,6 +22,8 @@
     <PackageReference Include="Polly" Version="8.5.0" />
     <PackageReference Include="Polly.Extensions" Version="8.5.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3" PrivateAssets="All" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
   </ItemGroup>

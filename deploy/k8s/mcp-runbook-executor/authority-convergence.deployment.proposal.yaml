@@ -1,0 +1,42 @@
+# Fixed-target merge proposal, not a standalone Deployment or an approved release.
+# Companion to deploy/k8s/mcp-sovereign-signing/approval.deployment.proposal.yaml
+# (see Tools/runbook-executor/README.md "Authority-source convergence").
+# Apply only through a confirmed, approved rollout of a reviewed converged image
+# built with `prepareChatGadgetOverlay.cjs executor <dir> authority-convergence`.
+# No converged image digest has been reviewed yet, so this proposal deliberately
+# carries no image: it must not be applied until that digest is pinned here by
+# the governed release. The pin and Secret refs are non-optional, so a missing
+# ConfigMap or registry projection keeps the pod from starting (fail closed).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: mcp-runbook-executor
+          env:
+            - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_FILE
+              value: /var/run/trusted-authorities/registry.json
+            - name: KORENET_AUTHORITY_REGISTRY_SHA256
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-approval-convergence
+                  key: AUTHORITY_REGISTRY_SHA256
+                  optional: false
+          volumeMounts:
+            # Whole-directory mount (no subPath) so registry rotation propagates
+            # to every replica and is re-read on verification and readiness.
+            - name: trusted-authority-registry
+              mountPath: /var/run/trusted-authorities
+              readOnly: true
+      volumes:
+        - name: trusted-authority-registry
+          secret:
+            secretName: korenet-trusted-authorities
+            optional: false
+            items:
+              - key: registry-json
+                path: registry.json

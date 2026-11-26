@@ -2,7 +2,7 @@
 
 Legacy layer, new monetary layer, conversion, retirement and supply
 
-**Generated:** 2026-10-20T09:55:41Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -61,7 +61,7 @@ further away from it. It is recorded here so it stays explicit as this layer is 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
-| G-P2-001 — 16 families have no owning component directory | **P2** | OPEN | 3 | REFACTOR | ENGINEERING |
+| G-P2-001 — 17 families have no owning component directory | **P2** | OPEN | 3 | REFACTOR | ENGINEERING |
 
 ## Detail
 
@@ -99,13 +99,13 @@ further away from it. It is recorded here so it stays explicit as this layer is 
 - One store of record for a vault balance, held as exact decimal rather than double precision
 - linked_by carries an accountable identity; 'unknown' rejected at write time
 
-### G-P2-001 — 16 families have no owning component directory
+### G-P2-001 — 17 families have no owning component directory
 
 | | |
 |---|---|
 | Severity | **P2** |
 | State | OPEN |
-| Families | F16 KOREREPOSITORY, F17 KOREDEPOSITORY, F22 DQS, F29 GETBACK, F30 KORE TAXI, F40 LEGACY-MONETARY TRANSITION, F43 BURN / RETIREMENT, F45 PRIVATE MARKETS, F49 ARBITRAGE, F53 LEDGER HYDRATION, F54 LEDGER MERGE, F57 UETR, F68 ASSET REGISTRY, F73 HSM, F75 ZERO TRUST, F97 LICENSING / AUTHORITY REGISTRY |
+| Families | F16 KOREREPOSITORY, F17 KOREDEPOSITORY, F22 DQS, F28 KOREUP, F29 GETBACK, F30 KORE TAXI, F40 LEGACY-MONETARY TRANSITION, F43 BURN / RETIREMENT, F45 PRIVATE MARKETS, F49 ARBITRAGE, F53 LEDGER HYDRATION, F54 LEDGER MERGE, F57 UETR, F68 ASSET REGISTRY, F73 HSM, F75 ZERO TRUST, F97 LICENSING / AUTHORITY REGISTRY |
 | Brownfield mode | REFACTOR |
 | Wave | 3 |
 | Blocked by | G-P0-009 |
@@ -113,12 +113,12 @@ further away from it. It is recorded here so it stays explicit as this layer is 
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** These families are referenced by source code but no component directory owns them. The capability probe found source-file mentions for every one of them, so none is absent — each is un-owned. UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) are substantial capabilities with no home. F28 KOREUP gained an owning component between the 2026-09-13 and 2026-10-20 scans and dropped off this list.
+**Claim.** These families are referenced by source code but no component directory owns them. The capability probe found source-file mentions for every one of them, so none is absent — each is un-owned. UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) are substantial capabilities with no home.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/capability_probe.json (generated 2026-10-20, 30,415 source files scanned)
-- Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 16
+- Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)
+- Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 17
 
 **Impact.** Un-owned capability cannot be versioned, tested, deployed or held to an SLA independently. This is why UETR handling is spread across six divergent stores.
 
@@ -126,4 +126,4 @@ further away from it. It is recorded here so it stays explicit as this layer is 
 
 **Done when.**
 
-- Each of the 16 has either an owning component or a recorded decision that it stays embedded
+- Each of the 17 has either an owning component or a recorded decision that it stays embedded

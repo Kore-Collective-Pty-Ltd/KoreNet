@@ -1,41 +1,13 @@
 const { Sequelize, DataTypes } = require('sequelize');
 
-// Azure SQL / SQL Server only — PostgreSQL DSNs fail closed.
-function sqlServerDialectOptions() {
-  const url = process.env.DATABASE_URL || '';
-  if (/^postgres(ql)?:\/\//i.test(url)) {
-    throw new Error('PostgreSQL DSN rejected — Azure SQL/SQL Server only');
-  }
-  const m = /^mssql:\/\/(?:([^:@/]+)(?::([^@/]*))?@)?([^/:,]+)[,:]?(\d+)?\/([^?]+)/i.exec(url);
-  if (m) {
-    return { host: m[3], port: parseInt(m[4] || '1433', 10), database: m[5],
-             username: decodeURIComponent(m[1] || ''), password: decodeURIComponent(m[2] || '') };
-  }
-  const ado = {};
-  for (const part of url.split(';')) {
-    const kv = part.split('=');
-    if (kv.length >= 2) ado[kv[0].trim().toLowerCase()] = kv.slice(1).join('=').trim();
-  }
-  const serverRaw = ado['server'] || ado['data source'] || ado['host'] || '';
-  const server = serverRaw.replace(/^tcp:/i, '');
-  const comma = server.lastIndexOf(',');
-  return {
-    host: comma >= 0 ? server.slice(0, comma) : server,
-    port: comma >= 0 ? parseInt(server.slice(comma + 1), 10) : 1433,
-    database: ado['database'] || ado['initial catalog'] || 'KoreNetProd',
-    username: ado['user id'] || ado['uid'] || ado['username'] || '',
-    password: ado['password'] || ado['pwd'] || '',
-  };
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL must be set; no default credentials are permitted');
 }
 
-const dbCfg = sqlServerDialectOptions();
-const sequelize = new Sequelize(dbCfg.database, dbCfg.username, dbCfg.password, {
-    host: dbCfg.host,
-    port: dbCfg.port,
-    dialect: 'mssql',
-    dialectOptions: {
-      options: { encrypt: true, trustServerCertificate: false },
-    },
+const sequelize = new Sequelize(
+  process.env.DATABASE_URL,
+  {
+    dialect: 'postgres',
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
     pool: {
       max: 10,
@@ -236,10 +208,10 @@ async function initializeDatabase() {
   try {
     await sequelize.authenticate();
     console.log('Database connection established successfully.');
-    
+
     await sequelize.sync({ alter: true });
     console.log('Database models synchronized.');
-    
+
     return sequelize;
   } catch (error) {
     console.error('Unable to connect to the database:', error);

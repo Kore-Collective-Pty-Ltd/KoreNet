@@ -1,7 +1,6 @@
 using System.Text.Json;
 using KoreIdBankSettlement.Module.Config;
 using KoreIdBankSettlement.Module.Models;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
 
 namespace KoreIdBankSettlement.Module.Services;
@@ -10,21 +9,21 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
 {
     public async Task StartAsync(ForceBankSettlementRequest request, CancellationToken ct)
     {
-        var sql = """
+        const string sql = """
             INSERT INTO koreid_control.forced_settlement_attempts
                 (correlation_id, idempotency_key, kore_id, requested_by, bank_name,
                  bank_request_reference, settlement_rail, operator_notes, sovereign_override,
                  status, requested_at_utc, created_at_utc)
-            SELECT @correlation_id, @idempotency_key, @kore_id, @requested_by, @bank_name,
+            VALUES
+                (@correlation_id, @idempotency_key, @kore_id, @requested_by, @bank_name,
                  @bank_request_reference, @settlement_rail, @operator_notes, @sovereign_override,
-                 'STARTED', @requested_at_utc, SYSUTCDATETIME()
-            WHERE NOT EXISTS (SELECT 1 FROM koreid_control.forced_settlement_attempts
-                              WHERE correlation_id = @correlation_id);
+                 'STARTED', @requested_at_utc, SYSDATETIMEOFFSET())
             """;
 
         await using var connection = KoreDb.CreateResolved(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);
-        await using var command = connection.Command(sql);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "IF NOT EXISTS (SELECT 1 FROM koreid_control.forced_settlement_attempts WHERE correlation_id = @correlation_id)\n" + sql;
         command.AddParam("correlation_id", request.CorrelationId);
         command.AddParam("idempotency_key", request.IdempotencyKey);
         command.AddParam("kore_id", request.KoreId);
@@ -41,17 +40,18 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
     public async Task CompleteAsync(
         ForceBankSettlementRequest request, string status, object result, CancellationToken ct)
     {
-        var sql = """
+        const string sql = """
             UPDATE koreid_control.forced_settlement_attempts
             SET status = @status,
                 result_json = @result_json,
-                completed_at_utc = SYSUTCDATETIME()
+                completed_at_utc = SYSDATETIMEOFFSET()
             WHERE correlation_id = @correlation_id;
             """;
 
         await using var connection = KoreDb.CreateResolved(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);
-        await using var command = connection.Command(sql);
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
         command.AddParam("status", status);
         command.AddParam("result_json", JsonSerializer.Serialize(result));
         command.AddParam("correlation_id", request.CorrelationId);

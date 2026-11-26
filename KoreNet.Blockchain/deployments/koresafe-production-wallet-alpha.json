@@ -77,8 +77,5 @@
     "destinationChainId": 1,
     "sourceChainId": 7777
   },
-  "updatedAt": "2026-06-12T18:00:00+00:00",
-  "deploymentScope": "hardhat-local-simulated",
-  "liveOnChain7777": false,
-  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+  "updatedAt": "2026-06-12T18:00:00+00:00"
 }

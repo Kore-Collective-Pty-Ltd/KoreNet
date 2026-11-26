@@ -52,7 +52,6 @@ namespace KoreNet.API.Services
 
         private readonly Dictionary<string, string> _banks = new Dictionary<string, string>
         {
-            // SA fleet — sa-bank-supernode-wiring.v1.yaml + railsync.bank_agent_node
             ["wise"] = "Wise",
             ["absa"] = "Absa",
             ["fnb"] = "FNB",
@@ -62,57 +61,7 @@ namespace KoreNet.API.Services
             ["ithala"] = "Ithala",
             ["africanbank"] = "AfricanBank",
             ["tymebank"] = "Tymebank",
-            ["investec"] = "Investec",
-            ["bidvest"] = "BidvestBank",
-            ["bankzero"] = "BankZero",
-            ["zerobank"] = "BankZero",
-            ["rmb"] = "RMB",
-            ["sarb"] = "SARB",
-            ["goldmansachs"] = "GoldmanSachs",
-            ["sasfin"] = "Sasfin",
-            ["mercantile"] = "MercantileBank",
-            ["discovery"] = "DiscoveryBank",
-            ["ubank"] = "UBank",
-            ["postbank"] = "Postbank",
-            ["grindrod"] = "GrindrodBank",
-            ["stanlib"] = "Stanlib",
-            // Eswatini corridor — SDSBSZMB / SBSWSZMB onboarding (WS7)
-            ["eswatinibank"] = "EswatiniBank",
-            ["swazibank"] = "EswatiniBank",
-            ["sbs"] = "SBS",
-            // deployed international nodes — registry-reconciliation fleet
-            ["citibank"] = "Citibank",
-            ["jpmorgan"] = "JPMorgan",
-            ["bankofchina"] = "BankOfChina",
-            ["hsbc"] = "HSBC",
-            ["deutschebank"] = "DeutscheBank",
-            ["barclays"] = "Barclays",
-            ["lloyds"] = "Lloyds",
-            ["standardchartered"] = "StandardChartered",
-            ["bankofamerica"] = "BankOfAmerica",
-            ["wellsfargo"] = "WellsFargo",
-            ["ubs"] = "UBS",
-            ["anz"] = "ANZ",
-            ["commonwealthbank"] = "CommonwealthBank",
-            ["westpac"] = "Westpac",
-            ["rabobank"] = "Rabobank",
-            ["ing"] = "ING",
-            ["bnymellon"] = "BNYMellon",
-            ["rbc"] = "RBC",
-            ["tdbank"] = "TDBank",
-            ["truist"] = "Truist",
-            ["mufg"] = "MUFG",
-            ["mizuho"] = "Mizuho",
-            ["smbc"] = "SMBC",
-            ["emiratesnbd"] = "EmiratesNBD",
-            ["metrobank"] = "Metrobank",
-            ["zkb"] = "ZKB",
-            ["abnamro"] = "ABNAmro",
-            ["stanbic"] = "Stanbic",
-            ["equitybank"] = "EquityBank",
-            ["dfcu"] = "DFCU",
-            ["bdo"] = "BDO",
-            ["bankofuganda"] = "BankOfUganda"
+            ["investec"] = "Investec"
         };
 
         private readonly Dictionary<string, string> _paymentProcessors = new Dictionary<string, string>

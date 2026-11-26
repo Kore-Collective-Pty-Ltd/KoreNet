@@ -68,7 +68,7 @@ const defaults: TeamsReleaseDependencies = {
     catch { throw new Error('Teams release Kubernetes operation failed; output withheld'); }
   },
   readArtifact: kind => readFile(kind === 'backup' ? '/mnt/teams-review-release/backup.json'
-    : path.join(process.env['REPO_ROOT'] ?? '/app', 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql'), 'utf8'),
+    : path.join(process.env['REPO_ROOT'] ?? '/app', 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql'), 'utf8'),
   database: (role, expectedHost) => {
     const raw = process.env[role === 'migration' ? 'TEAMS_RELEASE_MIGRATION_DATABASE_URL' : 'TEAMS_RELEASE_APPLICATION_DATABASE_URL'];
     if (!raw) throw new Error('Teams release database credential projection is missing');
@@ -142,11 +142,12 @@ async function servesRollbackDigest(dependencies: TeamsReleaseDependencies, depl
 async function checkDatabase(database: ReleaseDatabase, parameters: Parameters, migrated: boolean) {
   const identity = (await database.query('SELECT DB_NAME() AS database, encrypt_option AS tls FROM sys.dm_exec_connections WHERE session_id = @@SPID')).rows[0];
   if (identity?.['database'] !== parameters.expectedDatabaseName || identity?.['tls'] !== true) throw new Error('Database identity/TLS verification failed');
-  const schema = (await database.query(`SELECT OBJECT_ID(N'teams.teams_approval', 'U') IS NOT NULL AS approvals,
-    OBJECT_ID(N'teams.teams_case', 'U') IS NOT NULL AS cases, OBJECT_ID(N'teams.teams_approval_decision', 'U') IS NOT NULL AS decisions,
-    OBJECT_ID(N'teams.teams_audit_log', 'U') IS NOT NULL AS audit,
-    OBJECT_ID(N'teams.teams_approval_outbox', 'U') IS NOT NULL AS outbox,
-    OBJECT_ID(N'teams.teams_card_nonce', 'U') IS NOT NULL AS nonces`)).rows[0];
+  const schema = (await database.query(`SELECT CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_approval', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS approvals,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_case', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS cases,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_approval_decision', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS decisions,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_audit_log', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS audit,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_approval_outbox', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS outbox,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_card_nonce', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS nonces`)).rows[0];
   if (!schema || ['approvals', 'cases', 'decisions', 'audit', ...(migrated ? ['outbox', 'nonces'] : [])]
     .some(key => schema[key] !== true)) throw new Error('Required Teams schema is absent');
   await database.query(`SELECT a.id, a.case_id, a.action_name, a.action_hash, a.context_json,
@@ -182,9 +183,13 @@ async function checkDatabase(database: ReleaseDatabase, parameters: Parameters, 
       JOIN sys.schemas s ON s.schema_id = t.schema_id
       WHERE s.name = 'teams' AND i.is_unique = 1 AND i.is_hypothetical = 0 AND i.is_disabled = 0
       AND i.name IN (SELECT LTRIM(RTRIM(value)) FROM STRING_SPLIT(@p1, ','))`, [expected.map(index => index.name).join(',')])).rows;
+    const normalizePredicate = (value: unknown) => {
+      if (value === null || value === undefined) return null;
+      return String(value).replace(/^\((.*)\)$/s, '$1').trim();
+    };
     if (indexes.length !== expected.length || expected.some(index => !indexes.some(actual =>
       actual['name'] === index.name && actual['table_name'] === index.table_name
-      && actual['keys'] === index.keys && (actual['predicate'] ?? null) === index.predicate)))
+      && actual['keys'] === index.keys && normalizePredicate(actual['predicate']) === index.predicate)))
       throw new Error('Teams unique index definitions are missing or incompatible');
   }
 }
@@ -290,7 +295,7 @@ export async function dispatchTeamsR1ReviewRelease(correlationId: string, confir
     return { status: 'COMPLETED', exitCode: 0, stderrTail: '', stdoutTail: JSON.stringify({
       correlationId, migrationCommitted, targets, deploymentVerified: true, interactiveAcceptanceVerified: false,
       paymentSubmitted: false, r1Activated: false }) };
-  } catch {
+  } catch (cause) {
     let rollbackFailed = false;
     for (const changed of applied.reverse()) {
       try {
@@ -311,6 +316,6 @@ export async function dispatchTeamsR1ReviewRelease(correlationId: string, confir
         if (!healthy(restored) || hashApprovalParameters(restored.spec.template) !== hashApprovalParameters(original.spec.template)) throw new Error('Rollback not verified');
       } catch { rollbackFailed = true; }
     }
-    throw new Error(`Teams review release failed; stage=${stage}; migrationCommitted=${migrationCommitted}; rollbackFailed=${rollbackFailed}; schema retained; inspect correlated evidence`);
+    throw new Error(`Teams review release failed; stage=${stage}; migrationCommitted=${migrationCommitted}; rollbackFailed=${rollbackFailed}; schema retained; inspect correlated evidence [cause: ${cause instanceof Error ? cause.message : String(cause)}]`);
   } finally { await database.end(); }
 }

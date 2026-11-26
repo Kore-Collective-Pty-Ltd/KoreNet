@@ -6,10 +6,6 @@ PascalCase: instrument_id = 'VAULT-{vault_id}'     <-> beneficiary_id = '{vault_
 snake_case:  instrument_id = 'VAULT-LC-{vault_id}' <-> beneficiary_id = '{vault_id}'
 KoreNet:     instrument_id = 'VAULT-KN-{vault_id}' <-> beneficiary_id = '{vault_id}'
 """
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
 import asyncio, os
 import asyncpg
 

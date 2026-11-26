@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Fabric.Data.Data.Models;
 
 namespace Block07.Module.Models;
 
@@ -17,24 +18,7 @@ public sealed record ExtinguishmentRequest
     public string? AuthorisingOperatorId { get; init; }
 }
 
-/// <summary>Immutable Block07 extinguishment record — written once, never mutated.</summary>
-public sealed record ExtinguishmentRecord
-{
-    public string RecordId { get; init; } = string.Empty;
-    public string RequestId { get; init; } = string.Empty;
-    public string ObligationId { get; init; } = string.Empty;
-    public string ObligationHolder { get; init; } = string.Empty;
-    public string ObligationDebtor { get; init; } = string.Empty;
-    public decimal ExtinguishedAmount { get; init; }
-    public string Currency { get; init; } = string.Empty;
-    public string ExtinguishmentMethod { get; init; } = string.Empty;
-    public string? SettlementProofRef { get; init; }
-    public string? TreatyRef { get; init; }
-    public string AuditHash { get; init; } = string.Empty;
-    public string CorrelationId { get; init; } = string.Empty;
-    public DateTimeOffset ExtinguishedAt { get; init; } = DateTimeOffset.UtcNow;
-    public string SqlRef { get; init; } = string.Empty;
-}
+// ExtinguishmentRecord moved to Fabric.Data.Data.Models alongside the persistence entities.
 
 /// <summary>Block07 audit summary.</summary>
 public sealed record Block07AuditSummary

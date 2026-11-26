@@ -8,13 +8,6 @@ metadata:
 spec:
   serviceName: {{ include "korebtc-node.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
-  podManagementPolicy: {{ .Values.podManagementPolicy | default "OrderedReady" }}
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 10 }}
-  persistentVolumeClaimRetentionPolicy:
-    whenDeleted: Retain
-    whenScaled: Retain
-  updateStrategy:
-    {{- toYaml (.Values.updateStrategy | default (dict "type" "RollingUpdate" "rollingUpdate" (dict "partition" 0))) | nindent 4 }}
   selector:
     matchLabels:
       {{- include "korebtc-node.selectorLabels" . | nindent 6 }}
@@ -54,7 +47,7 @@ spec:
               python3 - <<'PY'
               import os, hashlib, struct
 
-              # ❄❄ Parse federation pubkeys ❄❄
+              # ── Parse federation pubkeys ──
               raw = os.environ["FEDERATION_PUBKEYS"]
               pubkeys = []
               for token in raw.split(","):
@@ -70,7 +63,7 @@ spec:
               n = len(pubkeys)
               assert 1 <= m <= n <= 16, f"Bad threshold: m={m}, n={n}"
 
-              # ❄❄ Build m-of-n CHECKMULTISIG witness script ❄❄
+              # ── Build m-of-n CHECKMULTISIG witness script ──
               OP_1 = 0x51
               OP_CHECKMULTISIG = 0xAE
               ws = bytes([OP_1 - 1 + m])
@@ -79,11 +72,11 @@ spec:
               ws += bytes([OP_1 - 1 + n])
               ws += bytes([OP_CHECKMULTISIG])
 
-              # ❄❄ P2WSH scriptPubKey: OP_0 <push32 sha256(ws)> ❄❄
+              # ── P2WSH scriptPubKey: OP_0 <push32 sha256(ws)> ──
               ws_hash = hashlib.sha256(ws).digest()
               spk = b"\x00\x20" + ws_hash  # OP_0 + push 32 bytes
 
-              # ❄❄ Write bitcoin.conf ❄❄
+              # ── Write bitcoin.conf ──
               conf = "\n".join([
                   "signet=1",
                   "listenonion=0",
@@ -180,9 +173,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
   volumeClaimTemplates:
-    - apiVersion: v1
-      kind: PersistentVolumeClaim
-      metadata:
+    - metadata:
         name: chaindata
         {{- with .Values.persistence.annotations }}
         annotations:

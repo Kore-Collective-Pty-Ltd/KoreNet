@@ -132,8 +132,8 @@ items:
       app.kubernetes.io/component: primary
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
-      app.kubernetes.io/name: mssql
-    name: data-korenet-mssql-0
+      app.kubernetes.io/name: postgresql
+    name: data-korenet-postgresql-0
     namespace: default
     resourceVersion: "253385315"
     uid: ce8b5710-d096-4fdc-8055-833755720471
@@ -170,8 +170,8 @@ items:
       app.kubernetes.io/component: primary
       app.kubernetes.io/instance: korenet-priority
       app.kubernetes.io/managed-by: Helm
-      app.kubernetes.io/name: mssql
-    name: data-korenet-priority-mssql-0
+      app.kubernetes.io/name: postgresql
+    name: data-korenet-priority-postgresql-0
     namespace: default
     resourceVersion: "253385351"
     uid: 429598e4-4244-4c28-a208-631bba99b294
@@ -282,8 +282,8 @@ items:
       app.kubernetes.io/component: primary
       app.kubernetes.io/instance: korenet-umbrella
       app.kubernetes.io/managed-by: Helm
-      app.kubernetes.io/name: mssql
-    name: data-korenet-umbrella-mssql-0
+      app.kubernetes.io/name: postgresql
+    name: data-korenet-umbrella-postgresql-0
     namespace: default
     resourceVersion: "253385468"
     uid: 60f510e5-eb76-41ea-9265-bad97dfb2141
@@ -355,10 +355,10 @@ items:
     - kubernetes.io/pvc-protection
     labels:
       app.kubernetes.io/component: primary
-      app.kubernetes.io/instance: mssql
+      app.kubernetes.io/instance: postgresql
       app.kubernetes.io/managed-by: Helm
-      app.kubernetes.io/name: mssql
-    name: data-mssql-0
+      app.kubernetes.io/name: postgresql
+    name: data-postgresql-0
     namespace: default
     resourceVersion: "253385532"
     uid: 7670727f-c2ed-45e6-a3bd-c880a657b9bc
@@ -395,8 +395,8 @@ items:
       app.kubernetes.io/component: primary
       app.kubernetes.io/instance: release-name
       app.kubernetes.io/managed-by: Helm
-      app.kubernetes.io/name: mssql
-    name: data-release-name-mssql-0
+      app.kubernetes.io/name: postgresql
+    name: data-release-name-postgresql-0
     namespace: default
     resourceVersion: "253385560"
     uid: a5f6065e-c791-41eb-afd3-6d6c2d2a55fe
@@ -470,8 +470,8 @@ items:
       app.kubernetes.io/component: primary
       app.kubernetes.io/instance: swift-orchestrator
       app.kubernetes.io/managed-by: Helm
-      app.kubernetes.io/name: mssql
-    name: data-swift-orchestrator-mssql-0
+      app.kubernetes.io/name: postgresql
+    name: data-swift-orchestrator-postgresql-0
     namespace: default
     resourceVersion: "253385621"
     uid: 893f74c2-d349-47ca-a031-1c390be535b5
@@ -851,9 +851,9 @@ items:
     finalizers:
     - kubernetes.io/pvc-protection
     labels:
-      app: mssql
+      app: postgres
       app.kubernetes.io/managed-by: Helm
-    name: sql-storage-mssql-0
+    name: postgres-storage-postgres-0
     namespace: default
     resourceVersion: "253385791"
     uid: a2d4ffb5-45fc-45c5-a165-242810ea3568

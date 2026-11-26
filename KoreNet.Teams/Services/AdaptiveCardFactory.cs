@@ -179,6 +179,87 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
     }
 
     /// <inheritdoc />
+    public string CreateM365ApprovalCard(
+        M365ApprovalRequestDto request,
+        M365ApprovalStageDto stage,
+        string cardToken)
+    {
+        var data = JsonSerializer.SerializeToNode(new
+        {
+            action = "approve",
+            approvalType = "m365",
+            approvalId = request.Id,
+            stageId = stage.Id,
+            reference = request.Reference,
+            correlationId = request.CorrelationId,
+            cardToken
+        })!.AsObject();
+        var approverNames = stage.Approvers
+            .Select(a => string.IsNullOrWhiteSpace(a.DisplayName) ? a.AadId : a.DisplayName);
+
+        var card = JsonNode.Parse(M365ApprovalCardTemplate)!;
+        var body = card["body"]!.AsArray();
+        var facts = body.OfType<JsonObject>()
+            .First(node => (string?)node["type"] == "FactSet")["facts"]!.AsArray();
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Approval Title", value = request.Title }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Configuration ID", value = request.ConfigurationId }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Environment", value = request.Environment }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Requesting Agent", value = request.RequestingAgentName ?? request.RequestingAgentId }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Requesting User", value = request.RequestedByDisplayName ?? request.RequestedByAadId ?? "system" }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Assigned Approver(s)", value = string.Join(", ", approverNames) }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Approval Stage", value = $"{stage.Index + 1} of {request.Stages.Count} — {stage.Name} (quorum {stage.Quorum})" }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Four-Eyes Required", value = request.FourEyesRequired ? "TRUE" : "FALSE" }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Approval Status", value = request.StatusString }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Approval Reference", value = request.Reference }));
+        if (!string.IsNullOrWhiteSpace(request.Details))
+            body.Insert(body.Count - 1, JsonSerializer.SerializeToNode(
+                new { type = "TextBlock", wrap = true, isSubtle = true, text = request.Details }));
+
+        var actions = card["actions"]!.AsArray();
+        foreach (var action in actions.OfType<JsonObject>())
+        {
+            var verb = (string?)action["verb"];
+            var actionData = data.DeepClone().AsObject();
+            actionData["action"] = verb;
+            actionData["verb"] = verb;
+            action["data"] = actionData;
+        }
+        return card.ToJsonString();
+    }
+
+    /// <inheritdoc />
+    public string CreateM365StatusCard(
+        M365ApprovalRequestDto request,
+        string cardToken)
+    {
+        var card = JsonNode.Parse(M365StatusCardTemplate)!;
+        var body = card["body"]!.AsArray();
+        var facts = body.OfType<JsonObject>()
+            .First(node => (string?)node["type"] == "FactSet")["facts"]!.AsArray();
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Approval Title", value = request.Title }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Approval Reference", value = request.Reference }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Configuration ID", value = request.ConfigurationId }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Environment", value = request.Environment }));
+        facts.Add(JsonSerializer.SerializeToNode(new { title = "Approval Status", value = request.StatusString }));
+        if (!string.IsNullOrWhiteSpace(request.FinalStatusReason))
+            facts.Add(JsonSerializer.SerializeToNode(new { title = "Outcome", value = request.FinalStatusReason }));
+        foreach (var stage in request.Stages)
+        {
+            var decided = stage.Decisions
+                .Select(d => $"{d.ActorDisplayName}: {d.DecisionString}").ToList();
+            var pending = stage.PendingApproverNames;
+            var summary = decided.Count > 0 ? string.Join("; ", decided) : "no decisions yet";
+            if (pending.Count > 0) summary += $" — awaiting: {string.Join(", ", pending)}";
+            facts.Add(JsonSerializer.SerializeToNode(new
+            {
+                title = $"Stage {stage.Index + 1} — {stage.Name}",
+                value = $"{stage.StatusString} ({summary})"
+            }));
+        }
+        return card.ToJsonString();
+    }
+
+    /// <inheritdoc />
     public bool ValidateCard(string cardJson)
     {
         try
@@ -487,6 +568,42 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
           ]
         },
         { "type": "TextBlock", "wrap": true, "text": "${details}", "isSubtle": true }
+      ]
+    }
+    """;
+
+    private const string M365ApprovalCardTemplate = """
+    {
+      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "body": [
+        { "type": "TextBlock", "size": "Medium", "weight": "Bolder", "color": "Accent", "text": "KoreNet Approval Required" },
+        { "type": "FactSet", "facts": [] },
+        {
+          "type": "Input.Text",
+          "id": "comment",
+          "label": "Comments",
+          "isMultiline": true,
+          "placeholder": "Justification, conditions, or rejection reason..."
+        }
+      ],
+      "actions": [
+        { "type": "Action.Execute", "verb": "approve", "title": "Approve", "style": "positive", "data": {} },
+        { "type": "Action.Execute", "verb": "reject", "title": "Reject", "style": "destructive", "data": {} },
+        { "type": "Action.Execute", "verb": "request-changes", "title": "Request Changes", "data": {} }
+      ]
+    }
+    """;
+
+    private const string M365StatusCardTemplate = """
+    {
+      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "body": [
+        { "type": "TextBlock", "size": "Medium", "weight": "Bolder", "text": "KoreNet Approval Status" },
+        { "type": "FactSet", "facts": [] }
       ]
     }
     """;

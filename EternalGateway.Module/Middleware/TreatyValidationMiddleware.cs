@@ -1,4 +1,3 @@
-using EternalGateway.Module.Data;
 using EternalGateway.Module.Services;
 
 namespace EternalGateway.Module.Middleware;

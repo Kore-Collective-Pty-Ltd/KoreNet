@@ -114,9 +114,9 @@ isolation:
     allowedCIDRs:
     - 10.200.0.0/16
 database:
-  host: korenet-sql-san-prod.database.windows.net
-  port: 1433
-  name: KoreNetProd
+  host: korenetprog.postgres.database.azure.com
+  port: 5432
+  name: korenet_onboarding
   sslMode: require
 servicebus:
   namespace: sb-korenet-onboarding

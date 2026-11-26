@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle, Cloud, RefreshCw, Shield } from 'lucide-react';
 import { TransferApprovalDashboard } from './TransferApprovalDashboard';
-import { EscrowSignOffPanel } from './EscrowSignOffPanel';
 import { SovereignTierBadge } from './SovereignTierBadge';
 import { SOVEREIGN_TIER_LABEL } from '../constants/sovereignProfile';
 
@@ -46,7 +45,7 @@ export const ApprovalsHub: React.FC<ApprovalsHubProps> = ({ user, token }) => {
   const [m365, setM365] = useState<M365Integration | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [activeTab, setActiveTab] = useState<'transactions' | 'escrow' | 'errors' | 'm365'>('transactions');
+  const [activeTab, setActiveTab] = useState<'transactions' | 'errors' | 'm365'>('transactions');
 
   const loadHubData = useCallback(async () => {
     setIsLoading(true);
@@ -126,9 +125,6 @@ export const ApprovalsHub: React.FC<ApprovalsHubProps> = ({ user, token }) => {
         <button className={activeTab === 'transactions' ? 'active' : ''} onClick={() => setActiveTab('transactions')}>
           <CheckCircle size={14} /> Transaction Approvals
         </button>
-        <button className={activeTab === 'escrow' ? 'active' : ''} onClick={() => setActiveTab('escrow')}>
-          <Shield size={14} /> Escrow Sign-off
-        </button>
         <button className={activeTab === 'errors' ? 'active' : ''} onClick={() => setActiveTab('errors')}>
           <AlertTriangle size={14} /> Platform Errors
         </button>
@@ -141,10 +137,6 @@ export const ApprovalsHub: React.FC<ApprovalsHubProps> = ({ user, token }) => {
 
       {activeTab === 'transactions' && (
         <TransferApprovalDashboard user={user} token={token} />
-      )}
-
-      {activeTab === 'escrow' && (
-        <EscrowSignOffPanel user={user} token={token} />
       )}
 
       {activeTab === 'errors' && (

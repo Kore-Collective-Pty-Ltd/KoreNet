@@ -162,8 +162,8 @@ SA_BANKS = {
     },
     "tyme_bank": {
         "name": "TymeBank",
-        "swift": "TYMEZAJJ",
-        "swift_bic": "TYMEZAJJXXX",
+        "swift": "CBZAZAJJ",
+        "swift_bic": "CBZAZAJJXXX",
         "country": "ZA",
         "deposit_amount_usd": 5_000_000_000,  # 5B USD
         "ncd_maturity_years": 5,

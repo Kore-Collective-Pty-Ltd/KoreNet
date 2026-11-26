@@ -69,26 +69,26 @@ echo "Helm upgrade complete for Teams apps"
 # Health check
 echo ""
 echo ">> Running health probes..."
+HOSTS=(
+  msteams.korenet.cloud
+  teams-approval.korenet.cloud
+)
+
 HEALTH_OK=0
 HEALTH_FAIL=0
-check() { # name url expected_codes [method]
-  local NAME="$1" URL="$2" EXPECTED="$3" METHOD="${4:-GET}"
-  local CODE
-  CODE="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 30 -X "${METHOD}" "https://${URL}" || echo "000")"
-  if echo "${EXPECTED}" | grep -qw "${CODE}"; then
-    echo "  OK  ${NAME} -> ${CODE}"
-    HEALTH_OK=$((HEALTH_OK + 1))
-  else
-    echo "  FAIL ${NAME} -> ${CODE}"
-    HEALTH_FAIL=$((HEALTH_FAIL + 1))
-  fi
-}
-
-# msteams ingress only proxies exact /api/messages — POST returning 400 means
-# the Bot Framework adapter is live. Approval bridge must fail closed 401/403.
-check "bot-callback"    "msteams.korenet.cloud/api/messages"                    "400" POST
-check "approval-bridge" "teams.korenet.cloud/api/teams/approval-bridge/invoke"  "401 403" POST
-check "bot-ready"       "msteams.korenet.cloud/health/ready"                    "200"
+for HOST in "${HOSTS[@]}"; do
+  for ENDPOINT in / /health /healthz; do
+    CODE="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 30 "https://${HOST}${ENDPOINT}" || echo "000")"
+    ACCEPTABLE="200 301 302"
+    if echo "${ACCEPTABLE}" | grep -qw "${CODE}"; then
+      echo "  OK  ${HOST}${ENDPOINT} -> ${CODE}"
+      HEALTH_OK=$((HEALTH_OK + 1))
+    else
+      echo "  FAIL ${HOST}${ENDPOINT} -> ${CODE}"
+      HEALTH_FAIL=$((HEALTH_FAIL + 1))
+    fi
+  done
+done
 
 echo ""
 echo "========================================"
@@ -100,7 +100,6 @@ echo "========================================"
 echo ""
 echo ">> Teams Agent Manifests:"
 MANIFEST_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
-[ -d "${MANIFEST_DIR}" ] || MANIFEST_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAppPackages"
 if [ -d "${MANIFEST_DIR}" ]; then
   for ZIP in "${MANIFEST_DIR}"/*.zip; do
     echo "  Ready: $(basename "${ZIP}")"

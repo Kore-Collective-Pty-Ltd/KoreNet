@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Seed nostro accounts and historical payments into fabric-data Azure SQL.
+Seed nostro accounts and historical payments into fabric-data PostgreSQL.
 
 This script populates:
 1. Nostro accounts for major South African and international correspondent banks
@@ -9,10 +9,6 @@ This script populates:
 4. Payment authorizations
 
 Run: python3 tools/seed_nostro_and_payments.py
-
-Connection resolution order: KORENET_SQL_CONNECTION_STRING,
-SQL_CONNECTION_STRING, ConnectionStrings__FabricSqlDb,
-ConnectionStrings__DefaultConnection, else DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASS.
 """
 
 import hashlib
@@ -23,59 +19,30 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 try:
-    import pyodbc
+    import psycopg2
+    from psycopg2.extras import execute_values
 except ImportError:
-    print("Installing pyodbc...")
-    os.system(f"{sys.executable} -m pip install pyodbc -q")
-    import pyodbc
+    print("Installing psycopg2-binary...")
+    os.system(f"{sys.executable} -m pip install psycopg2-binary -q")
+    import psycopg2
+    from psycopg2.extras import execute_values
 
 
-DB_HOST = os.environ.get("DB_HOST", "")  # e.g. korenet-sql-san-prod.database.windows.net
-DB_PORT = os.environ.get("DB_PORT", "1433")
+DB_HOST = os.environ["DB_HOST"]  # e.g. your-server.postgres.database.azure.com
+DB_PORT = os.environ.get("DB_PORT", "5432")
 DB_NAME = os.environ.get("DB_NAME", "korenet_fabric")
-DB_USER = os.environ.get("DB_USER", "")
-DB_PASS = os.environ.get("DB_PASS", "")
-
-
-def _to_odbc(cs: str) -> str:
-    """Normalise an ADO.NET-style connection string for pyodbc."""
-    pairs = {}
-    for part in cs.split(";"):
-        if "=" in part:
-            k, v = part.split("=", 1)
-            pairs[k.strip().lower()] = v.strip()
-    if "driver" not in pairs:
-        pairs["driver"] = "{ODBC Driver 18 for SQL Server}"
-    for src, dst in (("user id", "uid"), ("username", "uid"), ("user", "uid"),
-                     ("password", "pwd")):
-        if src in pairs and dst not in pairs:
-            pairs[dst] = pairs.pop(src)
-    pairs.setdefault("encrypt", "yes")
-    pairs.setdefault("trustservercertificate", "no")
-    pairs.setdefault("connection timeout", "30")
-    return ";".join(f"{k}={v}" for k, v in pairs.items())
+DB_USER = os.environ["DB_USER"]  # e.g. admin username
+DB_PASS = os.environ["DB_PASS"]  # Required — set via environment variable
 
 
 def get_connection():
-    for key in (
-        "KORENET_SQL_CONNECTION_STRING",
-        "SQL_CONNECTION_STRING",
-        "ConnectionStrings__FabricSqlDb",
-        "ConnectionStrings__DefaultConnection",
-    ):
-        cs = os.environ.get(key, "").strip()
-        if cs:
-            return pyodbc.connect(_to_odbc(cs))
-    if not (DB_HOST and DB_USER and DB_PASS):
-        raise SystemExit(
-            "no connection info: set KORENET_SQL_CONNECTION_STRING or "
-            "DB_HOST/DB_USER/DB_PASS"
-        )
-    return pyodbc.connect(
-        "DRIVER={ODBC Driver 18 for SQL Server};"
-        f"SERVER={DB_HOST},{DB_PORT};DATABASE={DB_NAME};"
-        f"UID={DB_USER};PWD={DB_PASS};"
-        "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;"
+    return psycopg2.connect(
+        host=DB_HOST,
+        port=DB_PORT,
+        dbname=DB_NAME,
+        user=DB_USER,
+        sslmode="require",
+        **{"password": DB_PASS},
     )
 
 
@@ -324,23 +291,7 @@ def seed_nostro_accounts(conn):
     for acct in NOSTRO_ACCOUNTS:
         cur.execute(
             """
-            MERGE nostro_accounts WITH (HOLDLOCK) AS tgt
-            USING (VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)) AS src (
-                nostro_account_id, vault_id, bank_name, swift_code,
-                account_number, currency, jurisdiction, current_balance,
-                minimum_balance, maximum_balance, intermediary_bank,
-                intermediary_swift, status, is_active, is_reconciled,
-                enable_auto_reconciliation, enable_real_time_settlement,
-                authorized_signers, pending_transactions, pending_amount,
-                created_at, updated_at, created_by, kore_id, account_role
-            )
-            ON tgt.nostro_account_id = src.nostro_account_id
-            WHEN MATCHED THEN UPDATE SET
-                current_balance = src.current_balance,
-                status = 'Active',
-                is_active = 1,
-                updated_at = src.updated_at
-            WHEN NOT MATCHED THEN INSERT (
+            INSERT INTO nostro_accounts (
                 nostro_account_id, vault_id, bank_name, swift_code,
                 account_number, currency, jurisdiction, current_balance,
                 minimum_balance, maximum_balance, intermediary_bank,
@@ -349,42 +300,27 @@ def seed_nostro_accounts(conn):
                 authorized_signers, pending_transactions, pending_amount,
                 created_at, updated_at, created_by, kore_id, account_role
             ) VALUES (
-                src.nostro_account_id, src.vault_id, src.bank_name, src.swift_code,
-                src.account_number, src.currency, src.jurisdiction, src.current_balance,
-                src.minimum_balance, src.maximum_balance, src.intermediary_bank,
-                src.intermediary_swift, src.status, src.is_active, src.is_reconciled,
-                src.enable_auto_reconciliation, src.enable_real_time_settlement,
-                src.authorized_signers, src.pending_transactions, src.pending_amount,
-                src.created_at, src.updated_at, src.created_by, src.kore_id, src.account_role
-            );
+                %(nostro_account_id)s, %(vault_id)s, %(bank_name)s, %(swift_code)s,
+                %(account_number)s, %(currency)s, %(jurisdiction)s, %(current_balance)s,
+                %(minimum_balance)s, %(maximum_balance)s, %(intermediary_bank)s,
+                %(intermediary_swift)s, 'Active', true, false,
+                true, true,
+                'Bryan Maiden,System', 0, 0,
+                %(created_at)s, %(updated_at)s, 'system-seed', %(kore_id)s, 'Nostro'
+            ) ON CONFLICT (nostro_account_id) DO UPDATE SET
+                current_balance = EXCLUDED.current_balance,
+                status = 'Active',
+                is_active = true,
+                updated_at = EXCLUDED.updated_at
         """,
-            (
-                acct["nostro_account_id"],
-                acct["vault_id"],
-                acct["bank_name"],
-                acct["swift_code"],
-                acct["account_number"],
-                acct["currency"],
-                acct["jurisdiction"],
-                acct["current_balance"],
-                acct["minimum_balance"],
-                acct["maximum_balance"],
-                acct.get("intermediary_bank", ""),
-                acct.get("intermediary_swift", ""),
-                "Active",
-                1,
-                0,
-                1,
-                1,
-                "Bryan Maiden,System",
-                0,
-                0,
-                now - timedelta(days=365),
-                now,
-                "system-seed",
-                generate_kore_id("NOSTRO"),
-                "Nostro",
-            ),
+            {
+                **acct,
+                "intermediary_bank": acct.get("intermediary_bank", ""),
+                "intermediary_swift": acct.get("intermediary_swift", ""),
+                "created_at": now - timedelta(days=365),
+                "updated_at": now,
+                "kore_id": generate_kore_id("NOSTRO"),
+            },
         )
 
     conn.commit()
@@ -403,7 +339,6 @@ def seed_payment_authorizations(conn):
             auth_id = f"AUTH-{acct['nostro_account_id']}-{ptype}"
             cur.execute(
                 """
-                IF NOT EXISTS (SELECT 1 FROM nostro_payment_authorizations WHERE authorization_id = ?)
                 INSERT INTO nostro_payment_authorizations (
                     authorization_id, vault_id, nostro_account_id, payment_type,
                     daily_limit, transaction_limit, allowed_currencies,
@@ -411,15 +346,14 @@ def seed_payment_authorizations(conn):
                     authorized_signers, enable_auto_approval, enable_compliance_checks,
                     status, is_active, activated_at, created_at, updated_at
                 ) VALUES (
-                    ?, ?, ?, ?,
-                    ?, ?, ?,
-                    ?, ?, ?,
-                    ?, ?, ?,
-                    ?, ?, ?, ?, ?
-                )
+                    %s, %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s, %s, %s, %s
+                ) ON CONFLICT (authorization_id) DO NOTHING
             """,
                 (
-                    auth_id,
                     auth_id,
                     acct["vault_id"],
                     acct["nostro_account_id"],
@@ -428,13 +362,13 @@ def seed_payment_authorizations(conn):
                     acct["maximum_balance"] * 0.02,
                     acct["currency"],
                     "SWIFT,RTGS,EFT,BANKSERV,ACH",
-                    1,
+                    True,
                     2,
                     "Bryan Maiden,System",
-                    1,
-                    1,
+                    True,
+                    True,
                     "Active",
-                    1,
+                    True,
                     now - timedelta(days=365),
                     now - timedelta(days=365),
                     now,
@@ -513,7 +447,6 @@ def seed_historical_payments(conn, num_payments=500):
         try:
             cur.execute(
                 """
-                IF NOT EXISTS (SELECT 1 FROM settlement_transactions WHERE payment_id = ?)
                 INSERT INTO settlement_transactions (
                     id, payment_id, status, gl_posted, amount, currency,
                     customer_id, customer_name, bank_name, bank_swift,
@@ -522,16 +455,15 @@ def seed_historical_payments(conn, num_payments=500):
                     created_at, settled_at, posted_at, reconciled_at,
                     last_error, retry_count
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?,
-                    ?, ?, ?, ?,
-                    ?, ?, ?, ?,
-                    ?, ?, ?, ?,
-                    ?, ?
-                )
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s, %s, %s,
+                    %s, %s
+                ) ON CONFLICT (payment_id) DO NOTHING
             """,
                 (
-                    payment_id,
                     str(uuid.uuid4()),
                     payment_id,
                     status,
@@ -604,7 +536,6 @@ def seed_nostro_transactions(conn, num_txns=200):
         try:
             cur.execute(
                 """
-                IF NOT EXISTS (SELECT 1 FROM nostro_transactions WHERE transaction_id = ?)
                 INSERT INTO nostro_transactions (
                     transaction_id, payment_id, uetr, source_vault_id,
                     target_nostro_account_id, amount, currency,
@@ -612,15 +543,14 @@ def seed_nostro_transactions(conn, num_txns=200):
                     executed_at, settlement_date, created_at,
                     signers, enable_t0_settlement
                 ) VALUES (
-                    ?, ?, ?, ?,
-                    ?, ?, ?,
-                    ?, ?, ?,
-                    ?, ?, ?,
-                    ?, ?
-                )
+                    %s, %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s
+                ) ON CONFLICT (transaction_id) DO NOTHING
             """,
                 (
-                    txn_id,
                     txn_id,
                     payment_id,
                     uetr,
@@ -699,8 +629,8 @@ def seed_nostro_ledger(conn, num_entries=300):
                     region, txn_id, amount, currency, direction,
                     status, created_at, processed_at, nostro_ref, mirror_ref, updated_at
                 ) VALUES (
-                    ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?
+                    %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s
                 )
             """,
                 (
@@ -766,7 +696,7 @@ def print_summary(conn):
         """
         SELECT bank_name, currency, current_balance
         FROM nostro_accounts
-        WHERE is_active = 1
+        WHERE is_active = true
         ORDER BY current_balance DESC
     """
     )

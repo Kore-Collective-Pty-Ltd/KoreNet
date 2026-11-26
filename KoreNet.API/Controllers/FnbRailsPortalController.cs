@@ -87,14 +87,7 @@ public class FnbRailsPortalController : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() =>
-        Ok(new
-        {
-            status = "ok",
-            portal = "https://fnb.korenet.cloud",
-            service = "FnbRailsPortal",
-            omegaUltra = "/api/v1/fnb/portal/omega-ultra/ecosystem",
-        });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "FnbRailsPortal");
 
     /// <summary>
     /// FNB portal ? Omega Ultra: ENHANCE, INTEGRATE, CROSS_INTEGRATE, ORCHESTRATE (+ optional bank rail).

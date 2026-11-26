@@ -56,8 +56,8 @@ namespace Fabric.Data.Repositories.Impl
         /// </summary>
         public async Task MarkReconciledAsync(string nostroAccountId, string bankStatementReference, DateTime reconciledAtUtc)
         {
-            await AutonomyLatch.RequireAutonomyAsync(_context, "nostro_mark_reconciled");
             NostroAccountIntegrity.ValidateReconciliationFlag(true, bankStatementReference);
+            await AutonomyLatch.RequireAutonomyAsync(_context, "nostro_mark_reconciled");
 
             var account = await _context.NostroAccounts.FirstOrDefaultAsync(n => n.NostroAccountId == nostroAccountId);
             if (account == null)

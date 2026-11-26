@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/korenet/benjii-dashboard
-  tag: "77.7.7-lick"
+  tag: "77.7.7"
   digest: sha256:e3e45f832b2c0b4c78e4d4278a92d1e8c5be51360c9cf58b2c2af1d437ec85d4
   pullPolicy: Always
 

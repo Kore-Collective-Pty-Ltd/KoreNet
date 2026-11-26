@@ -3,9 +3,9 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using System.Net.Http.Json;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
+using System.Data.Common;
+using System.Net.Http.Json;
 
 namespace KoreRecognition.Module.Services;
 
@@ -84,7 +84,7 @@ public class KoreRecognitionUetrSearchService : IKoreRecognitionUetrSearchServic
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
@@ -298,10 +298,10 @@ public class KoreRecognitionUetrSearchService : IKoreRecognitionUetrSearchServic
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId ORDER BY kore_id OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, "korenet_persistence");
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
@@ -390,7 +390,7 @@ public class KoreRecognitionUetrSearchService : IKoreRecognitionUetrSearchServic
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT
@@ -424,7 +424,7 @@ public class KoreRecognitionUetrSearchService : IKoreRecognitionUetrSearchServic
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
@@ -453,7 +453,7 @@ public class KoreRecognitionUetrSearchService : IKoreRecognitionUetrSearchServic
         var railStatuses = new Dictionary<string, bool>();
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
@@ -481,7 +481,7 @@ public class KoreRecognitionUetrSearchService : IKoreRecognitionUetrSearchServic
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", null, "korenet_persistence");

@@ -1,0 +1,28 @@
+{
+  "message_type": "MT103",
+  "field_20": "TRN202602150830223C6C6F",
+  "field_23B": "CRED",
+  "field_32A": {
+    "date": "260215",
+    "currency": "ZAR",
+    "amount": "150,000.00"
+  },
+  "field_50K": {
+    "account": "62792142095",
+    "name": "Kore Collective Pty Ltd - FNB Treasury"
+  },
+  "field_52A": "FIRNZAJJ",
+  "field_57A": "FIRNZAJJ",
+  "field_59": {
+    "account": "63061661401",
+    "name": "Sugar Creek Consulting"
+  },
+  "field_70": "Deposit on consulting\n/KORE/KORE-TXN-15022608/A13A0AAA/UETR/26cafeba-b848-429b-9d3a-7c243eee64d4/PID/PID-P-438F8F52304D",
+  "field_71A": "OUR",
+  "field_72": "/ACK/REQUEST ACKNOWLEDGMENT",
+  "field_121_uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+  "kore_id": "KORE-TXN-15022608/A13A0AAA",
+  "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+  "status": "SETTLED",
+  "risk_assessment": "DOMESTIC"
+}

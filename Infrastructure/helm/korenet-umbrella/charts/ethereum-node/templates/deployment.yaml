@@ -4,9 +4,9 @@ metadata:
   name: {{ include "ethereum-node.fullname" . }}
   labels: {{ include "ethereum-node.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-  strategy:
-    type: Recreate
+  {{- end }}
   selector:
     matchLabels: {{ include "ethereum-node.selectorLabels" . | nindent 6 }}
   template:
@@ -14,96 +14,138 @@ spec:
       labels: {{ include "ethereum-node.selectorLabels" . | nindent 8 }}
     spec:
       containers:
-        - name: ethereum-node
-          image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ .Values.image.tag }}{{ end }}"
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["geth"]
-          args:
-            - --{{ .Values.geth.network }}
-            - --syncmode
-            - {{ .Values.geth.syncmode }}
-            - --datadir
-            - {{ .Values.geth.datadir }}
-            - --http
-            - --http.addr
-            - "0.0.0.0"
-            - --http.port
-            - "{{ .Values.service.httpRpc.port }}"
-            - --http.vhosts
-            - "*"
-            - --http.api
-            - {{ .Values.geth.httpApi }}
-            - --ws
-            - --ws.addr
-            - "0.0.0.0"
-            - --ws.port
-            - "{{ .Values.service.wsRpc.port }}"
-            - --ws.api
-            - {{ .Values.geth.wsApi }}
-            - --metrics
-            - --metrics.addr
-            - "0.0.0.0"
-            - --metrics.port
-            - "{{ .Values.service.metrics.port }}"
-            - --maxpeers
-            - {{ .Values.geth.maxpeers | quote }}
-            - --cache
-            - {{ .Values.geth.cache | quote }}
-            - --authrpc.addr
-            - "0.0.0.0"
-            - --authrpc.port
-            - "{{ .Values.service.engine.port }}"
-            - --authrpc.vhosts
-            - "*"
-            - --authrpc.jwtsecret
-            - /etc/engine/jwtsecret
           ports:
             - name: http
-              containerPort: {{ .Values.service.httpRpc.port }}
+              containerPort: {{ .Values.service.http.targetPort }}
               protocol: TCP
-            - name: ws
-              containerPort: {{ .Values.service.wsRpc.port }}
-              protocol: TCP
-            - name: authrpc
-              containerPort: {{ .Values.service.engine.port }}
-              protocol: TCP
-            - name: p2p
-              containerPort: {{ .Values.service.p2p.port }}
-              protocol: TCP
-            - name: metrics
-              containerPort: {{ .Values.service.metrics.port }}
+            - name: grpc
+              containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
           {{- if .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_JWT_SECRET
+            - name: VECTOR_ZULU_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_LICK_KEY
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientSecret
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__TenantId
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientId
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MicrosoftGraph__ClientSecret
           {{- end }}
-          readinessProbe:
-            tcpSocket:
-              port: {{ .Values.service.httpRpc.port }}
-            initialDelaySeconds: 30
-            periodSeconds: 15
-            failureThreshold: 20
-          livenessProbe:
-            tcpSocket:
-              port: {{ .Values.service.p2p.port }}
-            initialDelaySeconds: 60
-            periodSeconds: 30
-            failureThreshold: 6
+          envFrom:
+            - configMapRef:
+                name: korenet-topology-hydration
+            - configMapRef:
+                name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - name: geth-data
-              mountPath: {{ .Values.persistence.mountPath }}
-            - name: engine-jwt
-              mountPath: /etc/engine
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
               readOnly: true
       volumes:
-        - name: geth-data
-          persistentVolumeClaim:
-            claimName: {{ .Values.persistence.pvcName }}
-        - name: engine-jwt
-          secret:
-            secretName: {{ .Values.engine.jwtSecretName }}
-            items:
-              - key: {{ .Values.engine.jwtSecretKey }}
-                path: jwtsecret
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

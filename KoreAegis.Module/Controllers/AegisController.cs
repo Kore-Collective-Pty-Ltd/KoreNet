@@ -1,6 +1,5 @@
 using KoreAegis.Module.Models;
 using KoreAegis.Module.Services;
-using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreAegis.Module.Controllers;
@@ -20,7 +19,6 @@ public sealed class AegisController : ControllerBase
     }
 
     /// <summary>POST /aegis/stress/event — Receive a liquidity stress event, compute deterministic triage plan.</summary>
-    [RequireWebhookSignature]
     [HttpPost("stress/event")]
     [ProducesResponseType(typeof(TriagePlan), 200)]
     [ProducesResponseType(400)]
@@ -32,7 +30,6 @@ public sealed class AegisController : ControllerBase
     }
 
     /// <summary>POST /aegis/triage/plan — Emit the pending triage plan to the control plane.</summary>
-    [RequireWebhookSignature]
     [HttpPost("triage/plan")]
     [ProducesResponseType(typeof(TriagePlan), 200)]
     [ProducesResponseType(404)]
@@ -50,7 +47,6 @@ public sealed class AegisController : ControllerBase
     }
 
     /// <summary>POST /aegis/approve — Approve a triage plan by verifying the plan hash.</summary>
-    [RequireWebhookSignature]
     [HttpPost("approve")]
     [ProducesResponseType(204)]
     [ProducesResponseType(400)]

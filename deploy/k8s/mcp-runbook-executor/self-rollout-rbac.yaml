@@ -14,13 +14,17 @@ rules:
     resources: ["deployments"]
     resourceNames: ["mcp-runbook-executor"]
     verbs: ["get", "watch", "patch", "update"]
-  - apiGroups: ["coordination.k8s.io"]
-    resources: ["leases"]
-    resourceNames: ["runbook-executor-deploy-lock"]
-    verbs: ["get", "watch", "update", "patch", "delete"]
+  # executor-deploy-guard requires the runbook-executor-deploy-lock Lease to be
+  # held by the writer; the self-rollout Job acquires it before patching.
+  # resourceNames cannot scope "create", so creation is namespace-wide for
+  # Lease objects only.
   - apiGroups: ["coordination.k8s.io"]
     resources: ["leases"]
     verbs: ["create"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    resourceNames: ["runbook-executor-deploy-lock"]
+    verbs: ["get", "patch", "update", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

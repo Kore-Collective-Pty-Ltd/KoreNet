@@ -1,12 +1,12 @@
 # RB-ETH-KKUSD-TRANSFER-100K-001.py
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06474 |
+| Module ID | KORE-MOD-06600 |
 | Kind | runbook |
 | Category | payment |
 | Family | KUSD |
@@ -26,5 +26,5 @@ Implementation lives at `runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06474` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06600` for the full
 evidence map backing every truth state above.

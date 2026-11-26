@@ -16,7 +16,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    targetPort: 80
 ingress:
   # DISABLED (2026-07-21): this subchart is Ingress-only (no Service/Deployment
   # template), so its backend service koreledger.fullname
@@ -302,7 +302,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5

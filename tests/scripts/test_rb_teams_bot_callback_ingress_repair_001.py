@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import importlib.util
-import json
 import io
+import json
 import shutil
 import subprocess
 import urllib.error
@@ -225,8 +225,21 @@ def test_bridge_patches_only_bind_existing_non_secret_application_settings():
             "Teams__ApprovalBridge__TenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
             "Teams__ApprovalBridge__Audience": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
             "Teams__ApprovalBridge__Scope": "ApprovalDecision.Execute",
+            "KORENET_ENTRA_AUDIENCE": (
+                "f6a77858-9d43-4d13-9978-722eefd7558f,"
+                "ec240c51-f030-4c33-8691-55d7a9dffb0b"
+            ),
+            "Teams__ApprovalBridge__ApexDecisionEndpoint": (
+                "http://apex-elite-console.default.svc.cluster.local:8080"
+                "/api/apex-elite/teams-cards/respond"
+            ),
+            "Teams__ApprovalBridge__GroupObjectIds__"
+            "5b6d99f2-64a9-42d9-9497-000c4323a331": "Treasury Exec Approvers",
+            "Teams__ApprovalBridge__GroupObjectIds__"
+            "2d629736-92ef-44af-be61-aaa9749f28f3": "Compliance Exec Approvers",
         },
     ]
+    assert not any("REPLACE_WITH" in name for s in settings for name in s)
 
 
 @pytest.mark.skipif(shutil.which("helm") is None, reason="Helm CLI is not installed")
@@ -265,6 +278,7 @@ def test_canonical_helm_bridge_matches_targeted_live_patch(chart, index):
     expected = {
         entry["name"]: entry["value"]
         for entry in patches[index]["spec"]["template"]["spec"]["containers"][0]["env"]
+        if entry["name"].startswith("Teams__ApprovalBridge__")
     }
     assert actual == expected
 
@@ -312,15 +326,16 @@ def test_successful_restore_uses_cas_and_verifies_original_spec(monkeypatch):
 
 def test_executor_packaging_contract() -> None:
     index = (REPO / "Tools/runbook-executor/src/index.ts").read_text(encoding="utf-8")
-    dockerfile = (REPO / "Tools/runbook-executor/Dockerfile").read_text(
-        encoding="utf-8"
-    )
+    payload_manifest = (
+        REPO / "Tools/runbook-executor/runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
     config = (REPO / f"config/runbooks/{RUNBOOK.RUNBOOK_ID}.yaml").read_text(
         encoding="utf-8"
     )
     assert RUNBOOK.RUNBOOK_ID in index
     assert SCRIPT.name in index
-    assert SCRIPT.name in dockerfile
+    payload_script = f"Scripts/{SCRIPT.name}"
+    assert f"{payload_script}|{payload_script}" in payload_manifest.splitlines()
     assert RUNBOOK.EXPECTED_PHRASE in config
 
 

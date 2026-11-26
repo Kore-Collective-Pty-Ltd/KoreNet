@@ -9,7 +9,7 @@
     {
       "id": "sql_connection_string",
       "type": "promptString",
-      "description": "Azure SQL connection string",
+      "description": "Azure SQL / Fabric SQL connection string",
       "password": true
     },
     {
@@ -177,7 +177,7 @@
     },
     "korenet-bob-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-bob/mcp"
+      "url": "https://mcp-bob.korenet.cloud/mcp"
     },
     "secure-filesystem": {
       "type": "stdio",
@@ -190,47 +190,47 @@
     },
     "korenet-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korenet/mcp"
+      "url": "https://mcp-korenet.korenet.cloud/mcp"
     },
     "korenet-fleet-topology-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korenet/mcp"
+      "url": "https://mcp-korenet.korenet.cloud/mcp"
     },
     "eventbus-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-eventbus/mcp"
+      "url": "https://mcp-eventbus.korenet.cloud/mcp"
     },
     "eventgrid-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-eventgrid/mcp"
+      "url": "https://mcp-eventgrid.korenet.cloud/mcp"
     },
     "servicebus-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-servicebus/mcp"
+      "url": "https://mcp-servicebus.korenet.cloud/mcp"
     },
     "suite-products-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-suite-products/mcp"
+      "url": "https://mcp-suite-products.korenet.cloud/mcp"
     },
     "koreid-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-koreid/mcp"
+      "url": "https://mcp-koreid.korenet.cloud/mcp"
     },
     "koreorchestrator-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-koreorchestrator/mcp"
+      "url": "https://mcp-koreorchestrator.korenet.cloud/mcp"
     },
     "enterprise-operations-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-enterprise-operations/mcp"
+      "url": "https://mcp-enterprise-operations.korenet.cloud/mcp"
     },
     "graph-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-graph/mcp"
+      "url": "https://mcp-graph.korenet.cloud/mcp"
     },
     "runbook-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-runbook-executor/mcp"
+      "url": "https://mcp-runbook-executor.korenet.cloud/mcp"
     },
     "azure-mcp": {
       "type": "stdio",
@@ -304,115 +304,107 @@
     },
     "settlement-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-settlement/mcp"
+      "url": "https://mcp-settlement.korenet.cloud/mcp"
     },
     "ull-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-ull/mcp"
+      "url": "https://mcp-ull.korenet.cloud/mcp"
     },
     "koreoracle-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-koreoracle/mcp"
+      "url": "https://mcp-koreoracle.korenet.cloud/mcp"
     },
     "escrow-smart-contracts-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-escrow-smart-contracts/mcp"
+      "url": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp"
     },
     "atomic-settlement-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-atomic-settlement/mcp"
+      "url": "https://mcp-atomic-settlement.korenet.cloud/mcp"
     },
     "control-plane-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-control-plane/mcp"
+      "url": "https://mcp-control-plane.korenet.cloud/mcp"
     },
     "churn-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-churn-intelligence/mcp"
+      "url": "https://mcp-churn-intelligence.korenet.cloud/mcp"
     },
     "github-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-github/mcp"
+      "url": "https://mcp-github.korenet.cloud/mcp"
     },
     "fabric-proxy-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-fabric-proxy/mcp"
+      "url": "https://mcp-fabric-proxy.korenet.cloud/mcp"
     },
     "logicapps-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-logicapps/mcp"
+      "url": "https://mcp-logicapps.korenet.cloud/mcp"
     },
     "devin-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-devin/mcp"
+      "url": "https://mcp-devin.korenet.cloud/mcp"
     },
     "foundry-toolkit-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-foundry-toolkit/mcp"
+      "url": "https://mcp-foundry-toolkit.korenet.cloud/mcp"
     },
     "golive-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-golive/mcp"
+      "url": "https://mcp-golive.korenet.cloud/mcp"
     },
     "payments-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-payments/mcp"
+      "url": "https://mcp-payments.korenet.cloud/mcp"
     },
     "redis-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-redis/mcp"
-    },
-    "sql-mcp": {
-      "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-sql/mcp"
-    },
-    "sql-crm-mcp": {
-      "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-sql-crm/mcp"
+      "url": "https://mcp-redis.korenet.cloud/mcp"
     },
     "vectormesh-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-vectormesh/mcp"
+      "url": "https://mcp-vectormesh.korenet.cloud/mcp"
     },
     "memory-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-memory/mcp"
+      "url": "https://mcp-memory.korenet.cloud/mcp"
     },
     "genesis-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-genesis/mcp"
+      "url": "https://mcp-genesis.korenet.cloud/mcp"
     },
     "economic-brain-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-economic-brain/mcp"
+      "url": "https://mcp-economic-brain.korenet.cloud/mcp"
     },
     "dream-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-dream/mcp"
+      "url": "https://mcp-dream.korenet.cloud/mcp"
     },
     "coordinator-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-coordinator/mcp"
+      "url": "https://mcp-coordinator.korenet.cloud/mcp"
     },
     "knowledge-graph-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-knowledge-graph/mcp"
+      "url": "https://mcp-knowledge-graph.korenet.cloud/mcp"
     },
     "presence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-presence/mcp"
+      "url": "https://mcp-presence.korenet.cloud/mcp"
     },
     "intent-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-intent/mcp"
+      "url": "https://mcp-intent.korenet.cloud/mcp"
     },
     "sovereign-signing-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-sovereign-signing/mcp"
+      "url": "https://mcp-sovereign-signing.korenet.cloud/mcp"
     },
     "simulation-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-simulation/mcp"
+      "url": "https://mcp-simulation.korenet.cloud/mcp"
     },
     "memory-mcp-local": {
       "type": "stdio",
@@ -517,39 +509,39 @@
     },
     "korevaults-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korevaults/mcp"
+      "url": "https://mcp-korevaults.korenet.cloud/mcp"
     },
     "korepay-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korepay/mcp"
+      "url": "https://mcp-korepay.korenet.cloud/mcp"
     },
     "kors-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-kors/mcp"
+      "url": "https://mcp-kors.korenet.cloud/mcp"
     },
     "pnr-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-pnr/mcp"
+      "url": "https://mcp-pnr.korenet.cloud/mcp"
     },
     "gbcc-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-gbcc/mcp"
+      "url": "https://mcp-gbcc.korenet.cloud/mcp"
     },
     "koreops-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-koreops/mcp"
+      "url": "https://mcp-koreops.korenet.cloud/mcp"
     },
     "korerouter-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korerouter/mcp"
+      "url": "https://mcp-korerouter.korenet.cloud/mcp"
     },
     "korebridge-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korebridge/mcp"
+      "url": "https://mcp-korebridge.korenet.cloud/mcp"
     },
     "koretradex-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-koretradex/mcp"
+      "url": "https://mcp-koretradex.korenet.cloud/mcp"
     },
     "kubernetes": {
       "type": "stdio",
@@ -564,7 +556,7 @@
     },
     "sentinel-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-sentinel/mcp"
+      "url": "https://mcp-sentinel.korenet.cloud/mcp"
     },
     "com.microsoft/azure": {
       "type": "stdio",
@@ -604,269 +596,284 @@
     },
     "access-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-access-intelligence/mcp"
+      "url": "https://mcp-access-intelligence.korenet.cloud/mcp"
     },
     "aml-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-aml-intelligence/mcp"
+      "url": "https://mcp-aml-intelligence.korenet.cloud/mcp"
     },
     "api-contract-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-api-contract-intelligence/mcp"
+      "url": "https://mcp-api-contract-intelligence.korenet.cloud/mcp"
     },
     "bank-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-bank/mcp"
+      "url": "https://mcp-bank.korenet.cloud/mcp"
     },
     "blockchainmonitor-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-blockchainmonitor/mcp"
+      "url": "https://mcp-blockchainmonitor.korenet.cloud/mcp"
     },
     "capacity-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-capacity-intelligence/mcp"
+      "url": "https://mcp-capacity-intelligence.korenet.cloud/mcp"
     },
     "carbon-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-carbon-intelligence/mcp"
+      "url": "https://mcp-carbon-intelligence.korenet.cloud/mcp"
     },
     "collective-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-collective-intelligence/mcp"
+      "url": "https://mcp-collective-intelligence.korenet.cloud/mcp"
     },
     "compliance-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-compliance/mcp"
+      "url": "https://mcp-compliance.korenet.cloud/mcp"
     },
     "compliance-mesh-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-compliance-mesh/mcp"
+      "url": "https://mcp-compliance-mesh.korenet.cloud/mcp"
     },
     "config-drift-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-config-drift-intelligence/mcp"
+      "url": "https://mcp-config-drift-intelligence.korenet.cloud/mcp"
     },
     "corebanking-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-corebanking/mcp"
+      "url": "https://mcp-corebanking.korenet.cloud/mcp"
     },
     "corridor-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-corridor-intelligence/mcp"
+      "url": "https://mcp-corridor-intelligence.korenet.cloud/mcp"
     },
     "counterparty-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-counterparty-intelligence/mcp"
+      "url": "https://mcp-counterparty-intelligence.korenet.cloud/mcp"
     },
     "data-quality-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-data-quality-intelligence/mcp"
+      "url": "https://mcp-data-quality-intelligence.korenet.cloud/mcp"
     },
     "dr-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-dr-intelligence/mcp"
+      "url": "https://mcp-dr-intelligence.korenet.cloud/mcp"
     },
     "enterprise-kg-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-enterprise-kg/mcp"
+      "url": "https://mcp-enterprise-kg.korenet.cloud/mcp"
     },
     "finops-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-finops-intelligence/mcp"
+      "url": "https://mcp-finops-intelligence.korenet.cloud/mcp"
     },
     "flashloan-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-flashloan/mcp"
+      "url": "https://mcp-flashloan.korenet.cloud/mcp"
     },
     "forex-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-forex/mcp"
+      "url": "https://mcp-forex.korenet.cloud/mcp"
     },
     "fraud-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-fraud-intelligence/mcp"
+      "url": "https://mcp-fraud-intelligence.korenet.cloud/mcp"
     },
     "fundstracker-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-fundstracker/mcp"
+      "url": "https://mcp-fundstracker.korenet.cloud/mcp"
     },
     "governance-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-governance/mcp"
+      "url": "https://mcp-governance.korenet.cloud/mcp"
     },
     "incident-pattern-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-incident-pattern-intelligence/mcp"
+      "url": "https://mcp-incident-pattern-intelligence.korenet.cloud/mcp"
     },
     "koreaudit-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-koreaudit/mcp"
+      "url": "https://mcp-koreaudit.korenet.cloud/mcp"
     },
     "korehq-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korehq/mcp"
+      "url": "https://mcp-korehq.korenet.cloud/mcp"
     },
     "korenation-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-korenation/mcp"
+      "url": "https://mcp-korenation.korenet.cloud/mcp"
     },
     "kyc-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-kyc-intelligence/mcp"
+      "url": "https://mcp-kyc-intelligence.korenet.cloud/mcp"
     },
     "ledger-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-ledger/mcp"
+      "url": "https://mcp-ledger.korenet.cloud/mcp"
     },
     "lickdashboard-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-lickdashboard/mcp"
+      "url": "https://mcp-lickdashboard.korenet.cloud/mcp"
     },
     "life-os-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-life-os/mcp"
+      "url": "https://mcp-life-os.korenet.cloud/mcp"
     },
     "lineage-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-lineage-intelligence/mcp"
+      "url": "https://mcp-lineage-intelligence.korenet.cloud/mcp"
     },
     "liquidity-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-liquidity-intelligence/mcp"
+      "url": "https://mcp-liquidity-intelligence.korenet.cloud/mcp"
     },
     "network-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-network-intelligence/mcp"
+      "url": "https://mcp-network-intelligence.korenet.cloud/mcp"
     },
     "obs-coverage-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-obs-coverage-intelligence/mcp"
+      "url": "https://mcp-obs-coverage-intelligence.korenet.cloud/mcp"
     },
     "omniview-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-omniview/mcp"
+      "url": "https://mcp-omniview.korenet.cloud/mcp"
     },
     "onboarding-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-onboarding/mcp"
+      "url": "https://mcp-onboarding.korenet.cloud/mcp"
     },
     "onekore-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-onekore/mcp"
+      "url": "https://mcp-onekore.korenet.cloud/mcp"
     },
     "railsync-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-railsync/mcp"
+      "url": "https://mcp-railsync.korenet.cloud/mcp"
     },
     "recon-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-recon-intelligence/mcp"
+      "url": "https://mcp-recon-intelligence.korenet.cloud/mcp"
     },
     "reconciliation-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-reconciliation/mcp"
+      "url": "https://mcp-reconciliation.korenet.cloud/mcp"
     },
     "regreporting-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-regreporting-intelligence/mcp"
+      "url": "https://mcp-regreporting-intelligence.korenet.cloud/mcp"
     },
     "release-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-release-intelligence/mcp"
+      "url": "https://mcp-release-intelligence.korenet.cloud/mcp"
     },
     "residency-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-residency-intelligence/mcp"
+      "url": "https://mcp-residency-intelligence.korenet.cloud/mcp"
     },
     "resilience-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-resilience-intelligence/mcp"
+      "url": "https://mcp-resilience-intelligence.korenet.cloud/mcp"
     },
     "sanctions-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-sanctions-intelligence/mcp"
+      "url": "https://mcp-sanctions-intelligence.korenet.cloud/mcp"
     },
     "secrets-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-secrets-intelligence/mcp"
+      "url": "https://mcp-secrets-intelligence.korenet.cloud/mcp"
     },
     "self-healing-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-self-healing/mcp"
+      "url": "https://mcp-self-healing.korenet.cloud/mcp"
     },
     "sentinel-monitor-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-sentinel-monitor/mcp"
+      "url": "https://mcp-sentinel-monitor.korenet.cloud/mcp"
     },
     "settlement-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-settlement-intelligence/mcp"
+      "url": "https://mcp-settlement-intelligence.korenet.cloud/mcp"
     },
     "settlement-risk-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-settlement-risk-intelligence/mcp"
+      "url": "https://mcp-settlement-risk-intelligence.korenet.cloud/mcp"
     },
     "slo-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-slo-intelligence/mcp"
+      "url": "https://mcp-slo-intelligence.korenet.cloud/mcp"
     },
     "software-factory-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-software-factory/mcp"
+      "url": "https://mcp-software-factory.korenet.cloud/mcp"
     },
     "stablecoin-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-stablecoin/mcp"
+      "url": "https://mcp-stablecoin.korenet.cloud/mcp"
     },
     "supplychain-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-supplychain-intelligence/mcp"
+      "url": "https://mcp-supplychain-intelligence.korenet.cloud/mcp"
     },
     "surveillance-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-surveillance-intelligence/mcp"
+      "url": "https://mcp-surveillance-intelligence.korenet.cloud/mcp"
     },
     "treasury-efficiency-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-treasury-efficiency-intelligence/mcp"
+      "url": "https://mcp-treasury-efficiency-intelligence.korenet.cloud/mcp"
     },
     "treasury-os-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-treasury-os/mcp"
+      "url": "https://mcp-treasury-os.korenet.cloud/mcp"
     },
     "korenet-treasury-ops-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-treasury-ops/mcp"
+      "url": "https://mcp-treasury-ops.korenet.cloud/mcp"
     },
     "vendor-intelligence-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-vendor-intelligence/mcp"
+      "url": "https://mcp-vendor-intelligence.korenet.cloud/mcp"
     },
     "workiq-copilot-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-workiq-copilot/mcp"
+      "url": "https://mcp-workiq-copilot.korenet.cloud/mcp"
     },
     "workiq-onedrive-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-workiq-onedrive/mcp"
+      "url": "https://mcp-workiq-onedrive.korenet.cloud/mcp"
     },
     "workiq-sharepoint-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-workiq-sharepoint/mcp"
+      "url": "https://mcp-workiq-sharepoint.korenet.cloud/mcp"
     },
     "workiq-teams-mcp": {
       "type": "http",
-      "url": "http://127.0.0.1:8787/mcp-workiq-teams/mcp"
+      "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
     },
-    "kore-library": {
+    "kalef-mcp": {
       "type": "stdio",
       "command": "node",
       "args": [
-        "Tools/kore-library-mcp-server/dist/index.js"
+        "Tools/kalef-mcp-lick-bridge/bridge.js"
       ],
       "env": {
-        "MCP_TRANSPORT": "stdio",
-        "LIBRARY_ROOT": "./OMEGAFINAL-LIBRARY"
+        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mcp",
+        "KALEF_MCP_TOKEN": "${env:KALEF_MCP_TOKEN}",
+        "KALEF_MCP_LICK_KEY_ID": "${env:KALEF_MCP_LICK_KEY_ID}",
+        "KALEF_MCP_LICK_KEY": "${env:KALEF_MCP_LICK_KEY}"
+      }
+    },
+    "mqsga-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "Tools/kalef-mcp-lick-bridge/bridge.js"
+      ],
+      "env": {
+        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mqsga/mcp",
+        "KALEF_MCP_TOKEN": "${env:KALEF_MCP_TOKEN}",
+        "KALEF_MCP_LICK_KEY_ID": "${env:KALEF_MCP_LICK_KEY_ID}",
+        "KALEF_MCP_LICK_KEY": "${env:KALEF_MCP_LICK_KEY}"
       }
     }
   }

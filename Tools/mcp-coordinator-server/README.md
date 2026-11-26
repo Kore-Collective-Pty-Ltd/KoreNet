@@ -8,7 +8,7 @@ coordination task board with **atomic claiming** and **load-aware routing**, and
 
 - **Coordination state only. No financial execution.** Tasks describe work; they
   never represent money movement.
-- Task claiming uses `SELECT ... WITH (UPDLOCK, READPAST)` so exactly one agent wins
+- Task claiming uses `SELECT ... FOR UPDATE SKIP LOCKED` so exactly one agent wins
   under concurrency. Voting is idempotent per agent.
 - Fails closed on unknown agent, closed proposal, invalid choice, or unreachable DB.
 - Every mutation emits an event (`correlationId`/`causationId`/`timestampUtc`/`eventType`).
@@ -32,7 +32,7 @@ coordination task board with **atomic claiming** and **load-aware routing**, and
 
 | Env | Default | Purpose |
 |---|---|---|
-| `COORD_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` | — | Connection string (else `SQL_SERVER`/`SQL_DATABASE` + Workload Identity) |
+| `COORD_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection (else Workload Identity) |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out |
 | `COORD_EVENT_TOPIC` | — | Optional topic for coordination events |
 | `COORD_SCHEMA` | `coord_mesh` | Storage schema |
@@ -41,7 +41,7 @@ coordination task board with **atomic claiming** and **load-aware routing**, and
 ## Provisioning & run
 
 ```sh
-sqlcmd -S "$SQL_SERVER" -d "$SQL_DATABASE" -G -i sql/schema.sql
+psql "$COORD_PG_CONNECTION_STRING" -f sql/schema.sql
 npm install && npm run build
 MCP_HTTP_ENABLED=true node dist/index.js
 ```

@@ -1,4 +1,4 @@
-using EternalGateway.Module.Models;
+using Fabric.Data.Data.Models;
 using EternalGateway.Module.Services;
 using Microsoft.AspNetCore.Mvc;
 

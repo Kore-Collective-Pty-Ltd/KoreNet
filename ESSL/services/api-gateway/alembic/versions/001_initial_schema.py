@@ -9,7 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy import JSON, Uuid
+from sqlalchemy.dialects.postgresql import UUID, JSON
 
 revision: str = "001"
 down_revision: Union[str, None] = None
@@ -20,15 +20,15 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         "tenants",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
         sa.Column("name", sa.String(255), nullable=False, unique=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
     op.create_table(
         "users",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("tenant_id", Uuid(as_uuid=True), sa.ForeignKey("tenants.id"), nullable=False),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("tenant_id", UUID(as_uuid=True), sa.ForeignKey("tenants.id"), nullable=False),
         sa.Column("username", sa.String(255), nullable=False, unique=True),
         sa.Column("email", sa.String(255), nullable=False),
         sa.Column("hashed_password", sa.String(512), nullable=False),
@@ -39,18 +39,18 @@ def upgrade() -> None:
 
     op.create_table(
         "projects",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("tenant_id", Uuid(as_uuid=True), sa.ForeignKey("tenants.id"), nullable=False),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("tenant_id", UUID(as_uuid=True), sa.ForeignKey("tenants.id"), nullable=False),
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
-        sa.Column("created_by", Uuid(as_uuid=True), nullable=True),
+        sa.Column("created_by", UUID(as_uuid=True), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
     op.create_table(
         "entities",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("project_id", Uuid(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("project_id", UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
         sa.Column("type", sa.String(50), nullable=False),
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("region", sa.String(100), nullable=True),
@@ -63,10 +63,10 @@ def upgrade() -> None:
 
     op.create_table(
         "dependencies",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("project_id", Uuid(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
-        sa.Column("source_entity_id", Uuid(as_uuid=True), sa.ForeignKey("entities.id"), nullable=False),
-        sa.Column("target_entity_id", Uuid(as_uuid=True), sa.ForeignKey("entities.id"), nullable=False),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("project_id", UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column("source_entity_id", UUID(as_uuid=True), sa.ForeignKey("entities.id"), nullable=False),
+        sa.Column("target_entity_id", UUID(as_uuid=True), sa.ForeignKey("entities.id"), nullable=False),
         sa.Column("dependency_type", sa.String(50), nullable=False),
         sa.Column("strength", sa.Float(), default=0.5),
         sa.Column("lag_time", sa.Integer(), default=1),
@@ -77,9 +77,9 @@ def upgrade() -> None:
 
     op.create_table(
         "signals",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("project_id", Uuid(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
-        sa.Column("entity_id", Uuid(as_uuid=True), sa.ForeignKey("entities.id"), nullable=True),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("project_id", UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column("entity_id", UUID(as_uuid=True), sa.ForeignKey("entities.id"), nullable=True),
         sa.Column("signal_type", sa.String(50), nullable=False),
         sa.Column("timestamp", sa.DateTime(timezone=True), nullable=False),
         sa.Column("value", sa.Float(), nullable=False),
@@ -92,19 +92,19 @@ def upgrade() -> None:
 
     op.create_table(
         "scenarios",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("project_id", Uuid(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("project_id", UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
         sa.Column("params", JSON, server_default="{}"),
-        sa.Column("created_by", Uuid(as_uuid=True), nullable=True),
+        sa.Column("created_by", UUID(as_uuid=True), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
     op.create_table(
         "runs",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("scenario_id", Uuid(as_uuid=True), sa.ForeignKey("scenarios.id"), nullable=False),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("scenario_id", UUID(as_uuid=True), sa.ForeignKey("scenarios.id"), nullable=False),
         sa.Column("status", sa.String(20), default="pending"),
         sa.Column("started_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("ended_at", sa.DateTime(timezone=True), nullable=True),
@@ -116,8 +116,8 @@ def upgrade() -> None:
 
     op.create_table(
         "alerts",
-        sa.Column("id", Uuid(as_uuid=True), primary_key=True),
-        sa.Column("project_id", Uuid(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column("id", UUID(as_uuid=True), primary_key=True),
+        sa.Column("project_id", UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
         sa.Column("severity", sa.String(20), nullable=False),
         sa.Column("title", sa.String(255), nullable=False),
         sa.Column("body", sa.Text(), nullable=True),

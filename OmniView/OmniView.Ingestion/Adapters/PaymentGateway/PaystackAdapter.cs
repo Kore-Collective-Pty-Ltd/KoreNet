@@ -8,11 +8,10 @@ using System.Threading.Tasks;
 using Dapper;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using KoreNet.Common.Persistence;
 using OmniView.Core.Configuration;
 using OmniView.Core.Interfaces;
 using OmniView.Core.Models;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 
 namespace OmniView.Ingestion.Adapters.PaymentGateway
 {
@@ -211,7 +210,7 @@ namespace OmniView.Ingestion.Adapters.PaymentGateway
 
             try
             {
-                await using var connection = KoreDb.CreateResolved(_config.WebhookLogDbConnection);
+                await using var connection = KoreDb.Create(_config.WebhookLogDbConnection);
                 await connection.OpenAsync(ct);
 
                 var sql = @"

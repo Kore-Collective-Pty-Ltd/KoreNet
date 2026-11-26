@@ -26,10 +26,10 @@ recorded in `evidenceErrors` and treated as absent evidence, never as
 credit.
 """
 
-import os
-import re
 import json
 import logging
+import os
+import re
 from contextvars import ContextVar
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -223,6 +223,22 @@ def _f(v):
 @app.get("/health")
 def health():
     return {"status": "healthy", "service": "swift-gpi-oracle"}
+
+
+@app.get("/readyz")
+def readyz():
+    """Ready only when the SQL Server evidence source answers; _conn() fails closed with 503."""
+    conn = _conn()
+    try:
+        _row(conn.cursor(), "SELECT 1", ())
+    except Exception as error:
+        _evidence_error("sql_readiness", error)
+        raise HTTPException(
+            503, "SQL Server evidence source unavailable - fail closed"
+        ) from None
+    finally:
+        conn.close()
+    return {"status": "ready", "service": "swift-gpi-oracle"}
 
 
 @app.get("/api/gpi/search/{key:path}")

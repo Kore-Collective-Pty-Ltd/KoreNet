@@ -1,8 +1,9 @@
 replicaCount: 3
+serviceAccountName: ""
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: "77.7.7"
-  digest: "sha256:da9b695f11a266fbc1ff91e0682b79079fa154ed2f970d020c060a8df5da6f6a"
+  digest: ""
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -23,6 +24,9 @@ autoscaling:
 podDisruptionBudget:
   enabled: true
   minAvailable: 2
+pnrStatePersistence:
+  enabled: false
+  claimName: universal-settlement-state-rwx
 monitoring:
   prometheus:
     enabled: true
@@ -33,66 +37,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  # Atomic-settlement canonical request LICK signature (AtomicSettlementService).
-  - name: KORE_LICK_HMAC_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: KORE_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
-  # Post WO-2026-1005 cutover: AddTreasurySaInfrastructure fails closed without
-  # a SqlServerConnection. Present in korenet-sql-connection on both clusters.
-  - name: ConnectionStrings__SqlServerConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-sql-connection
-        key: KORENET_SQL_CONNECTION_STRING
-  # AgentApiKey auth (RTN callback + agent hub endpoints): the vault path
-  # cannot work here — AZURE_CLIENT_ID is the Graph app, not the workload
-  # identity that the federated token exchanges as. The inline key is the
-  # same AGENT_AUTH_KEY the vector-zulu agents present; secret exists on
-  # both clusters (akskoreneet-named secret is hydrated everywhere).
-  - name: KORENET_AGENT_AUTH_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
-        key: AGENT_AUTH_KEY
-        optional: true
-  # Escrow lock/anchor wiring — /api/universal/settlement fails closed without these.
-  # Anchor endpoint is served by KoreNet.API itself (api/korechain/v1/anchor).
-  - name: KoreChain__Endpoint
-    value: http://universal-settlement.korenet.svc:8080/api/korechain
-  # KoreChain EVM RPC — canonical mainnet (3-validator Clique, chainId 7777, zeroBaseFee)
-  - name: KoreChain__EvmRpcEndpoint
-    value: http://korechain-rpc.korechain-mainnet.svc:8545
-  - name: KoreChain__ChainId
-    value: "7777"
-  # Canonical atomic settlement envelope API — served by KoreNet.API itself
-  # (KoreChainController /api/v1/korechain/settlement/*, anchors on KoreChain).
-  - name: KORECHAIN_API_ENDPOINT
-    value: http://universal-settlement.korenet.svc:8080/api/v1/korechain
-  # Entity persistence mirror for settlement records (EntitiesController).
-  - name: FABRIC_DATA_API_ENDPOINT
-    value: http://universal-settlement.korenet.svc:8080/api/v1
-  # Treasury-hub reserve counterparty — in-namespace so the propagated caller
-  # JWT validates (same korenet-secrets/jwt-secret; default-ns orchestrator
-  # uses a different signing key and rejects it).
-  - name: Treasury__ApiEndpoint
-    value: http://koreorchestrator.korenet.svc:80/api/orchestrator/treasury-hub
-  - name: KoreChain__SignerKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: korechain-deployer-key
-  - name: Blockchain__ethereum__EscrowContractAddress
-    value: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"   # KoreEscrow (ITT variant) on KoreChain
-  - name: Blockchain__korechain__EscrowContractAddress
-    value: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"   # OmniversalEscrow (global variant) — canonical escrow vault on KoreChain
-  - name: Blockchain__korechain__BeneficiaryAddress
-    value: "0xAe8c8B9010f9937F1EEcf0270453092b7d4c76B0"   # settlement beneficiary pool (validator-1 account)
-  - name: Blockchain__korechain__ArbiterAddress
-    value: "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"   # escrow arbiter (deployer/admin)
   - name: CorePlatform__Version
     value: 77.7.7
   - name: BLOCKCHAIN_MODE

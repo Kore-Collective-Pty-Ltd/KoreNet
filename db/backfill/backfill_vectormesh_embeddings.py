@@ -178,10 +178,7 @@ class EmbeddingProvider:
                 api_version=self._api_version,
             )
         else:
-            from azure.identity import (
-                DefaultAzureCredential,
-                get_bearer_token_provider,
-            )
+            from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 
             token_provider = get_bearer_token_provider(
                 DefaultAzureCredential(),
@@ -361,13 +358,13 @@ def run(args: argparse.Namespace) -> int:
     try:
         conn.autocommit = False
         upsert = (
-            f'UPDATE [{schema}].[{table}] SET '
-            f'[{content_col}] = ?, [{emb_col}] = ?, '
+            f"UPDATE [{schema}].[{table}] SET "
+            f"[{content_col}] = ?, [{emb_col}] = ?, "
             f"metadata = ?, updated_at = sysutcdatetime() "
-            f'WHERE [{id_col}] = ?;'
-            f'IF @@ROWCOUNT = 0 '
-            f'INSERT INTO [{schema}].[{table}] '
-            f'([{id_col}], [{content_col}], [{emb_col}], metadata, created_at, updated_at) '
+            f"WHERE [{id_col}] = ?;"
+            f"IF @@ROWCOUNT = 0 "
+            f"INSERT INTO [{schema}].[{table}] "
+            f"([{id_col}], [{content_col}], [{emb_col}], metadata, created_at, updated_at) "
             f"VALUES (?, ?, ?, ?, sysutcdatetime(), sysutcdatetime())"
         )
         with conn.cursor() as cur:
@@ -385,8 +382,16 @@ def run(args: argparse.Namespace) -> int:
                 meta_json = json.dumps(meta)
                 cur.execute(
                     upsert,
-                    (content, vec_lit, meta_json, row_id,
-                     row_id, content, vec_lit, meta_json),
+                    (
+                        content,
+                        vec_lit,
+                        meta_json,
+                        row_id,
+                        row_id,
+                        content,
+                        vec_lit,
+                        meta_json,
+                    ),
                 )
                 written += 1
                 if written % 50 == 0:

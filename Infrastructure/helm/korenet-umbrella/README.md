@@ -96,9 +96,9 @@ kubectl create namespace korenet
 kubectl create secret generic korenet-secrets \
     --namespace=korenet \
     --from-literal=database-connection-string="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password" \
-    --from-literal=jwt-secret-key="${JWT_SECRET_KEY}" \
-    --from-literal=encryption-key="${ENCRYPTION_KEY}" \
-    --from-literal=paylockx-api-key="${PAYLOCKX_API_KEY}" \
+    --from-literal=jwt-secret-key="korenet-JWT-Secret-Key-2024-Production-Grade" \
+    --from-literal=encryption-key="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=" \
+    --from-literal=paylockx-api-key="your-paylockx-api-key" \
     --from-literal=rabbitmq-password="korenet-rabbitmq-password"
 
 # Update dependencies

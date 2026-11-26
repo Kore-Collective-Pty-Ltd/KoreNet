@@ -7,12 +7,7 @@ issuer/CGS channel. This script performs SELECT statements only -- it never
 mutates instrument rows and it never fabricates or "forces" an identifier.
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-
-
-
 from __future__ import annotations
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import asyncio
 import csv

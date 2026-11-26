@@ -69,7 +69,7 @@ Use fresh approval envelopes for retries; preserve business scope and correlatio
 
 ```powershell
 python -m pytest tests/test_matilda_onboarding_runbook.py -q --noconftest
-node Tools/runbook-executor/node_modules/jest/bin/jest.js --config Tools/runbook-executor/jest.config.js --runInBand --runTestsByPath Tools/runbook-executor/src/matildaOnboardingRunbook.test.ts Tools/runbook-executor/src/tygenpayTenantOnboardRunbook.test.ts
+node Tools/runbook-executor/node_modules/jest/bin/jest.js --config Tools/runbook-executor/jest.config.js --runInBand --runTestsByPath Tools/runbook-executor/src/matildaOnboardingRunbook.test.ts Tools/runbook-executor/src/tyganpayTenantOnboardRunbook.test.ts
 node Tools/runbook-executor/node_modules/typescript/bin/tsc -p Tools/runbook-executor/tsconfig.json --noEmit
 ```
 

@@ -27,8 +27,7 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                "Scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Scripts"))
 from paypack777_template import render_paypack777
 
 CORRELATION_ID = "98a7a0ee-e598-4413-99f4-e87b6fa837bf"
@@ -36,10 +35,18 @@ OUTPUT_DIR = "deliverables/paypack777-zar-2x200k"
 RESYNC_LOGS = ["resync_zar_2x200k_out.txt", "resync_zar_2x200k_out_leg2_tail.txt"]
 
 STEP_ORDER = [
-    "sovereignty_assert", "omnivision_activate", "gbcc_launch",
-    "gfo_execute", "orchestrator_execute", "ledger_sync", "ledger_merge",
-    "ledger_broadcast", "kip_resync", "qgm_cross_integration",
-    "ull_broadcast_settlement", "full_orchestration",
+    "sovereignty_assert",
+    "omnivision_activate",
+    "gbcc_launch",
+    "gfo_execute",
+    "orchestrator_execute",
+    "ledger_sync",
+    "ledger_merge",
+    "ledger_broadcast",
+    "kip_resync",
+    "qgm_cross_integration",
+    "ull_broadcast_settlement",
+    "full_orchestration",
 ]
 
 
@@ -75,8 +82,9 @@ def parse_resync_logs(paths):
 def resync_steps_for(kore_id, parsed):
     """[(step, http, elapsed)] in canonical order for the exec-summary table."""
     got = parsed.get(kore_id, {})
-    return [[s, got.get(s, ("—", "—"))[0], got.get(s, ("—", "—"))[1]]
-            for s in STEP_ORDER]
+    return [
+        [s, got.get(s, ("—", "—"))[0], got.get(s, ("—", "—"))[1]] for s in STEP_ORDER
+    ]
 
 
 def find_step(parsed, kore_id, step):
@@ -127,7 +135,7 @@ def build_payments(parsed):
             "beneficiary": "KMS MOGOMOTSI",
             "account": "51025694830",
             "bank": "TYMEBANK",
-            "swift": "TYMEZAJJ",
+            "swift": "CBZAZAJJ",
             "branch": "67891",
             "country": "South Africa",
             "settled_at": "2026-10-05T11:16:56Z",
@@ -136,28 +144,57 @@ def build_payments(parsed):
                 ["API TRN:", "STTL-202610051116564828"],
                 ["SQL Txn ID:", "01a10bc7-f62f-7666-84cc-bf14d73b1daa"],
             ],
-            "bank_contact": ("TymeBank Payments Support, Sandton Johannesburg "
-                             "(branch 67891, BIC TYMEZAJJ) — beneficiary KMS "
-                             "Mogomotsi, personal account"),
+            "bank_contact": (
+                "TymeBank Payments Support, Sandton Johannesburg "
+                "(branch 67891, BIC CBZAZAJJ) — beneficiary KMS "
+                "Mogomotsi, personal account"
+            ),
             "audit_rows": [
-                ["2026-10-05T11:13Z", "Universal settlement execution via QGM orchestrator "
-                 "(17 steps; settlement execute HTTP 200)"],
-                ["2026-10-05T11:16Z", "settlement_transactions row created — status SETTLED"],
-                ["2026-10-05",       "Gaps observed: ledger_sync 500, ULL/KIP resync 401, "
-                 "transfers/track 5xx/404 — missing ledger linkage"],
-                ["2026-10-09",       "Governed resync — 12 steps keyed to existing UETR/TRN "
-                 "(correlation " + CORRELATION_ID + ")"],
-                ["2026-10-09",       "Backfill: beneficiary/vault fields + gl_posted + "
-                 "PAYMENT + ACK_POSTING_ACCEPTED anchors (KoreNetProd)"],
-                ["2026-10-09",       "Status read-back: txn 01a10bc7-f62f-7666-84cc-bf14d73b1daa, "
-                 "api TRN STTL-202610051116564828 — SETTLED"],
-                ["2026-10-10",       "PayPack777 pack generated (SZL format — canonical template)"],
-                ["PENDING",          "ACK_BENEFICIARY_CREDITED — awaiting beneficiary-bank "
-                 "credit evidence (camt.054/statement)"],
+                [
+                    "2026-10-05T11:13Z",
+                    "Universal settlement execution via QGM orchestrator "
+                    "(17 steps; settlement execute HTTP 200)",
+                ],
+                [
+                    "2026-10-05T11:16Z",
+                    "settlement_transactions row created — status SETTLED",
+                ],
+                [
+                    "2026-10-05",
+                    "Gaps observed: ledger_sync 500, ULL/KIP resync 401, "
+                    "transfers/track 5xx/404 — missing ledger linkage",
+                ],
+                [
+                    "2026-10-09",
+                    "Governed resync — 12 steps keyed to existing UETR/TRN "
+                    "(correlation " + CORRELATION_ID + ")",
+                ],
+                [
+                    "2026-10-09",
+                    "Backfill: beneficiary/vault fields + gl_posted + "
+                    "PAYMENT + ACK_POSTING_ACCEPTED anchors (KoreNetProd)",
+                ],
+                [
+                    "2026-10-09",
+                    "Status read-back: txn 01a10bc7-f62f-7666-84cc-bf14d73b1daa, "
+                    "api TRN STTL-202610051116564828 — SETTLED",
+                ],
+                [
+                    "2026-10-10",
+                    "PayPack777 pack generated (SZL format — canonical template)",
+                ],
+                [
+                    "PENDING",
+                    "ACK_BENEFICIARY_CREDITED — awaiting beneficiary-bank "
+                    "credit evidence (camt.054/statement)",
+                ],
             ],
             "black_before": [
-                ("KORENET SOVEREIGN STACK :: CORRIDOR IVESZAJJ->TYMEZAJJ", W),
-                ("instruction  INSTR-INVESTEC-KMS-MOGOMOTSI-20261005  issued 2026-10-05", W),
+                ("KORENET SOVEREIGN STACK :: CORRIDOR IVESZAJJ->CBZAZAJJ", W),
+                (
+                    "instruction  INSTR-INVESTEC-KMS-MOGOMOTSI-20261005  issued 2026-10-05",
+                    W,
+                ),
                 ("amount       R200,000.00 ZAR", W),
                 ("beneficiary  KMS MOGOMOTSI  acct 51025694830  TymeBank", W),
                 ("uetr         882b07d7-41eb-46b8-ad12-20a5e42c929d", A),
@@ -182,7 +219,10 @@ def build_payments(parsed):
                 ("uetr   882b07d7-41eb-46b8-ad12-20a5e42c929d", G),
                 ("trn    MX-20261005-MOGOMOTSI200K", G),
                 ("txn    TXN-US-QGM-INVESTEC-KMS-MOGOMOTSI-20261005111303", W),
-                ("status SETTLED   glPosted=1   apoState=SPENDABLE", G),
+                (
+                    "status SETTLED   glPosted=RECORDED_PENDING_BANK_EVIDENCE   apoState=SPENDABLE",
+                    G,
+                ),
                 ("anchors  PAYMENT + ACK_POSTING_ACCEPTED  (kore_id_anchors)", G),
                 ("sync   uetr_sync_ledger SYNCED x15   uv_sync_ledger SETTLED x15", G),
                 ("ledger ledger_entries SETTLEMENT_CREDIT R200,000.00 POSTED", G),
@@ -211,30 +251,62 @@ def build_payments(parsed):
                 ["API TRN:", "STTL-202610051122001422"],
                 ["SQL Txn ID:", "01a10bcc-985d-7678-80b0-a72fab56f606"],
             ],
-            "bank_contact": ("FNB Randburg Commercial Suite (branch 254005, BIC "
-                             "FIRNZAJJ) — bank confirmation letter VODS26X1W5XQ "
-                             "dated 2026-09-18; beneficiary reg 2005/017932/07"),
+            "bank_contact": (
+                "FNB Randburg Commercial Suite (branch 254005, BIC "
+                "FIRNZAJJ) — bank confirmation letter VODS26X1W5XQ "
+                "dated 2026-09-18; beneficiary reg 2005/017932/07"
+            ),
             "audit_rows": [
-                ["2026-10-05T11:18Z", "Universal settlement execution via QGM orchestrator "
-                 "(17 steps; settlement execute HTTP 200)"],
-                ["2026-10-05T11:22Z", "settlement_transactions row created — status SETTLED"],
-                ["2026-10-05",       "Gaps observed: ledger_sync 500, ULL/KIP resync 401, "
-                 "transfers/track 5xx/404 — missing ledger linkage"],
-                ["2026-10-09",       "Governed resync — 12 steps keyed to existing UETR/TRN "
-                 "(correlation " + CORRELATION_ID + ")"],
-                ["2026-10-09",       "Backfill: beneficiary/vault fields + gl_posted + "
-                 "PAYMENT + ACK_POSTING_ACCEPTED anchors (KoreNetProd)"],
-                ["2026-10-10",       "Status read-back: txn 01a10bcc-985d-7678-80b0-a72fab56f606, "
-                 "api TRN STTL-202610051122001422 — SETTLED"],
-                ["2026-10-10",       "PayPack777 pack generated (SZL format — canonical template)"],
-                ["PENDING",          "ACK_BENEFICIARY_CREDITED — awaiting beneficiary-bank "
-                 "credit evidence (camt.054/statement)"],
+                [
+                    "2026-10-05T11:18Z",
+                    "Universal settlement execution via QGM orchestrator "
+                    "(17 steps; settlement execute HTTP 200)",
+                ],
+                [
+                    "2026-10-05T11:22Z",
+                    "settlement_transactions row created — status SETTLED",
+                ],
+                [
+                    "2026-10-05",
+                    "Gaps observed: ledger_sync 500, ULL/KIP resync 401, "
+                    "transfers/track 5xx/404 — missing ledger linkage",
+                ],
+                [
+                    "2026-10-09",
+                    "Governed resync — 12 steps keyed to existing UETR/TRN "
+                    "(correlation " + CORRELATION_ID + ")",
+                ],
+                [
+                    "2026-10-09",
+                    "Backfill: beneficiary/vault fields + gl_posted + "
+                    "PAYMENT + ACK_POSTING_ACCEPTED anchors (KoreNetProd)",
+                ],
+                [
+                    "2026-10-10",
+                    "Status read-back: txn 01a10bcc-985d-7678-80b0-a72fab56f606, "
+                    "api TRN STTL-202610051122001422 — SETTLED",
+                ],
+                [
+                    "2026-10-10",
+                    "PayPack777 pack generated (SZL format — canonical template)",
+                ],
+                [
+                    "PENDING",
+                    "ACK_BENEFICIARY_CREDITED — awaiting beneficiary-bank "
+                    "credit evidence (camt.054/statement)",
+                ],
             ],
             "black_before": [
                 ("KORENET SOVEREIGN STACK :: CORRIDOR IVESZAJJ->FIRNZAJJ", W),
-                ("instruction  INSTR-INVESTEC-LSM-PORSCHE-20261005  issued 2026-10-05", W),
+                (
+                    "instruction  INSTR-INVESTEC-LSM-PORSCHE-20261005  issued 2026-10-05",
+                    W,
+                ),
                 ("amount       R200,000.00 ZAR", W),
-                ("beneficiary  LSM DISTRIBUTORS T/A PORSCHE CENTRE JHB  acct 50610010270", W),
+                (
+                    "beneficiary  LSM DISTRIBUTORS T/A PORSCHE CENTRE JHB  acct 50610010270",
+                    W,
+                ),
                 ("uetr         db3b375d-5d33-40c4-85cb-a103d71a63db", A),
                 ("trn          MX-20261005-PORSCHE200K", A),
                 ("state        INSTRUCTION_ISSUED — awaiting governed execution", A),
@@ -257,7 +329,10 @@ def build_payments(parsed):
                 ("uetr   db3b375d-5d33-40c4-85cb-a103d71a63db", G),
                 ("trn    MX-20261005-PORSCHE200K", G),
                 ("txn    TXN-US-QGM-INVESTEC-LSM-PORSCHE-20261005111822", W),
-                ("status SETTLED   glPosted=1   apoState=SPENDABLE", G),
+                (
+                    "status SETTLED   glPosted=RECORDED_PENDING_BANK_EVIDENCE   apoState=SPENDABLE",
+                    G,
+                ),
                 ("anchors  PAYMENT + ACK_POSTING_ACCEPTED  (kore_id_anchors)", G),
                 ("sync   uetr_sync_ledger SYNCED x15   uv_sync_ledger SETTLED x15", G),
                 ("ledger ledger_entries SETTLEMENT_CREDIT R200,000.00 POSTED", G),
@@ -276,11 +351,15 @@ def build_payments(parsed):
         lm_http, lm_t = find_step(parsed, kid, "ledger_merge")
         p["ledger_sync_note"] = (
             f"resync HTTP {ls_http or 'pending'} {ls_t or ''} — "
-            "5 ledgers / 70,000 entries" if ls_http else
-            "resync pending — see step log")
+            "5 ledgers / 70,000 entries"
+            if ls_http
+            else "resync pending — see step log"
+        )
         p["ledger_merge_note"] = (
             f"resync HTTP {lm_http or 'pending'} {lm_t or ''} — 0 variance"
-            if lm_http else "resync pending — see step log")
+            if lm_http
+            else "resync pending — see step log"
+        )
         payments.append(p)
     return payments
 
@@ -291,14 +370,18 @@ def main():
     print("=" * 60)
     parsed = parse_resync_logs(RESYNC_LOGS)
     payments = build_payments(parsed)
-    return render_paypack777(payments, OUTPUT_DIR, meta={
-        "correlation_id": CORRELATION_ID,
-        "settlement_date": "2026-10-05",
-        "resync_date": "2026-10-09",
-        "resync_logs": RESYNC_LOGS,
-        "backfill_sql": "deliverables/paypack777-zar-2x200k/backfill_resync_zar_2x200k_20261009_tsql.sql",
-        "template": "PAYPACK777_v7.7.7_LOCKED",
-    })
+    return render_paypack777(
+        payments,
+        OUTPUT_DIR,
+        meta={
+            "correlation_id": CORRELATION_ID,
+            "settlement_date": "2026-10-05",
+            "resync_date": "2026-10-09",
+            "resync_logs": RESYNC_LOGS,
+            "backfill_sql": "deliverables/paypack777-zar-2x200k/backfill_resync_zar_2x200k_20261009_tsql.sql",
+            "template": "PAYPACK777_v7.7.7_LOCKED",
+        },
+    )
 
 
 if __name__ == "__main__":

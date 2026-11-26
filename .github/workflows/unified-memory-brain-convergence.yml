@@ -23,10 +23,15 @@ env:
 
 jobs:
   converge:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Validate source, manifest and immutable image map
         shell: bash
         env:
@@ -88,8 +93,8 @@ jobs:
           cleanup_pnr
           trap - EXIT
 
-          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-brain-db -o jsonpath='{.data.SQL_CONNECTION_STRING}')"
-          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-vectormesh-db -o jsonpath='{.data.SQL_CONNECTION_STRING}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-brain-db -o jsonpath='{.data.POSTGRES_CONNECTION_STRING}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-vectormesh-db -o jsonpath='{.data.POSTGRES_CONNECTION_STRING}')"
           test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-signing-ed25519 -o jsonpath='{.data.private\.pem}')"
           kubectl -n "${NAMESPACE}" get configmap mcp-brain-config >/dev/null
 

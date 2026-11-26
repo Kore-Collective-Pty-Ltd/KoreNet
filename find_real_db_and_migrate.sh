@@ -51,3 +51,4 @@ az postgres flexible-server firewall-rule create \
     --rule-name "devin-temp-access" \
     --start-ip-address "$MY_IP" \
     --end-ip-address "$MY_IP" 2>&1 || echo "Could not add firewall rule"
+

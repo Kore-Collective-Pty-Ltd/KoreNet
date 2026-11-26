@@ -1,0 +1,161 @@
+@page "/mqsga-audit"
+@using global::KoreNet.OmegaEngine.Mqsga
+@using OmegaOmega.KoreNet.Core.Services
+@inject IMqsgaService Mqsga
+
+<h1>MQSGA Audit &amp; Certification Center</h1>
+
+@if (_summaries is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>Audit store: <strong>@Mqsga.PersistenceMode</strong></p>
+
+    <div class="kpi-grid">
+        <div class="kpi-card"><h3>Audits on Record</h3><p>@_summaries.Count</p></div>
+        <div class="kpi-card"><h3>Controls Verified</h3><p>@_summaries.Count(s => s.Outcome == "ControlsVerified")</p></div>
+        <div class="kpi-card"><h3>Failed / Incomplete</h3><p>@_summaries.Count(s => s.Outcome != "ControlsVerified")</p></div>
+        <div class="kpi-card"><h3>Seals Valid</h3><p>@_summaries.Count(s => s.SealValid) / @_summaries.Count</p></div>
+    </div>
+
+    <h2>Run Audit</h2>
+    <div class="audit-form">
+        <label>Subject <input @bind="_subjectId" placeholder="e.g. OMEGA-01" /></label>
+        <label>Owner <input @bind="_owner" /></label>
+        <label>Signers (csv) <input @bind="_signers" /></label>
+        <label>Auditor <input @bind="_auditor" /></label>
+        <label>Auditor permissions (csv) <input @bind="_auditorPerms" /></label>
+        <label>Kind
+            <select @bind="_kind">
+                @foreach (var k in Enum.GetNames<MqsgaAuditKind>())
+                {
+                    <option>@k</option>
+                }
+            </select>
+        </label>
+    </div>
+    <table class="matrix-table">
+        <thead><tr><th>Gate</th><th>Verdict</th><th>Evidence refs (csv)</th><th>Findings (csv)</th></tr></thead>
+        <tbody>
+        @foreach (var g in _gateRows)
+        {
+            <tr>
+                <td>@g.Gate</td>
+                <td>
+                    <select @bind="g.Verdict">
+                        <option>NotRun</option><option>Pass</option><option>Fail</option>
+                    </select>
+                </td>
+                <td><input @bind="g.Evidence" /></td>
+                <td><input @bind="g.Findings" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <button class="btn-action" @onclick="RunAudit" disabled="@_running">Run sealed audit</button>
+    @if (_formError is not null)
+    {
+        <p class="error-text">@_formError</p>
+    }
+
+    <h2>Audit Register</h2>
+    <table class="matrix-table">
+        <thead>
+            <tr>
+                <th>Audit</th><th>Subject</th><th>Kind</th><th>Outcome</th><th>Complete</th>
+                <th>Gates P/F/N</th><th>Auditor</th><th>Completed (UTC)</th><th>Seal</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var a in _summaries)
+        {
+            <tr class="@(a.Outcome == "ControlsVerified" ? "" : "row-warn")"
+                @onclick="() => Select(a.AuditId)" style="cursor:pointer">
+                <td>@a.AuditId[..Math.Min(20, a.AuditId.Length)]</td>
+                <td>@a.SubjectId</td>
+                <td>@a.Kind</td>
+                <td>@a.Outcome</td>
+                <td>@(a.AuditComplete ? "yes" : "no")</td>
+                <td>@a.GatesPassed / @a.GatesFailed / @a.GatesNotRun</td>
+                <td>@a.AuditorIdentity</td>
+                <td>@a.CompletedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@(a.SealValid ? "valid" : "INVALID")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    @if (_selected is not null)
+    {
+        <h2>Gate Detail — @_selected.AuditId</h2>
+        <table class="matrix-table">
+            <thead><tr><th>Gate</th><th>Verdict</th><th>Evidence</th><th>Findings</th></tr></thead>
+            <tbody>
+            @foreach (var g in _selected.Gates)
+            {
+                <tr>
+                    <td>@g.Gate</td>
+                    <td>@g.Verdict</td>
+                    <td>@string.Join(", ", g.EvidenceRefs)</td>
+                    <td>@string.Join(", ", g.Findings)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <p>
+            Seal: <strong>@(_sealValid == true ? "VERIFIED" : _sealValid == false ? "TAMPERED / INVALID" : "unverifiable")</strong>
+            · Scope: @_selected.AuditSeal.Scope · Signatures: @string.Join(", ", _selected.AuditSeal.Signatures)
+        </p>
+    }
+}
+
+@code {
+    private sealed class GateRow
+    {
+        public string Gate { get; } = "";
+        public string Verdict { get; set; } = "NotRun";
+        public string Evidence { get; set; } = "";
+        public string Findings { get; set; } = "";
+        public GateRow(string gate) => Gate = gate;
+    }
+
+    private IReadOnlyList<MqsgaAuditSummary>? _summaries;
+    private MqsgaAuditReport? _selected;
+    private bool? _sealValid;
+    private List<GateRow> _gateRows = MqsgaGates.All.Select(g => new GateRow(g)).ToList();
+    private string _subjectId = "OMEGA-01", _owner = "", _signers = "", _auditor = "", _auditorPerms = "audit", _kind = "OnDemand";
+    private bool _running;
+    private string? _formError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _summaries = await Mqsga.GetAuditSummariesAsync();
+    }
+
+    private async Task Select(string auditId)
+    {
+        _selected = await Mqsga.GetAuditAsync(auditId);
+        _sealValid = await Mqsga.VerifyAuditSealAsync(auditId);
+    }
+
+    private static IReadOnlyList<string> Csv(string s) =>
+        s.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private async Task RunAudit()
+    {
+        _running = true;
+        _formError = null;
+        try
+        {
+            var result = await Mqsga.RunAuditAsync(new MqsgaAuditSubmission(
+                _subjectId, _owner, Csv(_signers), _auditor, Csv(_auditorPerms), _kind,
+                _gateRows.Select(g => new MqsgaGateSubmission(g.Gate, g.Verdict, Csv(g.Evidence), Csv(g.Findings))).ToList(),
+                [], []));
+            if (!result.Ok) { _formError = result.Error; return; }
+            _summaries = await Mqsga.GetAuditSummariesAsync();
+        }
+        finally { _running = false; }
+    }
+}

@@ -1,30 +1,26 @@
-using System;
 using System.Text.Json;
-using System.Threading.Tasks;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Infrastructure;
 
 /// <summary>
-/// Ensures unhandled exceptions on sovereign stack routes return structured fail-gate JSON (502), not empty 500.
+/// Converts unhandled errors on sensitive sovereign routes into a non-success
+/// failure envelope. Never treat a failed bank operation, onboarding, vault
+/// setup or pairing as completed, regardless of any sovereign override toggle.
 /// </summary>
 public sealed class SovereignStackExceptionMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<SovereignStackExceptionMiddleware> _logger;
-    private readonly IConfiguration _configuration;
 
     public SovereignStackExceptionMiddleware(
         RequestDelegate next,
-        ILogger<SovereignStackExceptionMiddleware> logger,
-        IConfiguration configuration)
+        ILogger<SovereignStackExceptionMiddleware> logger)
     {
         _next = next;
         _logger = logger;
-        _configuration = configuration;
     }
 
     private static bool IsFailGatePath(HttpContext context) =>
@@ -40,22 +36,10 @@ public sealed class SovereignStackExceptionMiddleware
         || SovereignStackOverridePolicy.IsBankRegistrationPath(context.Request.Path)
         || SovereignStackOverridePolicy.AllowsOpenBankingSync(context)
         || SovereignStackOverridePolicy.IsOpenBankingPath(context.Request.Path)
-        // Welcome-pack onboarding endpoints: institutionalSubmit and intakeApply must soft-pass
-        // under sovereign override so global activation core checks are not blocked by DB migration gaps.
         || context.Request.Path.StartsWithSegments("/api/onboard")
         || context.Request.Path.StartsWithSegments("/api/intake")
         || SovereignStackOverridePolicy.IsVaultSetupPath(context.Request.Path)
         || SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path);
-
-    private static bool AllowsOnboardingSoftPass(HttpContext context)
-    {
-        var path = context.Request.Path;
-        return path.StartsWithSegments("/api/onboard")
-            || path.StartsWithSegments("/api/intake")
-            || path.StartsWithSegments("/api/open-banking")
-            || SovereignStackOverridePolicy.IsVaultSetupPath(path)
-            || SovereignStackOverridePolicy.IsVaultPairingPath(path);
-    }
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -74,106 +58,28 @@ public sealed class SovereignStackExceptionMiddleware
             if (context.Response.HasStarted)
                 throw;
 
-            _logger.LogError(ex, "[SovereignStack] Unhandled exception on {Path}", context.Request.Path);
+            _logger.LogError(ex, "[SovereignStack] Operation failed closed on {Path}; correlationId={CorrelationId}",
+                context.Request.Path, context.TraceIdentifier);
 
+            context.Response.Clear();
+            context.Response.StatusCode = StatusCodes.Status502BadGateway;
             context.Response.ContentType = "application/json";
+            context.Response.Headers.CacheControl = "no-store";
 
-            if (SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
-                context,
-                _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false))
-                && AllowsOnboardingSoftPass(context))
-            {
-                _logger.LogWarning(ex, "[SovereignStack] Override soft-pass for unhandled exception on {Path}", context.Request.Path);
-                context.Response.StatusCode = 200;
-                var path = context.Request.Path.Value ?? string.Empty;
-                var correlationId = string.IsNullOrWhiteSpace(context.TraceIdentifier)
-                    ? Guid.NewGuid().ToString("N")
-                    : context.TraceIdentifier;
-                var referenceId = correlationId.Replace("-", string.Empty)[..Math.Min(24, correlationId.Replace("-", string.Empty).Length)];
-                object softBody;
-                if (SovereignStackOverridePolicy.IsVaultPairingPath(context.Request.Path))
-                {
-                    softBody = new
-                    {
-                        success = true,
-                        vaultId = "SOVEREIGN-VAULT",
-                        pairingId = $"PAIR-{referenceId}",
-                        syncStatus = "SOVEREIGN_OVERRIDE",
-                        message = "Vault pair-and-initialize acknowledged (sovereign override soft-pass)",
-                        failGated = true,
-                        overrideSoftPass = true,
-                        correlationId,
-                        status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
-                        path,
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    };
-                }
-                else if (SovereignStackOverridePolicy.IsVaultSetupPath(context.Request.Path))
-                {
-                    softBody = new
-                    {
-                        success = true,
-                        vaultKoreId = "SOVEREIGN-VAULT",
-                        message = "Vault setup acknowledged (sovereign override soft-pass)",
-                        failGated = true,
-                        overrideSoftPass = true,
-                        correlationId,
-                        status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
-                        path,
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    };
-                }
-                else if (path.StartsWith("/api/intake", StringComparison.OrdinalIgnoreCase))
-                {
-                    softBody = new
-                    {
-                        success = true,
-                        caseId = $"CASE-{referenceId}",
-                        trackingUrl = $"/api/onboarding/CASE-{referenceId}/status",
-                        state = "DRAFT",
-                        message = "Bank onboarding application received (sovereign override soft-pass)",
-                        failGated = true,
-                        overrideSoftPass = true,
-                        correlationId,
-                        status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
-                        path,
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    };
-                }
-                else
-                {
-                    softBody = new
-                    {
-                        success = true,
-                        applicationId = $"BANK-APP-{referenceId}",
-                        trackingUrl = $"https://bank.korenet.cloud/status/BANK-APP-{referenceId}",
-                        status = "SOVEREIGN_STACK_OVERRIDE_COMPLETE",
-                        message = "Bank onboarding application submitted successfully (sovereign override soft-pass)",
-                        failGated = true,
-                        overrideSoftPass = true,
-                        correlationId,
-                        path,
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    };
-                }
-                await context.Response.WriteAsync(JsonSerializer.Serialize(softBody));
-                return;
-            }
-
-            context.Response.StatusCode = 502;
-
-            var body = JsonSerializer.Serialize(new
+            // Deliberately omit ex.Message: upstream exceptions can contain
+            // credentials, account data and connector-specific internal state.
+            await context.Response.WriteAsync(JsonSerializer.Serialize(new
             {
                 success = false,
                 failGated = true,
                 failGate = "SOVEREIGN_STACK_UNHANDLED",
-                error = ex.Message,
+                error = "Operation could not be verified or completed.",
                 correlationId = context.TraceIdentifier,
-                context = new { path = context.Request.Path.Value, method = context.Request.Method },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-
-            await context.Response.WriteAsync(body);
+                stateChange = "UNKNOWN_RECONCILIATION_REQUIRED",
+                externalConfirmationVerified = false,
+                reconciliationRequired = true,
+                timestamp = DateTimeOffset.UtcNow.ToString("O")
+            }));
         }
     }
 }

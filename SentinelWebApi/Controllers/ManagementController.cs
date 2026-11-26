@@ -78,15 +78,15 @@ public class ManagementController : ControllerBase
 
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nPlease correct and resubmit." });
@@ -262,7 +262,7 @@ public class ManagementController : ControllerBase
                 WalletAddress = request.QuantumKey ?? "",
                 Signature = Convert.FromBase64String(request.QuantumKey ?? "QWJjZGVmZ2g=")
             };
-            
+
             var pairingId = await _quantumBarclays.PairVaultWithAccount(coreRequest);
             return Ok(new { PairingId = pairingId, Status = "Paired", VaultId = request.VaultId });
         }
@@ -314,8 +314,8 @@ public class ManagementController : ControllerBase
             }
 
             var trace = await _quantumBarclays.GetMT103TraceAsync(transactionId);
-            
-            return Ok(new { 
+
+            return Ok(new {
                 TransactionId = transactionId,
                 TraceResult = trace,
                 Timestamp = DateTime.UtcNow,
@@ -469,15 +469,15 @@ public class ManagementController : ControllerBase
 
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
@@ -629,7 +629,7 @@ public class ManagementController : ControllerBase
         return new List<string> { "Freeze Account", "Require Additional Verification", "Alert Security Team", "Escalate to Compliance" };
     }
 
-    
+
     /// <summary>
     /// Vault Override.
     /// </summary>
@@ -649,7 +649,7 @@ public class ManagementController : ControllerBase
                 request.Reason,
                 request.Authority ?? "emergency-override"
             );
-            
+
             return Ok(new {
                 Success = true,
                 Message = $"Vault override executed for {request.TargetVault}",
@@ -662,7 +662,7 @@ public class ManagementController : ControllerBase
             return BadRequest(new { Error = ex.Message });
         }
     }
-    
+
     /// <summary>
     /// Emergency Payment.
     /// </summary>
@@ -679,19 +679,19 @@ public class ManagementController : ControllerBase
         {
             if (request.Amount > 150_000_000)
             {
-                return BadRequest(new { 
+                return BadRequest(new {
                     Error = "Amount exceeds maximum limit of $150,000,000 per week",
                     MaxLimit = 150_000_000,
                     RequestedAmount = request.Amount
                 });
             }
-            
+
             var weeklyUsage = await GetWeeklyUsage();
             var remainingLimit = 150_000_000 - weeklyUsage;
-            
+
             if (request.Amount > remainingLimit)
             {
-                return BadRequest(new { 
+                return BadRequest(new {
                     Error = $"Amount exceeds remaining weekly limit of ${remainingLimit:N0}",
                     WeeklyLimit = 150_000_000,
                     WeeklyUsage = weeklyUsage,
@@ -699,13 +699,13 @@ public class ManagementController : ControllerBase
                     RequestedAmount = request.Amount
                 });
             }
-            
+
             var result = await _vaultService.ExecuteEmergencyPaymentAsync(
                 request.Amount,
                 request.Destination,
                 request.EmergencyCode
             );
-            
+
             return Ok(new {
                 Success = true,
                 Message = $"Emergency payment of ${request.Amount:N0} executed",
@@ -770,7 +770,7 @@ public class ManagementController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Processing signature override for transaction {TransactionHash} by {Authority}", 
+            _logger.LogInformation("Processing signature override for transaction {TransactionHash} by {Authority}",
                 request.TransactionHash, request.Authority);
 
             var validAuthorities = new[] { "bryan", "emergency-override", "admin", "generalbenjii", "lara", "luke" };
@@ -780,7 +780,7 @@ public class ManagementController : ControllerBase
             }
 
             var overrideId = await ExecuteSignatureOverride(request);
-            
+
             return Ok(new
             {
                 success = true,
@@ -865,12 +865,12 @@ public class ManagementController : ControllerBase
             var validationResult = await _legalComplianceValidator.ValidatePhilippineTransferAsync(request);
             if (!validationResult.IsValid)
             {
-                _logger.LogWarning("Philippine transfer rejected by {Validator}: {Reason}", 
+                _logger.LogWarning("Philippine transfer rejected by {Validator}: {Reason}",
                     validationResult.ValidatedBy, validationResult.Message);
-                
-                return BadRequest(new 
-                { 
-                    error = "Legal/compliance validation failed", 
+
+                return BadRequest(new
+                {
+                    error = "Legal/compliance validation failed",
                     reason = validationResult.Message,
                     validator = validationResult.ValidatedBy
                 });
@@ -903,7 +903,7 @@ public class ManagementController : ControllerBase
             return StatusCode(500, new { error = "Failed to process Philippine transfer" });
         }
     }
-    
+
     private Task<string> GenerateMT103Trace(string transferId, PhilippineBankTransferRequest request)
     {
         return BankIssuedDocument.RequiredAsync(nameof(GenerateMT103Trace));
