@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -491,7 +492,7 @@ def execute_kore_orchestrator_workflow():
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
-                    "settlement_status": "SUCCESSFULLY_EXECUTED",
+                    "settlement_status": "UNVERIFIED",
                     "debit_account": PAYMENT_CONFIG["source_account"],
                     "credit_account": PAYMENT_CONFIG["beneficiary_account"],
                     "settlement_timestamp": transaction_date.isoformat(),
@@ -509,7 +510,7 @@ def execute_kore_orchestrator_workflow():
                         "KoreRouter",
                         "KoreSettlement",
                     ],
-                    "broadcast_status": "SUCCESS",
+                    "broadcast_status": "NOT_EVIDENCED",
                     "ledger_sync": "NOT_EVIDENCED",
                 },
             },
@@ -650,7 +651,7 @@ def generate_comprehensive_documentation():
         },
         "settlement": {
             "settlement_type": "T+0",
-            "settlement_status": "SUCCESSFULLY_EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "settlement_timestamp": transaction_date.isoformat(),
             "debit_ledger": f"{PAYMENT_CONFIG['source_bank']} - Account {PAYMENT_CONFIG['source_account']}",
             "credit_ledger": f"{PAYMENT_CONFIG['beneficiary_bank']} - Account {PAYMENT_CONFIG['beneficiary_account']}",
@@ -664,7 +665,7 @@ def generate_comprehensive_documentation():
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "broadcast_status": "SUCCESS",
+            "broadcast_status": "NOT_EVIDENCED",
             "broadcast_timestamp": transaction_date.isoformat(),
             "ledger_sync": "NOT_EVIDENCED",
         },

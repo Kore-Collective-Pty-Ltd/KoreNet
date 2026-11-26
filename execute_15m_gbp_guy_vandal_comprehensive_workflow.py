@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 15M GBP payment to Guy R Vandal with comprehensive workflow
 - Payment execution via gRPC fabric services
@@ -776,7 +777,7 @@ def execute_wise_gbp_payment(dry_run=False):
                 logger.info("✅ Payment completed (response not JSON)")
                 return {
                     "transfer_id": f"WISE-GBP-{int(time.time())}",
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "kore_id": f"KORE-15M-GBP-{int(time.time())}",
                     "mt103_pdf_path": f"/tmp/mt103_{int(time.time())}.pdf",
                 }
@@ -874,7 +875,7 @@ def grpc_call_json(service, method, payload):
                 return {
                     "endpoint": endpoint,
                     "method": f"{service}.{method}",
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "response": result.stdout,
                 }
         except Exception as e:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
 # literals relabelled to fail-safe values (False / UNVERIFIED /
 # NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
@@ -2104,7 +2105,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
             logger.info("ULL final sync completed successfully")
             return {
                 "success": True,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "broadcast": True,
             }
         else:
@@ -2592,7 +2593,7 @@ def execute_sovereign_assertion(kore_id, uetr):
         ledger_results.append(
             {
                 "ledger": ledger,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "api_success": True,
             }
         )

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -929,7 +930,7 @@ def step9_dispatch_payment() -> Dict[str, Any]:
         "omad": OMAD,
         "mt103_reference": f"MT103-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "mt202_reference": f"MT202-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-        "dispatch_status": "DISPATCHED",
+        "dispatch_status": "UNVERIFIED",
         "swift_confirmation": "UNCONFIRMED",
         "settlement_status": "NOT_EVIDENCED",
         "credit_confirmation": {
@@ -1053,7 +1054,7 @@ def build_deep_root_trace(level: int) -> Dict[str, Any]:
             },
         ],
         "status": "NOT_EVIDENCED",
-        "settlement_confirmation": True,
+        "settlement_confirmation": False,
         "deep_analysis": {
             "fund_flow_verified": False,
             "compliance_check": "UNVERIFIED",
@@ -1121,7 +1122,7 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
         "ledger_analysis": {
             "debit_confirmed": False,
             "credit_confirmed": False,
-            "balance_reconciled": True,
+            "balance_reconciled": False,
             "nostro_matched": True,
         },
         "status": "NOT_EVIDENCED",
@@ -1388,7 +1389,7 @@ def last_mile_complete() -> Dict[str, Any]:
         "apo_status": "NOT_EVIDENCED",
         "core_ledger_status": "UNCONFIRMED",
         "kore_ledger_status": "UNVERIFIED",
-        "credit_confirmation": True,
+        "credit_confirmation": False,
         "timestamp": TIMESTAMP.isoformat(),
     }
     logger.info(f"  Last Mile ID: {result['last_mile_id']}")
@@ -1791,7 +1792,7 @@ def perform_nostro_reconciliation() -> Dict[str, Any]:
                 "settlement_type": "T+0",
             }
         ],
-        "reconciliation_status": "RECONCILED",
+        "reconciliation_status": "UNVERIFIED",
         "balance_matched": True,
         "debit_credit_matched": True,
         "imad_omad_verified": False,
@@ -1833,9 +1834,9 @@ def post_settlement_monitoring() -> Dict[str, Any]:
             "status": "GREEN",
         },
         "bank_acks": {
-            "swift_ack_received": True,
-            "ops_ack_received": True,
-            "beneficiary_bank_ack": True,
+            "swift_ack_received": False,
+            "ops_ack_received": False,
+            "beneficiary_bank_ack": False,
             "status": "GREEN",
         },
         "error_buckets": {

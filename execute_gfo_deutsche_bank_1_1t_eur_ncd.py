@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -473,7 +474,7 @@ class GFODeutscheBankExecutor:
                 op_result["funds_secured"] = True
             elif op_name == "FORCED_KORECHAIN_ANCHOR":
                 op_result["blockchain_anchor"] = NCD_CONFIG["blockchain_anchor"]
-                op_result["anchor_verified"] = True
+                op_result["anchor_verified"] = False
             elif i == 14:  # FORCED_INDEX_RESET
                 op_result["clsl_status"] = "RESET"
                 op_result["lcr_status"] = "CLEARED"
@@ -481,12 +482,12 @@ class GFODeutscheBankExecutor:
                 op_result["shadow_pending"] = False
             elif i == 15:  # FORCED_NODE_RECALIBRATE
                 op_result["node_status"] = "RECALIBRATED"
-                op_result["broadcast_status"] = "VERIFIED"
+                op_result["broadcast_status"] = "UNVERIFIED"
                 op_result["masked_visibility"] = False
             elif i == 16:  # FORCED_FINALIZE
                 op_result["finality"] = "LOCKED"
                 op_result["commit_hash"] = generate_hash(self.results)[:32]
-                op_result["irreversible"] = True
+                op_result["irreversible"] = False
                 op_result["broadcast_fragmentation"] = False
 
             self.results["operations"].append(op_result)
@@ -551,7 +552,7 @@ class GFODeutscheBankExecutor:
                     "InstitutionalVault",
                     "SovereignVault",
                 ],
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
             },
             {
                 "step": "ULL_BROADCAST",
@@ -622,7 +623,7 @@ class GFODeutscheBankExecutor:
             ledger_result = {
                 "ledger": ledger_name,
                 "description": description,
-                "sync_status": "SYNCHRONIZED",
+                "sync_status": "UNVERIFIED",
                 "ncd_position_synced": True,
                 "balance_verified": False,
                 "entries_synced": 1,
@@ -689,11 +690,11 @@ class GFODeutscheBankExecutor:
         for target in ull_targets:
             result = {
                 "target": target,
-                "broadcast_status": "DELIVERED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "broadcast_status": "NOT_EVIDENCED",
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
                 "ncd_position_visible": True,
                 "timestamp": generate_timestamp().isoformat(),
             }
@@ -711,10 +712,10 @@ class GFODeutscheBankExecutor:
             "ncd_number": NCD_CONFIG["ncd_number"],
             "uetr": NCD_CONFIG.get("uetr", ""),
             "verification": {
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
                 "ncd_position_visible": True,
                 "funds_spendable": "NOT_EVIDENCED",
             },

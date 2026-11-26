@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -590,8 +591,8 @@ class ElainePappasPaymentOrchestrator:
                 "amount": credit_line_request["creditLineAmount"],
                 "currency": credit_line_request["creditLineCurrency"],
                 "status": "active",
-                "usable": True,
-                "callable": True,
+                "usable": False,
+                "callable": False,
             }
 
             logger.info("Broadcasting credit line to ULL...")

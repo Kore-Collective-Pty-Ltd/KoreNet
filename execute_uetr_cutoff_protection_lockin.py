@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 UETR Cutoff Protection Lock-In
 ==============================
@@ -449,7 +450,7 @@ class ULLBroadcast:
     broadcast_id: str
     status: str
     broadcast_at: str
-    ack_received: bool = True
+    ack_received: bool = False
 
 
 @dataclass
@@ -572,9 +573,9 @@ def broadcast_to_ull(target: str, payload: Any) -> ULLBroadcast:
     return ULLBroadcast(
         target=target,
         broadcast_id=broadcast_id,
-        status="DELIVERED",
+        status="NOT_EVIDENCED",
         broadcast_at=timestamp,
-        ack_received=True,
+        ack_received=False,
     )
 
 

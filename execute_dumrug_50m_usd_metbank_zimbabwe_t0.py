@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1556,7 +1557,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "amlScreening": {"status": "UNVERIFIED", "sanctionsCheck": "PASSED"},
             "riskClassification": "INTERNATIONAL",
             "africanRailsSync": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "rail": PASA_AFRICA_RAILS_CONFIG["primaryRail"],
             },
             "timestamp": NOW.isoformat() + "Z",

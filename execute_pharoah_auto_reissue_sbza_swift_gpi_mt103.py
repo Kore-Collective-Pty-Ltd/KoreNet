@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1095,7 +1096,7 @@ def broadcast_to_ull(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         receipt = {
             "target": target_name,
             "description": description,
-            "status": "RECEIVED",
+            "status": "NOT_EVIDENCED",
             "broadcastTimestamp": (base_time + timedelta(seconds=idx)).isoformat(),
             "receiptTimestamp": (base_time + timedelta(seconds=idx + 1)).isoformat(),
             "receiptReference": f"ULL-{target_name[:4].upper()}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -1117,7 +1118,7 @@ def broadcast_to_ull(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         "totalTargets": len(targets),
         "successfulDeliveries": len(targets),
         "failedDeliveries": 0,
-        "broadcastStatus": "COMPLETE",
+        "broadcastStatus": "NOT_EVIDENCED",
         "receipts": receipts,
     }
 

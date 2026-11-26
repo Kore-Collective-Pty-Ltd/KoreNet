@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -1185,7 +1186,7 @@ def execute_release_workflow(transfers: list) -> dict:
             "sync_type": "MASTER_VAULT_SYNC",
             "broadcast_targets": ULL_TARGETS,
             "sync_mode": "COMPREHENSIVE",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": now.isoformat(),
         }
         print(f"  Status: SYNCED")
@@ -1294,7 +1295,7 @@ def execute_gfo_protocol(transfers: list) -> dict:
         "ledger_results": [
             {
                 "ledger_type": ledger,
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
                 "sync_time": datetime.now(timezone.utc).isoformat(),
             }
             for ledger in ledger_systems

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
 # literals relabelled to fail-safe values (False / UNVERIFIED /
 # NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
@@ -1597,7 +1598,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("ULL final sync completed successfully")
-            return {"success": True, "status": "SYNCED", "broadcast": True}
+            return {"success": True, "status": "UNVERIFIED", "broadcast": True}
         else:
             error_msg = (
                 f"ULL sync API returned "

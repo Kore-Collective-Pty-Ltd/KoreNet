@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -491,7 +492,7 @@ class GlobalForceReleaseOrchestrator:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
             "apo_state": "NOT_EVIDENCED",
         }
@@ -692,7 +693,7 @@ class GlobalForceReleaseOrchestrator:
             "sync_id": sync_id,
             "ledger_type": ledger_type,
             "kore_id": kore_id,
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "entries_synced": 1,
             "hash": hashlib.sha256(
                 f"{ledger_type}:{kore_id}:{datetime.now(timezone.utc).isoformat()}".encode()
@@ -733,10 +734,10 @@ class GlobalForceReleaseOrchestrator:
             "kore_id": kore_id,
             "release_id": release_id,
             "broadcast_status": "UNVERIFIED",
-            "ack_positive": True,
-            "uetr_alive": True,
-            "common_ledger_commit": True,
-            "vault_release_ack": True,
+            "ack_positive": False,
+            "uetr_alive": False,
+            "common_ledger_commit": False,
+            "vault_release_ack": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

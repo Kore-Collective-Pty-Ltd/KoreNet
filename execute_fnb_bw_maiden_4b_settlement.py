@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -508,7 +509,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
             "name": "fnb_bank_final_status_marking",
             "status": "completed" if success else "failed",
             "final_status": "UNCONFIRMED",
-            "settlement_status": "FNB_INSTITUTIONAL_COMPLETED",
+            "settlement_status": "UNVERIFIED",
             "credit_confirmation": "UNCONFIRMED",
             "available_balance": "UNVERIFIED",
             "reconciliation": "SUCCESSFUL",

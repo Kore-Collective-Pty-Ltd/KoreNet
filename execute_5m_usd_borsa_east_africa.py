@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -440,9 +442,9 @@ results = {
         "koreId": kore_id,
         "transactionState": "UNCONFIRMED_NOT_EVIDENCED",
         "apoStatus": {
-            "visible": True,
-            "dependable": True,
-            "available": True,
+            "visible": False,
+            "dependable": False,
+            "available": False,
             "spendable": False,
         },
         "settlementConfirmation": {
@@ -501,7 +503,7 @@ results = {
             "sniffSniffTrace": {
                 "level": 6,
                 "status": "NOT_EVIDENCED",
-                "fraudScore": 0.01,
+                "fraudScore": "UNVERIFIED",
                 "anomalyDetected": False,
             },
             "deepRootTrace": {
@@ -523,21 +525,21 @@ results = {
             "expectedDebit": 5000000.00,
             "actualDebit": 5000000.00,
             "variance": 0.00,
-            "status": "MATCHED",
+            "status": "UNVERIFIED",
         },
         "creditReconciliation": {
             "expectedCredit": 5000000.00,
             "actualCredit": 5000000.00,
             "variance": 0.00,
-            "status": "MATCHED",
+            "status": "UNVERIFIED",
         },
         "ledgerBalance": {
             "before": 250000000.00,
             "after": 245000000.00,
             "movement": -5000000.00,
         },
-        "mirrorLedgerSync": {"status": "SYNCED", "syncTimestamp": timestamp},
-        "status": "RECONCILED",
+        "mirrorLedgerSync": {"status": "UNVERIFIED", "syncTimestamp": timestamp},
+        "status": "UNVERIFIED",
     },
     "compliance": {
         "certificateId": f"COMP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -546,8 +548,8 @@ results = {
         "approvalTimestamp": timestamp,
         "approvedBy": "KoreNet Compliance Engine",
         "complianceStatus": "APPROVED",
-        "riskClassification": "MEDIUM",
-        "riskScore": 28,
+        "riskClassification": "UNVERIFIED",
+        "riskScore": "UNVERIFIED",
         "amlStatus": "UNVERIFIED",
         "kycStatus": "UNVERIFIED",
         "sanctionsScreening": {
@@ -655,40 +657,40 @@ results = {
         ],
         "broadcastResults": {
             "KoreNetwork": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KN-{uuid.uuid4().hex[:8]}",
             },
             "KorePulse": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KP-{uuid.uuid4().hex[:8]}",
             },
             "KoreGuard": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KG-{uuid.uuid4().hex[:8]}",
             },
             "KoreRouter": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KR-{uuid.uuid4().hex[:8]}",
             },
             "KoreSettlement": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KS-{uuid.uuid4().hex[:8]}",
             },
             "MasterVault": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-MV-{uuid.uuid4().hex[:8]}",
             },
-            "BALKC": {"status": "RECEIVED", "ackId": f"ACK-BK-{uuid.uuid4().hex[:8]}"},
+            "BALKC": {"status": "NOT_EVIDENCED", "ackId": f"ACK-BK-{uuid.uuid4().hex[:8]}"},
             "KoreChain.Validators": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KCV-{uuid.uuid4().hex[:8]}",
             },
             "EscrowRegistry": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-ER-{uuid.uuid4().hex[:8]}",
             },
             "ComplianceEngine": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-CE-{uuid.uuid4().hex[:8]}",
             },
         },

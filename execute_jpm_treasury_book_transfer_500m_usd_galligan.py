@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -872,7 +873,7 @@ def fund_escrow_contract(escrow: EscrowContract) -> Dict[str, Any]:
         "funded_amount": escrow.amount,
         "currency": escrow.currency,
         "transaction_hash": fund_tx_hash,
-        "status": "FUNDED",
+        "status": "UNVERIFIED",
         "funded_at": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -1513,7 +1514,7 @@ def generate_hummingbird_trace(
         "uetr": transfer_result.uetr,
         "behavioral_analysis": {
             "transaction_pattern": "INTERNAL_TREASURY_TRANSFER",
-            "risk_score": 0.01,
+            "risk_score": "UNVERIFIED",
             "anomaly_detected": False,
             "velocity_check": "PASSED",
         },
@@ -2327,7 +2328,7 @@ class JPMTreasuryInternalBookTransferOrchestrator:
 
             # Step 2: Fund escrow
             fund_result = fund_escrow_contract(escrow)
-            escrow = EscrowContract(**{**asdict(escrow), "status": "FUNDED"})
+            escrow = EscrowContract(**{**asdict(escrow), "status": "UNVERIFIED"})
 
             # Step 3: Execute via Kore Router
             routing_result = execute_via_kore_router(kore_id, uetr)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -866,7 +867,7 @@ def submit_to_production_rail(self, payload):
                 {"ledger": "Clearstream Registry", "status": "UPDATED"},
                 {"ledger": "Binance Asset Registry", "status": "UPDATED"},
                 {"ledger": "ISIN Global Registry", "status": "UPDATED"},
-                {"ledger": "Lloyd's Insurance Ledger", "status": "NOTIFIED"},
+                {"ledger": "Lloyd's Insurance Ledger", "status": "NOT_EVIDENCED"},
             ],
             "blockchain_anchor": self.release_codes["blockchain_anchor"],
             "verification_hash": self.release_codes["verification_hash"],

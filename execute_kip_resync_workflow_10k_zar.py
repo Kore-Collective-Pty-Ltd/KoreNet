@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -521,16 +522,16 @@ def step6_generate_release_notes(
             "notaryId": f"NOTARY-{uuid.uuid4().hex[:8].upper()}",
             "blockchainNetwork": "KoreChain",
             "transactionHash": f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:32]}",
-            "blockNumber": 1234568,
-            "confirmations": 12,
+            "blockNumber": None,
+            "confirmations": 0,
             "notarizedBy": "KoreNet Digital Notary System",
             "notarySignature": f"SIG-{uuid.uuid4().hex}",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "immutableRecord": True,
+            "immutableRecord": False,
         },
         "fundsStatus": {
             "released": False,
-            "visible": True,
+            "visible": False,
             "spendable": False,
             "beneficiaryAccount": transfer_data["transfer"]["beneficiary"][
                 "accountNumber"

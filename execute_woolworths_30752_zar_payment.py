@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -588,7 +589,7 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Broadcasting to vault network")
 
         sync_result = {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "vault_id": SOURCE_VAULT["vault_id"],
             "sync_type": "COMPREHENSIVE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -775,9 +776,9 @@ class WoolworthsPaymentOrchestrator:
             "ledger_notifications": {
                 "ledger_entry": f"LEDGER-{self.operation_id}",
                 "notification_sent": False,
-                "confirmation_received": True,
-                "settlement_confirmation": "T+0_CONFIRMED",
-                "bank_notification": "SENT",
+                "confirmation_received": False,
+                "settlement_confirmation": "UNVERIFIED",
+                "bank_notification": "NOT_EVIDENCED",
                 "ull_broadcast": "NOT_EVIDENCED",
             },
             "traces": {
@@ -808,9 +809,9 @@ class WoolworthsPaymentOrchestrator:
                 },
             },
             "confirmations": {
-                "transfer_confirmation": True,
-                "swift_confirmation": True,
-                "settlement_confirmation": "T+0",
+                "transfer_confirmation": False,
+                "swift_confirmation": False,
+                "settlement_confirmation": "UNVERIFIED",
                 "bank_confirmation": "UNCONFIRMED",
                 "escrow_release": "NOT_EVIDENCED",
                 "multisig_approval": "NOT_EVIDENCED",
@@ -880,7 +881,7 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Syncing release workflows")
 
         final_sync_result = {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "systems_synced": [
                 "KoreNetwork",
                 "KorePulse",

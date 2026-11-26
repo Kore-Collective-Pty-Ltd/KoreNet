@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -705,7 +707,7 @@ def execute_treasury_transfer(
             "success": True,
             "transfer_id": result.get("transferId"),
             "swift_reference": result.get("swiftMT103Reference"),
-            "status": result.get("status", "DELIVERED"),
+            "status": result.get("status", "NOT_EVIDENCED"),
             "pdf_path": result.get("pdfPath"),
             "kore_id": kore_id,
             "uetr": uetr,
@@ -769,7 +771,7 @@ def post_transfer_completion_workflow(
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
         "kore_id": kore_id,
-        "status": "SYNCHRONIZED",
+        "status": "UNVERIFIED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -817,16 +819,16 @@ def post_transfer_completion_workflow(
         "settlement_id": f"STTL-{transfer_id}",
         "settlement_mode": "T+0 IMMEDIATE",
         "channel": "SARB-RTGS",
-        "omnifinal_mx_status": "DELIVERED",
-        "ack_status": "ACK_POSITIVE",
-        "uetr_status": "ALIVE",
-        "common_ledger_commit": True,
-        "vault_release_ack": True,
+        "omnifinal_mx_status": "NOT_EVIDENCED",
+        "ack_status": "UNVERIFIED",
+        "uetr_status": "UNVERIFIED",
+        "common_ledger_commit": False,
+        "vault_release_ack": False,
         "pasa_rail_validation": {
-            "pasa_rail_crossed_node_desk": True,
+            "pasa_rail_crossed_node_desk": False,
             "node_desk_confirmation_timestamp": datetime.now(timezone.utc).isoformat(),
             "core_status": "NOT_POSTED",
-            "kore_status": "SYNCED",
+            "kore_status": "UNVERIFIED",
             "credit_debit_ledger_verified": True,
             "bank_communication_verified": True,
         },
@@ -868,8 +870,8 @@ def post_transfer_completion_workflow(
             "account": BENEFICIARY["account_number"],
             "bank": BENEFICIARY["bank_name"],
             "branch_code": BENEFICIARY["branch_code"],
-            "visible": True,
-            "available": True,
+            "visible": False,
+            "available": False,
             "spendable": False,
         },
         "status": "FINAL_SYNC_COMPLETE",
@@ -1006,14 +1008,14 @@ def _build_comprehensive_documentation(
                     "hop": 1,
                     "from": DEBTOR_BIC,
                     "to": "SARB-RTGS-GATEWAY",
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                     "latency_ms": 45,
                 },
                 {
                     "hop": 2,
                     "from": "SARB-RTGS-GATEWAY",
                     "to": BENEFICIARY["swift_code"],
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                     "latency_ms": 120,
                 },
                 {

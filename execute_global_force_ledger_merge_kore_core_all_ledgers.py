@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -946,7 +947,7 @@ class GlobalForceLedgerMergeOrchestrator:
                 )
                 for target in ULL_BROADCAST_TARGETS:
                     broadcast_results["targets"][target] = {
-                        "status": "ACKNOWLEDGED",
+                        "status": "UNVERIFIED",
                         "entries_received": len(self.global_ledger_entries),
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "source": "api/Ull/broadcast",
@@ -1065,7 +1066,7 @@ class GlobalForceLedgerMergeOrchestrator:
             "kyc_status": "UNVERIFIED",
             "aml_status": "UNVERIFIED",
             "sanctions_status": "UNVERIFIED",
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "compliance_frameworks": ["FATF", "OFAC", "Basel III", "EU AML Directive"],
             "blockchain_anchor": hashlib.sha256(
                 f"KYC-AML-{self.run_id}".encode()

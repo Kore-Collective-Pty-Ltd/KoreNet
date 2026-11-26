@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -414,7 +415,7 @@ class FNBTreasuryTransfer:
             },
             "Escrow",
         )
-        results["escrow"] = {"id": escrow_id, "hash": escrow_hash, "status": "FUNDED"}
+        results["escrow"] = {"id": escrow_id, "hash": escrow_hash, "status": "UNVERIFIED"}
         print(f"Phase 1: Escrow {escrow_id} created")
 
         # Phase 2: Router
@@ -472,7 +473,7 @@ class FNBTreasuryTransfer:
             "aml": "PASSED",
             "sanctions": "CLEAR",
             "kyc": "UNVERIFIED",
-            "risk": "LOW",
+            "risk": "UNVERIFIED",
             "classification": "domestic",
         }
         print(f"Phase 4: Compliance {comp_cert} - APPROVED")
@@ -517,7 +518,7 @@ class FNBTreasuryTransfer:
         results["broadcast"] = {
             "id": broadcast_id,
             "systems": len(systems),
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
         }
         print(f"Phase 6: ULL Broadcast {broadcast_id} - {len(systems)} systems")
 

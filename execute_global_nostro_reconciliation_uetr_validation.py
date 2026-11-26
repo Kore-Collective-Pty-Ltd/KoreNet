@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 """
 Global Nostro Reconciliation with UETR Integrity Validation
 ------------------------------------------------------------
@@ -652,7 +653,7 @@ RECENT_UETRS = [
         "originator_bank": "KORENETVXXX",
         "beneficiary_bank": "ABNANL2A",
         "correspondent_chain": ["KORENETVXXX", "ABNANL2A"],
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "created_at": "2026-01-12T03:00:50+00:00",
     },
     # Rabobank 50M EUR GPI Tracked Payment
@@ -667,7 +668,7 @@ RECENT_UETRS = [
         "originator_bank": "KORENETVXXX",
         "beneficiary_bank": "RABONL2U",
         "correspondent_chain": ["KORENETVXXX", "RABONL2U"],
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "created_at": "2026-01-12T03:00:51+00:00",
     },
     # Bank of Valletta Malta 50M EUR GPI Tracked Payment
@@ -682,7 +683,7 @@ RECENT_UETRS = [
         "originator_bank": "KORENETVXXX",
         "beneficiary_bank": "VALLMTMT",
         "correspondent_chain": ["KORENETVXXX", "VALLMTMT"],
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "created_at": "2026-01-12T03:00:53+00:00",
     },
 ]
@@ -880,7 +881,7 @@ def validate_uetr(uetr_data: Dict) -> UETRValidation:
                 )
                 + timedelta(seconds=1)
             ).isoformat(),
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "bank": uetr_data.get("originator_bank"),
             "description": "Payment accepted, settlement in process",
         },

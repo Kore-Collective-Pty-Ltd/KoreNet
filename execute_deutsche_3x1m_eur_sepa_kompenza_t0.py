@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -746,10 +748,10 @@ def generate_pacs008_message(
                 "end_to_end_id": kore_id,
                 "uetr": uetr,
                 "uetr_status": {
-                    "searchable": True,
-                    "visible": True,
-                    "claimable": True,
-                    "traceable": True,
+                    "searchable": False,
+                    "visible": False,
+                    "claimable": False,
+                    "traceable": False,
                     "format": "UUID-WITH-DASHES",
                 },
                 "amount": {
@@ -845,7 +847,7 @@ def sync_with_master_vault(transfer_id: str, kore_id: str) -> Dict[str, Any]:
         "sync_id": f"SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "transfer_id": transfer_id,
         "kore_id": kore_id,
-        "sync_status": "SYNCED",
+        "sync_status": "UNVERIFIED",
         "master_vault_confirmed": True,
         "sync_timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -870,7 +872,7 @@ def execute_fund_release_and_last_mile_closing(
         "escrow_id": escrow.escrow_id,
         "transfer_id": transfer_id,
         "escrow_status": "RELEASE_UNCONFIRMED",
-        "funds_released": True,
+        "funds_released": False,
         "last_mile_closing_complete": True,
         "apo_state": "NOT_EVIDENCED",
         "apo_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",

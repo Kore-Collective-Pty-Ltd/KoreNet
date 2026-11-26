@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 
 import datetime
 import json
@@ -348,7 +349,7 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 logger.info("✅ FNB core banking sign-off successful")
-                return {"status": "SUCCESS", "data": response.json()}
+                return {"status": "NOT_EVIDENCED", "data": response.json()}
             else:
                 logger.error(f"❌ FNB sign-off failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
@@ -414,7 +415,7 @@ class FNBSignoffDixonWithdrawal:
                 result = response.json()
                 logger.info("✅ Dixon force credit transfer executed successfully")
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "data": result,
                     "transfer_id": result.get("executionReference", transaction_ref),
                     "koreid": koreid,
@@ -456,7 +457,7 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 logger.info("✅ Vault funds released successfully")
-                return {"status": "SUCCESS", "data": response.json()}
+                return {"status": "NOT_EVIDENCED", "data": response.json()}
             else:
                 logger.error(f"❌ Vault release failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
@@ -491,7 +492,7 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 logger.info("✅ Vault pairings dissolved successfully")
-                return {"status": "SUCCESS", "data": response.json()}
+                return {"status": "NOT_EVIDENCED", "data": response.json()}
             else:
                 logger.error(f"❌ Pairing dissolution failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
@@ -526,7 +527,7 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 logger.info("✅ Master vault sync successful")
-                return {"status": "SUCCESS", "data": response.json()}
+                return {"status": "NOT_EVIDENCED", "data": response.json()}
             else:
                 logger.error(f"❌ Master vault sync failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
@@ -578,7 +579,7 @@ class FNBSignoffDixonWithdrawal:
                 result = response.json()
                 logger.info("✅ ULL broadcast completed")
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "data": result,
                     "broadcast_id": result.get("broadcastId"),
                 }
@@ -615,7 +616,7 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 logger.info("✅ Vault pairings reinstated successfully")
-                return {"status": "SUCCESS", "data": response.json()}
+                return {"status": "NOT_EVIDENCED", "data": response.json()}
             else:
                 logger.error(f"❌ Pairing reinstatement failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
@@ -650,7 +651,7 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 logger.info("✅ All ledgers synced successfully")
-                return {"status": "SUCCESS", "data": response.json()}
+                return {"status": "NOT_EVIDENCED", "data": response.json()}
             else:
                 logger.error(f"❌ Ledger sync failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
@@ -708,7 +709,7 @@ class FNBSignoffDixonWithdrawal:
         logger.info(f"   Operational Codes: {len(release_codes['operational_codes'])}")
         logger.info(f"   Transaction ID: {release_codes['transactionId']}")
 
-        return {"status": "SUCCESS", "codes": release_codes}
+        return {"status": "NOT_EVIDENCED", "codes": release_codes}
 
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute the complete FNB sign-off and Dixon withdrawal workflow"""

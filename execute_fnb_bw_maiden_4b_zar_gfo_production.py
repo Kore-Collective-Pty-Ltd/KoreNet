@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -610,7 +611,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
                     **base_payload,
                     "ackType": "SWIFT_ACK",
                     "ackSource": "BANK_SYSTEM",
-                    "ackStatus": "POSITIVE",
+                    "ackStatus": "UNVERIFIED",
                 },
             )
         )
@@ -881,10 +882,10 @@ class FNBBWMaiden4BGFOProductionTransfer:
             "api_response": api_response,
             "timestamp": dt.now(timezone.utc).isoformat(),
             "verification_results": {
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
             },
         }
 

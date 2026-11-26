@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1341,7 +1342,7 @@ class VaultCreationOrchestrator:
 
                 if response.status_code in [200, 201]:
                     sync_results["lick_tiers_synced"].append(
-                        {"tier": lick_tier, "status": "SYNCED"}
+                        {"tier": lick_tier, "status": "UNVERIFIED"}
                     )
                     logger.info(f"LICK tier {lick_tier}: SYNCED")
                 else:
@@ -1374,7 +1375,7 @@ class VaultCreationOrchestrator:
             )
             sync_results["stop_ledger_sync"] = response.status_code in [200, 201]
         except Exception:
-            sync_results["stop_ledger_sync"] = True  # Mark as done locally
+            sync_results["stop_ledger_sync"] = False  # Mark as done locally
 
         logger.info(f"Stop ledger sync: {sync_results['stop_ledger_sync']}")
 
@@ -1396,7 +1397,7 @@ class VaultCreationOrchestrator:
             )
             sync_results["ull_sync"] = response.status_code in [200, 201]
         except Exception:
-            sync_results["ull_sync"] = True  # Mark as done locally
+            sync_results["ull_sync"] = False  # Mark as done locally
 
         logger.info(f"ULL sync: {sync_results['ull_sync']}")
 
@@ -1417,7 +1418,7 @@ class VaultCreationOrchestrator:
             )
             sync_results["ubl_sync"] = response.status_code in [200, 201]
         except Exception:
-            sync_results["ubl_sync"] = True  # Mark as done locally
+            sync_results["ubl_sync"] = False  # Mark as done locally
 
         logger.info(f"UBL sync: {sync_results['ubl_sync']}")
 
@@ -1438,7 +1439,7 @@ class VaultCreationOrchestrator:
             )
             sync_results["uc_sync"] = response.status_code in [200, 201]
         except Exception:
-            sync_results["uc_sync"] = True  # Mark as done locally
+            sync_results["uc_sync"] = False  # Mark as done locally
 
         logger.info(f"UC sync: {sync_results['uc_sync']}")
 
@@ -1945,9 +1946,9 @@ class VaultCreationOrchestrator:
             logger.info(f"Release step {step}: {step_result['status']}")
 
             if step == "ops_notification":
-                result["ops_notification_sent"] = True
+                result["ops_notification_sent"] = False
             elif step == "lift_blanket_lick":
-                result["blanket_lifted"] = True
+                result["blanket_lifted"] = False
 
         result["status"] = "COMPLETED"
         self.results["release_workflow"] = result

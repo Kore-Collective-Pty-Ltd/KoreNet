@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1148,7 +1149,7 @@ class Deutsche120MEURProductionExecutor:
             if response.status_code in [200, 201]:
                 logger.info("Transfer funded successfully from balance")
                 self.results["funding"] = {
-                    "status": "FUNDED",
+                    "status": "UNVERIFIED",
                     "type": "BALANCE",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "api_source": "wise.com/v3/transfers/payments",
@@ -1354,7 +1355,7 @@ class Deutsche120MEURProductionExecutor:
                 op_result["shade_tags"] = "REMOVED"
             elif i == 15:
                 op_result["node_status"] = "RECALIBRATED"
-                op_result["broadcast_status"] = "VERIFIED"
+                op_result["broadcast_status"] = "UNVERIFIED"
             elif i == 16:
                 op_result["finality"] = "LOCKED"
                 op_result["commit_hash"] = hashlib.sha256(

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 $50M USD Escrow Settlement - PT. IWAVE TECHNOLOGY INNOVATION
 KB Bank Bukopin Indonesia - Account: 1560706447
@@ -463,7 +464,7 @@ class KBBankIndonesiaEscrowOrchestrator:
                 "entity": self.settlement_request.beneficiary_name,
                 "verified_by": "compliance@korenet.cloud",
                 "timestamp": self.timestamp.isoformat(),
-                "risk_rating": "LOW",
+                "risk_rating": "UNVERIFIED",
                 "enhanced_due_diligence": True,
             },
             "sanctions_screening": {

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 """
 50M USD ACH Debit T+0 Transfer from Bryan Maiden Operational Account
 Executes ACH debit payment to HAL HIRSCH IOLTA and retrieves bank-issued documents
@@ -653,7 +654,7 @@ class WellsFargo50MAchDebitT0Transfer:
                 "payment_status": "NOT_EVIDENCED",
                 "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "debit_status": "UNCONFIRMED_NOT_EVIDENCED",
-                "credit_status": "SETTLED_AND_AVAILABLE",
+                "credit_status": "UNVERIFIED",
             },
             "compliance": {
                 "aml_kyc": "PASSED",

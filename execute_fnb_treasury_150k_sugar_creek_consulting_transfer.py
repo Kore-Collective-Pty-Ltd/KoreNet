@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -834,7 +835,7 @@ class FNBTreasuryTransferOrchestrator:
                 "status": "NOT_EVIDENCED",
                 "apo_state": "NOT_EVIDENCED",
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
             }
         )
 
@@ -1169,7 +1170,7 @@ class FNBTreasuryTransferOrchestrator:
             },
             "kore_id": self.kore_id,
             "uetr": self.uetr,
-            "status": "ACCP",
+            "status": "UNVERIFIED",
         }
 
     def _generate_compliance_certificate(self):
@@ -1192,7 +1193,7 @@ class FNBTreasuryTransferOrchestrator:
                 "fatf_compliance": "UNVERIFIED",
                 "source_of_funds": "UNVERIFIED",
             },
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "risk_assessment": "UNVERIFIED",
             "jurisdiction": "South Africa",
             "primary_pid": self.primary_pid,
@@ -1210,7 +1211,7 @@ class FNBTreasuryTransferOrchestrator:
                 "reference": REFERENCE,
                 "kore_id": self.kore_id,
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
                 "status": "UNVERIFIED",
             },
             "receiver_ledger": {
@@ -1222,7 +1223,7 @@ class FNBTreasuryTransferOrchestrator:
                 "reference": REFERENCE,
                 "kore_id": self.kore_id,
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
                 "apo_state": "NOT_EVIDENCED",
                 "status": "UNVERIFIED",
             },

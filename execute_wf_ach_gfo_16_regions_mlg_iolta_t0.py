@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 execute_wf_ach_gfo_16_regions_mlg_iolta_t0.py
 
@@ -119,7 +120,7 @@ GFO_OPERATIONS: List[Tuple[int, str, str, Dict[str, Any]]] = [
         4,
         "FORCED_ACKNOWLEDGE",
         f"{API_V1}/acknowledgment/force-ack",
-        {"ackType": "ACH_ACK", "ackSource": "BANK_SYSTEM", "ackStatus": "POSITIVE"},
+        {"ackType": "ACH_ACK", "ackSource": "BANK_SYSTEM", "ackStatus": "UNVERIFIED"},
     ),
     (
         5,
