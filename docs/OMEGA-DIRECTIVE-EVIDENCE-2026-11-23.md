@@ -338,3 +338,21 @@ Owner approved `docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md`
 - Webhook receivers (Stripe/Wise/Treasury/Linear/KoreBridge) still need per-provider signature verification.
 - `PaymentTruth:StoreDirectory`/`KORENET_PAYMENT_TRUTH_STORE_DIR` must be set in production before SettlementTruth guard stores resolve (fail-closed by design).
 - Service keys must be provisioned (`KORENET_SERVICE_KEY_*` env or `SERVICE-KEY-*` Key Vault secrets) before ServiceCaller/MachineOrUser surfaces pass machine traffic.
+
+## Addendum (2026-11-26) — Node Desk inventory superseded
+
+The "Node Desk inventory" section above (49-member registry, 32 DSM desks,
+member-gap discovery issues) is **superseded**. Per
+`config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` and the post-wave update in
+`docs/OMEGA-NODE-DESK-INVENTORY-2026-11-25.md`:
+
+- USETTL registry stands at **75 members**; **all 75 have a live ready
+  `bank-agent-node` desk — 0 member gap**.
+- **93 live desks** (92 `bank-agent-node` Deployments across DSM manifests +
+  `fnb-agent-node` in `korenet` ns); **16 desks remain unregistered** pending
+  owner admit/retire decisions.
+- Wave-3 also produced: eastus `desks` node pool (Standard_D2s_v6), retirement
+  of 11 duplicate registry-BIC namespaces, an owner-approved TD Bank
+  split-consumer posture (two desks on `td-bank-ledger-sync`), and open BIC/
+  identity flags (~12 member BIC conflicts, BNI, fnb/rmb FIRNZAJJ, Eswatini
+  SBSWSZMB vs SBICSZMX).

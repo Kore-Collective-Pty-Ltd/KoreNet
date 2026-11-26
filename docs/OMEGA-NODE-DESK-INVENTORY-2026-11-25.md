@@ -10,7 +10,7 @@
 - `config/usettl/member-bank-roots.json` - member registry (`generatedFrom: usettl.json members (signed-manifest only)`); **75 members** at observation time.
 - `config/desired-state/cluster-*.json` - DSM manifests; desks declared as `*-agent-node` Deployments in `bank-<bic>` namespaces (plus `fnb-agent-node` in the `korenet` namespace).
 - `config/scale-control/instructions/` - durable human scale-down instructions (`sdi-*`); checked for active overrides.
-- Manifest `Amendments` arrays - record the 13 desks added 2026-11-25 (`Devin-DSM-member-coverage` + `Devin-RTN-global-desks`).
+- Manifest `Amendments` arrays - record the 13 desks added in the first 2026-11-25 wave (`Devin-DSM-member-coverage` + `Devin-RTN-global-desks`); the full wave-1..3 deployment totalled **33 desks** across 10 regional clusters per `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` (see Post-wave update).
 
 ## Legend / reading rules
 
@@ -19,9 +19,9 @@
 - **Member bank / BIC**: bound by namespace BIC (`bank-<bic>`) where it matches a registry BIC; where the deployed slug is a stale/typo BIC, bound by desk-name/member-nodeId correspondence and marked **BIC DRIFT**. `registry-bound` vs explicit `korenet.io/membership` metadata: the metadata key exists only on the 13 desks added 2026-11-25 (`ADMITTED`); older desks show `-`.
 - **Floor-basis** = `korenet.io/floor-basis` metadata where present; `-` where absent (singleton desks carry only `korenet.io/singleton`: "documented-single-instance-target; uplift requires authorised owner decision").
 - **Recovery status** summarises `Baseline.note` / `Baseline.baselineSource` flags (W6-DESK-RECON, NEEDS-OWNER-DECISION, BIC drift/conflict). `-` = no flag recorded in the manifest.
-- All 72 desks are `Required: true`; every desk carries `korenet.io/scale-down-requires: authenticated-human-instruction`.
+- All 92 desks are `Required: true`; every desk carries `korenet.io/scale-down-requires: authenticated-human-instruction`.
 
-## Desk inventory (72 desks)
+## Desk inventory (92 desks)
 
 | # | Desk (Deployment) | Namespace | Cluster manifest (ManifestId / ScopeKey) | Member bank / BIC | Approved target (MinReplicas) | Effective target | Required | Membership | Floor-basis | Observed at (UTC) | Active human override | Recovery status | Ready capacity |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -125,7 +125,9 @@
 
 ## Registry members with no desk
 
-Under the current 75-member registry, **19 members have no declared agent-node desk** (the +13 of 2026-11-25 closed the pre-expansion gap, but the registry itself grew by ~26 members in the same working-tree change; new members have pairing manifests but no desks yet):
+> **Superseded 2026-11-26:** the 19-member gap below was closed by the wave-3 desk deployment (`RB-RTN-GLOBAL-DESKS-001.yaml`); all 75 registry members now have a live ready desk (0 gap). The table is retained as the dated observation record.
+
+Under the current 75-member registry, **19 members had no declared agent-node desk at observation time** (the +13 of 2026-11-25 closed the pre-expansion gap, but the registry itself grew by ~26 members in the same working-tree change; new members have pairing manifests but no desks yet):
 
 | Member | Registry BIC | Membership |
 |---|---|---|
@@ -164,11 +166,11 @@ SA-cluster BIC drift (deployed `bank-*` slugs predate the registry BIC correctio
 ## Reconciliation summary
 
 - **Registry members:** 75 (`member-bank-roots.json`, working tree at observation time).
-- **DSM agent-node desks:** 72 Deployments across 11 cluster manifests (10 `*.banks.json` + `cluster-sa-southafricanorth.korenet.json`).
-- **Desks bound to registry members:** 56 (by BIC match or name-binding; 12 carry BIC-drift flags).
-- **Desks with no registry member:** 16 (discovery issues / admitted unregistered desks).
+- **DSM agent-node desks:** 72 Deployments across 11 cluster manifests at observation time (10 `*.banks.json` + `cluster-sa-southafricanorth.korenet.json`); **92 bank-agent-node Deployments after waves 1-3, + `fnb-agent-node` = 93 live desks** (see Post-wave update).
+- **Desks bound to registry members:** 56 at observation time (by BIC match or name-binding; 12 carry BIC-drift flags); **all 75 registry members covered by 2026-11-26**.
+- **Desks with no registry member:** 16 (discovery issues / admitted unregistered desks) - unchanged by wave-3.
 - **Unresolved member binding:** `fnb-agent-node` @ `korenet` covers the fnb/rmb shared-BIC pair ambiguously.
-- **Members without any desk:** 19 - see table above; dominated by members added in the same uncommitted registry expansion (adcb, boj, capital-one, central banks, ecb, federal-reserve, goldman-sachs, morgan-stanley, pnc, revolut, sohar-international, standard-bank-eswatini, state-street, clearbank-europe, de-nederlandse-bank, deutsche-bundesbank, first-abu-dhabi, central-bank-eswatini/-oman/-uae).
+- **Members without any desk:** 19 at observation time - **0 as of 2026-11-26** (wave-3 closed the gap; see Post-wave update). At observation time the list was dominated by members added in the same uncommitted registry expansion (adcb, boj, capital-one, central banks, ecb, federal-reserve, goldman-sachs, morgan-stanley, pnc, revolut, sohar-international, standard-bank-eswatini, state-street, clearbank-europe, de-nederlandse-bank, deutsche-bundesbank, first-abu-dhabi, central-bank-eswatini/-oman/-uae).
 - **The 13 desks added 2026-11-25** (per `Amendments` entries `Devin-DSM-member-coverage` + `Devin-RTN-global-desks`, `Required` flipped false->true after live verification): macquarie, bochk, us-bancorp, global-bank-commerce, hamilton-reserve, bangladesh-bank, dev-bank-maldives, idbi, bni, hsbc, bank-of-ceylon-london, deutsche-bank-deutdedb, lgt - each carries `korenet.io/membership: ADMITTED`, `korenet.io/floor-basis: single agent node per USETTL member; registry member without prior DSM coverage - added 2026-11-25`, approved/effective target 1/1.
 - **Active human overrides (`sdi-*`):** none in force.
 
@@ -179,6 +181,18 @@ SA-cluster BIC drift (deployed `bank-*` slugs predate the registry BIC correctio
 3. **barclays - RESOLVED in registry, stale pairingId**: registry BIC is now BARCGB22 matching `bank-barcgb22`; the old registry value BUKBGB22 survives only in pairingId `BAP-BUKBGB22-KORE-ESC-USD-001`.
 4. **Registry BIC correction wave (new)**: ~11 deployed SA-cluster desk namespaces carry pre-correction BIC slugs that no longer match the corrected registry BICs (see drift list above); plus `td-bank` TDOMCATT vs TDOMUS33 and `modhumoti` MODBDDH namespace typo. Desks were not renamed; binding is by member identity.
 5. **Additional flagged**: `absa-uganda` desk (BARCUGKX) now HAS a registry member (`absa-uganda`, admitted in the same expansion) - its NEEDS-OWNER-DECISION note is stale relative to the new registry; `sbsw` (SBSWSZMB) remains distinct from members `central-bank-eswatini` (SWAZSZMB) and `standard-bank-eswatini` (SBICSZMX).
+
+## Post-wave update (2026-11-26)
+
+Verified state after waves 1-3 of the global desk deployment (`config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml`; deployer `Scripts/deploy_global_rtn_desks.py`):
+
+- **Coverage closed:** all **75** USETTL registry members now have a live ready `bank-agent-node` desk - the member-gap count is **0** (was 19 at observation time).
+- **Desk count:** **92** `bank-agent-node` Deployments across the DSM `cluster-*.banks.json` manifests, **+ `fnb-agent-node` in the `korenet` namespace = 93 live desks**. **16 desks remain unregistered** (no USETTL member) - the discovery-issue set above is unchanged and still awaits owner admit/retire decisions.
+- **Wave-3 deployment:** **33 desks** were deployed 2026-11-25 by `Scripts/deploy_global_rtn_desks.py` across **10 regional `aks-korenet-banks-*` clusters**; all run `bank-agent-node:1.1.7` except `standard-bank-eswatini` on `1.2.0-bankidfilter` per `RB-ONBOARD-SBICSZMX-001`. **112/112** DSM Deployment components report ready.
+- **Capacity action:** wave-3 added an eastus AKS node pool `desks` (Standard_D2s_v6) after `nodepool1` hit the max-pods=30 ceiling.
+- **Duplicate-prone members intentionally excluded:** 11 registry-BIC namespaces were created then deleted during wave-3 (competing consumers on the same subscriptions); the deployer deliberately does not redeploy desks for those members pending owner BIC decisions.
+- **TD Bank split-consumer (owner decision):** two live desks both consume `td-bank-ledger-sync` - `bank-tdomus33` (eastus, deployed this wave) and `bank-tdomcatt` (canadacentral, pre-existing). The owner decided to **keep both** - an accepted split-consumer posture. Row #6 above now represents one of two live TD desks.
+- **Open owner-decision flags carried forward:** ~12 member BIC conflicts (registry vs live env BIC), BNI `BNINIDJA` vs `BRINIDJA`, fnb/rmb shared BIC `FIRNZAJJ`, Eswatini `SBSWSZMB` vs `SBICSZMX` dual identity, and regional placement assumptions recorded in desk `floor-basis` notes.
 
 ## Caveats
 
