@@ -3,6 +3,9 @@
 Post-Settlement Archival and Transaction Closure Workflow
 Comprehensive workflow for archiving proofs, reconciling balances, and closing transactions
 after bank execution and client-visible settlement completion
+
+W20-RESIDUAL truthNote: the sample transaction_id no longer asserts 'SETTLED'
+— archival inputs are identified neutrally; settlement status is not evidenced here.
 """
 
 import hashlib
@@ -1019,7 +1022,9 @@ def main():
     logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW")
 
     sample_transaction = {
-        "transaction_id": f"SETTLED-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        # W20-RESIDUAL: was 'SETTLED-TXN-' — identifier asserted settlement with
+        # no evidence. Neutral id; archival workflow does not evidence status.
+        "transaction_id": f"TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
         "amount": 4000000000.00,  # 4B ZAR from FNB example
         "currency": "ZAR",
         "account_id": "63143136273",  # BW Maiden FNB account

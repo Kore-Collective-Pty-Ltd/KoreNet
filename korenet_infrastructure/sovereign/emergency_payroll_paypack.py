@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
@@ -80,7 +83,7 @@ from korenet_infrastructure.sovereign.fourone7_bank_document_pdfs import (
 
 )
 
-# Payroll SWIFT document types retrieved from receiving bank (stamped & sealed)
+# Payroll SWIFT document types retrieved from receiving bank (self-sealed, locally generated)
 _MT910_PAYROLL_ROUTE = "/BankBridge/payroll/mt910/retrieve"
 _MT950_PAYROLL_ROUTE = "/BankBridge/payroll/mt950/retrieve"
 _MT910_GENERIC_ROUTE = "/BankBridge/mt910/retrieve"
@@ -2204,13 +2207,13 @@ def _write_doc_artifacts(
 
     paths["json"] = json_path.name
 
-    txt_path = folder / f"{slug}_STAMPED_SEALED.txt"
+    txt_path = folder / f"{slug}_SELF_SEALED.txt"
 
     txt_path.write_text(format_bank_document_txt(label, data, local_seal), encoding="utf-8")
 
     paths["txt"] = txt_path.name
 
-    pdf_path = folder / f"{slug}_STAMPED_SEALED.pdf"
+    pdf_path = folder / f"{slug}_SELF_SEALED.pdf"
 
     extra = iso_xml
 
@@ -2681,7 +2684,7 @@ def write_payment_folder(
 
 
 
-    # ── MT910: Credit Confirmation from receiving bank (stamped & sealed) ──────
+    # ── MT910: Credit Confirmation from receiving bank (self-sealed, locally generated) ──────
     payroll_payload = _build_payroll_bank_bridge_payload(
         emp=emp,
         pay=pay,
@@ -2709,14 +2712,14 @@ def write_payment_folder(
     )
     doc_files["mt910PayrollConfirmation"] = _write_doc_artifacts(
         folder,
-        "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED",
+        "MT910_Payroll_Credit_Confirmation_SELF_SEALED",
         CORE_DOC_LABELS["mt910PayrollConfirmation"],
         mt910_data,
         local_seal,
-        copy_label="MT910 CREDIT CONFIRMATION — RECEIVING BANK — STAMPED & SEALED",
+        copy_label="MT910 CREDIT CONFIRMATION — RECEIVING BANK — SELF-SEALED (LOCAL ARTIFACT)",
     )
 
-    # ── MT950: Statement message from receiving bank (stamped & sealed) ────────
+    # ── MT950: Statement message from receiving bank (self-sealed, locally generated) ────────
     mt950_data = _retrieve_payroll_swift_doc(
         payroll_route=_MT950_PAYROLL_ROUTE,
         generic_route=_MT950_GENERIC_ROUTE,
@@ -2733,11 +2736,11 @@ def write_payment_folder(
     )
     doc_files["mt950PayrollStatement"] = _write_doc_artifacts(
         folder,
-        "MT950_Payroll_Statement_STAMPED_SEALED",
+        "MT950_Payroll_Statement_SELF_SEALED",
         CORE_DOC_LABELS["mt950PayrollStatement"],
         mt950_data,
         local_seal,
-        copy_label="MT950 STATEMENT — RECEIVING BANK — STAMPED & SEALED",
+        copy_label="MT950 STATEMENT — RECEIVING BANK — SELF-SEALED (LOCAL ARTIFACT)",
     )
     # Write the SWIFT FIN block as a plain text artifact for easy inspection
     if mt950_data.get("swiftFinBlock"):

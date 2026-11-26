@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
@@ -367,7 +370,7 @@ def _write_branded_pdf(
             lines = stamp_text.split(" - ")
             canvas.drawCentredString(cx, cy + 4 * mm, (lines[0] if lines else stamp_text)[:28])
             canvas.setFont("Helvetica", 6)
-            canvas.drawCentredString(cx, cy - 2 * mm, "STAMPED AND SEALED")
+            canvas.drawCentredString(cx, cy - 2 * mm, "SELF-SEALED (LOCAL)")
             if len(lines) > 1:
                 canvas.drawCentredString(cx, cy - 7 * mm, lines[1][:28])
         canvas.restoreState()

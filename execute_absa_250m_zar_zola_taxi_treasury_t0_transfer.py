@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 ABSA Treasury T+0 Transfer - R250M ZAR to ZOLA TAXI SALES (PTY) LTD
 OmniFinal MX (ISO 20022 pacs.008) with Post-Transfer Completion Workflow
@@ -954,7 +959,7 @@ def _build_comprehensive_documentation(
         "compliance_and_aml": {
             "aml_screening": "PASSED",
             "sanctions_check": "CLEARED - OFAC/EU/UN",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "source_of_funds": "KoreNet INF-01-SOV Treasury Vault",
             "beneficiary_due_diligence": "COMPLETED",
             "risk_classification": "domestic",
