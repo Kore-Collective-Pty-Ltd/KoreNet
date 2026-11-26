@@ -1,7 +1,7 @@
 # Dockerfile for KoreNet Integrated Ledger Transaction Processor v7.7.7
 # Standalone Node.js service for transaction processing
 
-FROM node:20-alpine AS base
+FROM node:26-alpine AS base
 
 # Add security and operational packages
 RUN apk add --no-cache \
