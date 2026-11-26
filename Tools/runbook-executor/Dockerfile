@@ -2858,9 +2858,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/_scan_noncanonical_urls.py ./Scripts/_scan_noncanonical_urls.py
 # COPY Scripts/_scan_remaining.py ./Scripts/_scan_remaining.py
 # COPY Scripts/rb_omegafinal_vault_pair_backfill_001.py ./Scripts/rb_omegafinal_vault_pair_backfill_001.py
-COPY docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
-COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
-COPY Scripts/rb_kcm1_payroll_readiness_001.py ./Scripts/rb_kcm1_payroll_readiness_001.py
 # COPY Scripts/_tmp_crm_emp_count.py ./Scripts/_tmp_crm_emp_count.py
 # COPY Scripts/_tmp_fix_absa_canvas.py ./Scripts/_tmp_fix_absa_canvas.py
 # COPY Scripts/_tmp_fnb_h2h_retry.py ./Scripts/_tmp_fnb_h2h_retry.py
