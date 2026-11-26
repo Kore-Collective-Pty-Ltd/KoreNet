@@ -8,6 +8,7 @@ using Common.Fabric.KoreChain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using KoreNet.API.Helpers;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
@@ -26,7 +27,13 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/korebridge")]
-    // TODO(owner): requires signature verification — currently anonymous
+    // TODO(owner): requires signature verification — currently anonymous.
+    // The shared bearer token below authenticates the caller; when
+    // KoreBridge:RelayerSignatureSecret / KOREBRIDGE_RELAYER_SIGNATURE_SECRET
+    // is configured the timestamped HMAC scheme (X-Webhook-Signature /
+    // X-Webhook-Timestamp over the raw body) is ALSO enforced, per
+    // docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md. Until the secret is
+    // provisioned the endpoint relies on the bearer token alone.
     [AllowAnonymous]
     public sealed class KoreBridgeRelayerEventsController : ControllerBase
     {
@@ -48,6 +55,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("relayer-events")]
+        [EnableRequestBodyBuffering]
         public async Task<IActionResult> RelayerEvents([FromBody] RelayerBridgeEvent ev, CancellationToken ct = default)
         {
             var expected = _config["KoreBridge:RelayerToken"]
@@ -64,6 +72,28 @@ namespace KoreNet.API.Controllers
             if (!string.Equals(auth, $"Bearer {expected}", StringComparison.Ordinal))
             {
                 return Unauthorized(new { success = false, error = "UNAUTHORIZED" });
+            }
+
+            // Optional second factor: timestamped HMAC over the raw body.
+            // Enforced only when the signature secret is provisioned; bearer
+            // auth remains mandatory either way.
+            var signatureSecret = _config["KoreBridge:RelayerSignatureSecret"]
+                ?? Environment.GetEnvironmentVariable("KOREBRIDGE_RELAYER_SIGNATURE_SECRET");
+            if (!string.IsNullOrWhiteSpace(signatureSecret))
+            {
+                var (sigOutcome, _) = await WebhookSignatureVerifier.VerifyAsync(
+                    Request, signatureSecret, ct: ct);
+                if (sigOutcome != WebhookSignatureVerifier.VerifyOutcome.Valid)
+                {
+                    _logger.LogWarning(
+                        "KoreBridge relayer-events rejected: signature verification failed ({Outcome})", sigOutcome);
+                    return Unauthorized(new { success = false, error = "INVALID_SIGNATURE" });
+                }
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "KoreBridge relayer-events: KoreBridge:RelayerSignatureSecret not configured — bearer-token auth only (TODO(owner): provision signature secret to enforce HMAC)");
             }
 
             if (ev is null || string.IsNullOrWhiteSpace(ev.Type))
