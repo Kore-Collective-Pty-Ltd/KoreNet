@@ -3,12 +3,12 @@
 #
 # SUPERSEDED 2026-11-01: the live ingress is now `default/onekore`, owned by
 # Helm release `onekore` (charts/onekore under korenet-umbrella, adopted).
-# This file is kept as a reference/fallback only — applying it creates a
+# This file is kept as a reference/fallback only â€” applying it creates a
 # duplicate ingress named `commandos` alongside the Helm-managed one.
 #
 # Without a dedicated ingress both hosts fall through to the
 # `korenet-cloud-wildcard` (*.korenet.cloud) ingress in `korenet`, whose `/`
-# route serves korenet-portal — i.e. they used to render the Tenant Portal
+# route serves korenet-portal â€” i.e. they used to render the Tenant Portal
 # instead of OneKore.
 #   kubectl apply -f deploy/k8s/commandos-ingress.yaml
 apiVersion: networking.k8s.io/v1
@@ -21,6 +21,7 @@ metadata:
     app.kubernetes.io/name: onekore
     korenet.cloud/component: onekore
   annotations:
+    korenet.cloud/pending-deployment: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP

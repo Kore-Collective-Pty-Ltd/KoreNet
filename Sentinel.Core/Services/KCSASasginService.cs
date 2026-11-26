@@ -35,7 +35,7 @@ public class KCSASasginService : IKCSASasginService
     {
         var integration = await _dbContext.SentinelCoreKcsaSasginIntegrations
             .FirstOrDefaultAsync();
-        
+
         if (integration == null)
         {
             integration = new KCSASasginIntegration
@@ -48,7 +48,7 @@ public class KCSASasginService : IKCSASasginService
             _dbContext.SentinelCoreKcsaSasginIntegrations.Add(integration);
             await _dbContext.SaveChangesAsync();
         }
-        
+
         return integration.AvailableBalance;
     }
 
@@ -56,14 +56,14 @@ public class KCSASasginService : IKCSASasginService
     {
         var integration = await _dbContext.SentinelCoreKcsaSasginIntegrations
             .FirstOrDefaultAsync();
-        
-        if (integration == null || integration.AvailableBalance < amount)
+
+        if (amount <= 0 || integration == null || integration.AvailableBalance < amount)
             return false;
-        
+
         integration.AvailableBalance -= amount;
         integration.LastSync = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
-        
+
         _logger.LogInformation("KCSA Sasgin payment processed: {Amount} for {Purpose}", amount, purpose);
         return true;
     }

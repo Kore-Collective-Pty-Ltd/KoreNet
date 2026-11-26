@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using System.Security.Cryptography;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -29,7 +28,6 @@ namespace KoreNet.API.Controllers
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly global::Common.Fabric.Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseOrchestrator _orchestrator;
         private readonly global::Common.Fabric.Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository _repository;
-
         // W25: wired to the real TreasuryCryptoPurchase orchestrator registered
         // by AddCommonFabric (intent store + Citi Fedwire + liquidity exchange
         // + ERC20 withdrawal + compliance rails). Failures surface honestly.
@@ -485,50 +483,38 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "TreasuryCrypto", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TreasuryCrypto");
 }
-
     #region Request Models
-
     public class TreasuryCryptoCreateIntentRequest
     {
         [Required]
         public decimal AmountUsd { get; set; }
-
         public string? SourceBank { get; set; }
         public string? Rail { get; set; }
         public string? TargetAsset { get; set; }
         public string? OrderType { get; set; }
         public string? WithdrawalNetwork { get; set; }
-
         [Required]
         public string DestinationWallet { get; set; } = string.Empty;
-
         [Required]
         public string RequestedBy { get; set; } = string.Empty;
-
         public string? Memo { get; set; }
         public DateTime? DeadlineUtc { get; set; }
         public string? IdempotencyKey { get; set; }
     }
-
     public class ApproveTreasuryCryptoRequest
     {
         [Required]
         public string ApproverKoreId { get; set; } = string.Empty;
-
         public string? ApproverName { get; set; }
         public string? Signature { get; set; }
         public string? LickVariant { get; set; }
         public long SignatureTimestamp { get; set; }
         public string? Comments { get; set; }
     }
-
     #endregion
-
     #region Response Models
-
     public class TreasuryCryptoIntentResponse
     {
         public bool Success { get; set; }
@@ -548,7 +534,6 @@ namespace KoreNet.API.Controllers
         public string IdempotencyKey { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
     }
-
     public class TreasuryCryptoApprovalResponse
     {
         public bool Success { get; set; }
@@ -562,7 +547,6 @@ namespace KoreNet.API.Controllers
         public string LickVariant { get; set; } = string.Empty;
         public DateTime ApprovedAt { get; set; }
     }
-
     public class TreasuryCryptoExecutionResponse
     {
         public bool Success { get; set; }
@@ -582,7 +566,6 @@ namespace KoreNet.API.Controllers
         public int Confirmations { get; set; }
         public DateTime CompletedAt { get; set; }
     }
-
     public class TreasuryCryptoStatusResponse
     {
         public bool Success { get; set; }
@@ -611,7 +594,6 @@ namespace KoreNet.API.Controllers
         public DateTime? CompletedAt { get; set; }
         public string? ErrorMessage { get; set; }
     }
-
     public class TreasuryCryptoAuditPackResponse
     {
         public bool Success { get; set; }
@@ -627,7 +609,6 @@ namespace KoreNet.API.Controllers
         public ApprovalItem[] Approvals { get; set; } = Array.Empty<ApprovalItem>();
         public DateTime GeneratedAt { get; set; }
     }
-
     public class AuditEventItem
     {
         public long Id { get; set; }
@@ -636,14 +617,12 @@ namespace KoreNet.API.Controllers
         public string SignedHash { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
     }
-
     public class StateTransitionItem
     {
         public string FromState { get; set; } = string.Empty;
         public string ToState { get; set; } = string.Empty;
         public string Trigger { get; set; } = string.Empty;
     }
-
     public class ApprovalItem
     {
         public string ApproverKoreId { get; set; } = string.Empty;
@@ -651,7 +630,6 @@ namespace KoreNet.API.Controllers
         public string LickVariant { get; set; } = string.Empty;
         public DateTime ApprovedAt { get; set; }
     }
-
     public class TreasuryCryptoErrorResponse
     {
         public bool Success { get; set; }

@@ -139,9 +139,22 @@ namespace Common.Fabric.Messaging
             }
         }
 
-        public async Task PublishAsync<T>(string topic, T message)
+        public Task PublishAsync<T>(string topic, T message) =>
+            PublishCoreAsync(topic, message, Guid.NewGuid().ToString("N"));
+
+        public Task PublishAsync<T>(string topic, T message, string messageId)
         {
-            await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name });
+            if (string.IsNullOrWhiteSpace(messageId) || messageId.Length > 128)
+                throw new ArgumentException("messageId must be 1-128 characters.", nameof(messageId));
+            return PublishCoreAsync(topic, message, messageId);
+        }
+
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, string.IsNullOrWhiteSpace(messageId) ? Guid.NewGuid().ToString("N") : messageId);
+
+        private async Task<bool> PublishCoreAsync<T>(string topic, T message, string messageId)
+        {
+            await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name, messageId });
 
             if (!_isConnected || _serviceBusClient == null)
             {
@@ -163,13 +176,14 @@ namespace Common.Fabric.Messaging
             {
                 Subject = topic,
                 ContentType = "application/json",
-                MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                MessageId = messageId
             };
 
             try
             {
                 await sender.SendMessageAsync(serviceBusMessage);
                 Console.WriteLine($"MessageBus: Published message to Azure Service Bus queue: {topic}");
+                return true;
             }
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
@@ -180,7 +194,7 @@ namespace Common.Fabric.Messaging
                         ex,
                         "MessageBus: Service Bus entity '{Topic}' does not exist; publish skipped (sovereign tolerance).",
                         topic);
-                    return;
+                    return false;
                 }
 
                 // Topic/queue missing on the broker is a configuration error, not a transient

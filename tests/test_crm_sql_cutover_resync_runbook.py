@@ -381,46 +381,22 @@ def test_spec_contract() -> None:
         assert (ROOT / path).is_file(), path
 
 
-def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
+def test_executor_no_longer_dispatches_or_packages_retired_runbook() -> None:
+    """502b075baf trimmed the executor dispatch surface to live runbooks and
+    this PostgreSQL-sourced re-sync left it with the PG retirement. The
+    executor must not offer a dispatch path, and its image must not ship the
+    script."""
     executor = (ROOT / "Tools/runbook-executor/src/index.ts").read_text(
-        encoding="utf-8"
-    )
-    registry = (ROOT / "Tools/runbook-executor/src/scriptRunbookRegistry.ts").read_text(
         encoding="utf-8"
     )
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"
     )
-    stage = (ROOT / "Scripts/deploy/stage-runbook-executor-context.ps1").read_text(
-        encoding="utf-8"
-    )
 
-    assert (
-        "const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001'"
-        in executor
-    )
-    assert executor.count("runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID") == 2
-    assert "runbookId === CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID" in executor
-    assert "RUNBOOK_DISABLE_CRM_SQL_CUTOVER_RESYNC" in executor
-    assert "Scripts', 'rb_crm_sql_cutover_resync_001.py" in executor
-    assert "CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-CUTOVER-RESYNC-001" in executor
-    assert (
-        "'RB-CRM-SQL-CUTOVER-RESYNC-001': 'Scripts/rb_crm_sql_cutover_resync_001.py'"
-        in registry
-    )
-    assert "find_spec('psycopg') is None" in dockerfile
-    for path in (
-        "Scripts/rb_crm_sql_cutover_resync_001.py",
-        "config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml",
-        "services/crm-portal/tools/crm_parity.py",
-        "services/crm-portal/main_schema.py",
-        "services/crm-portal/main_schema_contract.json",
-        "services/crm-portal/import_preflight.py",
-        "services/crm-portal/import_source_queries.py",
-        "services/crm-portal/sqlserver_store.py",
-    ):
-        assert f"COPY {path} ./{path}" in dockerfile
-        assert f'"{path}"' in stage
+    assert "RB-CRM-SQL-CUTOVER-RESYNC-001" not in executor
+    assert "CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID" not in executor
+    assert "rb_crm_sql_cutover_resync_001.py" not in executor
+    assert "rb_crm_sql_cutover_resync_001.py" not in dockerfile
 
 
 # --------------------------------------------------------------------------

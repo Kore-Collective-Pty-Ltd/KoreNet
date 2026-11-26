@@ -140,6 +140,16 @@ exemptions:
       cause guessed at. Return to the GitHub-hosted default once the capacity
       limit is identified and addressed.
 
+  - file: .github/workflows/kcm2-portal-build.yml
+    job: build
+    reason: >-
+      The ubuntu-latest-labeled runners in this estate are self-hosted
+      machines with full disks — jobs die about three minutes after setup
+      with no logs (ENOSPC). This job uses the healthy fleet label
+      [self-hosted, linux, x64] per precedent 6f35c12686; the workflow
+      comment records the same rationale. Return to the GitHub-hosted
+      default once runner capacity is repaired.
+
   - file: .github/workflows/universal-node-mesh-omegafinal.yml
     job: validate
     reason: >-

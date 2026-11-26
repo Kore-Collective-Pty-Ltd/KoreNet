@@ -45,7 +45,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: omegaprime
-          image: korenetsacr.azurecr.io/omegaprime:0.2.2
+          image: korenetsacr.azurecr.io/omegaprime:0.2.3
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -107,7 +107,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: worker
-          image: korenetsacr.azurecr.io/omegaprime:0.2.2
+          image: korenetsacr.azurecr.io/omegaprime:0.2.3
           imagePullPolicy: Always
           command: ["python", "worker.py", "--lease-seconds", "120",
                     "--poll-seconds", "5"]

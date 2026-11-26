@@ -3327,7 +3327,6 @@
     "Common.Fabric/Audit/IAuditPersistence.cs",
     "Common.Fabric/Audit/IAuditTrail.cs",
     "Common.Fabric/Audit/ITripleAuditService.cs",
-    "Common.Fabric/Audit/NpgsqlAuditPersistence.cs",
     "Common.Fabric/Audit/TripleAuditService.cs",
     "Common.Fabric/Auth/JwtAuthenticationExtensions.cs",
     "Common.Fabric/Auth/JwtManualValidator.cs",

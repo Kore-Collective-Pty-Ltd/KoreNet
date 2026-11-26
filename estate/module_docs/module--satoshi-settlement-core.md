@@ -1,17 +1,17 @@
 # SATOSHI.Settlement.Core
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00471 |
+| Module ID | KORE-MOD-00579 |
 | Kind | module |
 | Category | settlement |
 | Family | unclassified |
 | Path | `SATOSHI.Settlement.Core` |
-| Files / size | 11 / 98854 B |
+| Files / size | 11 / 93906 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | common.fabric |
 | Academy families | core-platform, settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `SATOSHI.Settlement.Core`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00471` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00579` for the full
 evidence map backing every truth state above.

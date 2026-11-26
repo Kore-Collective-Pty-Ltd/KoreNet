@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { Pool } from 'pg';
+import type { Pool } from './sqlFacade';
 import { hashApprovalParameters, verifyApprovalEnvelope } from './approvalEnvelope';
 import { checkPnrPreflight } from './pnrPreflight';
 import {
@@ -15,21 +15,21 @@ jest.mock('node:fs/promises', () => ({ readFile: jest.fn() }));
 jest.mock('./approvalEnvelope', () => ({ ...jest.requireActual('./approvalEnvelope'), verifyApprovalEnvelope: jest.fn() }));
 jest.mock('./pnrPreflight', () => ({ ...jest.requireActual('./pnrPreflight'), checkPnrPreflight: jest.fn() }));
 
-const artifactPath = 'Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql';
+const artifactPath = 'Fabric.Data/Migrations/SqlServer/20260918000002_ShadowLedgerAmountNumeric.sql';
 const artifact = readFileSync(resolve(__dirname, '..', '..', '..', artifactPath));
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 // Mirror the handler's fingerprint exactly, so a change to either side fails the test
 // rather than being masked by a stub.
 const columnsFingerprint = (columnType: string) => hashApprovalParameters({
   version: 1, scope: 'fabricdb-amount-columns',
-  rows: [{ column_name: 'Amount', column_type: columnType, not_null: false },
-    { column_name: 'BalanceAfter', column_type: columnType, not_null: false }],
+  rows: [{ column_name: 'Amount', column_type: columnType, not_null: true },
+    { column_name: 'BalanceAfter', column_type: columnType, not_null: true }],
 });
-const beforeColumns = columnsFingerprint('double precision');
+const beforeColumns = columnsFingerprint('float(53)');
 const afterColumns = columnsFingerprint('numeric(28,8)');
 const columnRows = (columnType: string) => [
-  { column_name: 'Amount', column_type: columnType, not_null: false },
-  { column_name: 'BalanceAfter', column_type: columnType, not_null: false }];
+  { column_name: 'Amount', column_type: columnType, not_null: true },
+  { column_name: 'BalanceAfter', column_type: columnType, not_null: true }];
 
 type QueryResult = { rows: Record<string, unknown>[] };
 function setup(execute = false, overrides: { receiptRow?: Record<string, unknown> | null; converted?: boolean } = {}) {
@@ -38,18 +38,18 @@ function setup(execute = false, overrides: { receiptRow?: Record<string, unknown
   jest.mocked(verifyApprovalEnvelope).mockResolvedValue({ allowed: true, acceptanceReceipt: { test: true } } as never);
   let converted = overrides.converted ?? false;
   const query = jest.fn(async (sql: string, _values?: unknown[]): Promise<QueryResult> => {
-    if (sql.includes('current_database()'))
-      return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
-    if (sql.includes("to_regclass('fabric_migration.receipts')"))
+    if (sql.includes('DB_NAME()'))
+      return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
+    if (sql.includes('receipt_table'))
       return { rows: [{ receipt_table: overrides.receiptRow === undefined ? null : 'fabric_migration.receipts' }] };
     if (sql.includes('FROM fabric_migration.receipts WHERE migration_id'))
       return { rows: overrides.receiptRow ? [overrides.receiptRow] : [] };
-    if (sql.includes('format_type')) {
-      const type = converted ? 'numeric(28,8)' : 'double precision';
-      return { rows: [{ column_name: 'Amount', column_type: type, not_null: false },
-        { column_name: 'BalanceAfter', column_type: type, not_null: false }] };
+    if (sql.startsWith('SELECT c.name AS column_name')) {
+      const type = converted ? 'numeric(28,8)' : 'float(53)';
+      return { rows: [{ column_name: 'Amount', column_type: type, not_null: true },
+        { column_name: 'BalanceAfter', column_type: type, not_null: true }] };
     }
-    if (sql.includes('ALTER TABLE public."ShadowLedgerEntries"')) converted = true;
+    if (sql.includes('ALTER TABLE fabric.ShadowLedgerEntries')) converted = true;
     return { rows: [] };
   });
   const release = jest.fn();
@@ -63,7 +63,7 @@ function setup(execute = false, overrides: { receiptRow?: Record<string, unknown
     reportFailure: jest.fn().mockResolvedValue(undefined),
   };
   const request: FabricAmountMigrationRequest = {
-    host: 'korenetprog.postgres.database.azure.com', database: 'korenet_fabric',
+    host: 'korenet-sql-san-prod.database.windows.net', database: 'KoreNetProd',
     migrationPath: artifactPath, migrationSha256: hash(artifact),
     sourceCommit: 'b'.repeat(40), expectedColumnsSha256: beforeColumns,
     correlationId: 'eaa74197-c4ce-4a8c-b911-65d46a48aa4a', idempotencyKey: 'test-amount-migration', execute,
@@ -85,7 +85,8 @@ describe('artifact pinning', () => {
   });
 
   test('rejects an artifact whose bytes differ from the pin', () => {
-    expect(() => fabricAmountMigrationBody(Buffer.from('BEGIN;\nSELECT 1;\nCOMMIT;'), FABRIC_AMOUNT_MIGRATION_SHA256))
+    expect(() => fabricAmountMigrationBody(
+      Buffer.from('BEGIN TRANSACTION;\nSELECT 1;\nCOMMIT TRANSACTION;'), FABRIC_AMOUNT_MIGRATION_SHA256))
       .toThrow('independently pinned version');
   });
 
@@ -94,7 +95,8 @@ describe('artifact pinning', () => {
   });
 
   test('refuses an artifact with the precision guard stripped', () => {
-    const stripped = Buffer.from(artifact.toString('utf8').replace(/DO \$\$[\s\S]*?END \$\$;\r?\n\r?\n/, ''));
+    const stripped = Buffer.from(artifact.toString('utf8')
+      .replace(/DECLARE @imprecise[\s\S]*?THROW 55000[^;]*;\r?\n\r?\n/, ''));
     expect(stripped.length).toBeLessThan(artifact.length);
     // The pinned digest refuses it before the guard check is reached; that ordering is the point.
     expect(() => fabricAmountMigrationBody(stripped, hash(stripped))).toThrow('independently pinned version');
@@ -102,18 +104,18 @@ describe('artifact pinning', () => {
 
   test('strips the reviewed transaction wrapper but keeps the guard and both conversions', () => {
     const body = fabricAmountMigrationBody(artifact, FABRIC_AMOUNT_MIGRATION_SHA256);
-    expect(body).not.toMatch(/^BEGIN;/);
-    expect(body).not.toMatch(/COMMIT;$/);
+    expect(body).not.toMatch(/^BEGIN TRANSACTION;/);
+    expect(body).not.toMatch(/COMMIT TRANSACTION;$/);
     expect(body).toContain('Refusing to convert');
-    expect(body).toContain('ALTER COLUMN "Amount" TYPE numeric(28,8)');
-    expect(body).toContain('ALTER COLUMN "BalanceAfter" TYPE numeric(28,8)');
+    expect(body).toContain('ALTER COLUMN Amount numeric(28,8)');
+    expect(body).toContain('ALTER COLUMN BalanceAfter numeric(28,8)');
   });
 
-  test('receipt scaffolding is idempotent and revokes public access', () => {
+  test('receipt scaffolding is idempotent and creates the receipt table and immutable trigger', () => {
     const statements = fabricAmountReceiptStatements().join('\n');
-    expect(statements).toContain('CREATE SCHEMA IF NOT EXISTS fabric_migration');
-    expect(statements).toContain('CREATE TABLE IF NOT EXISTS fabric_migration.receipts');
-    expect(statements).toContain('REVOKE ALL ON fabric_migration.receipts FROM PUBLIC');
+    expect(statements).toContain('CREATE SCHEMA fabric_migration');
+    expect(statements).toContain('CREATE TABLE fabric_migration.receipts');
+    expect(statements).toContain("OBJECT_ID(N'fabric_migration.receipts'");
     expect(statements).toContain('fabric_migration_receipts_immutable');
   });
 });
@@ -138,8 +140,8 @@ describe('dependency validation', () => {
 describe('request schema', () => {
   test.each([
     ['host', { host: 'localhost' }],
-    ['database', { database: 'postgres' }],
-    ['migrationPath', { migrationPath: 'Tools/runbook-executor/ledger-freeze.sql' }],
+    ['database', { database: 'master' }],
+    ['migrationPath', { migrationPath: 'Tools/runbook-executor/ledger-freeze.mssql.sql' }],
     ['sourceCommit', { sourceCommit: 'not-a-commit' }],
     ['unknown field', { injected: true }],
   ])('rejects an invalid %s', async (_label, patch) => {
@@ -232,7 +234,7 @@ describe('execution gate', () => {
   test('refuses a target that is not the approved Azure database', async () => {
     const { migration, request, approval, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database()')) return { rows: [{ database: 'korenet_fabric', server: 'elsewhere', tls: true }] };
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', server: 'elsewhere', tls: true }] };
       return { rows: [] };
     });
     await expect(migration.run(request, approval)).rejects.toThrow();
@@ -241,7 +243,7 @@ describe('execution gate', () => {
   test('refuses an untrusted TLS session', async () => {
     const { migration, request, approval, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database()')) return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: false }] };
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: false }] };
       return { rows: [] };
     });
     await expect(migration.run(request, approval)).rejects.toThrow();
@@ -255,9 +257,11 @@ describe('execution', () => {
     expect(result.status).toBe('APPLIED');
     const sql = query.mock.calls.map(call => String(call[0]));
     expect(sql).toContain('BEGIN ISOLATION LEVEL READ COMMITTED');
-    expect(sql.some(statement => statement.includes('pg_advisory_xact_lock(7140778'))).toBe(true);
-    expect(sql.some(statement => statement.includes('ACCESS EXCLUSIVE MODE'))).toBe(true);
-    const ddl = sql.findIndex(statement => statement.includes('ALTER COLUMN "Amount" TYPE numeric(28,8)'));
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('sp_getapplock'), ['fabric-amount-migration-7140778'],
+    );
+    expect(sql.some(statement => statement.includes('TABLOCKX'))).toBe(true);
+    const ddl = sql.findIndex(statement => statement.includes('ALTER COLUMN Amount numeric(28,8)'));
     const receipt = sql.findIndex(statement => statement.startsWith('INSERT INTO fabric_migration.receipts'));
     const commit = sql.indexOf('COMMIT');
     expect(ddl).toBeGreaterThan(-1);
@@ -289,10 +293,10 @@ describe('execution', () => {
     // The artifact runs but the columns come back unconverted, which is the shape of a
     // silently ineffective migration rather than a failed one.
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
-      if (sql.includes("to_regclass('fabric_migration.receipts')")) return { rows: [{ receipt_table: null }] };
-      if (sql.includes('format_type')) return { rows: columnRows('double precision') };
+      if (sql.includes('DB_NAME()'))
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
+      if (sql.includes('receipt_table')) return { rows: [{ receipt_table: null }] };
+      if (sql.includes('sys.columns')) return { rows: columnRows('float(53)') };
       return { rows: [] };
     });
     await expect(migration.run(request, approval)).rejects.toThrow();
@@ -303,10 +307,10 @@ describe('execution', () => {
   test('propagates the in-SQL precision guard as a rollback, not a partial apply', async () => {
     const { migration, request, approval, dependencies, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
-      if (sql.includes("to_regclass('fabric_migration.receipts')")) return { rows: [{ receipt_table: null }] };
-      if (sql.includes('format_type')) return { rows: columnRows('double precision') };
+      if (sql.includes('DB_NAME()'))
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
+      if (sql.includes('receipt_table')) return { rows: [{ receipt_table: null }] };
+      if (sql.includes('sys.columns')) return { rows: columnRows('float(53)') };
       if (sql.includes('Refusing to convert')) {
         const error = new Error('Refusing to convert: 1 ledger row(s)') as Error & { code: string };
         error.code = '55000';
@@ -325,12 +329,12 @@ describe('idempotency and reconciliation', () => {
       receiptRow: { parameters_sha256: '', receipt: { afterColumnsSha256: afterColumns } }, converted: true });
     const { hashApprovalParameters } = jest.requireActual('./approvalEnvelope');
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
-      if (sql.includes("to_regclass('fabric_migration.receipts')")) return { rows: [{ receipt_table: 'fabric_migration.receipts' }] };
+      if (sql.includes('DB_NAME()'))
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
+      if (sql.includes('receipt_table')) return { rows: [{ receipt_table: 'fabric_migration.receipts' }] };
       if (sql.includes('FROM fabric_migration.receipts WHERE migration_id'))
         return { rows: [{ parameters_sha256: hashApprovalParameters(request), receipt: { afterColumnsSha256: afterColumns } }] };
-      if (sql.includes('format_type')) return { rows: columnRows('numeric(28,8)') };
+      if (sql.includes('sys.columns')) return { rows: columnRows('numeric(28,8)') };
       return { rows: [] };
     });
     const result = await migration.run(request, approval);
@@ -341,9 +345,9 @@ describe('idempotency and reconciliation', () => {
   test('treats a conflicting existing receipt as UNKNOWN rather than replaying', async () => {
     const { migration, request, approval, dependencies, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
-      if (sql.includes("to_regclass('fabric_migration.receipts')")) return { rows: [{ receipt_table: 'fabric_migration.receipts' }] };
+      if (sql.includes('DB_NAME()'))
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
+      if (sql.includes('receipt_table')) return { rows: [{ receipt_table: 'fabric_migration.receipts' }] };
       if (sql.includes('FROM fabric_migration.receipts WHERE migration_id'))
         return { rows: [{ parameters_sha256: 'd'.repeat(64), receipt: { afterColumnsSha256: afterColumns } }] };
       return { rows: [] };

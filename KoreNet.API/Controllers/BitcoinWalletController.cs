@@ -7,7 +7,6 @@ using global::Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly IBitcoinWalletSyncService _walletSyncService;
         private readonly IBitcoinTransferReleaseService _transferReleaseService;
         private readonly IAuditTrail _auditTrail;
-
         public BitcoinWalletController(
             IBitcoinWalletSyncService walletSyncService,
             IBitcoinTransferReleaseService transferReleaseService,
@@ -56,17 +54,14 @@ namespace KoreNet.API.Controllers
                     syncType = request.SyncType,
                     timestamp = DateTime.UtcNow
                 });
-
                 var result = await _walletSyncService.PairBitcoinWalletAsync(
                     request.VaultId,
                     request.BitcoinAddress,
                     request.SyncType);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.Error });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -90,12 +85,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _walletSyncService.GetBitcoinWalletBalanceAsync(bitcoinAddress);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.Error });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -119,12 +112,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _walletSyncService.SyncWithLedgerNanoAsync(request.BitcoinAddress);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.Error });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -148,12 +139,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _walletSyncService.SyncWithExodusWalletAsync(request.BitcoinAddress);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.Error });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -183,17 +172,14 @@ namespace KoreNet.API.Controllers
                     fundingVaultId = request.FundingVaultId,
                     timestamp = DateTime.UtcNow
                 });
-
                 var result = await _walletSyncService.EnableContinualTopUpAsync(
                     request.BitcoinAddress,
                     request.TargetBalance,
                     request.FundingVaultId);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.Error });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -221,12 +207,10 @@ namespace KoreNet.API.Controllers
                     request.CurrentBalance,
                     request.TargetBalance,
                     request.FundingVaultId);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.Error });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -257,17 +241,14 @@ namespace KoreNet.API.Controllers
                     fromVaultId = request.FromVaultId,
                     timestamp = DateTime.UtcNow
                 });
-
                 var result = await _transferReleaseService.ExecuteT0TransferWithReleaseWorkflowAsync(
                     request.ToAddress,
                     request.AmountBTC,
                     request.FromVaultId);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.Error });
                 }
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -413,29 +394,24 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "BitcoinWallet", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "BitcoinWallet");
 }
-
     public class PairBitcoinWalletRequest
     {
         public string VaultId { get; set; }
         public string BitcoinAddress { get; set; }
         public WalletSyncType SyncType { get; set; } = WalletSyncType.Both;
     }
-
     public class SyncWalletRequest
     {
         public string BitcoinAddress { get; set; }
     }
-
     public class EnableTopUpRequest
     {
         public string BitcoinAddress { get; set; }
         public double TargetBalance { get; set; }
         public string FundingVaultId { get; set; }
     }
-
     public class ExecuteTopUpRequest
     {
         public string BitcoinAddress { get; set; }
@@ -443,7 +419,6 @@ namespace KoreNet.API.Controllers
         public double TargetBalance { get; set; }
         public string FundingVaultId { get; set; }
     }
-
     public class T0TransferRequest
     {
         public string ToAddress { get; set; }

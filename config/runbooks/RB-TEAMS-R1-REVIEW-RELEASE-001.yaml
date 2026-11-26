@@ -76,8 +76,8 @@ databaseEvidence:
   oauthObservationDate: "2026-09-15"
 
 migrations:
-  - Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql
-baseSchemaPrerequisite: Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql
+  - Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql
+baseSchemaPrerequisite: Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql
 
 implementation:
   executionPath: in-process-teams-r1-review-release

@@ -4,6 +4,7 @@ using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
 using KoreNet.Common.Persistence;
+using System.Data.Common;
 using System.Net.Http.Json;
 
 namespace FinancialDataProviders.Module.Services;
@@ -51,7 +52,7 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
+        // Query transaction store via Fabric (Azure SQL)
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
@@ -62,16 +63,16 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                                FROM fabric.transactions
+                                FROM transactions
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                ";
+                                LIMIT 1", null, "korenet_persistence");
             cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -184,10 +185,10 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT TOP 1 uetr FROM fabric.transactions WHERE kore_id = @koreId ";
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))

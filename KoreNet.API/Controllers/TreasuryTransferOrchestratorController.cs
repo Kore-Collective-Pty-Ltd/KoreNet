@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +10,6 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services.TreasuryTransfer;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<TreasuryTransferOrchestratorController> _logger;
         private readonly ITreasuryTransferOrchestrator _orchestrator;
         private readonly IAuditTrail _auditTrail;
-
         public TreasuryTransferOrchestratorController(
             ILogger<TreasuryTransferOrchestratorController> logger,
             ITreasuryTransferOrchestrator orchestrator,
@@ -50,6 +49,7 @@ namespace KoreNet.API.Controllers
         /// <param name="request">Treasury transfer request with all required parameters</param>
         /// <param name="ct">Cancellation token</param>
         /// <returns>Execution receipt with transfer details and status</returns>
+        [RequireWebhookSignature]
         [HttpPost("execute")]
         [ProducesResponseType(typeof(TreasuryTransferExecutionReceipt), 200)]
         [ProducesResponseType(typeof(TreasuryTransferExecutionReceipt), 400)]
@@ -63,7 +63,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "TreasuryTransferOrchestratorController: Execute request received for {BankName} -> {BeneficiaryBank}",
                     request.IssuingBankName, request.Beneficiary?.BankName);
-
                 await _auditTrail.LogAsync("TreasuryTransferAPI.ExecuteRequested", new
                 {
                     request.IssuingBankName,
@@ -74,9 +73,7 @@ namespace KoreNet.API.Controllers
                     RequestedBy = request.RequestedBy ?? "API",
                     Timestamp = DateTime.UtcNow
                 });
-
                 var receipt = await _orchestrator.ExecuteTransferAsync(request, ct);
-
                 if (receipt.Success)
                 {
                     _logger.LogInformation(
@@ -110,6 +107,7 @@ namespace KoreNet.API.Controllers
         /// <param name="request">Treasury transfer request to validate</param>
         /// <param name="ct">Cancellation token</param>
         /// <returns>Validation result with errors, warnings, and determined rail</returns>
+        [RequireWebhookSignature]
         [HttpPost("validate")]
         [ProducesResponseType(typeof(TreasuryTransferValidationResult), 200)]
         [ProducesResponseType(500)]
@@ -122,7 +120,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "TreasuryTransferOrchestratorController: Validate request received for {BankName}",
                     request.IssuingBankName);
-
                 await _auditTrail.LogAsync("TreasuryTransferAPI.ValidateRequested", new
                 {
                     request.IssuingBankName,
@@ -130,13 +127,10 @@ namespace KoreNet.API.Controllers
                     request.Currency,
                     Timestamp = DateTime.UtcNow
                 });
-
                 var result = await _orchestrator.ValidateTransferAsync(request, ct);
-
                 _logger.LogInformation(
                     "TreasuryTransferOrchestratorController: Validation completed. IsValid: {IsValid}, Rail: {Rail}",
                     result.IsValid, result.DeterminedRail);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -170,15 +164,12 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "TreasuryTransferOrchestratorController: Status request for {TransferId}",
                     id);
-
                 var status = await _orchestrator.GetTransferStatusAsync(id, ct);
-
                 if (status.Status == TreasuryTransferStatus.FAILED &&
                     status.ErrorMessage?.Contains("not found") == true)
                 {
                     return NotFound(new { error = $"Transfer {id} not found" });
                 }
-
                 return Ok(status);
             }
             catch (Exception ex)
@@ -208,7 +199,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "TreasuryTransferOrchestratorController: KRPT trigger received {TriggerId}",
                     trigger.TriggerId);
-
                 await _auditTrail.LogAsync("TreasuryTransferAPI.KRPTTriggerReceived", new
                 {
                     trigger.TriggerId,
@@ -216,14 +206,11 @@ namespace KoreNet.API.Controllers
                     trigger.SignerId,
                     Timestamp = DateTime.UtcNow
                 });
-
                 var receipt = await _orchestrator.ProcessKRPTTriggerAsync(trigger, ct);
-
                 if (receipt.ErrorMessage?.Contains("LICK authentication failed") == true)
                 {
                     return Unauthorized(receipt);
                 }
-
                 if (receipt.Success)
                 {
                     return Ok(receipt);
@@ -264,10 +251,8 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "TreasuryTransferOrchestratorController: Ops Note request for {BankName}",
                     request.IssuingBankName);
-
                 // First validate the request
                 var validationResult = await _orchestrator.ValidateTransferAsync(request, ct);
-
                 if (!validationResult.IsValid)
                 {
                     return BadRequest(new
@@ -276,7 +261,6 @@ namespace KoreNet.API.Controllers
                         errors = validationResult.Errors
                     });
                 }
-
                 // Build instruction for ops note generation
                 var instruction = new TreasuryTransferInstruction
                 {
@@ -298,17 +282,14 @@ namespace KoreNet.API.Controllers
                     ExecutionProfile = request.ExecutionProfile,
                     RequestedBy = request.RequestedBy ?? "API"
                 };
-
                 // Use the connector factory to get the appropriate connector
                 var connectorFactory = HttpContext.RequestServices.GetService<IBankTreasuryConnectorFactory>();
                 if (connectorFactory == null)
                 {
                     return StatusCode(500, new { error = "Connector factory not available" });
                 }
-
                 var connector = connectorFactory.GetConnector(request.IssuingBankName);
                 var opsNote = await connector.GenerateOpsNoteAsync(instruction, ct);
-
                 await _auditTrail.LogAsync("TreasuryTransferAPI.OpsNoteGenerated", new
                 {
                     opsNote.NoteId,
@@ -318,7 +299,6 @@ namespace KoreNet.API.Controllers
                     opsNote.RecommendedRail,
                     Timestamp = DateTime.UtcNow
                 });
-
                 return Ok(opsNote);
             }
             catch (Exception ex)
@@ -379,7 +359,6 @@ namespace KoreNet.API.Controllers
                     }
                 }
             };
-
             return Ok(profiles);
         }
         /// <summary>
@@ -418,7 +397,6 @@ namespace KoreNet.API.Controllers
                     UseCase = "Cross-border transfers or when domestic clearing is not available"
                 }
             };
-
             return Ok(rails);
         }
         /// <summary>
@@ -450,7 +428,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "TreasuryTransferOrchestrator", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TreasuryTransferOrchestrator");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -540,6 +518,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

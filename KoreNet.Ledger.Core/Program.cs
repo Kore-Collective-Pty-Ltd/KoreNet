@@ -1,4 +1,3 @@
-using Fabric.Data;
 using KoreNet.Ledger.Core.Data;
 using KoreNet.Ledger.Core.Data.Repositories;
 using KoreNet.Ledger.Core.Interfaces;
@@ -7,6 +6,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -21,19 +21,12 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-// Ledger persistence — all data access via the shared Fabric data layer
-// (SQL Server). LedgerDbContext is the module's facade over FabricDbContext;
-// its API surface is preserved for repositories, health checks and consumers.
-builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddDbContext<LedgerDbContext>(options =>
 {
-    var connectionString = DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration)
-        ?? builder.Configuration.GetConnectionString("LedgerDb")
-        ?? Environment.GetEnvironmentVariable("LEDGER_DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[DB-CONNECTION] FabricDb connection string not found. " +
-            "Set ConnectionStrings:FabricDb in appsettings, or FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING env var.");
-    options.UseSqlServer(connectionString);
+    var connectionString = builder.Configuration.GetConnectionString("LedgerDb") 
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__LedgerDb")
+        ?? Environment.GetEnvironmentVariable("LEDGER_DB_CONNECTION_STRING");
+    options.UseKoreDb(connectionString);
 });
 
 builder.Services.AddScoped<ILedgerRepository, LedgerRepository>();

@@ -18,7 +18,6 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Models;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -50,21 +49,17 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
-
         private const string VERSION = "7.7.7";
-
         private static readonly string[] REGULATORY_SOURCES = new[]
         {
             "SARB", "OFAC", "ECB", "FED", "OCC"
         };
-
         private static readonly string[] BANK_DATASTORES = new[]
         {
             "FNB", "ABSA", "CAPITEC", "DEUTSCHE", "ABN_AMRO",
             "JPM", "CITI", "INVESTEC", "BOC", "HSBC", "BARCLAYS",
             "STANDARD_BANK", "NEDBANK", "WELLS_FARGO"
         };
-
         private static readonly Dictionary<string, string> SOURCE_NAMES = new()
         {
             { "SARB", "South African Reserve Bank" },
@@ -87,7 +82,6 @@ namespace KoreNet.API.Controllers
             { "WELLS_FARGO", "Wells Fargo" },
             { "OCC", "Office of the Comptroller of the Currency" }
         };
-
         public GlobalRestrictionImportController(
             ILogger<GlobalRestrictionImportController> logger,
             IAuditTrail auditTrail,
@@ -118,11 +112,9 @@ namespace KoreNet.API.Controllers
             var rawOperationId = request?.OperationId ?? $"GRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var operationId = rawOperationId.Length > 32 ? rawOperationId[..32] : rawOperationId;
             var requestedBy = request?.RequestedBy ?? "system";
-
             _logger.LogInformation(
                 "GLOBAL_RESTRICTION_IMPORT: Starting operation {OperationId} - RequestedBy: {RequestedBy}",
                 operationId, requestedBy);
-
             await _auditTrail.LogAsync("GlobalRestrictionImportStarted", new
             {
                 operationId,
@@ -131,7 +123,6 @@ namespace KoreNet.API.Controllers
                 dataSources = request?.DataSources ?? GetAllDataSources(),
                 scope = request?.Scope ?? "GLOBAL"
             });
-
             var result = new GlobalRestrictionImportResult
             {
                 OperationId = operationId,
@@ -140,17 +131,14 @@ namespace KoreNet.API.Controllers
                 RequestedBy = requestedBy,
                 SourceResults = new List<DataSourceImportResult>()
             };
-
             var dataSources = request?.DataSources ?? GetAllDataSources();
             var parallelOptions = new ParallelOptions
             {
                 MaxDegreeOfParallelism = request?.ParallelConcurrency ?? 30,
                 CancellationToken = ct
             };
-
             var sourceResults = new System.Collections.Concurrent.ConcurrentBag<DataSourceImportResult>();
             int totalRestrictionsImported = 0;
-
             // Import from all sources in parallel
             await Parallel.ForEachAsync(dataSources, parallelOptions, async (source, token) =>
             {
@@ -158,7 +146,6 @@ namespace KoreNet.API.Controllers
                 sourceResults.Add(sourceResult);
             });
             totalRestrictionsImported = sourceResults.Sum(r => r.RestrictionsImported);
-
             result.SourceResults = new List<DataSourceImportResult>(sourceResults);
             result.TotalRestrictionsImported = totalRestrictionsImported;
             result.TotalSourcesProcessed = result.SourceResults.Count;
@@ -167,13 +154,11 @@ namespace KoreNet.API.Controllers
             result.CompletedAt = DateTime.UtcNow;
             result.DurationMs = (long)(result.CompletedAt.Value - result.StartedAt).TotalMilliseconds;
             result.Status = result.FailedSources == 0 ? "COMPLETED" : (result.SuccessfulSources > 0 ? "PARTIAL" : "FAILED");
-
             // Generate confirmation hash
             var hashInput = $"{operationId}|{result.TotalRestrictionsImported}|{result.CompletedAt:O}";
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(hashInput));
             result.ConfirmationHash = Convert.ToHexString(hashBytes);
-
             await _auditTrail.LogAsync("GlobalRestrictionImportCompleted", new
             {
                 operationId,
@@ -186,13 +171,11 @@ namespace KoreNet.API.Controllers
                 confirmationHash = result.ConfirmationHash,
                 timestamp = DateTime.UtcNow
             });
-
             _logger.LogInformation(
                 "GLOBAL_RESTRICTION_IMPORT: Completed {OperationId} - Status: {Status}, " +
                 "Restrictions: {Count}, Sources: {Sources}/{Total}, Duration: {Duration}ms",
                 operationId, result.Status, result.TotalRestrictionsImported,
                 result.SuccessfulSources, result.TotalSourcesProcessed, result.DurationMs);
-
             return result.Status switch
             {
                 "COMPLETED" => Ok(result),
@@ -212,13 +195,10 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             var operationId = request?.OperationId ?? $"SRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-
             _logger.LogInformation(
                 "SOURCE_RESTRICTION_IMPORT: Starting import from {Source} - OperationId: {OperationId}",
                 source, operationId);
-
             var result = await ImportFromSourceAsync(source.ToUpperInvariant(), operationId, ct);
-
             return result.Success ? Ok(result) : StatusCode(503, result);
         }
         /// <summary>
@@ -247,7 +227,6 @@ namespace KoreNet.API.Controllers
         {
             return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
-
         private List<string> GetAllDataSources()
         {
             var sources = new List<string>();
@@ -255,7 +234,6 @@ namespace KoreNet.API.Controllers
             sources.AddRange(BANK_DATASTORES);
             return sources;
         }
-
         private async Task<DataSourceImportResult> ImportFromSourceAsync(
             string source,
             string operationId,
@@ -267,14 +245,11 @@ namespace KoreNet.API.Controllers
                 SourceName = SOURCE_NAMES.GetValueOrDefault(source, source),
                 StartedAt = DateTime.UtcNow
             };
-
             try
             {
                 var httpClient = _httpClientFactory.CreateClient("RestrictionImport");
-                
                 // Determine endpoint based on source type
                 var endpoint = GetSourceEndpoint(source);
-                
                 // Build request
                 var requestBody = new
                 {
@@ -284,17 +259,14 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow,
                     scope = "ALL"
                 };
-
                 // Make API call to fetch restrictions from source
                 var response = await httpClient.PostAsJsonAsync(
                     $"{endpoint}/api/restrictions/fetch",
                     requestBody,
                     ct);
-
                 if (response.IsSuccessStatusCode)
                 {
                     var fetchResult = await response.Content.ReadFromJsonAsync<RestrictionFetchResponse>(ct);
-                    
                     result.Success = true;
                     result.RestrictionsImported = fetchResult?.Restrictions?.Count ?? 0;
                     result.Restrictions = fetchResult?.Restrictions ?? new List<ImportedRestriction>();
@@ -307,7 +279,6 @@ namespace KoreNet.API.Controllers
                     result.Restrictions = new List<ImportedRestriction>();
                     result.Error = $"Upstream source returned HTTP {(int)response.StatusCode}";
                     result.Message = $"Restriction import failed for {source}: upstream source returned HTTP {(int)response.StatusCode}";
-
                     _logger.LogWarning(
                         "RESTRICTION_IMPORT: Source {Source} returned HTTP {StatusCode}",
                         source,
@@ -321,7 +292,6 @@ namespace KoreNet.API.Controllers
                 result.Restrictions = new List<ImportedRestriction>();
                 result.Error = ex.Message;
                 result.Message = $"Restriction import failed for {source}: source unavailable";
-                
                 _logger.LogWarning(
                     "RESTRICTION_IMPORT: Source {Source} unavailable - {Error}",
                     source, ex.Message);
@@ -332,29 +302,23 @@ namespace KoreNet.API.Controllers
                 result.RestrictionsImported = 0;
                 result.Error = ex.Message;
                 result.Message = $"Failed to import from {source}: {ex.Message}";
-                
                 _logger.LogError(ex,
                     "RESTRICTION_IMPORT: Failed to import from {Source}",
                     source);
             }
-
             result.CompletedAt = DateTime.UtcNow;
             result.DurationMs = (long)(result.CompletedAt.Value - result.StartedAt).TotalMilliseconds;
-
             return result;
         }
-
         private string GetSourceEndpoint(string source)
         {
             // Get endpoint from configuration or use default
             var configKey = $"RestrictionImport:{source}Endpoint";
             var endpoint = _configuration[configKey];
-
             if (!string.IsNullOrEmpty(endpoint))
             {
                 return endpoint;
             }
-
             // Default endpoints based on source type
             return source switch
             {
@@ -475,7 +439,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "GlobalRestrictionImport");
         /// <summary>
         /// Health.
         /// </summary>
@@ -490,11 +454,8 @@ namespace KoreNet.API.Controllers
         {
             return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
-
 }
-
     #region Request/Response Models
-
     public class GlobalRestrictionImportRequest
     {
         public string? OperationId { get; set; }
@@ -506,13 +467,11 @@ namespace KoreNet.API.Controllers
         public List<string>? LickVariants { get; set; }
         public int ParallelConcurrency { get; set; } = 30;
     }
-
     public class SourceImportRequest
     {
         public string? OperationId { get; set; }
         public string? RequestedBy { get; set; }
     }
-
     public class GlobalRestrictionImportResult
     {
         public string OperationId { get; set; } = string.Empty;
@@ -528,7 +487,6 @@ namespace KoreNet.API.Controllers
         public List<DataSourceImportResult> SourceResults { get; set; } = new();
         public string? ConfirmationHash { get; set; }
     }
-
     public class DataSourceImportResult
     {
         public string Source { get; set; } = string.Empty;
@@ -542,7 +500,6 @@ namespace KoreNet.API.Controllers
         public DateTime? CompletedAt { get; set; }
         public long DurationMs { get; set; }
     }
-
     public class ImportedRestriction
     {
         public string Id { get; set; } = string.Empty;
@@ -554,23 +511,18 @@ namespace KoreNet.API.Controllers
         public DateTime? ExpiresAt { get; set; }
         public string? Status { get; set; }
     }
-
     public class RestrictionFetchResponse
     {
         public bool Success { get; set; }
         public List<ImportedRestriction>? Restrictions { get; set; }
         public string? Message { get; set; }
     }
-
     public class DataSourcesResponse
     {
         public string[] RegulatorySources { get; set; } = Array.Empty<string>();
         public string[] BankDatastores { get; set; } = Array.Empty<string>();
         public List<string> AllSources { get; set; } = new();
         public Dictionary<string, string> SourceDetails { get; set; } = new();
-    
-
-
     }
 #endregion
 }

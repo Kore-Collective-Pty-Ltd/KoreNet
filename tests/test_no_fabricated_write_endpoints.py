@@ -69,8 +69,17 @@ FAIL_CLOSED_ROUTES = {
         "/api/v1/ops/settle",
         "/api/v1/ops/escrow",
         "/api/v1/ops/deploy",
-        "/api/v1/ops/reconcile",
     ],
+}
+
+# Routes G-P0-016 named that have since been wired to a real backend (#8224).
+# They must forward to that backend and return its answer verbatim, never a
+# locally synthesised result.
+UPSTREAM_PROXY_ROUTES = {
+    "/api/v1/ops/reconcile": (
+        "services/command-dashboard/operations.py",
+        "/api/koreledger/reconcile",
+    ),
 }
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -204,8 +213,7 @@ def test_write_handlers_mint_no_financial_identifiers(audit):
 
     assert len(offenders) <= MINTED_IDENTIFIER_BASELINE, (
         f"{len(offenders)} minted financial identifier(s); baseline is "
-        f"{MINTED_IDENTIFIER_BASELINE} and may only decrease:\n"
-        + "\n".join(offenders)
+        f"{MINTED_IDENTIFIER_BASELINE} and may only decrease:\n" + "\n".join(offenders)
     )
 
 
@@ -263,9 +271,7 @@ def test_portal_refusal_handlers_execute_without_backends(
 ):
     """Execute only the handler AST, never portal startup or network integrations."""
     tree, _ = _parse(REPO_ROOT / portal)
-    handlers = [
-        node for node, path in _write_handlers(tree, audit) if path == route
-    ]
+    handlers = [node for node, path in _write_handlers(tree, audit) if path == route]
     assert len(handlers) == 1, f"expected exactly one handler for {portal}:{route}"
     handler = handlers[0]
     handler.decorator_list = []
@@ -279,12 +285,21 @@ def test_portal_refusal_handlers_execute_without_backends(
     isolated = ast.Module(body=[handler], type_ignores=[])
     exec(compile(isolated, str(REPO_ROOT / portal), "exec"), namespace)
     arguments = (
-        ["settlement-expert", "compliance-officer", "blockchain-analyst",
-         "risk-manager", "operations-lead", "fraud-detective", "unknown"]
+        [
+            "settlement-expert",
+            "compliance-officer",
+            "blockchain-analyst",
+            "risk-manager",
+            "operations-lead",
+            "fraud-detective",
+            "unknown",
+        ]
         if "<persona>" in route
-        else ["release-escrow", "force-settlement", "compliance-check"]
-        if "<action>" in route
-        else [None]
+        else (
+            ["release-escrow", "force-settlement", "compliance-check"]
+            if "<action>" in route
+            else [None]
+        )
     )
     for argument in arguments:
         payload, status = (
@@ -299,7 +314,59 @@ def test_portal_refusal_handlers_execute_without_backends(
         assert payload.get("success") is not True
         assert payload.get("valid") is not True
         assert not {
-            "transaction_id", "transaction_hash", "uetr", "contract_address",
-            "lick_signature", "validation_results", "predictions", "confidence",
-            "risk_score", "validations", "modules_executed", "ai_insights",
+            "transaction_id",
+            "transaction_hash",
+            "uetr",
+            "contract_address",
+            "lick_signature",
+            "validation_results",
+            "predictions",
+            "confidence",
+            "risk_score",
+            "validations",
+            "modules_executed",
+            "ai_insights",
         }.intersection(payload)
+
+
+@pytest.mark.parametrize("route", sorted(UPSTREAM_PROXY_ROUTES))
+def test_proxied_routes_return_only_the_upstream_answer(audit, route):
+    """A route moved off the refusal guard must be a pure upstream pass-through."""
+    rel, upstream = UPSTREAM_PROXY_ROUTES[route]
+    tree, _ = _parse(REPO_ROOT / rel)
+    handlers = [node for node, path in _write_handlers(tree, audit) if path == route]
+    assert len(handlers) == 1, f"expected exactly one handler for {rel}:{route}"
+    handler = handlers[0]
+    handler.decorator_list = []
+
+    calls = []
+    sentinel = object()
+
+    class _Request:
+        @staticmethod
+        def get_json(silent=False):
+            return {"scope": "CORE:KORE"}
+
+    def proxy_json(method, path, body=None, **_):
+        calls.append((method, path, body))
+        return sentinel
+
+    namespace = {
+        "__builtins__": {"str": str},
+        "request": _Request,
+        "proxy_json": proxy_json,
+        "Response": object,
+    }
+    isolated = ast.Module(body=[handler], type_ignores=[])
+    exec(compile(isolated, str(REPO_ROOT / rel), "exec"), namespace)
+
+    assert namespace[handler.name]() is sentinel
+    assert calls == [
+        ("POST", upstream, {"sourceLedger": "CORE", "targetLedger": "KORE"})
+    ]
+
+    # The dashboard's synthetic-ops refusal must exempt only this exact path.
+    app_source = (REPO_ROOT / "services/command-dashboard/app.py").read_text(
+        encoding="utf-8-sig"
+    )
+    assert f'request.path != "{route}"' in app_source

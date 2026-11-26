@@ -9,7 +9,6 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -25,7 +24,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<FnbEWalletController> _logger;
         private readonly IFnbEWalletService _ewalletService;
-
         public FnbEWalletController(
             ILogger<FnbEWalletController> logger,
             IFnbEWalletService ewalletService,
@@ -66,7 +64,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "FNB eWallet request: {Amount} ZAR to {Cellphone}, Reference: {Reference}",
                 request.Amount, request.Cellphone, request.Reference);
-
             if (string.IsNullOrEmpty(request.Cellphone))
             {
                 return BadRequest(new FnbEWalletResult
@@ -75,7 +72,6 @@ namespace KoreNet.API.Controllers
                     Message = "Cellphone number is required"
                 });
             }
-
             if (request.Amount <= 0)
             {
                 return BadRequest(new FnbEWalletResult
@@ -84,9 +80,7 @@ namespace KoreNet.API.Controllers
                     Message = "Amount must be greater than 0"
                 });
             }
-
             var result = await _ewalletService.SendEWalletAsync(request, ct);
-
             if (result.Success)
             {
                 return Ok(result);
@@ -110,9 +104,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("Checking eWallet status: {OperationId}", operationId);
-
             var result = await _ewalletService.CheckStatusAsync(operationId, ct);
-
             if (result.Success)
             {
                 return Ok(result);
@@ -140,9 +132,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("Cancelling eWallet: {OperationId}", operationId);
-
             var result = await _ewalletService.CancelEWalletAsync(operationId, ct);
-
             if (result.Success)
             {
                 return Ok(result);
@@ -181,7 +171,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "FnbEWallet", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "FnbEWallet");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -338,7 +328,5 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
 }
-
 }
