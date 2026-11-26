@@ -24,9 +24,15 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
     && chmod +x /tmp/dotnet-install.sh \
-    && /tmp/dotnet-install.sh --channel 9.0 --install-dir /usr/share/dotnet \
+    && /tmp/dotnet-install.sh --channel 10.0 --install-dir /usr/share/dotnet \
     && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet \
     && rm /tmp/dotnet-install.sh
+
+# Preinstall dotnet-ef matching the fleet's EF Core version. The runner's
+# runtime 'dotnet tool install' resolves a package missing
+# DotnetToolSettings.xml and fails, crashlooping the pod.
+RUN dotnet tool install --global dotnet-ef --version 10.0.3 \
+    && ln -s /root/.dotnet/tools/dotnet-ef /usr/local/bin/dotnet-ef
 
 RUN pip install --no-cache-dir \
     psycopg2-binary \
