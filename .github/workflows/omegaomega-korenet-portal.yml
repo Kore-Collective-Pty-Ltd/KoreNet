@@ -41,8 +41,14 @@ jobs:
         run: dotnet build OmegaOmega.KoreNet.sln --configuration Release --no-restore
       - name: Test
         working-directory: OmegaOmega.KoreNet.PortalModule
-        run: dotnet test tests/OmegaOmega.KoreNet.Tests/OmegaOmega.KoreNet.Tests.csproj --configuration Release --no-build
-        continue-on-error: true
+        run: dotnet test tests/OmegaOmega.KoreNet.Tests/OmegaOmega.KoreNet.Tests.csproj --configuration Release --no-build --logger 'trx;LogFileName=omega-portal-tests.trx' --results-directory "$RUNNER_TEMP/omega-test-results"
+      - name: Retain portal test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-portal-tests-${{ github.sha }}
+          path: ${{ runner.temp }}/omega-test-results/*.trx
+          if-no-files-found: warn
 
   docker-build-and-push:
     needs: build-and-test
@@ -127,3 +133,51 @@ jobs:
             jq -e '.capabilityId == "OMEGA-A17" and .operational == true and
               (.evidenceDigest | test("^[a-fA-F0-9]{64}$"))' >/dev/null
           echo "Verified Omega Infinity Prime on $expected_image"
+
+          # Retain release-specific observations, not a self-issued certificate.
+          digest=$(az acr repository show --name korenetsacr \
+            --image "omegaomega-korenet-portal:$GITHUB_SHA" --query digest -o tsv)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/omega-release-evidence"
+          jq -n --arg sourceSha "$GITHUB_SHA" --arg image "$actual_image" \
+            --arg registryDigest "$digest" --arg runId "$GITHUB_RUN_ID" \
+            --arg observedAt "$(date -u +%FT%TZ)" \
+            '{sourceSha:$sourceSha,image:$image,registryDigest:$registryDigest,runId:$runId,observedAt:$observedAt,namespace:"korenet",deployment:"omegaomega-korenet-portal",rolloutObserved:true,healthProbePassed:true,omegaA17ProbePassed:true,independentCertification:false}' \
+            > "$RUNNER_TEMP/omega-release-evidence/deployment-receipt.json"
+      - name: Retain deployment receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-portal-deployment-${{ github.sha }}
+          path: ${{ runner.temp }}/omega-release-evidence/deployment-receipt.json
+          if-no-files-found: error
+
+  capture-endstate-evidence:
+    needs: deploy-to-aks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Capture read-only end-state observations
+        run: |
+          python -m pip install pyyaml
+          python Scripts/build_omega_capability_certification.py --capture
+      - name: Retain canonical evidence outputs for independent review
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-endstate-observations-${{ github.sha }}
+          path: |
+            config/supernodes/omega-endstate-evidence.v1.json
+            config/supernodes/omega-capability-certification.v1.json
+            docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md
+          if-no-files-found: error
