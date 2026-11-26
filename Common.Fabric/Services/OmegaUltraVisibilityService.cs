@@ -467,7 +467,10 @@ namespace Common.Fabric.Services
             // This would use gRPC calls to Fabric.Data services
             var positions = new List<OmegaUltraPosition>();
 
-            // Sample positions representing KoreNet ecosystem
+            // W23-NONPY truthNote: the tuples below are hardcoded SAMPLE
+            // positions, not queried ledger/vault state. Their claim fields
+            // are UNCONFIRMED — no spendable/visible-reconciled/broadcast
+            // evidence exists for these synthetic rows.
             var samplePositions = new[]
             {
                 // Fiat positions
@@ -502,12 +505,12 @@ namespace Common.Fabric.Services
                     Amount = amount,
                     AvailableBalance = amount,
                     PendingBalance = 0m,
-                    ApoState = "SPENDABLE",
-                    VisibilityStatus = "VISIBLE_RECONCILED",
+                    ApoState = "UNCONFIRMED",
+                    VisibilityStatus = "UNCONFIRMED",
                     RequiresAction = false,
                     LastUpdated = DateTime.UtcNow,
                     LastReconciled = DateTime.UtcNow.AddHours(-1),
-                    UllBroadcastStatus = "BROADCASTED",
+                    UllBroadcastStatus = "UNCONFIRMED",
                     Metadata = new Dictionary<string, string>
                     {
                         ["tier"] = "Omega Ultra",

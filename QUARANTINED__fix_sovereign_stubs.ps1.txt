@@ -1,4 +1,14 @@
 
+# ============================================================================
+# QUARANTINED (W23-NONPY, wave-23 truth remediation) — DO NOT EXECUTE.
+# This script injects hardcoded fabricated claim literals into C# controllers,
+# including apoState = "SPENDABLE" and pipeline = "VISIBLE->DEPENDABLE->
+# AVAILABLE->SPENDABLE" stub responses. It is a re-fabrication vector: running
+# it would re-assert unverified financial state across the API surface.
+# Renamed to QUARANTINED__fix_sovereign_stubs.ps1.txt so it cannot run.
+# Retained for historical reference only. See docs/omega-master-directive/fleet/W23-NONPY.md
+# ============================================================================
+
 # Fix sovereign stack stub methods - replace hardcoded bodies with real service calls
 # Runs across all controllers that have IUniversalLickService injected
 
