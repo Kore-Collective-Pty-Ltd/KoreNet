@@ -17,9 +17,19 @@
         "accountName": "ABN AMRO EUR Nostro (KoreNet-held)",
         "accountType": "NOSTRO"
       },
+      "48725690123401": {
+        "vaultId": "ABNANL2A-TENANT-ACC-ABN-NOSTRO-EUR",
+        "accountName": "ABN AMRO Settlement/Nostro EUR (SOV-ABNANL2A-SETTLEMENT-EUR)",
+        "accountType": "NOSTRO"
+      },
       "KORE-FUNDING-EUR": {
         "vaultId": "ABNANL2A-TENANT-ACC-KORE-FUNDING-EUR",
         "accountName": "KoreNet Settlement Funding EUR",
+        "accountType": "TREASURY"
+      },
+      "487256901234": {
+        "vaultId": "ABNANL2A-TENANT-ACC-KORE-FUNDING-EUR",
+        "accountName": "ABN AMRO Treasury Corridor EUR (SOV-ABNANL2A-487256901234)",
         "accountType": "TREASURY"
       },
       "DE44503240003000031952": {
