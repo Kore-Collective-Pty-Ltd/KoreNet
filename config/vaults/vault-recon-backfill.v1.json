@@ -643,7 +643,7 @@
       "alsoSeenIn": []
     },
     {
-      "id": "OMEGA777-NOSTRO-TYMEZAJJ-ZAR",
+      "id": "OMEGA777-NOSTRO-CBZAZAJJ-ZAR",
       "vaultName": "TymeBank OMEGA777 nostro vault",
       "vaultType": 1,
       "currency": "ZAR",
@@ -656,7 +656,7 @@
       "alsoSeenIn": []
     },
     {
-      "id": "OMEGA777-NOSTRO-ZERBZAJJ-ZAR",
+      "id": "OMEGA777-NOSTRO-ZERMZAJJ-ZAR",
       "vaultName": "Bank Zero OMEGA777 nostro vault",
       "vaultType": 1,
       "currency": "ZAR",
@@ -1086,5 +1086,5 @@
     }
   ],
   "skipped": [],
-  "vaultsSha256": "80f56511cc8d5bdaf945d5e40da03a48f2589e359746b3fdc696795a91398e6a"
+  "vaultsSha256": "95defae1dedbb4e94ec1d072d5ccaa5665328f81ac144fa754c287109cb10caf"
 }

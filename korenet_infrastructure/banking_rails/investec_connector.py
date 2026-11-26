@@ -321,10 +321,11 @@ class InvestecConnector(BankingRailConnector):
             },
             timeout=10,
             basic_auth=(self._client_id, self._client_secret),
-            # The token endpoint rejects the x-api-key header outright
-            # (verified live 2026-10-10: Basic-only returns 200; any
-            # x-api-key header value returns 401/403 by egress).
-            include_api_key=False,
+            # Investec issues a token for Basic-only requests, but that
+            # token carries no API-key entitlement and 401s on every
+            # /za/* call. x-api-key is required HERE (per Investec docs)
+            # to bind the token to the entitled account set.
+            include_api_key=True,
         )
         if not result["ok"]:
             raise ConnectionError(
