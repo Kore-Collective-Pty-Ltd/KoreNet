@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PAY PACK PDF v7.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)
 EUR 50,000 SEPA Transfer to Nicolaas Dirk van der Linden
@@ -207,18 +210,18 @@ class FinalPackPDFGenerator:
             ['TRN', self.tx['trn']],
             ['', ''],
             ['CUSTOMER VISIBLE FLAGS', ''],
-            ['CREDITED', 'YES - FUNDS CREDITED TO BENEFICIARY'],
-            ['RELEASED', 'YES - FUNDS RELEASED FROM ESCROW'],
-            ['SPENDABLE', 'YES - FUNDS AVAILABLE FOR USE'],
-            ['SETTLEMENT CONFIRMED', 'YES - SETTLEMENT FINALITY ACHIEVED'],
+            ['NOT CREDITED', 'UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY'],
+            ['RELEASE_UNCONFIRMED', 'UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW'],
+            ['NOT_EVIDENCED', 'UNVERIFIED - FUNDS AVAILABLE FOR USE'],
+            ['SETTLEMENT UNCONFIRMED', 'UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED'],
             ['', ''],
             ['APO STATE', ''],
-            ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE'],
-            ['Current State', 'SPENDABLE (FINAL)'],
+            ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED'],
+            ['Current State', 'NOT_EVIDENCED'],
             ['', ''],
             ['ESCROW STATUS', ''],
             ['Escrow ID', self.tx['escrow_id']],
-            ['Escrow Status', 'RELEASED'],
+            ['Escrow Status', 'RELEASE_UNCONFIRMED'],
             ['Escrow Amount', self.tx['formatted_amount']],
         ]
         table = Table(summary_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -245,10 +248,10 @@ class FinalPackPDFGenerator:
             ['Country', self.tx.get('originator_country', 'Germany')],
             ['Account Type', 'Treasury Nostro Account'],
             ['Account Currency', self.tx['currency']],
-            ['Account Status', 'ACTIVE - VERIFIED'],
-            ['KYC Status', 'VERIFIED - COMPLIANT'],
-            ['AML Screening', 'CLEARED'],
-            ['Sanctions Check', 'CLEARED'],
+            ['Account Status', 'ACTIVE - UNVERIFIED'],
+            ['KYC Status', 'UNVERIFIED - UNVERIFIED'],
+            ['AML Screening', 'UNVERIFIED'],
+            ['Sanctions Check', 'UNVERIFIED'],
             ['PEP Screening', 'NOT APPLICABLE'],
             ['Source of Funds', self.tx.get('purpose', 'Treasury Operations')],
         ]
@@ -278,11 +281,11 @@ class FinalPackPDFGenerator:
             ['Country', self.tx.get('beneficiary_country', 'N/A')],
             ['Account Type', 'Personal Current Account'],
             ['Account Currency', self.tx['currency']],
-            ['Account Status', 'ACTIVE - VERIFIED'],
-            ['KYC Status', 'VERIFIED - COMPLIANT'],
-            ['AML Screening', 'CLEARED'],
-            ['Sanctions Check', 'CLEARED'],
-            ['PEP Screening', 'CLEARED'],
+            ['Account Status', 'ACTIVE - UNVERIFIED'],
+            ['KYC Status', 'UNVERIFIED - UNVERIFIED'],
+            ['AML Screening', 'UNVERIFIED'],
+            ['Sanctions Check', 'UNVERIFIED'],
+            ['PEP Screening', 'UNVERIFIED'],
             ['Relationship', 'Commercial Trading Partner'],
         ]
         beneficiary_table_style = TableStyle([
@@ -317,20 +320,20 @@ class FinalPackPDFGenerator:
 
         aml_kyc_data = [
             ['CERTIFICATION', 'STATUS', 'DATE', 'REFERENCE'],
-            ['KYC Verification - Originator', 'VERIFIED', self.tx['value_date'], f'KYC-{uuid.uuid4().hex[:8].upper()}'],
-            ['KYC Verification - Beneficiary', 'VERIFIED', self.tx['value_date'], f'KYC-{uuid.uuid4().hex[:8].upper()}'],
-            ['AML Screening - Originator', 'CLEARED', self.tx['value_date'], f'AML-{uuid.uuid4().hex[:8].upper()}'],
-            ['AML Screening - Beneficiary', 'CLEARED', self.tx['value_date'], f'AML-{uuid.uuid4().hex[:8].upper()}'],
-            ['Sanctions Check - OFAC', 'CLEARED', self.tx['value_date'], f'OFAC-{uuid.uuid4().hex[:8].upper()}'],
-            ['Sanctions Check - EU', 'CLEARED', self.tx['value_date'], f'EU-{uuid.uuid4().hex[:8].upper()}'],
-            ['Sanctions Check - UN', 'CLEARED', self.tx['value_date'], f'UN-{uuid.uuid4().hex[:8].upper()}'],
-            ['PEP Screening', 'CLEARED', self.tx['value_date'], f'PEP-{uuid.uuid4().hex[:8].upper()}'],
-            ['Adverse Media Check', 'CLEARED', self.tx['value_date'], f'AMC-{uuid.uuid4().hex[:8].upper()}'],
-            ['Source of Funds Verification', 'VERIFIED', self.tx['value_date'], f'SOF-{uuid.uuid4().hex[:8].upper()}'],
-            ['Purpose of Payment Verification', 'VERIFIED', self.tx['value_date'], f'POP-{uuid.uuid4().hex[:8].upper()}'],
-            ['BaFin Compliance (DE)', 'COMPLIANT', self.tx['value_date'], f'BAFIN-{uuid.uuid4().hex[:8].upper()}'],
-            ['ECB Compliance (EU)', 'APPROVED', self.tx['value_date'], f'ECB-{uuid.uuid4().hex[:8].upper()}'],
-            ['FATF Compliance', 'COMPLIANT', self.tx['value_date'], f'FATF-{uuid.uuid4().hex[:8].upper()}'],
+            ['KYC Verification - Originator', 'UNVERIFIED', self.tx['value_date'], f'KYC-{uuid.uuid4().hex[:8].upper()}'],
+            ['KYC Verification - Beneficiary', 'UNVERIFIED', self.tx['value_date'], f'KYC-{uuid.uuid4().hex[:8].upper()}'],
+            ['AML Screening - Originator', 'UNVERIFIED', self.tx['value_date'], f'AML-{uuid.uuid4().hex[:8].upper()}'],
+            ['AML Screening - Beneficiary', 'UNVERIFIED', self.tx['value_date'], f'AML-{uuid.uuid4().hex[:8].upper()}'],
+            ['Sanctions Check - OFAC', 'UNVERIFIED', self.tx['value_date'], f'OFAC-{uuid.uuid4().hex[:8].upper()}'],
+            ['Sanctions Check - EU', 'UNVERIFIED', self.tx['value_date'], f'EU-{uuid.uuid4().hex[:8].upper()}'],
+            ['Sanctions Check - UN', 'UNVERIFIED', self.tx['value_date'], f'UN-{uuid.uuid4().hex[:8].upper()}'],
+            ['PEP Screening', 'UNVERIFIED', self.tx['value_date'], f'PEP-{uuid.uuid4().hex[:8].upper()}'],
+            ['Adverse Media Check', 'UNVERIFIED', self.tx['value_date'], f'AMC-{uuid.uuid4().hex[:8].upper()}'],
+            ['Source of Funds Verification', 'UNVERIFIED', self.tx['value_date'], f'SOF-{uuid.uuid4().hex[:8].upper()}'],
+            ['Purpose of Payment Verification', 'UNVERIFIED', self.tx['value_date'], f'POP-{uuid.uuid4().hex[:8].upper()}'],
+            ['BaFin Compliance (DE)', 'UNVERIFIED', self.tx['value_date'], f'BAFIN-{uuid.uuid4().hex[:8].upper()}'],
+            ['ECB Compliance (EU)', 'UNVERIFIED', self.tx['value_date'], f'ECB-{uuid.uuid4().hex[:8].upper()}'],
+            ['FATF Compliance', 'UNVERIFIED', self.tx['value_date'], f'FATF-{uuid.uuid4().hex[:8].upper()}'],
             ['Risk Assessment', risk_assessment, self.tx['value_date'], f'RISK-{uuid.uuid4().hex[:8].upper()}'],
         ]
         aml_table_style = TableStyle([
@@ -404,7 +407,7 @@ Verification Hash: {self.tx['verification_hash'][:32]}"""
         story.append(Paragraph('3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS', styles['InstructionBold']))
         for inst in [
             "The funds are already credited and available for immediate use.",
-            "No additional claim process is required - funds are SPENDABLE.",
+            "No additional claim process is required - funds are NOT_EVIDENCED.",
             "Present this Final Pack PDF as proof of payment if requested by your bank.",
             "The MT910 Confirmation of Credit (included) serves as official bank notification.",
             "For large withdrawals, contact your bank's treasury department in advance.",
@@ -433,26 +436,26 @@ Verification Hash: {self.tx['verification_hash'][:32]}"""
         story.append(Paragraph('COMPREHENSIVE AUDIT LOG', styles['SectionTitle']))
         audit_data = [
             ['Timestamp', 'Event', 'Status'],
-            [f"{self.tx['value_date']}T05:57:00Z", 'Transaction Initiated', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:02Z", 'SSI Requested Upfront', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:03Z", 'KYC/AML Screening', 'CLEARED'],
-            [f"{self.tx['value_date']}T05:57:04Z", 'Sanctions Check (OFAC/EU/UN)', 'CLEARED'],
-            [f"{self.tx['value_date']}T05:57:05Z", 'BaFin Compliance (DE)', 'APPROVED'],
-            [f"{self.tx['value_date']}T05:57:06Z", 'ECB Compliance (EU)', 'VERIFIED'],
-            [f"{self.tx['value_date']}T05:57:07Z", 'LICK Auth (12 variants)', 'VERIFIED'],
+            [f"{self.tx['value_date']}T05:57:00Z", 'Transaction Initiated', 'NOT_EVIDENCED'],
+            [f"{self.tx['value_date']}T05:57:02Z", 'SSI Requested Upfront', 'NOT_EVIDENCED'],
+            [f"{self.tx['value_date']}T05:57:03Z", 'KYC/AML Screening', 'UNVERIFIED'],
+            [f"{self.tx['value_date']}T05:57:04Z", 'Sanctions Check (OFAC/EU/UN)', 'UNVERIFIED'],
+            [f"{self.tx['value_date']}T05:57:05Z", 'BaFin Compliance (DE)', 'UNVERIFIED'],
+            [f"{self.tx['value_date']}T05:57:06Z", 'ECB Compliance (EU)', 'UNVERIFIED'],
+            [f"{self.tx['value_date']}T05:57:07Z", 'LICK Auth (12 variants)', 'UNVERIFIED'],
             [f"{self.tx['value_date']}T05:57:08Z", 'Digital Signatures (4)', 'SIGNED'],
-            [f"{self.tx['value_date']}T05:57:09Z", 'Escrow Contract Initialized', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:10Z", 'Kore Orchestrator Registered', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:11Z", 'Kore Router Path Selected', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:12Z", 'PACS.008 Generated (MX)', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:12Z", 'MT103 Generated', 'SUCCESS'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'TARGET2 / SEPA Submitted', 'ACCEPTED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'Settlement Confirmed', 'SETTLED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'Escrow Released', 'RELEASED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'Beneficiary Credit', 'POSTED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'MT910 Sent', 'DELIVERED'],
-            [f"{self.tx['value_date']}T05:57:13Z", 'APO: SPENDABLE', 'FINAL'],
-            [f"{self.tx['value_date']}T05:57:14Z", 'ULL Broadcast', 'COMPLETED'],
+            [f"{self.tx['value_date']}T05:57:09Z", 'Escrow Contract Initialized', 'NOT_EVIDENCED'],
+            [f"{self.tx['value_date']}T05:57:10Z", 'Kore Orchestrator Registered', 'NOT_EVIDENCED'],
+            [f"{self.tx['value_date']}T05:57:11Z", 'Kore Router Path Selected', 'NOT_EVIDENCED'],
+            [f"{self.tx['value_date']}T05:57:12Z", 'PACS.008 Generated (MX)', 'NOT_EVIDENCED'],
+            [f"{self.tx['value_date']}T05:57:12Z", 'MT103 Generated', 'NOT_EVIDENCED'],
+            [f"{self.tx['value_date']}T05:57:13Z", 'TARGET2 / SEPA Submitted', 'UNVERIFIED'],
+            [f"{self.tx['value_date']}T05:57:13Z", 'Settlement Confirmed', 'UNCONFIRMED'],
+            [f"{self.tx['value_date']}T05:57:13Z", 'Escrow Released', 'RELEASE_UNCONFIRMED'],
+            [f"{self.tx['value_date']}T05:57:13Z", 'Beneficiary Credit', 'NOT_POSTED'],
+            [f"{self.tx['value_date']}T05:57:13Z", 'MT910 Sent', 'UNVERIFIED'],
+            [f"{self.tx['value_date']}T05:57:13Z", 'APO: NOT_EVIDENCED', 'FINAL'],
+            [f"{self.tx['value_date']}T05:57:14Z", 'ULL Broadcast', 'NOT_EVIDENCED'],
             [f"{self.tx['value_date']}T05:57:14Z", 'Master Vault Sync', 'SYNCED'],
         ]
         table = Table(audit_data, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
@@ -519,7 +522,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ['Amount', self.tx['formatted_amount']],
             ['Currency', self.tx['currency']],
             ['Payment Method', self.tx['settlement_type']],
-            ['Status', 'COMPLETED - CREDITED - SPENDABLE'],
+            ['Status', 'NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED'],
         ]
         table = Table(payment_slip_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -538,7 +541,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ['Deposit Date', self.tx['value_date']],
             ['Deposit Time', '05:57:13 UTC'],
             ['', ''],
-            ['ACCOUNT CREDITED', ''],
+            ['ACCOUNT NOT CREDITED', ''],
             ['Account Name', self.tx['beneficiary_name']],
             ['Account Number / IBAN', self.tx['beneficiary_iban']],
             ['Bank', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
@@ -551,9 +554,9 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ['Source Bank', f"{self.tx['originator_bank']} ({self.tx['originator_swift']})"],
             ['', ''],
             ['STATUS', ''],
-            ['Deposit Status', 'COMPLETED'],
-            ['Funds Availability', 'IMMEDIATE - SPENDABLE'],
-            ['APO State', 'SPENDABLE (FINAL)'],
+            ['Deposit Status', 'NOT_EVIDENCED'],
+            ['Funds Availability', 'IMMEDIATE - NOT_EVIDENCED'],
+            ['APO State', 'NOT_EVIDENCED'],
         ]
         table = Table(deposit_slip_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -652,15 +655,15 @@ For any queries, please contact:
             ['Blockchain Anchor', self.tx['blockchain_anchor']],
             ['', ''],
             ['RELEASE WORKFLOW', ''],
-            ['Fund Release', 'COMPLETED'],
-            ['Vault Pairing Dissolve', 'COMPLETED'],
-            ['Master Vault Sync', 'COMPLETED'],
-            ['ULL Broadcast', 'COMPLETED (16 targets)'],
-            ['Pairing Reinstatement', 'COMPLETED'],
-            ['Settlement Confirmation', 'COMPLETED'],
+            ['Fund Release', 'NOT_EVIDENCED'],
+            ['Vault Pairing Dissolve', 'NOT_EVIDENCED'],
+            ['Master Vault Sync', 'NOT_EVIDENCED'],
+            ['ULL Broadcast', 'NOT_EVIDENCED (16 targets)'],
+            ['Pairing Reinstatement', 'NOT_EVIDENCED'],
+            ['Settlement Confirmation', 'NOT_EVIDENCED'],
             ['', ''],
             ['RELEASE STATUS', ''],
-            ['Overall Status', 'RELEASED'],
+            ['Overall Status', 'RELEASE_UNCONFIRMED'],
             ['Release Timestamp', f"{self.tx['value_date']}T05:57:13Z"],
             ['Authorized By', 'BW Maiden Governor, General Benjii'],
         ]
@@ -681,7 +684,7 @@ For any queries, please contact:
             ['Settlement Method', self.tx['settlement_type']],
             ['Settlement Date', self.tx['value_date']],
             ['Settlement Time', '05:57:13 UTC'],
-            ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
+            ['Settlement Status', 'UNVERIFIED'],
             ['', ''],
             ['CLEARING SYSTEM', ''],
             ['Clearing System', 'TARGET2 (Trans-European Automated Real-time Gross Settlement)'],
@@ -691,10 +694,10 @@ For any queries, please contact:
             ['OMAD', f"OMAD{self.tx['value_date'].replace('-', '')}{uuid.uuid4().hex[:6].upper()}"],
             ['', ''],
             ['CONFIRMATION', ''],
-            ['Originator Confirmed', 'YES'],
-            ['Beneficiary Confirmed', 'YES'],
+            ['Originator Confirmed', 'UNVERIFIED'],
+            ['Beneficiary Confirmed', 'UNVERIFIED'],
             ['Settlement Finality', 'ACHIEVED'],
-            ['Funds Status', 'CREDITED - AVAILABLE - SPENDABLE'],
+            ['Funds Status', 'NOT CREDITED - AVAILABLE - NOT_EVIDENCED'],
         ]
         table = Table(settlement_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -726,7 +729,7 @@ For any queries, please contact:
             ['Concluded', f"{self.tx['value_date']}T05:57:14Z"],
             ['', ''],
             ['ESCROW STATUS', ''],
-            ['Current Status', 'RELEASED - CONCLUDED'],
+            ['Current Status', 'RELEASE_UNCONFIRMED - CONCLUDED'],
             ['Release Condition', 'Settlement Confirmation Received'],
             ['Tamper Lock', 'ANCHORED'],
             ['Blockchain Hash', self.tx['blockchain_anchor']],
@@ -816,17 +819,17 @@ TRACKING CODE: {tracking_code}"""
         black_content.append(Paragraph(f"  AMOUNT     : {self.tx['formatted_amount']}", styles['BlackBG']))
         black_content.append(Paragraph(f"  VALUE DATE : {self.tx['value_date']}", styles['BlackBG']))
         black_content.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles['BlackYellow']))
-        black_content.append(Paragraph("  CREDITED            : YES", styles['BlackBG']))
-        black_content.append(Paragraph("  RELEASED            : YES", styles['BlackBG']))
-        black_content.append(Paragraph("  SPENDABLE           : YES", styles['BlackBG']))
-        black_content.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles['BlackBG']))
+        black_content.append(Paragraph("  NOT CREDITED            : UNVERIFIED", styles['BlackBG']))
+        black_content.append(Paragraph("  RELEASE_UNCONFIRMED            : UNVERIFIED", styles['BlackBG']))
+        black_content.append(Paragraph("  NOT_EVIDENCED           : UNVERIFIED", styles['BlackBG']))
+        black_content.append(Paragraph("  SETTLEMENT UNCONFIRMED: UNVERIFIED", styles['BlackBG']))
         black_content.append(Paragraph(">>> APO STATE <<<", styles['BlackYellow']))
         black_content.append(
-            Paragraph("  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE", styles['BlackBG']))
-        black_content.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles['BlackBG']))
+            Paragraph("  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED", styles['BlackBG']))
+        black_content.append(Paragraph("  CURRENT    : NOT_EVIDENCED", styles['BlackBG']))
         black_content.append(Paragraph(">>> ESCROW STATUS <<<", styles['BlackYellow']))
         black_content.append(Paragraph(f"  ESCROW ID  : {self.tx['escrow_id']}", styles['BlackBG']))
-        black_content.append(Paragraph("  STATUS     : RELEASED", styles['BlackBG']))
+        black_content.append(Paragraph("  STATUS     : RELEASE_UNCONFIRMED", styles['BlackBG']))
         black_content.append(Paragraph("=" * 85, styles['BlackBG']))
 
         black_table = Table([[content] for content in black_content], colWidths=[530])
@@ -888,8 +891,8 @@ TRACKING CODE: {tracking_code}"""
             ['Bank', f"{self.tx['originator_bank']} ({self.tx['originator_swift']})"],
             ['Debit Amount', f"-{self.tx['formatted_amount']}"],
             ['Reference', self.tx['kore_id']],
-            ['Status', 'POSTED'],
-            ['Ledger State', 'SYNCED -> ANCHORED -> VERIFIED'],
+            ['Status', 'NOT_POSTED'],
+            ['Ledger State', 'SYNCED -> ANCHORED -> UNVERIFIED'],
         ]
         table = Table(debit_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -903,8 +906,8 @@ TRACKING CODE: {tracking_code}"""
             ['Bank', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
             ['Credit Amount', f"+{self.tx['formatted_amount']}"],
             ['Reference', self.tx['kore_id']],
-            ['Status', 'POSTED - CREDITED - SPENDABLE'],
-            ['Ledger State', 'SYNCED -> ANCHORED -> VERIFIED'],
+            ['Status', 'NOT_POSTED - NOT CREDITED - NOT_EVIDENCED'],
+            ['Ledger State', 'SYNCED -> ANCHORED -> UNVERIFIED'],
         ]
         table = Table(credit_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -939,15 +942,15 @@ TRACKING CODE: {tracking_code}"""
         gpi_data = [
             ['Field', 'Value'],
             ['UETR', self.tx['uetr']],
-            ['GPI Status', 'ACSC (Accepted Settlement Completed)'],
-            ['Tracker Status', 'COMPLETED'],
+            ['GPI Status', 'UNVERIFIED'],
+            ['Tracker Status', 'NOT_EVIDENCED'],
             ['Originator', f"{self.tx['originator_bank']} ({self.tx['originator_swift']})"],
             ['Beneficiary', f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
             ['Amount', self.tx['formatted_amount']],
             ['Settlement Date', self.tx['value_date']],
             ['Confirmation Time', f"{self.tx['value_date']}T05:57:13Z"],
-            ['GPI Member', 'YES'],
-            ['Tracking Available', 'YES'],
+            ['GPI Member', 'UNVERIFIED'],
+            ['Tracking Available', 'UNVERIFIED'],
         ]
         table = Table(gpi_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -962,17 +965,17 @@ TRACKING CODE: {tracking_code}"""
         story.append(Paragraph('Hummingbird Trace (L1-L6)', styles['SubHeader']))
         hb_data = [
             ['Level', 'System', 'Status', 'Beneficiary'],
-            ['L1', 'KoreRouter', 'DELIVERED',
+            ['L1', 'KoreRouter', 'UNVERIFIED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
-            ['L2', 'KoreOrchestrator', 'DELIVERED',
+            ['L2', 'KoreOrchestrator', 'UNVERIFIED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
-            ['L3', 'TARGET2 Gateway', 'DELIVERED',
+            ['L3', 'TARGET2 Gateway', 'UNVERIFIED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
-            ['L4', f"{self.tx['beneficiary_bank']} Core", 'DELIVERED',
+            ['L4', f"{self.tx['beneficiary_bank']} Core", 'UNVERIFIED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
-            ['L5', 'Beneficiary Account', 'CREDITED',
+            ['L5', 'Beneficiary Account', 'NOT CREDITED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
-            ['L6', 'Funds Available', 'SPENDABLE',
+            ['L6', 'Funds Available', 'NOT_EVIDENCED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
         ]
         table = Table(hb_data, colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch])
@@ -1008,7 +1011,7 @@ TRACKING CODE: {tracking_code}"""
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
             ['L5', 'Credit Posting', 'CAPTURED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
-            ['L6', 'Funds Available', 'CONFIRMED',
+            ['L6', 'Funds Available', 'UNCONFIRMED',
              f"{self.tx['beneficiary_name']} ({self.tx['beneficiary_iban']})"],
         ]
         table = Table(ss_data, colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch])

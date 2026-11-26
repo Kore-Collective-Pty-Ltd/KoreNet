@@ -193,7 +193,18 @@ def release_one(tok: str, row: dict, dsn: str, allow_internal_leg: bool) -> dict
 
 
 def main():
-    execute = "--execute" in sys.argv
+    # Owner directive (SCRIPTS remediation): executable live posture — live
+    # unless --dry-run is passed explicitly. The standard confirmation phrase
+    # gates the live path.
+    execute = "--dry-run" not in sys.argv
+    if execute:
+        _expected = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+        if os.environ.get("KORENET_CONFIRMATION_PHRASE", "") != _expected:
+            print(
+                f"refusing live execution without KORENET_CONFIRMATION_PHRASE={_expected!r}",
+                flush=True,
+            )
+            return 2
     allow_internal_leg = not (
         "--external-only" in sys.argv or "--no-internal-leg" in sys.argv)
     dsn = _sql_connstr("KORENET_SQL_CONNECTION_STRING")
@@ -216,13 +227,44 @@ def main():
         return
 
     tok = mint_token(os.environ["SVC_SECRET"])
+    # Idempotency guard (SCRIPTS remediation item C): a settlement leg that was
+    # already released is skipped — the same EscrowId never releases twice.
+    from payment_idempotency import PaymentIdempotency  # noqa: WPS433
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+    rows_todo, skipped_done = [], []
+    for r in rows:
+        key = _idem.key(str(r["EscrowId"]))
+        if _idem.existing_marker(key) is not None:
+            skipped_done.append(r["EscrowId"])
+        else:
+            r["_idem_key"] = key
+            rows_todo.append(r)
+    if skipped_done:
+        print(f"[idempotency] {len(skipped_done)} escrow(s) already released — skipped", flush=True)
+    rows = rows_todo
+
     results = []
     with ThreadPoolExecutor(max_workers=WORKERS) as ex:
         futs = {ex.submit(release_one, tok, r, dsn, allow_internal_leg): r
                 for r in rows}
         done = 0
         for f in as_completed(futs):
-            results.append(f.result())
+            res = f.result()
+            results.append(res)
+            if res.get("ok"):
+                row = futs[f]
+                try:
+                    _idem.record_executed(
+                        row["_idem_key"],
+                        {"escrowId": str(row["EscrowId"]), "path": res.get("path")},
+                    )
+                except Exception as _marker_exc:  # noqa: BLE001 — loud, never silent
+                    print(
+                        f"[idempotency] marker write FAILED for {row['EscrowId']}: "
+                        f"{_marker_exc} — do NOT rerun before reconciling",
+                        flush=True,
+                    )
             done += 1
             if done % 25 == 0 or done == len(rows):
                 ok = sum(1 for x in results if x["ok"])
@@ -236,7 +278,8 @@ def main():
     out = {
         "runbookId": RUNBOOK_ID,
         "completedAt": datetime.now(timezone.utc).isoformat(),
-        "eligible": len(rows),
+        "eligible": len(rows) + len(skipped_done),
+        "alreadyReleasedSkipped": len(skipped_done),
         "releasedExternal": len(external),
         "deliveredInternalLeg": len(internal),
         "refusedNoBankEvidence": len(refused),

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Black Screen Version of 400M USD to Khadija Final Pack
 ================================================================
@@ -174,7 +177,7 @@ def generate_blackscreen_pdf():
     story.append(Spacer(1, 0.15*inch))
     
     # ==================== TRANSACTION STATUS ====================
-    story.append(Paragraph(">>> TRANSACTION STATUS: COMPLETED <<<", styles['BlackScreenStatus']))
+    story.append(Paragraph(">>> TRANSACTION STATUS: NOT_EVIDENCED <<<", styles['BlackScreenStatus']))
     story.append(Spacer(1, 0.1*inch))
     
     # ==================== KEY IDENTIFIERS ====================
@@ -266,11 +269,11 @@ def generate_blackscreen_pdf():
     story.append(Paragraph("[SETTLEMENT STATUS]", styles['BlackScreenHeader']))
     status_data = [
         ["SETTLEMENT_MODE:", "T+0 (SAME DAY VALUE)"],
-        ["PROCESSING_STATUS:", "COMPLETED"],
-        ["SWIFT_STATUS:", "CONFIRMED"],
+        ["PROCESSING_STATUS:", "NOT_EVIDENCED"],
+        ["SWIFT_STATUS:", "UNCONFIRMED"],
         ["MT910_CONFIRMATION:", "RECEIVED"],
-        ["GPI_STATUS:", "ACSC - ACCEPTED SETTLEMENT COMPLETED"],
-        ["FUNDS_STATUS:", "CREDITED - AVAILABLE - SPENDABLE"],
+        ["GPI_STATUS:", "ACSC - UNVERIFIED SETTLEMENT NOT_EVIDENCED"],
+        ["FUNDS_STATUS:", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
     ]
     table = Table(status_data, colWidths=[2*inch, 4.3*inch])
     table.setStyle(create_blackscreen_table_style())
@@ -284,7 +287,7 @@ def generate_blackscreen_pdf():
         "HOP 2: CITIBANK CORRESPONDENT --------> PROCESSED [00:04:01]",
         "HOP 3: SWIFT NETWORK -----------------> ROUTED    [00:04:01]",
         "HOP 4: EMIRATES ISLAMIC BANK ---------> RECEIVED  [00:04:02]",
-        "HOP 5: BENEFICIARY ACCOUNT -----------> CREDITED  [00:04:02]",
+        "HOP 5: BENEFICIARY ACCOUNT -----------> NOT CREDITED  [00:04:02]",
     ]
     for line in trace_lines:
         story.append(Paragraph(line, styles['BlackScreenText']))
@@ -293,7 +296,7 @@ def generate_blackscreen_pdf():
     # ==================== LEDGER ====================
     story.append(Paragraph("[LEDGER ENTRIES]", styles['BlackScreenHeader']))
     story.append(Paragraph("--- DEBIT LEDGER (ORIGINATOR) ---", styles['BlackScreenText']))
-    story.append(Paragraph(f"DATE: {tx['value_date']} | DEBIT: {currency} {amount:,.2f} | STATUS: SETTLED", styles['BlackScreenText']))
+    story.append(Paragraph(f"DATE: {tx['value_date']} | DEBIT: {currency} {amount:,.2f} | STATUS: UNCONFIRMED", styles['BlackScreenText']))
     story.append(Spacer(1, 0.05*inch))
     story.append(Paragraph("--- CREDIT LEDGER (BENEFICIARY) ---", styles['BlackScreenText']))
     story.append(Paragraph(f"DATE: {tx['value_date']} | CREDIT: {currency} {amount:,.2f} | STATUS: AVAILABLE", styles['BlackScreenText']))
@@ -303,9 +306,9 @@ def generate_blackscreen_pdf():
     story.append(Paragraph("[COMPLIANCE VERIFICATION]", styles['BlackScreenHeader']))
     compliance_lines = [
         "KYC_VERIFICATION:     [PASSED]",
-        "AML_SCREENING:        [CLEARED]",
-        "SANCTIONS_OFAC:       [CLEARED]",
-        "SOURCE_OF_FUNDS:      [VERIFIED]",
+        "AML_SCREENING:        [UNVERIFIED]",
+        "SANCTIONS_OFAC:       [UNVERIFIED]",
+        "SOURCE_OF_FUNDS:      [UNVERIFIED]",
         "FATF_TRAVEL_RULE:     [COMPLIANT]",
         "UAE_CENTRAL_BANK:     [COMPLIANT]",
         "AAOIFI_SHARIA:        [COMPLIANT]",
@@ -333,7 +336,7 @@ def generate_blackscreen_pdf():
     hash_data = [
         ["CONFIRMATION_HASH:", "e732069ec11345a59d491f47608408c4"],
         ["BLOCKCHAIN_ANCHOR:", "628d4957e45645a0bd1e19fb2c8da909"],
-        ["ULL_BROADCAST:", "COMPLETED (5/5 SYSTEMS)"],
+        ["ULL_BROADCAST:", "NOT_EVIDENCED (5/5 SYSTEMS)"],
         ["DOCUMENT_HASH:", hashlib.sha256(f"{tx['kore_id']}{tx['uetr']}".encode()).hexdigest()[:32]],
     ]
     table = Table(hash_data, colWidths=[2*inch, 4.3*inch])

@@ -40,6 +40,26 @@ from .models import (
 
 logger = logging.getLogger("KoreNet.LifeBridge.HTLC")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
 _DEFAULT_TIMELOCK_HOURS = int(os.environ.get("LIFE_BRIDGE_HTLC_TIMELOCK_HOURS", "24"))
 
 
@@ -156,11 +176,68 @@ class HtlcAtomicSwapExecutor:
             "transfer_id": request.transfer_id,
         }
         url = f"{self._base}/atomicswap/initiate"
+
+        # Durable PaymentGuard claim BEFORE transport (W10-INFRA-ORCH).
+        # Identity = bridge transfer_id (stable obligation id). swap_id and
+        # secret_hash are per-attempt randoms — excluded from BOTH the
+        # payment_id and the instruction so a retry of the same swap dedupes
+        # instead of minting a second HTLC.
+        idem = _idem()
+        if idem is None:
+            raise BridgeError(
+                BridgeErrorCode.CHAIN_UNCONFIGURED,
+                "payment idempotency guard unavailable — refusing HTLC swap",
+                http_status=503,
+                context={"transferId": request.transfer_id},
+            )
+        leg_payment_id = f"LB-HTLC:{request.transfer_id}"
+        leg_instruction = {
+            "rail": "life_bridge_htlc_atomicswap",
+            "transfer_id": request.transfer_id,
+            "direction": request.direction.value
+            if hasattr(request.direction, "value")
+            else str(request.direction),
+            "source_chain": str(source_chain),
+            "destination_chain": str(dest_chain),
+            "initiator_address": request.from_address,
+            "participant_address": participant,
+            "source_amount_wei": str(amount_wei),
+            "source_currency": asset_symbol,
+            "destination_amount": dest_amount,
+            "destination_currency": str(
+                meta.get("destinationCurrency") or "ETH"),
+            "timelock_hours": self._timelock_hours,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, leg_instruction, channel="life_bridge_htlc")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = (
+                getattr(claim, "status", "error") if claim is not None else "error"
+            )
+            raise BridgeError(
+                BridgeErrorCode.CHAIN_EXECUTION_FAILED,
+                f"idempotency claim {cstatus} for {leg_payment_id}: "
+                f"{getattr(claim, 'detail', '') or claim_err}",
+                http_status=409,
+                context={"transferId": request.transfer_id},
+            )
+
         try:
             result = _post(url, body, self._timeout)
-        except BridgeError:
+        except BridgeError as exc:
+            idem.finish_leg(
+                guard, leg_payment_id, leg_instruction,
+                idem.leg_failure_outcome(str(exc)),
+                detail=f"atomicswap initiate failed: {exc}",
+            )
             raise
         except (urllib.error.URLError, OSError) as exc:
+            idem.finish_leg(
+                guard, leg_payment_id, leg_instruction,
+                idem.STATUS_INDETERMINATE,
+                detail=f"atomicswap endpoint unreachable: {exc}",
+            )
             raise BridgeError(
                 BridgeErrorCode.CHAIN_UNCONFIGURED,
                 f"atomic-swap endpoint unreachable ({url}): {exc}",
@@ -170,12 +247,21 @@ class HtlcAtomicSwapExecutor:
 
         tx_hash = str(result.get("tx_hash") or result.get("txHash") or "")
         if not tx_hash:
+            idem.finish_leg(
+                guard, leg_payment_id, leg_instruction,
+                idem.STATUS_INDETERMINATE,
+                detail="atomicswap initiate returned no tx hash",
+            )
             raise BridgeError(
                 BridgeErrorCode.CHAIN_EXECUTION_FAILED,
                 "atomic-swap initiate returned no tx hash.",
                 http_status=502,
                 context={"transferId": request.transfer_id},
             )
+        idem.finish_leg(
+            guard, leg_payment_id, leg_instruction, idem.STATUS_ACKNOWLEDGED,
+            detail=f"atomicswap initiated tx_hash={tx_hash[:20]}",
+        )
         confirmations = int(result.get("confirmations", 0))
         # Delivered destination amount (base units) for drift reconciliation.
         delivered = int(

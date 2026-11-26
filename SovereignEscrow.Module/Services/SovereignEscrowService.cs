@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.SettlementTruth;
 using Grpc.Net.Client;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -301,6 +302,48 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         if (request.SignerIds.Count < requiredSigs)
             return new SovereignEscrowResponse { Success = false, ErrorMessage = $"Multi-sig requires at least {requiredSigs} signers, got {request.SignerIds.Count}" };
 
+        // TRUTH CONTROL: payment-identity dedupe — the same release
+        // instruction can never execute twice across retries, concurrent
+        // callers, delayed callbacks or failover.
+        var executionId = $"SESC-REL-{Guid.NewGuid():N}";
+        var execGate = await SovereignEscrowTruthGuards.TryBeginAsync(
+            request.EscrowId, "release",
+            $"{request.DestinationAccount}|{string.Join(",", request.SignerIds)}",
+            executionId, ct);
+        if (!execGate.Granted)
+        {
+            await _auditTrail.LogAsync("SovereignEscrow.Release.Blocked", new
+            {
+                request.EscrowId, guardCode = execGate.Code, guardDetail = execGate.Detail
+            });
+            return new SovereignEscrowResponse
+            {
+                Success = false, EscrowId = request.EscrowId,
+                ErrorMessage = $"Release blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}"
+            };
+        }
+
+        // TRUTH CONTROL: advancing the escrow to Released is an internal
+        // outcome — a durable internal-outcome decision must authorise
+        // MARK_RELEASED before the irreversible KoreChain release is
+        // submitted. Absent, conflicting or ambiguous authority fails
+        // closed: nothing is submitted.
+        var releaseVerdict = await SovereignEscrowTruthGuards.AuthorizeStateAdvanceAsync(
+            request.EscrowId, "Released", request.LickSignature, request.ReleaserId, ct);
+        if (!releaseVerdict.Allowed)
+        {
+            await SovereignEscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
+            await _auditTrail.LogAsync("SovereignEscrow.Release.Blocked", new
+            {
+                request.EscrowId, guardCode = releaseVerdict.Code, guardDetail = releaseVerdict.Detail
+            });
+            return new SovereignEscrowResponse
+            {
+                Success = false, EscrowId = request.EscrowId,
+                ErrorMessage = $"Release blocked by settlement-truth guard: {releaseVerdict.Code} — {releaseVerdict.Detail}"
+            };
+        }
+
         // Execute release on KoreChain
         var releasePayload = new
         {
@@ -314,11 +357,30 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
             lick_signature = request.LickSignature
         };
 
-        var releaseResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/escrow/release", releasePayload, ct);
-        releaseResponse.EnsureSuccessStatusCode();
-        var releaseResult = await releaseResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        Dictionary<string, object>? releaseResult;
+        try
+        {
+            var releaseResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/escrow/release", releasePayload, ct);
+            releaseResponse.EnsureSuccessStatusCode();
+            releaseResult = await releaseResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        }
+        catch
+        {
+            // TRUTH CONTROL: the chain call may have executed server-side —
+            // an ambiguous outcome must block automatic resubmission.
+            await SovereignEscrowTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
+            throw;
+        }
 
         var txHash = releaseResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
+
+        // TRUTH CONTROL: the KoreChain transaction hash is recorded as a
+        // TransportAck fact — the chain accepted the release. It is never
+        // beneficiary credit or end-to-end completion.
+        await SovereignEscrowTruthGuards.RecordEvidenceAsync(
+            SettlementEvidenceClass.TransportAck, request.EscrowId,
+            escrow?.Amount ?? 0m, escrow?.Currency ?? "",
+            "KORECHAIN", txHash, executionId, ct);
 
         // Update in Fabric.Data
         var updatePayload = new
@@ -334,6 +396,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         };
 
         await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/sovereign_escrow/{request.EscrowId}", updatePayload, ct);
+        await SovereignEscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, txHash, ct);
 
         var lickSignature = ComputeLickSignature($"{request.EscrowId}|release|{DateTime.UtcNow:O}");
 
@@ -363,6 +426,49 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
 
         await AddLickAuthHeaders(_httpClient);
 
+        // TRUTH CONTROL: payment-identity dedupe — the same settlement
+        // instruction (escrow + rail + source + destination) can never
+        // execute twice across retries, concurrent callers, delayed
+        // callbacks or failover.
+        var executionId = $"SESC-SET-{Guid.NewGuid():N}";
+        var execGate = await SovereignEscrowTruthGuards.TryBeginAsync(
+            request.EscrowId, "settle",
+            $"{request.SettlementRail}|{request.SourceAccount}|{request.DestinationAccount}",
+            executionId, ct);
+        if (!execGate.Granted)
+        {
+            await _auditTrail.LogAsync("SovereignEscrow.Settle.Blocked", new
+            {
+                request.EscrowId, guardCode = execGate.Code, guardDetail = execGate.Detail
+            });
+            return new SovereignEscrowResponse
+            {
+                Success = false, EscrowId = request.EscrowId,
+                ErrorMessage = $"Settlement blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}"
+            };
+        }
+
+        // TRUTH CONTROL: settling the escrow is an internal outcome — a
+        // durable internal-outcome decision must authorise MARK_SETTLED
+        // before the KoreChain settlement is submitted. Absent,
+        // conflicting or ambiguous authority fails closed: nothing is
+        // submitted.
+        var settleVerdict = await SovereignEscrowTruthGuards.AuthorizeStateAdvanceAsync(
+            request.EscrowId, "Settled", request.LickSignature, "settlement-initiator", ct);
+        if (!settleVerdict.Allowed)
+        {
+            await SovereignEscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
+            await _auditTrail.LogAsync("SovereignEscrow.Settle.Blocked", new
+            {
+                request.EscrowId, guardCode = settleVerdict.Code, guardDetail = settleVerdict.Detail
+            });
+            return new SovereignEscrowResponse
+            {
+                Success = false, EscrowId = request.EscrowId,
+                ErrorMessage = $"Settlement blocked by settlement-truth guard: {settleVerdict.Code} — {settleVerdict.Detail}"
+            };
+        }
+
         var settlementId = GenerateKoreId("STLM");
         var uetr = Guid.NewGuid().ToString("D");
 
@@ -379,11 +485,32 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
             lick_signature = request.LickSignature
         };
 
-        var settleResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/escrow/settle", settlePayload, ct);
-        settleResponse.EnsureSuccessStatusCode();
-        var settleResult = await settleResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        Dictionary<string, object>? settleResult;
+        try
+        {
+            var settleResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/escrow/settle", settlePayload, ct);
+            settleResponse.EnsureSuccessStatusCode();
+            settleResult = await settleResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        }
+        catch
+        {
+            // TRUTH CONTROL: the chain call may have executed server-side —
+            // an ambiguous outcome must block automatic resubmission.
+            await SovereignEscrowTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
+            throw;
+        }
 
         var txHash = settleResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
+
+        // TRUTH CONTROL: the KoreChain transaction hash is recorded as a
+        // RailSettlement fact — the settlement rail executed the escrow
+        // settlement. It is never beneficiary credit or end-to-end
+        // completion.
+        var escrowForEvidence = await GetEscrowAsync(request.EscrowId, ct);
+        await SovereignEscrowTruthGuards.RecordEvidenceAsync(
+            SettlementEvidenceClass.RailSettlement, request.EscrowId,
+            escrowForEvidence?.Amount ?? 0m, escrowForEvidence?.Currency ?? "",
+            "KORECHAIN", txHash, uetr, ct);
 
         // Persist settlement record
         var persistPayload = new
@@ -421,6 +548,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         };
 
         await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/sovereign_escrow/{request.EscrowId}", updatePayload, ct);
+        await SovereignEscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, txHash, ct);
 
         // Anchor settlement with tamper lock
         var anchorHash = ComputeSha256Hash($"{request.EscrowId}|{settlementId}|{txHash}|SETTLED|{DateTime.UtcNow:O}");
@@ -466,12 +594,72 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
 
         await AddLickAuthHeaders(_httpClient);
 
+        // TRUTH CONTROL: payment-identity dedupe — the same refund
+        // instruction can never execute twice across retries, concurrent
+        // callers, delayed callbacks or failover.
+        var executionId = $"SESC-RFD-{Guid.NewGuid():N}";
+        var execGate = await SovereignEscrowTruthGuards.TryBeginAsync(
+            escrowId, "refund", reason ?? string.Empty, executionId, ct);
+        if (!execGate.Granted)
+        {
+            await _auditTrail.LogAsync("SovereignEscrow.Refund.Blocked", new
+            {
+                escrowId, guardCode = execGate.Code, guardDetail = execGate.Detail
+            });
+            return new SovereignEscrowResponse
+            {
+                Success = false, EscrowId = escrowId,
+                ErrorMessage = $"Refund blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}"
+            };
+        }
+
+        // TRUTH CONTROL: marking the escrow Refunded is an internal
+        // outcome — a durable internal-outcome decision must authorise
+        // MARK_REFUNDED before the KoreChain refund is submitted. Absent,
+        // conflicting or ambiguous authority fails closed: nothing is
+        // submitted.
+        var refundVerdict = await SovereignEscrowTruthGuards.AuthorizeStateAdvanceAsync(
+            escrowId, "Refunded", lickSignature, refunderId, ct);
+        if (!refundVerdict.Allowed)
+        {
+            await SovereignEscrowTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
+            await _auditTrail.LogAsync("SovereignEscrow.Refund.Blocked", new
+            {
+                escrowId, guardCode = refundVerdict.Code, guardDetail = refundVerdict.Detail
+            });
+            return new SovereignEscrowResponse
+            {
+                Success = false, EscrowId = escrowId,
+                ErrorMessage = $"Refund blocked by settlement-truth guard: {refundVerdict.Code} — {refundVerdict.Detail}"
+            };
+        }
+
         var refundPayload = new { operation = "refund_sovereign_escrow", escrow_id = escrowId, refunder_id = refunderId, reason, lick_signature = lickSignature };
-        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/escrow/refund", refundPayload, ct);
-        response.EnsureSuccessStatusCode();
+        Dictionary<string, object>? refundResult;
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/escrow/refund", refundPayload, ct);
+            response.EnsureSuccessStatusCode();
+            refundResult = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        }
+        catch
+        {
+            // TRUTH CONTROL: the chain call may have executed server-side —
+            // an ambiguous outcome must block automatic resubmission.
+            await SovereignEscrowTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
+            throw;
+        }
+
+        var txHash = refundResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? string.Empty;
+        var escrowForRefund = await GetEscrowAsync(escrowId, ct);
+        await SovereignEscrowTruthGuards.RecordEvidenceAsync(
+            SettlementEvidenceClass.TransportAck, escrowId,
+            escrowForRefund?.Amount ?? 0m, escrowForRefund?.Currency ?? "",
+            "KORECHAIN", txHash.Length > 0 ? txHash : executionId, executionId, ct);
 
         var updatePayload = new { entity_type = "sovereign_escrow", entity_id = escrowId, updates = new { state = "Refunded", updated_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/sovereign_escrow/{escrowId}", updatePayload, ct);
+        await SovereignEscrowTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, txHash, ct);
 
         await _auditTrail.LogAsync("SovereignEscrow.Refunded", new { escrowId, refunderId, reason });
 

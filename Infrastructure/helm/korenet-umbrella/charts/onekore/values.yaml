@@ -66,6 +66,26 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricSqlDb
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -266,6 +286,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
 livenessProbe: {}
 readinessProbe:
   httpGet:

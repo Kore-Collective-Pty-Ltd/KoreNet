@@ -176,3 +176,26 @@ Directive taxonomy: NOT_IMPLEMENTED → PARTIALLY_IMPLEMENTED → IMPLEMENTED_NO
 - `config/runbooks/RB-SA-*` — 4 governed remediation runbooks authored as proposals (banking-module image restore, image-restore wave ×3, fnb sidecar removal, cryptohost imagePullSecret). `liveRegistrationVerified:false` — handler target-tables must be registered before execution.
 - `docs/mqsga/sa-wave1-open-items.md` — genesis-reconcile ContainerCreating, blockscout-frontend, fnb-qa-harness + 3 items deferred to owner.
 - DSM capability classification updated: NOT_IMPLEMENTED → IMPLEMENTED_NOT_INTEGRATED (evaluator registered in DI, corpus authored, live snapshot feed pending).
+
+## 8. Workstream outcomes — 2026-11-05 (continued; commits `05a6197e1b`, `e29e7672f4` on `fix/dashboard-dockerfile`, `8a05f7eb18` on `fix/recon-proxy`)
+
+| Workstream | Deliverable | Verification |
+|---|---|---|
+| WS-G DSM host integration | `FileDesiredStateManifestStore` (loads `config/desired-state`, reload support) + host endpoints `GET /omega/desired-state/manifests`, `POST /omega/desired-state/manifests/reload`, `POST /omega/desired-state/evaluate`, `GET /omega/desired-state/evaluate/{manifestId}`; fails closed on missing manifest/invalid snapshot (503 SNAPSHOT_UNAVAILABLE) | `KoreNet.OmegaEngine.Host` build 0 err/0 warn; `DesiredStateManifestStoreTests` added |
+| WS-H wave-runbook `repairs` contract | `clusterWorkloadRepairRunbook.ts` accepts `repairs[]` (ordered multi-target, sequential, every entry validated against the fixed target table; exactly one of `target`|`repairs`); single-target path unchanged | `tsc --noEmit` clean; `clusterWorkloadRepairRunbook` + `ncdSidecarRepairRunbook` jest suites pass |
+| WS-I Payment Confirmation Fabric | `Common.Fabric/PaymentConfirmation/` — evidence-type provenance classification (Mt103 never proves beneficiary credit), UETR/EndToEndId correlation, §20 finality chain (6 states, one state per accepted evidence, no skips), per-rail ceilings (SWIFT caps at SettlementFinalityConfirmed; Internal rail never advances), pacs.004/RejectionOrReturn terminal, idempotent on ObservationId; `FinalityVectorProjection` maps records onto the `payment-finality-vector.v1` contract consumed by KoreOracle/ULL — `complianceAuthorization` stays PENDING_EVIDENCE so `final` is never asserted prematurely | 20/20 PCF tests; 659/659 Common.Fabric suite |
+
+### Build remediations (pre-existing HEAD breakage, fixed)
+- `KoreNet.Common/Krpt/` — `KrptLibraryHandlerBase`/`KrptVoiceHandlerBase` + audit sinks were referenced but never committed (33 errors at HEAD); authored following sibling-domain pattern (Validate-only, records-reported-event, PII + chain-anchor guards, bounded audit delivery). Concurrent commit `68811243fc` landed an equivalent fix on `fix/dashboard-dockerfile`; HEAD builds clean.
+- `Common.Fabric.csproj` — `Crypto/` ML-KEM/ML-DSA providers used `Org.BouncyCastle` with no package reference (13 errors); pinned `BouncyCastle.Cryptography 2.7.0` (matches `Rtn.Module`).
+
+### Updated classifications
+- Payment Confirmation Fabric: PARTIALLY_IMPLEMENTED → **IMPLEMENTED_NOT_INTEGRATED** (evidence→finality engine + vector projection done; needs a hosted service + live evidence ingest)
+- DSM: IMPLEMENTED_NOT_INTEGRATED → **IMPLEMENTED_NOT_INTEGRATED**+ (host endpoints live; live snapshot feed still pending — unchanged class, narrower gap)
+- Runbook executor: 4 `RB-SA-*` proposals → `repairs` multi-target contract now executable (`liveRegistrationVerified` already true for single-target path)
+
+### Still outstanding
+- Hosted PCF service exposing `GET /payments/{id}/finality-vector` (projection is ready; no service project exists yet)
+- Live DSM snapshot ingest into omega-engine (scheduled kubectl feed or informer)
+- Compliance-evidence type for `complianceAuthorization` (dimension permanently PENDING until modelled — correct fail-closed behaviour)
+- SA cluster RBAC restore for inventory refresh; Wave-1 remediations still gated proposals

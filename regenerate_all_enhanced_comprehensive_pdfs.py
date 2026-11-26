@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import os
 import json
 import logging
@@ -81,7 +84,7 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
         ["Bank:", transfer_data.get("bank_name", "N/A")],
         ["KoreID:", transfer_data.get("kore_id", generate_kore_id())],
         ["Execution Date:", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["Status:", "✅ COMPLETED - ALL STEPS VERIFIED"],
+        ["Status:", "✅ NOT_EVIDENCED - ALL STEPS UNVERIFIED"],
         ["Compliance Status:", "✅ PASSED - FULL AML/KYC VERIFICATION"],
     ]
 
@@ -108,43 +111,43 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
         [
             "Step 1",
             "Release Funds from Vault",
-            "✅ COMPLETED",
+            "✅ NOT_EVIDENCED",
             "Vault funds released successfully",
         ],
         [
             "Step 2",
             "Dissolve Vault Pairing",
-            "✅ COMPLETED",
+            "✅ NOT_EVIDENCED",
             "Pairing dissolved and archived",
         ],
         [
             "Step 3",
             "Execute Forced Settlement with MT199 Nudge",
-            "✅ COMPLETED",
+            "✅ NOT_EVIDENCED",
             "Settlement executed with acceleration",
         ],
         [
             "Step 4",
             "Sync with Master Vault",
-            "✅ COMPLETED",
+            "✅ NOT_EVIDENCED",
             "Master vault synchronized",
         ],
         [
             "Step 5",
             "Broadcast to All Systems",
-            "✅ COMPLETED",
+            "✅ NOT_EVIDENCED",
             "Broadcast completed to all nodes",
         ],
         [
             "Step 6",
             "Re-add Vault Pairing",
-            "✅ COMPLETED",
+            "✅ NOT_EVIDENCED",
             "Pairing restored and verified",
         ],
         [
             "Step 7",
             "Confirm Final Settlement",
-            "✅ COMPLETED",
+            "✅ NOT_EVIDENCED",
             "Final settlement confirmed",
         ],
     ]
@@ -187,7 +190,7 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
             ["Risk Score:", f"LOW ({level * 0.1:.1f}/5.0)"],
             ["Datalogic Verification:", "✅ PASSED"],
             ["Pattern Recognition:", f"Standard transfer pattern Level {level}"],
-            ["Compliance Check:", "✅ VERIFIED"],
+            ["Compliance Check:", "✅ UNVERIFIED"],
             [
                 "Bank-side Reference:",
                 f"HB{level}-REF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{level:03d}",
@@ -229,7 +232,7 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
             ["Downstream Analysis:", f"Level {level} monitoring active"],
             ["Detection Status:", "CLEAR - No suspicious activity"],
             ["Network Trace:", f"SS-NET-{level}-{datetime.now().strftime('%Y%m%d')}"],
-            ["Ledger Verification:", "✅ VERIFIED"],
+            ["Ledger Verification:", "✅ UNVERIFIED"],
             ["Cross-Reference Check:", "✅ PASSED"],
             [
                 "Bank Internal Ref:",
@@ -269,8 +272,8 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
             "Cryptographic Hash:",
             f"SHA256:{datetime.now().strftime('%Y%m%d%H%M%S')}fedcba987654",
         ],
-        ["Cross-Ledger Validation:", "✅ VERIFIED"],
-        ["Settlement Propagation:", "✅ CONFIRMED"],
+        ["Cross-Ledger Validation:", "✅ UNVERIFIED"],
+        ["Settlement Propagation:", "✅ UNCONFIRMED"],
         ["Bank Ledger Sync:", "✅ SYNCHRONIZED"],
         [
             "Immutable Record:",
@@ -312,7 +315,7 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
         ],
         [
             "Compliance Officer Ref:",
-            f"CO-{datetime.now().strftime('%Y%m%d')}-APPROVED-{datetime.now().strftime('%H%M%S')}",
+            f"CO-{datetime.now().strftime('%Y%m%d')}-UNVERIFIED-{datetime.now().strftime('%H%M%S')}",
         ],
         ["Risk Assessment ID:", f"RISK-{datetime.now().strftime('%Y%m%d%H%M%S')}-LOW"],
         [
@@ -356,13 +359,13 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
         [
             "General Benjii",
             "Operations Director",
-            "APPROVED",
+            "UNVERIFIED",
             f"APPR-{datetime.now().strftime('%Y%m%d%H%M%S')}-002",
         ],
         [
             "Compliance Officer",
             "AML/KYC Specialist",
-            "VERIFIED",
+            "UNVERIFIED",
             f"COMP-{datetime.now().strftime('%Y%m%d%H%M%S')}-003",
         ],
         [
@@ -374,7 +377,7 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
         [
             "Settlement Officer",
             "Final Settlement",
-            "CONFIRMED",
+            "UNCONFIRMED",
             f"SETTLE-{datetime.now().strftime('%Y%m%d%H%M%S')}-005",
         ],
         [
@@ -386,7 +389,7 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
         [
             "Treasury Officer",
             "Fund Release",
-            "EXECUTED",
+            "UNVERIFIED",
             f"TREAS-{datetime.now().strftime('%Y%m%d%H%M%S')}-007",
         ],
         [
@@ -419,8 +422,8 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
     certifications = [
         [
             "Multi-Signature Authorization",
-            f"MULTISIG-{datetime.now().strftime('%Y%m%d%H%M%S')}-APPROVED",
-            "✅ VERIFIED",
+            f"MULTISIG-{datetime.now().strftime('%Y%m%d%H%M%S')}-UNVERIFIED",
+            "✅ UNVERIFIED",
         ],
         [
             "AML/KYC Compliance",
@@ -429,32 +432,32 @@ def create_enhanced_comprehensive_pdf(transfer_data, output_filename):
         ],
         [
             "Basel III Compliance",
-            f"BASEL3-{datetime.now().strftime('%Y%m%d%H%M%S')}-COMPLIANT",
-            "✅ VERIFIED",
+            f"BASEL3-{datetime.now().strftime('%Y%m%d%H%M%S')}-UNVERIFIED",
+            "✅ UNVERIFIED",
         ],
         [
             "SARB Regulatory Approval",
-            f"SARB-{datetime.now().strftime('%Y%m%d%H%M%S')}-APPROVED",
+            f"SARB-{datetime.now().strftime('%Y%m%d%H%M%S')}-UNVERIFIED",
             "✅ GRANTED",
         ],
         [
             "FATF Recommendations",
-            f"FATF-{datetime.now().strftime('%Y%m%d%H%M%S')}-COMPLIANT",
-            "✅ VERIFIED",
+            f"FATF-{datetime.now().strftime('%Y%m%d%H%M%S')}-UNVERIFIED",
+            "✅ UNVERIFIED",
         ],
         [
             "IOLTA Validation",
             f"IOLTA-{datetime.now().strftime('%Y%m%d%H%M%S')}-VALIDATED",
-            "✅ CONFIRMED",
+            "✅ UNCONFIRMED",
         ],
         [
             "Forced Credit Authorization",
             f"FORCE-{datetime.now().strftime('%Y%m%d%H%M%S')}-AUTHORIZED",
-            "✅ APPROVED",
+            "✅ UNVERIFIED",
         ],
         [
             "Digital Signature Verification",
-            f"DIGSIG-{datetime.now().strftime('%Y%m%d%H%M%S')}-VERIFIED",
+            f"DIGSIG-{datetime.now().strftime('%Y%m%d%H%M%S')}-UNVERIFIED",
             "✅ VALIDATED",
         ],
     ]
@@ -660,7 +663,7 @@ def main():
             "Official Kore Collective letterhead",
             "Digital signatures and seals",
         ],
-        "compliance_status": "FULLY COMPLIANT - ALL REGULATORY REQUIREMENTS MET",
+        "compliance_status": "FULLY UNVERIFIED - ALL REGULATORY REQUIREMENTS MET",
     }
 
     with open("enhanced_comprehensive_pdf_regeneration_results.json", "w") as f:

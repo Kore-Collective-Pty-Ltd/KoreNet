@@ -54,8 +54,12 @@ resources:
 
 bitcoinConfig:
   network: "mainnet"
-  rpcuser: "bryanadmin"
-  rpcpassword: "S!exy123!@#"
+  # W26 credential scrub: RPC credentials are NEVER stored in values files.
+  # Supply via --set bitcoinConfig.rpcuser=... / rpcpassword=... from a
+  # sealed secret, or extend the chart to source them from a Secret
+  # (secretKeyRef / existingSecret). Empty = fail closed at the node.
+  rpcuser: ""
+  rpcpassword: ""
   rpcallowip: "0.0.0.0/0"
   server: 1
   txindex: 1
@@ -69,10 +73,12 @@ bitcoinConfig:
   port: 8333
 
 env:
+  # W26: populate from secretKeyRef / ExternalSecret at deploy time —
+  # do NOT commit credential values in this file.
   - name: BITCOIN_RPC_USERNAME
-    value: "bryanadmin"
+    value: ""
   - name: BITCOIN_RPC_PASSWORD
-    value: "S!exy123!@#"
+    value: ""
   - name: BITCOIN_NETWORK
     value: "mainnet"
 

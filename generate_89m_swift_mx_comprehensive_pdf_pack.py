@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 89.768M USD SWIFT MX PACS.008 Transfer - Comprehensive PDF Documentation Pack
 ==============================================================================
@@ -309,7 +312,7 @@ class ComprehensivePDFPackGenerator:
 
         c.setFillColor(colors.HexColor("#1a237e"))
         c.setFont("Helvetica-Bold", 12)
-        c.drawCentredString(width / 2, y - 0.3 * inch, "SETTLEMENT STATUS: COMPLETED")
+        c.drawCentredString(width / 2, y - 0.3 * inch, "SETTLEMENT STATUS: NOT_EVIDENCED")
         c.setFont("Helvetica", 10)
         c.drawCentredString(
             width / 2,
@@ -407,7 +410,7 @@ class ComprehensivePDFPackGenerator:
             ("Settlement ID:", TRANSFER_DATA["settlement_id"]),
             ("Escrow ID:", TRANSFER_DATA["escrow_id"]),
             ("Message Type:", "SWIFT MX PACS.008.001.08"),
-            ("Status:", "COMPLETED - SETTLED"),
+            ("Status:", "NOT_EVIDENCED - UNCONFIRMED"),
             ("Risk Classification:", "INTERNATIONAL"),
         ]
 
@@ -639,7 +642,7 @@ class ComprehensivePDFPackGenerator:
             ("Vault Type:", "Sovereign Perpetual"),
             ("Vault Status:", "ACTIVE"),
             ("Release ID:", f"REL-{TRANSFER_DATA['transfer_id']}"),
-            ("Release Status:", "RELEASED"),
+            ("Release Status:", "RELEASE_UNCONFIRMED"),
             ("Blanket Status:", "LIFTED"),
         ]
 
@@ -659,7 +662,7 @@ class ComprehensivePDFPackGenerator:
             ("Escrow ID:", TRANSFER_DATA["escrow_id"]),
             ("Escrow Address:", "0x822d03fe2fb99e2e5ce847bb2596f475e958b86f"),
             ("Escrow Type:", "SWIFT_MX_TRANSFER"),
-            ("Escrow Status:", "SETTLED"),
+            ("Escrow Status:", "UNCONFIRMED"),
             ("Required Signatures:", "2"),
             ("Signatories:", "Bryan Wayne Maiden, General Benjii"),
             ("Auto Release:", "Enabled"),
@@ -694,8 +697,8 @@ class ComprehensivePDFPackGenerator:
         c.setFont("Helvetica", 9)
         aml_results = [
             ("AML Screening:", "PASSED - No adverse findings"),
-            ("KYC Verification:", "COMPLETED - Full corporate KYC"),
-            ("Sanctions Check:", "CLEARED - OFAC, EU, UN lists"),
+            ("KYC Verification:", "NOT_EVIDENCED - Full corporate KYC"),
+            ("Sanctions Check:", "UNVERIFIED - OFAC, EU, UN lists"),
             ("PEP Screening:", "PASSED - No PEP associations"),
             ("Adverse Media:", "CLEARED - No negative media"),
             ("Risk Rating:", "STANDARD - Corporate Treasury"),
@@ -749,19 +752,19 @@ class ComprehensivePDFPackGenerator:
                 f"{self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}",
                 "Bryan Wayne Maiden",
                 "Primary Authority",
-                "APPROVED",
+                "UNVERIFIED",
             ),
             (
                 f"{self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}",
                 "General Benjii",
                 "Secondary Authority",
-                "APPROVED",
+                "UNVERIFIED",
             ),
             (
                 f"{self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}",
                 "KoreGuard",
                 "System Authority",
-                "AUTO-APPROVED",
+                "AUTO-UNVERIFIED",
             ),
         ]
 
@@ -810,7 +813,7 @@ class ComprehensivePDFPackGenerator:
         y -= 0.16 * inch
         c.drawString(0.75 * inch, y, f"Reference: {TRANSFER_DATA['uetr']}")
         y -= 0.16 * inch
-        c.drawString(0.75 * inch, y, f"Status: POSTED")
+        c.drawString(0.75 * inch, y, f"Status: NOT_POSTED")
 
         y -= 0.4 * inch
         c.setFont("Helvetica-Bold", 11)
@@ -842,7 +845,7 @@ class ComprehensivePDFPackGenerator:
         y -= 0.16 * inch
         c.drawString(0.75 * inch, y, f"Reference: {TRANSFER_DATA['uetr']}")
         y -= 0.16 * inch
-        c.drawString(0.75 * inch, y, f"Status: POSTED")
+        c.drawString(0.75 * inch, y, f"Status: NOT_POSTED")
 
         y -= 0.4 * inch
         c.setFont("Helvetica-Bold", 11)
@@ -880,7 +883,7 @@ class ComprehensivePDFPackGenerator:
         ]
         c.drawString(0.85 * inch, y, f"Targets: {', '.join(targets)}")
         y -= 0.18 * inch
-        c.drawString(0.85 * inch, y, f"Broadcast Status: COMPLETED")
+        c.drawString(0.85 * inch, y, f"Broadcast Status: NOT_EVIDENCED")
         y -= 0.18 * inch
         c.drawString(0.85 * inch, y, f"Validation Status: VALIDATED")
 
@@ -919,7 +922,7 @@ class ComprehensivePDFPackGenerator:
                 f"Destination Ledger: JP Morgan Chase - Customer Accounts",
                 f"Destination Account: {TRANSFER_DATA['beneficiary']['account_number']}",
                 f"Amount: USD 89,768,000.00",
-                f"Status: SETTLED | Verification: CONFIRMED",
+                f"Status: UNCONFIRMED | Verification: UNCONFIRMED",
                 f"Ledger Server: JPMC-LEDGER-{['PRIMARY', 'SECONDARY', 'TERTIARY'][level-3]}",
                 f"Interface: SWIFT Alliance Lite2 | System: JPM Treasury Services",
             ]
@@ -1022,7 +1025,7 @@ class ComprehensivePDFPackGenerator:
                 f"Network Path: Spartan Vault -> SWIFT -> JPM Ledger -> Beneficiary",
                 f"Hop Count: 4",
                 f"Latency: 0.234s (within SLA)",
-                f"Data Integrity: VERIFIED - SHA256 checksums match",
+                f"Data Integrity: UNVERIFIED - SHA256 checksums match",
                 f"Encryption Status: TLS 1.3 end-to-end",
                 f"Message Integrity: PACS.008 schema validated",
                 f"Routing Verification: Optimal path confirmed",
@@ -1077,7 +1080,7 @@ class ComprehensivePDFPackGenerator:
             ("Beneficiary Bank:", TRANSFER_DATA["beneficiary"]["bank"]),
             ("Beneficiary Account:", TRANSFER_DATA["beneficiary"]["account_number"]),
             ("", ""),
-            ("Status:", "COMPLETED - SETTLED"),
+            ("Status:", "NOT_EVIDENCED - UNCONFIRMED"),
             ("Settlement Type:", TRANSFER_DATA["settlement_type"]),
         ]
 
@@ -1248,7 +1251,7 @@ class ComprehensivePDFPackGenerator:
             ("Source Vault:", TRANSFER_DATA["source"]["vault_id"]),
             ("Amount Released:", TRANSFER_DATA["formatted_amount"]),
             ("Beneficiary:", TRANSFER_DATA["beneficiary"]["name"]),
-            ("Release Status:", "COMPLETED"),
+            ("Release Status:", "NOT_EVIDENCED"),
             ("Blanket Status:", "LIFTED"),
         ]
 
@@ -1265,14 +1268,14 @@ class ComprehensivePDFPackGenerator:
         y -= 0.25 * inch
         c.setFont("Helvetica", 9)
         workflow_steps = [
-            "1. Vault Validation - SUCCESS",
-            "2. Escrow Smart Contract Created - SUCCESS",
+            "1. Vault Validation - NOT_EVIDENCED",
+            "2. Escrow Smart Contract Created - NOT_EVIDENCED",
             "3. PACS.008 XML Generated - SUCCESS",
             "4. LICK Authentication (5 versions) - SUCCESS",
-            "5. Vault Release with Blanket Lift - SUCCESS",
-            "6. Escrow Settlement - SUCCESS",
-            "7. ULL Broadcast (6 systems) - SUCCESS",
-            "8. KIP Resync - SUCCESS",
+            "5. Vault Release with Blanket Lift - NOT_EVIDENCED",
+            "6. Escrow Settlement - NOT_EVIDENCED",
+            "7. ULL Broadcast (6 systems) - NOT_EVIDENCED",
+            "8. KIP Resync - NOT_EVIDENCED",
         ]
 
         for step in workflow_steps:

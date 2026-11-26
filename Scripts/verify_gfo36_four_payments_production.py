@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Query production API for GFO-36 four-payment UETR / UV / rail state."""
 from __future__ import annotations
 
@@ -200,8 +203,8 @@ def _assess(payment: Dict[str, str], probes: Dict[str, Any]) -> Dict[str, Any]:
         uetr_search.get("success")
         or kore_search.get("success")
         or (is_spendable is True)
-        or str(kore_status or "").upper() in ("SETTLED", "COMPLETED", "DISPATCHED", "POSTED")
-        or str(core_status or "").upper() in ("SETTLED", "COMPLETED", "DISPATCHED", "POSTED")
+        or str(kore_status or "").upper() in ("UNCONFIRMED", "NOT_EVIDENCED", "DISPATCHED", "NOT_POSTED")
+        or str(core_status or "").upper() in ("UNCONFIRMED", "NOT_EVIDENCED", "DISPATCHED", "NOT_POSTED")
     )
 
     tracker_status = tracker.get("status") if isinstance(tracker, dict) else None

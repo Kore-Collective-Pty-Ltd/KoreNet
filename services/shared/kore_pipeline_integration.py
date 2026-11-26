@@ -22,6 +22,7 @@ pass), money is ``Decimal``, KoreID-anchored, deterministic. Pure standard libra
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import Enum
@@ -53,6 +54,59 @@ except ImportError:  # pragma: no cover - package-style import fallback
         SanctionsStatus,
     )
     from .kore_pipeline_risk import RiskAssessment, RiskBand  # type: ignore[no-redef]
+
+# Canonical payment-truth controls (services/shared, optional import): every
+# pre-routing gate verdict on a settlement initiation is recorded as an
+# InternalOutcomeDecision, and gate results carry
+# canonicalEvidenceClass=None — a CLEARED gate is an internal compliance
+# opinion permitting routing, NEVER rail-settlement, destination-posting, or
+# beneficiary-credit evidence.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "kore-pipeline-integration",
+        log_path=os.environ.get("KORE_PIPELINE_INTEGRATION_DECISION_LOG_PATH", "")
+        .strip()
+        or None,
+        decider="korenet:shared-kore-pipeline-integration",
+    )
+    if _tw is not None
+    else None
+)
+
+_KPI_TRUTH_NOTE = (
+    "internal pre-routing gate verdict — compliance opinion only; not "
+    "rail-settlement, destination-posting, or beneficiary-credit evidence"
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks the gate."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the gate
+        pass
 
 __all__ = [
     "ScreeningError",
@@ -201,6 +255,8 @@ class GateResult:
             "risk": self.risk.as_dict() if self.risk else None,
             "aml_anchor": self.aml.anchor,
             "anchor": self.anchor,
+            "canonicalEvidenceClass": None,
+            "truthNote": _KPI_TRUTH_NOTE,
         }
 
 
@@ -337,7 +393,7 @@ class SettlementPreRoutingGate:
                 "screened": bool(screening and screening.matched_on),
             },
         )
-        return GateResult(
+        result = GateResult(
             outcome=outcome,
             clearance=aml.clearance,
             reasons=tuple(reasons),
@@ -347,6 +403,24 @@ class SettlementPreRoutingGate:
             anchor=anchor,
             risk=risk,
         )
+        # Canonical payment-truth: durable internal decision per gate verdict.
+        _record_decision(
+            scope=f"pre-routing-gate:{obj.kore_id}",
+            decision=(
+                "accept_for_purpose"
+                if outcome is GateOutcome.CLEARED
+                else "fail_closed"
+            ),
+            rule_id="settlement_pre_routing_gate.evaluate",
+            evidence_ref=anchor if outcome is GateOutcome.CLEARED else "",
+            next_action=(
+                "gate CLEARED — settlement initiation may proceed"
+                if outcome is GateOutcome.CLEARED
+                else "gate not CLEARED — settlement initiation refused "
+                "(fail-closed)"
+            ),
+        )
+        return result
 
 
 # ------------------------------------------------ enforcement: gated settlement init

@@ -1,0 +1,18 @@
+{{- if (.Values.paymentTruth | default dict).enabled }}
+# Durable store for the SettlementTruth payment-truth guard registers
+# (evidence facts, internal-outcome decisions, dedupe/atomicity guards).
+# PaymentTruthStores fails closed in Production without this directory —
+# the PVC keeps dedupe state across pod reschedules.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "korenet-api.fullname" . }}-payment-truth
+  labels: {{ include "korenet-api.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ (.Values.paymentTruth | default dict).storageClass | default "managed-premium" }}
+  resources:
+    requests:
+      storage: {{ (.Values.paymentTruth | default dict).storageSize | default "1Gi" }}
+{{- end }}

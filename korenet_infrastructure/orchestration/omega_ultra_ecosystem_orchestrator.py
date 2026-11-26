@@ -355,7 +355,7 @@ def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
     key = (
         os.getenv("LICK_HMAC_KEY")
         or os.getenv("LICK_HMAC_SECRET")
-        or "development-key-replace-in-production"
+        or os.environ["KORE_LICK_HMAC_KEY"]
     )
     signature = hmac.new(key.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return {

@@ -130,6 +130,21 @@ def build_delivery_envelope(
         "observedAt": datetime.now(timezone.utc).isoformat(),
         "upstreamDigest": digest,
         "correlationId": correlation_id,
+        # Postbox delivery is KoreNet-internal transport evidence — it maps
+        # to NO canonical payment_truth EvidenceClass (never rail settlement,
+        # never beneficiary credit). Explicit null so consumers cannot
+        # mistake the drop for bank-side posting.
+        "canonicalEvidenceClass": None,
+        # Beneficiary-destination preservation: the creditor account/BIC the
+        # instruction names, carried verbatim from the delivered envelope.
+        "beneficiaryDestination": (
+            creditor.get("account")
+            or first("beneficiaryAccount", "beneficiary_account",
+                     "creditorAccount", "creditor_account",
+                     "destinationAccount", "destination_account")
+            or ""
+        ),
+        "creditorBic": creditor.get("bic", "") or first("creditorBic", "beneficiaryBic"),
     }
 
 

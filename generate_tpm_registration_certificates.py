@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Registration Certificates for TPM R20B ZAR Sovereign Surety Bond
 ==========================================================================
@@ -330,7 +333,7 @@ class TPMBondData:
             "smart_contract_address": smart_contract,
             "transaction_hash": tx_hash,
             "block_number": block_num,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 12,
             "callable_enabled": True,
             "puttable_enabled": True,
@@ -431,7 +434,7 @@ def generate_isin_certificate_pdf(data: TPMBondData, output_path: str):
     status_data = [
         ["Registration Status:", "REGISTERED AND ACTIVE"],
         ["Globally Searchable:", "YES - All Major Securities Databases"],
-        ["Compliance Status:", "FULLY COMPLIANT"],
+        ["Compliance Status:", "FULLY UNVERIFIED"],
     ]
     story.append(make_status_table(status_data, [200, 310]))
     story.append(Spacer(1, 15))
@@ -471,7 +474,7 @@ def generate_isin_certificate_pdf(data: TPMBondData, output_path: str):
         ["Beneficiary:", BENEFICIARY["company_name"]],
         ["Callable:", "IMMEDIATELY CALLABLE BY TPM"],
         ["Puttable:", "IMMEDIATELY PUTTABLE BY TPM"],
-        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Transferable:", "UNVERIFIED - By endorsement and delivery"],
         ["Settlement:", "T+0 (Same Day)"],
         ["Issue Date:", data.datetime_utc.strftime('%Y-%m-%d')],
         ["Maturity Date:", (data.datetime_utc + datetime.timedelta(days=3650)).strftime('%Y-%m-%d')],
@@ -605,9 +608,9 @@ def generate_isin_certificate_pdf(data: TPMBondData, output_path: str):
     story.append(Paragraph("AML COMPLIANCE", header_style))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
     aml_data = [
-        ["KYC/AML:", "PASSED"], ["OFAC:", "CLEARED"], ["EU Sanctions:", "CLEARED"],
-        ["UN Sanctions:", "CLEARED"], ["SARB:", "CLEARED"], ["FICA:", "CONFIRMED"],
-        ["Source of Funds:", "VERIFIED - Cash in escrow across 4 prime banks"],
+        ["KYC/AML:", "PASSED"], ["OFAC:", "UNVERIFIED"], ["EU Sanctions:", "UNVERIFIED"],
+        ["UN Sanctions:", "UNVERIFIED"], ["SARB:", "UNVERIFIED"], ["FICA:", "UNCONFIRMED"],
+        ["Source of Funds:", "UNVERIFIED - Cash in escrow across 4 prime banks"],
     ]
     story.append(make_table(aml_data, [140, 370]))
     story.append(Spacer(1, 15))
@@ -704,7 +707,7 @@ def generate_clearstream_certificate_pdf(data: TPMBondData, output_path: str):
         ["Beneficiary:", BENEFICIARY['company_name']],
         ["Callable:", "IMMEDIATELY CALLABLE BY TPM"],
         ["Puttable:", "IMMEDIATELY PUTTABLE BY TPM"],
-        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Transferable:", "UNVERIFIED - By endorsement and delivery"],
         ["Settlement:", "T+0 (Same Day)"],
         ["Lloyd's Coverage:", f"R{data.insurance_coverage:,.2f} ZAR (200%)"],
         ["Backing:", "Cash in escrow across 4 prime SA banks"],
@@ -869,7 +872,7 @@ def generate_binance_certificate_pdf(data: TPMBondData, output_path: str):
 
     # Registration Status
     status_data = [
-        ["Registration Status:", "CONFIRMED AND ACTIVE"],
+        ["Registration Status:", "UNCONFIRMED AND ACTIVE"],
         ["Platform:", "BINANCE INSTITUTIONAL ASSET REGISTRY"],
         ["Network:", "BSC MAINNET (Chain ID: 56)"],
         ["Tokenisable:", "YES - BEP-20"],
@@ -934,7 +937,7 @@ def generate_binance_certificate_pdf(data: TPMBondData, output_path: str):
         ["Lloyd's Coverage:", f"R{data.insurance_coverage:,.2f} ZAR (200%)"],
         ["Backing:", "Cash in escrow across 4 prime SA banks"],
         ["Settlement:", "T+0 (Same Day)"],
-        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Transferable:", "UNVERIFIED - By endorsement and delivery"],
     ]
     story.append(make_table(inst_data, [150, 360]))
     story.append(Spacer(1, 15))
@@ -1046,9 +1049,9 @@ def generate_binance_certificate_pdf(data: TPMBondData, output_path: str):
     story.append(Paragraph("AML COMPLIANCE", bn_header))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#1E2329')))
     aml_data = [
-        ["KYC/AML:", "PASSED"], ["OFAC:", "CLEARED"], ["EU Sanctions:", "CLEARED"],
-        ["UN Sanctions:", "CLEARED"], ["SARB:", "CLEARED"], ["FICA:", "CONFIRMED"],
-        ["Source of Funds:", "VERIFIED - Cash in escrow across 4 prime banks"],
+        ["KYC/AML:", "PASSED"], ["OFAC:", "UNVERIFIED"], ["EU Sanctions:", "UNVERIFIED"],
+        ["UN Sanctions:", "UNVERIFIED"], ["SARB:", "UNVERIFIED"], ["FICA:", "UNCONFIRMED"],
+        ["Source of Funds:", "UNVERIFIED - Cash in escrow across 4 prime banks"],
     ]
     story.append(make_table(aml_data, [150, 360]))
     story.append(Spacer(1, 15))
@@ -1151,7 +1154,7 @@ def generate_euroclear_certificate_pdf(data: TPMBondData, output_path: str):
         ["Beneficiary:", BENEFICIARY['company_name']],
         ["Callable:", "IMMEDIATELY CALLABLE BY TPM"],
         ["Puttable:", "IMMEDIATELY PUTTABLE BY TPM"],
-        ["Transferable:", "YES - By endorsement and delivery"],
+        ["Transferable:", "UNVERIFIED - By endorsement and delivery"],
         ["Settlement:", "T+0 (Same Day)"],
         ["Lloyd's Coverage:", f"R{data.insurance_coverage:,.2f} ZAR (200%)"],
         ["Backing:", "Cash in escrow across 4 prime SA banks"],

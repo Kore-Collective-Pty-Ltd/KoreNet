@@ -6,10 +6,13 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-blockchain-bridge
   namespace: regional-universal
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-blockchain-bridge
@@ -52,10 +55,13 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-vale-bridge
   namespace: regional-universal
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-vale-bridge
@@ -98,10 +104,13 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-fiat-bridge
   namespace: regional-universal
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-fiat-bridge
@@ -144,10 +153,13 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-sovereign-bridge
   namespace: regional-universal
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-sovereign-bridge
@@ -190,10 +202,13 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-digital-bridge
   namespace: regional-universal
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-digital-bridge
@@ -232,3 +247,69 @@ spec:
           limits:
             cpu: "1"
             memory: "2Gi"
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-blockchain-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-blockchain-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-vale-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-vale-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-fiat-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-fiat-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-sovereign-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-sovereign-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-digital-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-digital-bridge

@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Settlement Pack Generator
 Generates comprehensive SAMOS RTGS settlement documentation packs.
@@ -183,8 +186,8 @@ class SettlementPackGenerator:
             "uetr": uetr,
             "transfer_date": date_str,
             "settlement_type": settlement_type,
-            "status": "SETTLED - CREDITED - SPENDABLE",
-            "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+            "status": "UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED",
+            "apo_state": "VISIBLE > DEPENDABLE > NOT_EVIDENCED > NOT_EVIDENCED",
             "source_account": {
                 "account_name": sender_name,
                 "bank_name": sender_bank,
@@ -227,9 +230,9 @@ class SettlementPackGenerator:
             "account": beneficiary_account,
             "amount": f"{currency} {amount:,.2f}",
             "value_date": date_str,
-            "dynamics_note": "RELEASED TO BENEFICIARY LEDGER",
-            "ack_requested": "YES",
-            "status": "FORCED_POSTED",
+            "dynamics_note": "RELEASE_UNCONFIRMED TO BENEFICIARY LEDGER",
+            "ack_requested": "UNVERIFIED",
+            "status": "FORCED_UNVERIFIED",
         }
 
         # ── 4. Settlement Details ─────────────────────────────────────
@@ -237,8 +240,8 @@ class SettlementPackGenerator:
             "settlement_type": settlement_type,
             "clearing_rail": clearing_rail,
             "sarb_status": "PROCESSED",
-            "samos_status": "COMPLETED",
-            "rtgs_status": "SETTLED",
+            "samos_status": "NOT_EVIDENCED",
+            "rtgs_status": "UNCONFIRMED",
             "risk_classification": "DOMESTIC",
             "settlement_timestamp": now_sast,
         }
@@ -248,10 +251,10 @@ class SettlementPackGenerator:
             "kore_id": kore_id,
             "uetr": f"{uetr} (lowercase with hyphens)",
             "visibility": "FULL SPECTRUM",
-            "searchable": "YES - Receiver can search by UETR",
-            "claimable": "YES - Receiver can claim funds",
-            "details_visible": "YES - All payment details visible",
-            "kairos_compatible": "YES - Fully searchable",
+            "searchable": "UNVERIFIED - Receiver can search by UETR",
+            "claimable": "UNVERIFIED - Receiver can claim funds",
+            "details_visible": "UNVERIFIED - All payment details visible",
+            "kairos_compatible": "UNVERIFIED - Fully searchable",
         }
 
         # ── 6. Deep Ledger Trace (Levels 3-4) ────────────────────────
@@ -260,26 +263,26 @@ class SettlementPackGenerator:
                 "hop": 1,
                 "entity": f"{sender_bank} (ORIGINATOR_BANK)",
                 "action": "DEBIT",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "account": sender_account,
             },
             {
                 "hop": 2,
                 "entity": "SARB SAMOS RTGS (CLEARING_HOUSE)",
                 "action": "SETTLE",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 3,
                 "entity": f"{beneficiary_bank} (BENEFICIARY_BANK)",
                 "action": "RECEIVE",
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop": 4,
                 "entity": f"{beneficiary_name} (BENEFICIARY)",
                 "action": "CREDIT",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "account": beneficiary_account,
             },
         ]
@@ -289,7 +292,7 @@ class SettlementPackGenerator:
             "bank": sender_bank,
             "account": sender_account,
             "debit_amount": f"{currency} {amount:,.2f}",
-            "debit_status": "VERIFIED",
+            "debit_status": "UNVERIFIED",
             "ledger_entry": f"DR {currency} {amount:,.2f}",
             "reference": payment_reference,
         }
@@ -299,7 +302,7 @@ class SettlementPackGenerator:
             "bank": beneficiary_bank,
             "account": beneficiary_account,
             "credit_amount": f"{currency} {amount:,.2f}",
-            "credit_status": "VERIFIED",
+            "credit_status": "UNVERIFIED",
             "ledger_entry": f"CR {currency} {amount:,.2f}",
             "reference": payment_reference,
         }
@@ -319,12 +322,12 @@ class SettlementPackGenerator:
         cert_id = f"CC-{date_str}-{uuid.uuid4().hex[:8].upper()}"
         compliance_certificate = {
             "certificate_id": cert_id,
-            "aml_status": "CLEARED",
-            "kyc_status": "VERIFIED",
-            "sanctions_status": "CLEARED",
-            "sarb_compliance": "COMPLIANT",
-            "fsca_compliance": "COMPLIANT",
-            "fic_compliance": "COMPLIANT",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
+            "sanctions_status": "UNVERIFIED",
+            "sarb_compliance": "UNVERIFIED",
+            "fsca_compliance": "UNVERIFIED",
+            "fic_compliance": "UNVERIFIED",
             "risk_score": "15 (LOW)",
         }
 
@@ -368,10 +371,10 @@ class SettlementPackGenerator:
             "note_type": "RELEASE_TO_BENEFICIARY_LEDGER",
             "note_text": "Release To Beneficiary Ledger",
             "entity": "msdyn_payment",
-            "payment_status": "RELEASED",
-            "apo_state": "SPENDABLE",
+            "payment_status": "RELEASE_UNCONFIRMED",
+            "apo_state": "NOT_EVIDENCED",
             "created_by": "Treasury Ops",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         }
 
         # ── 14. GBCC Monitoring ───────────────────────────────────────
@@ -381,7 +384,7 @@ class SettlementPackGenerator:
             "sla_posting_max": "2h",
             "escalation": "IMMEDIATE",
             "default_action": "ALWAYS EXIT ON FIRST SLA BREACH",
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
         }
 
         # ── 15. Escrow Smart Contract (6-Layer) ──────────────────────
@@ -394,7 +397,7 @@ class SettlementPackGenerator:
                 {"layer": i + 1, "name": name, "status": status}
                 for i, (name, status) in enumerate(ESCROW_LAYERS)
             ],
-            "overall_status": "RELEASED",
+            "overall_status": "RELEASE_UNCONFIRMED",
         }
 
         # ── 16. GFO Force Local Post (777 Operations) ─────────────────
@@ -406,7 +409,7 @@ class SettlementPackGenerator:
                     "op_number": f"OP_{i+1:02d}",
                     "code": code,
                     "description": desc,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 }
                 for i, (code, desc) in enumerate(GFO_OPERATIONS)
             ],
@@ -437,7 +440,7 @@ class SettlementPackGenerator:
             "total_variants_applied": len(UV_VARIANTS),
             "variants": UV_VARIANTS,
             "all_acknowledged": True,
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
         # ── Assemble Complete Settlement Pack ─────────────────────────
