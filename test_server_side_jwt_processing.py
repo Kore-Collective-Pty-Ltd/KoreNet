@@ -333,7 +333,7 @@ def test_jwt_with_server_processing():
     korenet_jwt = os.getenv("KORENET_JWT_SECRET")
     secrets_to_test = [
         ("Environment JWT_SECRET", os.environ.get("JWT_SECRET")),
-        ("Server default fallback", "korenet-JWT-Secret-Key-2024-Production-Grade"),
+        ("Server default fallback", os.environ["KORENET_JWT_SECRET"]),
         ("Azure Key Vault JWT", None),  # Will fetch from Azure
         ("Environment KORENET_JWT_SECRET", korenet_jwt),
     ]

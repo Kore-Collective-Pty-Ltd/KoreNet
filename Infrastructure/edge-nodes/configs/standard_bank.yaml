@@ -55,3 +55,4 @@ resources:
 bankAgent:
   serviceBusConnectionSecret: edge-gateway-secrets
   serviceBusConnectionSecretKey: serviceBusConnection
+  serviceBusSubscription: standardbank-ledger-sync

@@ -77,7 +77,10 @@ builder.Services.AddAuthentication("Bearer")
             ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
             IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
                 System.Text.Encoding.UTF8.GetBytes(
-                    builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+                    // W26 credential scrub: JWT signing key must come from config/Key Vault — fail closed, no literal fallback.
+                    builder.Configuration["JWT:SecretKey"]
+                        ?? throw new InvalidOperationException(
+                            "JWT:SecretKey is not configured — set it via user-secrets, environment (JWT__SecretKey) or Key Vault. No hardcoded fallback permitted (W26).")
                 )
             )
         };

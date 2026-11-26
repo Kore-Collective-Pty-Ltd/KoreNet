@@ -334,10 +334,10 @@ def generate_lick_signature(body: str, timestamp: str) -> str:
 
 def generate_superadmin_jwt():
     """Generate superadmin JWT token"""
-    jwt_secret = os.getenv(
-        "JWT_SECRET",
-        "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ==",
-    )
+    # W26: JWT signing secret from env / Key Vault only — no literal.
+    jwt_secret = os.getenv("JWT_SECRET") or os.getenv("KORENET_JWT_SECRET")
+    if not jwt_secret:
+        raise RuntimeError("JWT_SECRET / KORENET_JWT_SECRET env var is required (W26)")
 
     payload = {
         "iss": "korenet.cloud",
