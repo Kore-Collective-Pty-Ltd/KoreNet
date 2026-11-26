@@ -104,6 +104,11 @@ spec:
                   name: korenet-secrets
                   key: CRM_PAYROLL_SERVICE_KEY
                   optional: true
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
             - name: MAIL_SENDER_UPN
               valueFrom:
                 secretKeyRef:

@@ -295,7 +295,7 @@ spec:
         fsGroup: 1001
       containers:
       - name: velero
-        image: velero/velero:v1.18.2
+        image: velero/velero:v1.18.4
         imagePullPolicy: Always
         command:
         - /velero

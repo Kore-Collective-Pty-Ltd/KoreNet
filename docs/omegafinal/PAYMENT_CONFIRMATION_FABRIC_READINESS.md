@@ -1,5 +1,11 @@
 # Payment Confirmation Fabric — Estate Readiness Matrix
 
+## Omega777 service ownership and cutover
+
+In the default namespace, `payment-confirmation-fabric` serves the .NET evidence and finality-vector API. The Python ledger and reconciliation routes use `payment-confirmation-ledger-bridge`. ARENA addresses the bridge. ULL and KoreOracle retain the finality service address. Each Service has its own workload selector.
+
+Before a production cutover, capture the current Service selectors, EndpointSlices, pod image IDs, SQL-store configuration and caller routes. If the stable endpoint currently serves Python, establish the bridge under its new name and coordinate the watcher handoff to prevent overlapping event publication. Verify the bridge's authenticated ledger reads and ARENA routes, and verify the .NET API's evidence store and finality-vector behaviour using the same known reference. Confirm both implementations see the expected evidence before moving any caller. Hold the cutover if stores or results differ. Preserve the prior digest, selectors and caller configuration for rollback. No production cutover receipt is recorded here.
+
 ## Ledger Evidence Recovery Candidate - 2026-10-12
 
 Production ledger lookups now read persisted `ledger.LedgerEvents` through the

@@ -1014,6 +1014,23 @@
       ]
     },
     {
+      "key": "card-control-authority",
+      "name": "Card Control Authority",
+      "domain": "cards",
+      "clientName": "CardControlAuthorityAPI",
+      "configurationKey": "CARD_CONTROL_AUTHORITY_URL",
+      "defaultUrl": "https://card.korenet.cloud",
+      "screenUrl": "https://card.korenet.cloud",
+      "role": "CARD_CONTROL_AUTHORITY",
+      "contract": "korenet.card-state.v1",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://card.korenet.cloud/health"
+        }
+      ]
+    },
+    {
       "key": "omniview",
       "name": "Omniview",
       "domain": "observability",

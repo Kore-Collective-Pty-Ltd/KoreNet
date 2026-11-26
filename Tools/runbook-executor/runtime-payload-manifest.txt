@@ -18,7 +18,6 @@ EdgeNode.Service/Services/JurisdictionRouter.cs|EdgeNode.Service/Services/Jurisd
 EdgeNode.Service/Services/PaymentRailRegistry.cs|EdgeNode.Service/Services/PaymentRailRegistry.cs
 EdgeNode.Service/Services/SqlObservationStore.cs|EdgeNode.Service/Services/SqlObservationStore.cs
 EdgeNode.Service/Services/SarbComplianceEngine.cs|EdgeNode.Service/Services/SarbComplianceEngine.cs
-EdgeNode.Service/Services/SqlObservationStore.cs|EdgeNode.Service/Services/SqlObservationStore.cs
 EdgeNode.Service/Services/TransactionRelayService.cs|EdgeNode.Service/Services/TransactionRelayService.cs
 EdgeNode.Service/appsettings.json|EdgeNode.Service/appsettings.json
 EdgeNode.Service/packages.lock.json|EdgeNode.Service/packages.lock.json
@@ -2581,8 +2580,6 @@ Infrastructure/helm/korenet-umbrella/overlays/values-standard.yaml|Infrastructur
 Infrastructure/helm/korenet-umbrella/override-values.yaml|Infrastructure/helm/korenet-umbrella/override-values.yaml
 Infrastructure/helm/korenet-umbrella/patch-sentinel.ps1|Infrastructure/helm/korenet-umbrella/patch-sentinel.ps1
 Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml|Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml
-Infrastructure/helm/korenet-umbrella/rendered-clean.yaml|Infrastructure/helm/korenet-umbrella/rendered-clean.yaml
-Infrastructure/helm/korenet-umbrella/rendered.yaml|Infrastructure/helm/korenet-umbrella/rendered.yaml
 Infrastructure/helm/korenet-umbrella/scan_collisions.py|Infrastructure/helm/korenet-umbrella/scan_collisions.py
 Infrastructure/helm/korenet-umbrella/super-minimal-treasury.yaml|Infrastructure/helm/korenet-umbrella/super-minimal-treasury.yaml
 Infrastructure/helm/korenet-umbrella/templates/_helpers.tpl|Infrastructure/helm/korenet-umbrella/templates/_helpers.tpl
@@ -2696,6 +2693,7 @@ MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-c
 MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip|MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip
 MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip|MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip
 MicrosoftFabric.Integration.Module/k8s.yaml|MicrosoftFabric.Integration.Module/k8s.yaml
+PaymentConfirmationFabric.Module/k8s.yaml|PaymentConfirmationFabric.Module/k8s.yaml
 RTGSConnector.Module/k8s.yaml|RTGSConnector.Module/k8s.yaml
 Scripts/Add-SwaggerDocs.ps1|Scripts/Add-SwaggerDocs.ps1
 Scripts/Align-PortalIngressReadiness.ps1|Scripts/Align-PortalIngressReadiness.ps1
@@ -3212,6 +3210,7 @@ Scripts/execute_ull_runbook_dispatch.py|Scripts/execute_ull_runbook_dispatch.py
 Scripts/execute_unified_ecosystem_master_orchestrator_v1.py|Scripts/execute_unified_ecosystem_master_orchestrator_v1.py
 Scripts/execute_wise_gbp_transfer.py|Scripts/execute_wise_gbp_transfer.py
 Scripts/execute_zar1_proving_transaction.py|Scripts/execute_zar1_proving_transaction.py
+Scripts/executor_azure_auth.py|Scripts/executor_azure_auth.py
 Scripts/expand-akskoreneet-global.ps1|Scripts/expand-akskoreneet-global.ps1
 Scripts/expand_global_sovereign_corridors.py|Scripts/expand_global_sovereign_corridors.py
 Scripts/export_telemetry_to_blob.py|Scripts/export_telemetry_to_blob.py
@@ -3652,7 +3651,6 @@ Scripts/rb_corridor_rescore_001.py|Scripts/rb_corridor_rescore_001.py
 Scripts/rb_corridor_rescore_001.py|Scripts/rb_corridor_rescore_001.py
 Scripts/rb_crm_benjii_search_rollout_001.py|Scripts/rb_crm_benjii_search_rollout_001.py
 Scripts/rb_crm_payroll_koreid_backfill_001.py|Scripts/rb_crm_payroll_koreid_backfill_001.py
-Scripts/rb_crm_sql_cutover_resync_001.py|Scripts/rb_crm_sql_cutover_resync_001.py
 Scripts/rb_crm_sql_schema_align_001.py|Scripts/rb_crm_sql_schema_align_001.py
 Scripts/rb_cronjob_suspend_duplicate_001.py|Scripts/rb_cronjob_suspend_duplicate_001.py
 Scripts/rb_crypto_browser_rollout_001.py|Scripts/rb_crypto_browser_rollout_001.py
@@ -3760,6 +3758,7 @@ Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py|Scripts/rb_omegafi
 Scripts/rb_omegafinal_product_fabric_deploy_001.py|Scripts/rb_omegafinal_product_fabric_deploy_001.py
 Scripts/rb_omegafinal_vault_demote_001.py|Scripts/rb_omegafinal_vault_demote_001.py
 Scripts/rb_omegafinal_vault_demote_001.py|Scripts/rb_omegafinal_vault_demote_001.py
+Scripts/rb_omegafinal_vault_pair_backfill_001.py|Scripts/rb_omegafinal_vault_pair_backfill_001.py
 Scripts/rb_onboarding_backfill_purge_001.py|Scripts/rb_onboarding_backfill_purge_001.py
 Scripts/rb_one_kore_blueprint_validate_001.py|Scripts/rb_one_kore_blueprint_validate_001.py
 Scripts/rb_one_kore_blueprint_validate_001.py|Scripts/rb_one_kore_blueprint_validate_001.py
@@ -3835,13 +3834,12 @@ Scripts/rb_ttouch_tenant_onboard_001.py|Scripts/rb_ttouch_tenant_onboard_001.py
 Scripts/rb_tyganpay_tenant_onboard_001.py|Scripts/rb_tyganpay_tenant_onboard_001.py
 Scripts/rb_tygenpay_tenant_onboard_001.py|Scripts/rb_tygenpay_tenant_onboard_001.py
 Scripts/rb_unified_memory_brain_convergence_001.py|Scripts/rb_unified_memory_brain_convergence_001.py
-Scripts/rb_unified_orch_live_enable_001.py|Scripts/rb_unified_orch_live_enable_001.py
-Scripts/rb_unified_orch_live_enable_001.py|Scripts/rb_unified_orch_live_enable_001.py
 Scripts/rb_vault_attribute_confirmed_credit_001.py|Scripts/rb_vault_attribute_confirmed_credit_001.py
 Scripts/rb_vault_attribute_confirmed_credit_001.py|Scripts/rb_vault_attribute_confirmed_credit_001.py
 Scripts/rb_vault_canonical_import_001.py|Scripts/rb_vault_canonical_import_001.py
 Scripts/rb_vault_canonical_import_001.py|Scripts/rb_vault_canonical_import_001.py
 Scripts/rb_vault_ownership_backfill_001.py|Scripts/rb_vault_ownership_backfill_001.py
+Scripts/rb_sa_nostro_id_rename_001.py|Scripts/rb_sa_nostro_id_rename_001.py
 Scripts/rb_vault_recon_backfill_001.py|Scripts/rb_vault_recon_backfill_001.py
 Scripts/rb_vault_recon_backfill_001.py|Scripts/rb_vault_recon_backfill_001.py
 Scripts/rb_vault_seed_journal_backfill_001.py|Scripts/rb_vault_seed_journal_backfill_001.py
@@ -4140,6 +4138,7 @@ Tools/runbook-executor/runtime/dc10-writer-interlock.mssql.sql|runtime/dc10-writ
 Tools/runbook-executor/runtime/executor-persistence.mssql.sql|runtime/executor-persistence.mssql.sql
 Tools/runbook-executor/runtime/executor-persistence.sqlserver.sql|runtime/executor-persistence.sqlserver.sql
 Tools/runbook-executor/runtime/executor-persistence.sql|runtime/executor-persistence.sql
+Tools/runbook-executor/runtime/python-package/gates-init.py|korenet_infrastructure/gates/__init__.py
 Tools/runbook-executor/runtime/python-package/middleware-init.py|korenet_infrastructure/middleware/__init__.py
 Tools/runbook-executor/runtime/python-package/services-init.py|korenet_infrastructure/services/__init__.py
 _all_employees_extracted.json|_all_employees_extracted.json
@@ -4220,7 +4219,6 @@ config/runbooks/RB-COPILOT-PRIME-CATALOG-DEPLOY-001.yaml|config/runbooks/RB-COPI
 config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml|config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml|config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml|config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml
-config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml|config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml
 config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml|config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml|config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml
 config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml|config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
@@ -4314,6 +4312,7 @@ config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml|config/runbooks/RB-KORENET
 config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml|config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml
 config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml|config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
 config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml|config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
+config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml|config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml
 config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml|config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml
 config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml|config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml
 config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml|config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml
@@ -4339,7 +4338,6 @@ config/runbooks/RB-KRN-SENTINEL-FABRIC-READS-001.yaml|config/runbooks/RB-KRN-SEN
 config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml|config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml
 config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml|config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml|config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
-config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml|config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
 config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml|config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml
 config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml|config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml
 config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml|config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml
@@ -4369,6 +4367,7 @@ config/runbooks/RB-NET-002.yaml|config/runbooks/RB-NET-002.yaml
 config/runbooks/RB-OMEGA-001.yaml|config/runbooks/RB-OMEGA-001.yaml
 config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml|config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
+config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml
 config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml|config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml
 config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml|config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml|config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml
@@ -4386,6 +4385,7 @@ config/runbooks/RB-PAYLOCKX-SITE-DEPLOY-001.yaml|config/runbooks/RB-PAYLOCKX-SIT
 config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml|config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml|config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml
 config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml|config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml|config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml
 config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml|config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml
 config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml|config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml
 config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml|config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
@@ -4449,6 +4449,7 @@ config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml|config/runbooks/RB-UN
 config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml|config/runbooks/RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.yaml
 config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml|config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml
 config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml|config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml
+config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml|config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml
 config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml|config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml
 config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml|config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml
 config/runbooks/RB-VENUE-LIQUIDITY-SEED-001.yaml|config/runbooks/RB-VENUE-LIQUIDITY-SEED-001.yaml
@@ -4456,6 +4457,7 @@ config/runbooks/RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001.yaml|config/runbooks/RB-
 config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml|config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml
 config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml|config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
 config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml|config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
+config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml|config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml
 config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml|config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml
 config/runbooks/rb-abnamro-sandbox-test-001.yaml|config/runbooks/rb-abnamro-sandbox-test-001.yaml
 config/runbooks/rb-abnamro-swift-initiate-001.yaml|config/runbooks/rb-abnamro-swift-initiate-001.yaml
@@ -4698,6 +4700,7 @@ deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompa
 deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json|deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
 docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml|docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml
 docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml|docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml
+docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml|docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
 docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml|docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml|docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml
 docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json|docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json
@@ -4801,6 +4804,7 @@ korenet_infrastructure/banking_rails/us_bancorp_connector.py|korenet_infrastruct
 korenet_infrastructure/banking_rails/us_gl_journal.py|korenet_infrastructure/banking_rails/us_gl_journal.py
 korenet_infrastructure/banking_rails/wells_fargo_connector.py|korenet_infrastructure/banking_rails/wells_fargo_connector.py
 korenet_infrastructure/banking_rails/zig_rail_connector.py|korenet_infrastructure/banking_rails/zig_rail_connector.py
+korenet_infrastructure/gates/autonomy_latch.py|korenet_infrastructure/gates/autonomy_latch.py
 korenet_infrastructure/genesis/__init__.py|korenet_infrastructure/genesis/__init__.py
 korenet_infrastructure/genesis/block07_canonical.py|korenet_infrastructure/genesis/block07_canonical.py
 korenet_infrastructure/genesis/block07_signature.py|korenet_infrastructure/genesis/block07_signature.py

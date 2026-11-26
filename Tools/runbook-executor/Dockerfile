@@ -2632,8 +2632,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Infrastructure/helm/korenet-umbrella/override-values.yaml ./Infrastructure/helm/korenet-umbrella/override-values.yaml
 # COPY Infrastructure/helm/korenet-umbrella/patch-sentinel.ps1 ./Infrastructure/helm/korenet-umbrella/patch-sentinel.ps1
 # COPY Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml ./Infrastructure/helm/korenet-umbrella/prod-values-akskoreneet.yaml
-# COPY Infrastructure/helm/korenet-umbrella/rendered-clean.yaml ./Infrastructure/helm/korenet-umbrella/rendered-clean.yaml
-# COPY Infrastructure/helm/korenet-umbrella/rendered.yaml ./Infrastructure/helm/korenet-umbrella/rendered.yaml
 # COPY Infrastructure/helm/korenet-umbrella/scan_collisions.py ./Infrastructure/helm/korenet-umbrella/scan_collisions.py
 # COPY Infrastructure/helm/korenet-umbrella/super-minimal-treasury.yaml ./Infrastructure/helm/korenet-umbrella/super-minimal-treasury.yaml
 # COPY Infrastructure/helm/korenet-umbrella/templates/_helpers.tpl ./Infrastructure/helm/korenet-umbrella/templates/_helpers.tpl
@@ -2859,7 +2857,10 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/_scan_cluster_alt_urls.py ./Scripts/_scan_cluster_alt_urls.py
 # COPY Scripts/_scan_noncanonical_urls.py ./Scripts/_scan_noncanonical_urls.py
 # COPY Scripts/_scan_remaining.py ./Scripts/_scan_remaining.py
-# COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
+# COPY Scripts/rb_omegafinal_vault_pair_backfill_001.py ./Scripts/rb_omegafinal_vault_pair_backfill_001.py
+COPY docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
+COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
+COPY Scripts/rb_kcm1_payroll_readiness_001.py ./Scripts/rb_kcm1_payroll_readiness_001.py
 # COPY Scripts/_tmp_crm_emp_count.py ./Scripts/_tmp_crm_emp_count.py
 # COPY Scripts/_tmp_fix_absa_canvas.py ./Scripts/_tmp_fix_absa_canvas.py
 # COPY Scripts/_tmp_fnb_h2h_retry.py ./Scripts/_tmp_fnb_h2h_retry.py
@@ -3263,6 +3264,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/execute_unified_ecosystem_master_orchestrator_v1.py ./Scripts/execute_unified_ecosystem_master_orchestrator_v1.py
 # COPY Scripts/execute_wise_gbp_transfer.py ./Scripts/execute_wise_gbp_transfer.py
 # COPY Scripts/execute_zar1_proving_transaction.py ./Scripts/execute_zar1_proving_transaction.py
+# COPY Scripts/executor_azure_auth.py ./Scripts/executor_azure_auth.py
 # COPY Scripts/expand-akskoreneet-global.ps1 ./Scripts/expand-akskoreneet-global.ps1
 # COPY Scripts/expand_global_sovereign_corridors.py ./Scripts/expand_global_sovereign_corridors.py
 # COPY Scripts/export_telemetry_to_blob.py ./Scripts/export_telemetry_to_blob.py
@@ -3703,7 +3705,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/rb_corridor_rescore_001.py ./Scripts/rb_corridor_rescore_001.py
 # COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_rollout_001.py
 # COPY Scripts/rb_crm_payroll_koreid_backfill_001.py ./Scripts/rb_crm_payroll_koreid_backfill_001.py
-# COPY Scripts/rb_crm_sql_cutover_resync_001.py ./Scripts/rb_crm_sql_cutover_resync_001.py
 # COPY Scripts/rb_crm_sql_schema_align_001.py ./Scripts/rb_crm_sql_schema_align_001.py
 # COPY Scripts/rb_cronjob_suspend_duplicate_001.py ./Scripts/rb_cronjob_suspend_duplicate_001.py
 # COPY Scripts/rb_crypto_browser_rollout_001.py ./Scripts/rb_crypto_browser_rollout_001.py
@@ -3886,8 +3887,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/rb_tyganpay_tenant_onboard_001.py ./Scripts/rb_tyganpay_tenant_onboard_001.py
 # COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
 # COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_memory_brain_convergence_001.py
-# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
-# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_canonical_import_001.py ./Scripts/rb_vault_canonical_import_001.py
@@ -4188,6 +4187,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Tools/runbook-executor/public/thorium/index.html ./public/thorium/index.html
 # COPY Tools/runbook-executor/public/thorium/style.css ./public/thorium/style.css
 # COPY Tools/runbook-executor/runtime/executor-persistence.mssql.sql ./runtime/executor-persistence.mssql.sql
+# COPY Tools/runbook-executor/runtime/python-package/gates-init.py ./korenet_infrastructure/gates/__init__.py
 # COPY Tools/runbook-executor/runtime/python-package/middleware-init.py ./korenet_infrastructure/middleware/__init__.py
 # COPY Tools/runbook-executor/runtime/python-package/services-init.py ./korenet_infrastructure/services/__init__.py
 # COPY _all_employees_extracted.json ./_all_employees_extracted.json
@@ -4268,7 +4268,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 # COPY config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml ./config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml
-# COPY config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml ./config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml
 # COPY config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml ./config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 # COPY config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml ./config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml
 # COPY config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml ./config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
@@ -4362,6 +4361,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml ./config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml
 # COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
 # COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
+# COPY config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml ./config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml ./config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml
 # COPY config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml ./config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml ./config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml
@@ -4387,7 +4387,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml
 # COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 # COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml ./config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
-# COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
 # COPY config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml ./config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml
 # COPY config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml ./config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml
 # COPY config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml ./config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml
@@ -4417,6 +4416,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-OMEGA-001.yaml ./config/runbooks/RB-OMEGA-001.yaml
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
+# COPY config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml ./config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml
@@ -4434,6 +4434,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml ./config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml ./config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml
 # COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+# COPY config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml ./config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml
 # COPY config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml ./config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml
 # COPY config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml ./config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml
 # COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
@@ -4504,6 +4505,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml ./config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
 # COPY config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml ./config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
+# COPY config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml ./config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml
 # COPY config/runbooks/rb-abnamro-sandbox-test-001.yaml ./config/runbooks/rb-abnamro-sandbox-test-001.yaml
 # COPY config/runbooks/rb-abnamro-swift-initiate-001.yaml ./config/runbooks/rb-abnamro-swift-initiate-001.yaml
@@ -4849,6 +4851,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY korenet_infrastructure/banking_rails/us_gl_journal.py ./korenet_infrastructure/banking_rails/us_gl_journal.py
 # COPY korenet_infrastructure/banking_rails/wells_fargo_connector.py ./korenet_infrastructure/banking_rails/wells_fargo_connector.py
 # COPY korenet_infrastructure/banking_rails/zig_rail_connector.py ./korenet_infrastructure/banking_rails/zig_rail_connector.py
+# COPY korenet_infrastructure/gates/autonomy_latch.py ./korenet_infrastructure/gates/autonomy_latch.py
 # COPY korenet_infrastructure/genesis/__init__.py ./korenet_infrastructure/genesis/__init__.py
 # COPY korenet_infrastructure/genesis/block07_canonical.py ./korenet_infrastructure/genesis/block07_canonical.py
 # COPY korenet_infrastructure/genesis/block07_signature.py ./korenet_infrastructure/genesis/block07_signature.py
@@ -4962,6 +4965,17 @@ RUN apt-get -o Acquire::Retries=5 update \
   && ACCEPT_EULA=Y apt-get -o Acquire::Retries=5 install -y --no-install-recommends msodbcsql18 \
   && rm -rf /var/lib/apt/lists/* \
   && python3 -c "import importlib.util; assert importlib.util.find_spec('psycopg') is None; assert importlib.util.find_spec('psycopg2') is None; import pyodbc"
+
+# Azure CLI for the governed executor bootstrap handlers (Graph / Service Bus
+# authorization and Graph identity dry runs). Signed in per process from the pod's
+# Workload Identity by Scripts/executor_azure_auth.py; live runs stay workflow-only.
+ARG AZURE_CLI_VERSION=2.93.0-1~bookworm
+RUN echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/repos/azure-cli/ bookworm main" \
+    > /etc/apt/sources.list.d/azure-cli.list \
+  && apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends "azure-cli=${AZURE_CLI_VERSION}" \
+  && rm -rf /var/lib/apt/lists/* \
+  && az version --output none
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
