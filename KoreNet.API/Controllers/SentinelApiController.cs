@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel API Controller - Provides observation and monitoring endpoints
     /// </summary>
     [ApiController]
-    [Authorize]
+    [Authorize(Policy = "MachineOrUser")]
     public partial class SentinelApiController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
