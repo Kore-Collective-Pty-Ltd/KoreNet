@@ -368,7 +368,6 @@ import { dispatchKorechainGenesisResetRunbook, KORECHAIN_GENESIS_RESET_RUNBOOK_I
 import { dispatchKorechainMonetaryRedeployRunbook, KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID } from './korechainMonetaryRedeployRunbook';
 import { dispatchGenesisMasterSequenceRunbook, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID } from './genesisMasterSequenceRunbook';
 import { dispatchGenesisGapClosureRunbook, GENESIS_GAP_CLOSURE_RUNBOOK_ID } from './genesisGapClosureRunbook';
-import { dispatchGenesisMasterSequenceRunbook, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID } from './genesisMasterSequenceRunbook';
 import {
   dispatchSentinelRecoveryRunbook,
   SENTINEL_RECOVERY_RUNBOOK_ID,
