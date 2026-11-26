@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -2264,7 +2271,7 @@ def broadcast_to_ull(kore_id: str, uetr: str, rail: str) -> Dict[str, Any]:
     blockchain_anchor = anchor_to_korechain("ULL_BROADCAST", f"ULL:{kore_id}:{uetr}")
 
     return {
-        "status": "COMPLETED" if delivered == len(ULL_TARGETS) else "PARTIAL",
+        "status": "COMPLETED_LOCAL" if delivered == len(ULL_TARGETS) else "PARTIAL",
         "delivered": delivered,
         "total": len(ULL_TARGETS),
         "results": results,

@@ -58,6 +58,8 @@ namespace KoreNet.API.Controllers
 
     [Route("api/v1/transfer")]
 
+    [Authorize]
+
     public partial class KoreTransferController : ControllerBase
 
     {

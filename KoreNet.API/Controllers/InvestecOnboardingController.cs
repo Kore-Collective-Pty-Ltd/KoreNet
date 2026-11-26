@@ -12,6 +12,7 @@ using global::Common.Fabric.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/investec/[controller]")]
     public class InvestecOnboardingController : ControllerBase
     {

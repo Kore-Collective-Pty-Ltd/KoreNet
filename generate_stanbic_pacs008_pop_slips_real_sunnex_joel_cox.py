@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -330,8 +338,8 @@ def build_raw_pacs008_xml(beneficiary: Dict[str, Any]) -> str:
     SubElement(splmtry_data, "PlcAndNm").text = "TransactionStatus"
     envlp = SubElement(splmtry_data, "Envlp")
     tx_sts = SubElement(envlp, "TxSts")
-    SubElement(tx_sts, "Sts").text = "ACSC"
-    SubElement(tx_sts, "StsRsnInf").text = "Accepted Settlement Completed"
+    SubElement(tx_sts, "Sts").text = "PDNG"
+    SubElement(tx_sts, "StsRsnInf").text = "Pending - settlement not evidenced"
     SubElement(tx_sts, "SttlmDt").text = "2026-03-19"
     SubElement(tx_sts, "SttlmTp").text = "T+0"
     SubElement(tx_sts, "CdtDtTm").text = "2026-03-19T22:53:21Z"

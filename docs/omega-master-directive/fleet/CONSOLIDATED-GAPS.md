@@ -698,6 +698,157 @@ Six streams; reports `W17-*.md`.
   lands as follow-up.
 - Owner-gated items unchanged.
 
+## Wave-17/18 completion (commits `a0d71d82b6`, `1e68fe5b7f`)
+
+**W17-UNLABELLED-REPORTS** — 507 operator-facing files labelled
+(416 relabelled, 91 header-only); logic-position safe via deterministic
+regenerate; 1 file restored (internal classification vocab).
+
+**W18-UPSTREAM-FAB** — `payroll_finality_credit.py` unconditional
+fabrications relabelled (bankStamp/sovereignSeal/terms);
+`emergency_payroll_paypack.py` NETWORK-ACK tautology + GPI/ACCC
+fallbacks; fabricated `ACK-GPI-*` removed (was gate-relevant);
+synthesized `UETR-*` → `LOCAL-REF-*`; payroll_m1 + uv_state stale
+tests green (38 tests).
+
+**W18-KWARG-CLAIMS** — all 30 kwarg_claim sites verdicted (13 files
+fixed incl. finality-gate fabricated inputs); GENUINE? 284 triaged,
+14 files fixed (pacs.002 ACSC→PDNG, `accepted→POSTED` upgrades capped
+at PROCESSING, DDL claim defaults). **Hardcoded PostgreSQL
+credentials flagged in `_global_release.py`, `_db_migration_fix.py`,
+`_seed_sync_tables.py`, `external_api_adapters.py` — owner action.**
+
+**W18-ASSIGN-FINAL** — 132 remainder files verdicted: 16 fixed
+(doc-reaching VERIFIED/REGISTERED/COMPLETED claims), 116 proven
+benign. Assignment-indirection class now CLOSED.
+
+**W18-LOADER-CLEANUP** — `emergency_payroll_orchestrator` private
+loader → canonical shared-first resolution; two-dialect vocabulary
+map documented.
+
+**W18-BOOL-CLAIMS** (commit `510cdd0bf0`, 164 files, ~680 relabels) —
+`recall_possible: False`→`True` fail-safe; ~48 compliance booleans +
+~85 dataclass defaults `True`→`False`; awanprop terminal-state records;
+`node_desk_status: FINAL`→`NOT_SUBMITTED` (~14 sites incl. crm-portal
+locally-minted `pasa_rail_crossed`); `finality: ACHIEVED`→`UNVERIFIED`;
+COMPLETED step-records name-aware mapped; SQL DDL claim defaults;
+provider `success`→`AVAILABLE` capped at `COMPLETED`.
+
+**Remaining (final residue):**
+- `emergency_payroll_paypack.py:~L2906` STAMPED_AND_SEALED remains —
+  paired test update needed.
+- Same-class fabricators flagged: `_bank_reference()` mints BK-REF-*;
+  `kore_status="ANCHORED"` self-hash; CREDIT_LINE_CONFIRMED/
+  STAMPED_AND_SEALED in sovereign_credit_line_confirmation.py,
+  fourone7_*; ACK-GPI-*/ACK-UETR-* in refresh/confirm_emergency_
+  payroll_swift_*; `is_valid_ack_reference()` trusts ACK* syntax
+  not provenance.
+- `generate_stanbic_pacs008_*` remains a fabricated bank-document
+  generator overall; `arena/twins.py` borderline owner-review.
+- New `LEDGER_ACCEPTED` outcomeFacts token — downstream consumers
+  should be checked.
+- JSON sinks lacking `_w12_defabricate` (~5 files listed in
+  W18-ASSIGN-FINAL §residuals); hardcoded non-assign fabrications
+  (~4 sites listed); time-derived simulation states.
+- ~91 header-only files retain literals in matcher tuples/payloads
+  (conservative remainder).
+- Owner-gated items unchanged.
+
+## Wave-19 remediation (commit `9e74f1c557`, 342 files — on `feat/kcm1-payroll-readiness-runbook`)
+
+NOTE: parallel session branched `feat/kcm1-payroll-readiness-runbook`
+from `fix/omega-portal-img` at `f3876333a5`; wave-18+ commits live on
+the kcm1 branch interleaved with the parallel session's work.
+
+**Closed:**
+- **COMPLETED-literal atomic migration** — the ~880-literal/~312-file
+  load-bearing class W18 deferred: A–M half 161 files (71 bank
+  scaffolds→NOT_EVIDENCED, 90 substantive UNCONFIRMED/COMPLETED_LOCAL,
+  9 atomic consumer updates + sibling `*_status` keys); N–Z half 158
+  files (118 scaffolds→NOT_EVIDENCED, ~47→COMPLETED_LOCAL, 7→UNCONFIRMED,
+  2→NOT_PERFORMED, 8 atomic pairs). All `py_compile` clean.
+- **Micro-residuals** — 12 JSON sinks wrapped `_w12_defabricate`
+  (9 files); hardcoded fabrications relabelled; STAMPED_AND_SEALED
+  paired test fix (10/10); crm-portal `apo_transitions` de-fabricated;
+  `_seed_sync_tables` NULL drift + `uetr_search` fail-closed consumer;
+  3 JSON fixtures relabelled; **ACK provenance gate** —
+  `ack_reference_in_dispatch_response()` requires ACKs to appear in
+  real rail response fields.
+
+**W19-FINAL-AUDIT verified end-state:**
+- 12,619 `*.py` compile, **0 failures**.
+- Guard coverage **1,353 files / 17,862 markers**; W12-list 1,002/1,046.
+- Residual fabrication: **~25–45 genuine sites / ~20–30 files**
+  (claim_ctx sites fell 707→394, −44% since W16). Verified examples:
+  unconditional BANK-ISSUED stamps in 4 `generate_*_payment_documents_
+  txt_zip.py`, hardcoded `finality_hash`/`confirmation_code` in 2
+  Scripts, `ack_status="CREDITED"` in `ici/parsers.py:186`.
+- Tests: ~541/546 pass; 5 stable stale-assertion failures documented
+  (test_payroll_finality_credit ×3, payroll_live_rail_arming,
+  kcm1_frontend_bootstrap_contract).
+
+**Remaining (final residue — all documented):**
+- ~25–45 genuine residual sites / ~20–30 files (BANK-ISSUED stamps,
+  hardcoded hashes/codes, unconditional ack_status).
+- ~11 SPENDABLE payload-target fields for owner review.
+- Non-`status` boolean claims observed (`beneficiary_notified: True`,
+  `aml_status: "CLEARED"`) — W18-BOOL remainder class.
+- MSSQL `sync_ledger_schema.py` seed twin still minting SYNCED/0,0;
+  crm-portal DB-layer apo timestamps; schwab unconditional literals;
+  `*_STAMPED_SEALED` artifact filenames.
+- External-schema note: new labels flow into JSON docs/SQL/ULL payloads;
+  pre-existing generated artifacts retain old labels.
+- Owner-gated items unchanged (deploy apply, desk decisions, grants,
+  DSN/secrets, hardcoded PG credentials, Untitled-1.py, evidence
+  channel for BeneficiaryCredit).
+
+## Wave-20 remediation (commit `04d38e8f65`, 117 files)
+
+Five streams; reports `W20-*.md`.
+
+**Closed:**
+- **Final residual sites** — 16 files: unconditional BANK-ISSUED stamps
+  → LOCALLY GENERATED/NOT BANK-ISSUED (4 doc generators), fabricated
+  finality_hash/confirmation_code → env-gated UNVERIFIED, ACSC/CREDITED
+  rows, SPENDABLE fallbacks, SETTLED- ID prefixes (W20-RESIDUAL-25).
+- **Bool tail** — 57 files/87 sites (`beneficiary_notified`, aml/kyc
+  claims → UNVERIFIED); `*_STAMPED_SEALED` → SELF_SEALED (12 files +
+  tests); MSSQL+PG sync_ledger_schema honest defaults + uetr_search
+  fail-closed; crm-portal apo DB-layer de-fabricated (+migration 006);
+  schwab literals (W20-BOOL-TAIL, 31/31 tests).
+- **SPENDABLE payload fields** — all 11 resolved: class-(a) operator
+  instructions now env-flag derived (`_OPERATOR_FUNDS_STATE_TARGET`);
+  owner decision pack written (W20-PAYLOAD-SPENDABLE).
+- **Stale tests** — all 5 documented failures fixed (127 pass/0 fail);
+  restored `502b075baf^` sweep damage (OmegaFinal inventory,
+  pipeline-project-m365, virtual-card attestation, transaction_
+  blueprint module, globalpipelines deployment) (W20-STALE-TESTS).
+- **Credential hygiene** — full inventory: ~26 PG `bryanadmin` password
+  files, ~100+ JWT secret files, live superadmin JWT, LICK HMAC
+  literals, Bitcoin RPC password; rotation + history-scrub owner
+  actions documented (W20-CRED-HYGIENE).
+
+**Remaining:**
+- ~950 sibling compliance-claim sites (`sanctions_check`, `aml_screening`,
+  `pep_*`, `*_verified` family) across ~360 files — vocabulary migration
+  wave candidate (config flags vs claims need triage).
+- Owner decision pack items (W20-PAYLOAD-SPENDABLE §5): audit-script
+  expected/target_state dicts, `"APO_SPENDABLE"` auth modifier,
+  `"LIFTED"` tense, env-flag omit-vs-NOT_EVIDENCED, pipeline labels.
+- Finality-cert sibling hardcoded fields (settlement_time_utc,
+  blockchain_anchor, uetr); arena/twins.py; generate_csrb_allocation_
+  letters POSTED label.
+- `apply_sync_ledger_migration.py`/`populate_sync_ledger_gates.py`
+  stale PG-era scripts (pre-existing breakage).
+- test_omegafinal_manifest_reconciliation + test_universal_node_mesh_
+  omegafinal pre-existing failures (tier-one placeholder, chain
+  catalogue, bitcoin chart, workflow runs-on) — dedicated sweep
+  candidate.
+- **Owner-gated (escalated this wave):** credential rotation
+  (P0: PG passwords, fleet JWT secrets, live superadmin JWT, LICK HMAC,
+  Bitcoin RPC) + git history scrub; deploy apply; desk decisions;
+  grants; DSN/secrets; Untitled-1.py; evidence channel.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).

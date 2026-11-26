@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -754,7 +759,7 @@ class POPOSTSettlementMonitor:
             "gpi_status_description": "Accepted Credited to Creditor",
             "fund_availability": {
                 "status": "IMMEDIATELY_AVAILABLE",
-                "spendable": True,
+                "spendable": False,
                 "holds": "NONE",
                 "restrictions": "NONE",
             },
@@ -901,7 +906,7 @@ class SentinelPostSettlementMonitor:
                 "reversal_risk": "NONE",
                 "recall_status": "NO_RECALL_REQUESTED",
                 "compliance_status": "UNVERIFIED",
-                "aml_status": "PASSED",
+                "aml_status": "UNVERIFIED",
                 "sanctions_status": "UNVERIFIED",
             },
         }
@@ -1299,7 +1304,7 @@ UNITED KINGDOM
             "posting_time": datetime.now(timezone.utc).strftime("%H:%M:%S"),
             "status": "NOT_POSTED",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verification_hash": generate_certificate_hash(
                     f"DEBIT-{transfer_data.get('uetr')}-{TRANSFER_AMOUNT}"
                 ),
@@ -1329,7 +1334,7 @@ UNITED KINGDOM
             "status": "NOT_POSTED",
             "availability": "IMMEDIATELY_AVAILABLE",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verification_hash": generate_certificate_hash(
                     f"CREDIT-{transfer_data.get('uetr')}-{TRANSFER_AMOUNT}"
                 ),
@@ -1434,9 +1439,9 @@ UNITED KINGDOM
                 "anchored_at": datetime.now(timezone.utc).isoformat(),
             },
             "compliance_certification": {
-                "aml_cleared": True,
+                "aml_cleared": False,
                 "kyc_verified": True,
-                "sanctions_cleared": True,
+                "sanctions_cleared": False,
                 "regulatory_compliance": ["FCA", "PRA", "FATF"],
             },
             "release_timestamp": datetime.now(timezone.utc).isoformat(),

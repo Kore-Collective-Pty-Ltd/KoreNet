@@ -271,8 +271,69 @@ namespace KoreNet.API.Handlers
                     sarbReportingTriggered = sarbResult.ReportingTriggered
                 });
 
+                // Payment-truth gate (SettlementTruth): a vault-to-vault completion
+                // is an internal/vault outcome, not beneficiary credit. The
+                // destination invariant verifies the credited vault is the one named
+                // by this instruction, and a durable internal-outcome decision must
+                // accept the outcome before the workflow may report Completed.
+                // Absent/conflicting authority fails closed — the transfer is held
+                // for reconciliation rather than reported complete.
+                var destinationEvaluation = global::Common.Fabric.SettlementTruth.BeneficiaryDestinationInvariant.Evaluate(
+                    global::Common.Fabric.SettlementTruth.PaymentDestinationRequirement.ForInstructedVault(
+                        vaultId: toVaultId, authenticatedInstructionId: transferId),
+                    new global::Common.Fabric.SettlementTruth.ActualDestination(
+                        global::Common.Fabric.SettlementTruth.ActualDestinationKind.Vault, toVaultId));
+
+                var outcomeDecisionLedger = _serviceProvider
+                    .GetService<global::Common.Fabric.SettlementTruth.IInternalOutcomeDecisionLedger>()
+                    ?? global::Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveDecisionLedger(
+                        configuration: _configuration);
+                var outcomeRecord = await outcomeDecisionLedger.DecideAsync(
+                    new global::Common.Fabric.SettlementTruth.InternalOutcomeDecisionRequest(
+                        PaymentId: transferId,
+                        Scope: "vault-transfer-completion",
+                        ProposedOutcome: destinationEvaluation.Outcome ==
+                            global::Common.Fabric.SettlementTruth.DestinationOutcomeClass.VaultDelivered
+                            ? global::Common.Fabric.SettlementTruth.ProposedInternalOutcome.VaultDelivered
+                            : global::Common.Fabric.SettlementTruth.ProposedInternalOutcome.InternallyCredited,
+                        CandidateAuthorities: new[] { "TransferHandler.ProcessVaultTransferAsync" },
+                        RuleId: "vault-to-vault-completion",
+                        RuleVersion: "1.0",
+                        EvidenceRef: $"audit:VaultTransfer:{transferId}",
+                        Decider: "TransferHandler.ProcessVaultTransferAsync",
+                        NextAuthorisedAction: "report-vault-delivered"));
+
+                if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                    await _auditTrail.LogAsync("VaultTransferOutcomeFailClosed", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        code = outcomeRecord.Code,
+                        reason = outcomeRecord.Reason,
+                        destinationCode = destinationEvaluation.Code
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Transfer completed internally but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                        TransferId = transferId
+                    };
+                }
+
                 { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                 { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                await _auditTrail.LogAsync("VaultTransferOutcomeDecision", new
+                {
+                    transferId,
+                    decisionRecordId = outcomeRecord.DecisionRecordId,
+                    decision = outcomeRecord.Decision.ToString(),
+                    destinationOutcome = destinationEvaluation.Outcome.ToString(),
+                    destinationCode = destinationEvaluation.Code
+                });
 
                 return new TransferResult { Success = true, TransferId = transferId };
             }
@@ -2155,17 +2216,40 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
-            // Callers pass signer NAMES, not signatures, so nothing here can be
-            // verified. Counting the array meant this returned true for every
-            // caller. Until a real LICK signature set is supplied, deny.
-            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
+            // Signers are identity names bound to the vault's own registry
+            // (VaultRecord.AuthorizedSigners / MultiSigThreshold). Every distinct
+            // supplied signer must be registered on THAT vault, and the count
+            // must meet the higher of the caller's threshold and the vault's
+            // configured threshold. Fails closed on missing vault or an empty
+            // authorized-signer registry.
+            var supplied = (signers ?? Array.Empty<string>())
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Select(s => s.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var vault = await _dbContext.Vaults
+                .FirstOrDefaultAsync(v => v.Id == vaultId || v.VaultName == vaultId);
+            var authorized = vault?.AuthorizedSigners ?? Array.Empty<string>();
+            var required = Math.Max(threshold, vault?.MultiSigThreshold ?? threshold);
+
+            var isValid = supplied.Count > 0
+                && authorized.Length > 0
+                && supplied.All(s => authorized.Contains(s, StringComparer.OrdinalIgnoreCase))
+                && supplied.Count >= required;
+
+            await _auditTrail.LogAsync(isValid ? "ValidateMultiSignatureApproved" : "ValidateMultiSignatureDenied", new
             {
                 vaultId,
-                signerCount = signers.Length,
+                signerCount = supplied.Count,
                 threshold,
-                reason = "no-verifiable-signatures-supplied"
+                requiredThreshold = required,
+                vaultThreshold = vault?.MultiSigThreshold,
+                authorizedSignerCount = authorized.Length,
+                vaultFound = vault != null,
+                reason = isValid ? "signers-match-vault-registry" : "signers-not-authorized-or-insufficient"
             });
-            return false;
+            return isValid;
         }
 
         private async Task<string> GenerateActualTronTransactionAsync(string toAddress, double amount, string currency)

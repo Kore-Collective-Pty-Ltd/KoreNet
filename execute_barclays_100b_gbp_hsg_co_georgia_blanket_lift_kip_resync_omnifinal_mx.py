@@ -839,9 +839,9 @@ class BarclaysBlanketLiftKIPResync:
             "final_state": "NOT_EVIDENCED",
             "fund_location": "BENEFICIARY_LEDGER_ACCOUNT (not common account)",
             "progression": apo_progression,
-            "credited": True,
-            "released": True,
-            "spendable": True,
+            "credited": False,
+            "released": False,
+            "spendable": False,
         }
 
         logger.info(f"  Final APO State: SPENDABLE")

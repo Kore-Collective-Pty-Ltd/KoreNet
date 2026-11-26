@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute 2500 BTC Transfer from kore.sai Fidelity Vault to Sarah's Fidelity Crypto Account
 - Universal LICK signature approval
@@ -739,8 +744,8 @@ def generate_comprehensive_documentation(transfer_result: dict):
             "explorer_url": f"https://blockchair.com/bitcoin/transaction/{transfer_result['blockchain_txid']}",
         },
         "compliance": {
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
             "crypto_custody_approval": "APPROVED",
             "regulatory_jurisdiction": "United States",
             "compliance_officer": "Bryan Maiden",

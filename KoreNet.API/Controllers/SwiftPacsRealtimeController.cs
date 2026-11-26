@@ -20,6 +20,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/v1/swift-pacs")]
 
+[Authorize]
+
 public class SwiftPacsRealtimeController : ControllerBase
 
 {

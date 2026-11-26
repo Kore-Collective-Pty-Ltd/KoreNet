@@ -722,7 +722,11 @@ def main() -> int:
             status=str(lr.get("status") or "UNCONFIRMED"),
             rail=str(lr.get("rail") or "SAMOS_RTGS"),
             eft_reference=f"EFT-{eid}-{args.period.replace('-', '')}",
-            bank_ack=f"ACK-GPI-{uuid.uuid5(uuid.NAMESPACE_DNS, eid).hex[:12].upper()}",
+            # W18-UPSTREAM-FAB: a fabricated ACK-GPI-* would satisfy
+            # is_valid_ack_reference() (any "ACK*" ref passes the bank-ack
+            # gate) with zero rail evidence. Derive only real ack data;
+            # empty fails closed downstream.
+            bank_ack=str(lr.get("bank_ack") or lr.get("bankAck") or ""),
         )
 
     result = EmergencyPayrollOrchestrationResult(

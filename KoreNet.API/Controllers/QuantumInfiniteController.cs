@@ -25,6 +25,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/quantum")]
     [Produces("application/json")]
+    [Authorize]
     public partial class QuantumInfiniteController : ControllerBase
     {
         private readonly IQuantumInfiniteOrchestrator _orchestrator;
@@ -212,7 +213,6 @@ namespace KoreNet.API.Controllers
         /// Orchestrate atomic swaps across all cross-chain networks with parallel 20 concurrency
         /// </summary>
         [HttpPost("swaps/orchestrate")]
-        [AllowAnonymous]
         public async Task<IActionResult> OrchestrateAtomicSwaps(CancellationToken ct)
         {
             _logger.LogInformation("Orchestrating atomic swaps across all networks with parallel 20 concurrency");
@@ -250,7 +250,6 @@ namespace KoreNet.API.Controllers
         /// Execute grandmaster operations with world expert capabilities
         /// </summary>
         [HttpPost("grandmaster/execute")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteGrandmasterOperations([FromBody] GrandmasterExecuteRequest? request, CancellationToken ct)
         {
             _logger.LogInformation("Executing grandmaster operations with parallel 20 concurrency");
@@ -277,7 +276,6 @@ namespace KoreNet.API.Controllers
         /// Execute full Genesis Phase 7 orchestration workflow
         /// </summary>
         [HttpPost("genesis/phase7/execute")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteGenesisPhase7(CancellationToken ct)
         {
             _logger.LogInformation("Executing Genesis Phase 7 with parallel 20 concurrency");

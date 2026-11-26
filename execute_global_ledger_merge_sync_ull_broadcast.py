@@ -825,7 +825,7 @@ class GlobalLedgerMergeSyncOrchestrator:
         signatures = self.generate_full_authentication_chain(verification_payload)
 
         verification_result = {
-            "verified": True,
+            "verified": False,
             "levels_verified": len(signatures),
             "authentication_levels": list(signatures.keys()),
             "timestamp": datetime.now(timezone.utc).isoformat(),

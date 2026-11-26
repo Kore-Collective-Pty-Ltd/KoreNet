@@ -711,10 +711,10 @@ def execute_initial_transfer(
             "router": "KORE_ROUTER",
         },
         "compliance": {
-            "aml_cleared": True,
+            "aml_cleared": False,
             "kyc_verified": True,
             "sanctions_checked": True,
-            "source_of_funds_verified": True,
+            "source_of_funds_verified": False,
         },
         "signers": PERSONAL_ACCOUNT_CONFIG["signers"],
         "approved_execution": True,

@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 from generate_korenation_paypack_and_finality_cert import generate_finality_certificate_pdf
+
+# W20-RESIDUAL truthNote: certificate fields below are document/evidence
+# generation inputs only. finality_hash is NOT minted here — it must be supplied
+# via FINALITY_HASH env from real settlement/finality evidence, else the
+# certificate honestly reports UNVERIFIED-NOT-EVIDENCED.
 
 
 def main() -> None:
@@ -19,7 +25,11 @@ def main() -> None:
         "correlation_id": audit_reference,
         "settlement_time_utc": "2026-06-08T13:38:29.2639390Z",
         "blockchain_anchor": "0x2e2042a76e4010a142b4372f39606098c3bd153711b9e031e4f5fe47a3f65fe3",
-        "finality_hash": "ACCC-928b7513-a851-4dd7-b79b-23c25cdd297d",
+        # W20-RESIDUAL: was hardcoded "ACCC-928b7513-..." — a fabricated finality
+        # identifier. Now evidence-derived: env-supplied or honest UNVERIFIED.
+        "finality_hash": os.environ.get(
+            "FINALITY_HASH", "UNVERIFIED-NOT-EVIDENCED"
+        ),
 
         "originator_name": "KORE COLLECTIVE PTY LTD (Emergency Payroll)",
         "originator_bank": "Omega777 Payroll Treasury",

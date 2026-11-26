@@ -1058,7 +1058,7 @@ class GenesisCelestialQuantumOrchestrator:
                 "visible": True,
                 "dependable": True,
                 "available": True,
-                "spendable": True,
+                "spendable": False,
             },
             "dynamics_signature": self._generate_lick_signature(
                 f"DYNAMICS-RELEASE|{operation_id}|{beneficiary_account_id}",
@@ -1143,7 +1143,7 @@ class GenesisCelestialQuantumOrchestrator:
             "success": True,
             "synced": True,
             "merged": True,
-            "reconciled": True,
+            "reconciled": False,
             "broadcast": True,
             "lick_signature": self._generate_lick_signature(
                 f"LEDGER-SYNC-MERGE|{operation_id}|{ledger}", "ledgerSyncMerge"
@@ -1178,7 +1178,7 @@ class GenesisCelestialQuantumOrchestrator:
             recon_results.append(
                 {
                     "target": target,
-                    "reconciled": True,
+                    "reconciled": False,
                     "discrepancies": 0,
                     "matched_entries": 100,
                     "lick_signature": self._generate_lick_signature(

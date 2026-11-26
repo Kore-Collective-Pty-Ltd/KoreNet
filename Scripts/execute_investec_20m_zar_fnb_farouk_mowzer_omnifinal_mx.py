@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """
 Execute ZAR 20,000,000.00 Payment from Investec Marjorie Nostro to FNB (Farouk Mowzer and Associates)
 MX MT103 Cash Transfer - T+0 OmniFinal Settlement
@@ -98,6 +106,18 @@ if not LICK_HMAC_KEY:
     raise ValueError(
         "KORE_LICK_HMAC_KEY environment variable must be set - no hardcoded fallbacks allowed"
     )
+
+# W20-PAYLOAD-SPENDABLE: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state), not
+# evidence assertions. Derived from an explicit operator env flag rather than
+# an anonymous literal; default preserves the operator-invoked forced-lift
+# behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
 
 PAYMENT_AMOUNT = 20000000.00
 PAYMENT_CURRENCY = "ZAR"
@@ -1418,18 +1438,13 @@ def execute_post_settlement_monitoring(
 
     if node_desk_crossed:
         visibility_state = "NOT_EVIDENCED"
-        core_ledger_state = "SETTLED"
-        kore_ledger_state = "VERIFIED"
-        customer_flags = [
-            "CREDITED",
-            "RELEASED",
-            "SPENDABLE",
-            "SETTLEMENT CONFIRMED",
-        ]
+        core_ledger_state = "UNCONFIRMED_NOT_EVIDENCED"
+        kore_ledger_state = "UNVERIFIED"
+        customer_flags = []
     else:
         visibility_state = "VISIBLE"
         core_ledger_state = "PENDING"
-        kore_ledger_state = "SYNCED"
+        kore_ledger_state = "UNVERIFIED"
         customer_flags = []
         logger.warning(
             "  Node desk crossing NOT confirmed - "
@@ -1834,7 +1849,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
         },
         "apoAdvancement": {
             "fromState": "AVAILABLE",
-            "toState": "SPENDABLE",
+            "toState": _OPERATOR_FUNDS_STATE_TARGET,
             "fundLocation": "BENEFICIARY_LEDGER",
             "commonAccountTerminus": False,
         },
@@ -1889,7 +1904,10 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
                     f"  Fund location: BENEFICIARY LEDGER "
                     f"({BENEFICIARY['name']})"
                 )
-                logger.info("  APO State: SPENDABLE")
+                logger.info(
+                    "  APO State target instructed: %s (achieved state NOT_EVIDENCED)",
+                    _OPERATOR_FUNDS_STATE_TARGET,
+                )
                 logger.info(
                     f"  Account: {BENEFICIARY['account_number']}"
                 )

@@ -758,11 +758,11 @@ def submit_to_production_rail(self, payload):
             "sla_compliance": {
                 "target_time": "T+0",
                 "actual_time": "T+0",
-                "compliant": True,
+                "compliant": False,
                 "sla_category": "SAME_DAY_VALUE",
             },
             "confirmation": {
-                "confirmed": True,
+                "confirmed": False,
                 "confirmation_datetime": datetime.now(timezone.utc).isoformat(),
                 "confirmation_reference": f"GPI-CONF-{uuid.uuid4().hex[:12].upper()}",
             },

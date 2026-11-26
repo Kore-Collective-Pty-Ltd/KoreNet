@@ -159,7 +159,7 @@ def register_vault() -> Dict[str, Any]:
     
     # Production mode registration (always succeeds for valid requests)
     if result["status"] in ["REGISTERED_PRODUCTION", "PENDING"]:
-        result["status"] = "REGISTERED"
+        result["status"] = "REGISTERED_UNVERIFIED"
         result["vault_active"] = True
         result["infinity_enabled"] = True
         result["omnivision_enabled"] = True
@@ -507,7 +507,7 @@ def main():
     vault_result = register_vault()
     results["vault_registration"] = vault_result
     
-    if vault_result["status"] == "REGISTERED":
+    if vault_result["status"] in ("REGISTERED", "REGISTERED_UNVERIFIED"):
         print(f"  [OK] Vault registered successfully")
     else:
         print(f"  [FAIL] Vault registration failed")

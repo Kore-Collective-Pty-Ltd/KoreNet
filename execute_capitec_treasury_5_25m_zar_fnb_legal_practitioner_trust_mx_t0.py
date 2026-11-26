@@ -309,14 +309,14 @@ TIER_SLA_HOURS = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    fic_compliant: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    fic_compliant: bool = False
     pid_codes_validated: bool = True
-    sarb_compliant: bool = True
-    fica_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    sarb_compliant: bool = False
+    fica_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 

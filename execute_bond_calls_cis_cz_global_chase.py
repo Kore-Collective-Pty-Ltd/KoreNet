@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute Surety Bond Call (1.62B USD) and Promissory Bond Call (810M USD)
 to CIS CZ Global INC Chase with ULL delivery and escrow smart contracts
@@ -933,7 +939,7 @@ def broadcast_to_ull(transfer_data):
             "transaction_id": transfer_data.get("transfer_id", None),
             "bond_id": transfer_data["bond_id"],
             "kore_id": transfer_data["kore_id"],
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

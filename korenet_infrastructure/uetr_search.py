@@ -451,8 +451,22 @@ async def get_ledger_sync_status(service_name: str) -> dict:
                 service_name,
             )
             if row:
-                drift = float(row["drift_score"] or 0)
-                unreconciled = row["unreconciled_count"] or 0
+                # W19-MICRO truthNote: NULL drift_score/unreconciled_count
+                # means "never measured" (_seed_sync_tables.py writes NULL,
+                # not fabricated 0/0). Previously `or 0` coerced NULL into a
+                # SYNCED verdict — fail closed instead.
+                drift_raw = row["drift_score"]
+                unrec_raw = row["unreconciled_count"]
+                if drift_raw is None or unrec_raw is None:
+                    return {
+                        "serviceName": service_name,
+                        "isSynced": False,
+                        "driftScore": None,
+                        "unreconciledCount": None,
+                        "status": "UNMEASURED",
+                    }
+                drift = float(drift_raw)
+                unreconciled = unrec_raw
                 return {
                     "serviceName": service_name,
                     "isSynced": drift == 0 and unreconciled == 0,

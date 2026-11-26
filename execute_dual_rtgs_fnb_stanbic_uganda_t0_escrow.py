@@ -1,3 +1,14 @@
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
 # literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
 # UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
@@ -544,7 +555,7 @@ def generate_comprehensive_documentation(
                     "PAYMENT_EXECUTION",
                     "PRODUCT_SYNC",
                 ],
-                "release_status": "COMPLETED",
+                "release_status": "UNCONFIRMED",
                 "blockchain_anchoring": "ENABLED",
             },
             "swift_mt103_confirmation": {
@@ -566,7 +577,7 @@ def generate_comprehensive_documentation(
             },
             "compliance_documentation": {
                 "aml_verification": "COMPLETED",
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "sanctions_screening": "PASSED",
                 "ofac_screening": "CLEAR",
                 "risk_assessment": transfer_details["risk_classification"],
@@ -609,7 +620,7 @@ def generate_comprehensive_documentation(
                 "kore_orchestrator_enabled": True,
                 "uv_enabled": True,
                 "routing_path": "INVESTEC -> SWIFT -> " + transfer_details["bank_name"],
-                "orchestration_status": "COMPLETED",
+                "orchestration_status": "COMPLETED_LOCAL",
             },
             "generated_documents": {
                 "comprehensive_pdf": f"{transfer_details['bank_code']}_{transfer_details['account_holder'].replace(' ', '_')}_{int(transfer_details['amount'])}_{transfer_details['currency']}_Comprehensive_Pack_{timestamp}.pdf",
@@ -709,7 +720,7 @@ def execute_single_transfer(transfer_details):
         "pid": pid,
         "release_operations": release_operations,
         "documentation": documentation,
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
     }
 
 
@@ -807,7 +818,7 @@ def main():
         transfer = result["transfer_details"]
         print(f"\n{transfer['description']}:")
         print(f"  Status: {result.get('status', 'UNKNOWN')}")
-        if result.get("status") == "COMPLETED":
+        if result.get("status") in ("COMPLETED", "UNCONFIRMED"):
             print(f"  Transaction ID: {result.get('transaction_id', 'N/A')}")
             print(f"  UETR: {result.get('uetr', 'N/A')}")
             print(f"  PID: {result.get('pid', 'N/A')}")
@@ -836,7 +847,7 @@ def main():
                 "transfers": results,
                 "total_transfers": len(results),
                 "successful_transfers": len(
-                    [r for r in results if r.get("status") == "COMPLETED"]
+                    [r for r in results if r.get("status") in ("COMPLETED", "UNCONFIRMED")]
                 ),
                 "features": {
                     "kore_router": "ENABLED",

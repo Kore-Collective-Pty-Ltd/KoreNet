@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/open-banking/statement")]
     [ApiExplorerSettings(GroupName = "openbanking")]
+    [Authorize]
     public class BankStatementController : ControllerBase
     {
         private readonly IBankStatementService _bankStatementService;

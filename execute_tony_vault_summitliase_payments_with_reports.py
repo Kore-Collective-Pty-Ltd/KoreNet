@@ -886,7 +886,7 @@ class SummitliasePaymentOrchestrator:
             "completion_time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "sla_met": True,
             "funds_available": True,
-            "spendable": True,
+            "spendable": False,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
 

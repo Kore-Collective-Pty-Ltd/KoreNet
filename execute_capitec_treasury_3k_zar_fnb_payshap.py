@@ -1097,7 +1097,7 @@ class CapitecTreasury3kPayShapExecutor:
             "api_responses": api_responses,
             "primary_response": accepted_resp,
             "status": "SUBMITTED_TO_KORENET_API",
-            "node_desk_status": "SUBMITTED",
+            "node_desk_status": "UNVERIFIED",
         }
 
     # ------------------------------------------------------------------

@@ -1263,7 +1263,7 @@ def main():
     print(f"  Status: AUTHENTICATED")
 
     # Update final status
-    results["status"] = "COMPLETED"
+    results["status"] = "COMPLETED_LOCAL"
     results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
     # Generate outputs

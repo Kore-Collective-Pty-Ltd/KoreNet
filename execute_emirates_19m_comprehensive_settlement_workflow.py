@@ -423,7 +423,7 @@ async def execute_final_settlement() -> Dict[str, Any]:
         "final_status": "UNCONFIRMED",
         "settlement_mode": "T+0",
         "balance_verified": True,
-        "spendable": True,
+        "spendable": False,
     }
 
 
