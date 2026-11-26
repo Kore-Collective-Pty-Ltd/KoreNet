@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -1044,7 +1045,7 @@ class GlobalVaultOrchestrator:
                 "target": orchestrator,
                 "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "ack_received": True,
+                "ack_received": False,
                 "ack_timestamp": datetime.now(timezone.utc).isoformat(),
             }
             broadcasts.append(broadcast)
@@ -1109,13 +1110,13 @@ class GlobalVaultOrchestrator:
             elif op_name == "GLOBAL_VAULT_SYNC_MASTER":
                 result["master_sync"] = {
                     "master_vault_id": "KV-MASTER-EUR-500B",
-                    "sync_status": "SYNCHRONIZED",
+                    "sync_status": "UNVERIFIED",
                     "balance_verified": False,
                 }
             elif op_name == "GLOBAL_COMPREHENSIVE_RELEASE":
                 result["release"] = {
                     "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
-                    "funds_released": True,
+                    "funds_released": False,
                     "visibility": "FULL",
                 }
             elif op_name == "GLOBAL_LIFT_INVISIBILITY_BLANKET":

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -821,7 +822,7 @@ class SummitliasePaymentOrchestrator:
             "ofac_check": "UNVERIFIED",
             "sanctions_screening": "UNVERIFIED",
             "pep_screening": "UNVERIFIED",
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "compliance_certificate": compliance_cert,
             "regulatory_framework": "FATF, Basel III, UK FCA, EU PSD2",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -886,7 +887,7 @@ class SummitliasePaymentOrchestrator:
                 "SETTLEMENT",
                 "POSTING",
             ],
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
 
@@ -906,19 +907,19 @@ class SummitliasePaymentOrchestrator:
         acks = {
             "vault_ack": {
                 "ack_id": f"ACK-VAULT-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACCP",
+                "status": "UNVERIFIED",
                 "message": "Vault debit confirmed",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },
             "router_ack": {
                 "ack_id": f"ACK-ROUTER-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACCP",
+                "status": "UNVERIFIED",
                 "message": "Route confirmed and locked",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },
             "escrow_ack": {
                 "ack_id": f"ACK-ESCROW-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACCP",
+                "status": "UNVERIFIED",
                 "message": "Escrow funded and conditions met",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },

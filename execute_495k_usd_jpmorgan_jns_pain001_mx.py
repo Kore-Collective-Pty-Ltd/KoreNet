@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 495,000 USD ISO 20022 pain.001.001.09 Payment Initiation via MX
 To: JP Morgan Chase Bank - JNS Technologies LLC
@@ -1201,7 +1202,7 @@ class JPMorganJNSTransferOrchestrator:
             "auto_release": True,
             "dispute_window": "24 hours",
             "audit_trail": "always-on, immutable, LICK signature",
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1527,7 +1528,7 @@ class JPMorganJNSTransferOrchestrator:
                     "sanctions_screening": "CLEAR",
                     "pep_screening": "CLEAR",
                     "adverse_media": "CLEAR",
-                    "risk_rating": "LOW",
+                    "risk_rating": "UNVERIFIED",
                 },
                 "transaction_monitoring": {
                     "amount_threshold": "WITHIN_LIMITS",
@@ -1668,7 +1669,7 @@ class JPMorganJNSTransferOrchestrator:
                 "trace_id": f"HBIRD-L{level}-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "behavioral_analysis": "Standard institutional transfer pattern",
-                "risk_score": "LOW",
+                "risk_score": "UNVERIFIED",
                 "compliance_flags": "NONE",
                 "processing_efficiency": "OPTIMAL",
                 "transaction_velocity": "T+0 Flash Settlement",

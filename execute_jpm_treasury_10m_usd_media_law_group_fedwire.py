@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -780,7 +781,7 @@ def build_hummingbird_trace(
         "levels": {
             "level_2": {
                 "behavioral_pattern": "STANDARD_TREASURY_TRANSFER",
-                "risk_score": 0.12,
+                "risk_score": "UNVERIFIED",
                 "anomaly_detected": False,
                 "velocity_check": "PASSED",
                 "amount_pattern": "WITHIN_NORMAL_RANGE",
@@ -798,7 +799,7 @@ def build_hummingbird_trace(
                     "receiver_profile": "LEGAL_TRUST_ACCOUNT",
                     "relationship_type": "ESTABLISHED",
                     "transaction_purpose": "LEGAL_SETTLEMENT",
-                    "compliance_score": 0.98,
+                    "compliance_score": "UNVERIFIED",
                 }
             },
             "level_5": {
@@ -846,7 +847,7 @@ def build_sniffsniff_trace(
                 "ledger_reconciliation": {
                     "sender_gl_entry": f"GL-{uuid.uuid4().hex[:8].upper()}",
                     "receiver_gl_entry": f"GL-{uuid.uuid4().hex[:8].upper()}",
-                    "reconciliation_status": "MATCHED",
+                    "reconciliation_status": "UNVERIFIED",
                     "variance": 0.00,
                 }
             },
@@ -879,14 +880,14 @@ def build_bank_acknowledgment(
         "source_bank": {
             "name": SOURCE_ACCOUNT["bank"],
             "swift": SOURCE_ACCOUNT["swift"],
-            "ack_status": "ACCEPTED",
+            "ack_status": "UNVERIFIED",
             "ack_timestamp": timestamp,
             "reference": f"JPM-ACK-{uuid.uuid4().hex[:8].upper()}",
         },
         "clearing_system": {
             "name": "Federal Reserve Fedwire",
             "code": "FDW",
-            "ack_status": "PROCESSED",
+            "ack_status": "UNVERIFIED",
             "ack_timestamp": timestamp,
             "fed_reference": f"FDW{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}",
         },
@@ -921,7 +922,7 @@ def build_credit_confirmation(
             "credit_status": "UNCONFIRMED",
             "credit_timestamp": timestamp,
             "value_date": datetime.now().strftime("%Y-%m-%d"),
-            "available_immediately": True,
+            "available_immediately": False,
         },
         "verification": {
             "verified_by": "KoreNet Settlement Engine",

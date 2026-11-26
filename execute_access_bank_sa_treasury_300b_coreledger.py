@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -987,31 +988,31 @@ def deploy_to_bank_sync(account_data: Dict, transfer_data: Dict) -> Tuple[bool, 
         "syncedAt": datetime.now(timezone.utc).isoformat(),
         "services": {
             "coreledger": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "syncedAt": datetime.now(timezone.utc).isoformat(),
             },
             "universalVisibility": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "syncedAt": datetime.now(timezone.utc).isoformat(),
             },
             "omnivision": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "syncedAt": datetime.now(timezone.utc).isoformat(),
             },
             "genesis": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "syncedAt": datetime.now(timezone.utc).isoformat(),
             },
             "ull": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "syncedAt": datetime.now(timezone.utc).isoformat(),
             },
             "balkc": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "syncedAt": datetime.now(timezone.utc).isoformat(),
             },
             "masterVault": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "syncedAt": datetime.now(timezone.utc).isoformat(),
             },
         },
@@ -1049,7 +1050,7 @@ def deploy_to_bank_sync(account_data: Dict, transfer_data: Dict) -> Tuple[bool, 
             if response.status_code in [200, 201]:
                 print(f"    SUCCESS: Synced with {service_name}")
                 sync_data["services"][service_name.lower().replace(" ", "_")] = {
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "syncedAt": datetime.now(timezone.utc).isoformat(),
                     "apiResponse": True,
                 }

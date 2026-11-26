@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 PRODUCTION ESCROW SETTLEMENT: $2B USD to Hire One Vet
 Bypasses missing API endpoints and executes comprehensive workflow
@@ -534,24 +535,24 @@ class ProductionEscrowSettlement:
             "treasury": {
                 "recipient": "treasury@korenet.cloud",
                 "subject": f"Escrow Settlement Completed: {self.escrow_id}",
-                "status": "SENT",
+                "status": "NOT_EVIDENCED",
             },
             "legal": {
                 "recipient": "legal@korenet.cloud",
                 "subject": f"Escrow Settlement Completed: {self.escrow_id}",
-                "status": "SENT",
+                "status": "NOT_EVIDENCED",
             },
             "compliance": {
                 "recipient": "compliance@korenet.cloud",
                 "subject": f"Escrow Settlement Completed: {self.escrow_id}",
-                "status": "SENT",
+                "status": "NOT_EVIDENCED",
             },
             "client": {
                 "recipient": ESCROW_CONFIG["beneficiary"]["contact"]["email"],
                 "subject": f"Funds Available: ${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}",
                 "uetr": self.uetr,
                 "portal_access": True,
-                "status": "SENT",
+                "status": "NOT_EVIDENCED",
             },
         }
 

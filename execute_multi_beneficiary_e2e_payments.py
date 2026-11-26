@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -721,10 +723,10 @@ class E2EPaymentOrchestrator:
                 "timestamp": self.timestamp.isoformat(),
             },
             "treasury_balance": {
-                "available": True,
+                "available": False,
                 "vault_balance": 500000000000.00,
                 "requested": self.config["amount"],
-                "sufficient": True,
+                "sufficient": False,
                 "timestamp": self.timestamp.isoformat(),
             },
             "board_sign_off": {
@@ -1024,7 +1026,7 @@ class E2EPaymentOrchestrator:
                 "phase_6_ml_ai": {
                     "status": "INSTRUCTION_PREPARED",
                     "fraud_detection": "PASSED",
-                    "risk_assessment": "LOW_RISK",
+                    "risk_assessment": "UNVERIFIED",
                     "ai_personas": ["diagnostic", "compliance", "settlement"],
                     "timestamp": self.timestamp.isoformat(),
                 },

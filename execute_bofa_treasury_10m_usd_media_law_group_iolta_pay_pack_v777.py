@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -896,7 +897,7 @@ def step7_dispatch_swift() -> Dict[str, Any]:
         "receiver_bic": BENEFICIARY["swift"],
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
-        "dispatch_status": "SENT",
+        "dispatch_status": "UNVERIFIED",
         "internal_book_transfer": True,
         "swift_network_status": "INTERNAL_ROUTING_COMPLETED",
         "dispatched_at": TIMESTAMP.isoformat(),
@@ -1033,7 +1034,7 @@ def step11_post_transfer_completion_t0() -> Dict[str, Any]:
         "master_vault_sync": {
             "sync_id": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
             "master_vault": "MasterVault-BOFA-001",
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "sync_timestamp": TIMESTAMP.isoformat(),
         },
         "ull_final_broadcast": {

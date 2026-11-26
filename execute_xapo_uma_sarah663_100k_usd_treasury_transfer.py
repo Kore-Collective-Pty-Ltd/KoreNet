@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1297,7 +1298,7 @@ UMA Network
         ull_broadcast = {}
         for target in ULL_TARGETS:
             ull_broadcast[target] = {
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
             print(f"  {target}: ACK")
@@ -1316,43 +1317,43 @@ UMA Network
             "swift_ack": {
                 "type": "SWIFT_ACK",
                 "reference": f"ACK-SWIFT-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "settlement_ack": {
                 "type": "SETTLEMENT_ACK",
                 "reference": f"ACK-SET-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "mt910_ack": {
                 "type": "MT910_ACK",
                 "reference": f"ACK-MT910-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "dynamics_ack": {
                 "type": "DYNAMICS_ACK",
                 "reference": f"ACK-DYN-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "ull_ack": {
                 "type": "ULL_ACK",
                 "reference": f"ACK-ULL-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "beneficiary_ledger_ack": {
                 "type": "BENEFICIARY_LEDGER_ACK",
                 "reference": f"ACK-BL-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "override_auth_ack_global": {
                 "type": "OVERRIDE_AUTH_ACK_GLOBAL",
                 "reference": f"ACK-OVERRIDE-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
         }
@@ -1380,7 +1381,7 @@ UMA Network
             "settlement_status": {
                 "core_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "kore_status": "UNVERIFIED",
-                "swift_status": "ACKNOWLEDGED",
+                "swift_status": "UNVERIFIED",
                 "visibility_status": "NOT_EVIDENCED",
             },
             "deep_ledger_traces": {
@@ -1389,12 +1390,12 @@ UMA Network
                 "level_5": {"status": "UNVERIFIED", "entries": 2},
             },
             "hummingbird_traces": {
-                "level_1": {"pattern": "NORMAL", "risk": "LOW"},
-                "level_2": {"pattern": "NORMAL", "risk": "LOW"},
-                "level_3": {"pattern": "NORMAL", "risk": "LOW"},
-                "level_4": {"pattern": "NORMAL", "risk": "LOW"},
-                "level_5": {"pattern": "NORMAL", "risk": "LOW"},
-                "level_6": {"pattern": "NORMAL", "risk": "LOW"},
+                "level_1": {"pattern": "NORMAL", "risk": "UNVERIFIED"},
+                "level_2": {"pattern": "NORMAL", "risk": "UNVERIFIED"},
+                "level_3": {"pattern": "NORMAL", "risk": "UNVERIFIED"},
+                "level_4": {"pattern": "NORMAL", "risk": "UNVERIFIED"},
+                "level_5": {"pattern": "NORMAL", "risk": "UNVERIFIED"},
+                "level_6": {"pattern": "NORMAL", "risk": "UNVERIFIED"},
             },
             "sniffsniff_traces": {
                 "level_1": {"downstream": "ACTIVE", "fund_location": "Xapo Treasury"},
@@ -1420,13 +1421,13 @@ UMA Network
                 "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "amount": -result.amount,
                 "currency": result.currency,
-                "balance_reconciled": True,
+                "balance_reconciled": False,
             },
             "receiver_ledger": {
                 "status": "UNCONFIRMED",
                 "amount": result.amount,
                 "currency": result.currency,
-                "balance_reconciled": True,
+                "balance_reconciled": False,
             },
             "compliance_status": {
                 "aml_status": "UNVERIFIED",

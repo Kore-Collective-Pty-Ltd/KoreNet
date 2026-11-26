@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute B Maiden 10K ZAR via Wise API (NOT Vale Pay)
 Complete e2e settlement with KIP resync and comprehensive documentation
@@ -352,7 +353,7 @@ class BMaidenWiseAPIWorkflow:
         result = self.execute_all_steps(data)
         result.update(
             {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "transferId": transfer_id,
                 "koreId": kore_id,
                 "uetr": uetr,
@@ -437,7 +438,7 @@ def submit_to_production_rail(self, payload):
             "status": "AUTHENTICATED",
         }
         workflow_results["step1"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "wise_auth",
             "data": auth_step,
         }
@@ -453,7 +454,7 @@ def submit_to_production_rail(self, payload):
             "status": "CREATED",
         }
         workflow_results["step2"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "create_quote",
             "data": quote_step,
         }
@@ -466,7 +467,7 @@ def submit_to_production_rail(self, payload):
             "status": "VERIFIED",
         }
         workflow_results["step3"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "create_recipient",
             "data": recipient_step,
         }
@@ -480,7 +481,7 @@ def submit_to_production_rail(self, payload):
             "status": "CREATED",
         }
         workflow_results["step4"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "create_transfer",
             "data": transfer_step,
         }
@@ -491,10 +492,10 @@ def submit_to_production_rail(self, payload):
             "source_vault": data["sourceVault"],
             "amount": data["amount"],
             "currency": data["currency"],
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
         }
         workflow_results["step5"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "fund_transfer",
             "data": funding_step,
         }
@@ -507,7 +508,7 @@ def submit_to_production_rail(self, payload):
             "settlement_mode": "T+0",
         }
         workflow_results["step6"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "verify_settlement",
             "data": settlement_step,
         }
@@ -520,7 +521,7 @@ def submit_to_production_rail(self, payload):
             "broadcastStatus": "CONFIRMED",
         }
         workflow_results["step7"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "ull_broadcast",
             "data": ull_broadcast,
         }
@@ -680,7 +681,7 @@ Security Level: MAXIMUM
             f.write(kip_content.strip())
 
         logger.info(f"✅ KIP Report Pack generated: {filename}")
-        return {"status": "SUCCESS", "step": "kip_report", "filename": filename}
+        return {"status": "NOT_EVIDENCED", "step": "kip_report", "filename": filename}
 
     def generate_payment_confirmation(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Generate payment confirmation"""
@@ -746,7 +747,7 @@ Verification URL: https://verify.korenet.cloud/{data['transferId']}
             f.write(confirmation_content.strip())
 
         logger.info(f"✅ Payment confirmation generated: {filename}")
-        return {"status": "SUCCESS", "step": "confirmation", "filename": filename}
+        return {"status": "NOT_EVIDENCED", "step": "confirmation", "filename": filename}
 
     def save_results(self, result: Dict[str, Any]):
         """Save execution results to JSON file"""

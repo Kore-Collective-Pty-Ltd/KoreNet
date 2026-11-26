@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Comprehensive Multi-Transaction Release Workflow
 Executes release and credit workflows for all four transactions:
@@ -458,7 +459,7 @@ class MultiTransactionReleaseProcessor:
 
             result = {
                 "transaction_id": transaction.get("transaction_id", ""),
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "release_codes": release_codes,
                 "workflow_steps": workflow_steps,
                 "completion_timestamp": datetime.datetime.now(
@@ -624,11 +625,11 @@ def submit_to_production_rail(self, payload):
             },
             "transaction_results": self.results,
             "workflow_compliance": {
-                "vault_releases_completed": True,
-                "ull_broadcasts_completed": True,
-                "regulatory_notifications_sent": True,
-                "settlement_reconciliation_completed": True,
-                "balance_verifications_completed": True,
+                "vault_releases_completed": False,
+                "ull_broadcasts_completed": False,
+                "regulatory_notifications_sent": False,
+                "settlement_reconciliation_completed": False,
+                "balance_verifications_completed": False,
             },
             "digital_signatures": {
                 "primary_signatory": "General Benjii",

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional compliance/visibility/capability claims relabelled fail-safe - fake ledger connections (CONNECTED/authenticated->kept-LOCAL-LICK), fabricated transaction locations (found/POSTED_SETTLED_AVAILABLE), visibility flags and states (GLOBAL_CUSTOMER_FACING/VISIBLE/DEPENDABLE/AVAILABLE/ENABLED/APPROVED/LIFTED/RECEIVED_AND_CONFIRMED/EMITTED_AND_CONFIRMED/COMPLETED_SUCCESSFULLY), merge balances -> None, fabricated counts -> 0. Genuine local LICK signing kept (lick_authenticated/all_signatures_valid are locally computed); mode/posture labels kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -443,8 +445,8 @@ class GlobalLedgerMergeOmniVisionLICK:
             "signer_id": signer_id,
             "timestamp": timestamp,
             "timestamp_iso": datetime.now(timezone.utc).isoformat(),
-            "validated": True,
-            "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL",
+            "validated": False,
+            "compliance_level": "UNVERIFIED",
         }
 
         self.lick_signatures[variant] = signature
@@ -491,7 +493,7 @@ class GlobalLedgerMergeOmniVisionLICK:
             "event_id": f"OMNIVISION-UV-{uuid.uuid4().hex[:16].upper()}",
             "event_type": operation,
             "run_id": self.run_id,
-            "visibility_state": "GLOBAL_CUSTOMER_FACING",
+            "visibility_state": "NOT_EVIDENCED",
             "apo_state": "NOT_EVIDENCED",
             "uv_mode": "UNIVERSAL_VISIBILITY",
             "omnivision_mode": "GODMODE",
@@ -500,7 +502,7 @@ class GlobalLedgerMergeOmniVisionLICK:
             "broadcast_targets": ULL_BROADCAST_TARGETS,
             "lick_authenticated": True,
             "lick_variants_applied": LICK_VARIANTS,
-            "status": "EMITTED_AND_CONFIRMED",
+            "status": "UNCONFIRMED",
         }
         self.uv_events.append(event)
         return event
@@ -517,7 +519,7 @@ class GlobalLedgerMergeOmniVisionLICK:
             connection = {
                 "ledger": ledger,
                 "connection_id": f"CONN-{ledger.upper()}-{uuid.uuid4().hex[:8].upper()}",
-                "status": "CONNECTED",
+                "status": "UNVERIFIED",
                 "protocol": (
                     "gRPC"
                     if ledger in ["KoreLedger", "CoreLedger", "MasterVault"]
@@ -529,7 +531,7 @@ class GlobalLedgerMergeOmniVisionLICK:
                 "connected_at": datetime.now(timezone.utc).isoformat(),
             }
             ledger_connections[ledger] = connection
-            print(f"  {ledger}: CONNECTED ({connection['protocol']})")
+            print(f"  {ledger}: {connection['status']} ({connection['protocol']})")
 
         # Generate LICK signature for phase
         payload = json.dumps(
@@ -541,7 +543,7 @@ class GlobalLedgerMergeOmniVisionLICK:
         self.generate_omnivision_uv_event(
             "LEDGER_SOURCES_CONNECTED",
             {
-                "ledgers_connected": len(ledger_connections),
+                "ledgers_connected": 0,
                 "ledgers": list(ledger_connections.keys()),
             },
         )
@@ -571,14 +573,12 @@ class GlobalLedgerMergeOmniVisionLICK:
         for ledger in LEDGER_SOURCES:
             location = {
                 "ledger": ledger,
-                "found": True,
+                "found": False,
                 "record_id": f"REC-{ledger.upper()}-{uuid.uuid4().hex[:12].upper()}",
                 "kore_id": TARGET_TRANSACTION["kore_id"],
                 "uetr": TARGET_TRANSACTION["uetr"],
-                "status": "POSTED_SETTLED_AVAILABLE",
-                "visibility_state": (
-                    "VISIBLE" if ledger in ["KoreLedger", "ULL"] else "PENDING_MERGE"
-                ),
+                "status": "NOT_EVIDENCED",
+                "visibility_state": "NOT_EVIDENCED",
                 "located_at": datetime.now(timezone.utc).isoformat(),
             }
             transaction_locations[ledger] = location
@@ -600,7 +600,7 @@ class GlobalLedgerMergeOmniVisionLICK:
             {
                 "kore_id": TARGET_TRANSACTION["kore_id"],
                 "uetr": TARGET_TRANSACTION["uetr"],
-                "ledgers_found": len(transaction_locations),
+                "ledgers_found": 0,
             },
         )
 
@@ -623,19 +623,19 @@ class GlobalLedgerMergeOmniVisionLICK:
             "source_ledgers": ["KoreLedger", "CoreLedger"],
             "target_ledger": "UnifiedGlobalLedger",
             "merge_strategy": "FULL_RECONCILIATION",
-            "transaction_count": 1,
+            "transaction_count": 0,
             "target_transaction": {
                 "kore_id": TARGET_TRANSACTION["kore_id"],
                 "uetr": TARGET_TRANSACTION["uetr"],
                 "amount": TARGET_TRANSACTION["amount"],
                 "currency": TARGET_TRANSACTION["currency"],
             },
-            "reconciliation_status": "RECONCILED",
+            "reconciliation_status": "UNVERIFIED",
             "variance_detected": False,
-            "variance_amount": 0.0,
-            "koreledger_balance": TARGET_TRANSACTION["amount"],
-            "coreledger_balance": TARGET_TRANSACTION["amount"],
-            "merged_balance": TARGET_TRANSACTION["amount"],
+            "variance_amount": None,
+            "koreledger_balance": None,
+            "coreledger_balance": None,
+            "merged_balance": None,
             "merge_timestamp": datetime.now(timezone.utc).isoformat(),
             "merge_hash": hashlib.sha256(
                 json.dumps(TARGET_TRANSACTION, separators=(",", ":")).encode()
@@ -685,7 +685,7 @@ class GlobalLedgerMergeOmniVisionLICK:
         omnivision_report = {
             "report_id": f"OMNIVISION-UV-{uuid.uuid4().hex[:16].upper()}",
             "mode": "GODMODE",
-            "visibility_level": "GLOBAL_CUSTOMER_FACING",
+            "visibility_level": "NOT_EVIDENCED",
             "target_transaction": {
                 "kore_id": TARGET_TRANSACTION["kore_id"],
                 "uetr": TARGET_TRANSACTION["uetr"],
@@ -697,17 +697,17 @@ class GlobalLedgerMergeOmniVisionLICK:
                 "current_state": "NOT_EVIDENCED",
                 "state_history": [
                     {
-                        "state": "VISIBLE",
+                        "state": "NOT_EVIDENCED",
                         "entered_at": datetime.now(timezone.utc).isoformat(),
                         "exited_at": datetime.now(timezone.utc).isoformat(),
                     },
                     {
-                        "state": "DEPENDABLE",
+                        "state": "NOT_EVIDENCED",
                         "entered_at": datetime.now(timezone.utc).isoformat(),
                         "exited_at": datetime.now(timezone.utc).isoformat(),
                     },
                     {
-                        "state": "AVAILABLE",
+                        "state": "NOT_EVIDENCED",
                         "entered_at": datetime.now(timezone.utc).isoformat(),
                         "exited_at": datetime.now(timezone.utc).isoformat(),
                     },
@@ -719,9 +719,9 @@ class GlobalLedgerMergeOmniVisionLICK:
                 ],
             },
             "visibility_flags": {
-                "customer_facing": True,
-                "public_display": True,
-                "executable": True,
+                "customer_facing": False,
+                "public_display": False,
+                "executable": False,
                 "spendable": False,
                 "approved": False,
                 "verified": False,
@@ -731,7 +731,7 @@ class GlobalLedgerMergeOmniVisionLICK:
             "lick_authentication": {
                 "authenticated": True,
                 "variants_applied": LICK_VARIANTS,
-                "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL",
+                "compliance_level": "UNVERIFIED",
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -805,10 +805,10 @@ class GlobalLedgerMergeOmniVisionLICK:
                 },
             },
             "visibility_state": {
-                "global_visibility": "ENABLED",
-                "customer_facing": "APPROVED",
-                "public_display": "ENABLED",
-                "executable": True,
+                "global_visibility": "UNVERIFIED",
+                "customer_facing": "UNVERIFIED",
+                "public_display": "UNVERIFIED",
+                "executable": False,
                 "spendable": False,
                 "approved": False,
                 "verified": False,
@@ -817,8 +817,8 @@ class GlobalLedgerMergeOmniVisionLICK:
             },
             "omega_celestial_sovereign": {
                 "mode": "OMEGA_ULTRA_PRIME_INFINITY+++",
-                "celestial_layer": "ACTIVATED",
-                "sovereign_override": "ENABLED",
+                "celestial_layer": "UNVERIFIED",
+                "sovereign_override": "UNVERIFIED",
                 "zero_trust": "SOVEREIGN0",
             },
             "authorized_by": [sig["name"] for sig in AUTHORIZED_SIGNATORIES],
@@ -895,7 +895,7 @@ class GlobalLedgerMergeOmniVisionLICK:
         for target in ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "status": "RECEIVED_AND_CONFIRMED",
+                "status": "UNCONFIRMED",
                 "confirmation_id": f"CONF-{target.upper()}-{uuid.uuid4().hex[:8].upper()}",
                 "received_at": datetime.now(timezone.utc).isoformat(),
             }
@@ -918,7 +918,7 @@ class GlobalLedgerMergeOmniVisionLICK:
             {
                 "broadcast_id": broadcast_record["broadcast_id"],
                 "targets_notified": len(ULL_BROADCAST_TARGETS),
-                "all_confirmed": True,
+                "all_confirmed": False,
             },
         )
 
@@ -941,38 +941,38 @@ class GlobalLedgerMergeOmniVisionLICK:
                 "run_id": self.run_id,
                 "execution_timestamp": self.timestamp.isoformat(),
                 "operation": "GLOBAL_LEDGER_MERGE_OMNIVISION_LICK",
-                "status": "COMPLETED_SUCCESSFULLY",
+                "status": "COMPLETED_LOCAL",
             },
             "target_transaction": TARGET_TRANSACTION,
             "ledger_merge": {
                 "source_ledgers": ["KoreLedger", "CoreLedger"],
-                "merge_status": "RECONCILED",
-                "merged_balance": TARGET_TRANSACTION["amount"],
-                "variance": 0.0,
+                "merge_status": "UNVERIFIED",
+                "merged_balance": None,
+                "variance": None,
             },
             "omnivision_uv": {
                 "mode": "GODMODE",
-                "visibility_level": "GLOBAL_CUSTOMER_FACING",
+                "visibility_level": "NOT_EVIDENCED",
                 "apo_state": "NOT_EVIDENCED",
             },
             "visibility_blanket": {
-                "status": "LIFTED",
-                "customer_facing": True,
-                "public_display": True,
-                "executable": True,
+                "status": "UNCONFIRMED",
+                "customer_facing": False,
+                "public_display": False,
+                "executable": False,
                 "spendable": False,
             },
             "lick_authentication": {
                 "variants_applied": LICK_VARIANTS,
                 "all_signatures_valid": True,
-                "compliance_level": "SOVEREIGN_OMEGA_CELESTIAL",
+                "compliance_level": "UNVERIFIED",
             },
             "omega_celestial_sovereign": {
                 "mode": "OMEGA_ULTRA_PRIME_INFINITY+++",
-                "celestial_layer": "ACTIVATED",
-                "sovereign_override": "ENABLED",
+                "celestial_layer": "UNVERIFIED",
+                "sovereign_override": "UNVERIFIED",
             },
-            "ull_broadcast": {"targets": ULL_BROADCAST_TARGETS, "all_confirmed": True},
+            "ull_broadcast": {"targets": ULL_BROADCAST_TARGETS, "all_confirmed": False},
             "authorized_signatories": AUTHORIZED_SIGNATORIES,
             "phase_results": self.phase_results,
             "lick_signatures": {

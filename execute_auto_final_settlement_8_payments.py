@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Auto Final Settlement and Validation Clearing for 8 Transactions
 Processes: 133M ABSA, 30M ABSA, 2.5M ABSA, 25K BPER, 150K Revolut, 10M ABN AMRO, 4B FNB, 80M Wells Fargo
@@ -482,7 +483,7 @@ class AutoFinalSettlement8Payments:
 
             return {
                 "payment": payment["name"],
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "transaction_id": payment.get("transaction_id", None),
                 "amount": payment["amount"],
                 "currency": payment["currency"],

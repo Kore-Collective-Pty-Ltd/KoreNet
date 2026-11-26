@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 FOUCHE MOTORS FINAL PAYMENT EXECUTION
 Van Tonder Trust Payment #12
@@ -450,8 +451,8 @@ def submit_to_production_rail(self, payload):
                 "ai_monitoring": {
                     "sniffsniff": {
                         "status": "CLEARED",
-                        "risk_score": 0.05,
-                        "threat_level": "MINIMAL",
+                        "risk_score": "UNVERIFIED",
+                        "threat_level": "UNVERIFIED",
                         "analysis_levels": ["L1", "L2", "L3", "L4", "L5", "L6"],
                     },
                     "hummingbird": {
@@ -479,7 +480,7 @@ def submit_to_production_rail(self, payload):
                 },
                 "multi_signature": {
                     "required_signatures": 2,
-                    "collected_signatures": 2,
+                    "collected_signatures": 0,
                     "signatories": [
                         {
                             "name": "Bryan Maiden",

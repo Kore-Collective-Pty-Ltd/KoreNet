@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -554,7 +555,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "message_type": "MT103",
                 "uetr": TRANSACTION["uetr"],
                 "swift_network": "SWIFT_GPI",
-                "dispatch_status": "SENT",
+                "dispatch_status": "UNVERIFIED",
                 "correspondent_bank": "BRBTUS33",
             },
         },
@@ -595,7 +596,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
             "completed_at": "2026-01-12T06:31:29.000Z",
             "details": {
                 "master_vault_id": "KV-MASTER-USD-500B",
-                "sync_status": "SYNCHRONIZED",
+                "sync_status": "UNVERIFIED",
                 "balance_verified": False,
                 "broadcast_targets": [
                     "KoreNetwork",
@@ -907,7 +908,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "hop": 3,
                 "institution": "Truist Bank",
                 "bic": TRUIST_BANK["swift_code"],
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": "2026-01-12T06:31:27.000Z",
                 "reference": TRANSACTION["uetr"],
             },
@@ -957,7 +958,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "amount": TRANSACTION["amount"],
                 "currency": TRANSACTION["currency"],
                 "timestamp": "2026-01-12T06:31:27.000Z",
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "reference": TRANSACTION["uetr"],
             },
             {
@@ -1051,8 +1052,8 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             "analysis": {
                 "transaction_velocity": "NORMAL",
                 "pattern_match": "LEGITIMATE_TREASURY_TRANSFER",
-                "risk_score": 0.05,
-                "confidence": 0.99,
+                "risk_score": "UNVERIFIED",
+                "confidence": "UNVERIFIED",
             },
             "behavioral_indicators": {
                 "sender_profile": "VERIFIED_INSTITUTIONAL",
@@ -1075,9 +1076,9 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
         "uetr": TRANSACTION["uetr"],
         "traces": traces,
         "overall_assessment": {
-            "risk_level": "LOW",
+            "risk_level": "UNVERIFIED",
             "recommendation": "PROCEED",
-            "confidence": 0.99,
+            "confidence": "UNVERIFIED",
         },
         "generated_at": timestamp.isoformat(),
     }
@@ -1102,9 +1103,9 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
             "description": f"SniffSniff AI fraud detection level {level}",
             "fraud_analysis": {
                 "fraud_probability": 0.001,
-                "anomaly_score": 0.02,
+                "anomaly_score": "UNVERIFIED",
                 "pattern_deviation": 0.01,
-                "confidence": 0.99,
+                "confidence": "UNVERIFIED",
             },
             "detection_results": {
                 "known_fraud_patterns": "NO_MATCH",
@@ -1129,7 +1130,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
         "overall_assessment": {
             "fraud_risk": "MINIMAL",
             "recommendation": "APPROVE",
-            "confidence": 0.99,
+            "confidence": "UNVERIFIED",
         },
         "generated_at": timestamp.isoformat(),
     }

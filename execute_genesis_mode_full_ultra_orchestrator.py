@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 KoreNet GENESIS_MODE=FULL Ultra Genesis Orchestrator
 Version: 7.7.7-APEX-SOVEREIGNTY-CELESTIAL-INFINITY-PRIME+++
@@ -1045,7 +1046,7 @@ class GenesisModeFULLOrchestrator:
         return {
             "authority": authority,
             "integrated": True,
-            "compliance_status": "COMPLIANT",
+            "compliance_status": "UNVERIFIED",
             "integrated_at": self._get_timestamp(),
         }
 

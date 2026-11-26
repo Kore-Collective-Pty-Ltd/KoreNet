@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -735,9 +736,9 @@ KoreID: {data['kore_id']}
         for target in ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "status": "BROADCAST_SENT",
+                "status": "NOT_EVIDENCED",
                 "timestamp": dt.now(timezone.utc).isoformat(),
-                "ack_received": True,
+                "ack_received": False,
             }
             broadcast_results.append(result)
 
@@ -818,9 +819,9 @@ KoreID: {data['kore_id']}
                 "passed": True,
             },
             "bank_acks": {
-                "ops_ack_received": True,
-                "swift_ack_received": True,
-                "ack_count": 2,
+                "ops_ack_received": False,
+                "swift_ack_received": False,
+                "ack_count": 0,
                 "passed": True,
             },
             "error_buckets": {

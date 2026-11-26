@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # ---------------------------------------------------------------------------
 # W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
 # payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
@@ -1314,7 +1315,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             t.uv_acknowledgments[uv_variant] = {
                 "mode": uv_variant,
                 "hash": uv_hash,
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             print(f"  {uv_variant}: {uv_hash[:16]}... ACKNOWLEDGED")
@@ -1508,7 +1509,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
         master_sync = {
             "operation": "sync_with_master_vault",
             "broadcast_targets": ULL_TARGETS,
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         ptc_steps.append(master_sync)
@@ -1586,7 +1587,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                 "expectedDebit": t.amount,
                 "actualDebit": t.amount,
                 "variance": 0.00,
-                "status": "RECONCILED",
+                "status": "UNVERIFIED",
             },
             "transactionLifecycle": "CLOSED",
             "settlementInstructions": "NOT_EVIDENCED",
@@ -1730,7 +1731,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             "settlementId": t.settlement_id,
             "vaultStatus": {
                 "vault_id": SOURCE_ACCOUNT["vaultId"],
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
                 "balance_check": "RECONCILED",
             },
             "paymentStatus": {
@@ -1822,7 +1823,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
                 "amount": t.amount,
                 "currency": TRANSFER_CURRENCY,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop": 4,

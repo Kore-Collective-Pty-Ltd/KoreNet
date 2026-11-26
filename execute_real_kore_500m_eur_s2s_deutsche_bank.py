@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -473,7 +474,7 @@ def build_hummingbird_trace(
         },
         "behavioralAnalysis": {
             "transactionPattern": "HIGH_VALUE_S2S_TRANSFER",
-            "riskScore": 0.12,
+            "riskScore": "UNVERIFIED",
             "anomalyDetected": False,
             "velocityCheck": "PASSED",
             "geographicConsistency": "CONSISTENT",

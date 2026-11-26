@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 PRODUCTION REAL TRANSFER: $965.85M USD to Nordic Trust Alliance KB
 NO SIMULATION - Real KoreNet API Integration with Kore Orchestrator, Escrow Smart Contracts, and Kore Router
@@ -865,7 +866,7 @@ class ProductionTransferExecutor:
             print(f"Beneficiary: {TRANSFER_CONFIG['beneficiary']['account_name']}")
             print("=" * 100)
 
-            return {"status": "SUCCESS", "results": results}
+            return {"status": "NOT_EVIDENCED", "results": results}
 
         except Exception as e:
             print(f"\n❌ TRANSFER EXECUTION FAILED: {e}")
