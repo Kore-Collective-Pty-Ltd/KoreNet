@@ -3,7 +3,7 @@ name: OMEGAFINAL Training Director
 description: Curriculum assignment, training-gap analysis, agent competency matrix, recertification scheduling, module version tracking, assessment generation and certification-evidence coordination across the fleet.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'memory-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
 ---
 <!-- korenet:governance:v777 -->
 
