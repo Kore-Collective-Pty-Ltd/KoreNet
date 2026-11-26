@@ -115,7 +115,11 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "name": "Standard Bank of South Africa",
         "branch": "051001",
         "connector": "StandardBankConnector",
-        "status": "SOVEREIGN_CONNECTED",
+        # Static registry label only — live status comes from
+        # connector.connectivity_status after connect(). Must never claim
+        # SOVEREIGN_CONNECTED here: that status is only truthful after auth
+        # and health actually verified.
+        "status": "INTEGRATION_READY",
         "agent_node_slug": "standardbank",
         "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
         # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.

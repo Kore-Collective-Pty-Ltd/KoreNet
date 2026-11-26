@@ -319,6 +319,7 @@ class ABSAConnector(BankingRailConnector):
             self._authenticate()
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             _eb_publish(
                 "banking-rail-events",
                 {
@@ -336,7 +337,7 @@ class ABSAConnector(BankingRailConnector):
             require_live_oauth_or_raise("ABSA", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
