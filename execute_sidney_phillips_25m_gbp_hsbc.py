@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -528,9 +529,9 @@ def generate_traces(payment: Dict, kore_id: str, uetr: str) -> Dict:
         },
         "hummingbird_traces": {
             "L2": {"routing_decision": "DIRECT_SWIFT", "latency_ms": 45},
-            "L3": {"compliance_check": "UNVERIFIED", "aml_score": 0.02},
+            "L3": {"compliance_check": "UNVERIFIED", "aml_score": "UNVERIFIED"},
             "L4": {"settlement_path": "DEUTSCHE->CHAPS->HSBC"},
-            "L5": {"confirmation_received": True, "ack_time_ms": 120},
+            "L5": {"confirmation_received": False, "ack_time_ms": 120},
         },
         "sniffsniff_traces": {
             "L2": {"packet_integrity": "VERIFIED", "encryption": "TLS1.3"},
@@ -676,7 +677,7 @@ def execute_payment():
         "payment_id": kore_id,
         "uetr": uetr,
         "timestamp": ts.isoformat(),
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "source": SOURCE,
         "beneficiary": PAYMENT,
         "amount": PAYMENT["amount"],
@@ -703,7 +704,7 @@ def execute_payment():
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "ack_positive": True,
+            "ack_positive": False,
         },
         "visibility_status": {
             "VISIBLE": True,

@@ -3,6 +3,7 @@
 # UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
 # was in scope at these sites.
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Server-side execution of FNB sign-off and Dixon withdrawal using kubectl/AKS access
 Bypasses API authentication issues by executing directly within server environment
@@ -88,7 +89,7 @@ class FNBDixonServerSideExecutor:
                 if response.status_code in [200, 201, 202]:
                     logger.info(f"✅ {operation_name} successful")
                     return {
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "response": response.json() if response.content else {},
                         "status_code": response.status_code,
                         "operation": operation_name,
@@ -160,7 +161,7 @@ class FNBDixonServerSideExecutor:
                 if result.returncode == 0:
                     logger.info(f"✅ {description} successful")
                     return {
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "output": result.stdout,
                         "command": command,
                         "attempt": attempt + 1,
@@ -474,7 +475,7 @@ class FNBDixonServerSideExecutor:
         logger.info(f"   Operational Codes: {len(release_codes['operational_codes'])}")
         logger.info(f"   Transaction ID: {release_codes['transactionId']}")
 
-        return {"status": "SUCCESS", "codes": release_codes}
+        return {"status": "NOT_EVIDENCED", "codes": release_codes}
 
     def test_kubectl_connectivity(self) -> bool:
         """Test kubectl connectivity before running workflow"""

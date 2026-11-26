@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -488,10 +489,10 @@ class GlobalVisibilityLiftUniversalLICK:
                     f"{artifact_path}|{self.operation_id}"
                 ),
                 "operations_enabled": {
-                    "visibility": "CUSTOMER_FACING",
-                    "executable": True,
+                    "visibility": "NOT_EVIDENCED",
+                    "executable": False,
                     "spendable": False,
-                    "public_display": True,
+                    "public_display": False,
                     "approved": False,
                     "verified": False,
                     "authorized": False,

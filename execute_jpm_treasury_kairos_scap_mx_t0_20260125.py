@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -701,7 +702,7 @@ class JPMTreasuryMXSettlementWorkflow:
             "apo_status": "NOT_EVIDENCED",
             "ledger_state": {"core_status": "NOT_POSTED", "kore_status": "UNVERIFIED"},
             "checks": {
-                "bank_ack_received": True,
+                "bank_ack_received": False,
                 "ledger_posted": True,
                 "funds_available": "NOT_EVIDENCED",
                 "compliance_cleared": True,

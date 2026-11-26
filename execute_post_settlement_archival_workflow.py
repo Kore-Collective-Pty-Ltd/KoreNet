@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -574,8 +575,8 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
         for app in self.client_apps:
             app_notifications[app] = {
                 "notification_sent": False,
-                "delivery_status": "DELIVERED",
-                "acknowledgment_received": True,
+                "delivery_status": "NOT_EVIDENCED",
+                "acknowledgment_received": False,
                 "delivery_timestamp": self.timestamp.isoformat(),
                 "notification_id": f"NOTIF-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -648,8 +649,8 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
             "screening_results": {
                 "enhanced_due_diligence": {
                     "status": "UNVERIFIED",
-                    "risk_score": 0.12,
-                    "risk_level": "LOW",
+                    "risk_score": "UNVERIFIED",
+                    "risk_level": "UNVERIFIED",
                 },
                 "sanctions_screening": {
                     "status": "UNVERIFIED",
@@ -659,7 +660,7 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                 "pep_screening": {
                     "status": "UNVERIFIED",
                     "pep_matches": 0,
-                    "risk_level": "LOW",
+                    "risk_level": "UNVERIFIED",
                 },
                 "adverse_media_screening": {
                     "status": "UNVERIFIED",
@@ -667,21 +668,21 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                     "risk_indicators": 0,
                 },
                 "transaction_monitoring": {
-                    "status": "NORMAL",
-                    "pattern_analysis": "CONSISTENT",
-                    "anomaly_score": 0.08,
+                    "status": "UNVERIFIED",
+                    "pattern_analysis": "UNVERIFIED",
+                    "anomaly_score": "UNVERIFIED",
                 },
                 "behavioral_analysis": {
-                    "status": "NORMAL",
-                    "behavior_score": 0.15,
+                    "status": "UNVERIFIED",
+                    "behavior_score": "UNVERIFIED",
                     "deviation_indicators": 0,
                 },
             },
-            "overall_compliance_status": "COMPLIANT",
+            "overall_compliance_status": "UNVERIFIED",
             "risk_assessment": {
-                "overall_risk_score": 0.11,
-                "risk_level": "LOW",
-                "compliance_rating": "EXCELLENT",
+                "overall_risk_score": "UNVERIFIED",
+                "risk_level": "UNVERIFIED",
+                "compliance_rating": "UNVERIFIED",
                 "monitoring_required": False,
             },
             "compliance_certificates": [
@@ -833,16 +834,16 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
             },
             "sentinel_operations": {
                 "transaction_monitoring": {
-                    "status": "CLOSED",
+                    "status": "UNVERIFIED",
                     "monitoring_duration_minutes": 60,
                     "alerts_generated": 0,
                     "anomalies_detected": 0,
                 },
                 "compliance_tracking": {
-                    "status": "CLOSED",
+                    "status": "UNVERIFIED",
                     "compliance_checks_passed": 15,
                     "compliance_violations": 0,
-                    "compliance_score": 100.0,
+                    "compliance_score": "UNVERIFIED",
                 },
                 "audit_trail_completion": {
                     "status": "INSTRUCTION_PREPARED",
@@ -853,9 +854,9 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                     "immutable_storage": True,
                 },
                 "risk_assessment_closure": {
-                    "status": "CLOSED",
-                    "final_risk_score": 0.09,
-                    "risk_level": "LOW",
+                    "status": "UNVERIFIED",
+                    "final_risk_score": "UNVERIFIED",
+                    "risk_level": "UNVERIFIED",
                     "risk_mitigation_complete": False,
                 },
                 "regulatory_reporting": {
@@ -1039,7 +1040,7 @@ def main():
         "jurisdiction": "ZA",
         "source_bank": "FNB",
         "destination_bank": "KORENET",
-        "settlement_status": "BANK_EXECUTED_AND_CLIENT_VISIBLE",
+        "settlement_status": "UNVERIFIED",
         "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

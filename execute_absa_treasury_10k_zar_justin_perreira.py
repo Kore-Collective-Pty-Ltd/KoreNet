@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1039,7 +1040,7 @@ def generate_escrow_contract(
             "treasury_approval": True,
             "compliance_cleared": True,
             "beneficiary_verified": True,
-            "bank_credit_confirmation_received": True,
+            "bank_credit_confirmation_received": False,
             "treasury_release_approved": True,
             "client_portal_visibility_flag_set": True,
         },
@@ -1097,7 +1098,7 @@ def enforce_settlement(
         "settlement_type": "T0_IMMEDIATE",
         "posting_status": "NOT_POSTED",
         "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
-        "availability_status": "AVAILABLE",
+        "availability_status": "UNVERIFIED",
         "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
         "bank_confirmation": {
             "confirmation_reference": f"ABSA-CONF-{uuid.uuid4().hex[:8].upper()}",
@@ -1214,11 +1215,11 @@ def execute_t0_post_settlement_monitoring(
     # Check 3: Ledger Reconciliation
     print("  Checking ledger reconciliation...")
     monitoring_result["checks"]["ledger_reconciliation"] = {
-        "status": "RECONCILED",
+        "status": "UNVERIFIED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "sender_ledger": {
             "name": "ABSA_TREASURY_LEDGER",
-            "debit_posted": True,
+            "debit_posted": False,
             "amount": TRANSFER_CONFIG["amount"],
         },
         "receiver_ledger": {
@@ -1262,7 +1263,7 @@ def execute_t0_post_settlement_monitoring(
         "status": "CLEAR",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "anomalies_detected": 0,
-        "risk_score": 0.02,
+        "risk_score": "UNVERIFIED",
     }
     print(f"    Anomalies Detected: 0")
 
@@ -1550,7 +1551,7 @@ def generate_hummingbird_trace(
         "trace_id": f"HBT-L{level}-{uuid.uuid4().hex[:8].upper()}",
         "behavioral_analysis": {
             "pattern_match": "TREASURY_DISBURSEMENT",
-            "risk_score": 0.05,
+            "risk_score": "UNVERIFIED",
             "anomaly_detected": False,
         },
         "datalogic": {
@@ -1592,7 +1593,7 @@ def generate_sniffsniff_trace(
         "ledger_verification": {
             "sender_ledger_verified": True,
             "receiver_ledger_verified": True,
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
         },
         "audit_trail": {
             "viewers": ["treasury.ops@absa.africa", "settlement.executor@korenet.vip"],

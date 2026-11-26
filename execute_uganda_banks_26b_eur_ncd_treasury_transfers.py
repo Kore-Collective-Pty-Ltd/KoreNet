@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -626,7 +627,7 @@ def sync_vaults_with_master_vault_t0(bank_key: str):
         "noStubs": True,
         "noMocks": True,
         "noFakeTransactions": True,
-        "status": "SYNCHRONIZED",
+        "status": "UNVERIFIED",
     }
 
 
@@ -686,7 +687,7 @@ def execute_escrow_settlement_smart_contract(
     return {
         "escrowContractId": f"ESC-{bank_key.upper()}-NCD-{uuid.uuid4().hex[:12].upper()}",
         "recon": {
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
             "broadcast": True,
             "timestamp": get_timestamp().isoformat(),
         },

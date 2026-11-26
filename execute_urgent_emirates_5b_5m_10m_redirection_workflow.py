@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 """
 Urgent Emirates Transfers Redirection Workflow
 Redirect 5B, 5M, and 10M Emirates transfers to Emirates Islamic Bank Dubai
@@ -747,7 +749,7 @@ class UrgentEmiratesRedirectionWorkflow:
         logger.info("🎉 URGENT EMIRATES REDIRECTION COMPLETED SUCCESSFULLY")
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "redirectionType": "EMIRATES_SOUTH_AFRICA_TO_DUBAI",
             "totalTransfers": len(redirection_results),
             "identicalDestination": self.emirates_bank_config,
@@ -771,7 +773,7 @@ class UrgentEmiratesRedirectionWorkflow:
 
         logger.info("🔄 STEP 1: Canceling South Africa routing")
         workflow_results["step1"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "cancel_south_africa_routing",
             "originalDestination": "EMIRATES_SOUTH_AFRICA",
             "canceledRouting": "EMIRATES_SOUTH_AFRICA",
@@ -781,7 +783,7 @@ class UrgentEmiratesRedirectionWorkflow:
 
         logger.info("🎯 STEP 2: Establishing Emirates Islamic Bank Dubai routing")
         workflow_results["step2"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "establish_emirates_dubai_routing",
             "bankName": transfer_data["bankName"],
             "accountNumber": transfer_data["accountNumber"],
@@ -813,14 +815,14 @@ class UrgentEmiratesRedirectionWorkflow:
                 }
             )
         workflow_results["step3"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "release_codes",
             "codes": release_codes,
         }
 
         logger.info("💳 STEP 4: Crediting Emirates Islamic Bank Dubai account")
         workflow_results["step4"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "credit_emirates_dubai_account",
             "accountNumber": transfer_data["accountNumber"],
             "iban": transfer_data["iban"],
@@ -850,7 +852,7 @@ class UrgentEmiratesRedirectionWorkflow:
             "identicalProcessVerified": True,
         }
         workflow_results["step5"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "reconciliation",
             "data": reconciliation,
         }
@@ -867,7 +869,7 @@ class UrgentEmiratesRedirectionWorkflow:
             "Generate comprehensive documentation",
         ]
         workflow_results["step6"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "redirection_release_workflow",
             "results": workflow_steps,
         }
@@ -898,7 +900,7 @@ class UrgentEmiratesRedirectionWorkflow:
                 }
             )
         workflow_results["step7"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "ull_broadcast",
             "results": broadcast_results,
         }
@@ -917,7 +919,7 @@ class UrgentEmiratesRedirectionWorkflow:
             + "Z",
         }
         workflow_results["step8"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "escrow_conclusion",
             "data": escrow_conclusion,
         }
@@ -938,7 +940,7 @@ class UrgentEmiratesRedirectionWorkflow:
             "identicalDestinationVerified": True,
         }
         workflow_results["step9"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "balance_verification",
             "data": balance_verification,
         }
@@ -985,7 +987,7 @@ class UrgentEmiratesRedirectionWorkflow:
             if result.returncode == 0:
                 logger.info("✅ KIP resync workflow completed successfully")
                 kip_results = {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "resyncType": "EMIRATES_DUBAI_REDIRECTION",
                     "paymentsProcessed": 3,
                     "transferTypes": ["5B_USD", "5M_USD", "10M_USD"],
@@ -1035,8 +1037,8 @@ class UrgentEmiratesRedirectionWorkflow:
                 "currency": config["currency"],
                 "releaseId": f"REL-EMIRATES-DUBAI-{datetime.datetime.now().strftime('%Y%m%d')}-{config['transferId'][-6:]}",
                 "status": "completed",
-                "spendableBalance": True,
-                "visibleBalance": True,
+                "spendableBalance": False,
+                "visibleBalance": False,
                 "fundingSource": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "destination": "EMIRATES_ISLAMIC_BANK_DUBAI",
                 "destinationAccount": self.emirates_bank_config["accountNumber"],
@@ -1053,7 +1055,7 @@ class UrgentEmiratesRedirectionWorkflow:
             f"✅ Release workflow completed for {len(release_results)} transfers"
         )
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "totalReleases": len(release_results),
             "releases": release_results,
             "identicalProcessing": True,
@@ -1108,7 +1110,7 @@ class UrgentEmiratesRedirectionWorkflow:
 
         logger.info("✅ Broadcast and signoff completed")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "broadcastResults": broadcast_results,
             "signoffResults": signoff_results,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
@@ -1246,7 +1248,7 @@ def submit_to_production_rail(self, payload):
             raise
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "reconciliationResults": reconciliation_results,
             "complianceResults": compliance_results,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
@@ -1305,7 +1307,7 @@ def submit_to_production_rail(self, payload):
 
         logger.info("✅ Core banking posting and sync completed")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "coreBankingResults": core_banking_results,
             "syncResults": sync_results,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
@@ -1390,7 +1392,7 @@ def submit_to_production_rail(self, payload):
 
         logger.info(f"✅ Generated {len(trace_packs)} Marjorie trace document packs")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "totalTracePacks": len(trace_packs),
             "tracePacks": trace_packs,
             "fundingSource": "INVESTEC-NOSTRO-MARJORIE-20B",

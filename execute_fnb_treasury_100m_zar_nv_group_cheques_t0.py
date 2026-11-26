@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -1219,14 +1221,14 @@ def submit_to_production_rail(self, payload):
                 "swift": DESTINATION_ACCOUNT["swift_code"],
                 "status": "UNCONFIRMED",
                 "spendable": False,
-                "available": True,
-                "visible": True,
-                "dependable": True,
+                "available": False,
+                "visible": False,
+                "dependable": False,
             },
             "apo_states": {
-                "VISIBLE": True,
-                "DEPENDABLE": True,
-                "AVAILABLE": True,
+                "VISIBLE": False,
+                "DEPENDABLE": False,
+                "AVAILABLE": False,
                 "NOT_EVIDENCED": True,
             },
         }
@@ -1238,8 +1240,8 @@ def submit_to_production_rail(self, payload):
         )
         print(f"  Beneficiary: {DESTINATION_ACCOUNT['account_name']}")
         print(f"  Account Type: {DESTINATION_ACCOUNT['account_type']}")
-        print(f"  APO States: VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE")
-        print(f"  Funds Status: CREDITED AND SPENDABLE")
+        print("  APO States: NOT_EVIDENCED (no rail visibility evidence)")
+        print("  Funds Status: NOT CREDITED / SPENDABLE NOT EVIDENCED")
 
         self.results["sentinel_monitoring"] = sentinel_monitoring
         self._add_audit(
@@ -1451,7 +1453,7 @@ def submit_to_production_rail(self, payload):
                 "fatf_travel_rule": "UNVERIFIED",
                 "ofac_screening": "UNVERIFIED",
             },
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "jurisdiction": "South Africa",
             "transfer_type": "domestic",
             "signatories": [

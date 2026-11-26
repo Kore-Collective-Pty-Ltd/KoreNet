@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -1199,7 +1200,7 @@ def generate_deep_ledger_traces(
                 "posting_status": "NOT_POSTED",
                 "gl_account": "BENEFICIARY_INFLOW",
             },
-            "reconciliation_status": "RECONCILED",
+            "reconciliation_status": "UNVERIFIED",
         },
         "level_5_trace": {
             "description": "Final confirmation and audit",
@@ -1278,7 +1279,7 @@ def generate_hummingbird_traces(
             },
             "level_5": {
                 "description": "ULL Synchronization",
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": timestamp,
                 "details": {
                     "ull_targets": len(ULL_BROADCAST_TARGETS),
@@ -1379,7 +1380,7 @@ def generate_sniffsniff_traces(
                 "timestamp": timestamp,
                 "details": {
                     "final_status": "NOT_EVIDENCED",
-                    "beneficiary_notification": "SENT",
+                    "beneficiary_notification": "NOT_EVIDENCED",
                     "audit_trail_sealed": True,
                 },
             },

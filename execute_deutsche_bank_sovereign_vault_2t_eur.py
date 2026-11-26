@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -1247,7 +1248,7 @@ class DeutscheBankSovereignVaultCreator:
 
         self.results["sync_initialization"] = {
             "success": True,
-            "master_vault_sync": True,
+            "master_vault_sync": False,
             "ull_broadcast": True,
             "features_initialized": {
                 "military_grade_security": True,
@@ -1360,7 +1361,7 @@ class DeutscheBankSovereignVaultCreator:
             "enhanced_features": ENHANCED_FEATURES,
             "integration_status": {
                 "bank_registered": True,
-                "master_vault_synced": True,
+                "master_vault_synced": False,
                 "ull_broadcast": True,
                 "all_features_initialized": True,
             },

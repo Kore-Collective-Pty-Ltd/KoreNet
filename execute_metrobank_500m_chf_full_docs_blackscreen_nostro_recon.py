@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -637,7 +638,7 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, str]]:
             {
                 "variant": variant,
                 "acknowledgment_id": ack_id,
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -2070,7 +2071,7 @@ def execute_global_nostro_reconciliation() -> Dict[str, Any]:
             "total_credits": round(credits_val, 2),
             "total_debits": round(debits, 2),
             "closing_balance": round(closing, 2),
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
         }
         positions.append(pos)
 
@@ -2114,7 +2115,7 @@ def execute_global_nostro_reconciliation() -> Dict[str, Any]:
         "uetr_validation": uetr_validation,
         "positions": positions,
         "api_response": recon_resp,
-        "status": "RECONCILED",
+        "status": "UNVERIFIED",
         "lick_signature": generate_lick_signature(json.dumps(recon_payload)),
     }
 

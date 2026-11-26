@@ -1,6 +1,7 @@
 import os
 
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 30M USD E2E Payment to Wells Fargo from 250B JP Morgan Vault
 With KoreOrchestrator, KoreRouter, Escrow Settlement, Universal LICK Signature, T+0
@@ -464,7 +465,7 @@ def execute_kore_orchestrator_workflow():
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
-                    "settlement_status": "SUCCESSFULLY_EXECUTED",
+                    "settlement_status": "UNVERIFIED",
                     "debit_vault": PAYMENT_CONFIG["source_vault"],
                     "credit_account": PAYMENT_CONFIG["beneficiary_account"],
                     "settlement_timestamp": transaction_date.isoformat(),
@@ -483,7 +484,7 @@ def execute_kore_orchestrator_workflow():
                         "KoreSettlement",
                     ],
                     "broadcast_status": "NOT_EVIDENCED",
-                    "confirmation_received": True,
+                    "confirmation_received": False,
                 },
             },
         ],
@@ -601,7 +602,7 @@ def generate_comprehensive_documentation():
         },
         "settlement_details": {
             "settlement_type": "T+0",
-            "settlement_status": "SUCCESSFULLY_EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "settlement_timestamp": transaction_date.isoformat(),
             "debit_vault": PAYMENT_CONFIG["source_vault"],
             "credit_account": PAYMENT_CONFIG["beneficiary_account"],

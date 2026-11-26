@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Global Ledger Merge and Sync with ULL Broadcast
 Lifts universal visibility blanket with LICK, UV, and OmniVision authentication.
@@ -630,7 +631,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                 result = response.json()
                 sync_result = {
                     "sync_id": sync_id,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "via_api": True,
                     "master_vault_ack": result.get("acknowledgment", "ACK"),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -687,7 +688,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                 result = response.json()
                 sync_result = {
                     "sync_id": sync_id,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "via_api": True,
                     "distributed_ledger_ack": result.get("acknowledgment", "ACK"),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -744,7 +745,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                 return {
                     "broadcast_id": broadcast_id,
                     "system": system_name,
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                     "via_api": True,
                     "ack": result.get("acknowledgment", "ACK"),
                     "timestamp": datetime.now(timezone.utc).isoformat(),

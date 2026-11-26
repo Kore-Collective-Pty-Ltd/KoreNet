@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -766,7 +767,7 @@ def execute_lift_blanket(account: dict) -> dict:
         "credit_line": account["credit_line"],
         "lift_id": lift_id,
         "blanket_lifted": True,
-        "funds_released": True,
+        "funds_released": False,
         "overdraft_active": True,
         "status": "LIFTED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -782,7 +783,7 @@ def execute_card_resync(card: dict) -> dict:
         "type": card["type"],
         "capacity": card["capacity"],
         "card_id": card_id,
-        "sync_status": "SYNCED",
+        "sync_status": "UNVERIFIED",
         "authorization_active": True,
         "settlement_active": True,
         "status": "ACTIVE",
@@ -815,7 +816,7 @@ def execute_ull_broadcast(system: str, message: str) -> dict:
         "message": message,
         "broadcast_id": broadcast_id,
         "delivery_status": "UNVERIFIED",
-        "acknowledgment": True,
+        "acknowledgment": False,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

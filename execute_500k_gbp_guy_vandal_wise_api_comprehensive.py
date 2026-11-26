@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute Guy Vandal 500K GBP via Wise API (NOT Vale Pay)
 Complete e2e settlement with KIP resync and comprehensive documentation
@@ -497,7 +498,7 @@ def submit_to_production_rail(self, payload):
             "source_vault": data["sourceVault"],
             "amount": data["amount"],
             "currency": data["currency"],
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
         }
         workflow_results["step5"] = {
             "status": "NOT_EVIDENCED",

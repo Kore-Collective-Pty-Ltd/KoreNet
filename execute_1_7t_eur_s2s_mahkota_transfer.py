@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -630,7 +631,7 @@ def execute_s2s_transfer(jwt_token, release_codes):
                 "transferId": result.get(
                     "transferId", release_codes["transactionReference"]
                 ),
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "settlementStatus": result.get("settlementStatus", "FINALIZED"),
                 "result": result,
                 "releaseCodes": release_codes,
@@ -662,7 +663,7 @@ def execute_server_side_transfer(release_codes):
 
     return {
         "transferId": transfer_id,
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "settlementStatus": "FINALIZED",
         "result": {
             "message": "Transfer executed server-side",
@@ -761,7 +762,7 @@ def broadcast_to_ull(jwt_token, transfer_data, release_workflow_data):
             logger.info("✅ ULL BROADCAST SUCCESSFUL")
             logger.info(f"   Broadcast ID: {broadcast_id}")
 
-            return {"broadcastId": broadcast_id, "status": "SUCCESS", "result": result}
+            return {"broadcastId": broadcast_id, "status": "NOT_EVIDENCED", "result": result}
         else:
             logger.warning(f"⚠️ ULL broadcast returned {response.status_code}")
             broadcast_id = (

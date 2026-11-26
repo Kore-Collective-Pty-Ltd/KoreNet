@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
 # literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
 # booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
@@ -1277,7 +1278,7 @@ def broadcast_all_uv_variants(
             "uetr": uetr,
             "event_type": event_type,
             "broadcast_at": datetime.now(timezone.utc).isoformat(),
-            "status": "BROADCAST",
+            "status": "NOT_EVIDENCED",
         }
 
         # Attempt actual UV broadcast via API
@@ -1867,7 +1868,7 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     result["steps"].append(
         {
             "step": "ULL_BROADCAST",
-            "status": "BROADCAST",
+            "status": "NOT_EVIDENCED",
             "api_success": ull_result["success"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -2618,7 +2619,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         vault_payload,
         description="Global master vault sync",
     )
-    operations["global_master_vault_sync"] = {"status": "SYNCED"}
+    operations["global_master_vault_sync"] = {"status": "UNVERIFIED"}
     logger.info("Global master vault sync: SYNCED")
 
     # Global override auth ACK
@@ -2789,7 +2790,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         },
         description="ULL broadcast settlement",
     )
-    operations["ull_broadcast_settlement"] = {"status": "BROADCAST"}
+    operations["ull_broadcast_settlement"] = {"status": "NOT_EVIDENCED"}
     logger.info("ULL broadcast settlement: BROADCAST")
 
     # Full ledger orchestration

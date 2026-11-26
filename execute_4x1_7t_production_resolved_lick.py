@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers from Mahkota Vault to UBS Switzerland
 PRODUCTION MODE - LICK Authentication RESOLVED
@@ -474,7 +475,7 @@ def execute_transfer(payment_number):
 
             return {
                 "paymentNumber": payment_number,
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "uetr": uetr,
                 "koreId": kore_id,
                 "trn": result.get("trn"),
