@@ -10,6 +10,7 @@ using Watchdog.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -49,7 +50,7 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 
-// Database configuration - uses Azure PostgreSQL for persistent metrics storage
+// Database configuration - uses Azure SQL for persistent metrics storage
 var connectionString = builder.Configuration.GetConnectionString("WatchdogDb") 
     ?? builder.Configuration["Database:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("WATCHDOG_DB_CONNECTION_STRING");
@@ -57,17 +58,17 @@ var connectionString = builder.Configuration.GetConnectionString("WatchdogDb")
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<WatchdogDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsqlOptions =>
+        options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
+                errorNumbersToAdd: null);
         }));
     
     // Use database-backed service for persistent metrics storage
     builder.Services.AddScoped<IMonitoringService, DbMonitoringService>();
-    Console.WriteLine("Using PostgreSQL database backend for Watchdog metrics storage");
+    Console.WriteLine("Using Azure SQL database backend for Watchdog metrics storage");
 }
 else
 {

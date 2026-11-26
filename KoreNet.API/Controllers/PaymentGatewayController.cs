@@ -108,7 +108,7 @@ namespace KoreNet.API.Controllers
 
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
 
             try
 

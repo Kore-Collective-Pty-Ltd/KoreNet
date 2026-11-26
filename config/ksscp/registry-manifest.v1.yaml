@@ -35,8 +35,11 @@ registries:
   - { name: ConstitutionalPolicyRegistry, key: constitutionalpolicy, model: RegistryRecord,                typed: false }
 
 persistence:
-  current: in-memory (InMemoryKsscpRegistry)
-  target: Postgres/Cosmos per service; swap IKsscpRegistry<T> implementation — interface is stable
+  # Selected at startup by KsscpRegistryStoreConfiguration (KSSCP_REGISTRY_STORE).
+  current: mssql (MssqlKsscpRegistry) — default provider; helm ksscp-functions values registryStore=mssql
+  supported: [sqlserver/mssql/azuresql, cosmos, jsonfile]
+  memory: development hosts only — production startup fails closed
+  postgres: no longer supported
 
 events:
   rule: every registry mutation emits a KRPT event with correlationId — nothing is silent

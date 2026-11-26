@@ -1,0 +1,71 @@
+runbookId: RB-CARDS-GOLIVE-EVIDENCE-REVERIFY-001
+version: "1.0.0"
+status: ACTIVE
+title: Card Go-Live Gate Evidence Re-Verification (Read-Only)
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARDS-GOLIVE-EVIDENCE-REVERIFY-001"
+
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  mutatesWorkloads: false
+  appliesTaggol: false
+  promotesToLive: false
+  idempotent: true
+  pnrPreflightRequired: false
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: n/a-read-only
+  directDatabaseWrites: none
+
+context: >-
+  Handoff KORENET-CARDS-ROYAL-VAULT-GOLIVE-RUNTIME-APPROVALS-20261113 evaluated
+  NOT_MET on 2026-11-15 with 30 missing release-gate requirements and zero
+  vault operations/pairings/releases system-wide. This runbook re-verifies
+  gate evidence after remediations RB-KORE-ID-CARDS-VAULT-MINT-001,
+  RB-ROYAL-VAULT-CARD-FUNDING-001, RB-KORECARD-ORCH-AUTHZ-FIX-001,
+  RB-AKS-RUNTIME-READONLY-PIM-001 and RB-CARD-LIVE-TRANSACTION-EVIDENCE-001
+  have executed. It produces evidence only; it never promotes.
+
+requiredParameters: [executionIntentObject, gateMatrixRef]
+optionalParameters: [vaultIds, correlationId]
+
+executionIntent:
+  runbookId: RB-CARDS-GOLIVE-EVIDENCE-REVERIFY-001
+  requestedAction: REVERIFY_ALL_MANDATORY_GATES_READ_ONLY
+
+procedure:
+  - Resolve Royal Vault candidate from vault-manager registry, not document titles.
+  - For each Royal Dragon vault verify owner, currency, availableBalance, balanceTimestamp, authoritativeLedgerReference.
+  - Verify release authorization (releaseId, authorizedSigner, amount, currency, purpose, cardProgramBinding, auditId, correlationId).
+  - Verify Kore ID Cards Vault minted ID, pairing records, ReceiptID/AuditID/CorrelationID chain.
+  - Trace Cards Vault -> KoreLedger posting/journal chain to zero unexplained variance.
+  - Verify escrow release receipts (FUNDED, VERIFIED, RELEASED_FOR_CARD_USE, dualControlReceipt).
+  - Collect external evidence: BIN/IIN sponsor, scheme certification, processor connectivity receipt, bank acceptance.
+  - Execute live auth approve/decline/reversal/idempotent-retry, clearing, settlement receipts.
+  - Call POST /api/korenet/unified-production/release-gate/evaluate with satisfied[] populated ONLY from verified receipts.
+  - Emit deployment receipt: releaseId, commit/artifact digest, timestamps, auditId, correlationId, gate results.
+
+refuses:
+  - Marking any gate PASS without a runtime receipt or external authenticated evidence.
+  - Applying taggol or mutating card.korenet.cloud / kcm1 / kcm2 control panels.
+  - Reading PAN/CVV/PIN/private keys/API secrets.
+  - Any mutation of workloads, balances, vault contents, or funds.
+  - Promoting LIVE while any mandatory gate is not PASS.
+
+postConditions:
+  - Gate matrix re-scored with per-gate evidence references.
+  - Release-gate evaluator verdict captured with correlationId.
+  - Evidence receipt JSON emitted; decision remains NOT_COMPLETE unless every mandatory gate PASSes.
+
+implementation:
+  executionPath: agent-assisted
+  notes: >-
+    Read-only kubectl (metadata, non-secret config), authenticated vault-manager
+    GET endpoints via in-pod minted JWT (see receipt 20261115), mcp-korenet
+    settlement/recon reads, release-gate evaluate POST.
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors

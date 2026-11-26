@@ -1,0 +1,30 @@
+# One-time setup (e.g., install system tools, global CLIs).
+initialize: |
+  sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck unixodbc
+  command -v pwsh >/dev/null || (. /etc/os-release && wget -q https://packages.microsoft.com/config/ubuntu/$VERSION_ID/packages-microsoft-prod.deb -O /tmp/pm.deb && sudo dpkg -i /tmp/pm.deb && sudo apt-get update -qq && sudo apt-get install -y -qq powershell)
+  pip install yamllint pyyaml --quiet
+  command -v az >/dev/null || curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+  [ -x "$HOME/.dotnet/dotnet" ] || (curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && bash /tmp/dotnet-install.sh --channel 10.0 --install-dir "$HOME/.dotnet")
+  echo "PATH=$HOME/.dotnet:$PATH" >> $ENVRC
+  echo "DOTNET_ROOT=$HOME/.dotnet" >> $ENVRC
+  command -v helm >/dev/null || (mkdir -p /tmp/helm && curl -fsSL https://get.helm.sh/helm-v3.15.4-linux-amd64.tar.gz | tar -xz -C /tmp/helm && sudo install /tmp/helm/linux-amd64/helm /usr/local/bin/helm)
+# Install project dependencies (runs during builds, surfaced to agent at session start).
+maintenance: |
+  pip install yamllint pyyaml pytest black==24.3.0 isort==5.12.0 pre-commit defusedxml cryptography requests reportlab pymupdf pillow pyodbc --quiet
+  for req in requirements.txt Scripts/requirements.txt infra/sql/requirements.txt services/korenet-prime/requirements.txt; do pip install -r "$req" --quiet || exit 1; done
+  pip install httpx PyPDF2 openpyxl python-docx pyOpenSSL SQLAlchemy jsonschema bcrypt docxtpl --quiet
+knowledge:
+  - name: lint
+    contents: |
+      shellcheck -s bash Scripts/deploy/*.sh
+      yamllint -d relaxed pipelines/*.yml
+  - name: test
+    contents: |
+      bash Scripts/deploy/verify-production-readiness.sh
+  - name: notes
+    contents: |
+      Production deploys via Azure DevOps Pipelines only (NOT GitHub Actions).
+      Pipeline source-of-truth: pipelines/ directory.
+      Umbrella chart: Infrastructure/helm/korenet-umbrella/
+      MCP manifests: deploy/k8s/mcp-*/ (namespace: korenet-copilot)
+      ACR: korenetsacr.azurecr.io

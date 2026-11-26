@@ -1,7 +1,7 @@
 using System.Text.Json;
 using KoreIdBankSettlement.Module.Config;
 using KoreIdBankSettlement.Module.Models;
-using Npgsql;
+using KoreNet.Common.Persistence;
 
 namespace KoreIdBankSettlement.Module.Services;
 
@@ -76,16 +76,17 @@ public sealed class PaymentConfirmationReconciler(DownstreamHttpClient http, Mod
         var sql = config.PcrPendingInsertSql!;
         try
         {
-            await using var conn = new NpgsqlConnection(connString);
+            await using var conn = KoreDb.CreateResolved(connString);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("uetr", uetr);
-            cmd.Parameters.AddWithValue("settlement_reference", (object?)settlement.SettlementReference ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("bank_swift", (object?)request.BankName ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("kore_id", request.KoreId);
-            cmd.Parameters.AddWithValue("amount", (object?)settlement.Amount ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("currency", (object?)settlement.Currency ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("correlation_id", request.CorrelationId);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = KoreDb.Sql(sql);
+            cmd.AddParam("uetr", uetr);
+            cmd.AddParam("settlement_reference", (object?)settlement.SettlementReference ?? DBNull.Value);
+            cmd.AddParam("bank_swift", (object?)request.BankName ?? DBNull.Value);
+            cmd.AddParam("kore_id", request.KoreId);
+            cmd.AddParam("amount", (object?)settlement.Amount ?? DBNull.Value);
+            cmd.AddParam("currency", (object?)settlement.Currency ?? DBNull.Value);
+            cmd.AddParam("correlation_id", request.CorrelationId);
             var affected = await cmd.ExecuteNonQueryAsync(ct);
             logger.LogInformation("{CorrelationId} PCR pending row insert affected={Affected} uetr={Uetr}",
                 request.CorrelationId, affected, uetr);

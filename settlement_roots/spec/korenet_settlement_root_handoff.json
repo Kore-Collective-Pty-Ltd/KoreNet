@@ -1,0 +1,562 @@
+{
+  "schemaVersion": "1.0.0",
+  "configurationType": "KORENET_SETTLEMENT_ROOT_HANDOFF",
+  "handoff": {
+    "title": "KoreNet USD and South Africa ZAR Settlement Roots",
+    "assignedTo": "Bryan Maiden",
+    "requestedBy": "Guy Vandal",
+    "priority": "HIGH",
+    "environment": "PRODUCTION",
+    "changeClass": "CONTROLLED_FINANCIAL_INFRASTRUCTURE",
+    "implementationStatus": "IMPLEMENTED_PENDING_BANK_VERIFICATION",
+    "deploymentApprovalRequired": true,
+    "productionActivationAuthorized": false
+  },
+  "objective": {
+    "summary": "Implement auditable settlement roots for South African ZAR payments and United States USD payments without treating platform rail availability as verified bank connectivity.",
+    "southAfricaTarget": [
+      "EFT",
+      "RTGS"
+    ],
+    "unitedStatesTarget": [
+      "ACH",
+      "FEDWIRE"
+    ],
+    "criticalInvariant": "No route may be marked VERIFIED, BANK_ACCEPTED, SETTLED or RECONCILED without authenticated external bank evidence."
+  },
+  "platformEvidence": {
+    "source": "KoreNet Command Center",
+    "reportedSettlementLayer": {
+      "layer": "LAYER_1_SETTLEMENT",
+      "protocol": "PASA_RAIL_NODE_DESK",
+      "status": "PLATFORM_REPORTED_ACTIVE"
+    },
+    "reportedRails": {
+      "EFT": "PLATFORM_REPORTED_ACTIVE",
+      "RTGS": "PLATFORM_REPORTED_ACTIVE",
+      "ACH": "PLATFORM_REPORTED_ACTIVE",
+      "FEDWIRE": "PLATFORM_REPORTED_ACTIVE"
+    },
+    "importantLimitation": "Platform-reported availability does not establish a bank account, sponsor bank, clearing participant, settlement entitlement or beneficiary route."
+  },
+  "settlementRoots": [
+    {
+      "rootId": "SETTLEMENT_ROOT_ZAR_SOUTH_AFRICA",
+      "name": "South Africa ZAR Settlement Root",
+      "jurisdiction": "ZA",
+      "currency": "ZAR",
+      "rootType": "FIAT_BANK_SETTLEMENT",
+      "status": "DRAFT",
+      "enabled": false,
+      "platformLayer": {
+        "layer": "LAYER_1_SETTLEMENT",
+        "protocol": "PASA_RAIL_NODE_DESK",
+        "internalRouter": "KoreRouter",
+        "ledger": "KoreLedger",
+        "treasury": "KoreTreasury",
+        "vault": "KoreVault",
+        "compliance": "Compliance SA"
+      },
+      "originator": {
+        "legalEntityId": null,
+        "legalName": null,
+        "treasuryDesk": null,
+        "authorizedSignerIds": [],
+        "settlementBankId": null,
+        "settlementBankName": null,
+        "bankAccountToken": null,
+        "accountCurrency": "ZAR",
+        "accountOwnershipStatus": "PENDING_VERIFICATION",
+        "bankRelationshipStatus": "PENDING_VERIFICATION"
+      },
+      "routes": {
+        "EFT": {
+          "enabled": false,
+          "status": "PENDING_BANK_VERIFICATION",
+          "sponsoringBankId": null,
+          "sponsoringBankName": null,
+          "originatingBranchCode": null,
+          "originatingAccountToken": null,
+          "beneficiaryBankId": null,
+          "beneficiaryBranchCode": null,
+          "beneficiaryAccountToken": null,
+          "paymentReferenceRequired": true,
+          "bankRouteVerified": false
+        },
+        "RTGS": {
+          "enabled": false,
+          "status": "PENDING_BANK_VERIFICATION",
+          "sendingInstitutionId": null,
+          "sendingInstitutionName": null,
+          "sendingInstitutionBic": null,
+          "receivingInstitutionId": null,
+          "receivingInstitutionName": null,
+          "receivingInstitutionBic": null,
+          "originatingAccountToken": null,
+          "beneficiaryAccountToken": null,
+          "bankRouteVerified": false
+        }
+      },
+      "beneficiaryTemplate": {
+        "beneficiaryId": null,
+        "legalName": null,
+        "registrationNumber": null,
+        "taxIdentifierToken": null,
+        "bankName": null,
+        "bankIdentifier": null,
+        "branchCode": null,
+        "accountToken": null,
+        "accountType": null,
+        "accountCurrency": "ZAR",
+        "accountOwnershipStatus": "PENDING_VERIFICATION",
+        "kycStatus": "PENDING"
+      }
+    },
+    {
+      "rootId": "SETTLEMENT_ROOT_USD_US",
+      "name": "United States USD Settlement Root",
+      "jurisdiction": "US",
+      "currency": "USD",
+      "rootType": "FIAT_BANK_SETTLEMENT",
+      "status": "DRAFT",
+      "enabled": false,
+      "originator": {
+        "treasuryDesk": "Bryan Treasury",
+        "legalEntityId": null,
+        "authorizedSignerIds": [],
+        "settlementBankId": null,
+        "settlementBankName": null,
+        "bankAccountToken": null,
+        "accountOwnershipStatus": "PENDING_VERIFICATION",
+        "bankRelationshipStatus": "PENDING_VERIFICATION"
+      },
+      "beneficiary": {
+        "legalName": "Laura Media Law Group",
+        "legalEntityId": null,
+        "bankId": null,
+        "bankName": null,
+        "routingNumberToken": null,
+        "accountToken": null,
+        "accountType": null,
+        "accountOwnershipStatus": "PENDING_VERIFICATION",
+        "kycStatus": "PENDING"
+      },
+      "routes": {
+        "ACH": {
+          "enabled": false,
+          "status": "PENDING_BANK_VERIFICATION",
+          "odfiId": null,
+          "odfiName": null,
+          "rdfiId": null,
+          "rdfiName": null,
+          "achCompanyIdToken": null,
+          "secCode": null,
+          "routingVerified": false
+        },
+        "FEDWIRE": {
+          "enabled": false,
+          "status": "PENDING_BANK_VERIFICATION",
+          "sendingInstitutionId": null,
+          "sendingInstitutionName": null,
+          "receivingInstitutionId": null,
+          "receivingInstitutionName": null,
+          "sendingRoutingToken": null,
+          "receivingRoutingToken": null,
+          "routingVerified": false
+        }
+      }
+    }
+  ],
+  "bankVerification": {
+    "allowedBankStatuses": [
+      "UNIDENTIFIED",
+      "IDENTIFIED",
+      "DUE_DILIGENCE_PENDING",
+      "ACCOUNT_VERIFICATION_PENDING",
+      "ROUTE_VERIFICATION_PENDING",
+      "VERIFIED",
+      "SUSPENDED",
+      "REJECTED"
+    ],
+    "requiredEvidence": [
+      "BANK_LEGAL_IDENTITY",
+      "BANK_REGULATORY_IDENTITY",
+      "ACCOUNT_OWNERSHIP_CONFIRMATION",
+      "AUTHORIZED_SIGNER_CONFIRMATION",
+      "SETTLEMENT_ACCOUNT_CONFIRMATION",
+      "RAIL_PARTICIPATION_OR_SPONSOR_CONFIRMATION",
+      "ROUTING_IDENTIFIER_CONFIRMATION",
+      "BANK_CONNECTIVITY_TEST",
+      "BANK_ACCEPTANCE_CONFIRMATION"
+    ],
+    "rules": [
+      "Do not hard-code Standard Bank, Absa, FirstRand, FNB, Nedbank, Wells Fargo or any other bank without verified evidence.",
+      "Do not infer bank connectivity from the KoreNet dashboard.",
+      "Do not store full bank account numbers in this configuration.",
+      "Use encrypted vault secrets or tokenized account references.",
+      "Two authorized reviewers must approve bank verification."
+    ]
+  },
+  "complianceControls": {
+    "originatorKycRequired": true,
+    "beneficiaryKycRequired": true,
+    "beneficialOwnershipRequired": true,
+    "authorizedSignatoriesRequired": true,
+    "sanctionsScreeningRequired": true,
+    "pepScreeningRequired": true,
+    "adverseMediaScreeningRequired": true,
+    "sourceOfFundsRequired": true,
+    "paymentPurposeRequired": true,
+    "bankAccountOwnershipRequired": true,
+    "fourEyesApprovalRequired": true,
+    "blockingStatuses": [
+      "KYC_INCOMPLETE",
+      "SANCTIONS_POTENTIAL_MATCH",
+      "SANCTIONS_CONFIRMED_MATCH",
+      "PEP_REVIEW_REQUIRED",
+      "SOURCE_OF_FUNDS_INCOMPLETE",
+      "ACCOUNT_OWNERSHIP_UNVERIFIED",
+      "BANK_ROUTE_UNVERIFIED",
+      "AUTHORIZATION_MISSING",
+      "COMPLIANCE_EXPIRED"
+    ]
+  },
+  "workflow": {
+    "states": [
+      "DRAFT",
+      "KYC_PENDING",
+      "KYC_VERIFIED",
+      "BANK_ACCOUNT_VERIFICATION_PENDING",
+      "BANK_ACCOUNT_VERIFIED",
+      "ROUTING_VERIFICATION_PENDING",
+      "RAIL_ELIGIBLE",
+      "BANK_ROUTE_VERIFIED",
+      "AUTHORIZATION_PENDING",
+      "AUTHORIZED",
+      "SUBMITTED",
+      "BANK_ACCEPTED",
+      "PROCESSING",
+      "SETTLED",
+      "RECONCILIATION_PENDING",
+      "RECONCILED",
+      "RETURNED",
+      "FAILED",
+      "SUSPENDED",
+      "CANCELLED"
+    ],
+    "terminalStates": [
+      "RECONCILED",
+      "RETURNED",
+      "FAILED",
+      "CANCELLED"
+    ],
+    "manualStatusOverrideAllowed": false,
+    "statusTransitionAuditRequired": true
+  },
+  "activationRules": {
+    "ZAR_EFT_ROOT_VERIFIED": [
+      "originator_legal_entity_verified",
+      "originating_account_verified",
+      "sponsoring_or_originating_bank_verified",
+      "beneficiary_account_verified",
+      "branch_and_bank_identifiers_verified",
+      "compliance_approved",
+      "authorized_signers_approved",
+      "successful_bank_connectivity_test"
+    ],
+    "ZAR_RTGS_ROOT_VERIFIED": [
+      "originator_legal_entity_verified",
+      "originating_account_verified",
+      "sending_institution_verified",
+      "receiving_institution_verified",
+      "institution_identifiers_verified",
+      "beneficiary_account_verified",
+      "compliance_approved",
+      "authorized_signers_approved",
+      "successful_bank_connectivity_test"
+    ],
+    "USD_ACH_ROOT_VERIFIED": [
+      "originating_account_verified",
+      "beneficiary_account_verified",
+      "odfi_verified",
+      "rdfi_verified",
+      "ach_company_id_verified",
+      "compliance_approved",
+      "payment_authorization_approved"
+    ],
+    "USD_FEDWIRE_ROOT_VERIFIED": [
+      "originating_account_verified",
+      "beneficiary_account_verified",
+      "sending_bank_verified",
+      "receiving_bank_verified",
+      "routing_identifiers_verified",
+      "compliance_approved",
+      "payment_authorization_approved"
+    ]
+  },
+  "paymentInstruction": {
+    "requiredFields": [
+      "paymentId",
+      "correlationId",
+      "settlementRootId",
+      "rail",
+      "originatorId",
+      "beneficiaryId",
+      "currency",
+      "amount",
+      "paymentPurpose",
+      "effectiveDate",
+      "authorizationId",
+      "complianceCaseId"
+    ],
+    "amountRules": {
+      "amountMustBePositive": true,
+      "currencyMustMatchRoot": true,
+      "availableBalanceRequired": true,
+      "limitCheckRequired": true,
+      "duplicatePaymentCheckRequired": true
+    },
+    "routingPolicy": {
+      "automaticRailSelection": false,
+      "automaticFallback": false,
+      "unverifiedRouteAction": "BLOCK",
+      "bankRejectionAction": "FAIL_AND_ROUTE_ERROR",
+      "railChangeRequiresReapproval": true
+    }
+  },
+  "settlementEvidence": {
+    "requiredForBankAccepted": [
+      "EXTERNAL_SUBMISSION_REFERENCE",
+      "BANK_ACCEPTANCE_REFERENCE",
+      "BANK_ACCEPTANCE_TIMESTAMP"
+    ],
+    "requiredForSettled": [
+      "BANK_TRANSACTION_REFERENCE",
+      "VALUE_DATE",
+      "CURRENCY",
+      "AMOUNT",
+      "ORIGINATOR_DEBIT_CONFIRMATION",
+      "SETTLEMENT_CONFIRMATION"
+    ],
+    "requiredForReconciled": [
+      "BANK_STATEMENT_OR_AUTHENTICATED_POSTING",
+      "KORELEDGER_DEBIT",
+      "BENEFICIARY_OR_RECEIVING_BANK_CONFIRMATION",
+      "REFERENCE_MATCH",
+      "AMOUNT_MATCH",
+      "CURRENCY_MATCH",
+      "VALUE_DATE_MATCH",
+      "APPROVED_RECONCILIATION_RECORD"
+    ]
+  },
+  "reconciliation": {
+    "required": true,
+    "nominalVarianceTolerance": 0,
+    "defaultCashVarianceTolerance": 0,
+    "currencyMatchRequired": true,
+    "originatorMatchRequired": true,
+    "beneficiaryMatchRequired": true,
+    "routingMatchRequired": true,
+    "bankReferenceMatchRequired": true,
+    "valueDateMatchRequired": true,
+    "unresolvedVarianceAction": "BLOCK_RECONCILED_STATUS",
+    "fourEyesVarianceApprovalRequired": true
+  },
+  "eventBus": {
+    "provider": "Azure Service Bus",
+    "silentFailureAllowed": false,
+    "topics": {
+      "PAYMENT": "korenet-payment-errors",
+      "SETTLEMENT": "korenet-settlement-errors",
+      "COMPLIANCE": "korenet-compliance-errors",
+      "INFRASTRUCTURE": "korenet-infrastructure-errors",
+      "VAULT": "korenet-vault-errors",
+      "VALIDATION": "korenet-validation-errors"
+    },
+    "requiredEventFields": [
+      "eventId",
+      "eventType",
+      "eventVersion",
+      "correlationId",
+      "settlementRootId",
+      "paymentId",
+      "category",
+      "severity",
+      "errorCode",
+      "message",
+      "retryable",
+      "occurredAt"
+    ],
+    "errorPolicy": {
+      "publishEveryError": true,
+      "logEveryError": true,
+      "routeEveryErrorToTeams": true,
+      "retryOnlyRetryableFailures": true,
+      "deadLetterUnresolvedFailures": true
+    }
+  },
+  "teamsRouting": {
+    "provider": "Microsoft Graph API",
+    "inboundCommandsViaEventBus": true,
+    "channels": {
+      "PAYMENT": "Payment Errors",
+      "SETTLEMENT": "Settlement Errors",
+      "COMPLIANCE": "Compliance Errors",
+      "INFRASTRUCTURE": "Infrastructure Errors",
+      "VAULT": "Vault Errors"
+    },
+    "messagePolicy": {
+      "includeCorrelationId": true,
+      "includePaymentId": true,
+      "includeSettlementRootId": true,
+      "includeErrorCode": true,
+      "includeSecureCaseLink": true,
+      "includeFullAccountNumber": false,
+      "includeIdentityDocuments": false,
+      "includeVaultSecrets": false
+    }
+  },
+  "security": {
+    "secretStore": "KoreVault",
+    "tokenizedAccountReferencesRequired": true,
+    "encryptionAtRestRequired": true,
+    "encryptionInTransitRequired": true,
+    "leastPrivilegeRequired": true,
+    "privilegedAccessLoggingRequired": true,
+    "immutableAuditTrailRequired": true,
+    "correlationIdRequired": true,
+    "productionSecretsInJsonProhibited": true,
+    "prohibitedData": [
+      "FULL_BANK_ACCOUNT_NUMBER",
+      "UNMASKED_TAX_IDENTIFIER",
+      "PASSWORD",
+      "API_SECRET",
+      "PRIVATE_KEY",
+      "WEBHOOK_SECRET",
+      "GOVERNMENT_ID_IMAGE",
+      "KYC_DOCUMENT_IMAGE"
+    ]
+  },
+  "implementationTasks": [
+    {
+      "taskId": "SETTLEMENT-001",
+      "title": "Create settlement-root database schema",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-002",
+      "title": "Create ZAR EFT and RTGS route adapters",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-003",
+      "title": "Create USD ACH and Fedwire route adapters",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-004",
+      "title": "Integrate KYC, AML and sanctions gates",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-005",
+      "title": "Integrate KoreVault tokenized banking credentials",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-006",
+      "title": "Implement bank evidence and route-verification workflow",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-007",
+      "title": "Implement KoreLedger reconciliation",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-008",
+      "title": "Implement Azure Service Bus error outbox",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-009",
+      "title": "Implement Microsoft Teams error-channel routing",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    },
+    {
+      "taskId": "SETTLEMENT-010",
+      "title": "Run non-production bank connectivity and reconciliation tests",
+      "owner": "Bryan Maiden",
+      "status": "IMPLEMENTED_NONPROD_TESTED"
+    }
+  ],
+  "testPlan": {
+    "environment": "NON_PRODUCTION",
+    "realFundsAllowed": false,
+    "requiredTests": [
+      "block_submission_when_KYC_is_incomplete",
+      "block_submission_when_bank_account_is_unverified",
+      "block_submission_when_bank_route_is_unverified",
+      "block_settled_status_without_external_bank_reference",
+      "block_reconciled_status_when_amount_does_not_match",
+      "block_reconciled_status_when_currency_does_not_match",
+      "block_duplicate_payment",
+      "verify_four_eyes_approval",
+      "verify_vault_token_resolution",
+      "verify_eventbus_error_delivery",
+      "verify_teams_error_delivery",
+      "verify_dead_letter_processing",
+      "verify_audit_record_immutability"
+    ],
+    "productionGate": [
+      "bank_relationship_verified",
+      "settlement_account_verified",
+      "rail_connectivity_verified",
+      "compliance_signoff_received",
+      "security_review_passed",
+      "reconciliation_test_passed",
+      "rollback_test_passed",
+      "authorized_release_approval_received"
+    ]
+  },
+  "acceptanceCriteria": [
+    "The ZAR root supports independently controlled EFT and RTGS routes.",
+    "The USD root supports independently controlled ACH and Fedwire routes.",
+    "No named bank is treated as verified without external bank evidence.",
+    "Platform rail availability is never treated as bank-route verification.",
+    "No operator can manually force BANK_ACCEPTED, SETTLED or RECONCILED.",
+    "Every payment is linked to an approved KYC and compliance case.",
+    "Every bank credential is tokenized and stored outside the JSON configuration.",
+    "Every successful payment reconciles to KoreLedger.",
+    "Every error is logged and sent to Azure Service Bus.",
+    "Every error is routed to the appropriate Microsoft Teams channel.",
+    "Production activation remains blocked until bank, compliance, security and release approvals are complete."
+  ],
+  "currentStatus": {
+    "southAfricaPlatformSettlementLayer": "PLATFORM_REPORTED_AVAILABLE",
+    "southAfricaEftRail": "PLATFORM_REPORTED_AVAILABLE",
+    "southAfricaRtgsRail": "PLATFORM_REPORTED_AVAILABLE",
+    "southAfricaSettlementBank": "NOT_VERIFIED",
+    "southAfricaSettlementAccount": "NOT_VERIFIED",
+    "zarProductionRoot": "NOT_ACTIVATED",
+    "usdAchRail": "PLATFORM_REPORTED_AVAILABLE",
+    "usdFedwireRail": "PLATFORM_REPORTED_AVAILABLE",
+    "bryanToLauraBankRoute": "NOT_VERIFIED",
+    "usdProductionRoot": "NOT_ACTIVATED"
+  },
+  "finalInstruction": {
+    "instruction": "Build and test the settlement roots, but do not activate production routing or submit a real payment until the bank relationships, accounts, beneficiaries, compliance cases and rail routes have been independently verified and approved.",
+    "doNotAutoPopulateMissingBankData": true,
+    "doNotUseSyntheticBankReferences": true,
+    "doNotMarkInternalLedgerEntriesAsExternalSettlement": true
+  }
+}

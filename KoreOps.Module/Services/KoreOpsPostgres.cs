@@ -1,35 +1,17 @@
-using Common.Fabric.Configuration;
-using Npgsql;
+using KoreNet.Common.Persistence;
 
 namespace KoreOps.Module.Services;
 
 public static class KoreOpsPostgres
 {
+    /// <summary>
+    /// Resolves the SQL Server (Azure SQL) connection string for KoreOps lookups.
+    /// Fails closed when no managed SQL connection string is configured.
+    /// </summary>
     public static string Resolve(IConfiguration configuration)
     {
-        var raw = configuration["KORENET_PG_CONNECTION_STRING"];
-        if (string.IsNullOrWhiteSpace(raw)) raw = configuration["POSTGRES_CONNECTION_STRING"];
-        if (string.IsNullOrWhiteSpace(raw))
-            throw new InvalidOperationException("KoreOps requires an Azure PostgreSQL connection string.");
-
-        NpgsqlConnectionStringBuilder connection;
-        try { connection = new NpgsqlConnectionStringBuilder(raw); }
-        catch (ArgumentException)
-        {
-            throw new InvalidOperationException("KoreOps requires Npgsql connection-string syntax; MSSQL is not supported.");
-        }
-
-        if (string.IsNullOrWhiteSpace(connection.Host)
-            || connection.Host.Contains(',')
-            || !connection.Host.EndsWith(PostgresManagedServicePolicy.ManagedHostSuffix, StringComparison.OrdinalIgnoreCase)
-            || string.IsNullOrWhiteSpace(connection.Database))
-            throw new InvalidOperationException("KoreOps requires a named database on Azure Database for PostgreSQL.");
-
-        connection.SslMode = SslMode.VerifyFull;
-        connection.Timeout = 5;
-        connection.CommandTimeout = 5;
-        connection.Options = "-c default_transaction_read_only=on";
-        connection.IncludeErrorDetail = false;
-        return connection.ConnectionString;
+        return KoreDb.ResolveConnectionString(configuration, "KoreOpsDb")
+            ?? throw new InvalidOperationException(
+                "KoreOps requires a SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb).");
     }
 }
