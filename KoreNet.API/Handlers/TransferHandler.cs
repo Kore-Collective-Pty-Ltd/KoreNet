@@ -271,8 +271,69 @@ namespace KoreNet.API.Handlers
                     sarbReportingTriggered = sarbResult.ReportingTriggered
                 });
 
+                // Payment-truth gate (SettlementTruth): a vault-to-vault completion
+                // is an internal/vault outcome, not beneficiary credit. The
+                // destination invariant verifies the credited vault is the one named
+                // by this instruction, and a durable internal-outcome decision must
+                // accept the outcome before the workflow may report Completed.
+                // Absent/conflicting authority fails closed — the transfer is held
+                // for reconciliation rather than reported complete.
+                var destinationEvaluation = global::Common.Fabric.SettlementTruth.BeneficiaryDestinationInvariant.Evaluate(
+                    global::Common.Fabric.SettlementTruth.PaymentDestinationRequirement.ForInstructedVault(
+                        vaultId: toVaultId, authenticatedInstructionId: transferId),
+                    new global::Common.Fabric.SettlementTruth.ActualDestination(
+                        global::Common.Fabric.SettlementTruth.ActualDestinationKind.Vault, toVaultId));
+
+                var outcomeDecisionLedger = _serviceProvider
+                    .GetService<global::Common.Fabric.SettlementTruth.IInternalOutcomeDecisionLedger>()
+                    ?? global::Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveDecisionLedger(
+                        configuration: _configuration);
+                var outcomeRecord = await outcomeDecisionLedger.DecideAsync(
+                    new global::Common.Fabric.SettlementTruth.InternalOutcomeDecisionRequest(
+                        PaymentId: transferId,
+                        Scope: "vault-transfer-completion",
+                        ProposedOutcome: destinationEvaluation.Outcome ==
+                            global::Common.Fabric.SettlementTruth.DestinationOutcomeClass.VaultDelivered
+                            ? global::Common.Fabric.SettlementTruth.ProposedInternalOutcome.VaultDelivered
+                            : global::Common.Fabric.SettlementTruth.ProposedInternalOutcome.InternallyCredited,
+                        CandidateAuthorities: new[] { "TransferHandler.ProcessVaultTransferAsync" },
+                        RuleId: "vault-to-vault-completion",
+                        RuleVersion: "1.0",
+                        EvidenceRef: $"audit:VaultTransfer:{transferId}",
+                        Decider: "TransferHandler.ProcessVaultTransferAsync",
+                        NextAuthorisedAction: "report-vault-delivered"));
+
+                if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                    await _auditTrail.LogAsync("VaultTransferOutcomeFailClosed", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        code = outcomeRecord.Code,
+                        reason = outcomeRecord.Reason,
+                        destinationCode = destinationEvaluation.Code
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Transfer completed internally but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                        TransferId = transferId
+                    };
+                }
+
                 { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                 { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                await _auditTrail.LogAsync("VaultTransferOutcomeDecision", new
+                {
+                    transferId,
+                    decisionRecordId = outcomeRecord.DecisionRecordId,
+                    decision = outcomeRecord.Decision.ToString(),
+                    destinationOutcome = destinationEvaluation.Outcome.ToString(),
+                    destinationCode = destinationEvaluation.Code
+                });
 
                 return new TransferResult { Success = true, TransferId = transferId };
             }
