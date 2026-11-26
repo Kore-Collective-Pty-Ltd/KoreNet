@@ -65185,7 +65185,7 @@ items:
           - name: DB_NAME
             value: cryptohost
           - name: DB_USER
-            value: bryanadmin
+            value: ${POSTGRES_USER}
           - name: DB_PASSWORD
             valueFrom:
               secretKeyRef:
@@ -169549,7 +169549,7 @@ items:
           - name: POSTGRES_DATABASE
             value: korenet_fabric
           - name: POSTGRES_USER
-            value: bryanadmin
+            value: ${POSTGRES_USER}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -210575,26 +210575,26 @@ items:
   data:
     fix.sh: |
       #!/bin/sh
-      PGPASSWORD="S!exy!@#12345"
+      PGPASSWORD="${KORENET_PG_PASSWORD}"
       export PGPASSWORD
 
       echo "=== Granting permissions to blockscout_app on blockscout DB ==="
-      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require" \
+      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require" \
         -c "GRANT ALL PRIVILEGES ON DATABASE blockscout TO blockscout_app;"
 
-      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require" \
+      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require" \
         -c "GRANT ALL ON SCHEMA public TO blockscout_app;"
 
-      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require" \
+      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require" \
         -c "ALTER SCHEMA public OWNER TO blockscout_app;"
 
-      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require" \
+      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require" \
         -c "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO blockscout_app;"
 
-      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require" \
+      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require" \
         -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO blockscout_app;"
 
-      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require" \
+      psql "host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require" \
         -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO blockscout_app;"
 
       echo "=== Done ==="
@@ -210602,7 +210602,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"fix.sh":"#!/bin/sh\nPGPASSWORD=\"S!exy!@#12345\"\nexport PGPASSWORD\n\necho \"=== Granting permissions to blockscout_app on blockscout DB ===\"\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require\" \\\n  -c \"GRANT ALL PRIVILEGES ON DATABASE blockscout TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require\" \\\n  -c \"GRANT ALL ON SCHEMA public TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require\" \\\n  -c \"ALTER SCHEMA public OWNER TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require\" \\\n  -c \"GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require\" \\\n  -c \"ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=bryanadmin sslmode=require\" \\\n  -c \"ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO blockscout_app;\"\n\necho \"=== Done ===\"\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"blockscout-db-fix-script","namespace":"korenet"}}
+        {"apiVersion":"v1","data":{"fix.sh":"#!/bin/sh\nPGPASSWORD=\"${KORENET_PG_PASSWORD}\"\nexport PGPASSWORD\n\necho \"=== Granting permissions to blockscout_app on blockscout DB ===\"\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require\" \\\n  -c \"GRANT ALL PRIVILEGES ON DATABASE blockscout TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require\" \\\n  -c \"GRANT ALL ON SCHEMA public TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require\" \\\n  -c \"ALTER SCHEMA public OWNER TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require\" \\\n  -c \"GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require\" \\\n  -c \"ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO blockscout_app;\"\n\npsql \"host=korenetprog.postgres.database.azure.com port=5432 dbname=blockscout user=${POSTGRES_USER} sslmode=require\" \\\n  -c \"ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO blockscout_app;\"\n\necho \"=== Done ===\"\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"blockscout-db-fix-script","namespace":"korenet"}}
     creationTimestamp: "2026-04-27T19:09:44Z"
     name: blockscout-db-fix-script
     namespace: korenet
@@ -212904,16 +212904,16 @@ items:
       (exit code: ${PATCH_RESULT})\"\nfi\n\n# === OPERATION 2: PostgreSQL Queue &
       Settlement Rebuild ===\nlog \"INFO\" \"Operation 2: Requeueing failed transactions
       in lickdb...\"\n\n# Backup settlements table state\nSETTLEMENTS_BACKUP=\"/tmp/lick-settlements-backup-${TIMESTAMP}.sql\"\nPGPASSWORD=\"${POSTGRES_PASSWORD}\"
-      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:-bryanadmin}\"
+      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:?POSTGRES_USER env var required (W26)}\"
       -d \"${POSTGRES_DB:-korenet_fabric}\" \\\n  -c \"COPY (SELECT * FROM settlements
       WHERE status IN ('failed','stuck','pending')) TO STDOUT;\" > \"${SETTLEMENTS_BACKUP}\"
       2>/dev/null\n\nif [ $? -eq 0 ]; then\n    log \"INFO\" \"Settlements backup
       created: ${SETTLEMENTS_BACKUP}\"\n    add_rollback \"PGPASSWORD='${POSTGRES_PASSWORD}'
-      psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:-bryanadmin}'
+      psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:?POSTGRES_USER env var required (W26)}'
       -d '${POSTGRES_DB:-korenet_fabric}' -c \\\"UPDATE settlements SET status = 'failed'
       WHERE status = 'requeued';\\\"\"\nelse\n    log \"WARN\" \"Could not backup
       settlements - database may not be available\"\nfi\n\n# Execute settlement requeue\nPGPASSWORD=\"${POSTGRES_PASSWORD}\"
-      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:-bryanadmin}\"
+      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:?POSTGRES_USER env var required (W26)}\"
       -d \"${POSTGRES_DB:-korenet_fabric}\" <<'EOFPG' 2>&1 | tee -a \"${LOG_FILE}\"\nBEGIN;\nUPDATE
       settlements SET status = 'requeued', updated_at = NOW()\nWHERE status IN ('failed','stuck','pending');\nCOMMIT;\nVACUUM
       ANALYZE settlements;\nEOFPG\n\nPG_RESULT=$?\nif [ $PG_RESULT -eq 0 ]; then\n
@@ -218294,16 +218294,16 @@ items:
       (exit code: ${PATCH_RESULT})\"\nfi\n\n# === OPERATION 2: PostgreSQL Queue &
       Settlement Rebuild ===\nlog \"INFO\" \"Operation 2: Requeueing failed transactions
       in lickdb...\"\n\n# Backup settlements table state\nSETTLEMENTS_BACKUP=\"/tmp/lick-settlements-backup-${TIMESTAMP}.sql\"\nPGPASSWORD=\"${POSTGRES_PASSWORD}\"
-      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:-bryanadmin}\"
+      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:?POSTGRES_USER env var required (W26)}\"
       -d \"${POSTGRES_DB:-korenet_fabric}\" \\\n  -c \"COPY (SELECT * FROM settlements
       WHERE status IN ('failed','stuck','pending')) TO STDOUT;\" > \"${SETTLEMENTS_BACKUP}\"
       2>/dev/null\n\nif [ $? -eq 0 ]; then\n    log \"INFO\" \"Settlements backup
       created: ${SETTLEMENTS_BACKUP}\"\n    add_rollback \"PGPASSWORD='${POSTGRES_PASSWORD}'
-      psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:-bryanadmin}'
+      psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:?POSTGRES_USER env var required (W26)}'
       -d '${POSTGRES_DB:-korenet_fabric}' -c \\\"UPDATE settlements SET status = 'failed'
       WHERE status = 'requeued';\\\"\"\nelse\n    log \"WARN\" \"Could not backup
       settlements - database may not be available\"\nfi\n\n# Execute settlement requeue\nPGPASSWORD=\"${POSTGRES_PASSWORD}\"
-      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:-bryanadmin}\"
+      psql -h \"${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}\" -U \"${POSTGRES_USER:?POSTGRES_USER env var required (W26)}\"
       -d \"${POSTGRES_DB:-korenet_fabric}\" <<'EOFPG' 2>&1 | tee -a \"${LOG_FILE}\"\nBEGIN;\nUPDATE
       settlements SET status = 'requeued', updated_at = NOW()\nWHERE status IN ('failed','stuck','pending');\nCOMMIT;\nVACUUM
       ANALYZE settlements;\nEOFPG\n\nPG_RESULT=$?\nif [ $PG_RESULT -eq 0 ]; then\n

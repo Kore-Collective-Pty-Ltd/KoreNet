@@ -22,10 +22,10 @@ def test_open_banking_workflow():
     print("🏦 OPEN BANKING API COMPREHENSIVE TEST")
     print("=" * 60)
 
-    jwt_secret_b64 = os.getenv(
-        "JWT_SECRET_KEY",
-        "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ==",
-    )
+    # W26: JWT signing secret from env / Key Vault only — no literal.
+    jwt_secret_b64 = os.getenv("JWT_SECRET_KEY") or os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
+    if not jwt_secret_b64:
+        raise RuntimeError("JWT_SECRET_KEY / KORENET_JWT_SECRET env var is required (W26)")
     jwt_secret = base64.b64decode(jwt_secret_b64)
 
     payload = {

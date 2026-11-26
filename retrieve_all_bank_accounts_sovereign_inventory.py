@@ -94,7 +94,12 @@ JWT_SECRET = os.getenv(
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-_LICK_HMAC_PRODUCTION = "KoreVault-HMAC-Key-2024-Production"
+_LICK_HMAC_PRODUCTION = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not _LICK_HMAC_PRODUCTION:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET) env var is required — "
+        "no hardcoded LICK fallback permitted (W26)."
+    )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC_PRODUCTION),

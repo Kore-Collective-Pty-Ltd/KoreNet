@@ -1,8 +1,10 @@
-import hmac, hashlib, time, json, urllib.request, urllib.error, base64
+import hmac, hashlib, time, json, urllib.request, urllib.error, base64, os
 
-LICK_KEY_RAW   = 'Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk'  # KORE_LICK_HMAC_KEY env var
-LICK_KEY_OTHER = 'KoreNet-HMAC-Master-Key-2024-Production-Universal'  # lick-secret-key
-KV_UNIVERSAL   = 'KoreVault-HMAC-Key-2024-Production'   # UNIVERSAL-LICK-HMAC-KEY KV secret
+# W26 credential scrub: LICK keys come ONLY from the environment / Key Vault —
+# no literals. Fail closed when none are set.
+LICK_KEY_RAW   = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+LICK_KEY_OTHER = os.environ.get("LICK_SECRET_KEY")
+KV_UNIVERSAL   = os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
 
 URL = 'https://orchestrator.korenet.cloud/api/v1/nostro-recon-settlement/honour-all'
 
@@ -47,12 +49,19 @@ def try_variant(label, key_bytes, body_str):
         body_err = e.read().decode()
         return False, f'HTTP {e.code}: {body_err}'
 
-keys = {
-    'raw_utf8'      : LICK_KEY_RAW.encode(),
-    'b64_decoded'   : get_key_bytes(LICK_KEY_RAW),
-    'other_utf8'    : LICK_KEY_OTHER.encode(),
-    'kv_universal'  : KV_UNIVERSAL.encode(),
-}
+keys = {}
+if LICK_KEY_RAW:
+    keys['raw_utf8'] = LICK_KEY_RAW.encode()
+    keys['b64_decoded'] = get_key_bytes(LICK_KEY_RAW)
+if LICK_KEY_OTHER:
+    keys['other_utf8'] = LICK_KEY_OTHER.encode()
+if KV_UNIVERSAL:
+    keys['kv_universal'] = KV_UNIVERSAL.encode()
+if not keys:
+    raise SystemExit(
+        "No LICK keys in environment — set KORE_LICK_HMAC_KEY / "
+        "UNIVERSAL_LICK_HMAC_KEY / LICK_SECRET_KEY (W26 — no hardcoded fallback)"
+    )
 
 print(f'URL: {URL}')
 print(f'Trying signing variants...')
