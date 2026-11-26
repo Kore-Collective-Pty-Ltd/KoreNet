@@ -43,7 +43,14 @@ def fail_gate(condition, message):
 # LICK AUTHENTICATION — FULL SOVEREIGN STACK
 # =============================================================================
 
-UNIVERSAL_LICK_HMAC_KEY = base64.b64decode("Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk")
+# W26 credential scrub: LICK HMAC key from env / Key Vault only — no literal.
+_UNIVERSAL_LICK_RAW = os.environ.get("UNIVERSAL_LICK_HMAC_KEY") or os.environ.get("KORE_LICK_HMAC_KEY")
+if not _UNIVERSAL_LICK_RAW:
+    raise RuntimeError("UNIVERSAL_LICK_HMAC_KEY (or KORE_LICK_HMAC_KEY) env var is required (W26)")
+try:
+    UNIVERSAL_LICK_HMAC_KEY = base64.b64decode(_UNIVERSAL_LICK_RAW)
+except Exception:
+    UNIVERSAL_LICK_HMAC_KEY = _UNIVERSAL_LICK_RAW.encode()
 
 ALL_LICK_VARIANTS = [
     "standard",

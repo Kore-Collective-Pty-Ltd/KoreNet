@@ -7,7 +7,7 @@ global:
   certificates:
     issuerRef: akv-issuer
   security:
-    jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+    jwtSecret: ""  # W26-REDACTED: supply via --set / ExternalSecret
   imagePullSecrets:
     - name: korenetsacr-secret
   database:
