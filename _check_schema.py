@@ -1,4 +1,4 @@
-﻿import asyncio, asyncpg, os
+import asyncio, asyncpg, os
 async def main():
     c = await asyncpg.connect(os.environ['KORENET_PG_CONNECTION_STRING'])
     # columns

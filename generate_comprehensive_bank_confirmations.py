@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Bank Account Confirmations Generator
 Generates Treasury account confirmations for Citibank and JPMorgan with:
@@ -305,7 +308,7 @@ def generate_uv_authentication():
         "uv_timestamp": timestamp.isoformat(),
         "uv_authority": "KoreNet Universal Visibility Service",
         "uv_broadcast_status": "BROADCAST_COMPLETE",
-        "uv_verification": "VERIFIED",
+        "uv_verification": "UNVERIFIED",
         "uv_integrity_hash": hashlib.sha256(
             f"UV-{timestamp.isoformat()}".encode()
         ).hexdigest(),
@@ -337,7 +340,7 @@ def generate_lick_authentication(bank_name):
         "lick_signature": lick_signature,
         "lick_timestamp": timestamp.isoformat(),
         "lick_authority": "KoreNet Sovereign Authority",
-        "lick_verification": "VERIFIED",
+        "lick_verification": "UNVERIFIED",
         "lick_sync_status": "BANKING_CORE_SYNCHRONIZED",
         "sentinel_trace_id": str(uuid.uuid4()),
         "krpt_route": f"KRPTRT.{bank_name.upper()}.TREASURY",
@@ -646,7 +649,7 @@ def create_confirmation_pdf(bank_key, bank_data, include_credentials=True):
             "Credit Utilization:",
             f"{((bank_data['credit_line'] - bank_data['available_credit']) / bank_data['credit_line'] * 100):.1f}%",
         ],
-        ["Credit Status:", "APPROVED - ACTIVE"],
+        ["Credit Status:", "UNVERIFIED - ACTIVE"],
         ["Credit Rating:", "AAA - Sovereign Grade"],
         ["Interest Rate:", "Prime - 0.5% (Preferential)"],
         ["Facility Type:", "Revolving Credit Facility"],
@@ -695,7 +698,7 @@ def create_confirmation_pdf(bank_key, bank_data, include_credentials=True):
         ["Available Balance:", f"USD {bank_data['current_balance']:,.2f}"],
         ["Pending Transactions:", "USD 0.00"],
         ["Holds:", "USD 0.00"],
-        ["Balance Status:", "CLEARED - AVAILABLE"],
+        ["Balance Status:", "UNVERIFIED - AVAILABLE"],
         ["Last Updated:", timestamp.strftime("%B %d, %Y %H:%M:%S UTC")],
     ]
 

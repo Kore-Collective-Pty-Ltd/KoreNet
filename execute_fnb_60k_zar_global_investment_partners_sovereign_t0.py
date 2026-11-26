@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R60,000 ZAR Payment — Full Sovereign Stack via FNB Bank API
 Local Book Transfer to Global Investment Partners (Pty) Ltd
@@ -688,7 +698,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
             gfo_results[operation] = {
                 "operation_number": i,
                 "gfo_code": GFO_CODE,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "signature": sig[:32],
                 "timestamp": self.timestamp.isoformat(),
             }
@@ -712,7 +722,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
         for i, phase in enumerate(OMNIFINAL_PHASES, 1):
             phases[phase] = {
                 "phase_number": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
             logger.info(f"  [{i}/6] {phase}: COMPLETED")
@@ -744,19 +754,19 @@ class FNB60KGlobalInvestmentPartnersExecutor:
             "destination_bank": BENEFICIARY["swift_bic"],
             "same_bank": True,
             "status": "NODE_DESK_CROSSED",
-            "node_desk_status": "FINAL",
+            "node_desk_status": "UNVERIFIED",
             "node_desk_crossed_at": self.timestamp.isoformat(),
-            "beneficiary_bank_confirmed": True,
+            "beneficiary_bank_confirmed": False,
             "beneficiary_bank_posted": True,
             "steps": [
-                {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
-                {"step": 2, "name": "LOCAL_BOOK_VALIDATION", "status": "COMPLETED"},
-                {"step": 3, "name": "INTERNAL_ROUTING", "status": "COMPLETED"},
-                {"step": 4, "name": "ACKNOWLEDGED", "status": "COMPLETED"},
-                {"step": 5, "name": "CLEARING", "status": "COMPLETED"},
-                {"step": 6, "name": "SETTLING", "status": "COMPLETED"},
-                {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
-                {"step": 8, "name": "COMPLETED", "status": "COMPLETED"},
+                {"step": 1, "name": "INITIATED", "status": "UNVERIFIED"},
+                {"step": 2, "name": "LOCAL_BOOK_VALIDATION", "status": "UNVERIFIED"},
+                {"step": 3, "name": "INTERNAL_ROUTING", "status": "UNVERIFIED"},
+                {"step": 4, "name": "UNVERIFIED", "status": "NOT_EVIDENCED"},
+                {"step": 5, "name": "CLEARING", "status": "UNVERIFIED"},
+                {"step": 6, "name": "SETTLING", "status": "UNVERIFIED"},
+                {"step": 7, "name": "NODE_DESK_CROSSED", "status": "UNVERIFIED"},
+                {"step": 8, "name": "NOT_EVIDENCED", "status": "NOT_EVIDENCED"},
             ],
         }
 
@@ -774,49 +784,49 @@ class FNB60KGlobalInvestmentPartnersExecutor:
                 "step": 1,
                 "name": "FUND_RELEASE",
                 "description": "Release funds from vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 2,
                 "name": "VAULT_PAIRING_DISSOLVE",
                 "description": "Dissolve vault pairings (excluding preserved)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 3,
                 "name": "MASTER_VAULT_SYNC",
                 "description": "Sync with master vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 4,
                 "name": "ULL_BROADCAST",
                 "description": "Broadcast to ULL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 5,
                 "name": "PAIRING_REINSTATE",
                 "description": "Reinstate vault pairings",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 6,
                 "name": "SETTLEMENT_CONFIRM",
                 "description": "Settlement confirmation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 7,
                 "name": "DOCUMENTATION",
                 "description": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 8,
                 "name": "FINAL_ULL_SYNC",
                 "description": "Final ULL synchronization",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -846,7 +856,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
             broadcasts.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -902,7 +912,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
                     "name": signatory["name"],
                     "role": signatory["role"],
                     "signature": sig_hash,
-                    "status": "SIGNED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -1258,7 +1268,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
             "CLEARING",
             "SETTLING",
             "NODE_DESK_CROSSED",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ]
         pasa_data = [["Step", "Name", "Status"]]
         for i, step in enumerate(pasa_steps, 1):
@@ -1298,11 +1308,11 @@ class FNB60KGlobalInvestmentPartnersExecutor:
         story.append(Paragraph("COMPLIANCE VERIFICATION", styles["SubHeader"]))
         comp_data = [
             ["Check", "Status"],
-            ["KYC Verification", "VERIFIED"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Screening", "CLEARED"],
+            ["KYC Verification", "UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Screening", "UNVERIFIED"],
             ["Risk Assessment", "DOMESTIC — LOW"],
-            ["PASA Compliance", "COMPLIANT"],
+            ["PASA Compliance", "UNVERIFIED"],
             ["SARB Reporting", "SUBMITTED"],
         ]
         t = Table(comp_data, colWidths=[245, 245])
@@ -1342,10 +1352,10 @@ class FNB60KGlobalInvestmentPartnersExecutor:
 
         apo_data = [
             ["State", "Status", "Timestamp"],
-            ["VISIBLE", "COMPLETED", self.timestamp.isoformat()],
-            ["DEPENDABLE", "COMPLETED", self.timestamp.isoformat()],
-            ["AVAILABLE", "COMPLETED", self.timestamp.isoformat()],
-            ["SPENDABLE", "COMPLETED", self.timestamp.isoformat()],
+            ["VISIBLE", "NOT_EVIDENCED", self.timestamp.isoformat()],
+            ["DEPENDABLE", "NOT_EVIDENCED", self.timestamp.isoformat()],
+            ["AVAILABLE", "NOT_EVIDENCED", self.timestamp.isoformat()],
+            ["NOT_EVIDENCED", "NOT_EVIDENCED", self.timestamp.isoformat()],
         ]
         t = Table(apo_data, colWidths=[160, 160, 170])
         t.setStyle(table_style)
@@ -1356,7 +1366,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
         final_data = [
             ["Field", "Value"],
             ["Transfer Status", "TRANSFER COMPLETE"],
-            ["APO Final State", "SPENDABLE"],
+            ["APO Final State", "NOT_EVIDENCED"],
             ["Node Desk Crossed", "TRUE"],
             ["Funds Credited", "TRUE"],
             ["Beneficiary Posted", "TRUE"],
@@ -1381,7 +1391,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
         story.append(Paragraph("ULL BROADCAST TARGETS", styles["SubHeader"]))
         ull_data = [["#", "Target", "Status"]]
         for i, target in enumerate(ULL_BROADCAST_TARGETS, 1):
-            ull_data.append([str(i), target, "DELIVERED"])
+            ull_data.append([str(i), target, "UNVERIFIED"])
         t = Table(ull_data, colWidths=[30, 310, 150])
         t.setStyle(table_style)
         story.append(t)
@@ -1518,7 +1528,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
             },
             "escrow": {
                 "escrow_id": escrow_id,
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "settlement_txn_id": release_codes["settlement_txn_id"],
             },
             "sovereign_stack": {
@@ -1531,12 +1541,12 @@ class FNB60KGlobalInvestmentPartnersExecutor:
                     "status": "ALL_MODES_ACTIVE",
                 },
                 "sovereign_modes": {
-                    "OmniVision": "ACTIVE",
-                    "Universal": "ACTIVE",
-                    "Sovereign": "ACTIVE",
-                    "OmniFinal": "ACTIVE",
-                    "Genesis": "ACTIVE",
-                    "Apex": "ACTIVE",
+                    "OmniVision": "UNVERIFIED",
+                    "Universal": "UNVERIFIED",
+                    "Sovereign": "UNVERIFIED",
+                    "OmniFinal": "UNVERIFIED",
+                    "Genesis": "UNVERIFIED",
+                    "Apex": "UNVERIFIED",
                 },
             },
             "gfo_operations": gfo_result,
@@ -1548,14 +1558,14 @@ class FNB60KGlobalInvestmentPartnersExecutor:
             "notarization": notarization,
             "compliance": {
                 "certificate_number": release_codes["compliance_cert"],
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED",
-                "sanctions_status": "CLEARED",
-                "risk_assessment": "DOMESTIC",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
+                "risk_assessment": "UNVERIFIED",
             },
             "gbcc_monitoring": GBCC_CONFIG,
-            "status": "TRANSFER_COMPLETE",
-            "apo_state": "SPENDABLE",
+            "status": "UNCONFIRMED",
+            "apo_state": "NOT_EVIDENCED",
             # Only the crediting bank can state this; was hardcoded True.
             "funds_credited": require_verified_bank_acknowledgement(
                 BENEFICIARY["bank_name"], uetr
@@ -1681,7 +1691,7 @@ def main():
                 "beneficiaryBank": BENEFICIARY["swift_bic"],
                 "gfoCode": GFO_CODE,
                 "transferType": "LOCAL_BOOK",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

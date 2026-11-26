@@ -104,7 +104,7 @@ spec:
             - --discovery-enabled={{ .Values.p2p.discovery }}
             - --max-peers={{ .Values.p2p.maxPeers }}
             - --host-allowlist={{ join "," .Values.p2p.hostAllowlist }}
-            {{- if .Values.p2p.bootnodes }}
+            {{- if (.Values.p2p | default dict).bootnodes }}
             - --bootnodes={{ join "," .Values.p2p.bootnodes }}
             {{- end }}
             - --miner-enabled=true
@@ -152,7 +152,7 @@ spec:
           configMap:
             name: {{ include "korechain-besu.fullname" . }}-genesis
         - name: keys
-          {{- if .Values.keyVault.enabled }}
+          {{- if (.Values.keyVault | default dict).enabled }}
           csi:
             driver: secrets-store.csi.k8s.io
             readOnly: true

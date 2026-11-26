@@ -78,8 +78,16 @@ PATH_TRANSACTION_STATUS = "/api/v1/fiat/transactions/{instructionId}"
 PATH_RECONCILIATION = "/api/v1/reconciliation/{instructionId}"
 
 GAB_TEST_RUNBOOK_ID = "RB-ACEUDO-GAB-H2H-TEST-001"
+GAB_FIAT_CREDIT_RUNBOOK_ID = "RB-ACEUDO-GAB-FIAT-CREDIT-001"
+GAB_ZAR_FIAT_CREDIT_RUNBOOK_ID = "RB-GAB-CYRUS-ZAR-4000000-001"
 GAB_RUNBOOK_CONFIRMATION_PHRASES = {
     GAB_TEST_RUNBOOK_ID: f"CONFIRM RUNBOOK EXECUTION: {GAB_TEST_RUNBOOK_ID}",
+    GAB_FIAT_CREDIT_RUNBOOK_ID: (
+        f"CONFIRM RUNBOOK EXECUTION: {GAB_FIAT_CREDIT_RUNBOOK_ID}"
+    ),
+    GAB_ZAR_FIAT_CREDIT_RUNBOOK_ID: (
+        f"CONFIRM RUNBOOK EXECUTION: {GAB_ZAR_FIAT_CREDIT_RUNBOOK_ID}"
+    ),
 }
 
 PATH_CONNECTIVITY_CHECK = "/api/v1/fiat/instructions/connectivity-check"
@@ -99,6 +107,7 @@ AUDIT_TOPIC = "korenet-banking"
 
 _INSTRUCTION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$")
 _CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
+_IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
 _KEY_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{3,128}$")
 _COUNTERPARTY_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _CREDENTIAL_RE = re.compile(r"^[A-Za-z0-9_-]{43}$")
@@ -163,6 +172,141 @@ class GabAmbiguousSubmission(GabH2HError):
     """The request may have reached GAB; resolve via status, never resubmit."""
 
     code = "GAB_H2H_SUBMISSION_OUTCOME_UNKNOWN"
+
+
+# ---------------------------------------------------------------------------
+# Durable payment idempotency (W12-BANKING-RAILS)
+#
+# ``_call`` already refuses write retries and sends a bank-side
+# Idempotency-Key, but the durable ``(payment_id, instruction_hash)`` claim is
+# what survives process restarts and cross-process replays. Money-moving
+# submits (``submit_instruction``, ``submit_fiat_credit_instruction``) claim
+# BEFORE ``_call``; ambiguous outcomes (``GabAmbiguousSubmission``, gateway /
+# transport failures, HTTP 5xx) are recorded ``indeterminate`` and must be
+# reconciled via the status endpoints — never auto-resubmitted.
+# ---------------------------------------------------------------------------
+
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load ``korenet_infrastructure.payment.idempotency`` (W10)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception:  # noqa: BLE001 - package-relative fallback
+        try:
+            from ..payment import idempotency as _idem_mod  # type: ignore
+
+            _IDEM = _idem_mod
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("payment idempotency helpers unavailable: %s", exc)
+            _IDEM = None
+    return _IDEM
+
+
+def _gab_leg_outcome(exc: GabH2HError, idem: Any) -> str:
+    """Map a failed GAB write to a durable leg outcome.
+
+    Only definitive refusals (auth rejection, not-found, idempotency
+    conflict, request rejected, pre-flight validation/transmission blocks)
+    are ``rejected`` — safe to retry. Ambiguous submission and gateway /
+    transport failures are ``indeterminate`` — reconcile, never resubmit.
+    """
+    if isinstance(exc, (GabAmbiguousSubmission, GabGatewayUnavailable)):
+        return idem.STATUS_INDETERMINATE
+    if isinstance(
+        exc,
+        (
+            GabAuthenticationRejected,
+            GabNotFound,
+            GabIdempotencyConflict,
+            GabRequestRejected,
+            GabValidationError,
+            GabTransmissionBlocked,
+            GabConfigurationError,
+        ),
+    ):
+        return idem.STATUS_REJECTED
+    return idem.STATUS_INDETERMINATE
+
+
+def _gab_guarded_call(
+    self: "AceudoGabH2HClient",
+    *,
+    payment_id: str,
+    instruction: Mapping[str, Any],
+    operation: str,
+    correlation_id: Optional[str],
+    path: str,
+    payload: Dict[str, Any],
+    idempotency_key: str,
+) -> GabResponse:
+    """Claim -> ``_call`` -> finish for a money-moving GAB write."""
+    idem = _payment_idempotency()
+    if idem is None:
+        raise GabTransmissionBlocked(
+            f"{operation} blocked: durable payment idempotency guard "
+            "unavailable — refusing unguarded money submission"
+        )
+    guard = idem.new_payment_guard()
+    claim, claim_err = idem.claim_or_none(
+        guard, payment_id, instruction, channel="aceudo_gab_h2h"
+    )
+    if claim is None or getattr(claim, "status", None) != "proceed":
+        cstatus = (
+            getattr(claim, "status", "error") if claim is not None else "error"
+        )
+        detail = (
+            (getattr(claim, "detail", "") or claim_err or "")
+            if claim is not None
+            else (claim_err or "")
+        )
+        raise GabIdempotencyConflict(
+            f"{operation} refused by durable idempotency guard "
+            f"(payment_id={payment_id}, status={cstatus}): {detail}"
+        )
+    try:
+        response = self._call(
+            "POST",
+            path,
+            operation,
+            correlation_id,
+            payload=payload,
+            idempotency_key=idempotency_key,
+        )
+    except GabH2HError as exc:
+        idem.finish_leg(
+            guard,
+            payment_id,
+            instruction,
+            _gab_leg_outcome(exc, idem),
+            detail=f"{type(exc).__name__}: {exc}",
+        )
+        raise
+    except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
+        idem.finish_leg(
+            guard,
+            payment_id,
+            instruction,
+            idem.STATUS_INDETERMINATE,
+            detail=f"{operation} raised {type(exc).__name__}: {exc}",
+        )
+        raise
+    idem.finish_leg(
+        guard,
+        payment_id,
+        instruction,
+        idem.STATUS_ACKNOWLEDGED,
+        detail=f"HTTP {getattr(response, 'status_code', 0)}",
+    )
+    return response
 
 
 # --------------------------------------------------------------------------
@@ -477,6 +621,39 @@ def _canonical(payload: Mapping[str, Any]) -> bytes:
 
 def fingerprint(payload: Mapping[str, Any]) -> str:
     return "sha256:" + hashlib.sha256(_canonical(payload)).hexdigest()
+
+
+def fiat_credit_instruction_payload(
+    sender_institution_id: str,
+    external_reference: str,
+    currency: str,
+    declared_amount: Any,
+    beneficiary_account_number: str,
+) -> Dict[str, Any]:
+    """GFS v1 FIAT_CREDIT body per the GAB beneficiary-activation pack (Rev 3).
+
+    The deployed GAB contract uses ``externalReference`` / ``instructionType`` /
+    ``declaredAmount`` / ``beneficiary.accountNumber`` / ``sender.institutionId``
+    — not the provisional ``GfsInstruction`` field names.
+    """
+    currency = (currency or "").strip().upper()
+    if not _CURRENCY_RE.match(currency):
+        raise GabValidationError("currency must be an ISO 4217 alpha code")
+    if not (external_reference or "").strip():
+        raise GabValidationError("externalReference is required")
+    if not (beneficiary_account_number or "").strip():
+        raise GabValidationError("beneficiary.accountNumber is required")
+    institution = (sender_institution_id or "").strip()
+    if not institution:
+        raise GabValidationError("sender.institutionId is required")
+    return {
+        "externalReference": external_reference.strip(),
+        "instructionType": "FIAT_CREDIT",
+        "currency": currency,
+        "declaredAmount": str(_amount(declared_amount)),
+        "beneficiary": {"accountNumber": beneficiary_account_number.strip()},
+        "sender": {"institutionId": institution},
+    }
 
 
 def _validate_instruction_id(instruction_id: str) -> str:
@@ -995,11 +1172,24 @@ class AceudoGabH2HClient:
         )
         key = f"instr-{payload['instructionId']}"
         self._check_replay(key, payload_fp)
-        response = self._call(
-            "POST",
-            PATH_SUBMIT_INSTRUCTION,
-            "submit-instruction",
-            correlation_id,
+        # Durable claim keyed on the stable instruction id + payload
+        # fingerprint — survives restarts and cross-process replays (W12).
+        leg_instruction = {
+            "operation": "submit-instruction",
+            "idempotency_key": key,
+            "payload_fingerprint": payload_fp,
+            "instruction_id": payload.get("instructionId"),
+            "instruction_type": payload.get("instructionType"),
+            "currency": payload.get("currency"),
+            "declared_amount": str(payload.get("declaredAmount", "")),
+        }
+        response = _gab_guarded_call(
+            self,
+            payment_id=f"GAB:{key}",
+            instruction=leg_instruction,
+            operation="submit-instruction",
+            correlation_id=correlation_id,
+            path=PATH_SUBMIT_INSTRUCTION,
             payload=payload,
             idempotency_key=key,
         )
@@ -1011,6 +1201,93 @@ class AceudoGabH2HClient:
                 response.request_id,
                 {
                     "instruction": instruction.masked(),
+                    "payloadFingerprint": payload_fp,
+                    "approvalEnvelopeId": (
+                        authorization.approval_envelope_id if authorization else ""
+                    ),
+                    "gabStatus": _status_word(response.body),
+                    "fundsReceiptConfirmed": False,
+                },
+            )
+        )
+        return response
+
+    def build_fiat_credit_payload(
+        self,
+        external_reference: str,
+        currency: str,
+        declared_amount: Any,
+        beneficiary_account_number: str,
+        sender_institution_id: Optional[str] = None,
+    ) -> Tuple[Dict[str, Any], str]:
+        """Exact Rev-3 FIAT_CREDIT body and the fingerprint to approve."""
+        payload = fiat_credit_instruction_payload(
+            sender_institution_id or self._config.sender_id,
+            external_reference,
+            currency,
+            declared_amount,
+            beneficiary_account_number,
+        )
+        return payload, fingerprint(payload)
+
+    def submit_fiat_credit_instruction(
+        self,
+        payload: Dict[str, Any],
+        idempotency_key: str,
+        authorization: Optional[GabSubmissionAuthorization],
+        correlation_id: Optional[str] = None,
+    ) -> GabResponse:
+        """POST a Rev-3 FIAT_CREDIT instruction. Acceptance is not receipt."""
+        correlation_id = correlation_id or str(uuid.uuid4())
+        if not _IDEMPOTENCY_KEY_RE.match(idempotency_key or ""):
+            raise GabValidationError(
+                "Idempotency-Key must be 8-128 of A-Z a-z 0-9 _ -"
+            )
+        payload_fp = self._authorize(
+            "submit-instruction", payload, authorization, correlation_id
+        )
+        self._check_replay(idempotency_key, payload_fp)
+        # Durable claim keyed on the caller-supplied Idempotency-Key + payload
+        # fingerprint — survives restarts and cross-process replays (W12).
+        leg_instruction = {
+            "operation": "submit-instruction",
+            "idempotency_key": idempotency_key,
+            "payload_fingerprint": payload_fp,
+            "external_reference": payload.get("externalReference"),
+            "instruction_type": payload.get("instructionType"),
+            "currency": payload.get("currency"),
+            "declared_amount": str(payload.get("declaredAmount", "")),
+        }
+        response = _gab_guarded_call(
+            self,
+            payment_id=f"GAB:{idempotency_key}",
+            instruction=leg_instruction,
+            operation="submit-instruction",
+            correlation_id=correlation_id,
+            path=PATH_SUBMIT_INSTRUCTION,
+            payload=payload,
+            idempotency_key=idempotency_key,
+        )
+        self._submitted[idempotency_key] = payload_fp
+        _emit_audit(
+            _event(
+                "GabInstructionAccepted",
+                correlation_id,
+                response.request_id,
+                {
+                    "instruction": {
+                        "externalReference": payload.get("externalReference"),
+                        "instructionType": payload.get("instructionType"),
+                        "currency": payload.get("currency"),
+                        "declaredAmount": payload.get("declaredAmount"),
+                        "beneficiaryAccount": _mask(
+                            str(
+                                (payload.get("beneficiary") or {}).get(
+                                    "accountNumber", ""
+                                )
+                            )
+                        ),
+                    },
                     "payloadFingerprint": payload_fp,
                     "approvalEnvelopeId": (
                         authorization.approval_envelope_id if authorization else ""
@@ -1286,9 +1563,56 @@ def main(argv: Optional[List[str]] = None) -> int:
     for name in ("instruction", "settlement", "transaction", "reconciliation"):
         p = sub.add_parser(name, help=f"GET {name} status")
         p.add_argument("instruction_id")
+    p = sub.add_parser(
+        "build-fiat-credit",
+        help="print the GFS v1 FIAT_CREDIT payload and approval fingerprint",
+    )
+    p.add_argument("--external-reference", required=True)
+    p.add_argument("--amount", required=True)
+    p.add_argument("--currency", default="USD")
+    p.add_argument("--beneficiary-account", required=True)
+    p.add_argument("--sender-institution", default="")
+    p = sub.add_parser(
+        "submit-fiat-credit",
+        help="POST a FIAT_CREDIT instruction (runbook-gated, never auto-retried)",
+    )
+    p.add_argument("--payload-json", required=True,
+                   help="path to the exact instruction JSON body")
+    p.add_argument("--idempotency-key", required=True)
+    p.add_argument("--authorization-json", required=True,
+                   help="path to the GabSubmissionAuthorization JSON")
     args = parser.parse_args(argv)
 
     config = AceudoGabH2HConfig.from_env()
+    if args.command == "build-fiat-credit":
+        institution = args.sender_institution or config.sender_id
+        if not institution:
+            print(
+                json.dumps(
+                    {"error": "sender institution unknown; pass "
+                     "--sender-institution or set ACEUDO_GAB_H2H_SENDER_ID"},
+                    indent=2,
+                )
+            )
+            return 2
+        try:
+            payload = fiat_credit_instruction_payload(
+                institution,
+                args.external_reference,
+                args.currency,
+                args.amount,
+                args.beneficiary_account,
+            )
+        except GabValidationError as exc:
+            print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
+            return 2
+        print(
+            json.dumps(
+                {"payload": payload, "payloadFingerprint": fingerprint(payload)},
+                indent=2,
+            )
+        )
+        return 0
     if args.command == "config":
         print(json.dumps(config.redacted(), indent=2))
         return 0 if not config.missing_fields() else 2
@@ -1305,6 +1629,35 @@ def main(argv: Optional[List[str]] = None) -> int:
         report = client.probe()
         print(json.dumps(report, indent=2))
         return 0 if report["verdict"] == "REACHABLE_AUTH_ENFORCED" else 1
+    if args.command == "submit-fiat-credit":
+        try:
+            with open(args.payload_json, "r", encoding="utf-8") as handle:
+                payload = json.load(handle)
+            with open(args.authorization_json, "r", encoding="utf-8") as handle:
+                auth_raw = json.load(handle)
+            authorization = GabSubmissionAuthorization(**auth_raw)
+        except (OSError, ValueError, TypeError) as exc:
+            print(json.dumps({"error": "invalid input file", "message": str(exc)}, indent=2))
+            return 2
+        try:
+            response = client.submit_fiat_credit_instruction(
+                payload, args.idempotency_key, authorization
+            )
+        except GabH2HError as exc:
+            print(
+                json.dumps(
+                    {
+                        "error": exc.code,
+                        "message": str(exc),
+                        "gabErrorCode": getattr(exc, "gab_error_code", ""),
+                        "gabCorrelationId": getattr(exc, "gab_correlation_id", ""),
+                    },
+                    indent=2,
+                )
+            )
+            return 1
+        print(json.dumps(response.to_dict(), indent=2, default=str))
+        return 0
     reader = {
         "instruction": client.get_instruction_status,
         "settlement": client.get_settlement_status,

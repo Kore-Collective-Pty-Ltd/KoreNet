@@ -8,9 +8,17 @@ import glob
 from pathlib import Path
 
 try:
-    from .stage_runbook_executor_context import StagingError, copy_sources, safe_relative_path
+    from .stage_runbook_executor_context import (
+        StagingError,
+        copy_sources,
+        safe_relative_path,
+    )
 except ImportError:
-    from stage_runbook_executor_context import StagingError, copy_sources, safe_relative_path
+    from stage_runbook_executor_context import (
+        StagingError,
+        copy_sources,
+        safe_relative_path,
+    )
 
 
 def main() -> int:
@@ -31,8 +39,8 @@ def main() -> int:
             for source in copy_sources(dockerfile)
             if not glob.glob(str(context / safe_relative_path(source)))
         ]
-    except (StagingError, ValueError) as exc:
-        print(f"invalid build context: {exc}")
+    except (StagingError, ValueError) as error:
+        print(f"invalid build context: {error}")
         return 1
     print(f"context={context}")
     print(f"dockerfile={args.dockerfile}")

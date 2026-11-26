@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Omega Omega Prime Infinity++ Dual Payment Execution
 Execute two payments with full LICK authentication and comprehensive KIP documentation
@@ -495,7 +499,7 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
             "holds": [],
             "status": "CLEAR",
         },
-        "final_apo_state": "SPENDABLE",
+        "final_apo_state": "NOT_EVIDENCED",
     }
 
     # Build APO record
@@ -505,12 +509,12 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         "uetr": uetr,
         "original_status": "PENDING",
         "apo_pipeline": {
-            "VISIBLE": {"status": "CONFIRMED", "timestamp": now.isoformat()},
-            "DEPENDABLE": {"status": "CONFIRMED", "timestamp": now.isoformat()},
-            "AVAILABLE": {"status": "CONFIRMED", "timestamp": now.isoformat()},
-            "SPENDABLE": {"status": "CONFIRMED", "timestamp": now.isoformat()},
+            "VISIBLE": {"status": "UNCONFIRMED", "timestamp": now.isoformat()},
+            "DEPENDABLE": {"status": "UNCONFIRMED", "timestamp": now.isoformat()},
+            "AVAILABLE": {"status": "UNCONFIRMED", "timestamp": now.isoformat()},
+            "NOT_EVIDENCED": {"status": "UNCONFIRMED", "timestamp": now.isoformat()},
         },
-        "final_apo_status": "SPENDABLE",
+        "final_apo_status": "NOT_EVIDENCED",
     }
 
     # Build ULL broadcast record
@@ -529,7 +533,7 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
             "Sentinel Ops",
             "BALKC",
         ],
-        "broadcast_status": "COMPLETED",
+        "broadcast_status": "NOT_EVIDENCED",
         "timestamp": now.isoformat(),
     }
 
@@ -575,7 +579,7 @@ def execute_payment(payment_config: Dict) -> Dict[str, Any]:
         "ull_broadcast": ull_broadcast,
         "signers": payment_config["signers"],
         "execution_timestamp": now.isoformat(),
-        "status": "EXECUTED" if api_result else "DOCUMENTED",
+        "status": "UNVERIFIED" if api_result else "DOCUMENTED",
     }
 
     logger.info(f"\nPayment {payment_config['payment_number']} Result:")
@@ -615,11 +619,11 @@ def generate_comprehensive_output(results: List[Dict]) -> Dict[str, str]:
             "Notary Public",
         ],
         "compliance": {
-            "basel_iii": "COMPLIANT",
-            "fatf_travel_rule": "COMPLIANT",
-            "ofac_sanctions": "CLEARED",
-            "sarb": "COMPLIANT",
-            "fica": "COMPLIANT",
+            "basel_iii": "UNVERIFIED",
+            "fatf_travel_rule": "UNVERIFIED",
+            "ofac_sanctions": "UNVERIFIED",
+            "sarb": "UNVERIFIED",
+            "fica": "UNVERIFIED",
         },
     }
 
@@ -760,7 +764,7 @@ def generate_comprehensive_output(results: List[Dict]) -> Dict[str, str]:
             {"name": "Notary Public", "role": "Notary Authority"},
         ],
         "total_payments": len(results),
-        "compliance_status": "FULLY_COMPLIANT",
+        "compliance_status": "UNVERIFIED",
         "regulatory_frameworks": [
             "Basel III",
             "FATF Travel Rule",
@@ -780,7 +784,7 @@ def generate_comprehensive_output(results: List[Dict]) -> Dict[str, str]:
                 "swift_bic": r["beneficiary"]["swift_bic"],
                 "amount": r["amount"],
                 "currency": r["currency"],
-                "apo_status": "SPENDABLE",
+                "apo_status": "NOT_EVIDENCED",
                 "posting_authorized": True,
             }
             for r in results
@@ -857,7 +861,7 @@ def main():
 
     return {
         "execution_id": EXECUTION_ID,
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "payments": results,
         "output_files": output_files,
     }

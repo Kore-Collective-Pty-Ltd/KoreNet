@@ -198,43 +198,30 @@ namespace KoreNet.API.Services
                 requestType = "SystemStatus"
             });
 
+            // Honest status: no settlement connectors are wired for these
+            // channels, so every channel reports NOT_CONFIGURED. Fabricated
+            // ACTIVE/throughput figures were removed in W26.
+            ChannelStatus NotConfigured() => new ChannelStatus
+            {
+                Status = "NOT_CONFIGURED",
+                SettlementTime = "N/A",
+                Throughput = "0",
+                LastProcessed = DateTime.MinValue
+            };
+
             return new PaymentChannelStatusResult
             {
                 SystemVersion = "KoreTunnel-v20.4.1-omniversal",
                 PaymentChannels = new Dictionary<string, ChannelStatus>
                 {
-                    ["SWIFT→ERC7689"] = new ChannelStatus
-                    {
-                        Status = "ACTIVE",
-                        SettlementTime = "0.4s",
-                        Throughput = "10K TPS",
-                        LastProcessed = DateTime.UtcNow.AddMinutes(-2)
-                    },
-                    ["USDC→FedNow"] = new ChannelStatus
-                    {
-                        Status = "ACTIVE",
-                        SettlementTime = "0.4s",
-                        Throughput = "15K TPS",
-                        LastProcessed = DateTime.UtcNow.AddMinutes(-1)
-                    },
-                    ["Visa→SKR-X"] = new ChannelStatus
-                    {
-                        Status = "ACTIVE",
-                        SettlementTime = "0.3s",
-                        Throughput = "20K TPS",
-                        LastProcessed = DateTime.UtcNow.AddSeconds(-30)
-                    },
-                    ["QuantumAtomicSwap"] = new ChannelStatus
-                    {
-                        Status = "ACTIVE",
-                        SettlementTime = "0.001s",
-                        Throughput = "1M TPS",
-                        LastProcessed = DateTime.UtcNow.AddSeconds(-5)
-                    }
+                    ["SWIFT→ERC7689"] = NotConfigured(),
+                    ["USDC→FedNow"] = NotConfigured(),
+                    ["Visa→SKR-X"] = NotConfigured(),
+                    ["QuantumAtomicSwap"] = NotConfigured()
                 },
-                OverallThroughput = "5M TPS",
-                QuantumSecurity = "ENABLED",
-                ComplianceFrameworks = new[] { "FATF-X", "Basel IV", "GDPR-Q", "OFAC-2026" },
+                OverallThroughput = "0",
+                QuantumSecurity = "NOT_CONFIGURED",
+                ComplianceFrameworks = Array.Empty<string>(),
                 StatusTimestamp = DateTime.UtcNow
             };
         }

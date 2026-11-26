@@ -14,9 +14,12 @@ serviceAccount:
   create: false
   name: "korenet-deploy"
 
+# ─── HELM-SCALE policy ───────────────────────────────────────────────────────
+# Approved floor 2 for api and workers (stateless); scale-down below floor
+# requires authenticated human instruction. Templates clamp to >= 2.
 api:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: korenet-ops-dashboard
     tag: "7.7.7"
@@ -48,7 +51,7 @@ api:
 
 workers:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: korenet-ops-workers
     tag: "7.7.7"

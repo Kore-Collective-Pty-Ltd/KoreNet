@@ -1,4 +1,4 @@
-{{- if .Values.cronJob.enabled }}
+{{- if (.Values.cronJob | default dict).enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -35,7 +35,7 @@ spec:
             - /bin/sh
             - -c
             - >-
-              curl -sf http://{{ include "credit-settlement.fullname" . }}:80/api/v1/health -o /dev/null
+              curl -sf http://{{ include "credit-settlement.fullname" . }}:80/health/ready -o /dev/null
             env:
             {{- toYaml .Values.env | nindent 12 }}
             resources:

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Generate Standard Bank branded comprehensive final pack PDF for R650M ZAR transfer to Altax Logistics using Kore Collective template
 Source: Standard Bank Treasury (branding should be Standard Bank as source bank)
 Costs: OUR (sender pays all fees)

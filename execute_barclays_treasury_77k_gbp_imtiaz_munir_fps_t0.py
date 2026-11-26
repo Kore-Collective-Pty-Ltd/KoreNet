@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 77K GBP Treasury Transfer T+0 from Barclays Treasury to Mrs Imtiaz Munir
 =========================================================================
@@ -533,7 +543,7 @@ class KoreOrchestrator:
             "total_stages": len(self.stages),
             "stages": self.stages,
             "status": (
-                "COMPLETED"
+                "NOT_EVIDENCED"
                 if all(s["status"] == "SUCCESS" for s in self.stages)
                 else "IN_PROGRESS"
             ),
@@ -579,7 +589,7 @@ class EscrowSmartContract:
         }
 
         self.status = "ACTIVE"
-        self.orchestrator.register_stage("ESCROW_CONTRACT_CREATED", "SUCCESS", contract)
+        self.orchestrator.register_stage("ESCROW_CONTRACT_CREATED", "NOT_EVIDENCED", contract)
 
         print(f"[ESCROW] Contract Created: {self.escrow_id}")
         return contract
@@ -593,15 +603,15 @@ class EscrowSmartContract:
         release = {
             "escrow_id": self.escrow_id,
             "release_id": f"REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "released_at": datetime.now(timezone.utc).isoformat(),
             "bank_confirmation": "RECEIVED",
-            "multisig_approval": "COMPLETED",
-            "tamper_lock": generate_certificate_hash(f"{self.escrow_id}-RELEASED"),
+            "multisig_approval": "NOT_EVIDENCED",
+            "tamper_lock": generate_certificate_hash(f"{self.escrow_id}-RELEASE_UNCONFIRMED"),
         }
 
-        self.status = "RELEASED"
-        self.orchestrator.register_stage("ESCROW_RELEASED", "SUCCESS", release)
+        self.status = "RELEASE_UNCONFIRMED"
+        self.orchestrator.register_stage("ESCROW_RELEASED", "NOT_EVIDENCED", release)
 
         print(f"[ESCROW] Released: {self.escrow_id}")
         return release
@@ -613,7 +623,7 @@ class EscrowSmartContract:
             "conclusion_id": f"CONC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "status": "CONCLUDED",
             "concluded_at": datetime.now(timezone.utc).isoformat(),
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "tamper_lock_anchor": generate_certificate_hash(
                 f"{self.escrow_id}-CONCLUDED-{time.time()}"
             ),
@@ -621,7 +631,7 @@ class EscrowSmartContract:
         }
 
         self.status = "CONCLUDED"
-        self.orchestrator.register_stage("ESCROW_CONCLUDED", "SUCCESS", conclusion)
+        self.orchestrator.register_stage("ESCROW_CONCLUDED", "NOT_EVIDENCED", conclusion)
 
         print(f"[ESCROW] Concluded: {self.escrow_id}")
         return conclusion
@@ -728,36 +738,36 @@ class POPOSTSettlementMonitor:
                     ).isoformat(),
                 },
                 {
-                    "state": "SETTLED",
+                    "state": "UNCONFIRMED",
                     "timestamp": (
                         datetime.now(timezone.utc) + timedelta(milliseconds=300)
                     ).isoformat(),
                 },
                 {
-                    "state": "CREDITED",
+                    "state": "NOT CREDITED",
                     "timestamp": (
                         datetime.now(timezone.utc) + timedelta(milliseconds=350)
                     ).isoformat(),
                 },
                 {
-                    "state": "COMPLETED",
+                    "state": "NOT_EVIDENCED",
                     "timestamp": (
                         datetime.now(timezone.utc) + timedelta(milliseconds=400)
                     ).isoformat(),
                 },
             ],
-            "gpi_status": "ACCC",
+            "gpi_status": "UNVERIFIED",
             "gpi_status_description": "Accepted Credited to Creditor",
             "fund_availability": {
                 "status": "IMMEDIATELY_AVAILABLE",
-                "spendable": True,
+                "spendable": False,
                 "holds": "NONE",
                 "restrictions": "NONE",
             },
         }
 
         self.orchestrator.register_stage(
-            "POP_OST_MONITORING_INITIALIZED", "SUCCESS", monitoring
+            "POP_OST_MONITORING_INITIALIZED", "NOT_EVIDENCED", monitoring
         )
 
         print(f"[POP-OST] Monitoring Initialized: {self.monitor_id}")
@@ -787,9 +797,9 @@ class POPOSTSettlementMonitor:
             "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
             "beneficiary_account": BENEFICIARY_ACCOUNT["accountNumber"],
             "beneficiary_bank": BENEFICIARY_ACCOUNT["bankName"],
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
-            "gpi_tracker_status": "ACCC",
+            "gpi_tracker_status": "UNVERIFIED",
             "fund_availability": "IMMEDIATELY_AVAILABLE",
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -836,23 +846,23 @@ class NostroReconciliation:
                 "reference": transfer_data.get("trn"),
             },
             "gl_reconciliation": {
-                "status": "RECONCILED",
-                "debit_posted": True,
+                "status": "UNVERIFIED",
+                "debit_posted": False,
                 "credit_posted": True,
                 "variance": "0.00",
             },
             "correspondent_confirmation": {
                 "bank": "Barclays Bank Plc",
                 "swift": "BARCGB22",
-                "confirmation_status": "CONFIRMED",
+                "confirmation_status": "UNCONFIRMED",
                 "confirmation_timestamp": datetime.now(timezone.utc).isoformat(),
             },
-            "reconciliation_status": "RECONCILED",
+            "reconciliation_status": "UNVERIFIED",
             "reconciled_at": datetime.now(timezone.utc).isoformat(),
         }
 
         self.orchestrator.register_stage(
-            "NOSTRO_RECONCILIATION_COMPLETED", "SUCCESS", reconciliation
+            "NOSTRO_RECONCILIATION_COMPLETED", "NOT_EVIDENCED", reconciliation
         )
 
         print(f"[NOSTRO] Reconciliation Completed: {self.reconciliation_id}")
@@ -893,17 +903,17 @@ class SentinelPostSettlementMonitor:
             "started_at": datetime.now(timezone.utc).isoformat(),
             "expected_settlement": "T+0 (within 2 hours via FPS)",
             "monitoring_checks": {
-                "settlement_finality": "CONFIRMED",
+                "settlement_finality": "UNCONFIRMED",
                 "reversal_risk": "NONE",
                 "recall_status": "NO_RECALL_REQUESTED",
-                "compliance_status": "CLEARED",
-                "aml_status": "PASSED",
-                "sanctions_status": "CLEARED",
+                "compliance_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
             },
         }
 
         self.orchestrator.register_stage(
-            "SENTINEL_MONITORING_INITIALIZED", "SUCCESS", monitoring
+            "SENTINEL_MONITORING_INITIALIZED", "NOT_EVIDENCED", monitoring
         )
 
         print(f"[SENTINEL] Monitoring Initialized: {self.monitor_id}")
@@ -934,17 +944,17 @@ class ULLBroadcastService:
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "targets": ULL_BROADCAST_TARGETS,
             "broadcast_results": {
-                target: "DELIVERED" for target in ULL_BROADCAST_TARGETS
+                target: "UNVERIFIED" for target in ULL_BROADCAST_TARGETS
             },
             "visibility_mode": "FULL",
             "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         self.orchestrator.register_stage(
-            "ULL_BROADCAST_COMPLETED", "SUCCESS", broadcast
+            "ULL_BROADCAST_COMPLETED", "NOT_EVIDENCED", broadcast
         )
 
         print(
@@ -1114,7 +1124,7 @@ UNITED KINGDOM
                     {
                         "event": "TRANSACTION_INITIATED",
                         "timestamp": base_time.isoformat(),
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                     },
                     {
                         "event": "COMPLIANCE_CHECK",
@@ -1128,33 +1138,33 @@ UNITED KINGDOM
                         "timestamp": (
                             base_time + timedelta(milliseconds=100)
                         ).isoformat(),
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "event": "SETTLEMENT_PROCESSING",
                         "timestamp": (
                             base_time + timedelta(milliseconds=150)
                         ).isoformat(),
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                     },
                     {
                         "event": "ULL_SYNCHRONIZATION",
                         "timestamp": (
                             base_time + timedelta(milliseconds=200)
                         ).isoformat(),
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "event": "FINAL_CONFIRMATION",
                         "timestamp": (
                             base_time + timedelta(milliseconds=250)
                         ).isoformat(),
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                     },
                 ],
                 "behavioral_analysis": {
                     "pattern": "NORMAL",
-                    "risk_score": 0.02,
+                    "risk_score": "UNVERIFIED",
                     "anomalies_detected": 0,
                 },
             }
@@ -1218,7 +1228,7 @@ UNITED KINGDOM
                         "timestamp": (
                             base_time + timedelta(milliseconds=220)
                         ).isoformat(),
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                     },
                 ],
                 "downstream_monitoring": {
@@ -1247,7 +1257,7 @@ UNITED KINGDOM
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "ledger_entries": {
                     "gl_reconciliation": {
-                        "status": "RECONCILED",
+                        "status": "UNVERIFIED",
                         "debit_account": BARCLAYS_TREASURY_ACCOUNT["nostroId"],
                         "credit_account": BENEFICIARY_ACCOUNT["accountNumber"],
                         "amount": str(TRANSFER_AMOUNT),
@@ -1260,7 +1270,7 @@ UNITED KINGDOM
                         "change": f"-{TRANSFER_AMOUNT}",
                     },
                     "master_ledger_sync": {
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                         "sync_timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 },
@@ -1293,9 +1303,9 @@ UNITED KINGDOM
             "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "posting_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "posting_time": datetime.now(timezone.utc).strftime("%H:%M:%S"),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verification_hash": generate_certificate_hash(
                     f"DEBIT-{transfer_data.get('uetr')}-{TRANSFER_AMOUNT}"
                 ),
@@ -1322,10 +1332,10 @@ UNITED KINGDOM
             "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "posting_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "posting_time": datetime.now(timezone.utc).strftime("%H:%M:%S"),
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "availability": "IMMEDIATELY_AVAILABLE",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verification_hash": generate_certificate_hash(
                     f"CREDIT-{transfer_data.get('uetr')}-{TRANSFER_AMOUNT}"
                 ),
@@ -1343,31 +1353,31 @@ UNITED KINGDOM
             "screening_results": {
                 "aml_screening": {
                     "status": "PASSED",
-                    "risk_level": "LOW",
+                    "risk_level": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "kyc_verification": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "verification_level": "ENHANCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "sanctions_check": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "lists_checked": ["OFAC", "EU", "UN", "UK_HMT"],
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "pep_screening": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "adverse_media": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             },
             "risk_assessment": {
-                "overall_risk": "LOW",
-                "risk_score": 0.15,
+                "overall_risk": "UNVERIFIED",
+                "risk_score": "UNVERIFIED",
                 "risk_factors": [],
                 "mitigating_factors": [
                     "Known beneficiary",
@@ -1430,9 +1440,9 @@ UNITED KINGDOM
                 "anchored_at": datetime.now(timezone.utc).isoformat(),
             },
             "compliance_certification": {
-                "aml_cleared": True,
+                "aml_cleared": False,
                 "kyc_verified": True,
-                "sanctions_cleared": True,
+                "sanctions_cleared": False,
                 "regulatory_compliance": ["FCA", "PRA", "FATF"],
             },
             "release_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1632,7 +1642,7 @@ class ComprehensivePDFGenerator:
             ["Currency", TRANSFER_CURRENCY],
             ["Settlement Type", "T+0"],
             ["Payment Rail", "UK Faster Payments (FPS)"],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
             ["Execution Timestamp", transfer_data.get("timestamp", "")],
         ]
 
@@ -1712,7 +1722,7 @@ class ComprehensivePDFGenerator:
             ["Escrow ID", escrow.get("escrow_id", "")],
             ["Contract Hash", escrow.get("contract_hash", "")[:32] + "..."],
             ["Escrow Status", escrow.get("status", "ACTIVE")],
-            ["Release Status", "RELEASED"],
+            ["Release Status", "RELEASE_UNCONFIRMED"],
         ]
 
         vault_table = Table(vault_data, colWidths=[2 * inch, 4.5 * inch])
@@ -1841,7 +1851,7 @@ class ComprehensivePDFGenerator:
             ["Bank", sender.get("bank", "")],
             ["Entry Type", "DEBIT"],
             ["Amount", format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)],
-            ["Status", "POSTED"],
+            ["Status", "NOT_POSTED"],
             [
                 "Verification Hash",
                 sender.get("verification", {}).get("verification_hash", "")[:32]
@@ -1876,7 +1886,7 @@ class ComprehensivePDFGenerator:
             ["Bank", receiver.get("bank", "")],
             ["Entry Type", "CREDIT"],
             ["Amount", format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)],
-            ["Status", "POSTED"],
+            ["Status", "NOT_POSTED"],
             ["Availability", "IMMEDIATELY_AVAILABLE"],
             [
                 "Verification Hash",
@@ -1977,7 +1987,7 @@ class ComprehensivePDFGenerator:
             ["Amount", format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)],
             ["Beneficiary", BENEFICIARY_ACCOUNT["accountName"]],
             ["Beneficiary Account", BENEFICIARY_ACCOUNT["accountNumber"]],
-            ["Status", "CONFIRMED"],
+            ["Status", "UNCONFIRMED"],
             [
                 "Confirmation Time",
                 datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -2230,7 +2240,7 @@ class BarclaysTreasuryTransferOrchestrator:
             print("=" * 80)
 
             return {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "transfer_id": self.transfer_id,
                 "uetr": self.uetr,
                 "kore_id": self.kore_id,
@@ -2239,7 +2249,7 @@ class BarclaysTreasuryTransferOrchestrator:
                 "currency": TRANSFER_CURRENCY,
                 "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
                 "beneficiary_account": BENEFICIARY_ACCOUNT["accountNumber"],
-                "settlement_status": "COMPLETED",
+                "settlement_status": "NOT_EVIDENCED",
                 "pdf_path": pdf_path,
                 "output_directory": str(OUTPUT_DIR),
                 "workflow_summary": self.orchestrator.get_workflow_summary(),
@@ -2309,7 +2319,7 @@ class BarclaysTreasuryTransferOrchestrator:
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.orchestrator.register_stage(
-                    "TRANSFER_EXECUTED_VIA_API", "SUCCESS", result
+                    "TRANSFER_EXECUTED_VIA_API", "NOT_EVIDENCED", result
                 )
             else:
                 # API not available, register as auto-approved

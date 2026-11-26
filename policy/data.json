@@ -20,5 +20,57 @@
       "getExceptionSummary",
       "queryAudit"
     ]
+  },
+  "bank_root_raci": {
+    "configuration_type": "KORENET_BANK_ROOT_RACI",
+    "roles": [
+      "BRYAN_TECHNICAL_LEAD",
+      "PLATFORM_ARCHITECTURE",
+      "BANKING_INTEGRATION",
+      "COMPLIANCE_AML",
+      "TREASURY_SETTLEMENT",
+      "SECURITY_KOREVAULT",
+      "DATA_POSTGRESQL",
+      "KOREROUTER_INTEGRATION",
+      "KORELEDGER_RECONCILIATION",
+      "SRE_INFRASTRUCTURE",
+      "QA_ASSURANCE",
+      "RELEASE_AUTHORITY"
+    ],
+    "release_authority_role": "RELEASE_AUTHORITY",
+    "technical_lead_role": "BRYAN_TECHNICAL_LEAD",
+    "compliance_role": "COMPLIANCE_AML",
+    "treasury_role": "TREASURY_SETTLEMENT",
+    "banking_role": "BANKING_INTEGRATION",
+    "reconciliation_role": "KORELEDGER_RECONCILIATION",
+    "compliant_statuses": ["APPROVED", "CLEAR"],
+    "activation_gate": {
+      "bankIdentity": "VERIFIED",
+      "bankRegulatoryStatus": "VERIFIED",
+      "compliance": "APPROVED",
+      "sanctions": "CLEAR",
+      "bankAccount": "VERIFIED",
+      "networkRoute": "VERIFIED",
+      "cryptographicTrust": "VERIFIED",
+      "connectivityTest": "PASSED",
+      "settlementTest": "PASSED",
+      "reconciliation": "MATCHED",
+      "securityReview": "PASSED",
+      "qaCertification": "PASSED",
+      "releaseApproval": "APPROVED"
+    },
+    "gate_result_enabled": "ROUTING_ENABLED",
+    "gate_result_denied": "ROUTING_DENIED",
+    "prohibited_actions": [
+      "AUTO_VERIFY_BANK_FROM_NAME",
+      "AUTO_VERIFY_BANK_FROM_BIC_SYNTAX",
+      "AUTO_ENABLE_ROUTE_FROM_PLATFORM_AVAILABILITY",
+      "AUTO_ENABLE_BANK_FROM_HISTORICAL_TRANSACTION",
+      "AUTO_MARK_SETTLED_FROM_INTERNAL_LEDGER",
+      "AUTO_OVERRIDE_COMPLIANCE",
+      "AUTO_OVERRIDE_SANCTIONS",
+      "AUTO_CROSS_RAIL_FALLBACK",
+      "AUTO_PRODUCTION_ACTIVATION"
+    ]
   }
 }

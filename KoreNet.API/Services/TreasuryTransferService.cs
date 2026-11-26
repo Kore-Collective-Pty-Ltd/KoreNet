@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Fabric.Data.Gates;
@@ -12,30 +12,25 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-
 namespace KoreNet.API.Services
 {
     public class TreasuryTransferService : ITreasuryTransferService
     {
         private readonly FabricDbContext _context;
         private readonly IAuditTrail _auditTrail;
-
         public TreasuryTransferService(FabricDbContext context, IAuditTrail auditTrail)
         {
             _context = context;
             _auditTrail = auditTrail;
         }
-
         public async Task<TreasuryTransfer> CreateTransferAsync(TreasuryTransfer transfer)
         {
             transfer.TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32);
             transfer.CreatedAt = DateTime.UtcNow;
             transfer.Status = TransferStatus.Pending;
             transfer.MovementStatus = "PENDING";
-
             _context.TreasuryTransfers.Add(transfer);
             await _context.SaveChangesAsync();
-
             await _auditTrail.LogAsync("TransferCreated", new
             {
                 transferId = transfer.TransferId,
@@ -45,10 +40,8 @@ namespace KoreNet.API.Services
                 currency = transfer.Currency,
                 transferType = transfer.TransferType
             });
-
             return transfer;
         }
-
         public async Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey)
         {
             await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_create_bank_transfer");
@@ -85,29 +78,23 @@ namespace KoreNet.API.Services
                 correlationId = result.TransferId, replay = existing != null, movementStatus = result.MovementStatus });
             return result;
         }
-
         public async Task<TreasuryTransfer?> GetTransferAsync(string transferId)
         {
             return await _context.TreasuryTransfers.FindAsync(transferId);
         }
-
         public async Task<TreasuryTransfer> UpdateTransferStatusAsync(string transferId, string status, string? providerReference = null, string? errorMessage = null)
         {
             var transfer = await _context.TreasuryTransfers.FindAsync(transferId);
             if (transfer == null)
                 throw new InvalidOperationException($"Transfer {transferId} not found");
-
             transfer.Status = status;
             transfer.ProviderReference = providerReference;
             transfer.ErrorMessage = errorMessage;
-
             if (status is TransferStatus.Dispatched or TransferStatus.Completed)
                 transfer.CompletedAt = DateTime.UtcNow;
             else if (status is TransferStatus.Failed)
                 transfer.FailedAt = DateTime.UtcNow;
-
             await _context.SaveChangesAsync();
-
             await _auditTrail.LogAsync("TransferStatusUpdated", new
             {
                 transferId,
@@ -115,33 +102,28 @@ namespace KoreNet.API.Services
                 providerReference = LogSanitizer.SanitizeForLog(providerReference ?? ""),
                 errorMessage = LogSanitizer.SanitizeForLog(errorMessage ?? "")
             });
-
             return transfer;
         }
-
         public async Task<IReadOnlyList<TreasuryTransfer>> ClaimPendingTransfersAsync(int batchSize, TimeSpan leaseTimeout, CancellationToken ct = default)
         {
             var now = DateTime.UtcNow;
-
             var candidates = await _context.TreasuryTransfers
                 .Where(t =>
+                    t.TransferType != KoreNet.API.Services.CoreLedger.CoreLedgerDeposits.TransferType &&
                     (t.MovementStatus == "PENDING" ||
                      t.MovementStatus == "PROCESSING") &&
                     (t.ProcessingLeaseUntil == null || t.ProcessingLeaseUntil < now))
                 .OrderBy(t => t.CreatedAt)
                 .Take(batchSize)
                 .ToListAsync(ct);
-
             if (candidates.Count == 0)
                 return [];
-
             var leaseUntil = now + leaseTimeout;
             foreach (var t in candidates)
             {
                 t.MovementStatus = "PROCESSING";
                 t.ProcessingLeaseUntil = leaseUntil;
             }
-
             try
             {
                 await _context.SaveChangesAsync(ct);
@@ -155,10 +137,8 @@ namespace KoreNet.API.Services
                 return [];
             }
         }
-
         public async Task<TreasuryTransfer> MarkDispatchedAsync(string transferId, string uetr, CancellationToken ct = default)
             => await RecordBankDispatchAsync(transferId, uetr, uetr, "UNKNOWN", "UNKNOWN", ct);
-
         public async Task<TreasuryTransfer> RecordBankDispatchAsync(string transferId, string uetr,
             string? providerReference, string provider, string rail, CancellationToken ct = default)
         {
@@ -167,7 +147,6 @@ namespace KoreNet.API.Services
                 throw new ArgumentException("Bank acknowledgement UETR is required", nameof(uetr));
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
             var reference = string.IsNullOrWhiteSpace(providerReference) ? uetr : providerReference;
             if (transfer.MovementStatus is "DISPATCHED" or "SETTLED")
             {
@@ -177,7 +156,6 @@ namespace KoreNet.API.Services
             }
             if (transfer.MovementStatus is not "PROCESSING" and not "SUBMITTING")
                 throw new InvalidOperationException("Transfer is not awaiting bank dispatch acknowledgement");
-
             transfer.Uetr = uetr;
             transfer.ProviderReference = reference;
             transfer.MovementStatus = "DISPATCHED";
@@ -185,9 +163,7 @@ namespace KoreNet.API.Services
             transfer.CompletedAt = DateTime.UtcNow;
             transfer.ProcessingLeaseUntil = null;
             transfer.ErrorMessage = null;
-
             await _context.SaveChangesAsync(ct);
-
             await _auditTrail.LogAsync("TransferDispatched", new
             {
                 transferId,
@@ -195,10 +171,8 @@ namespace KoreNet.API.Services
                 provider,
                 rail
             });
-
             return transfer;
         }
-
         public async Task<bool> TryBeginBankDispatchAsync(string transferId, CancellationToken ct = default)
         {
             var now = DateTime.UtcNow;
@@ -208,7 +182,6 @@ namespace KoreNet.API.Services
                 .ExecuteUpdateAsync(update => update.SetProperty(transfer => transfer.MovementStatus, "SUBMITTING"), ct);
             return changed == 1;
         }
-
         public async Task<TreasuryTransfer> MarkDispatchUnknownAsync(string transferId, CancellationToken ct = default)
         {
             await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_mark_dispatch_unknown", ct);
@@ -229,7 +202,6 @@ namespace KoreNet.API.Services
             await _auditTrail.LogAsync("TransferDispatchUnknown", new { transferId, retryAllowed = false });
             return transfer;
         }
-
         public async Task<TreasuryTransfer> MarkPendingApprovalAsync(
             string transferId,
             string approvalReference,
@@ -237,16 +209,13 @@ namespace KoreNet.API.Services
         {
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
             transfer.MovementStatus = "PENDING_APPROVAL";
             transfer.Status = TransferStatus.Pending;
             transfer.ProviderReference = approvalReference;
             transfer.ProcessingLeaseUntil = null;
             transfer.ErrorMessage = null;
             transfer.LastError = null;
-
             await _context.SaveChangesAsync(ct);
-
             await _auditTrail.LogAsync("TransferApprovalRequired", new
             {
                 transferId,
@@ -254,19 +223,15 @@ namespace KoreNet.API.Services
                 provider = "Bitcoin",
                 rail = "BTC_ONCHAIN"
             });
-
             return transfer;
         }
-
         public async Task<TreasuryTransfer> RecordDispatchFailureAsync(string transferId, string errorDetail, int maxAttempts, TimeSpan leaseTimeout, CancellationToken ct = default)
         {
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
             transfer.AttemptCount++;
             transfer.LastError = errorDetail;
             transfer.ErrorMessage = errorDetail.Length > 1000 ? errorDetail[..1000] : errorDetail;
-
             if (transfer.AttemptCount >= maxAttempts)
             {
                 transfer.MovementStatus = "DLQ";
@@ -281,18 +246,15 @@ namespace KoreNet.API.Services
                 transfer.ProcessingLeaseUntil = DateTime.UtcNow + leaseTimeout * backoffFactor;
                 transfer.MovementStatus = "PENDING";
             }
-
             await _context.SaveChangesAsync(ct);
             return transfer;
         }
-
         public async Task<int> GetPendingBacklogCountAsync(CancellationToken ct = default)
         {
             return await _context.TreasuryTransfers
                 .Where(t => t.MovementStatus == "PENDING" || t.MovementStatus == "PROCESSING")
                 .CountAsync(ct);
         }
-
         public async Task<DateTime?> GetOldestPendingTransferCreatedAtAsync(CancellationToken ct = default)
         {
             return await _context.TreasuryTransfers
@@ -301,9 +263,7 @@ namespace KoreNet.API.Services
                 .Select(t => (DateTime?)t.CreatedAt)
                 .FirstOrDefaultAsync(ct);
         }
-
         // ── Reconciliation ────────────────────────────────────────────────────────
-
         public async Task<IReadOnlyList<TreasuryTransfer>> GetDispatchedForReconciliationAsync(
             int batchSize, TimeSpan olderThan, CancellationToken ct = default)
         {
@@ -316,51 +276,40 @@ namespace KoreNet.API.Services
                 .Take(batchSize)
                 .ToListAsync(ct);
         }
-
         public async Task<TreasuryTransfer> MarkSettledAsync(
             string transferId, string? providerStatus, CancellationToken ct = default)
         {
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
             transfer.MovementStatus = "SETTLED";
             transfer.Status = TransferStatus.Completed;
             transfer.CompletedAt = DateTime.UtcNow;
-
             await _context.SaveChangesAsync(ct);
-
             await _auditTrail.LogAsync("TransferSettled", new
             {
                 transferId,
                 providerStatus = LogSanitizer.SanitizeForLog(providerStatus ?? ""),
             });
-
             return transfer;
         }
-
         public async Task<TreasuryTransfer> MarkSettlementFailedAsync(
             string transferId, string reason, CancellationToken ct = default)
         {
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
             transfer.MovementStatus = "DLQ";
             transfer.Status = TransferStatus.Failed;
             transfer.FailedAt = DateTime.UtcNow;
             transfer.LastError = reason;
             transfer.ErrorMessage = reason.Length > 1000 ? reason[..1000] : reason;
-
             await _context.SaveChangesAsync(ct);
-
             await _auditTrail.LogAsync("TransferSettlementFailed", new
             {
                 transferId,
                 reason = LogSanitizer.SanitizeForLog(reason)
             });
-
             return transfer;
         }
-
         public async Task RecordPostingAcceptanceAsync(
             string transferId, string? koreId, string? uetr,
             string? nodeId, string? acceptanceReference, string? upstreamDigest,
@@ -368,7 +317,6 @@ namespace KoreNet.API.Services
         {
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
             _context.KoreIdAnchors.Add(new Fabric.Data.Entities.KoreIdAnchorEntity
             {
                 Id = Guid.NewGuid(),
@@ -392,7 +340,6 @@ namespace KoreNet.API.Services
                 CreatedAt = DateTime.UtcNow
             });
             await _context.SaveChangesAsync(ct);
-
             await _auditTrail.LogAsync("PostingAcceptanceAck", new
             {
                 transferId,
@@ -403,7 +350,6 @@ namespace KoreNet.API.Services
                 upstreamDigest
             });
         }
-
         public async Task RecordBeneficiaryCreditAsync(
             string transferId, string? koreId, string? uetr,
             string? bankReference, string? upstreamDigest,
@@ -411,7 +357,6 @@ namespace KoreNet.API.Services
         {
             var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
                 ?? throw new InvalidOperationException($"Transfer {transferId} not found");
-
             _context.KoreIdAnchors.Add(new Fabric.Data.Entities.KoreIdAnchorEntity
             {
                 Id = Guid.NewGuid(),
@@ -433,7 +378,6 @@ namespace KoreNet.API.Services
                 CreatedAt = DateTime.UtcNow
             });
             await _context.SaveChangesAsync(ct);
-
             await _auditTrail.LogAsync("BeneficiaryCreditAck", new
             {
                 transferId,

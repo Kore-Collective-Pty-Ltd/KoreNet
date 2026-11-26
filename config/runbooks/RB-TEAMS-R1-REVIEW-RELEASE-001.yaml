@@ -1,5 +1,5 @@
 runbookId: RB-TEAMS-R1-REVIEW-RELEASE-001
-version: "0.2.0"
+version: "0.3.0"
 status: SOURCE_IMPLEMENTED
 registrationStatus: SOURCE_REGISTERED
 executable: true
@@ -16,7 +16,9 @@ contract:
   movesMoney: false
   activatesR1: false
   signsApprovals: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true
   executionIntentRequired: true

@@ -8,7 +8,7 @@ fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: 'Korenet-deploy'
+  name: 'korenet-deploy'
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
@@ -53,6 +53,16 @@ ingress:
       port:
         number: 8080
 env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricSqlDb
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

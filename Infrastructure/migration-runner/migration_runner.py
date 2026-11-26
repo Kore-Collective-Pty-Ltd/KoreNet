@@ -34,15 +34,10 @@ except ImportError:
     PROMETHEUS_AVAILABLE = False
     logging.warning("prometheus_client not available, metrics disabled")
 
-try:
-    from azure.servicebus import ServiceBusClient, ServiceBusMessage
-
-    AZURE_SERVICEBUS_AVAILABLE = True
-except ImportError:
-    AZURE_SERVICEBUS_AVAILABLE = False
-    logging.warning(
-        "azure-servicebus not available, Azure Service Bus integration disabled"
-    )
+# NOTE: azure-servicebus is intentionally not imported - nothing in this runner
+# publishes to Service Bus (MessageBusIntegration uses RabbitMQ/Redis only), so
+# the SDK is not a pip dependency. AZURE_SERVICEBUS_* env vars below are kept
+# for forward compatibility.
 
 # Legacy RabbitMQ support (deprecated - use Azure Service Bus)
 try:
@@ -282,6 +277,11 @@ EF_PROJECTS_EXEMPT = {
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
+    # SQL Server EF Core projects (Microsoft.EntityFrameworkCore.SqlServer /
+    # Elsa.Persistence.EFCore.SqlServer). 'dotnet ef database update' here targets
+    # SQL Server, not the PostgreSQL estate this runner migrates.
+    "KoreWorkflow.Fabric.Module",
+    "src/KoreNet.AzureSql",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
@@ -309,6 +309,19 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
     "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - cannot run on PostgreSQL",
     "src/KoreNet.Data/Migrations/Scripts": "PostgreSQL append-only enforcement owned by the dedicated Kustomize migration job after KoreNet.Data EF migrations; 002 is a rollback-only validation probe, not a schema migration. Keep out of unordered bulk execution.",
     "migrations-sql": "17 'dotnet ef migrations script --idempotent' outputs, one per DbContext, whose only DML is __EFMigrationsHistory bookkeeping; the same migrations are applied through EF_PROJECTS via 'dotnet ef database update', so scanning these would apply them a second time outside EF's own ordering",
+    # T-SQL service migrations (NVARCHAR / uniqueidentifier / SCHEMA_ID /
+    # Latin1_General_100_BIN2 collation / ISJSON / SYSUTCDATETIME) owned by the
+    # individual service deployments - cannot execute against PostgreSQL.
+    "services/crm-portal/migrations": "T-SQL dialect (NVARCHAR, SCHEMA_ID, uniqueidentifier, ISJSON) - SQL Server service schema owned by crm-portal deployment",
+    "services/crm-portal/migrations/grants": "T-SQL grants for the crm-portal SQL Server schema",
+    "services/crm-portal/migrations/rollback": "T-SQL rollback scripts for the crm-portal SQL Server schema",
+    "services/fnb-agent-node/migrations": "T-SQL (001_sqlserver.sql) - SQL Server service schema owned by fnb-agent-node deployment",
+    "services/golden-age-system/migrations": "T-SQL service schema owned by golden-age-system deployment",
+    "services/inward-confirmation-ingestor/db/migrations": "T-SQL (001_inward_evidence_sqlserver.sql) - SQL Server service schema",
+    "services/ncd-portal/migrations": "T-SQL service schema (ncd.Documents/Identifiers, ISJSON, uniqueidentifier) owned by ncd-portal deployment",
+    "services/payment-confirmation-fabric/pcf/migrations": "T-SQL service schema (pcf.StateRecords/StateHistory) owned by payment-confirmation-fabric deployment",
+    "services/tier-one-trading/migrations": "T-SQL (001_workspace_sqlserver.sql) - SQL Server service schema owned by tier-one-trading deployment",
+    "src/KoreNet.Ksscp/Persistence/Migrations": "T-SQL service schema (ksscp.Registry/RegistryHistory, Latin1_General_100_BIN2 collation) owned by KoreNet.Ksscp",
 }
 
 
@@ -854,6 +867,30 @@ def _build_ef_conn(conn_parts: Dict[str, str]) -> str:
     )
 
 
+def _resolve_ef_connection_string(conn_parts: Dict[str, str]) -> str:
+    """Resolve the connection string passed to 'dotnet ef database update'.
+
+    The estate's system of record is SQL Server (KoreDb rejects non-SqlClient
+    providers), and every design-time factory resolves its own connection
+    string from KORENET_SQL_CONNECTION_STRING / *_DB_CONNECTION env vars.
+    Passing an Npgsql-format --connection override makes SqlClient fail with
+    "Keyword not supported: 'host'", so prefer the SQL Server env vars and
+    only fall back to the Npgsql string for legacy/PG-only contexts.
+    """
+    for var in (
+        "KORENET_SQL_CONNECTION_STRING",
+        "KORENET_SQL_SERVER_CONNECTION_STRING",
+        "AZURE_SQL_CONNECTION_STRING",
+        "FABRIC_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+        "SQLSERVER_CONNECTION_STRING",
+    ):
+        value = (os.getenv(var) or "").strip()
+        if value:
+            return value
+    return _build_ef_conn(conn_parts)
+
+
 def _ensure_dotnet_ef(env: Dict[str, str]) -> Optional[str]:
     """Ensure dotnet-ef tool is available. Returns error string or None."""
     ef_check = subprocess.run(
@@ -918,10 +955,11 @@ def execute_ef_migrations(
         aggregate["Errors"] = "dotnet CLI not found in PATH"
         return aggregate
 
-    conn = _build_ef_conn(conn_parts)
+    conn = _resolve_ef_connection_string(conn_parts)
+    pg_conn = POSTGRES_CONNECTION_STRING or conn
     env = os.environ.copy()
-    env["KORENET_POSTGRESQL_CONNECTION"] = conn
-    env["POSTGRES_CONNECTION_STRING"] = conn
+    env["KORENET_POSTGRESQL_CONNECTION"] = pg_conn
+    env["POSTGRES_CONNECTION_STRING"] = pg_conn
     env["PATH"] = (
         env.get("PATH", "") + os.pathsep + os.path.expanduser("~/.dotnet/tools")
     )
@@ -949,15 +987,40 @@ def execute_ef_migrations(
         }
 
         if not os.path.isfile(proj_path):
+            # A registered project missing from the baked image is a broken
+            # deployment, not a skip - fail the aggregate so the job cannot
+            # report a vacuous success.
             msg = f"Project file not found: {proj_path}"
-            logger.warning(f"[EF] SKIP {context}: {msg}")
+            logger.error(f"[EF] FAIL {context}: {msg}")
             proj_result["error"] = msg
             aggregate["Projects"].append(proj_result)
-            summary_lines.append(f"  SKIP  {context}: file not found")
+            summary_lines.append(f"  FAIL  {context}: project file not found")
+            failed_contexts.append(context)
+            aggregate["Success"] = False
             continue
 
         logger.info(f"[EF] Applying migrations: {context} ({proj_path})")
         try:
+            # obj/ is excluded from the image (no project.assets.json), and
+            # 'dotnet ef' does not restore implicitly - restore first or every
+            # project fails with NETSDK1004.
+            restore = subprocess.run(
+                ["dotnet", "restore", proj_path, "--nologo"],
+                capture_output=True, text=True, timeout=900, env=env,
+            )
+            if restore.returncode != 0:
+                routput = ((restore.stdout or "") + (restore.stderr or "")).strip()
+                proj_result["error"] = f"dotnet restore failed (exit {restore.returncode})"
+                proj_result["output"] = routput[-3000:] if routput else ""
+                logger.error(
+                    f"[EF] FAIL {context} (restore exit {restore.returncode}): {routput[-500:]}"
+                )
+                summary_lines.append(f"  FAIL  {context}: dotnet restore exit {restore.returncode}")
+                failed_contexts.append(context)
+                aggregate["Success"] = False
+                aggregate["Projects"].append(proj_result)
+                continue
+
             cmd = [
                 "dotnet",
                 "ef",
@@ -1176,14 +1239,17 @@ def main():
     logger.info(f"Found {total_scripts} migration scripts")
 
     if total_scripts == 0:
-        logger.warning("No migration scripts found")
+        # Zero scripts means the baked repository is missing or the source
+        # lists are stale - that is a failed run, not a successful no-op.
+        logger.error(f"No migration scripts found in {SCRIPTS_DIR}")
         teams.send_notification(
             "Migration Runner - No Scripts Found",
             f"No migration scripts found in {SCRIPTS_DIR}",
-            "warning",
+            "error",
         )
         monitoring.is_alive = False
-        return
+        message_bus.close()
+        sys.exit(1)
 
     message_bus.publish_migration_event(
         "batch_started",

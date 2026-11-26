@@ -167,6 +167,9 @@ def _workload_owners(root: Path, report: DriftReport) -> dict[str, set[str]]:
         parts = set(Path(rel).parts)
         if parts & NON_OWNING_PARTS:
             continue
+        # A strategic-merge / kustomize patch amends a workload; it does not own one.
+        if "patch" in path.name.lower():
+            continue
         text = read_text(path, report, rel)
         if text is None or "kind:" not in text:
             continue

@@ -1,4 +1,4 @@
-{{- if .Values.autoRecovery.enabled }}
+{{- if (.Values.autoRecovery | default dict).enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -35,6 +35,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
             - name: Redis__ConnectionString
               valueFrom:
                 secretKeyRef:

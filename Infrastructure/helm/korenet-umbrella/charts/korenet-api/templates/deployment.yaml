@@ -28,14 +28,14 @@ spec:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-        {{- if .Values.metrics.enabled }}
+        {{- if (.Values.metrics | default dict).enabled }}
         prometheus.io/scrape: "true"
         prometheus.io/port: "{{ .Values.metrics.port }}"
         prometheus.io/path: {{ .Values.metrics.path | quote }}
         {{- end }}
       labels:
         {{- include "korenet-api.selectorLabels" . | nindent 8 }}
-        {{- if .Values.workloadIdentity.enabled }}
+        {{- if (.Values.workloadIdentity | default dict).enabled }}
         azure.workload.identity/use: "true"
         {{- end }}
     spec:
@@ -46,7 +46,7 @@ spec:
       serviceAccountName: {{ include "korenet-api.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
-      {{- if .Values.sentinel.enabled }}
+      {{- if (.Values.sentinel | default dict).enabled }}
       initContainers:
         - name: apk-setup
           image: busybox:1.35
@@ -80,7 +80,16 @@ spec:
           {{- end }}
           {{- end }}
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "ASPNETCORE_URLS" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_BOND_CONNECTION_STRING" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "Authentication__Banking__InternalToken" true "AzureServiceBus__ConnectionString" true "Azure__KeyVault__Url" true "CITIBANK_API_BASE_URL" true "CITIBANK_API_KEY" true "CITIBANK_AUTH_URL" true "CITIBANK_CLIENT_ID" true "CITIBANK_CLIENT_SECRET" true "CITIBANK_MTLS_REQUIRED" true "CITIBANK_OPERATOR_APPROVAL_SECRET" true "ConnectionStrings__Default" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__GenesisDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "ETHEREUM_PRIVATE_KEY" true "Encryption__Key" true "Events__ServiceBus__BondConnectionString" true "Events__ServiceBus__ConnectionString" true "Events__ServiceBus__TopicName" true "FABRIC_DATA_API_ENDPOINT" true "FABRIC_DB_PROVIDER" true "FNB_CLIENT_ID" true "FNB_CLIENT_SECRET" true "FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN" true "FNB__CorporateAccountId" true "FNB__TreasuryAccountId" true "Fleet__ManifestsRoot" true "FnbApi__BaseUrl" true "FnbApi__ClientId" true "FnbApi__ClientSecret" true "FnbApi__TrustedTopology" true "FnbApi__TrustedTopologyReference" true "GENESIS_DB_CONNECTION_STRING" true "HMAC_KEY" true "INFURA_API_KEY" true "Idempotency__Blob__ConnectionString" true "JWT__SecretKey" true "KORENET_AGENT_AUTH_KEY" true "KORENET_AP_NUMBER" true "KORENET_JWT_SECRET" true "KORENET_PG_CONNECTION_STRING" true "KORENET_SERVICE_SECRET" true "KORE_DB_PROVIDER" true "KORE_LICK_HMAC_KEY" true "KRAKEN_API_KEY" true "KRAKEN_API_SECRET" true "Kraken__ApiKey" true "Kraken__ApiSecret" true "OpenBanking__TrueLayer__ClientId" true "OpenBanking__TrueLayer__ClientSecret" true "OpenBanking__TrueLayer__RedirectUri" true "OpenBanking__TrueLayer__SigningKeyId" true "OpenBanking__TrueLayer__SigningPrivateKeyPem" true "PAYSHAP_API_BASE_URL" true "PAYSHAP_API_KEY" true "PAYSHAP_API_SECRET" true "PAYSHAP_BANK_BIC" true "POSTGRES_CONNECTION_STRING" true "PayLockX__ApiKey" true "PayShap__ApiBaseUrl" true "PayShap__ApiKey" true "PayShap__ApiSecret" true "PayShap__BankBic" true "REDIS_CONNECTION_STRING" true "Redis__ConnectionString" true "SERVICEBUS_CONNECTION_STRING" true "STANDARD_BANK_API_KEY" true "STANDARD_BANK_CLIENT_ID" true "STANDARD_BANK_CLIENT_SECRET" true "SUPERADMIN_EMAIL" true "SWIFT_GPI_API_KEY" true "StandardBankApi__ApiKey" true "StandardBankApi__BaseUrl" true "StandardBankApi__ClientId" true "StandardBankApi__ClientSecret" true "StandardBankApi__H2H__ApiKey" true "StandardBankApi__H2H__AuthUrl" true "StandardBankApi__H2H__BaseUrl" true "StandardBankApi__H2H__ClientId" true "StandardBankApi__H2H__ClientSecret" true "StandardBankApi__TrustedTopology" true "StandardBankApi__TrustedTopologyReference" true "StandardBankCredentials__ManagedIdentityClientId" true "Storage__ConnectionString" true "SuperAdmin__Email" true "SuperAdmin__Password" true "SwiftGpi__ApiKey" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true "WiseBusiness__ApiToken" true "WiseBusiness__ProfileId" true "ZeroTrust__Enabled" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
+            {{- if (.Values.paymentTruth | default dict).enabled }}
+            - name: KORENET_PAYMENT_TRUTH_STORE_DIR
+              value: /var/lib/payment-truth
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -133,18 +142,27 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
             - name: ConnectionStrings__Default
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
             - name: KORENET_SERVICE_SECRET
               valueFrom:
                 secretKeyRef:
@@ -169,12 +187,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
             - name: GENESIS_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -207,6 +225,8 @@ spec:
                   key: servicebus-connection-string
             - name: Events__ServiceBus__TopicName
               value: "korenet-events"
+            - name: Events__ServiceBus__DefaultQueue
+              value: "korenet-events"
             # Sovereign corridor (USDT / Kraken / Web3) — secret-backed, non-overridable
             - name: REDIS_CONNECTION_STRING
               valueFrom:
@@ -238,7 +258,7 @@ spec:
                   name: korenet-secrets
                   key: KRAKEN_API_SECRET
                   optional: true
-            {{- if .Values.trueLayerCredentials.enabled }}
+            {{- if (.Values.trueLayerCredentials | default dict).enabled }}
             - name: OpenBanking__TrueLayer__ClientId
               valueFrom:
                 secretKeyRef:
@@ -249,21 +269,21 @@ spec:
                 secretKeyRef:
                   name: {{ required "trueLayerCredentials.secretName is required when TrueLayer credentials are enabled" .Values.trueLayerCredentials.secretName }}
                   key: OpenBanking__TrueLayer__ClientSecret
-            {{- if .Values.trueLayerCredentials.redirectUriKey }}
+            {{- if (.Values.trueLayerCredentials | default dict).redirectUriKey }}
             - name: OpenBanking__TrueLayer__RedirectUri
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.trueLayerCredentials.secretName }}
                   key: OpenBanking__TrueLayer__RedirectUri
             {{- end }}
-            {{- if .Values.trueLayerCredentials.signingPrivateKeyKey }}
+            {{- if (.Values.trueLayerCredentials | default dict).signingPrivateKeyKey }}
             - name: OpenBanking__TrueLayer__SigningPrivateKeyPem
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.trueLayerCredentials.secretName }}
                   key: OpenBanking__TrueLayer__SigningPrivateKeyPem
             {{- end }}
-            {{- if .Values.trueLayerCredentials.signingKeyIdKey }}
+            {{- if (.Values.trueLayerCredentials | default dict).signingKeyIdKey }}
             - name: OpenBanking__TrueLayer__SigningKeyId
               valueFrom:
                 secretKeyRef:
@@ -283,7 +303,7 @@ spec:
                   name: korenet-secrets
                   key: KRAKEN_API_SECRET
                   optional: true
-            {{- if .Values.fnbBankCredentials.enabled }}
+            {{- if (.Values.fnbBankCredentials | default dict).enabled }}
             {{- $fnbCredSecret := .Values.fnbBankCredentials.secretName }}
             {{- $fnbClientIdKey := "FnbApi__ClientId" }}
             {{- $fnbClientSecretKey := "FnbApi__ClientSecret" }}
@@ -324,19 +344,19 @@ spec:
                   key: FnbApi__BaseUrl
                   optional: true
             {{- end }}
-            {{- if .Values.fnbBankCredentials.trustedTopology.enabled }}
+            {{- if (.Values.fnbBankCredentials | default dict).trustedTopology.enabled }}
             - name: FnbApi__TrustedTopology
               value: "true"
-            {{- if .Values.fnbBankCredentials.trustedTopology.reference }}
+            {{- if (.Values.fnbBankCredentials | default dict).trustedTopology.reference }}
             - name: FnbApi__TrustedTopologyReference
               value: {{ .Values.fnbBankCredentials.trustedTopology.reference | quote }}
             {{- end }}
             {{- end }}
             {{- end }}
-            {{- if .Values.standardBankCredentials.enabled }}
+            {{- if (.Values.standardBankCredentials | default dict).enabled }}
             - name: Azure__KeyVault__Url
               value: {{ printf "https://%s.vault.azure.net/" .Values.standardBankCredentials.keyVaultName | quote }}
-            {{- if .Values.standardBankCredentials.managedIdentityClientId }}
+            {{- if (.Values.standardBankCredentials | default dict).managedIdentityClientId }}
             - name: StandardBankCredentials__ManagedIdentityClientId
               value: {{ .Values.standardBankCredentials.managedIdentityClientId | quote }}
             {{- end }}
@@ -394,7 +414,7 @@ spec:
                   key: StandardBankApi__BaseUrl
                   optional: true
             {{- end }}
-            {{- if .Values.standardBankCredentials.useKeyVaultCsi }}
+            {{- if (.Values.standardBankCredentials | default dict).useKeyVaultCsi }}
             - name: StandardBankApi__H2H__ClientId
               valueFrom:
                 secretKeyRef:
@@ -420,24 +440,24 @@ spec:
                   key: StandardBankApi__H2H__BaseUrl
                   optional: {{ .Values.standardBankCredentials.optional }}
             {{- end }}
-            {{- if .Values.standardBankCredentials.h2hAuthUrl }}
+            {{- if (.Values.standardBankCredentials | default dict).h2hAuthUrl }}
             - name: StandardBankApi__H2H__AuthUrl
               value: {{ .Values.standardBankCredentials.h2hAuthUrl | quote }}
             {{- end }}
-            {{- if .Values.standardBankCredentials.trustedTopology.enabled }}
+            {{- if (.Values.standardBankCredentials | default dict).trustedTopology.enabled }}
             - name: StandardBankApi__TrustedTopology
               value: "true"
-            {{- if .Values.standardBankCredentials.trustedTopology.reference }}
+            {{- if (.Values.standardBankCredentials | default dict).trustedTopology.reference }}
             - name: StandardBankApi__TrustedTopologyReference
               value: {{ .Values.standardBankCredentials.trustedTopology.reference | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.bankTopology.apNumber }}
+            {{- if (.Values.bankTopology | default dict).apNumber }}
             - name: KORENET_AP_NUMBER
               value: {{ .Values.bankTopology.apNumber | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.citibankBankCredentials.enabled }}
+            {{- if (.Values.citibankBankCredentials | default dict).enabled }}
             {{- $citiCredSecret := .Values.citibankBankCredentials.secretName }}
             {{- $citiClientIdKey := "CITIBANK_CLIENT_ID" }}
             {{- $citiClientSecretKey := "CITIBANK_CLIENT_SECRET" }}
@@ -487,7 +507,7 @@ spec:
             - name: CITIBANK_MTLS_REQUIRED
               value: "1"
             {{- end }}
-            {{- if .Values.payshapBankCredentials.enabled }}
+            {{- if (.Values.payshapBankCredentials | default dict).enabled }}
             {{- $psCredSecret := .Values.payshapBankCredentials.secretName }}
             {{- $psApiKeyKey := "PAYSHAP_API_KEY" }}
             {{- $psApiSecretKey := "PAYSHAP_API_SECRET" }}
@@ -584,7 +604,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-tenant-id
-            {{- if .Values.workloadIdentity.enabled }}
+            {{- if (.Values.workloadIdentity | default dict).enabled }}
             - name: AZURE_CLIENT_ID
               value: {{ .Values.workloadIdentity.clientId | quote }}
             - name: StandardBankCredentials__ManagedIdentityClientId
@@ -636,7 +656,7 @@ spec:
                 secretKeyRef:
                   name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: AGENT_AUTH_KEY
-            {{- if .Values.swiftGpi.enabled }}
+            {{- if (.Values.swiftGpi | default dict).enabled }}
             - name: SwiftGpi__ApiKey
               valueFrom:
                 secretKeyRef:
@@ -686,12 +706,12 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-            {{- if .Values.emergencyPayrollPairing.enabled }}
+            {{- if (.Values.emergencyPayrollPairing | default dict).enabled }}
             - name: payroll-pairing-config
               mountPath: /config/vaults
               readOnly: true
             {{- end }}
-            {{- if .Values.regionalEdgeRouting.enabled }}
+            {{- if (.Values.regionalEdgeRouting | default dict).enabled }}
             - name: regional-edge-routing-config
               mountPath: {{ .Values.regionalEdgeRouting.mountPath }}
               readOnly: true
@@ -700,11 +720,15 @@ spec:
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
-            {{- if .Values.sentinel.enabled }}
+            {{- if (.Values.paymentTruth | default dict).enabled }}
+            - name: payment-truth-store
+              mountPath: /var/lib/payment-truth
+            {{- end }}
+            {{- if (.Values.sentinel | default dict).enabled }}
             - name: sentinel-apk-storage
               mountPath: /app/wwwroot/mobile
             {{- end }}
-            {{- if .Values.clientMtls.enabled }}
+            {{- if (.Values.clientMtls | default dict).enabled }}
             - name: korenet-client-mtls
               mountPath: {{ .Values.clientMtls.mountPath }}
               readOnly: true
@@ -729,7 +753,7 @@ spec:
               mountPath: /mnt/payshap-credentials
               readOnly: true
             {{- end }}
-            {{- if .Values.vectorZuluCredentials.enabled }}
+            {{- if (.Values.vectorZuluCredentials | default dict).enabled }}
             - name: vector-zulu-credentials-store
               mountPath: /mnt/vector-zulu-credentials
               readOnly: true
@@ -746,12 +770,12 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
-        {{- if .Values.emergencyPayrollPairing.enabled }}
+        {{- if (.Values.emergencyPayrollPairing | default dict).enabled }}
         - name: payroll-pairing-config
           configMap:
             name: korenet-payroll-pairing
         {{- end }}
-        {{- if .Values.regionalEdgeRouting.enabled }}
+        {{- if (.Values.regionalEdgeRouting | default dict).enabled }}
         - name: regional-edge-routing-config
           configMap:
             name: {{ include "korenet-api.fullname" . }}-regional-edge-routing
@@ -760,16 +784,21 @@ spec:
           emptyDir: {}
         - name: var-log
           emptyDir: {}
-        {{- if .Values.sentinel.enabled }}
+        {{- if (.Values.sentinel | default dict).enabled }}
         - name: sentinel-apk-storage
-          {{- if .Values.sentinel.useEmptyDir }}
+          {{- if (.Values.sentinel | default dict).useEmptyDir }}
           emptyDir: {}
           {{- else }}
           persistentVolumeClaim:
             claimName: {{ include "korenet-api.fullname" . }}-sentinel-apk
           {{- end }}
         {{- end }}
-        {{- if .Values.clientMtls.enabled }}
+        {{- if (.Values.paymentTruth | default dict).enabled }}
+        - name: payment-truth-store
+          persistentVolumeClaim:
+            claimName: {{ include "korenet-api.fullname" . }}-payment-truth
+        {{- end }}
+        {{- if (.Values.clientMtls | default dict).enabled }}
         - name: korenet-client-mtls
           secret:
             secretName: {{ .Values.clientMtls.secretName }}
@@ -806,7 +835,7 @@ spec:
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-payshap-credentials
         {{- end }}
-        {{- if .Values.vectorZuluCredentials.enabled }}
+        {{- if (.Values.vectorZuluCredentials | default dict).enabled }}
         - name: vector-zulu-credentials-store
           csi:
             driver: secrets-store.csi.k8s.io

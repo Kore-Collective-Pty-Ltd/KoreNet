@@ -415,8 +415,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -614,7 +614,7 @@ namespace KoreNet.API.Controllers
             };
             if (!validationResult.valid)
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankBridge", validatedAt = DateTime.UtcNow.ToString("O") });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", service = "BankBridge", validatedAt = DateTime.UtcNow.ToString("O") });
         }
         /// <summary>
         /// List Supported Banks.
@@ -1830,7 +1830,7 @@ namespace KoreNet.API.Controllers
                 transactionId,
                 visible = true,
                 apoState,
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = apoState == "SPENDABLE" ? "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE" : "UNVERIFIED",
                 bankVisible = settlement.GlPosted,
                 ledgerVisible = settlement.GlPosted,
                 clientVisible = settlement.GlPosted,
@@ -1897,7 +1897,7 @@ namespace KoreNet.API.Controllers
         public void ApplyDocumentDefaults(global::Common.Fabric.Services.IKoreIdService koreIdService)
         {
             if (string.IsNullOrWhiteSpace(Uetr))
-                Uetr = koreIdService.GenerateSpecialKoreId("INT-UETR", Guid.NewGuid().ToString("N"));
+                Uetr = Guid.NewGuid().ToString("D");
             if (string.IsNullOrWhiteSpace(KoreId))
                 KoreId = "SOVEREIGN_GLOBAL";
             if (string.IsNullOrWhiteSpace(TransactionRef))

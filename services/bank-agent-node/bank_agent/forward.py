@@ -14,6 +14,8 @@ import hmac
 import json
 import logging
 import os
+import random
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
@@ -23,6 +25,41 @@ import httpx
 logger = logging.getLogger("bank-agent.forward")
 
 STATEMENT_ROUTE = "/api/v1/inward/bank-api/statement"
+
+# Forward resilience: a transient transport failure (timeout, connection
+# reset/refused, protocol drop) is retried with jittered exponential backoff
+# before the failure is surfaced. A real HTTP response — even a rejection —
+# is never retried and never hidden; the ingestor's answer stands.
+_TIMEOUT_S = float(os.environ.get("ICI_FORWARD_TIMEOUT_S", "15"))
+_ATTEMPTS = max(1, int(os.environ.get("ICI_FORWARD_ATTEMPTS", "3")))
+_BACKOFF_BASE_S = float(os.environ.get("ICI_FORWARD_BACKOFF_S", "0.75"))
+_BACKOFF_MAX_S = float(os.environ.get("ICI_FORWARD_BACKOFF_MAX_S", "8"))
+
+
+def _post_with_retry(url: str, body: bytes, headers: Dict[str, str]) -> "httpx.Response":
+    """POST with bounded retry on transient transport errors only."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, _ATTEMPTS + 1):
+        try:
+            return httpx.post(
+                url, content=body, headers=headers, timeout=_TIMEOUT_S
+            )
+        except httpx.TransportError as exc:
+            last_exc = exc
+            if attempt >= _ATTEMPTS:
+                raise
+            delay = min(
+                _BACKOFF_BASE_S * (2 ** (attempt - 1))
+                + random.uniform(0, _BACKOFF_BASE_S),
+                _BACKOFF_MAX_S,
+            )
+            logger.warning(
+                "forward attempt %d/%d failed (%s); retrying in %.2fs",
+                attempt, _ATTEMPTS, exc, delay,
+            )
+            time.sleep(delay)
+    # Unreachable — the loop returns or raises — but keeps type-checkers honest.
+    raise last_exc  # type: ignore[misc]
 
 
 def build_statement_doc(
@@ -97,15 +134,14 @@ def post_statement(
     doc = build_statement_doc(cfg_bank_key, node_id, event)
     body = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode("utf-8")
     correlation_id = str(uuid.uuid4())
-    resp = httpx.post(
+    resp = _post_with_retry(
         ingestor_url + STATEMENT_ROUTE,
-        content=body,
-        headers={
+        body,
+        {
             "Content-Type": "application/json; charset=utf-8",
             "X-Kore-Signature": sign(secret, body),
             "X-Correlation-Id": correlation_id,
         },
-        timeout=30,
     )
     return {
         "httpStatus": resp.status_code,

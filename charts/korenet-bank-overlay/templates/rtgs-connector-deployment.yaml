@@ -6,8 +6,11 @@ metadata:
   labels:
     {{- include "bank-overlays.labels" . | nindent 4 }}
     app.kubernetes.io/component: rtgs-connector
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.rtgsConnector.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.rtgsConnector.replicaCount }}
+  replicas: {{ max 2 (.Values.rtgsConnector.replicaCount | default 2) }}
   selector:
     matchLabels:
       app: {{ .Release.Name }}-rtgs-connector

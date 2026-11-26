@@ -10,6 +10,14 @@ Transaction: KORE-TXN-190526/45362728-8B8A - EUR 70M to Lloyds beneficiary.
 
 DOES NOT initiate real payment or fabricate liquidity.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -749,7 +757,7 @@ class FourOne7VaultOrchestrator:
                 "pacs002-settlement",
                 {
                     "message": PACS_STATUS_MSG,
-                    "status_code": pacs002_doc.get("groupStatus", "ACCC"),
+                    "status_code": pacs002_doc.get("groupStatus", "UNCONFIRMED_NOT_EVIDENCED"),
                     "ack_reference": f"{ack_ref}-PACS002",
                     "uetr": uetr,
                     "unified_pack_id": pack_id,
