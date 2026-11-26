@@ -599,6 +599,26 @@ def main() -> int:
     rebind_targets = {(e["namespace"], e["deployment"]) for e in LITERAL_ENV_REBINDS}
     consumers = sorted(set(discovered) | rebind_targets)
 
+    # Deployments that cannot currently reach Ready (e.g. pre-existing
+    # #7978 PG-fallout crashloopers) would fail rollout verification forever
+    # and force a full rollback of an otherwise-good rotation (observed
+    # 2026-11-25/26, corrs 4b74928b/00a02107/a6ed93df). operators may exclude
+    # them via parameters.excludeDeployments (["ns/name", ...]); excluded
+    # workloads are not restarted and not rollout-checked, and still resolve
+    # rotated values on their next natural pod start.
+    excluded_raw = params.get("excludeDeployments")
+    excluded: set = set()
+    if excluded_raw is not None:
+        if not isinstance(excluded_raw, list) or not all(
+            isinstance(x, str) for x in excluded_raw
+        ):
+            raise SystemExit(
+                "FAIL-CLOSED: parameters.excludeDeployments must be a list of 'ns/name' strings"
+            )
+        excluded = set(excluded_raw)
+    if excluded:
+        consumers = [c for c in consumers if f"{c[0]}/{c[1]}" not in excluded]
+
     approved = parse_bool(params.get("approvedExecution"))
     dry_run = parse_bool(params.get("dryRun"), default=not approved)
 
@@ -616,6 +636,7 @@ def main() -> int:
             ],
             skipped=skipped,
             consumers=[f"{ns}/{d}" for ns, d in consumers],
+            excludedDeployments=sorted(excluded),
             literalRebinds=[
                 f"{e['namespace']}/{e['deployment']}:{e['env']}"
                 for e in LITERAL_ENV_REBINDS
@@ -631,6 +652,7 @@ def main() -> int:
                 "plannedKeys": len(ops),
                 "skipped": skipped,
                 "consumers": [f"{ns}/{d}" for ns, d in consumers],
+                "excludedDeployments": sorted(excluded),
             },
         )
         return 0
@@ -702,6 +724,7 @@ def main() -> int:
                     f"{op['entry']['secret']}:{op['entry']['key']}" for op in ops
                 ],
                 "consumers": [f"{ns}/{d}" for ns, d in consumers],
+                "excludedDeployments": sorted(excluded),
                 "literalRebinds": rebound,
                 "skipped": skipped,
             },
