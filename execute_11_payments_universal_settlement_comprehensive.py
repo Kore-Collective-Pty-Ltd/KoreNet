@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -857,7 +863,7 @@ class UniversalSettlement11PaymentsWorkflow:
             "final_status": "UNCONFIRMED",
             "settlement_status": "NOT_EVIDENCED",
             "credit_confirmation": "UNCONFIRMED",
-            "available_balance": "VERIFIED",
+            "available_balance": "NOT_EVIDENCED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
             "confirmation_codes": {

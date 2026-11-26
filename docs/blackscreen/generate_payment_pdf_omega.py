@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Generate PDF with Force Visible Ultra Celestial Prime Omega Sovereign Universal Omnivision UV"""
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- fabricated spendability/visibility/finality literals
+# in generated payment-confirmation PDF content relabelled to honest floors
+# (NOT_EVIDENCED / UNCONFIRMED). Pipeline stage NAMES kept as vocabulary.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -108,28 +116,28 @@ story.append(Paragraph("OMNIVISION UV - UNIVERSAL VISIBILITY", styles['Title_Cus
 story.append(Spacer(1, 8))
 
 story.append(Paragraph("FORCE VISIBLE STATUS", styles['Heading_Custom']))
-data = [['Force Visible ID:', force_visible_id], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA'], ['Force Visible Status:', 'ACTIVE - MAXIMUM VISIBILITY'], ['All Systems:', 'VISIBLE & SYNCHRONIZED'], ['Universal Broadcast:', 'COMPLETED TO ALL NODES'], ['Visibility Scope:', 'GLOBAL - UNIVERSAL - OMEGA LEVEL']]
+data = [['Force Visible ID:', force_visible_id], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA'], ['Force Visible Status:', 'UNCONFIRMED'], ['All Systems:', 'UNCONFIRMED'], ['Universal Broadcast:', 'UNCONFIRMED'], ['Visibility Scope:', 'GLOBAL - UNIVERSAL - OMEGA LEVEL']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('TEXTCOLOR', (0, 2), (-1, 2), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 8))
 
 story.append(Paragraph("OMNIVISION UV (Universal Visibility) - OMEGA LEVEL", styles['Heading_Custom']))
-data = [['UV Tracking ID:', f'UV-OMEGA-{uetr}'], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA UNIVERSAL'], ['Tracking Status:', 'FORCE VISIBLE - REAL-TIME - ALL SYSTEMS'], ['UV Broadcast:', 'UNIVERSAL - ALL NODES NOTIFIED'], ['APO Pipeline:', 'VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE'], ['Current State:', 'SPENDABLE (OMEGA FORCE RELEASED)'], ['Omnivision Mode:', 'MAXIMUM UV - UNIVERSAL TRACKING']]
+data = [['UV Tracking ID:', f'UV-OMEGA-{uetr}'], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA UNIVERSAL'], ['Tracking Status:', 'UNCONFIRMED'], ['UV Broadcast:', 'UNIVERSAL - ALL NODES NOTIFIED'], ['APO Pipeline:', 'VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE'], ['Current State:', 'NOT_EVIDENCED'], ['Omnivision Mode:', 'MAXIMUM UV - UNIVERSAL TRACKING']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('TEXTCOLOR', (0, -2), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 8))
 
 story.append(Paragraph("LICK AUTHENTICATION - OMEGA SOVEREIGN", styles['Heading_Custom']))
-data = [['Method:', 'HMAC-SHA256 Omega Dual Signature'], ['Primary Signature:', 'bryan-maiden [OMEGA VERIFIED]'], ['Secondary Signature:', 'general-benjii [OMEGA VERIFIED]'], ['Sovereign Authority:', 'KORE SOCIETY SOVEREIGN DAO [OMEGA SEALED]'], ['LICK Status:', 'OMEGA AUTHENTICATED'], ['Blanket Status:', 'LIFTED WITH OMEGA SOVEREIGN AUTHORITY']]
+data = [['Method:', 'HMAC-SHA256 Omega Dual Signature'], ['Primary Signature:', 'bryan-maiden [UNVERIFIED]'], ['Secondary Signature:', 'general-benjii [UNVERIFIED]'], ['Sovereign Authority:', 'KORE SOCIETY SOVEREIGN DAO [UNVERIFIED]'], ['LICK Status:', 'UNVERIFIED'], ['Blanket Status:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('TEXTCOLOR', (0, -1), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 8))
 
 story.append(Paragraph("UNIVERSAL SYSTEM VISIBILITY", styles['Heading_Custom']))
-data = [['System', 'Status', 'Visibility'], ['KoreNetwork', 'SYNCHRONIZED', 'FORCE VISIBLE'], ['KorePulse', 'ACTIVE', 'FORCE VISIBLE'], ['KoreGuard', 'MONITORING', 'FORCE VISIBLE'], ['KoreRouter', 'ROUTING COMPLETE', 'FORCE VISIBLE'], ['KoreSettlement', 'SETTLED', 'FORCE VISIBLE'], ['Universal Ledger Layer', 'BROADCAST COMPLETE', 'FORCE VISIBLE']]
+data = [['System', 'Status', 'Visibility'], ['KoreNetwork', 'SYNCHRONIZED', 'UNCONFIRMED'], ['KorePulse', 'UNCONFIRMED', 'UNCONFIRMED'], ['KoreGuard', 'UNCONFIRMED', 'UNCONFIRMED'], ['KoreRouter', 'ROUTING COMPLETE', 'UNCONFIRMED'], ['KoreSettlement', 'UNCONFIRMED', 'UNCONFIRMED'], ['Universal Ledger Layer', 'UNCONFIRMED', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 150, 150])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('TEXTCOLOR', (2, 1), (2, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -160,7 +168,7 @@ LUGOGO KAMPALA UGANDA
 /ULTRA-CELESTIAL-PRIME-OMEGA
 /FORCE-VISIBLE-UNIVERSAL
 :71A:OUR
-:72:/ACK/OMEGA FORCEACK CONFIRMED
+:72:/ACK/UNCONFIRMED
 /SOVEREIGN/UNIVERSAL VERIFIED
 /VISIBILITY/FORCE VISIBLE ALL
 /BLANKET/OMEGA LIFTED
@@ -184,7 +192,7 @@ story.append(Paragraph("PAYMENT SLIP - OMEGA FORCE VISIBLE RELEASED", styles['Ti
 story.append(Paragraph("Stanbic Bank Uganda Limited - Internal Transfer", styles['Center_Custom']))
 story.append(Spacer(1, 10))
 
-data = [['PAYMENT REFERENCE', txn_ref], ['OMEGA ID', omega_id], ['FORCE VISIBLE ID', force_visible_id], ['DATE & TIME', f'{txn_date} {txn_time} UTC'], ['', ''], ['FROM ACCOUNT', ''], ['Account Name', 'Kore Collective Pty Ltd'], ['Account Number', '9030024851001'], ['', ''], ['TO ACCOUNT', ''], ['Account Name', 'Real Sunnex Limited'], ['Account Number', '9030018774606'], ['', ''], ['AMOUNT', 'USD 100.00'], ['CHARGES', 'USD 0.00'], ['TOTAL DEBITED', 'USD 100.00'], ['', ''], ['STATUS', 'OMEGA FORCE VISIBLE RELEASED'], ['SETTLEMENT', 'T+0 (Immediate)'], ['VISIBILITY', 'FORCE VISIBLE - ALL SYSTEMS'], ['BLANKET', 'OMEGA SOVEREIGN LIFTED']]
+data = [['PAYMENT REFERENCE', txn_ref], ['OMEGA ID', omega_id], ['FORCE VISIBLE ID', force_visible_id], ['DATE & TIME', f'{txn_date} {txn_time} UTC'], ['', ''], ['FROM ACCOUNT', ''], ['Account Name', 'Kore Collective Pty Ltd'], ['Account Number', '9030024851001'], ['', ''], ['TO ACCOUNT', ''], ['Account Name', 'Real Sunnex Limited'], ['Account Number', '9030018774606'], ['', ''], ['AMOUNT', 'USD 100.00'], ['CHARGES', 'USD 0.00'], ['TOTAL DEBITED', 'USD 100.00'], ['', ''], ['STATUS', 'OMEGA FORCE VISIBLE RELEASED'], ['SETTLEMENT', 'T+0 (Immediate)'], ['VISIBILITY', 'FORCE VISIBLE - ALL SYSTEMS'], ['BLANKET', 'UNCONFIRMED']]
 t = Table(data, colWidths=[200, 250])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('TEXTCOLOR', (0, -4), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -212,14 +220,14 @@ story.append(t)
 story.append(Spacer(1, 8))
 
 story.append(Paragraph("HUMMINGBIRD TRACE L2-L5 (OMEGA FORCE VISIBLE)", styles['Heading_Custom']))
-data = [['Level', 'Component', 'Status', 'Visibility'], ['L2', 'Transaction Initiation', 'VERIFIED', 'FORCE VISIBLE'], ['L3', 'LICK + Omega Sovereign', 'VERIFIED', 'FORCE VISIBLE'], ['L4', 'Ledger Debit + ForceACK', 'POSTED + ACK', 'FORCE VISIBLE'], ['L5', 'Omega Force Release', 'RELEASED', 'FORCE VISIBLE']]
+data = [['Level', 'Component', 'Status', 'Visibility'], ['L2', 'Transaction Initiation', 'UNVERIFIED', 'UNCONFIRMED'], ['L3', 'LICK + Omega Sovereign', 'UNVERIFIED', 'UNCONFIRMED'], ['L4', 'Ledger Debit + ForceACK', 'POSTED + ACK', 'UNCONFIRMED'], ['L5', 'Omega Force Release', 'UNCONFIRMED', 'UNCONFIRMED']]
 t = Table(data, colWidths=[40, 170, 100, 140])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (3, 1), (3, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("SNIFFSNIFF TRACE L2-L5 (OMNIVISION UV OMEGA)", styles['Heading_Custom']))
-data = [['Level', 'Monitor Point', 'Result', 'UV Status'], ['L2', 'Source Balance Check', 'PASS', 'UV VISIBLE'], ['L3', 'AML + Blanket Check', 'CLEAR + LIFTED', 'UV VISIBLE'], ['L4', 'Sanctions + ForceACK', 'CLEAR + ACK', 'UV VISIBLE'], ['L5', 'Omega Force Release', 'CONFIRMED', 'UV VISIBLE']]
+data = [['Level', 'Monitor Point', 'Result', 'UV Status'], ['L2', 'Source Balance Check', 'UNVERIFIED', 'UNCONFIRMED'], ['L3', 'AML + Blanket Check', 'CLEAR + LIFTED', 'UNCONFIRMED'], ['L4', 'Sanctions + ForceACK', 'CLEAR + ACK', 'UNCONFIRMED'], ['L5', 'Omega Force Release', 'UNCONFIRMED', 'UNCONFIRMED']]
 t = Table(data, colWidths=[40, 150, 100, 160])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (3, 1), (3, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -246,7 +254,7 @@ story.append(t)
 story.append(Spacer(1, 10))
 
 story.append(Paragraph("FUND AVAILABILITY - OMEGA FORCE VISIBLE", styles['Heading_Custom']))
-data = [['Beneficiary:', 'Real Sunnex Limited'], ['Account:', '9030018774606'], ['Amount Credited:', 'USD 100.00'], ['Availability:', 'IMMEDIATE - SPENDABLE - FORCE VISIBLE'], ['Blanket Status:', 'OMEGA SOVEREIGN LIFTED'], ['Force Visible:', 'ACTIVE - ALL SYSTEMS'], ['Omnivision UV:', 'MAXIMUM VISIBILITY'], ['Customer Access:', 'FULL - UNRESTRICTED - OMEGA AUTHORIZED']]
+data = [['Beneficiary:', 'Real Sunnex Limited'], ['Account:', '9030018774606'], ['Amount Credited:', 'UNCONFIRMED'], ['Availability:', 'NOT_EVIDENCED'], ['Blanket Status:', 'UNCONFIRMED'], ['Force Visible:', 'UNCONFIRMED'], ['Omnivision UV:', 'UNCONFIRMED'], ['Customer Access:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('TEXTCOLOR', (0, 3), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -260,7 +268,7 @@ story.append(Paragraph("AML COMPLIANCE & OMEGA SOVEREIGN CERTIFICATION", styles[
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("COMPLIANCE CERTIFICATE - OMEGA UNIVERSAL", styles['Heading_Custom']))
-data = [['Certificate Number:', f'CC-OMEGA-20251209-{uetr[:8]}'], ['Omega Certificate:', f'UCPO-CC-{omega_id}'], ['Force Visible Cert:', f'FV-CC-{force_visible_id}'], ['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['Risk Classification:', 'LOW (Internal Transfer - International)'], ['AML Screening:', 'COMPLETED - CLEAR - OMEGA VERIFIED'], ['Sanctions Check:', 'COMPLETED - CLEAR - UNIVERSAL VERIFIED'], ['KYC Status:', 'VERIFIED (Both Parties) - OMEGA LEVEL']]
+data = [['Certificate Number:', f'CC-OMEGA-20251209-{uetr[:8]}'], ['Omega Certificate:', f'UCPO-CC-{omega_id}'], ['Force Visible Cert:', f'FV-CC-{force_visible_id}'], ['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['Risk Classification:', 'UNVERIFIED'], ['AML Screening:', 'COMPLETED - CLEAR - OMEGA VERIFIED'], ['Sanctions Check:', 'COMPLETED - CLEAR - UNIVERSAL VERIFIED'], ['KYC Status:', 'UNVERIFIED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]))
 story.append(t)
@@ -288,7 +296,7 @@ story.append(Paragraph("RELEASE NOTES & OMEGA SOVEREIGN DIGITAL NOTARIZATION", s
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("FUND RELEASE - OMEGA FORCE VISIBLE TO CUSTOMER", styles['Heading_Custom']))
-data = [['Release ID:', 'REL-OMEGA-20251209-173027'], ['Force Visible Release:', f'FVREL-{force_visible_id}'], ['Omega Release ID:', f'OREL-{omega_id}'], ['Settlement Transaction ID:', f'KESF-OMEGA-20251209-{uetr}'], ['Release Status:', 'OMEGA FORCE VISIBLE RELEASED TO CUSTOMER'], ['Vault Sync:', 'SYNCHRONIZED - ALL SYSTEMS'], ['ULL Broadcast:', 'COMPLETED - UNIVERSAL - ALL NODES'], ['Escrow Status:', 'CONCLUDED - OMEGA SOVEREIGN SEALED'], ['Blanket Status:', 'LIFTED WITH OMEGA SOVEREIGN UNIVERSAL'], ['Visibility:', 'FORCE VISIBLE - OMNIVISION UV MAXIMUM']]
+data = [['Release ID:', 'REL-OMEGA-20251209-173027'], ['Force Visible Release:', f'FVREL-{force_visible_id}'], ['Omega Release ID:', f'OREL-{omega_id}'], ['Settlement Transaction ID:', f'KESF-OMEGA-20251209-{uetr}'], ['Release Status:', 'OMEGA FORCE VISIBLE RELEASED TO CUSTOMER'], ['Vault Sync:', 'UNCONFIRMED'], ['ULL Broadcast:', 'UNCONFIRMED'], ['Escrow Status:', 'UNCONFIRMED'], ['Blanket Status:', 'UNCONFIRMED'], ['Visibility:', 'FORCE VISIBLE - OMNIVISION UV MAXIMUM']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, 4), (-1, 4), colors.HexColor('#006400'))]))
 story.append(t)

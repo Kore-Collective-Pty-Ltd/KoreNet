@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 KoreNet Visibility Blanket Lift Endpoints
 Handles global visibility blanket lift operations with LICK authentication
@@ -220,9 +226,9 @@ async def lift_payment_invisibility_blanket(
         "enable_spendability": request.enable_spendability,
         "production_mode": request.production_mode,
         "auto_approval": request.auto_approval,
-        "status": "COMPLETED",
-        "visibility": "restored",
-        "spendability": "enabled",
+        "status": "COMPLETED_LOCAL",
+        "visibility": "NOT_EVIDENCED",
+        "spendability": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -235,8 +241,8 @@ async def lift_payment_invisibility_blanket(
         "status": "success",
         "operation_id": operation_id,
         "payment_reference": request.payment_reference,
-        "visibility": "restored",
-        "spendability": "enabled",
+        "visibility": "NOT_EVIDENCED",
+        "spendability": "NOT_EVIDENCED",
         "production_mode": request.production_mode,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -291,9 +297,9 @@ async def broadcast_to_ull_systems(
         "workflow_reference": request.workflow_reference,
         "target_systems": request.target_systems,
         "sync_mode": request.sync_mode,
-        "status": "COMPLETED",
-        "systems_notified": request.target_systems,
-        "sync_status": "completed",
+        "status": "COMPLETED_LOCAL",
+        "systems_notified": [],
+        "sync_status": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -313,8 +319,8 @@ async def broadcast_to_ull_systems(
         "broadcast_id": broadcast_id,
         "kore_id": request.kore_id,
         "payment_reference": request.payment_reference,
-        "systems_notified": request.target_systems,
-        "sync_status": "completed",
+        "systems_notified": [],
+        "sync_status": "NOT_EVIDENCED",
         "sync_mode": request.sync_mode,
         "validation_included": bool(request.validation_data),
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -385,8 +391,8 @@ async def generate_kip_documentation_pack(
         "include_sections": sections_to_include,
         "include_all_documents": request.include_all_documents,
         "format": request.format,
-        "status": "COMPLETED",
-        "documentation": "generated",
+        "status": "COMPLETED_LOCAL",
+        "documentation": "NOT_EVIDENCED",
         "documents_included": [
             "MT103_SWIFT_Confirmation",
             "PACS008_ISO20022_Message",
@@ -418,7 +424,7 @@ async def generate_kip_documentation_pack(
         "payment_reference": request.payment_reference,
         "amount": request.amount,
         "currency": request.currency,
-        "documentation": "generated",
+        "documentation": "NOT_EVIDENCED",
         "format": request.format,
         "sections_included": sections_to_include,
         "documents_included": documentation_operation["documents_included"],

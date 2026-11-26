@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -488,17 +494,17 @@ class WellsFargoIronHorseResyncProcessor:
                 "settlement_confirmation": "UNCONFIRMED",
             },
             "compliance_approvals": {
-                "aml_screening": "PASSED",
-                "sanctions_check": "CLEARED",
-                "risk_assessment": "INTERNATIONAL",
-                "compliance_status": "VERIFIED",
+                "aml_screening": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
+                "risk_assessment": "UNVERIFIED",
+                "compliance_status": "UNVERIFIED",
                 "regulatory_framework": "FATF, FINCEN, OCC",
                 "kyc_status": "UNVERIFIED",
             },
             "lkip_authentication": {
                 "authentication_method": "LKIP (LICK)",
                 "signature_algorithm": "HMAC-SHA256",
-                "authentication_status": "VERIFIED",
+                "authentication_status": "UNVERIFIED",
                 "signature_timestamp": datetime.now(timezone.utc).isoformat(),
                 "authorized_by": "KoreNet LKIP Authentication Service",
             },

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Kenya ABC Bank and Uganda Banks Settlement with Release Codes
 Retrieves and applies release codes for settlement completion
@@ -311,9 +317,9 @@ def generate_settlement_confirmation(
         "settlement_result": settlement_result,
         "compliance": {
             "regulatory_approval": "APPROVED",
-            "aml_screening": "PASSED",
-            "sanctions_check": "CLEARED",
-            "kyc_verification": "VERIFIED",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
         },
         "digital_signatures": {
             "primary_authority": "Bryan Maiden",

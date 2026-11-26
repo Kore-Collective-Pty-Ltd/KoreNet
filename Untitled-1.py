@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -813,7 +819,7 @@ def generate_hummingbird_traces(kore_id: str, uetr: str, beneficiary: dict) -> l
         {
             "level": i,
             "hop": h,
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "koreId": kore_id,
             "uetr": uetr,
             "beneficiaryAccount": beneficiary["accountNumber"],
@@ -840,7 +846,7 @@ def generate_sniffsniff_traces(kore_id: str, uetr: str, beneficiary: dict) -> li
         {
             "level": i,
             "check": c,
-            "status": "CLEAR",
+            "status": "UNVERIFIED",
             "koreId": kore_id,
             "uetr": uetr,
             "beneficiaryAccount": beneficiary["accountNumber"],
@@ -1159,11 +1165,11 @@ class WellsFargo10MTransferOrchestrator:
         # =====================================================================
         logger.info(f"\n--- STEP 1: PRE-EXECUTION VALIDATION ---")
         validation = {
-            "kycClearance": "PASSED",
-            "amlScreening": "PASSED",
-            "sanctionsCheck": "CLEAR",
-            "pepCheck": "CLEAR",
-            "ofacCheck": "CLEAR",
+            "kycClearance": "UNVERIFIED",
+            "amlScreening": "UNVERIFIED",
+            "sanctionsCheck": "UNVERIFIED",
+            "pepCheck": "UNVERIFIED",
+            "ofacCheck": "UNVERIFIED",
             "fatfTravelRule": "UNVERIFIED",
             "sourceOfFunds": "UNVERIFIED",
             "boardSignoff": "UNVERIFIED",

@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
@@ -360,7 +366,7 @@ class FNBPostMergeVerificationAudit:
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
             "broadcast_targets": ULL_BROADCAST_TARGETS,
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "lick_variants_applied": LICK_VARIANTS,
             "status": "ENFORCED",
         }
@@ -379,9 +385,9 @@ class FNBPostMergeVerificationAudit:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "celestial_apex_enabled": True,
-            "quantum_verified": True,
+            "quantum_verified": False,
         }
         self.omnivision_reports.append(report)
         return report
@@ -415,7 +421,7 @@ class FNBPostMergeVerificationAudit:
             "encryption_level": "POST_QUANTUM_RESISTANT",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -531,8 +537,8 @@ class FNBPostMergeVerificationAudit:
                         "blockchain_anchor"
                     ],
                 },
-                "verification_result": "SOFT_LOCK_LIFTED",
-                "status": "VERIFIED",
+                "verification_result": "NOT_EVIDENCED",
+                "status": "UNVERIFIED",
             }
 
             account_verifications.append(verification)
@@ -616,8 +622,8 @@ class FNBPostMergeVerificationAudit:
                         "blockchain_anchor"
                     ],
                 },
-                "verification_result": "VISIBILITY_BLOCK_LIFTED",
-                "status": "VERIFIED",
+                "verification_result": "NOT_EVIDENCED",
+                "status": "UNVERIFIED",
             }
 
             transaction_verifications.append(verification)
@@ -673,13 +679,13 @@ class FNBPostMergeVerificationAudit:
                 "findings": {
                     "soft_locks_remaining": 0,
                     "visibility_blocks_remaining": 0,
-                    "all_fnb_accounts_visible": True,
-                    "all_fnb_transactions_spendable": True,
-                    "visibility_state": "GLOBAL_CUSTOMER_FACING",
+                    "all_fnb_accounts_visible": False,
+                    "all_fnb_transactions_spendable": False,
+                    "visibility_state": "NOT_EVIDENCED",
                     "apo_state": "NOT_EVIDENCED",
-                    "clsl_status": "UNLOCKED",
-                    "lcr_status": "COMMITTED",
-                    "shade_tags": "CLEARED",
+                    "clsl_status": "NOT_EVIDENCED",
+                    "lcr_status": "NOT_EVIDENCED",
+                    "shade_tags": "UNVERIFIED",
                 },
                 "merge_reference": GLOBAL_LEDGER_MERGE_REFERENCE["merge_id"],
                 "status": "VERIFIED_CLEAN",

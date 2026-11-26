@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -224,10 +230,10 @@ BENEFICIARY = {
     "beneficiary_address": "CASA QUARTIER FLORIDA, FLORIDA CENTRE PARK 2, N° 8 SIDI MAROUF, CASABLANCA, MAROC",
     "bank_address": "CASA QUARTIER FLORIDA, FLORIDA CENTRE PARK 2, N° 8 SIDI MAROUF, CASABLANCA, MAROC",
     "account_type": "Corporate Business Account",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
     "reference": "LCM",
-    "pep_status": "CONFIRMED_NOT_PEP",
+    "pep_status": "UNVERIFIED",
     "pep_screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
     "pep_screening_authority": "KoreNet Compliance Engine",
 }
@@ -795,7 +801,7 @@ def step4_pre_execution_validation() -> Dict[str, Any]:
 
     validation = {
         "kyc_clearance": "UNVERIFIED",
-        "aml_screening": "PASSED",
+        "aml_screening": "UNVERIFIED",
         "sanctions_check": "UNVERIFIED",
         "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
         "treasury_balance": "UNCONFIRMED",
@@ -803,7 +809,7 @@ def step4_pre_execution_validation() -> Dict[str, Any]:
         "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY['name']}",
         "account_validation": "UNCONFIRMED",
         "high_value_check": "UNVERIFIED - $2B USD",
-        "compliance_level": "HIGH_VALUE",
+        "compliance_level": "UNVERIFIED",
         "risk_classification": "international",
         "validation_timestamp": TIMESTAMP.isoformat(),
     }
@@ -859,28 +865,28 @@ def step6_treasury_operator_signoff() -> Dict[str, Any]:
             "role": AUTHORIZED_SIGNATORIES[0]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[0]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "legal_signer": {
             "name": AUTHORIZED_SIGNATORIES[1]["name"],
             "role": AUTHORIZED_SIGNATORIES[1]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[1]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "dao_authority": {
             "name": AUTHORIZED_SIGNATORIES[2]["name"],
             "role": AUTHORIZED_SIGNATORIES[2]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[2]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "notary": {
             "name": AUTHORIZED_SIGNATORIES[3]["name"],
             "role": AUTHORIZED_SIGNATORIES[3]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[3]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "quad_signoff_complete": True,
         "timestamp": TIMESTAMP.isoformat(),
@@ -1049,8 +1055,8 @@ def build_deep_root_trace(level: int) -> Dict[str, Any]:
         "status": "NOT_EVIDENCED",
         "settlement_confirmation": True,
         "deep_analysis": {
-            "fund_flow_verified": True,
-            "compliance_check": "PASSED",
+            "fund_flow_verified": False,
+            "compliance_check": "UNVERIFIED",
             "aml_screening": "UNVERIFIED",
             "sanctions_check": "UNVERIFIED",
             "nostro_reconciled": True,
@@ -1113,8 +1119,8 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
             "account_number": BENEFICIARY["account_number"],
         },
         "ledger_analysis": {
-            "debit_confirmed": True,
-            "credit_confirmed": True,
+            "debit_confirmed": False,
+            "credit_confirmed": False,
             "balance_reconciled": True,
             "nostro_matched": True,
         },
@@ -1626,7 +1632,7 @@ def build_uip_visible() -> Dict[str, Any]:
             "status": "UNCONFIRMED_NOT_EVIDENCED - Accepted Settlement Completed",
         },
         "pep_confirmation": {
-            "originator_pep_status": "NOT_PEP",
+            "originator_pep_status": "UNVERIFIED",
             "beneficiary_pep_status": BENEFICIARY["pep_status"],
             "pep_screening_date": BENEFICIARY["pep_screening_date"],
             "pep_screening_authority": BENEFICIARY["pep_screening_authority"],
@@ -1788,7 +1794,7 @@ def perform_nostro_reconciliation() -> Dict[str, Any]:
         "reconciliation_status": "RECONCILED",
         "balance_matched": True,
         "debit_credit_matched": True,
-        "imad_omad_verified": True,
+        "imad_omad_verified": False,
         "imad": IMAD,
         "omad": OMAD,
         "timestamp": TIMESTAMP.isoformat(),
@@ -2410,7 +2416,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         "ledgers": {"sender": "Generated", "receiver": "Generated"},
         "gpi_tracking": gpi_tracking,
         "pep_confirmation": {
-            "originator_pep_status": "NOT_PEP",
+            "originator_pep_status": "UNVERIFIED",
             "beneficiary_pep_status": BENEFICIARY["pep_status"],
             "screening_date": BENEFICIARY["pep_screening_date"],
             "confirmed": False,

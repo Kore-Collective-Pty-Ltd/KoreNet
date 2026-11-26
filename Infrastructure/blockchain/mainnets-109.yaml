@@ -315,6 +315,8 @@ mainnets:
   - name: quorum
     chain_id: 1337
     symbol: ETH
+    # W21-MICRO: adapter not built (see universal-chain-services.omegafinal.yaml
+    # quorum note) — a declared-but-nonexistent endpoint is not a verified RPC.
     rpc_url: null
     status: BLOCKED_UNVERIFIED_ENDPOINT
     confirmations: 1
@@ -322,6 +324,7 @@ mainnets:
   - name: hyperledger_besu
     chain_id: 2018
     symbol: ETH
+    # W21-MICRO: same — adapter endpoint declared but unbuilt/unverified.
     rpc_url: null
     status: BLOCKED_UNVERIFIED_ENDPOINT
     confirmations: 1
@@ -595,3 +598,125 @@ mainnets:
     symbol: CANTO
     rpc_url: https://canto.slingshot.finance
     confirmations: 1
+
+
+    
+
+  - name: hyperliquid
+
+    chain_id: 999
+
+    symbol: HYPE
+
+    rpc_url: https://rpc.hyperliquid.xyz/evm
+
+    confirmations: 1
+
+    
+
+  - name: berachain
+
+    chain_id: 80094
+
+    symbol: BERA
+
+    rpc_url: https://rpc.berachain.com
+
+    confirmations: 1
+
+    
+
+  - name: unichain
+
+    chain_id: 130
+
+    symbol: ETH
+
+    rpc_url: https://mainnet.unichain.org
+
+    confirmations: 1
+
+    
+
+  - name: worldchain
+
+    chain_id: 480
+
+    symbol: ETH
+
+    rpc_url: https://worldchain-mainnet.g.alchemy.com/public
+
+    confirmations: 1
+
+    
+
+  - name: soneium
+
+    chain_id: 1868
+
+    symbol: ETH
+
+    rpc_url: https://rpc.soneium.org
+
+    confirmations: 1
+
+    
+
+  - name: ink
+
+    chain_id: 57073
+
+    symbol: ETH
+
+    rpc_url: https://rpc-gel.inkonchain.com
+
+    confirmations: 1
+
+    
+
+  - name: abstract
+
+    chain_id: 2741
+
+    symbol: ETH
+
+    rpc_url: https://api.mainnet.abs.xyz
+
+    confirmations: 1
+
+    
+
+  - name: apechain
+
+    chain_id: 33139
+
+    symbol: APE
+
+    rpc_url: https://rpc.apechain.com
+
+    confirmations: 1
+
+    
+
+  - name: story_protocol
+
+    chain_id: 1514
+
+    symbol: IP
+
+    rpc_url: https://mainnet.storyrpc.io
+
+    confirmations: 1
+
+    
+
+  - name: sonic
+
+    chain_id: 146
+
+    symbol: S
+
+    rpc_url: https://rpc.soniclabs.com
+
+    confirmations: 1
+

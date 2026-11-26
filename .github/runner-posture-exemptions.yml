@@ -139,3 +139,24 @@ exemptions:
       without that evidence, so the known-good runner is restored rather than a
       cause guessed at. Return to the GitHub-hosted default once the capacity
       limit is identified and addressed.
+
+  - file: .github/workflows/universal-node-mesh-omegafinal.yml
+    job: validate
+    reason: >-
+      Contract-required 2026-11-07 (restored by W21-MICRO 2026-11-24):
+      tests/test_universal_node_mesh_omegafinal.py asserts this workflow pins
+      runs-on: [self-hosted, linux, x64] for both jobs (validate,
+      build-candidates). The mesh build performs multi-GB ACR context packaging
+      (git archive of the full tree) that exceeds GitHub-hosted runner
+      disk/time limits; self-hosted runners carry the required capacity.
+      Build-only workflow: no deploy, kubectl, helm, or az aks mutation.
+
+  - file: .github/workflows/universal-node-mesh-omegafinal.yml
+    job: build-candidates
+    reason: >-
+      Contract-required 2026-11-07 (restored by W21-MICRO 2026-11-24): paired
+      with the validate job exemption. build-candidates packages git-archive
+      contexts and drives `az acr build` waits for universal-core/node/validator
+      and korebtc-node images; requires self-hosted runner capacity.
+      Dispatch-gated (workflow_dispatch only), environment-scoped, and produces
+      build receipts only - no cluster mutation.

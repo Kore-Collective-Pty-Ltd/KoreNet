@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -970,7 +976,7 @@ def step9_monitor_bank_confirmation() -> Dict[str, Any]:
         "beneficiary_name": BENEFICIARY["name"],
         "amount_credited": AMOUNT_USD,
         "currency": CURRENCY,
-        "available_balance": "UPDATED",
+        "available_balance": "NOT_EVIDENCED",
         "internal_transfer_confirmation": True,
     }
 

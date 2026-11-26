@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 $600M USD T+0 Transfer - JPM Treasury to Groth Law Firm IOLTA
 JPMorgan Chase Bank, N.A. - Escrow Attorney Settlement with Final Pack PDF
@@ -434,7 +441,7 @@ class JPMGrothIOLTATransfer:
                 "status": "LOCALLY_DECLARED",
                 # W10: no KYC verification was performed — declared fields
                 # must not read as verified facts.
-                "verification_level": "DECLARED",
+                "verification_level": "UNVERIFIED",
                 "last_verified": None,
                 "risk_rating": "UNVERIFIED",
             },
@@ -2422,7 +2429,7 @@ T+0 FEDWIRE SETTLEMENT
         doc_data["compliance"] = results["phase2_compliance"]
         results["phase13_documentation"] = {
             "mt103_generated": True,
-            "pacs008_generated": True,
+            "pacs008_generated": False,
             "traces_generated": True,
         }
 
