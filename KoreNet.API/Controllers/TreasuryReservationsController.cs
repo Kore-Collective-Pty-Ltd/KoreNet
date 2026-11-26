@@ -10,7 +10,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TreasuryReservationsController> _logger;
-
         public TreasuryReservationsController(
             ITreasuryReservationService reservationService,
             ILogger<TreasuryReservationsController> logger,
@@ -34,7 +32,6 @@ namespace KoreNet.API.Controllers
             _reservationService = reservationService;
             _logger             = logger;
         }
-
         // ── NEW TWO-PHASE API ────────────────────────────────────────────────────
         /// <summary>
         /// Phase 1 – Prepare (lock funds).
@@ -52,11 +49,9 @@ namespace KoreNet.API.Controllers
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-
             var correlationId = request.CorrelationId
                 ?? HttpContext.Request.Headers["X-Correlation-ID"].ToString()
                 ?? Guid.NewGuid().ToString("N");
-
             // Defensive early-abort: 'request' field is required and must be non-empty
             if (string.IsNullOrWhiteSpace(request.Request))
             {
@@ -69,7 +64,6 @@ namespace KoreNet.API.Controllers
                     "Expected payload shape: { \"request\": \"<non-empty string>\", \"Metadata\": \"<stringified JSON>\" }",
                     null, correlationId));
             }
-
             // Defensive early-abort: 'Metadata' when provided must be a JSON-stringified string, not a raw JSON object
             if (!string.IsNullOrWhiteSpace(request.Metadata))
             {
@@ -89,7 +83,6 @@ namespace KoreNet.API.Controllers
                         null, correlationId));
                 }
             }
-
             var cmd = new PrepareReservationCommand(
                 VaultId        : request.VaultId,
                 Currency       : request.Currency,
@@ -103,12 +96,10 @@ namespace KoreNet.API.Controllers
                 Purpose        : request.Purpose,
                 InitiatedBy    : User.Identity?.Name ?? "system"
             );
-
             try
             {
                 var result = await _reservationService.PrepareReservationAsync(cmd, ct);
                 var r      = result.Reservation;
-
                 return Ok(new PrepareReservationHttpResponse
                 {
                     ReservationId = r.ReservationId,
@@ -222,7 +213,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred.", reservationId, correlationId));
             }
         }
-
         // ── READ ─────────────────────────────────────────────────────────────────
         /// <summary>Get a reservation by ID.</summary>
         [HttpGet("{reservationId}")]
@@ -233,7 +223,6 @@ namespace KoreNet.API.Controllers
                 return NotFound(ErrorResponse("RESERVATION_NOT_FOUND", $"Reservation '{reservationId}' not found.", reservationId, null));
             return Ok(reservation);
         }
-
         // ── LEGACY ENDPOINTS (kept for backward compat) ──────────────────────────
         /// <summary>Legacy create endpoint. Use /prepare for new integrations.</summary>
         [HttpPost]
@@ -270,7 +259,6 @@ namespace KoreNet.API.Controllers
                     : Conflict(new { reasonCode = ex.ReasonCode, error = ex.Message });
             }
         }
-
         // ── HEALTH / OPS ──────────────────────────────────────────────────────────
         [HttpGet("health")]
         [AllowAnonymous]
@@ -319,10 +307,11 @@ namespace KoreNet.API.Controllers
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
             return Ok(new
             {
-                visible = true,
+                visible = false,
+                externalBankEvidenceVerified = false,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "UNVERIFIED",
-                pipeline = "UNVERIFIED",
+                apoState = "PENDING_BANK_EVIDENCE",
+                pipeline = "VERIFY_OWNER_AND_BANK_EVIDENCE_BEFORE_DISPLAY",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -339,9 +328,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
         // ── HELPERS ───────────────────────────────────────────────────────────────
-
         private static ReservationErrorResponse ErrorResponse(
             string reasonCode, string message, string? reservationId, string? correlationId)
             => new()
@@ -353,9 +340,7 @@ namespace KoreNet.API.Controllers
                 Timestamp     = DateTime.UtcNow.ToString("O"),
             };
     }
-
     // ── Legacy request DTO ────────────────────────────────────────────────────────
-
     public class CreateReservationRequest
     {
         public string   VaultId   { get; set; } = string.Empty;

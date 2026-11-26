@@ -1,0 +1,2049 @@
+{
+  "schema": "korenet.supernode-production-validation/v1",
+  "registry": "config/supernodes/supernode-registry.v1.yaml",
+  "matrix": "config/supernodes/certification-matrix.v1.json",
+  "liveEvidenceObservedAt": "2026-11-22T21:20:07Z",
+  "verdict": "NOT_PRODUCTION_CERTIFIED",
+  "summary": {
+    "nodes": 32,
+    "certification": {
+      "NOT_CERTIFIED": 32
+    },
+    "endToEnd": {
+      "N/A": 23,
+      "PASS": 9
+    },
+    "institutionalAcceptance": {
+      "BLOCKED": 32
+    },
+    "securityFailures": 0,
+    "registryDrift": 1
+  },
+  "checks": [
+    {
+      "check": "REGISTRY-VALID",
+      "result": "PASS",
+      "detail": "registry passes the fail-closed validator"
+    },
+    {
+      "check": "MATRIX-CURRENT",
+      "result": "PASS",
+      "detail": "config/supernodes/certification-matrix.v1.json matches the registry"
+    },
+    {
+      "check": "LIVE-PROBE-SCOPE",
+      "result": "PASS",
+      "detail": "GET-only probes of registry hosts, observed 2026-11-22T21:20:07Z"
+    }
+  ],
+  "hardFailures": [],
+  "nodes": [
+    {
+      "id": "SN-BANK-ZA-FNB",
+      "displayName": "First National Bank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "BANK_EVIDENCE_PARTIAL",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "FNB",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-INVESTEC",
+      "displayName": "Investec",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "EXTERNALLY_BLOCKED",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Investec",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-STANDARDBANK",
+      "displayName": "Standard Bank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "EXTERNALLY_BLOCKED",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Standard Bank access admin",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-US-CITI",
+      "displayName": "Citibank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "BANK_CHANNEL_PENDING",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Citibank onboarding",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-ABSA",
+      "displayName": "Absa",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_PARTIAL",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Absa",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-CAPITEC",
+      "displayName": "Capitec",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_PARTIAL",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Capitec",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-CAPITEC-BUSINESS",
+      "displayName": "Capitec Business",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_PARTIAL",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Capitec",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-NEDBANK",
+      "displayName": "Nedbank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Nedbank",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-AFRICANBANK",
+      "displayName": "African Bank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "African Bank",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-BIDVEST",
+      "displayName": "Bidvest Bank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Bidvest Bank",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-ITHALA",
+      "displayName": "Ithala",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Ithala",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-TYMEBANK",
+      "displayName": "TymeBank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "TymeBank",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-ZA-BANKZERO",
+      "displayName": "Bank Zero",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Bank Zero",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-SK-CSOB",
+      "displayName": "ČSOB Slovakia",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-GOVERNANCE-EMBEDDED",
+          "result": "PASS",
+          "detail": ".github/agents/csob-sk-bank.agent.md embeds the owner governance block (AGENTS.md: governance must travel with the agent)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "ČSOB",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-LU-EFG",
+      "displayName": "EFG Bank (Luxembourg)",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-GOVERNANCE-EMBEDDED",
+          "result": "PASS",
+          "detail": ".github/agents/efg-lu-bank.agent.md embeds the owner governance block (AGENTS.md: governance must travel with the agent)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "EFG Bank",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-BANK-BH-SGBD",
+      "displayName": "Singapore Gulf Bank",
+      "category": "INSTITUTIONAL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "bank channel is outbound from KoreNet; validated only by bank-authored or connector evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-GOVERNANCE-EMBEDDED",
+          "result": "PASS",
+          "detail": ".github/agents/sgbd-bh-bank.agent.md embeds the owner governance block (AGENTS.md: governance must travel with the agent)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Singapore Gulf Bank",
+        "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Banking",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-CORE-KOREID",
+      "displayName": "KoreID",
+      "category": "SECURITY_COMPLIANCE",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 403, /health 200, /healthz 200",
+        "hosts": {
+          "koreid.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 403, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "identityIssue routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-CORE-OMNIVIEW",
+      "displayName": "OmniView",
+      "category": "OBSERVER",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 404, /health 200, /healthz 404",
+        "hosts": {
+          "omniview.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/health"
+            ],
+            "statuses": "/ 404, /health 200, /healthz 404",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-CORE-SENTINEL",
+      "displayName": "Sentinel",
+      "category": "SECURITY_COMPLIANCE",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "no public host declared; needs in-cluster validation evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-GOVERNANCE-EMBEDDED",
+          "result": "PASS",
+          "detail": ".github/agents/sentinel.agent.md embeds the owner governance block (AGENTS.md: governance must travel with the agent)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-CORE-KOREORACLE",
+      "displayName": "KoreOracle",
+      "category": "OBSERVER",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 403, /health 200, /healthz 200",
+        "hosts": {
+          "koreoracle.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 403, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-CHAIN-KORECHAIN",
+      "displayName": "KoreChain (Genesis 7777)",
+      "category": "BLOCKCHAIN",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 201, /health 404, /healthz 404",
+        "hosts": {
+          "rpc.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/"
+            ],
+            "statuses": "/ 201, /health 404, /healthz 404",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-TREASURY-KOREVAULTS",
+      "displayName": "KoreVaults",
+      "category": "TREASURY",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 302, /health 200, /healthz 200",
+        "hosts": {
+          "vaults.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 302, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: vaultWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "vaultWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-SETTLE-PCF",
+      "displayName": "Payment Confirmation Fabric",
+      "category": "SETTLEMENT",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "no public host declared; needs in-cluster validation evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "only gated financial capabilities: ledgerWrite=WRITE_GATED"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "ledgerWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Settlement",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-CORE-OMEGAPRIME",
+      "displayName": "OmegaPrime continuity kernel",
+      "category": "GLOBAL_SOVEREIGN",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "no public host declared; needs in-cluster validation evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-CORE-KOREMESH",
+      "displayName": "KoreMesh",
+      "category": "GLOBAL_SOVEREIGN",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "no public host declared; needs in-cluster validation evidence"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-GOVERNANCE-EMBEDDED",
+          "result": "PASS",
+          "detail": ".github/agents/koremesh.agent.md embeds the owner governance block (AGENTS.md: governance must travel with the agent)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-AI-BENJII-PRIME",
+      "displayName": "Benjii Prime (internal orchestrator)",
+      "category": "AI_FEDERATION",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 200, /health 200, /healthz 200",
+        "hosts": {
+          "benjii-prime.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/",
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 200, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          },
+          "benjiiprime.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/",
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 200, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "orchestration routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-GOVERNANCE-EMBEDDED",
+          "result": "PASS",
+          "detail": ".github/agents/benjii-prime.agent.md embeds the owner governance block (AGENTS.md: governance must travel with the agent)"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Federation",
+        "Services",
+        "Data",
+        "Events",
+        "AI",
+        "Memory",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-AI-BENJII-MIRROR",
+      "displayName": "Benjii Mirror",
+      "category": "AI_FEDERATION",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "UNCLAIMED",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 200, /health 200, /healthz 200",
+        "hosts": {
+          "benjiimirror.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/",
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 200, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Identity",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Federation",
+        "Services",
+        "Data",
+        "Events",
+        "AI",
+        "Memory",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": "registry says UNCLAIMED but benjiimirror.korenet.cloud now answers ['/', '/health', '/healthz'] distinctly from the control host"
+    },
+    {
+      "id": "SN-AI-INSPECTOR-GADGET",
+      "displayName": "Inspector Gadget",
+      "category": "SECURITY_COMPLIANCE",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 200, /health 200, /healthz 200",
+        "hosts": {
+          "gadget.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/",
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 200, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-GOVERNANCE-EMBEDDED",
+          "result": "PASS",
+          "detail": ".github/agents/inspector-gadget.agent.md embeds the owner governance block (AGENTS.md: governance must travel with the agent)"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Federation",
+        "Services",
+        "Data",
+        "Events",
+        "AI",
+        "Memory",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-AI-VECTORMESH",
+      "displayName": "VectorMesh MCP",
+      "category": "AI_FEDERATION",
+      "hosting": "KORENET_HOSTED",
+      "registryStatus": "LIVE_HTTP",
+      "endToEnd": {
+        "result": "PASS",
+        "verdict": "OK",
+        "detail": "public reachability only (not functional acceptance): / 404, /health 200, /healthz 200",
+        "hosts": {
+          "mcp-vectormesh.korenet.cloud": {
+            "verdict": "OK",
+            "okPaths": [
+              "/health",
+              "/healthz"
+            ],
+            "statuses": "/ 404, /health 200, /healthz 200",
+            "sameResponsesAs": []
+          }
+        }
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "memoryWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-TLS",
+          "result": "PASS",
+          "detail": "TLSv1.3, chain + hostname verified, issuer GoDaddy.com, notAfter 2027-02-14T15:40:08Z (83 days)"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Kore Collective operator (Bryan Maiden)",
+        "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Federation",
+        "Services",
+        "Data",
+        "Events",
+        "AI",
+        "Memory",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-AI-GENERAL-BENJII-EXTERNAL",
+      "displayName": "Original external General Benjii (Kore.ai)",
+      "category": "AI_FEDERATION",
+      "hosting": "EXTERNAL_OPERATOR",
+      "registryStatus": "NOT_VERIFIED",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "no verified external endpoint declared; blocked on external identity"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-EXTERNAL-IDENTITY",
+          "result": "BLOCKED",
+          "detail": "NOT VERIFIED (level 0); no external identity is assumed"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Bryan (owner) / original Kore.ai operator",
+        "requirement": "Verified external identity plus operator-authored PRODUCTION_ACCEPTANCE for the federation handshake"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Identity",
+        "Ownership",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Federation",
+        "Services",
+        "Data",
+        "Events",
+        "AI",
+        "Memory",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-AI-CHATGPT",
+      "displayName": "ChatGPT / OpenAI app",
+      "category": "AI_FEDERATION",
+      "hosting": "EXTERNAL_OPERATOR",
+      "registryStatus": "NOT_FOUND",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "no verified external endpoint declared; blocked on external identity"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-EXTERNAL-IDENTITY",
+          "result": "BLOCKED",
+          "detail": "NOT VERIFIED (level 0); no external identity is assumed"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Bryan (owner)",
+        "requirement": "Verified external identity plus operator-authored PRODUCTION_ACCEPTANCE for the federation handshake"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Identity",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Federation",
+        "Services",
+        "Data",
+        "Events",
+        "AI",
+        "Memory",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    },
+    {
+      "id": "SN-AI-COPILOT-TEAMS",
+      "displayName": "Microsoft Copilot / Teams agent apps",
+      "category": "AI_FEDERATION",
+      "hosting": "EXTERNAL_OPERATOR",
+      "registryStatus": "REPO_ONLY",
+      "endToEnd": {
+        "result": "N/A",
+        "detail": "no verified external endpoint declared; blocked on external identity"
+      },
+      "security": [
+        {
+          "check": "SEC-FINANCIAL-CAPS",
+          "result": "PASS",
+          "detail": "no financial capability"
+        },
+        {
+          "check": "SEC-WRITE-GATE",
+          "result": "PASS",
+          "detail": "alertWrite routed through mcp-fabric-proxy/pnr-preflight"
+        },
+        {
+          "check": "SEC-NO-INLINE-SECRETS",
+          "result": "PASS",
+          "detail": "no inline credential material"
+        },
+        {
+          "check": "SEC-EXTERNAL-IDENTITY",
+          "result": "BLOCKED",
+          "detail": "NOT VERIFIED (level 0); no external identity is assumed"
+        }
+      ],
+      "institutionalAcceptance": {
+        "status": "BLOCKED",
+        "owner": "Engineering",
+        "requirement": "Verified external identity plus operator-authored PRODUCTION_ACCEPTANCE for the federation handshake"
+      },
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Discovery",
+        "Identity",
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Federation",
+        "Services",
+        "Data",
+        "Events",
+        "AI",
+        "Memory",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "registryDrift": null
+    }
+  ],
+  "acceptanceBlockers": [
+    {
+      "node": "SN-BANK-ZA-FNB",
+      "owner": "FNB",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-INVESTEC",
+      "owner": "Investec",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-STANDARDBANK",
+      "owner": "Standard Bank access admin",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-US-CITI",
+      "owner": "Citibank onboarding",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-ABSA",
+      "owner": "Absa",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-CAPITEC",
+      "owner": "Capitec",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-CAPITEC-BUSINESS",
+      "owner": "Capitec",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-NEDBANK",
+      "owner": "Nedbank",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-AFRICANBANK",
+      "owner": "African Bank",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-BIDVEST",
+      "owner": "Bidvest Bank",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-ITHALA",
+      "owner": "Ithala",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-TYMEBANK",
+      "owner": "TymeBank",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-ZA-BANKZERO",
+      "owner": "Bank Zero",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-SK-CSOB",
+      "owner": "ČSOB",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-LU-EFG",
+      "owner": "EFG Bank",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-BANK-BH-SGBD",
+      "owner": "Singapore Gulf Bank",
+      "requirement": "Bank-authored INSTITUTION_AGREEMENT and PRODUCTION_ACCEPTANCE evidence recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-CORE-KOREID",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-CORE-OMNIVIEW",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-CORE-SENTINEL",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-CORE-KOREORACLE",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-CHAIN-KORECHAIN",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-TREASURY-KOREVAULTS",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-SETTLE-PCF",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-CORE-OMEGAPRIME",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-CORE-KOREMESH",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-AI-BENJII-PRIME",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-AI-BENJII-MIRROR",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-AI-INSPECTOR-GADGET",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-AI-VECTORMESH",
+      "owner": "Kore Collective operator (Bryan Maiden)",
+      "requirement": "Operator-authored PRODUCTION_ACCEPTANCE (signed operational acceptance) recorded in the SuperNode registry"
+    },
+    {
+      "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
+      "owner": "Bryan (owner) / original Kore.ai operator",
+      "requirement": "Verified external identity plus operator-authored PRODUCTION_ACCEPTANCE for the federation handshake"
+    },
+    {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Bryan (owner)",
+      "requirement": "Verified external identity plus operator-authored PRODUCTION_ACCEPTANCE for the federation handshake"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Engineering",
+      "requirement": "Verified external identity plus operator-authored PRODUCTION_ACCEPTANCE for the federation handshake"
+    }
+  ]
+}

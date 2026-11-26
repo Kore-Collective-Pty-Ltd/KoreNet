@@ -18,6 +18,10 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
 TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 BOOTSTRAP_CLIENT_ID = "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
 EXECUTOR_CLIENT_ID = "dce02050-1b3a-4ae8-a38c-ede7a9c3a33d"
@@ -48,6 +52,9 @@ def azure_cli() -> str:
     for candidate in candidates:
         executable = shutil.which(candidate)
         if executable:
+            from executor_azure_auth import ensure_cli_signed_in
+
+            ensure_cli_signed_in(executable)
             return executable
     raise BootstrapError("Azure CLI executable was not found")
 
@@ -55,6 +62,12 @@ def azure_cli() -> str:
 def graph_token() -> str:
     global _GRAPH_TOKEN
     if _GRAPH_TOKEN:
+        return _GRAPH_TOKEN
+    from executor_azure_auth import workload_identity_graph_token
+
+    workload_token = workload_identity_graph_token()
+    if workload_token:
+        _GRAPH_TOKEN = workload_token
         return _GRAPH_TOKEN
     result = subprocess.run(
         [

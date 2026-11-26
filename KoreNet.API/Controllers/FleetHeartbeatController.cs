@@ -39,6 +39,12 @@ namespace KoreNet.API.Controllers
             return "agent-reported";     // the agent reported itself
         }
 
+        /// <summary>
+        /// A heartbeat older than this is stale regardless of liveness class.
+        /// Generous by design: it flags silence, it does not assert death.
+        /// </summary>
+        private static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(30);
+
         public FleetHeartbeatController(IFleetRegistry fleetRegistry, IFleetHeartbeatStore heartbeatStore)
         {
             _fleetRegistry = fleetRegistry;
@@ -98,15 +104,20 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
 
+            var now = DateTime.UtcNow;
             var entries = _fleetRegistry.Agents.Select(agent =>
             {
                 var hasHb = _heartbeatStore.TryGet(agent.AgentId, out var hb);
+                var lastHeartbeat = hasHb ? hb!.LastHeartbeat : (DateTime?)null;
+                var ageSeconds = lastHeartbeat is null ? (double?)null : (now - lastHeartbeat.Value).TotalSeconds;
                 return new
                 {
                     agentId         = agent.AgentId,
                     shortName       = agent.ShortName,
                     displayName     = agent.DisplayName,
-                    lastHeartbeat   = hasHb ? hb!.LastHeartbeat : (DateTime?)null,
+                    lastHeartbeat   = lastHeartbeat,
+                    ageSeconds      = ageSeconds,
+                    isStale         = ageSeconds is not null && ageSeconds > StaleAfter.TotalSeconds,
                     eventsProcessed = hasHb ? hb!.EventsProcessed : 0,
                     errorCount      = hasHb ? hb!.ErrorCount : 0,
                     currentLoad     = hasHb ? hb!.CurrentLoad : 0f,
@@ -121,9 +132,11 @@ namespace KoreNet.API.Controllers
                 agents     = entries,
                 totalCount = entries.Count,
                 seenCount  = entries.Count(e => e.lastHeartbeat is not null),
+                staleCount = entries.Count(e => e.isStale),
                 agentReportedCount = entries.Count(e => e.livenessClass == "agent-reported"),
                 rosterSweptCount   = entries.Count(e => e.livenessClass == "roster-swept"),
-                timestamp  = DateTime.UtcNow
+                staleThresholdSeconds = StaleAfter.TotalSeconds,
+                timestamp  = now
             });
         }
     }

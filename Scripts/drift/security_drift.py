@@ -228,7 +228,10 @@ _SECRET_KEY_NAME = re.compile(
 _ENV_NAME = re.compile(r"^\s*-?\s*name:\s*[\"']?([A-Za-z0-9_.\-]+)[\"']?\s*$")
 _ENV_VALUE = re.compile(r"^\s*value:\s*(.+?)\s*$")
 _INERT_VALUE = re.compile(
-    r"^$|^[\"']{0,2}$|^(true|false|none|null|require|disable|prefer|verify-full)$",
+    r"^$|^[\"']{0,2}$|^(true|false|none|null|require|disable|prefer|verify-full)$"
+    # a bare filesystem path (e.g. BANK_SECRETS_DIR=/mnt/kv-secrets) is a
+    # location, not a credential — it cannot be rotated or leaked as a secret
+    r"|^/[A-Za-z0-9_./-]+$|^[A-Za-z]:[\\/][A-Za-z0-9_./\\-]+$",
     re.IGNORECASE,
 )
 

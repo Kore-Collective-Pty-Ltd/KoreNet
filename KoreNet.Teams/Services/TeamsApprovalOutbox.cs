@@ -1,5 +1,3 @@
-using Fabric.Data.Data;
-
 using System.Text.Json;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
@@ -13,8 +11,8 @@ namespace KoreNet.Teams.Services;
 
 public interface ITeamsApprovalNotificationSink
 {
-    Task SendBusAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
-    Task SendTeamsAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
+    Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
+    Task SendTeamsAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken);
 }
 
 public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSink, IAsyncDisposable
@@ -39,18 +37,12 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
             RetryOptions = new ServiceBusRetryOptions { MaxRetries = 0, TryTimeout = TimeSpan.FromSeconds(10) }
         };
         if (!string.IsNullOrWhiteSpace(connectionString))
-        {
             _bus = new ServiceBusClient(connectionString, options);
-        }
         else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
-        {
             _bus = new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential(), options);
-        }
         else
-        {
             throw new InvalidOperationException(
                 "Approval notification Service Bus is not configured: set MessageBus:ServiceBusConnectionString or a namespace FQDN");
-        }
         // Direct webhook is optional: SendBusAsync publishes to korenet-infrastructure-events,
         // which the msteams-notification dispatcher already fans out to Teams.
         _webhook = Uri.TryCreate(webhook, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? uri : null;
@@ -59,7 +51,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
     }
 
-    public Task SendBusAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
+    public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
         (entry.IsError ? _errors : _sender).SendMessageAsync(new ServiceBusMessage(JsonSerializer.Serialize(new
         {
             eventId = entry.Id, correlationId = entry.CorrelationId, causationId = entry.Id,
@@ -67,10 +59,10 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         })) { MessageId = entry.Id.ToString(), CorrelationId = entry.CorrelationId.ToString(),
             Subject = entry.EventType, ContentType = "application/json" }, cancellationToken);
 
-    public async Task SendTeamsAsync(Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
+    public async Task SendTeamsAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
     {
         if (_webhook is null)
-            return; // Service Bus fan-out via msteams-notification carries Teams delivery
+            return;
         using var request = new HttpRequestMessage(HttpMethod.Post, _webhook)
         {
             Content = new StringContent(JsonSerializer.Serialize(new
@@ -90,39 +82,54 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
     }
 }
 
-public sealed class TeamsApprovalOutboxDispatcher(FabricDbContext database,
+public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext database,
     ITeamsApprovalNotificationSink sink, ILogger<TeamsApprovalOutboxDispatcher> logger)
 {
     public async Task<bool> DispatchOneAsync(CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.ChangeTracker.Clear();
-        var claimSql = (database.Database.ProviderName ?? string.Empty).Contains("SqlServer", StringComparison.OrdinalIgnoreCase)
-            ? """
-            SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
-            WHERE (bus_delivered = 0 OR teams_delivered = 0) AND next_attempt_at <= SYSDATETIMEOFFSET()
-            ORDER BY next_attempt_at, id
-            """
-            : """
+        var isSqlServer = database.Database.IsSqlServer();
+        // SQL Server cannot use a filtered index for an OR predicate, so each pending flag
+        // is seeked separately (IX_teams_approval_outbox_{bus,teams}_pending) without update
+        // locks; only the earliest due row of the two is then claimed with UPDLOCK.
+        var entries = await database.Outbox.FromSqlRaw(isSqlServer ? """
+            WITH pick AS (
+                SELECT TOP 1 id FROM (
+                    SELECT * FROM (
+                        SELECT TOP 1 id, next_attempt_at FROM teams.teams_approval_outbox WITH (READPAST)
+                        WHERE bus_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                        ORDER BY next_attempt_at, id) AS bus_pending
+                    UNION ALL
+                    SELECT * FROM (
+                        SELECT TOP 1 id, next_attempt_at FROM teams.teams_approval_outbox WITH (READPAST)
+                        WHERE teams_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                        ORDER BY next_attempt_at, id) AS teams_pending
+                ) AS pending
+                ORDER BY next_attempt_at, id)
+            SELECT outbox.* FROM teams.teams_approval_outbox AS outbox WITH (UPDLOCK, READPAST)
+            JOIN pick ON outbox.id = pick.id
+            WHERE (outbox.bus_delivered = 0 OR outbox.teams_delivered = 0)
+              AND outbox.next_attempt_at <= SYSUTCDATETIME()
+            """ : """
             SELECT * FROM teams.teams_approval_outbox
             WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
             ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
-            """;
-        var entries = await database.TeamsApprovalOutbox.FromSqlRaw(claimSql).ToListAsync(cancellationToken);
+            """).ToListAsync(cancellationToken);
         if (entries.Count == 0) return false;
         var entry = entries[0];
         entry.Attempts++;
         entry.LastError = null;
         if (!entry.BusDelivered) entry.BusDelivered = await DeliverAsync("EventBus", sink.SendBusAsync, entry, cancellationToken);
         if (!entry.TeamsDelivered) entry.TeamsDelivered = await DeliverAsync("Teams", sink.SendTeamsAsync, entry, cancellationToken);
-        entry.NextAttemptAt = DateTime.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5));
+        entry.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5));
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
     }
 
     private async Task<bool> DeliverAsync(string destination,
-        Func<Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry, CancellationToken, Task> send, Fabric.Data.Entities.Teams.TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
+        Func<TeamsApprovalOutboxEntry, CancellationToken, Task> send, TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
     {
         try
         {
@@ -150,14 +157,14 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
         {
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
+                using var scope = scopes.CreateScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
                 for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested)
             {
-                logger.LogError("Approval outbox unavailable; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} errorType={ErrorType} error={Error}",
-                    DateTime.UtcNow, Guid.NewGuid(), error.GetType().Name, error.Message);
+                logger.LogError("Approval outbox unavailable; source=teams-approval-outbox severity=HIGH timestampUtc={TimestampUtc} correlationId={CorrelationId} errorType={ErrorType}",
+                    DateTime.UtcNow, Guid.NewGuid(), error.GetType().Name);
             }
         }
     }

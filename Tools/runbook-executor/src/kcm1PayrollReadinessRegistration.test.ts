@@ -38,7 +38,7 @@ describe('KCM1 payroll readiness runbook registration', () => {
     expect(source).toContain("'RUNBOOK_EXECUTION_COMPLETED'");
     // Dedicated branch must precede the generic script-runbook dispatch.
     const dedicated = source.indexOf('runbookId === KCM1_PAYROLL_READINESS_RUNBOOK_ID');
-    const generic = source.indexOf('SCRIPT_RUNBOOK_SCRIPTS[runbookId]');
+    const generic = source.indexOf('else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId])');
     expect(dedicated).toBeGreaterThan(-1);
     expect(generic).toBeGreaterThan(-1);
     expect(dedicated).toBeLessThan(generic);

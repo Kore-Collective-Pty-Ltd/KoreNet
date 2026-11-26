@@ -7,17 +7,20 @@ a SELECT-only statement with bound parameters. Every call is tagged with
 correlationId + agentId for the audit trail.
 
 Fail-closed: no SQL connection string -> success=false, never a fake read.
+Callers must present ``Authorization: Bearer <OMEGAFINAL_READ_TOKEN>``; when
+the token is not configured on the server every call is refused (503).
 """
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 import re
 from typing import Any, Dict, Optional
 
 import pyodbc
-from fastapi import APIRouter
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
@@ -75,11 +78,14 @@ def _omegafinal_dsn() -> Optional[str]:
         out = re.sub(
             r"(?i)(server\s*=\s*(?:tcp:)?)[^;,]+(,\d+)?",
             lambda m: m.group(1) + server + (m.group(2) or ""),
-            out, count=1)
+            out,
+            count=1,
+        )
     if database:
         if re.search(r"(?i)database\s*=", out):
-            out = re.sub(r"(?i)database\s*=\s*[^;]+",
-                         "Database=" + database, out, count=1)
+            out = re.sub(
+                r"(?i)database\s*=\s*[^;]+", "Database=" + database, out, count=1
+            )
         else:
             out = out.rstrip(";") + ";Database=" + database
     return out
@@ -102,7 +108,9 @@ def _connect(dsn: str, timeout: int):
     connstr = re.sub(r"(?i)\bPassword\s*=", "PWD=", connstr)
     connstr = re.sub(
         r"(?i)Authentication\s*=\s*Active Directory Service Principal",
-        "Authentication=ActiveDirectoryServicePrincipal", connstr)
+        "Authentication=ActiveDirectoryServicePrincipal",
+        connstr,
+    )
     conn = pyodbc.connect(connstr, timeout=max(1, timeout), autocommit=False)
     try:
         conn.timeout = max(1, int(os.getenv("KORENET_SQL_QUERY_TIMEOUT", "60")))
@@ -116,28 +124,53 @@ def _rows(cur) -> list:
     return [dict(zip(cols, row)) for row in cur.fetchall()]
 
 
+def _require_read_token(authorization: Optional[str]) -> None:
+    expected = os.getenv("OMEGAFINAL_READ_TOKEN", "")
+    if not expected:
+        logger.error("omegafinal read refused: OMEGAFINAL_READ_TOKEN not configured")
+        raise HTTPException(status_code=503, detail="read_token_unconfigured")
+    scheme, _, presented = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not hmac.compare_digest(
+        presented.strip().encode("utf-8"), expected.encode("utf-8")
+    ):
+        raise HTTPException(status_code=401, detail="unauthorized")
+
+
 @router.post("/internal/omegafinal/read")
-async def omegafinal_read(request: ReadRequest):
+def omegafinal_read(
+    request: ReadRequest,
+    authorization: Optional[str] = Header(default=None),
+):
+    _require_read_token(authorization)
     spec = _QUERIES.get(request.query)
     if spec is None:
-        return {"success": False,
-                "error": f"unknown_query:{request.query}",
-                "correlationId": request.correlationId}
+        return {
+            "success": False,
+            "error": f"unknown_query:{request.query}",
+            "correlationId": request.correlationId,
+        }
     sql, param_names = spec
     params = [request.parameters.get(n) for n in param_names]
     if any(v is None for v in params):
-        return {"success": False,
-                "error": f"missing_parameters:{','.join(param_names)}",
-                "correlationId": request.correlationId}
+        return {
+            "success": False,
+            "error": f"missing_parameters:{','.join(param_names)}",
+            "correlationId": request.correlationId,
+        }
 
     conn_str = _omegafinal_dsn()
     if not conn_str:
         logger.error(
             "omegafinal read refused: no SQL connection configured "
-            "(agent=%s correlation=%s)", request.agentId, request.correlationId)
-        return {"success": False,
-                "error": "sql_connection_unavailable",
-                "correlationId": request.correlationId}
+            "(agent=%s correlation=%s)",
+            request.agentId,
+            request.correlationId,
+        )
+        return {
+            "success": False,
+            "error": "sql_connection_unavailable",
+            "correlationId": request.correlationId,
+        }
 
     try:
         db = _connect(conn_str, timeout=int(os.getenv("OMEGAFINAL_READ_TIMEOUT", "30")))
@@ -150,14 +183,26 @@ async def omegafinal_read(request: ReadRequest):
     except Exception as exc:  # noqa: BLE001 — error paths must not leak internals
         logger.error(
             "omegafinal read failed query=%s agent=%s correlation=%s: %s",
-            request.query, request.agentId, request.correlationId, exc)
-        return {"success": False,
-                "error": "read_failed",
-                "correlationId": request.correlationId}
+            request.query,
+            request.agentId,
+            request.correlationId,
+            exc,
+        )
+        return {
+            "success": False,
+            "error": "read_failed",
+            "correlationId": request.correlationId,
+        }
 
     logger.info(
         "omegafinal read query=%s rows=%d agent=%s correlation=%s",
-        request.query, len(result_sets), request.agentId, request.correlationId)
-    return {"success": True,
-            "resultSets": result_sets,
-            "correlationId": request.correlationId}
+        request.query,
+        len(result_sets),
+        request.agentId,
+        request.correlationId,
+    )
+    return {
+        "success": True,
+        "resultSets": result_sets,
+        "correlationId": request.correlationId,
+    }

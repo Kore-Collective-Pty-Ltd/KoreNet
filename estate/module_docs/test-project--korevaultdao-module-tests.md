@@ -1,17 +1,17 @@
 # KoreVaultDAO.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06670 |
+| Module ID | KORE-MOD-06794 |
 | Kind | test-project |
 | Category | vault-custody |
 | Family | KoreVault |
 | Path | `KoreVaultDAO.Module.Tests` |
-| Files / size | 3 / 65287 B |
+| Files / size | 3 / 62660 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korevaultdao.module |
 | Academy families | custody-treasury |
@@ -26,5 +26,5 @@ Implementation lives at `KoreVaultDAO.Module.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06670` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06794` for the full
 evidence map backing every truth state above.

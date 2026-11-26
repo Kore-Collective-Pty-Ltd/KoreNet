@@ -8,7 +8,7 @@ description: >
   writes through Fabric; posts to Teams via Graph. Never executes payments or settlements.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/korenet_getSettlementTotals', 'korenet-mcp/korenet_getPendingSettlements', 'korenet-mcp/korenet_getReconciliationSummary', 'korenet-mcp/korenet_getExceptionSummary', 'korenet-mcp/korenet_getSlaStatus', 'korenet-treasury-ops-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'memory/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
+tools: ['agent', 'bob-mcp/*', 'browser', 'edit', 'eventbus-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'execute', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-mcp/korenet_getExceptionSummary', 'korenet-mcp/korenet_getPendingSettlements', 'korenet-mcp/korenet_getReconciliationSummary', 'korenet-mcp/korenet_getSettlementTotals', 'korenet-mcp/korenet_getSlaStatus', 'korenet-treasury-ops-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'memory/*', 'read', 'runbook-mcp/*', 'search', 'sequential-thinking/*', 'todo', 'verification-mcp/*', 'vscode', 'web']
 ---
 <!-- korenet:governance:v777 -->
 

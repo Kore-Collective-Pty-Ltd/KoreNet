@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -24,7 +23,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<RecognitionController> _logger;
-
         public RecognitionController(ILogger<RecognitionController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -45,7 +43,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "RECOGNITION_GENERATE: Generating pack for bank profile {BankProfile}, type {PackType}",
                     request.BankProfile, request.PackType);
-
                 // Validate request
                 if (string.IsNullOrEmpty(request.BankProfile))
                 {
@@ -56,18 +53,14 @@ namespace KoreNet.API.Controllers
                         errorMessage = "BankProfile is required"
                     });
                 }
-
                 // Generate pack ID
                 var packId = $"PACK-{request.BankProfile?.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                
                 // Generate pack hash for verification
                 var packData = $"{packId}|{request.BankProfile}|{request.PackType}|{DateTime.UtcNow:O}";
                 var packHash = ComputeSha256Hash(packData);
-
                 // Determine which formats to generate
                 var formats = request.IncludeFormats ?? new List<string> { "PDF", "CSV", "MD" };
                 var artifacts = new Dictionary<string, object>();
-
                 foreach (var format in formats)
                 {
                     var artifactId = $"{packId}-{format.ToUpper()}";
@@ -86,7 +79,6 @@ namespace KoreNet.API.Controllers
                         }
                     };
                 }
-
                 var result = new
                 {
                     success = true,
@@ -101,11 +93,9 @@ namespace KoreNet.API.Controllers
                     status = "GENERATED",
                     formatsIncluded = formats
                 };
-
                 _logger.LogInformation(
                     "RECOGNITION_GENERATE: Created pack {PackId} for {BankProfile} with {FormatCount} formats",
                     packId, request.BankProfile, formats.Count);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -121,7 +111,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetPack(string packId)
         {
             _logger.LogInformation("RECOGNITION_GET: Retrieving pack {PackId}", packId);
-
             return Ok(new
             {
                 success = true,
@@ -136,7 +125,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> ListPacks(string bankProfile, [FromQuery] int limit = 100)
         {
             _logger.LogInformation("RECOGNITION_LIST: Listing packs for {BankProfile}", bankProfile);
-
             return Ok(new
             {
                 success = true,
@@ -154,8 +142,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> DownloadArtifact(string packId, string format)
         {
             _logger.LogInformation("RECOGNITION_DOWNLOAD: Downloading {Format} artifact for pack {PackId}", format, packId);
-
-
             var content = format.ToUpper() switch
             {
                 "PDF" => GenerateSamplePdf(packId),
@@ -163,7 +149,6 @@ namespace KoreNet.API.Controllers
                 "MD" => GenerateSampleMd(packId),
                 _ => Encoding.UTF8.GetBytes($"Unknown format: {format}")
             };
-
             var contentType = format.ToUpper() switch
             {
                 "PDF" => "application/pdf",
@@ -171,10 +156,8 @@ namespace KoreNet.API.Controllers
                 "MD" => "text/markdown",
                 _ => "application/octet-stream"
             };
-
             return File(content, contentType, $"{packId}.{format.ToLower()}");
         }
-
         private static byte[] GenerateSamplePdf(string packId)
         {
             var sb = new StringBuilder();
@@ -191,7 +174,6 @@ namespace KoreNet.API.Controllers
             sb.AppendLine("Status: GENERATED");
             return Encoding.UTF8.GetBytes(sb.ToString());
         }
-
         private static byte[] GenerateSampleCsv(string packId)
         {
             var sb = new StringBuilder();
@@ -199,7 +181,6 @@ namespace KoreNet.API.Controllers
             sb.AppendLine($"{packId},{DateTime.UtcNow:O},GENERATED,CSV");
             return Encoding.UTF8.GetBytes(sb.ToString());
         }
-
         private static byte[] GenerateSampleMd(string packId)
         {
             var sb = new StringBuilder();
@@ -210,7 +191,6 @@ namespace KoreNet.API.Controllers
             sb.AppendLine($"**Status:** GENERATED");
             return Encoding.UTF8.GetBytes(sb.ToString());
         }
-
         private static string ComputeSha256Hash(string rawData)
         {
             using var sha256 = SHA256.Create();
@@ -343,10 +323,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Recognition", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Recognition");
 }
-
     public class RecognitionPackRequest
     {
         public string? BankProfile { get; set; }

@@ -7,8 +7,8 @@ replicaCount: 1
 # on the digest the serving pod runs until that is resolved deliberately.
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: ""
-  digest: "sha256:5d4452d2b77dedbacb0bc51ec255bea064922d2b5751a99f7c837f2b9d6838da"
+  tag: "77.7.7"
+  digest: "sha256:4121943f4e5febf6fe9d04fc22c32db6e242404a93638f81afa8204d9453bee7"
   pullPolicy: Always
 
 service:
@@ -65,6 +65,24 @@ serviceAccount:
 # or signing configuration is absent (Program.cs PRODUCTION-ENFORCEMENT gates),
 # so every key below is required for the container to reach a listening state.
 env:
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+        optional: true
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
+        optional: true
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+        optional: true
   - name: FABRIC_LEDGER_API_URL
     value: "http://fabric-data:8081/api/v1/ledger"
   - name: KORENET_JWT_ISSUER
@@ -153,11 +171,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: postgres-connection-string
-  - name: ConnectionStrings__FabricSqlDb
+  - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: database-connection-string
+        key: sql-connection-string
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -200,7 +218,7 @@ env:
         key: ENCRYPTION_KEY
 livenessProbe:
   httpGet:
-    path: /health/live
+    path: /health
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 20
@@ -209,7 +227,7 @@ livenessProbe:
 
 readinessProbe:
   httpGet:
-    path: /health/ready
+    path: /health
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
@@ -217,7 +235,7 @@ readinessProbe:
   failureThreshold: 3
 startupProbe:
   httpGet:
-    path: /health/live
+    path: /health
     port: 8080
   periodSeconds: 5
   timeoutSeconds: 5

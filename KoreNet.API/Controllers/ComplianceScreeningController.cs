@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -26,7 +25,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly global::Common.Fabric.Services.IVisibilityMetricsDataService _visibilityMetrics;
         private readonly ILogger<ComplianceScreeningController> _logger;
-
         public ComplianceScreeningController(
             ILogger<ComplianceScreeningController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -125,7 +123,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "ComplianceScreening", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ComplianceScreening");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -215,9 +213,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class OfacScreeningRequest
     {
         public string? EntityName { get; set; }
@@ -225,7 +221,6 @@ namespace KoreNet.API.Controllers
         public string? Country { get; set; }
         public double? Threshold { get; set; }
     }
-
     public class ComplianceCheckRequest
     {
         public string? RequestType { get; set; }

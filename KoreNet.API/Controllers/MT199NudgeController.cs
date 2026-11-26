@@ -7,7 +7,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -18,7 +17,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<MT199NudgeController> _logger;
-
         public MT199NudgeController(ILogger<MT199NudgeController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -41,23 +39,18 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Sending MT199 nudge for {KoreId} to {BeneficiarySwift}", 
                     request.KoreId, request.BeneficiarySwift);
-
                 if (string.IsNullOrEmpty(request.KoreId))
                 {
                     return BadRequest(new { error = "KoreId is required" });
                 }
-
                 if (string.IsNullOrEmpty(request.Uetr))
                 {
                     return BadRequest(new { error = "UETR is required" });
                 }
-
                 if (string.IsNullOrEmpty(request.BeneficiarySwift))
                 {
                     return BadRequest(new { error = "BeneficiarySwift is required" });
                 }
-
-
                 var nudgeId = $"NUDGE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var response = new MT199NudgeResponse
                 {
@@ -75,7 +68,6 @@ namespace KoreNet.API.Controllers
                     AcknowledgmentExpected = true,
                     Timestamp = DateTime.UtcNow
                 };
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -205,10 +197,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "MT199Nudge", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "MT199Nudge");
 }
-
     public class MT199NudgeRequest
     {
         public string KoreId { get; set; } = string.Empty;
@@ -220,7 +210,6 @@ namespace KoreNet.API.Controllers
         public string BeneficiarySwift { get; set; } = string.Empty;
         public string? Field79 { get; set; }
     }
-
     public class MT199NudgeResponse
     {
         public bool Success { get; set; }

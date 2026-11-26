@@ -8,7 +8,6 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -20,7 +19,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<GovernanceAuditController> _logger;
-
         public GovernanceAuditController(IGovernanceAuditService service, ILogger<GovernanceAuditController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -96,7 +94,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "VERIFY_INTEGRITY_GATE TenantId={TenantId} ArtifactId={ArtifactId} FromId={FromId} ToId={ToId}",
                 request.TenantId, request.ArtifactId ?? "(none)", request.FromId, request.ToId);
-
             // Gate a: artifact must be present
             if (string.IsNullOrWhiteSpace(request.ArtifactId))
             {
@@ -114,7 +111,6 @@ namespace KoreNet.API.Controllers
                     tenantId = request.TenantId
                 });
             }
-
             // Gate b: artifact must not be all-zero
             if (request.ArtifactId == ZeroId)
             {
@@ -133,12 +129,10 @@ namespace KoreNet.API.Controllers
                     tenantId = request.TenantId
                 });
             }
-
             var valid = await _service.VerifyIntegrityAsync(request.TenantId, request.FromId, request.ToId);
             _logger.LogInformation(
                 "VERIFY_INTEGRITY_RESULT TenantId={TenantId} ArtifactId={ArtifactId} verified={Verified} gateDecision={GateDecision}",
                 request.TenantId, request.ArtifactId, valid, valid ? "PASS" : "BLOCKED");
-
             // Gate c: integrity chain must be intact
             if (!valid)
             {
@@ -156,7 +150,6 @@ namespace KoreNet.API.Controllers
                     tenantId = request.TenantId
                 });
             }
-
             return Ok(new
             {
                 verified = true,
@@ -197,7 +190,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GovernanceAudit", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "GovernanceAudit");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -287,6 +280,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

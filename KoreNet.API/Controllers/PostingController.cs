@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 using System.Text;
 using KoreNet.API.Handlers;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -25,7 +24,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<PostingController> _logger;
         private readonly IVaultHandler _vaultHandler;
-
         public PostingController(ILogger<PostingController> logger,
             IVaultHandler vaultHandler,
             global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -48,7 +46,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "POSTING_APPLY: Processing {EntryType} of {Amount} {Currency} to vault {VaultId}",
                     request.EntryType, request.Amount, request.Currency, request.VaultId);
-
                 // Validate request
                 if (string.IsNullOrEmpty(request.VaultId))
                 {
@@ -59,7 +56,6 @@ namespace KoreNet.API.Controllers
                         errorMessage = "VaultId is required"
                     });
                 }
-
                 if (request.Amount <= 0)
                 {
                     return BadRequest(new
@@ -69,25 +65,20 @@ namespace KoreNet.API.Controllers
                         errorMessage = "Amount must be greater than zero"
                     });
                 }
-
                 // Generate ledger entry ID
                 var ledgerEntryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-                
                 // Generate posting hash for audit trail
                 var postingData = $"{ledgerEntryId}|{request.VaultId}|{request.EntryType}|{request.Amount}|{request.Currency}|{DateTime.UtcNow:O}";
                 var postingHash = ComputeSha256Hash(postingData);
-
                 var previousBalance = (decimal)await _vaultHandler.GetBalanceAsync(request.VaultId);
                 var newBalance = request.EntryType?.ToUpper() == "CREDIT" 
                     ? previousBalance + request.Amount 
                     : previousBalance - request.Amount;
-
                 await _vaultHandler.UpdateBalanceAsync(
                     request.VaultId,
                     request.EntryType?.ToUpper() == "CREDIT"
                         ? (double)request.Amount
                         : -(double)request.Amount);
-
                 // Create the posting result
                 var result = new
                 {
@@ -106,11 +97,9 @@ namespace KoreNet.API.Controllers
                     status = "POSTED",
                     ledgerState = "SYNCED"
                 };
-
                 _logger.LogInformation(
                     "POSTING_APPLY: Created ledger entry {LedgerEntryId} for vault {VaultId}, new balance: {NewBalance}",
                     ledgerEntryId, request.VaultId, newBalance);
-
                 return Ok(result);
             }
             catch (KeyNotFoundException ex)
@@ -136,7 +125,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetPostingHistory(string vaultId, [FromQuery] int limit = 100)
         {
             _logger.LogInformation("POSTING_HISTORY: Retrieving history for vault {VaultId}", vaultId);
-
             return Ok(new
             {
                 success = true,
@@ -153,7 +141,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetLedgerEntry(string ledgerEntryId)
         {
             _logger.LogInformation("POSTING_GET_ENTRY: Retrieving ledger entry {LedgerEntryId}", ledgerEntryId);
-
             return Ok(new
             {
                 success = true,
@@ -161,7 +148,6 @@ namespace KoreNet.API.Controllers
                 status = "POSTED"
             });
         }
-
         private static string ComputeSha256Hash(string rawData)
         {
             using var sha256 = SHA256.Create();
@@ -294,10 +280,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Posting", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Posting");
 }
-
     public class PostingApplyRequest
     {
         public string? EntryId { get; set; }

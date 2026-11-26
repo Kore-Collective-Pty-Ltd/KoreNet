@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Coinbase Integration Controller — Version 7.7.7
 /// Full production Coinbase integration using the Advanced Trade API + Wallet API:
@@ -23,14 +21,12 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class CoinbaseController : ControllerBase
 {
-
     private readonly ILogger<CoinbaseController> _logger;
 private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly ICoinbaseService _coinbase;
     private readonly IKoreIdService _koreIdService;
-
     public CoinbaseController(
         ILogger<CoinbaseController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -44,7 +40,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         _coinbase = coinbase;
         _koreIdService = koreIdService;
     }
-
     // ──────────── Wallet Accounts ────────────
     /// <summary>List all Coinbase wallet accounts for the authenticated user.</summary>
     [HttpGet("accounts")]
@@ -68,7 +63,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase GetAccount failed for {AccountId}", accountId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     // ──────────── Market Data ────────────
     /// <summary>Get spot price for a currency pair (e.g., BTC-USD, ETH-USD).</summary>
     [HttpGet("price/{currencyPair}")]
@@ -82,7 +76,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase GetSpotPrice failed for {CurrencyPair}", currencyPair); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     // ──────────── Wallet Transactions (Send) ────────────
     /// <summary>
     /// Send crypto from a Coinbase wallet account to an address or email.
@@ -112,7 +105,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase GetTransaction failed for {TransactionId}", transactionId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     // ──────────── Advanced Trade Orders ────────────
     /// <summary>
     /// Place an Advanced Trade order (spot/limit) on Coinbase.
@@ -155,7 +147,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         }
         catch (Exception ex) { _logger.LogError(ex, "Coinbase CancelOrder failed for {OrderId}", orderId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
-
     // ──────────── API Credential Management ────────────
     /// <summary>
     /// Create new Coinbase API credentials for production use.
@@ -171,9 +162,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
             _logger.LogInformation("Coinbase: creating API credentials nickname={Nickname}", request.Nickname);
             var defaultScopes = request.Scopes?.Length > 0 ? request.Scopes
                 : new[] { "wallet:accounts:read", "wallet:transactions:read", "wallet:transactions:send", "wallet:buys:create", "wallet:sells:create", "advanced_trade" };
-
             var result = await _coinbase.CreateApiCredentialsAsync(request.Nickname, defaultScopes, ct);
-
             return Ok(new
             {
                 success = true,
@@ -205,7 +194,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Coinbase", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Coinbase");
     [HttpPost("lick/authenticate")]
     public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);
@@ -222,7 +211,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 public class CoinbaseSendRequest
 {
     public string ToAddress { get; set; } = string.Empty;
@@ -231,7 +219,6 @@ public class CoinbaseSendRequest
     public string? Description { get; set; }
     public string? Idem { get; set; }
 }
-
 public class CoinbaseOrderRequest
 {
     public string ProductId { get; set; } = string.Empty;
@@ -241,7 +228,6 @@ public class CoinbaseOrderRequest
     public decimal? LimitPrice { get; set; }
     public string? ClientOrderId { get; set; }
 }
-
 public class CoinbaseCreateCredentialsRequest
 {
     public string Nickname { get; set; } = "KoreNet-Production";

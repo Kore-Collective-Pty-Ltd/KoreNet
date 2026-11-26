@@ -7,9 +7,7 @@ using Microsoft.Graph.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
-
 using KoreNet.API.Helpers;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IConfiguration _configuration;
         private readonly ILogger<UserManagementController> _logger;
-
         public UserManagementController(
             IClientCertificateService certificateService,
             IAuditTrail auditTrail,
@@ -54,7 +51,6 @@ namespace KoreNet.API.Controllers
             var users = await adminConsole.GetDirectoryUsersAsync(ct);
             return Ok(new { users });
         }
-
         [HttpGet("m365/status")]
         [Authorize]
         public ActionResult GetM365Status()
@@ -72,7 +68,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpGet("m365/users")]
         [Authorize]
         public async Task<ActionResult> GetM365Users([FromQuery] int top = 100, CancellationToken ct = default)
@@ -88,7 +83,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { error = "m365_directory_unavailable", message = ex.Message });
             }
         }
-
         [HttpPost("m365/sync")]
         [Authorize]
         public async Task<ActionResult> SyncM365Users(
@@ -102,14 +96,12 @@ namespace KoreNet.API.Controllers
                 var existingEmails = new HashSet<string>(
                     existing.Select(u => u.Email.Trim().ToLowerInvariant()),
                     StringComparer.OrdinalIgnoreCase);
-
                 var imported = 0;
                 foreach (var entry in m365Users.Where(u => u.AccountEnabled))
                 {
                     var email = (entry.Mail ?? entry.UserPrincipalName ?? string.Empty).Trim();
                     if (string.IsNullOrWhiteSpace(email) || existingEmails.Contains(email))
                         continue;
-
                     var created = await adminConsole.CreateDirectoryUserAsync(new KoreNet.API.Services.Admin.AdminCreateUserRequest
                     {
                         Username = entry.DisplayName ?? email,
@@ -117,14 +109,12 @@ namespace KoreNet.API.Controllers
                         Role = entry.JobTitle ?? "Operator",
                         MfaEnabled = true
                     }, ct);
-
                     if (created != null)
                     {
                         imported++;
                         existingEmails.Add(email);
                     }
                 }
-
                 await _auditTrail.LogAsync("admin_m365_directory_sync", new { imported, scanned = m365Users.Count });
                 return Ok(new
                 {
@@ -140,7 +130,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { error = "m365_sync_failed", message = ex.Message });
             }
         }
-
         [HttpPost("users")]
         [Authorize]
         public async Task<ActionResult> CreateDirectoryUser(
@@ -155,14 +144,11 @@ namespace KoreNet.API.Controllers
                 Role = request.Role,
                 MfaEnabled = request.MfaEnabled
             }, ct);
-
             if (created == null)
                 return BadRequest(new { success = false, error = "Unable to create user in live directory" });
-
             await _auditTrail.LogAsync("admin_user_created", new { created.Id, created.Email, created.Role });
             return Ok(new { success = true, user = created });
         }
-
         [HttpDelete("users/{userId}")]
         [Authorize]
         public async Task<ActionResult> DeactivateUser(
@@ -173,28 +159,23 @@ namespace KoreNet.API.Controllers
             var deactivated = await adminConsole.DeactivateDirectoryUserAsync(userId, ct);
             if (!deactivated)
                 return NotFound(new { success = false, error = "User not found" });
-
             await _auditTrail.LogAsync("admin_user_deactivated", new { userId });
             return Ok(new { success = true, userId });
         }
-
         [HttpPost("create-user")]
         public async Task<ActionResult> CreateUser([FromBody] CreateBondUserRequest request)
         {
             try
             {
                 _logger.LogInformation("Creating user account for {Email}", request.Email);
-
                 var result = await _certificateService.CreateUserWithCertificateAsync(
                     request.Email, 
                     request.Password);
-
                 await _auditTrail.LogAsync("user_created_with_certificate", new
                 {
                     email = request.Email,
                     certificateThumbprint = result.CertificateThumbprint
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -225,14 +206,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Retrieving certificate for {Email}", email);
-
                 var certificate = await _certificateService.GetUserCertificateAsync(email);
-
                 if (certificate == null)
                 {
                     return NotFound(new { success = false, error = "Certificate not found" });
                 }
-
                 return Ok(new
                 {
                     success = true,
@@ -264,14 +242,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Generating certificate PDF for {Email}", email);
-
                 var pdfBytes = await _certificateService.GenerateCertificatePdfAsync(email);
-
                 if (pdfBytes == null || pdfBytes.Length == 0)
                 {
                     return NotFound(new { success = false, error = "Certificate not found" });
                 }
-
                 var fileName = $"client-certificate-{email.Replace("@", "-")}.pdf";
                 return File(pdfBytes, "application/pdf", fileName);
             }
@@ -380,7 +355,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { success = true, service = "UserManagement", status = "healthy", timestamp = DateTime.UtcNow });
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "UserManagement");
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -391,7 +366,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { success = true, service = "UserManagement", ready = true, timestamp = DateTime.UtcNow });
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this, "UserManagement");
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -402,8 +377,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "UserManagement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "UserManagement");
         private string? ResolveGraphSetting(string configKey, string envKey)
         {
             var configured = _configuration[configKey];
@@ -411,7 +385,6 @@ namespace KoreNet.API.Controllers
             {
                 return configured;
             }
-
             // Graph app-only needs an App Registration. Under AKS Workload Identity
             // AZURE_CLIENT_ID is a managed identity, which Entra rejects on the
             // client-secret flow (AADSTS7000232).
@@ -420,10 +393,8 @@ namespace KoreNet.API.Controllers
             {
                 return null;
             }
-
             return Environment.GetEnvironmentVariable(envKey);
         }
-
         private GraphServiceClient BuildGraphClient()
         {
             var tenantId = ResolveGraphSetting("MicrosoftGraph:TenantId", "AZURE_TENANT_ID")
@@ -432,11 +403,9 @@ namespace KoreNet.API.Controllers
                 ?? throw new InvalidOperationException("Microsoft Graph client id is not configured.");
             var clientSecret = ResolveGraphSetting("MicrosoftGraph:ClientSecret", "AZURE_CLIENT_SECRET")
                 ?? throw new InvalidOperationException("Microsoft Graph client secret is not configured.");
-
             var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
             return new GraphServiceClient(credential, new[] { "https://graph.microsoft.com/.default" });
         }
-
         private async Task<List<M365DirectoryUser>> FetchM365DirectoryUsersAsync(int top, CancellationToken ct)
         {
             var graphClient = BuildGraphClient();
@@ -450,7 +419,6 @@ namespace KoreNet.API.Controllers
                 req.QueryParameters.Top = top;
                 req.QueryParameters.Orderby = new[] { "displayName" };
             }, cancellationToken: ct);
-
             return response?.Value?.Select(u => new M365DirectoryUser
             {
                 Id = u.Id ?? string.Empty,
@@ -464,7 +432,6 @@ namespace KoreNet.API.Controllers
             }).ToList() ?? new List<M365DirectoryUser>();
         }
 }
-
     public sealed class M365DirectoryUser
     {
         public string Id { get; init; } = string.Empty;
@@ -476,13 +443,11 @@ namespace KoreNet.API.Controllers
         public string OfficeLocation { get; init; } = string.Empty;
         public bool AccountEnabled { get; init; }
     }
-
     public class CreateBondUserRequest
     {
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
     }
-
     public class AdminDirectoryUserRequest
     {
         public string Username { get; set; } = string.Empty;

@@ -8,6 +8,7 @@ using Sentinel.Core.Services;
 using SentinelWebApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Port configuration is handled by ASPNETCORE_URLS environment variable
@@ -193,11 +194,9 @@ if (secretClient != null)
 
 string connectionString;
 
-// Prefer explicit connection string from environment (SQL Server / shared FabricDb)
+// Prefer explicit SQL Server connection string from environment
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
-    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
 
 if (!string.IsNullOrWhiteSpace(envConnectionString))
@@ -219,27 +218,21 @@ else
     {
         connectionString = builder.Configuration.GetConnectionString("SentinelDb")
             ?? builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? builder.Configuration.GetConnectionString("FabricDb")
             ?? throw new InvalidOperationException("[DB-CONNECTION] No SQL Server connection string available.");
     }
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
-if (connectionString.Contains("Host=", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("[DB-CONNECTION] Connection string appears to be PostgreSQL format. SQL Server (FabricDb) is required — Npgsql is no longer supported.");
 
-// NOTE: SentinelDbContext is owned by Sentinel.Core — its model/entity migration is
-// handled by the Sentinel.Core migration owner. This call site only switches the
-// provider from PostgreSQL to SQL Server.
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseSqlServer(connectionString,
-        sqlOptions =>
+    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
-            sqlOptions.EnableRetryOnFailure(
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
+            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();

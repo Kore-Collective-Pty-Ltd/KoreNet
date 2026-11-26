@@ -4,6 +4,7 @@ using Microsoft.OpenApi;
 using System.Text;
 using KoreNet.JPM.CallbackUnifier.Services;
 using StackExchange.Redis;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -73,6 +74,12 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 builder.Services.AddSingleton<ICallbackUnifierService, CallbackUnifierService>();
 builder.Services.AddSingleton<IWebhookService, WebhookService>();
 builder.Services.AddSingleton<INotificationService, NotificationService>();
+builder.Services.AddSingleton<ICallbackArchive>(sp =>
+{
+    var cs = KoreDb.ResolveConnectionString(sp.GetRequiredService<IConfiguration>(), "CallbackArchiveDb")
+        ?? throw new InvalidOperationException("[KoreDb] No SQL Server connection string for callback archive.");
+    return new SqlCallbackArchive(sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SqlCallbackArchive>>(), cs);
+});
 builder.Services.AddSingleton<ICallbackRouterService, CallbackRouterService>();
 builder.Services.AddSingleton<IRetryService, RetryService>();
 
