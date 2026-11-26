@@ -1331,6 +1331,18 @@ builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalBankLedgerSyncOr
 builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalBankConfig>(
     builder.Configuration.GetSection("GlobalBankLedgerSync"));
 
+// PAYMENT-TRUTH GUARD STORES — durable JSONL-backed evidence register and
+// internal-outcome decision ledger (Common.Fabric SettlementTruth). Resolved
+// through PaymentTruthStores: durable when PaymentTruth:StoreDirectory (or
+// KORENET_PAYMENT_TRUTH_STORE_DIR) is configured; in-memory only in
+// non-Production; fails closed in Production without a durable path.
+builder.Services.AddSingleton<Common.Fabric.SettlementTruth.ISettlementEvidenceRegister>(sp =>
+    Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveEvidenceRegister(
+        sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddSingleton<Common.Fabric.SettlementTruth.IInternalOutcomeDecisionLedger>(sp =>
+    Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveDecisionLedger(
+        configuration: sp.GetRequiredService<IConfiguration>()));
+
 // ═══════════════════════════════════════════════════════════════════════════
 // GLOBAL VAULT SYNC SERVICE — Syncs ALL vaults with master vault
 // KV-MASTER-EUR-500B (500B EUR capacity). Sub-Vaults: KV-INSTANT-75B (75B
