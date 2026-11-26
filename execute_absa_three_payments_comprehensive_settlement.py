@@ -388,7 +388,7 @@ class ABSAThreePaymentsSettlement:
             jwt_secret = (
                 os.getenv("JWT_SECRET")
                 or os.getenv("JWT_BEARER", "")
-                or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+                or os.environ["KORENET_JWT_SECRET"]
             )
 
             payload = {

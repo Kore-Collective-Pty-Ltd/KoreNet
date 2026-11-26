@@ -230,7 +230,7 @@ def generate_lick_signature(payload: str, variant: str = "any") -> tuple:
     """Generate LICK signature for authentication"""
     timestamp = datetime.now(timezone.utc).isoformat()
     try:
-        key = os.getenv("LICK_HMAC_KEY", "koreone-global-black-visa-infinity-hmac-key")
+        key = os.environ["LICK_HMAC_KEY"]
         message = f"{payload}:{timestamp}:{variant}"
         signature = hmac.new(key.encode(), message.encode(), hashlib.sha256).hexdigest()
         return signature, timestamp

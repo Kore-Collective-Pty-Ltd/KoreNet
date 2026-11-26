@@ -188,7 +188,7 @@ def generate_jwt_token_with_hashed_secret(secret_string):
     
     return jwt.encode(payload, secret_hashed, algorithm="HS256")
 
-JWT_TOKEN_AKV = generate_jwt_token_with_hashed_secret("KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_TOKEN_AKV = generate_jwt_token_with_hashed_secret(os.environ["KORENET_JWT_SECRET"])
 
 JWT_TOKEN_K8S = generate_jwt_token_with_hashed_secret("6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f")
 

@@ -5813,7 +5813,7 @@ class KoreNetBankApiClient:
     def _generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         import hmac
-        key = os.getenv("KORENET_LICK_SECRET", "korenet-superadmin-lick-key")
+        key = os.environ["KORENET_LICK_SECRET"]
         return hmac.new(key.encode(), data.encode(), hashlib.sha256).hexdigest()
 
     def _lick_headers(self, operation: str) -> Dict[str, str]:
