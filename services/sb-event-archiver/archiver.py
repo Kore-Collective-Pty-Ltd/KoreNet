@@ -9,6 +9,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import struct
 import threading
 import time
@@ -31,9 +32,12 @@ from azure.servicebus.amqp import AmqpMessageBodyType
 SERVICE_NAME = os.environ.get("SERVICE_NAME", "sb-event-archiver")
 READY_FILE = os.environ.get("READY_FILE", "/tmp/archiver-ready")
 HEARTBEAT_EVERY = int(os.environ.get("HEARTBEAT_SECONDS", "60"))
+DIAG_THROTTLE_SECONDS = float(os.environ.get("ARCHIVER_DIAG_THROTTLE_SECONDS", "60"))
 logger = logging.getLogger(SERVICE_NAME)
 stats = {}
 stats_lock = threading.Lock()
+diag_last_sent = {}
+diag_lock = threading.Lock()
 sql_credential = DefaultAzureCredential()
 
 SELECT_SQL = """
@@ -222,7 +226,27 @@ def _archive_batch(batch, topic, sub):
         connection.close()
 
 
-def _report_error(sb, code, message=None):
+def _safe_error_details(error):
+    details = {"errorType": type(error).__name__}
+    if type(error).__module__ != "pyodbc":
+        return details
+    args = getattr(error, "args", ())
+    if args and isinstance(args[0], str) and re.fullmatch(r"[A-Z0-9]{5}", args[0]):
+        details["sqlState"] = args[0]
+    recognized = {208, 229, 1205, 4060, 10928, 10929, 18456, 40197, 40501, 40613, 49918, 49919, 49920}
+    native_codes = set()
+    for value in args:
+        if isinstance(value, str):
+            native_codes.update(
+                int(code)
+                for code in re.findall(r"\((\d{1,5})\)", value[:8192])
+                if int(code) in recognized
+            )
+    details["sqlNativeCodes"] = sorted(native_codes)
+    return details
+
+
+def _report_error(sb, code, message=None, *, error=None, topic=None, subscription=None):
     properties = getattr(message, "application_properties", None) or {}
     correlation = getattr(message, "correlation_id", None)
     payload = {
@@ -232,9 +256,21 @@ def _report_error(sb, code, message=None):
         "causationId": str(message.message_id) if message is not None and message.message_id is not None else None,
         "timestampUtc": datetime.now(timezone.utc).isoformat(),
     }
+    if error is not None:
+        payload.update(_safe_error_details(error))
+    if topic is not None:
+        payload["archiveTopic"] = topic
+    if subscription is not None:
+        payload["archiveSubscription"] = subscription
     logger.error(_json(payload))
     if properties.get("archiverDiagnostic") or properties.get(b"archiverDiagnostic"):
         return
+    diag_key = (code, topic or "", subscription or "")
+    now = time.monotonic()
+    with diag_lock:
+        if now - diag_last_sent.get(diag_key, 0.0) < DIAG_THROTTLE_SECONDS:
+            return
+        diag_last_sent[diag_key] = now
     try:
         with sb.get_topic_sender(topic_name="korenet-infrastructure-errors") as sender:
             sender.send_messages(ServiceBusMessage(_json(payload), application_properties={"archiverDiagnostic": True}))
@@ -258,8 +294,8 @@ def _report_error(sb, code, message=None):
 def _abandon(receiver, message, sb):
     try:
         receiver.abandon_message(message)
-    except Exception:
-        _report_error(sb, "ARCHIVER_ABANDON_FAILED", message)
+    except Exception as error:
+        _report_error(sb, "ARCHIVER_ABANDON_FAILED", message, error=error)
 
 
 def _process_batch(receiver, batch, topic, sub, sb):
@@ -269,16 +305,16 @@ def _process_batch(receiver, batch, topic, sub, sb):
         code = "ARCHIVER_EVIDENCE_CONFLICT" if isinstance(error, EvidenceConflict) else "ARCHIVER_WRITE_FAILED"
         for message in batch:
             _abandon(receiver, message, sb)
-            _report_error(sb, code, message)
+            _report_error(sb, code, message, error=error, topic=topic, subscription=sub)
         return 0
     completed = 0
     for message in batch:
         try:
             receiver.complete_message(message)
             completed += 1
-        except Exception:
+        except Exception as error:
             _abandon(receiver, message, sb)
-            _report_error(sb, "ARCHIVER_COMPLETE_FAILED", message)
+            _report_error(sb, "ARCHIVER_COMPLETE_FAILED", message, error=error, topic=topic, subscription=sub)
     return completed
 
 
@@ -316,8 +352,8 @@ def _consume(target):
                                 stats[label] += completed
                             if not completed:
                                 time.sleep(5)
-        except Exception:
-            _report_error(sb, "ARCHIVER_RECEIVER_FAILED")
+        except Exception as error:
+            _report_error(sb, "ARCHIVER_RECEIVER_FAILED", error=error, topic=topic, subscription=archive_sub)
             time.sleep(15)
 
 
@@ -363,6 +399,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        _report_error(None, "ARCHIVER_STARTUP_FAILED")
+    except Exception as error:
+        _report_error(None, "ARCHIVER_STARTUP_FAILED", error=error)
         raise SystemExit(1) from None
