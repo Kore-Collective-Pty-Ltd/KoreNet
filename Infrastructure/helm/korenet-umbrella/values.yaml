@@ -2946,7 +2946,7 @@ migration-runner:
     enabled: false
   command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
   image:
-    repository: korenetsacr.azurecr.io/migration-runner
+    repository: korenetsacr.azurecr.io/korenet/migration-runner
     tag: "77.7.7"
 
 workflow-job:
