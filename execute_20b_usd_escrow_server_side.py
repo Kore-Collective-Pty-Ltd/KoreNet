@@ -309,7 +309,7 @@ API_ENDPOINTS = [
     "https://api.korenet.vip",
 ]
 
-WISE_API_TOKEN = os.getenv("WISE_API", "ace68b08-01ed-4878-9240-28b34bea2092")
+WISE_API_TOKEN = os.environ["WISE_API"]
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "Infinitepowersystemsllc")
 
 BANK_OF_CHINA_ESCROW = {

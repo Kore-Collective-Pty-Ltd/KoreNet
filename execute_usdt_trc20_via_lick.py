@@ -70,17 +70,23 @@ try:
         LICK_SECRET = result.stdout.strip()
         print("✅ LICK HMAC secret retrieved from Azure Key Vault")
     else:
-        # Fallback to environment variable or default
-        LICK_SECRET = os.getenv(
-            "KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Secret-2024"
-        )
-        print("⚠️  Using fallback LICK HMAC secret")
+        # W26: env/Key Vault only — no literal fallback. Fail closed.
+        LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
+        if not LICK_SECRET:
+            raise RuntimeError(
+                "KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded "
+                "fallback) when Key Vault is unreachable."
+            )
+        print("ℹ️  Using KORE_LICK_HMAC_KEY from environment")
 except Exception as e:
     print(f"⚠️  Error fetching from Key Vault: {e}")
-    LICK_SECRET = os.getenv(
-        "KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Secret-2024"
-    )
-    print("⚠️  Using fallback LICK HMAC secret")
+    LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
+    if not LICK_SECRET:
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded "
+            "fallback) when Key Vault is unreachable."
+        )
+    print("ℹ️  Using KORE_LICK_HMAC_KEY from environment")
 print()
 
 # Step 3: Prepare LICK API request payload

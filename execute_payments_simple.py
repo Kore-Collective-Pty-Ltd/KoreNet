@@ -349,7 +349,7 @@ BENEFICIARY_ACCOUNT = "1051447178"
 BENEFICIARY_NAME = "Nkeza Trading and Projects Pty Ltd"
 
 # Read JWT secret - use the string version
-JWT_SECRET_STR = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET_STR = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = JWT_SECRET_STR.encode()
 
 print(f"\n{'='*80}")

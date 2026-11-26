@@ -1693,7 +1693,7 @@ def main():
     else:
         print("   Azure secrets not available - using local mode")
         # Use fallback local LICK key for signature generation
-        lick_key = b"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        lick_key = os.environ["KORENET_JWT_SECRET"].encode()
 
     # Generate identifiers
     print("\n[1/14] Generating identifiers...")

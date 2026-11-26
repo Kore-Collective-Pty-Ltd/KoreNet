@@ -106,6 +106,7 @@
     <ProjectReference Include="../OnOffRamp.Module/OnOffRamp.Module.csproj" />
     <ProjectReference Include="../GlobalMesh.Module/GlobalMesh.Module.csproj" />
     <ProjectReference Include="../Quest.Module/Quest.Module.csproj" />
+    <ProjectReference Include="../PayLocksX.Module/PayLocksX.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
     <ProjectReference Include="../KoreRouter.Module/KoreRouter.Module.csproj" />
     <ProjectReference Include="../KoreLedger.Module/KoreLedger.Module.csproj" />
