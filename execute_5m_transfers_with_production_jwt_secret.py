@@ -4,7 +4,7 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin via Vale liquidity bridge
 using the ACTUAL production JWT secret deployed in Kubernetes korenet-secrets.
 
 This script uses the exact JWT secret that's deployed in production:
-jwt-secret-key: korenet-JWT-Secret-Key-2024-Production-Grade
+jwt-secret-key: ${KORENET_JWT_SECRET}
 
 Author: Devin AI
 Date: September 3, 2025

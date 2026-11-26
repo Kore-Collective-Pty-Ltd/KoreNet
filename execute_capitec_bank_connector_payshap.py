@@ -413,7 +413,7 @@ LICK_SECRET_FALLBACK = "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="
 JWT_SECRET = (
     os.environ["JWT_SECRET"]
     or os.getenv("KORENET_JWT_SECRET")
-    or "korenet-JWT-Secret-Key-2024-Production-Grade"
+    or os.environ["KORENET_JWT_SECRET"]
 )
 
 
