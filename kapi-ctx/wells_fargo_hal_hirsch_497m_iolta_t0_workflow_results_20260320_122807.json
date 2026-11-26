@@ -1,0 +1,107 @@
+{
+  "workflow_id": "WF-HAL-HIRSCH-IOLTA-497M-T0-1774009687",
+  "kore_id": "KORE-TXN-497M-WF-BBCF85B4",
+  "uetr": "f6d4c292-eb4c-41d5-bfee-00ecd3292c8a",
+  "timestamp": "2026-03-20T12:28:07.463619+00:00",
+  "transfer_config": {
+    "amount": 497000000.0,
+    "currency": "USD",
+    "beneficiary_name": "HAL HIRSCH IOLTA",
+    "bank_name": "WELLS FARGO BANK N.A.",
+    "account_number": "4523891067234",
+    "routing_number": "121000248",
+    "swift_code": "WFBIUS6S",
+    "account_type": "IOLTA_TRUST_ACCOUNT",
+    "purpose_code": "LEGAL_SERVICES_TRUST",
+    "reference": "WF-HAL-HIRSCH-IOLTA-497M-T0",
+    "settlement_type": "T0_FLASH",
+    "beneficiary_type": "IOLTA",
+    "trust_account_designation": "Interest on Lawyers Trust Account"
+  },
+  "workflow_steps": {
+    "vault_release": {
+      "status": "RELEASED",
+      "amount": 497000000.0,
+      "currency": "USD",
+      "source_vault": "wells-fargo-usd-vault-50b",
+      "target_account": "4523891067234",
+      "escrow_preserved": [
+        "CHASE-100B-USD",
+        "CITI-100B-USD",
+        "BOA-75B-USD"
+      ],
+      "release_time": "2026-03-20T12:28:07.463619+00:00",
+      "release_codes": [
+        "REL_WF_497M_1774009687_001",
+        "REL_WF_497M_1774009687_002",
+        "REL_WF_497M_1774009687_003"
+      ],
+      "trust_account_verification": "IOLTA_VERIFIED"
+    },
+    "kip_resync": {
+      "status": "KIP_RESYNC_COMPLETED",
+      "kip_report_file": "wells_fargo_hal_hirsch_497m_iolta_t0_kip_report_pack_20260320_122807.txt",
+      "resync_type": "COMPREHENSIVE",
+      "pdf_generated": true,
+      "metadata_included": true,
+      "processing_time": "2-3 seconds",
+      "systems_synced": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "FedWire"
+      ]
+    },
+    "ull_sync": {
+      "status": "ULL_SYNC_COMPLETED",
+      "systems_synced": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "FedWire",
+        "SWIFT"
+      ],
+      "broadcast_status": "ALL_SUCCESSFUL",
+      "sync_time": "2026-03-20T12:28:07.463619+00:00",
+      "confirmation_codes": [
+        "ULL_SYNC_04385F8C",
+        "BROADCAST_B9217434",
+        "FEDWIRE_3402F636"
+      ]
+    },
+    "master_vault_sync": {
+      "status": "MASTER_VAULT_SYNCED",
+      "vault_id": "wells-fargo-usd-vault-50b",
+      "sync_type": "COMPREHENSIVE",
+      "balance_updated": true,
+      "ledger_reconciled": true,
+      "sync_confirmation": "VAULT_SYNC_6B274BFF",
+      "post_balance": "49,503,000,000.00 USD"
+    },
+    "documentation": {
+      "status": "DOCUMENTATION_GENERATED",
+      "pdf_file": "wells_fargo_hal_hirsch_497m_iolta_t0_comprehensive_release_pack_20260320_122807.txt",
+      "components": [
+        "MT103 SWIFT Confirmation",
+        "Fedwire Message",
+        "IOLTA Compliance Certificates",
+        "Trust Account Verification",
+        "Digital Signatures",
+        "Release Notes",
+        "Deep Ledger Traces"
+      ],
+      "digital_signatures": [
+        "BW Maiden Governor",
+        "Kore Society Sovereign DAO Cooperative",
+        "General Benjii",
+        "Notary Public"
+      ],
+      "generation_time": "2026-03-20T12:28:07.463619+00:00"
+    }
+  },
+  "overall_status": "SUCCESS"
+}

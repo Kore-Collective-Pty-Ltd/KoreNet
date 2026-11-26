@@ -66,7 +66,7 @@ def main():
         os.getenv("KORENET_JWT_SECRET")
         or os.getenv("JWT_SECRET")
         or os.getenv("JWT_SECRET_KEY")
-        or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        or os.environ["KORENET_JWT_SECRET"]
     )
     key = derive_key(raw_secret)
     header = {"alg": "HS256", "typ": "JWT"}

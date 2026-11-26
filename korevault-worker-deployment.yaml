@@ -1,13 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korevault-worker
   namespace: korevault
   labels:
     app: korevault
     role: worker
 spec:
-  replicas: 1   # Production mode - scaled up for flawless distribution
+  replicas: 2   # Production mode - scaled up for flawless distribution
   selector:
     matchLabels:
       app: korevault
@@ -59,3 +62,18 @@ spec:
             limits:
               cpu: "500m"
               memory: "512Mi"
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korevault-worker-pdb
+  namespace: korevault
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korevault
+      role: worker

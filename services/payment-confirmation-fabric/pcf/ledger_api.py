@@ -21,10 +21,64 @@ POST /ledger/outbox/flush           deliver pending events (idempotent)
 from __future__ import annotations
 
 import logging
+import os
+import sys
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
+
+# Canonical payment-truth evidence classes (services/shared). PCF's own
+# authority-level model decides WHAT is proven; this maps the proven
+# authoritative state onto the shared EvidenceClass vocabulary so downstream
+# consumers read one taxonomy. Observed-but-unauthoritative states are never
+# labelled — a claim is not evidence.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import payment_truth as _pt  # noqa: F401 - canonical contract presence
+except ImportError:  # pragma: no cover - image without shared modules
+    _pt = None
+
+#: Authoritative lifecycle state -> canonical evidence classes it proves.
+#: Only states gated by DESTINATION_CREDIT_EVIDENCE or better appear here;
+#: SETTLED-family maps to rail_settlement, CREDITED-family to
+#: beneficiary_credit, FINAL to the full chain. INTERNAL states
+#: (RECONCILED without credit) map to nothing — reconciliation alone is not
+#: beneficiary-credit evidence.
+_AUTH_STATE_CLASSES: Dict[str, tuple] = {
+    "POSTED": ("destination_posting",),
+    "IN_CLEARING": ("rail_settlement",),
+    "SETTLED": ("rail_settlement",),
+    "CREDITED": ("beneficiary_credit",),
+    "AVAILABLE": ("beneficiary_credit",),
+    "FINAL": (
+        "rail_settlement",
+        "beneficiary_credit",
+        "end_to_end",
+    ),
+}
+
+
+def _canonical_evidence_classes(decision: "lt.LedgerTruthDecision") -> List[str]:
+    """Canonical EvidenceClass labels for the AUTHORITATIVE state only.
+
+    ``ObservedState`` may claim more than the evidence proves — labels are
+    derived from ``authoritative_state``/``finality_state`` exclusively, so a
+    rail finality or internal posting can never be reported as
+    beneficiary credit."""
+    out: List[str] = []
+    for state in (
+        decision.authoritative_state,
+        "FINAL" if decision.finality_state.value == "FINAL" else "",
+    ):
+        for cls in _AUTH_STATE_CLASSES.get(state, ()):
+            if cls not in out:
+                out.append(cls)
+    return out
 
 from . import events as ev_mod
 from . import ledger_live as ll
@@ -143,13 +197,30 @@ def _related(subject_key: str) -> List[ll.LedgerEvent]:
 
 
 def _publish_decision(
-    subject_key: str, decision: lt.LedgerTruthDecision, supersession: List[str]
+    subject_key: str,
+    decision: lt.LedgerTruthDecision,
+    supersession: List[str],
+    events: Optional[List[ll.LedgerEvent]] = None,
 ) -> List[str]:
     emitted = []
     prev = _DECISIONS.get(subject_key)
     _DECISIONS[subject_key] = decision
     corr = subject_key.split(":", 1)[1]
     body = {"subject": subject_key, "decision": decision.as_dict()}
+    # Beneficiary/account identity + finality vector state — populated only
+    # from evidence actually held for this subject; omitted when unknown.
+    accounts: List[str] = []
+    for e in events or []:
+        acct = getattr(e, "account_id", None)
+        if acct and str(acct) not in accounts:
+            accounts.append(str(acct))
+    if len(accounts) == 1:
+        body["accountId"] = accounts[0]
+    elif accounts:
+        # Multiple distinct accounts — report all, never pick one.
+        body["accountIds"] = sorted(accounts)
+    if decision.finality_state is not None:
+        body["finalityState"] = decision.finality_state.value
     if prev is None or prev.authoritative_state != decision.authoritative_state:
         name = ev_mod.LIFECYCLE_EVENT.get(
             decision.current_state
@@ -254,11 +325,12 @@ def _ingest(events: List[ll.LedgerEvent]) -> Dict[str, Any]:
                 supersession.setdefault(sk, []).append(r.supersession_conflict)
     decisions, raised = {}, []
     for sk in subjects:
+        related = _related(sk)
         d = lt.decide(
-            _related(sk), {"key": sk}, supersession_conflicts=supersession.get(sk, [])
+            related, {"key": sk}, supersession_conflicts=supersession.get(sk, [])
         )
         decisions[sk] = d.as_dict()
-        _publish_decision(sk, d, supersession.get(sk, []))
+        _publish_decision(sk, d, supersession.get(sk, []), events=related)
         if d.conflicts:
             raised += _escalate(
                 [
@@ -436,7 +508,10 @@ def ledger_truth(
     )
     if not key:
         raise HTTPException(422, "uetr, paymentId or correlationId required")
-    return lt.decide(_related(key), {"key": key}).as_dict()
+    decision = lt.decide(_related(key), {"key": key})
+    out = decision.as_dict()
+    out["canonicalEvidenceClasses"] = _canonical_evidence_classes(decision)
+    return out
 
 
 @router.get("/payments/{payment_id}/ledger-truth")
@@ -453,6 +528,7 @@ def payment_ledger_truth(payment_id: str):
     out = decision.as_dict()
     out["finalityPermitted"] = lt.finality_permitted(decision)
     out["estateEvidenceSource"] = "AVAILABLE" if payment else "UNAVAILABLE"
+    out["canonicalEvidenceClasses"] = _canonical_evidence_classes(decision)
     return out
 
 

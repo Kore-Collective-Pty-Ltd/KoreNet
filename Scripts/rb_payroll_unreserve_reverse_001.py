@@ -43,6 +43,64 @@ from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_con
                       try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
                       sql_errors as _sql_errors)  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# W6-PY-EXEC: durable per-target dispatch dedupe + outcome decisions. Every
+# money-adjacent POST (settlement rollback / unreserve, GL reversal
+# post-query) is claimed on a stable (payment_id, instruction_hash) BEFORE
+# send — a rerun never double-unreserves or double-reverses, and an
+# ambiguous prior attempt fails closed as INDETERMINATE.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_RUNBOOK_GUARD = None
+
+
+def _get_guard():
+    global _RUNBOOK_GUARD
+    if _RUNBOOK_GUARD is None:
+        _RUNBOOK_GUARD = PaymentGuard()
+    return _RUNBOOK_GUARD
+
+
+def _guarded_post(payment_id: str, instruction: dict, path: str,
+                  body: dict, token, timeout: int = 120) -> dict:
+    """Claim-then-dispatch wrapper around ``_post_any`` (fail-closed)."""
+    try:
+        claim = _get_guard().claim(payment_id, instruction,
+                                   channel=path.rsplit("/", 1)[-1])
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        return {"httpStatus": None, "body": None,
+                "errorBody": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                "idempotency_blocked": type(exc).__name__}
+    if claim.status == "duplicate":
+        return {"httpStatus": None, "body": None, "dedupe_skipped": True,
+                "errorBody": "already dispatched and acknowledged — not resubmitted"}
+    if claim.status == "indeterminate":
+        return {"httpStatus": None, "body": None,
+                "idempotency_blocked": "IndeterminateSubmission",
+                "errorBody": ("prior attempt outcome unknown — reconcile "
+                              "original dispatch, never auto-resubmit")}
+    resp = _post_any(path, body, token, timeout=timeout)
+    _http = resp.get("httpStatus")
+    _resp_body = resp.get("body") or {}
+    if isinstance(_http, int) and 200 <= _http < 300 and (
+            _resp_body.get("success", True)):
+        _outcome = "acknowledged"
+    elif isinstance(_http, int) and 400 <= _http < 500:
+        _outcome = "rejected"
+    else:
+        _outcome = "indeterminate"
+    try:
+        _get_guard().finish(payment_id, instruction, _outcome,
+                            detail=f"HTTP {_http}")
+    except Exception:
+        pass
+    return resp
+
+
 RUNBOOK_ID = "RB-PAYROLL-UNRESERVE-REVERSE-001"
 US_API = "http://universal-settlement.korenet.svc.cluster.local:8080"
 API_CANDIDATES = [
@@ -194,14 +252,20 @@ def _period_kore_id(purpose: str) -> str:
 
 def unreserve_one(row, token) -> dict:
     eid = row["EscrowId"]
-    resp = _post_any("/api/escrow/ops/settlement/rollback",
-                     {"escrowId": eid, "reason": _REASON,
-                      "initiatedBy": "bryan-maiden (owner directive)",
-                      "initiatedAt": datetime.now(timezone.utc).isoformat()},
-                     token, timeout=90)
+    resp = _guarded_post(
+        f"{RUNBOOK_ID}:unreserve:{eid}",
+        {"runbook": RUNBOOK_ID, "escrowId": eid, "action": "unreserve-rollback"},
+        "/api/escrow/ops/settlement/rollback",
+        {"escrowId": eid, "reason": _REASON,
+         "initiatedBy": "bryan-maiden (owner directive)",
+         "initiatedAt": datetime.now(timezone.utc).isoformat()},
+        token, timeout=90)
     b = resp.get("body") or {}
-    ok = resp.get("httpStatus") == 200 and b.get("success", True)
+    ok = (resp.get("httpStatus") == 200 and b.get("success", True)) \
+        or bool(resp.get("dedupe_skipped"))
     return {"escrowId": eid, "httpStatus": resp.get("httpStatus"), "ok": ok,
+            "dedupeSkipped": bool(resp.get("dedupe_skipped")),
+            "idempotencyBlocked": resp.get("idempotency_blocked"),
             "fundsUnreserved": b.get("fundsUnreserved"),
             "incidentRecordId": b.get("incidentRecordId"),
             "error": (resp.get("errorBody") or b.get("errorMessage") or "")[:300]}
@@ -216,11 +280,17 @@ def reverse_one(row, token) -> dict:
             "currency": row["Currency"],
             "beneficiaryName": row["BeneficiaryAccountName"] or "Payroll",
             "beneficiaryAccount": row["BeneficiaryAccountNumber"] or ""}
-    resp = _post_any("/api/treasury/booking/post-query", body, token, timeout=120)
+    resp = _guarded_post(
+        f"{RUNBOOK_ID}:reverse:{kore}",
+        dict(body),
+        "/api/treasury/booking/post-query", body, token, timeout=120)
     b = resp.get("body") or {}
-    ok = resp.get("httpStatus") == 200 and b.get("success", True)
+    ok = (resp.get("httpStatus") == 200 and b.get("success", True)) \
+        or bool(resp.get("dedupe_skipped"))
     return {"escrowId": row["EscrowId"], "koreId": kore,
             "httpStatus": resp.get("httpStatus"), "ok": ok,
+            "dedupeSkipped": bool(resp.get("dedupe_skipped")),
+            "idempotencyBlocked": resp.get("idempotency_blocked"),
             "status": b.get("status"),
             "error": (resp.get("errorBody") or b.get("error") or "")[:300]}
 
@@ -329,9 +399,35 @@ def main() -> int:
     pack = EVIDENCE_DIR / f"unreserve-reverse-{int(time.time())}.json"
     pack.write_text(json.dumps({"plan": plan, "results": results},
                                indent=2, default=str))
+    # W6-PY-EXEC: durable internal outcome decision for this remediation run.
+    # Unreserve/reversal postings are ledger-internal/API attestations —
+    # never beneficiary-credit evidence.
+    _total_fail = sum(int(v.get("fail") or 0) for v in results.values()
+                      if isinstance(v, dict))
+    record_script_decision(
+        scope=f"{RUNBOOK_ID}:dedup-remediation",
+        decision="fail_closed" if _total_fail else "accept_for_purpose",
+        rule_id="payroll_unreserve_reverse.run",
+        evidence_ref=str(int(time.time())) if not _total_fail else "",
+        next_authorised_action=(
+            "unreserve/reversal operations recorded; ledger positions are "
+            "internal — verify bank/credit evidence independently"
+            if not _total_fail
+            else "do not resubmit; reconcile failed operations and "
+            "remediate before retry"
+        ),
+        service="rb_payroll_unreserve_reverse_001",
+    )
+
     summary = {k: {kk: vv for kk, vv in v.items() if kk != "items"}
                for k, v in results.items()}
-    print(json.dumps({"evidencePack": str(pack), "summary": summary},
+    print(json.dumps({"evidencePack": str(pack), "summary": summary,
+                      "canonicalEvidenceClass": None,
+                      "truthNote": (
+                          "unreserve/reversal results are ledger-internal "
+                          "and API attestations only; not "
+                          "beneficiary-credit evidence"
+                      )},
                      indent=2, default=str), flush=True)
     conn.close()
     return 0

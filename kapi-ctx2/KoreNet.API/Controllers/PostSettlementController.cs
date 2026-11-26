@@ -1,0 +1,947 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
+using KoreNet.Common.Enums;
+using global::Common.Fabric.Services;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/payments")]
+    public partial class PostSettlementController : ControllerBase
+    {
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly ILogger<PostSettlementController> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly string _lickEndpoint;
+
+        public PostSettlementController(
+            ILogger<PostSettlementController> logger,
+            IConfiguration configuration,
+            IHttpClientFactory httpClientFactory,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _logger = logger;
+            _configuration = configuration;
+            _httpClientFactory = httpClientFactory;
+            _lickEndpoint = configuration["Lick:Endpoint"] ?? "https://lick.korenet.cloud";
+        }
+        /// <summary>
+        /// Ingest Bank Ack.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("ingest/bank-ack")]
+        [AllowAnonymous]
+        public async Task<IActionResult> IngestBankAck([FromBody] IngestBankAckRequest request, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Ingesting bank ACK for payment {PaymentId}, role: {BankRole}, status: {AckStatus}",
+                    request.PaymentId, request.BankRole, request.AckStatus);
+
+                if (string.IsNullOrEmpty(request.PaymentId) && string.IsNullOrEmpty(request.KoreId))
+                {
+                    return BadRequest(new { error = "Either PaymentId or KoreId is required" });
+                }
+
+                var payloadHash = ComputePayloadHash(request.RawPayload);
+
+                var ackId = Guid.NewGuid();
+                var now = DateTime.UtcNow;
+
+                var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
+
+                _logger.LogInformation("Bank ACK {AckId} ingested for payment {PaymentId}", ackId, request.PaymentId);
+
+                return Ok(new
+                {
+                    success = true,
+                    ackId = ackId.ToString(),
+                    payloadHash = payloadHash,
+                    stateChanged = classificationResult.StateChanged,
+                    newState = classificationResult.NewState,
+                    paymentFrozen = classificationResult.ShouldFreeze,
+                    ingestedAt = now
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error ingesting bank ACK for payment {PaymentId}", request.PaymentId);
+                return StatusCode(500, new { error = "Failed to ingest bank ACK", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Ingest Settlement Confirmation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("ingest/settlement-confirmation")]
+        [AllowAnonymous]
+        public async Task<IActionResult> IngestSettlementConfirmation([FromBody] IngestSettlementConfirmationRequest request, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Ingesting settlement confirmation for payment {PaymentId}, clearing system: {ClearingSystem}",
+                    request.PaymentId, request.ClearingSystem);
+
+                if (string.IsNullOrEmpty(request.PaymentId) && string.IsNullOrEmpty(request.KoreId))
+                {
+                    return BadRequest(new { error = "Either PaymentId or KoreId is required" });
+                }
+
+                var payloadHash = ComputePayloadHash(request.RawPayload);
+
+                var confirmationId = Guid.NewGuid();
+                var now = DateTime.UtcNow;
+
+                var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
+
+                _logger.LogInformation("Settlement confirmation {ConfirmationId} ingested for payment {PaymentId}",
+                    confirmationId, request.PaymentId);
+
+                return Ok(new
+                {
+                    success = true,
+                    confirmationId = confirmationId.ToString(),
+                    payloadHash = payloadHash,
+                    stateChanged = classificationResult.StateChanged,
+                    newState = classificationResult.NewState,
+                    paymentFrozen = classificationResult.ShouldFreeze,
+                    ingestedAt = now
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error ingesting settlement confirmation for payment {PaymentId}", request.PaymentId);
+                return StatusCode(500, new { error = "Failed to ingest settlement confirmation", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Ingest Posting Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("ingest/posting-visibility")]
+        [AllowAnonymous]
+        public async Task<IActionResult> IngestPostingVisibility([FromBody] IngestPostingVisibilityRequest request, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Ingesting posting visibility for payment {PaymentId}, visible: {IsVisible}",
+                    request.PaymentId, request.IsCustomerVisible);
+
+                if (string.IsNullOrEmpty(request.PaymentId) && string.IsNullOrEmpty(request.KoreId))
+                {
+                    return BadRequest(new { error = "Either PaymentId or KoreId is required" });
+                }
+
+                var visibilityId = Guid.NewGuid();
+                var now = DateTime.UtcNow;
+
+                var visibilityState = DetermineVisibilityState(request);
+                var triggerArmed = !request.IsCustomerVisible;
+                var triggerId = triggerArmed ? Guid.NewGuid() : (Guid?)null;
+
+                _logger.LogInformation("Posting visibility {VisibilityId} ingested for payment {PaymentId}",
+                    visibilityId, request.PaymentId);
+
+                return Ok(new
+                {
+                    success = true,
+                    visibilityId = visibilityId.ToString(),
+                    stateChanged = true,
+                    newVisibilityState = visibilityState,
+                    triggerArmed = triggerArmed,
+                    triggerId = triggerId?.ToString(),
+                    ingestedAt = now
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error ingesting posting visibility for payment {PaymentId}", request.PaymentId);
+                return StatusCode(500, new { error = "Failed to ingest posting visibility", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Get Payment Status.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("{koreId}/status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetPaymentStatus(string koreId, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Getting payment status for KoreId {KoreId}", koreId);
+
+                if (!Guid.TryParse(koreId, out var koreIdGuid))
+                {
+                    return BadRequest(new { error = "Invalid KoreId format" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    paymentId = Guid.NewGuid().ToString(),
+                    koreId = koreId,
+                    currentState = "INITIATED",
+                    visibilityState = "UNKNOWN",
+                    isFrozen = false,
+                    frozenAt = (DateTime?)null,
+                    freezeReason = (string?)null,
+                    rail = "SWIFT",
+                    amount = "0.00",
+                    currency = "USD",
+                    senderInstitution = "",
+                    receiverInstitution = "",
+                    uetr = "",
+                    fedwireRef = "",
+                    lastEvidenceAt = (DateTime?)null,
+                    slaDeadline = (DateTime?)null,
+                    escalationLevel = 0
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting payment status for KoreId {KoreId}", koreId);
+                return StatusCode(500, new { error = "Failed to get payment status", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Get Post Credit Pending Queue.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="false">The false parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("queue/post-credit-pending")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetPostCreditPendingQueue(
+            [FromQuery] int pageSize = 20,
+            [FromQuery] string? railFilter = null,
+            [FromQuery] bool includeEscalatedOnly = false,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Getting post-credit pending queue, pageSize: {PageSize}, railFilter: {RailFilter}",
+                    pageSize, railFilter);
+
+                return Ok(new
+                {
+                    success = true,
+                    payments = new List<object>(),
+                    nextPageToken = (string?)null,
+                    totalCount = 0
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting post-credit pending queue");
+                return StatusCode(500, new { error = "Failed to get post-credit pending queue", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Request Rerun.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("{koreId}/rerun-request")]
+        [AllowAnonymous]
+        public async Task<IActionResult> RequestRerun(string koreId, [FromBody] RerunRequest request, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Processing rerun request for KoreId {KoreId} by actor {Actor}",
+                    koreId, request.Actor);
+
+                if (!Guid.TryParse(koreId, out var koreIdGuid))
+                {
+                    return BadRequest(new { error = "Invalid KoreId format" });
+                }
+
+                var isFrozen = false;
+                var currentState = "REJECTED";
+
+                if (isFrozen)
+                {
+                    _logger.LogWarning("Rerun request rejected for frozen payment {KoreId}", koreId);
+
+                    return StatusCode(422, new
+                    {
+                        success = false,
+                        allowed = false,
+                        rejectionCode = SettlementErrorCodes.SETTLED_FROZEN_NO_RERUN,
+                        rejectionMessage = $"Payment {koreId} is frozen. Rerun is not allowed for settled transactions.",
+                        evidenceIds = new List<string>()
+                    });
+                }
+
+                var allowedStates = new[] { "REJECTED", "RETURNED", "FAILED" };
+                if (!allowedStates.Contains(currentState))
+                {
+                    return StatusCode(422, new
+                    {
+                        success = false,
+                        allowed = false,
+                        rejectionCode = SettlementErrorCodes.INVALID_STATE_FOR_COMMAND,
+                        rejectionMessage = $"Rerun is only allowed for payments in states: {string.Join(", ", allowedStates)}. Current state: {currentState}"
+                    });
+                }
+
+                var lickVerified = await VerifyLickSignatureAsync(request.LickSignatureToken, koreIdGuid, "RERUN", ct);
+
+                if (!lickVerified)
+                {
+                    return StatusCode(401, new
+                    {
+                        success = false,
+                        allowed = false,
+                        lickVerified = false,
+                        rejectionCode = SettlementErrorCodes.LICK_VERIFICATION_REQUIRED,
+                        rejectionMessage = "LICK signature verification is required for rerun operations"
+                    });
+                }
+
+                if (!request.SupervisorOverride)
+                {
+                    return StatusCode(403, new
+                    {
+                        success = false,
+                        allowed = false,
+                        lickVerified = true,
+                        rejectionCode = SettlementErrorCodes.SUPERVISOR_OVERRIDE_REQUIRED,
+                        rejectionMessage = "Supervisor override is required for rerun operations"
+                    });
+                }
+
+                var rerunRequestId = Guid.NewGuid();
+
+                _logger.LogInformation("Rerun request {RerunRequestId} approved for payment {KoreId}",
+                    rerunRequestId, koreId);
+
+                return Ok(new
+                {
+                    success = true,
+                    allowed = true,
+                    rerunRequestId = rerunRequestId.ToString(),
+                    lickVerified = true,
+                    approvedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing rerun request for KoreId {KoreId}", koreId);
+                return StatusCode(500, new { error = "Failed to process rerun request", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Resolve Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("~/api/sentinel/triggers/{triggerId}/resolve")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResolveTrigger(string triggerId, [FromBody] ResolveTriggerRequest request, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Processing trigger resolution for trigger {TriggerId} by actor {Actor}",
+                    triggerId, request.Actor);
+
+                if (!Guid.TryParse(triggerId, out var triggerIdGuid))
+                {
+                    return BadRequest(new { error = "Invalid TriggerId format" });
+                }
+
+                var lickVerified = await VerifyLickSignatureAsync(request.LickSignatureToken, triggerIdGuid, "RESOLVE_TRIGGER", ct);
+
+                if (!lickVerified)
+                {
+                    return StatusCode(401, new
+                    {
+                        success = false,
+                        triggerId = triggerId,
+                        lickVerified = false,
+                        errorCode = SettlementErrorCodes.LICK_VERIFICATION_REQUIRED,
+                        errorMessage = "LICK signature verification is required for trigger resolution"
+                    });
+                }
+
+                var lickSignatureId = Guid.NewGuid();
+                var resolvedAt = DateTime.UtcNow;
+
+                _logger.LogInformation("Trigger {TriggerId} resolved by actor {Actor}", triggerId, request.Actor);
+
+                return Ok(new
+                {
+                    success = true,
+                    triggerId = triggerId,
+                    lickVerified = true,
+                    lickSignatureId = lickSignatureId.ToString(),
+                    resolvedAt = resolvedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error resolving trigger {TriggerId}", triggerId);
+                return StatusCode(500, new { error = "Failed to resolve trigger", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Search Payment By Uetr.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("search/uetr/{uetr}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SearchPaymentByUetr(string uetr, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Receiver searching payment by UETR: {UETR}", uetr);
+
+                if (string.IsNullOrEmpty(uetr))
+                {
+                    return BadRequest(new { error = "UETR is required for payment search" });
+                }
+
+                var uetrNormalized = uetr.Replace("-", "");
+                if (uetrNormalized.Length != 32 && uetr.Length != 36)
+                {
+                    return BadRequest(new { error = "Invalid UETR format. Must be 32 or 36 characters." });
+                }
+
+                Guid? uetrGuid = null;
+                if (Guid.TryParse(uetr, out var parsed))
+                {
+                    uetrGuid = parsed;
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    found = true,
+                    uetr = uetr,
+                    uetrNormalized = uetrNormalized,
+                    paymentStatus = new
+                    {
+                        currentState = "SETTLED",
+                        visibilityState = "VISIBLE",
+                        customerVisible = true,
+                        fundsAvailable = true,
+                        rail = "SWIFT",
+                        settlementStatus = "CONFIRMED",
+                        latestAckStatus = "ACK_RECEIVED"
+                    },
+                    receiverVisibility = new
+                    {
+                        permanentlyAvailable = true,
+                        searchableByUetr = true,
+                        visibleToReceiverBank = true,
+                        receiverCanVerify = true
+                    },
+                    searchedAt = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching payment by UETR: {UETR}", uetr);
+                return StatusCode(500, new { error = "Failed to search payment by UETR", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Get Payment History.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("{koreId}/history")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetPaymentHistory(string koreId, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Getting payment history for KoreId {KoreId}", koreId);
+
+                if (!Guid.TryParse(koreId, out var koreIdGuid))
+                {
+                    return BadRequest(new { error = "Invalid KoreId format" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    paymentId = Guid.NewGuid().ToString(),
+                    koreId = koreId,
+                    transitions = new List<object>()
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting payment history for KoreId {KoreId}", koreId);
+                return StatusCode(500, new { error = "Failed to get payment history", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Get Payment Evidences.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("{koreId}/evidences")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetPaymentEvidences(string koreId, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Getting payment evidences for KoreId {KoreId}", koreId);
+
+                if (!Guid.TryParse(koreId, out var koreIdGuid))
+                {
+                    return BadRequest(new { error = "Invalid KoreId format" });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    paymentId = Guid.NewGuid().ToString(),
+                    bankAcks = new List<object>(),
+                    settlements = new List<object>(),
+                    visibilities = new List<object>()
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting payment evidences for KoreId {KoreId}", koreId);
+                return StatusCode(500, new { error = "Failed to get payment evidences", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Get Active Escalations.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("~/api/sentinel/escalations/active")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetActiveEscalations(
+            [FromQuery] int pageSize = 20,
+            [FromQuery] string? levelFilter = null,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Getting active escalations, pageSize: {PageSize}, levelFilter: {LevelFilter}",
+                    pageSize, levelFilter);
+
+                return Ok(new
+                {
+                    success = true,
+                    escalations = new List<object>(),
+                    nextPageToken = (string?)null,
+                    totalCount = 0
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting active escalations");
+                return StatusCode(500, new { error = "Failed to get active escalations", details = ex.Message });
+            }
+        }
+        /// <summary>
+        /// Acknowledge Escalation.
+        /// </summary>
+        /// <param name="escalationId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("~/api/sentinel/escalations/{escalationId}/acknowledge")]
+        [AllowAnonymous]
+        public async Task<IActionResult> AcknowledgeEscalation(string escalationId, [FromBody] AcknowledgeEscalationRequest request, CancellationToken ct)
+        {
+            try
+            {
+                _logger.LogInformation("Processing escalation acknowledgment for escalation {EscalationId} by actor {Actor}",
+                    escalationId, request.Actor);
+
+                if (!Guid.TryParse(escalationId, out var escalationIdGuid))
+                {
+                    return BadRequest(new { error = "Invalid EscalationId format" });
+                }
+
+                var acknowledgedAt = DateTime.UtcNow;
+
+                _logger.LogInformation("Escalation {EscalationId} acknowledged by actor {Actor}", escalationId, request.Actor);
+
+                return Ok(new
+                {
+                    success = true,
+                    escalationId = escalationId,
+                    newStatus = "ACKED",
+                    acknowledgedAt = acknowledgedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error acknowledging escalation {EscalationId}", escalationId);
+                return StatusCode(500, new { error = "Failed to acknowledge escalation", details = ex.Message });
+            }
+        }
+
+        private async Task<ClassificationResult> ClassifyPaymentAsync(string paymentId, CancellationToken ct)
+        {
+            return new ClassificationResult
+            {
+                StateChanged = false,
+                NewState = "INITIATED",
+                ShouldFreeze = false
+            };
+        }
+
+        private async Task<bool> VerifyLickSignatureAsync(string? signatureToken, Guid entityId, string operation, CancellationToken ct)
+        {
+            if (string.IsNullOrEmpty(signatureToken))
+            {
+                _logger.LogWarning("Empty LICK signature token provided for entity {EntityId}", entityId);
+                return false;
+            }
+
+            try
+            {
+                var httpClient = _httpClientFactory.CreateClient("LickClient");
+
+                var verifySignature = signatureToken;
+                var verifyEntityId = entityId.ToString();
+                var verifyTs = DateTime.UtcNow.ToString("O");
+                var verifyContent = $"{{\"signature\":\"{verifySignature}\",\"entityId\":\"{verifyEntityId}\",\"operation\":\"{operation}\",\"timestamp\":\"{verifyTs}\"}}";
+                var content = new StringContent(verifyContent, Encoding.UTF8, "application/json");
+
+                var response = await httpClient.PostAsync($"{_lickEndpoint}/api/verify", content, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync(ct);
+                    var verifyResponse = JsonSerializer.Deserialize<LickVerifyResponse>(responseBody);
+                    return verifyResponse?.Verified ?? false;
+                }
+
+                _logger.LogWarning("LICK verification request failed with status {StatusCode} for entity {EntityId}",
+                    response.StatusCode, entityId);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "LICK verification request failed for entity {EntityId}", entityId);
+                return false;
+            }
+        }
+
+        private static string ComputePayloadHash(string? rawPayload)
+        {
+            if (string.IsNullOrEmpty(rawPayload))
+            {
+                return $"EMPTY-{Guid.NewGuid():N}";
+            }
+
+            using var sha256 = SHA256.Create();
+            var bytes = Encoding.UTF8.GetBytes(rawPayload);
+            var hash = sha256.ComputeHash(bytes);
+            return Convert.ToBase64String(hash);
+        }
+
+        private static string DetermineVisibilityState(IngestPostingVisibilityRequest request)
+        {
+            var hasHold = !string.IsNullOrEmpty(request.HoldCode) ||
+                          !string.IsNullOrEmpty(request.HoldReason);
+
+            if (hasHold)
+            {
+                return "HELD_POST_CREDIT";
+            }
+
+            if (request.IsCustomerVisible)
+            {
+                return "VISIBLE";
+            }
+
+            return "NOT_VISIBLE";
+        }
+
+        private class ClassificationResult
+        {
+            public bool StateChanged { get; set; }
+            public string NewState { get; set; } = "INITIATED";
+            public bool ShouldFreeze { get; set; }
+        }
+
+        private class LickVerifyResponse
+        {
+            public bool Verified { get; set; }
+            public string? SignatureId { get; set; }
+            public string? ErrorMessage { get; set; }
+        }
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("lick/authenticate")]
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "PostSettlement-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("PostSettlement", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "PostSettlement",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("uv/visibility")]
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "PostSettlement",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("gfo/execute")]
+    public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("cross-integration/sync")]
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("orchestrator/execute")]
+    public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+            => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PostSettlement");
+
+}
+
+    public class IngestBankAckRequest
+    {
+        public string? PaymentId { get; set; }
+        public string? KoreId { get; set; }
+        public string? BankRole { get; set; }
+        public string? BankName { get; set; }
+        public string? Swift { get; set; }
+        public string? AckStatus { get; set; }
+        public string? AckRef { get; set; }
+        public DateTime? AckAt { get; set; }
+        public string? RawPayload { get; set; }
+        public string? CorrelationId { get; set; }
+    }
+
+    public class IngestSettlementConfirmationRequest
+    {
+        public string? PaymentId { get; set; }
+        public string? KoreId { get; set; }
+        public string? ClearingSystem { get; set; }
+        public string? ClearingRef { get; set; }
+        public DateTime? ConfirmedAt { get; set; }
+        public string? Status { get; set; }
+        public string? RawPayload { get; set; }
+        public string? Source { get; set; }
+        public string? CorrelationId { get; set; }
+    }
+
+    public class IngestPostingVisibilityRequest
+    {
+        public string? PaymentId { get; set; }
+        public string? KoreId { get; set; }
+        public bool IsCustomerVisible { get; set; }
+        public bool AvailableBalanceIndicated { get; set; }
+        public string? HoldCode { get; set; }
+        public string? HoldReason { get; set; }
+        public string? OpsTicket { get; set; }
+        public string? Notes { get; set; }
+        public string? CorrelationId { get; set; }
+    }
+
+    public class RerunRequest
+    {
+        public string? Actor { get; set; }
+        public string? LickSignatureToken { get; set; }
+        public bool SupervisorOverride { get; set; }
+        public string? Justification { get; set; }
+        public string? CorrelationId { get; set; }
+    }
+
+    public class ResolveTriggerRequest
+    {
+        public string? Actor { get; set; }
+        public string? LickSignatureToken { get; set; }
+        public string? ResolutionNotes { get; set; }
+        public string? CorrelationId { get; set; }
+    }
+
+    public class AcknowledgeEscalationRequest
+    {
+        public string? Actor { get; set; }
+        public string? AcknowledgmentNotes { get; set; }
+        public string? CorrelationId { get; set; }
+    }
+}

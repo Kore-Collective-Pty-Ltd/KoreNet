@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Wells Fargo Banking Rail Connector
 
@@ -342,6 +347,45 @@ class WellsFargoConnector(BankingRailConnector):
         else:
             settlement_date = (now + timedelta(days=2)).strftime("%Y-%m-%d")
 
+        # Submit to the bank API BEFORE reporting dispatch. The bank's
+        # acceptance is the only thing that may produce DISPATCHED — a failed
+        # or unreachable API call fails closed, never a synthetic ack.
+        api_payload = {
+            "kore_id": request.kore_id,
+            "uetr": request.uetr,
+            "amount": str(request.amount),
+            "currency": request.currency,
+            "sender_bic": request.sender_bic,
+            "beneficiary_account": request.beneficiary_account,
+            "beneficiary_bic": request.beneficiary_bic,
+            "rail": selected_rail.value,
+            "reference": fed_ref,
+        }
+        api_result = self._http_post(
+            f"{self._api_base_url}/payments/initiate",
+            api_payload,
+            token=self._oauth_token,
+        )
+        if not api_result["ok"]:
+            logger.error(
+                "Wells Fargo payment submission failed [%s]: %s",
+                api_result["status_code"],
+                api_result["body"][:300],
+            )
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="SUBMISSION_FAILED",
+                status_message=(
+                    f"Wells Fargo API error {api_result['status_code']}: "
+                    f"{api_result['body'][:200]}"
+                ),
+                error_code="RAIL_SUBMISSION_ERROR",
+                error_message=api_result["body"][:500],
+                rail_type=selected_rail,
+            )
+
         response = PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
@@ -374,7 +418,7 @@ class WellsFargoConnector(BankingRailConnector):
                     WF_CHIPS_UID if selected_rail == BankingRailType.CHIPS else ""
                 ),
                 "api_endpoint": f"{self._api_base_url}/payments/initiate",
-                "http_status": 202,
+                "http_status": api_result["status_code"],
                 "correlation_id": str(uuid.uuid4()),
             },
         )
@@ -387,24 +431,6 @@ class WellsFargoConnector(BankingRailConnector):
             request.amount,
             selected_rail.value,
             fed_ref,
-        )
-
-        # Submit to real API
-        api_payload = {
-            "kore_id": request.kore_id,
-            "uetr": request.uetr,
-            "amount": str(request.amount),
-            "currency": request.currency,
-            "sender_bic": request.sender_bic,
-            "beneficiary_account": request.beneficiary_account,
-            "beneficiary_bic": request.beneficiary_bic,
-            "rail": selected_rail.value,
-            "reference": fed_ref,
-        }
-        self._http_post(
-            f"{self._api_base_url}/payments/initiate",
-            api_payload,
-            token=self._oauth_token,
         )
 
         return response
@@ -425,15 +451,19 @@ class WellsFargoConnector(BankingRailConnector):
                 import json as _json
 
                 body = _json.loads(body)
-            api_status = body.get("status", "SETTLED")
+            api_status = body.get("status", "UNKNOWN")
             status_map = {
                 "ACCEPTED": PaymentStatus.DISPATCHED,
                 "PENDING": PaymentStatus.DISPATCHED,
+                "PROCESSING": PaymentStatus.PROCESSING,
                 "SETTLED": PaymentStatus.SETTLED,
+                "COMPLETED": PaymentStatus.COMPLETED,
                 "REJECTED": PaymentStatus.REJECTED,
                 "FAILED": PaymentStatus.FAILED,
             }
-            resolved = status_map.get(api_status.upper(), PaymentStatus.SETTLED)
+            # Fail closed: an unrecognised or missing provider status must never
+            # be promoted to SETTLED.
+            resolved = status_map.get(api_status.upper(), PaymentStatus.PROCESSING)
             if rail_payment_id in self._payment_history:
                 cached = self._payment_history[rail_payment_id]
                 cached.status = resolved
@@ -443,12 +473,7 @@ class WellsFargoConnector(BankingRailConnector):
                 return cached
 
         if rail_payment_id in self._payment_history:
-            response = self._payment_history[rail_payment_id]
-            if response.status == PaymentStatus.DISPATCHED:
-                response.status = PaymentStatus.SETTLED
-                response.rail_status = "SETTLED"
-                response.settled_at = datetime.now(timezone.utc).isoformat()
-            return response
+            return self._payment_history[rail_payment_id]
 
         return PaymentResponse(
             status=PaymentStatus.FAILED,

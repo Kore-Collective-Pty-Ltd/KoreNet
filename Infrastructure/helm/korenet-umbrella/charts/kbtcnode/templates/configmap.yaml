@@ -1,4 +1,4 @@
-{{- if .Values.config.enabled }}
+{{- if (.Values.config | default dict).enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -20,7 +20,7 @@ data:
     rpcport={{ .Values.service.rpcPort | default 38332 }}
     port={{ .Values.service.p2pPort | default 38333 }}
     datadir=/home/bitcoin/.bitcoin
-    {{- if .Values.config.extraConf }}
+    {{- if (.Values.config | default dict).extraConf }}
     {{ .Values.config.extraConf | indent 4 }}
     {{- end }}
 {{- end }}

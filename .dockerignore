@@ -351,6 +351,14 @@ ABN_AMRO_KORENET_BRANDED/**
 !src/KoreNet.Messaging/**
 !RailSync.Contracts/
 !RailSync.Contracts/**
+!PaymentConfirmationFabric.Module/
+!PaymentConfirmationFabric.Module/**
+!KoreNet.OmegaEngine/
+!KoreNet.OmegaEngine/**
+!KoreNet.OmegaEngine.Host/
+!KoreNet.OmegaEngine.Host/**
+!KoreNet.Governance/
+!KoreNet.Governance/**
 !Directory.Build.props
 !Directory.Build.targets
 
@@ -364,6 +372,58 @@ artifacts/virtual_card_readiness/*
 !artifacts/virtual_card_readiness/2026-05/
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+
+# Added for lean ACR build contexts (2026-11-06)
+**/dist
+**/__pycache__
+korenet-fresh
+bank_edge_statements_*
+deliverables
+
+# --- api-build context slimming (2026-11-07): non-source content only ---
+**/*.docx
+**/*.dotx
+**/*.xlsx
+**/*.pptx
+**/*.vsdx
+assets/*
+!assets/branding/
+.acr/
+AdminPortal/
+apps/
+clients/
+services/
+frontend/
+deliverables/
+Scripts/
+korenet_portal/
+live-transaction-dashboard/
+Sentinel/Mobile/
+# restore prior negations for other Dockerfiles
+!services/shared/
+!services/shared/**
+!services/crm-portal/
+!services/crm-portal/**
+!services/ncd-portal/
+!services/ncd-portal/**
+!deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
+!services/korepipeline/
+!services/korepipeline/k8s.yaml
+!services/korepipeline/ingress.yaml
+!Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+!Scripts/execute_emergency_payroll_dispatch.py
+!Scripts/execute_korenet_go_live_prod_001.py
+!apps/koreid-bank-settlement-control
+!apps/koreid-bank-settlement-control/**
+!deliverables/
+!deliverables/matilda/
+
+# fastapi image build needs its requirements.txt (globally excluded by **/*.txt)
+!api/fastapi/requirements.txt
+!korenet_infrastructure/api/requirements.txt
+
+.acr-*
+
 !assets/branding/korenation_branding_full_transparent.png
 
 # Final exclusions: project re-inclusions must never reintroduce host build assets.

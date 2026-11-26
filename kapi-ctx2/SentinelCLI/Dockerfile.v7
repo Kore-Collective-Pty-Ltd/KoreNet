@@ -1,0 +1,19 @@
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+EXPOSE 80 443 50051 8080
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet restore "SentinelCLI/SentinelCLI.csproj" || dotnet restore "SentinelCLI.csproj"
+RUN dotnet publish "SentinelCLI/SentinelCLI.csproj" -c Release -o /app/publish || dotnet publish "SentinelCLI.csproj" -c Release -o /app/publish
+
+# fail-closed: refuse to ship an image whose entrypoint assembly was never built
+RUN test -f "/app/publish/SentinelCLI.dll" || (echo "BUILD FAILED: /app/publish/SentinelCLI.dll missing - refusing to publish a hollow image" >&2; exit 1)
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:80
+ENTRYPOINT ["dotnet", "SentinelCLI.dll"]

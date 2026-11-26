@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "koreId": "KORE-TXN-594FD3A2-3594",
+  "transferId": "KORE-TXN-594FD3A2-3594",
+  "status": "initiated",
+  "amount": 3000.0,
+  "currency": "ZAR",
+  "fromVaultId": "KORE-VLT-2C6CF526-AE94",
+  "toAccountNumber": "",
+  "toAccountName": "",
+  "toRoutingNumber": "",
+  "settlementType": "T+0",
+  "paymentMethod": "ACH",
+  "pdfEnqueued": true,
+  "message": "Vault-to-account transfer initiated: 3000.0 ZAR from KORE-VLT-2C6CF526-AE94 to account ",
+  "timestamp": "2026-03-16T09:50:47.7797281Z"
+}

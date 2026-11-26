@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>USETTL — For Banks</title>
+<style>
+body{margin:0;font-family:'Segoe UI',sans-serif;background:#0b1220;color:#fff}
+.slide{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8vw}
+.slide:nth-child(even){background:#111c30}
+h1{font-size:52px}h2{font-size:38px;color:#c9a227}p,li{font-size:20px;color:#cfd6e2;max-width:840px}
+.g{color:#c9a227}ul{line-height:2}
+</style></head><body>
+<section class="slide"><h1>USETTL<span class="g">.</span></h1><p>The settlement consortium where banks keep the pen. Kore Collective Pty Ltd — operator.</p></section>
+<section class="slide"><h2>The problem you already know</h2><ul><li>Correspondent chains are slow, opaque, and priced by someone else.</li><li>Your nostro float sits idle while confirmations crawl.</li><li>Every new corridor is a fresh integration, a fresh audit, a fresh contract.</li></ul></section>
+<section class="slide"><h2>The consortium model</h2><ul><li>One pairing manifest — signed once, scopes everything.</li><li>One desk — your dedicated agent node inside the settlement mesh.</li><li>One crossing format — desk-to-desk with every member, six rails: SWIFT-MX, pacs.008, RTN, GPI, SEPA, internal.</li></ul></section>
+<section class="slide"><h2>What your desk does</h2><ul><li>Instruction ingest · delivery status · GPI tracking</li><li>Ledger sync · reconciliation · settlement confirm</li><li>DLT-anchored finality — KoreChain anchor hash on every settled crossing</li><li>LICK-signed state chain — tamper-evident by construction</li></ul></section>
+<section class="slide"><h2>Membership terms</h2><ul><li>FOUNDING window is open — founding members hold governance weight.</li><li>Sign the pairing manifest → admission → desk live.</li><li>Member obligations: live desk, release obligations on the published timetable, scoped operations.</li><li>Non-compliance: suspension → revocation → unacknowledged-funds sweep per consortium rules.</li></ul></section>
+<section class="slide"><h2>Honest rails</h2><p>Desk settlement and bank-side posting are separate truths, recorded separately. A crossing is PENDING_BANK_CHANNEL until your own channel confirms — we never claim a posting we cannot prove.</p></section>
+<section class="slide"><h1>Start onboarding<span class="g"> →</span></h1><p>usettl.korenet.cloud/wizard — manifest generated, signed, admitted. First crossing in days, not quarters.</p></section>
+</body></html>

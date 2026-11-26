@@ -1,8 +1,8 @@
 {
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.26/MicrosoftTeams.schema.json",
   "manifestVersion": "1.26",
-  "version": "90012.0.0",
-  "id": "806affba-91cf-427b-b5bd-2442e24b4961",
+  "version": "90012.0.1",
+  "id": "7def949a-a8b1-49f1-b33e-9adf517f9949",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -56,5 +56,15 @@
     "*.windows.net",
     "eventhubs.azure.net"
   ],
-  "packageName": "com.korecollective.korenet.koreops_comms"
+  "staticTabs": [
+    {
+      "entityId": "koreops-comms-home",
+      "name": "KoreOps",
+      "contentUrl": "https://korenet.cloud/teams/koreops-comms",
+      "websiteUrl": "https://korenet.cloud",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ]
 }

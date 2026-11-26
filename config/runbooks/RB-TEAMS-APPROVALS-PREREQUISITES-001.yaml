@@ -15,7 +15,9 @@ spec:
   dispatcherBound: false
   movesMoney: false
   setsCustomerVisible: true
-  dryRunDefault: true
+  dryRunDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   idempotent: true
   eligibleOnlyAfterArming: true
   executionIntentRequired: true

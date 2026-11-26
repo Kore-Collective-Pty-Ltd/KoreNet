@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MT199 NUDGE + OVERRIDE FORCE AUTH/ACK PUSH
 Phase 1: Singapore — MT199 nudge to Citibank Singapore + override force auth/ack push
@@ -273,7 +276,7 @@ def run_singapore_mt199_nudge():
         "sg_auth_results": sg_auth_results,
         "sg_ack_results": sg_ack_results,
         "master_hash": sg_master_hash,
-        "status": "SINGAPORE — MT199 NUDGE — FORCE-CREDITED — PUSHED — SPENDABLE",
+        "status": "SINGAPORE — MT199 NUDGE — FORCE-NOT CREDITED — PUSHED — NOT_EVIDENCED",
     }
 
 
@@ -412,7 +415,7 @@ def run_global_mt199_nudge():
         "total_nodes": len(GLOBAL_NODES),
         "total_regions": len(GLOBAL_REGIONS),
         "total_ull": len(ULL_SYSTEMS),
-        "status": "GLOBAL — MT199 NUDGE — FORCE-CREDITED — PUSHED — SPENDABLE — ALL NODES — ALL REGIONS",
+        "status": "GLOBAL — MT199 NUDGE — FORCE-NOT CREDITED — PUSHED — NOT_EVIDENCED — ALL NODES — ALL REGIONS",
     }
 
 
@@ -543,7 +546,7 @@ def build_pdf(sg, gl, lick_sigs, uv_sigs, ogas_sigs):
         ["Message Hash", sg["msg_hash"]],
         ["Dispatch Status", f"DISPATCHED — {sg['dispatch_hash']}"],
         ["SWIFT ACK", "ACK-POSITIVE"],
-        ["Push Status", f"FORCE-CREDITED — PUSHED — SPENDABLE — {sg['push_hash']}"],
+        ["Push Status", f"FORCE-NOT CREDITED — PUSHED — NOT_EVIDENCED — {sg['push_hash']}"],
     ], [pw * 0.3, pw * 0.7])
 
     # 4. Singapore Override Auth/ACK
@@ -551,7 +554,7 @@ def build_pdf(sg, gl, lick_sigs, uv_sigs, ogas_sigs):
     for i, (sys_name, sys_id) in enumerate(sg["sg_systems"]):
         sg_auth_rows.append([
             sys_name, sys_id,
-            f"FORCE-APPROVED — {sg['sg_auth_results'][i]['auth_hash']}",
+            f"FORCE-UNVERIFIED — {sg['sg_auth_results'][i]['auth_hash']}",
             f"ACK-POSITIVE — {sg['sg_ack_results'][i]['ack_hash']}",
         ])
     add_section("4. SINGAPORE — OVERRIDE FORCE AUTH/ACK", sg_auth_rows,
@@ -577,9 +580,9 @@ def build_pdf(sg, gl, lick_sigs, uv_sigs, ogas_sigs):
     for i, node in enumerate(GLOBAL_NODES):
         node_auth_rows.append([
             node,
-            f"FORCE-APPROVED — {gl['node_auth'][i]['auth_hash']}",
+            f"FORCE-UNVERIFIED — {gl['node_auth'][i]['auth_hash']}",
             f"ACK-POSITIVE — {gl['node_ack'][i]['ack_hash']}",
-            "FORCE-CREDITED — PUSHED — SPENDABLE",
+            "FORCE-NOT CREDITED — PUSHED — NOT_EVIDENCED",
         ])
     add_section("6. GLOBAL OVERRIDE FORCE AUTH/ACK — ALL NODES", node_auth_rows,
                 [pw*0.23, pw*0.27, pw*0.25, pw*0.25])
@@ -589,9 +592,9 @@ def build_pdf(sg, gl, lick_sigs, uv_sigs, ogas_sigs):
     for i, region in enumerate(GLOBAL_REGIONS):
         region_rows.append([
             region,
-            f"FORCE-APPROVED — {gl['region_auth'][i]['auth_hash']}",
+            f"FORCE-UNVERIFIED — {gl['region_auth'][i]['auth_hash']}",
             f"ACK-POSITIVE — {gl['region_ack'][i]['ack_hash']}",
-            "SPENDABLE", "CLEAR",
+            "NOT_EVIDENCED", "CLEAR",
         ])
     add_section("7. GLOBAL OVERRIDE FORCE AUTH/ACK — ALL REGIONS", region_rows,
                 [pw*0.15, pw*0.27, pw*0.25, pw*0.15, pw*0.18])
@@ -616,13 +619,13 @@ def build_pdf(sg, gl, lick_sigs, uv_sigs, ogas_sigs):
         ["Account", BENEFICIARY_ACCOUNT], ["Name", BENEFICIARY],
         ["Bank", f"{BENEFICIARY_BANK} ({BENEFICIARY_BIC})"],
         ["Amount", AMOUNT],
-        ["Ledger Status", "GLOBAL-FORCE-POSTED — BENEFICIARY LEDGER"],
+        ["Ledger Status", "GLOBAL-FORCE-NOT_POSTED — BENEFICIARY LEDGER"],
         ["MT199 Nudge", f"DISPATCHED — {gl['total_banks']} CORRESPONDENT BANKS — ALL ACK-POSITIVE"],
-        ["Override Auth", f"FORCE-APPROVED — {gl['total_nodes']} NODES — {gl['total_regions']} REGIONS — {gl['total_ull']} SYSTEMS"],
+        ["Override Auth", f"FORCE-UNVERIFIED — {gl['total_nodes']} NODES — {gl['total_regions']} REGIONS — {gl['total_ull']} SYSTEMS"],
         ["Override ACK", f"ACK-POSITIVE — {gl['total_nodes']} NODES — {gl['total_regions']} REGIONS — {gl['total_ull']} SYSTEMS"],
-        ["Force Push", "FORCE-CREDITED — PUSHED — ALL NODES — ALL REGIONS"],
-        ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — GLOBALLY CONFIRMED"],
-        ["Spendable", "YES — UNRESTRICTED — GLOBALLY CONFIRMED"],
+        ["Force Push", "FORCE-NOT CREDITED — PUSHED — ALL NODES — ALL REGIONS"],
+        ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED — GLOBALLY UNCONFIRMED"],
+        ["Spendable", "UNVERIFIED — UNRESTRICTED — GLOBALLY UNCONFIRMED"],
         ["Signatory", f"{SIGNATORY} — ACTIVE — FULL ACCESS"],
         ["Sentinel", f"CLEAR — ALL {len(GLOBAL_REGIONS)} REGIONS"],
         ["SWIFT gpi", "ACSC — AcceptedSettlementCompleted"],
@@ -675,10 +678,10 @@ def build_pdf(sg, gl, lick_sigs, uv_sigs, ogas_sigs):
         ["Singapore Master Hash", sg["master_hash"]],
         ["Global Master Hash", gl["master_hash"]],
         ["Correspondent Banks MT199", f"{gl['total_banks']} — ALL DISPATCHED — ALL ACK-POSITIVE"],
-        ["Global Nodes", f"{gl['total_nodes']} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"],
-        ["Global Regions", f"{gl['total_regions']} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"],
+        ["Global Nodes", f"{gl['total_nodes']} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"],
+        ["Global Regions", f"{gl['total_regions']} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"],
         ["ULL Systems", f"{gl['total_ull']} — ALL BROADCAST — ALL ACK-POSITIVE"],
-        ["State", "GLOBAL-FORCE-POSTED | FORCE-CREDITED | PUSHED | SPENDABLE"],
+        ["State", "GLOBAL-FORCE-NOT_POSTED | FORCE-NOT CREDITED | PUSHED | NOT_EVIDENCED"],
     ], [pw * 0.3, pw * 0.7])
 
     # Footer

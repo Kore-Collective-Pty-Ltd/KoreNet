@@ -1,0 +1,213 @@
+﻿---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: microsoftfabric-integration-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: microsoftfabric-integration
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${MICROSOFT_FABRIC_WORKLOAD_IDENTITY_CLIENT_ID}"
+    azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microsoftfabric-integration
+  namespace: default
+  labels:
+    app: microsoftfabric-integration
+    app.kubernetes.io/name: microsoftfabric-integration
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: microsoftfabric-integration
+    korenet.io/layer: layer3
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: microsoftfabric-integration
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: microsoftfabric-integration
+        app.kubernetes.io/name: microsoftfabric-integration
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: microsoftfabric-integration-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: microsoftfabric-integration
+      containers:
+        - name: microsoftfabric-integration
+          image: korenetsacr.azurecr.io/microsoftfabric-integration:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_HTTP_PORTS
+              value: "8080"
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: MESSAGING_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: MicrosoftFabric__WorkspaceId
+              value: "f57e12c3-9665-42da-8de8-e3b19bf3dd35"
+            - name: MicrosoftFabric__CapacityId
+              value: "b580ed50-b31f-4401-8ab6-a14510f65b4c"
+            - name: MicrosoftFabric__ExpectedWorkspaceName
+              value: "KoreNet"
+            - name: MicrosoftFabric__LakehouseId
+              value: "751692aa-538d-4d4d-83da-84c00e47f016"
+            - name: MicrosoftFabric__SqlEndpointId
+              value: "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
+            - name: MicrosoftFabric__SqlEndpointServer
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: microsoft-fabric-sql-endpoint-server
+            - name: MicrosoftFabric__WarehouseName
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: microsoft-fabric-warehouse-name
+            - name: MicrosoftFabricLedger__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: LEDGER_DB_CONNECTION_STRING
+            - name: IntegrationDependencies__Payments__wise__Endpoint
+              value: "http://wise.default.svc.cluster.local"
+            - name: IntegrationDependencies__Payments__okx__Endpoint
+              value: "http://korenet-okx.default.svc.cluster.local"
+            - name: IntegrationDependencies__Payments__binance__Endpoint
+              value: "http://korenet-binance.default.svc.cluster.local"
+            - name: IntegrationDependencies__Payments__vale__Endpoint
+              value: "http://vale.default.svc.cluster.local"
+            - name: IntegrationDependencies__Payments__kraken__Endpoint
+              value: "http://korenet-kraken.default.svc.cluster.local"
+            - name: IntegrationDependencies__Payments__korepay__Endpoint
+              value: "http://korenet-korepay.default.svc.cluster.local"
+            - name: IntegrationDependencies__Payments__korepayx__Endpoint
+              value: "http://korepayx.default.svc.cluster.local"
+            - name: IntegrationDependencies__Payments__coinbase__Required
+              value: "true"
+            - name: IntegrationDependencies__Payments__vertofx__Required
+              value: "true"
+            - name: IntegrationDependencies__Payments__ovex__Required
+              value: "true"
+            - name: IntegrationDependencies__Payments__stripe__Required
+              value: "true"
+            - name: IntegrationDependencies__Dlt__ull__Endpoint
+              value: "http://ull.default.svc.cluster.local"
+            - name: IntegrationDependencies__Dlt__ual__Endpoint
+              value: "http://korenet-ual.default.svc.cluster.local"
+            - name: IntegrationDependencies__Dlt__uv__Endpoint
+              value: "http://uv.default.svc.cluster.local"
+            - name: IntegrationDependencies__Dlt__koreledger__Endpoint
+              value: "http://koreledger.default.svc.cluster.local"
+            - name: IntegrationDependencies__Dlt__korechain__Endpoint
+              value: "http://korechain-api.default.svc.cluster.local"
+            - name: IntegrationDependencies__Dlt__ubl__Required
+              value: "true"
+            - name: IntegrationDependencies__Orchestration__koremesh__Endpoint
+              value: "http://koremesh.default.svc.cluster.local"
+            - name: IntegrationDependencies__Orchestration__koreorchestrator__Endpoint
+              value: "http://koreorchestrator.default.svc.cluster.local"
+            - name: IntegrationDependencies__Orchestration__sentinel__Endpoint
+              value: "http://sentinel.default.svc.cluster.local"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microsoftfabric-integration
+  namespace: default
+  labels:
+    app: microsoftfabric-integration
+    app.kubernetes.io/name: microsoftfabric-integration
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: microsoftfabric-integration
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+
+  type: ClusterIP

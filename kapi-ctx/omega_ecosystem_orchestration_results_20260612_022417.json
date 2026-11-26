@@ -1,0 +1,1548 @@
+{
+  "orchestration_summary": {
+    "execution_pattern": "2 sequential + 100 parallel (concurrency: 10)",
+    "total_runs": 102,
+    "successful": 0,
+    "partial_success": 0,
+    "failed": 102,
+    "success_rate": "0.00%",
+    "total_duration_seconds": 0.163837,
+    "average_run_duration": 0.006666970588235293,
+    "start_time": "2026-06-12T02:24:16.940014+00:00",
+    "end_time": "2026-06-12T02:24:17.103851+00:00",
+    "ecosystem_version": "7.7.7",
+    "orchestration_level": "OMEGA_PRIME_INFINITY_PLUS_PLUS_PLUS"
+  },
+  "run_results": [
+    {
+      "run_id": "73cc0c2e-84d1-4e54-b5c7-369855cb1087",
+      "run_number": 1,
+      "start_time": "2026-06-12T02:24:16.941681+00:00",
+      "end_time": "2026-06-12T02:24:16.941953+00:00",
+      "duration_seconds": 0.000272,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "df74450d-f1dc-40b7-9d7f-5f64935d0b93",
+      "run_number": 2,
+      "start_time": "2026-06-12T02:24:16.943254+00:00",
+      "end_time": "2026-06-12T02:24:16.943510+00:00",
+      "duration_seconds": 0.000256,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "9a4023e1-6646-4686-9836-d3ecc3a1928d",
+      "run_number": 3,
+      "start_time": "2026-06-12T02:24:16.946323+00:00",
+      "end_time": "2026-06-12T02:24:16.946562+00:00",
+      "duration_seconds": 0.000239,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "c9bcd536-8cd7-415a-b173-a0498dffd5e8",
+      "run_number": 4,
+      "start_time": "2026-06-12T02:24:16.947755+00:00",
+      "end_time": "2026-06-12T02:24:16.948930+00:00",
+      "duration_seconds": 0.001175,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "1c214f6b-d552-446a-8f90-3e47c413412b",
+      "run_number": 5,
+      "start_time": "2026-06-12T02:24:16.951247+00:00",
+      "end_time": "2026-06-12T02:24:16.951494+00:00",
+      "duration_seconds": 0.000247,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "aef1cade-ea48-458f-8681-8734f8e6ea53",
+      "run_number": 8,
+      "start_time": "2026-06-12T02:24:16.952679+00:00",
+      "end_time": "2026-06-12T02:24:16.954080+00:00",
+      "duration_seconds": 0.001401,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "e6cfc5de-9b2f-4df0-94f4-479ab84d2b42",
+      "run_number": 6,
+      "start_time": "2026-06-12T02:24:16.953282+00:00",
+      "end_time": "2026-06-12T02:24:16.957958+00:00",
+      "duration_seconds": 0.004676,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "46551b56-5485-437f-ad15-f5caeb9022ef",
+      "run_number": 11,
+      "start_time": "2026-06-12T02:24:16.953844+00:00",
+      "end_time": "2026-06-12T02:24:16.959530+00:00",
+      "duration_seconds": 0.005686,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "3d7aae93-8df0-44e0-904f-5e45301a534b",
+      "run_number": 10,
+      "start_time": "2026-06-12T02:24:16.954557+00:00",
+      "end_time": "2026-06-12T02:24:16.959812+00:00",
+      "duration_seconds": 0.005255,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "4fdfdc41-201e-4b1e-a641-d99e65e6427d",
+      "run_number": 9,
+      "start_time": "2026-06-12T02:24:16.953525+00:00",
+      "end_time": "2026-06-12T02:24:16.959410+00:00",
+      "duration_seconds": 0.005885,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "b9bf1080-bf39-4e3c-8a0e-505e9415de01",
+      "run_number": 7,
+      "start_time": "2026-06-12T02:24:16.955000+00:00",
+      "end_time": "2026-06-12T02:24:16.960219+00:00",
+      "duration_seconds": 0.005219,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "ad116c16-c1b1-4ef8-8254-511aa986b8fc",
+      "run_number": 12,
+      "start_time": "2026-06-12T02:24:16.955481+00:00",
+      "end_time": "2026-06-12T02:24:16.960501+00:00",
+      "duration_seconds": 0.00502,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "31287c9a-92b7-4315-9d85-51a1c497757c",
+      "run_number": 13,
+      "start_time": "2026-06-12T02:24:16.955241+00:00",
+      "end_time": "2026-06-12T02:24:16.960345+00:00",
+      "duration_seconds": 0.005104,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "17a4d18a-075c-49e7-95bf-cd841817e55b",
+      "run_number": 15,
+      "start_time": "2026-06-12T02:24:16.958474+00:00",
+      "end_time": "2026-06-12T02:24:16.965331+00:00",
+      "duration_seconds": 0.006857,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "06a5f4de-1a58-444c-a0e0-79d7db3a6455",
+      "run_number": 14,
+      "start_time": "2026-06-12T02:24:16.957290+00:00",
+      "end_time": "2026-06-12T02:24:16.964954+00:00",
+      "duration_seconds": 0.007664,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "958b4797-0bf3-4c68-9b4b-b8aa04f76e81",
+      "run_number": 16,
+      "start_time": "2026-06-12T02:24:16.959155+00:00",
+      "end_time": "2026-06-12T02:24:16.966709+00:00",
+      "duration_seconds": 0.007554,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "a1b459a3-4338-4c42-8242-bb6231649b87",
+      "run_number": 17,
+      "start_time": "2026-06-12T02:24:16.964103+00:00",
+      "end_time": "2026-06-12T02:24:16.970769+00:00",
+      "duration_seconds": 0.006666,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "8026d3fd-cce1-4a80-b470-c278d60ce4a1",
+      "run_number": 21,
+      "start_time": "2026-06-12T02:24:16.967792+00:00",
+      "end_time": "2026-06-12T02:24:16.974012+00:00",
+      "duration_seconds": 0.00622,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "dff383ed-dba5-4500-9a28-46c86cf2013a",
+      "run_number": 19,
+      "start_time": "2026-06-12T02:24:16.966595+00:00",
+      "end_time": "2026-06-12T02:24:16.973573+00:00",
+      "duration_seconds": 0.006978,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "76fce019-b5c8-4a76-81ee-208ae660d267",
+      "run_number": 18,
+      "start_time": "2026-06-12T02:24:16.966249+00:00",
+      "end_time": "2026-06-12T02:24:16.973425+00:00",
+      "duration_seconds": 0.007176,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "dbe33b76-b72b-4038-8216-e2af7f20e92d",
+      "run_number": 20,
+      "start_time": "2026-06-12T02:24:16.966952+00:00",
+      "end_time": "2026-06-12T02:24:16.973853+00:00",
+      "duration_seconds": 0.006901,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "f3ad41be-8b10-4134-89e9-603166720913",
+      "run_number": 22,
+      "start_time": "2026-06-12T02:24:16.968698+00:00",
+      "end_time": "2026-06-12T02:24:16.974446+00:00",
+      "duration_seconds": 0.005748,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "13be09df-2c07-4047-8d6c-885ea42313d7",
+      "run_number": 23,
+      "start_time": "2026-06-12T02:24:16.969039+00:00",
+      "end_time": "2026-06-12T02:24:16.974612+00:00",
+      "duration_seconds": 0.005573,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "5365d41b-59be-45c4-8432-0984b579e683",
+      "run_number": 24,
+      "start_time": "2026-06-12T02:24:16.970542+00:00",
+      "end_time": "2026-06-12T02:24:16.977067+00:00",
+      "duration_seconds": 0.006525,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "20b35d2f-9639-4f36-a404-c01d956e136f",
+      "run_number": 25,
+      "start_time": "2026-06-12T02:24:16.971483+00:00",
+      "end_time": "2026-06-12T02:24:16.978466+00:00",
+      "duration_seconds": 0.006983,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "91ca4b44-e4b9-4883-98b4-52eafc14e10d",
+      "run_number": 26,
+      "start_time": "2026-06-12T02:24:16.972387+00:00",
+      "end_time": "2026-06-12T02:24:16.978963+00:00",
+      "duration_seconds": 0.006576,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "01d2a026-7fa7-45c7-9418-62cf36651c4f",
+      "run_number": 27,
+      "start_time": "2026-06-12T02:24:16.974816+00:00",
+      "end_time": "2026-06-12T02:24:16.981838+00:00",
+      "duration_seconds": 0.007022,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "9e3f905d-081f-47f4-9172-6f9c0bfdadb4",
+      "run_number": 29,
+      "start_time": "2026-06-12T02:24:16.980538+00:00",
+      "end_time": "2026-06-12T02:24:16.985658+00:00",
+      "duration_seconds": 0.00512,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "28f75c38-9e42-45aa-adc8-7c956bb8ce63",
+      "run_number": 30,
+      "start_time": "2026-06-12T02:24:16.982424+00:00",
+      "end_time": "2026-06-12T02:24:16.987662+00:00",
+      "duration_seconds": 0.005238,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "1c9d88b8-b5fe-43e2-a30f-39b78ca05bff",
+      "run_number": 31,
+      "start_time": "2026-06-12T02:24:16.982779+00:00",
+      "end_time": "2026-06-12T02:24:16.988490+00:00",
+      "duration_seconds": 0.005711,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "85e0922f-d7ee-4614-937a-91913cc4d495",
+      "run_number": 32,
+      "start_time": "2026-06-12T02:24:16.984523+00:00",
+      "end_time": "2026-06-12T02:24:16.989235+00:00",
+      "duration_seconds": 0.004712,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "c6c61c92-46cb-407f-aa18-6ef349d17698",
+      "run_number": 28,
+      "start_time": "2026-06-12T02:24:16.983085+00:00",
+      "end_time": "2026-06-12T02:24:16.988992+00:00",
+      "duration_seconds": 0.005907,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "07e30457-3d6e-4de3-91e6-e1f63755ae78",
+      "run_number": 33,
+      "start_time": "2026-06-12T02:24:16.984920+00:00",
+      "end_time": "2026-06-12T02:24:16.990358+00:00",
+      "duration_seconds": 0.005438,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "3a12dee1-40e4-401d-bdbd-1ea0557af97a",
+      "run_number": 34,
+      "start_time": "2026-06-12T02:24:16.985221+00:00",
+      "end_time": "2026-06-12T02:24:16.990731+00:00",
+      "duration_seconds": 0.00551,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "41282b94-5b78-48d7-ad11-685f72b61797",
+      "run_number": 36,
+      "start_time": "2026-06-12T02:24:16.986690+00:00",
+      "end_time": "2026-06-12T02:24:16.993402+00:00",
+      "duration_seconds": 0.006712,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "bd099283-a12b-4d84-92fd-835bc9080a0e",
+      "run_number": 37,
+      "start_time": "2026-06-12T02:24:16.987256+00:00",
+      "end_time": "2026-06-12T02:24:16.994127+00:00",
+      "duration_seconds": 0.006871,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "7a6a3361-0d6a-41ca-8be0-b63dec1f973c",
+      "run_number": 35,
+      "start_time": "2026-06-12T02:24:16.986415+00:00",
+      "end_time": "2026-06-12T02:24:16.993205+00:00",
+      "duration_seconds": 0.00679,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "0570a80d-5d46-4d69-b3f5-d2dd1ccc26ea",
+      "run_number": 38,
+      "start_time": "2026-06-12T02:24:16.989413+00:00",
+      "end_time": "2026-06-12T02:24:16.996273+00:00",
+      "duration_seconds": 0.00686,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "81838baa-a874-4bcd-b095-a19a0afad6d6",
+      "run_number": 39,
+      "start_time": "2026-06-12T02:24:16.992994+00:00",
+      "end_time": "2026-06-12T02:24:16.997966+00:00",
+      "duration_seconds": 0.004972,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "4317fb63-3abf-40ba-a4ab-97cc3d27499b",
+      "run_number": 40,
+      "start_time": "2026-06-12T02:24:16.992574+00:00",
+      "end_time": "2026-06-12T02:24:16.999142+00:00",
+      "duration_seconds": 0.006568,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "8054318b-799a-49e0-9343-79501bbdcb37",
+      "run_number": 41,
+      "start_time": "2026-06-12T02:24:16.994550+00:00",
+      "end_time": "2026-06-12T02:24:17.001749+00:00",
+      "duration_seconds": 0.007199,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "de17009b-3e86-407b-ab52-0ce8fc677044",
+      "run_number": 42,
+      "start_time": "2026-06-12T02:24:16.994883+00:00",
+      "end_time": "2026-06-12T02:24:17.002656+00:00",
+      "duration_seconds": 0.007773,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "bdf1702c-4c1d-4bff-968e-bea1b077a38a",
+      "run_number": 43,
+      "start_time": "2026-06-12T02:24:16.998307+00:00",
+      "end_time": "2026-06-12T02:24:17.005142+00:00",
+      "duration_seconds": 0.006835,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "2290dc47-921b-4902-9469-a6c3f4671cd6",
+      "run_number": 44,
+      "start_time": "2026-06-12T02:24:16.999946+00:00",
+      "end_time": "2026-06-12T02:24:17.006610+00:00",
+      "duration_seconds": 0.006664,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "98456f65-ddc9-4650-b93a-3031021f3166",
+      "run_number": 45,
+      "start_time": "2026-06-12T02:24:17.000209+00:00",
+      "end_time": "2026-06-12T02:24:17.007196+00:00",
+      "duration_seconds": 0.006987,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "4e53073b-b22b-4fc5-96dc-c6c26d318f8f",
+      "run_number": 47,
+      "start_time": "2026-06-12T02:24:17.001335+00:00",
+      "end_time": "2026-06-12T02:24:17.007457+00:00",
+      "duration_seconds": 0.006122,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "c0edd131-15ea-43d3-82dc-625b4da19069",
+      "run_number": 46,
+      "start_time": "2026-06-12T02:24:17.001571+00:00",
+      "end_time": "2026-06-12T02:24:17.008411+00:00",
+      "duration_seconds": 0.00684,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "b8846f03-243a-4e98-a7e4-255d10d38ddd",
+      "run_number": 48,
+      "start_time": "2026-06-12T02:24:17.003481+00:00",
+      "end_time": "2026-06-12T02:24:17.011492+00:00",
+      "duration_seconds": 0.008011,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "72490e05-da58-4063-8638-1b6f1bc8082a",
+      "run_number": 49,
+      "start_time": "2026-06-12T02:24:17.004503+00:00",
+      "end_time": "2026-06-12T02:24:17.012473+00:00",
+      "duration_seconds": 0.00797,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "fea19c57-116c-4748-888a-6cd17e2e939a",
+      "run_number": 50,
+      "start_time": "2026-06-12T02:24:17.006013+00:00",
+      "end_time": "2026-06-12T02:24:17.013154+00:00",
+      "duration_seconds": 0.007141,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "5c628ea7-84e4-4e13-a69b-25a06cc93d6e",
+      "run_number": 51,
+      "start_time": "2026-06-12T02:24:17.006951+00:00",
+      "end_time": "2026-06-12T02:24:17.014420+00:00",
+      "duration_seconds": 0.007469,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "7dfcc19f-3d82-480d-b238-d8b8b9c9b0bc",
+      "run_number": 52,
+      "start_time": "2026-06-12T02:24:17.008106+00:00",
+      "end_time": "2026-06-12T02:24:17.016100+00:00",
+      "duration_seconds": 0.007994,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "c8abeccd-077f-460d-977c-fa83a92e0507",
+      "run_number": 53,
+      "start_time": "2026-06-12T02:24:17.010780+00:00",
+      "end_time": "2026-06-12T02:24:17.017998+00:00",
+      "duration_seconds": 0.007218,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "af2fe52d-5c97-4814-8798-1811037a0950",
+      "run_number": 56,
+      "start_time": "2026-06-12T02:24:17.013819+00:00",
+      "end_time": "2026-06-12T02:24:17.018592+00:00",
+      "duration_seconds": 0.004773,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "4963a713-29ab-4800-9bdd-08a5df12a368",
+      "run_number": 55,
+      "start_time": "2026-06-12T02:24:17.012704+00:00",
+      "end_time": "2026-06-12T02:24:17.019726+00:00",
+      "duration_seconds": 0.007022,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "1216b5bf-ef88-4a1a-bbff-3c6e9df4c403",
+      "run_number": 57,
+      "start_time": "2026-06-12T02:24:17.014998+00:00",
+      "end_time": "2026-06-12T02:24:17.021938+00:00",
+      "duration_seconds": 0.00694,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "6d8864b5-3f88-4f86-b21e-5c44fcdfee2d",
+      "run_number": 54,
+      "start_time": "2026-06-12T02:24:17.011801+00:00",
+      "end_time": "2026-06-12T02:24:17.021290+00:00",
+      "duration_seconds": 0.009489,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "76a15a6a-8cc4-4060-aed7-4edd0ad85b21",
+      "run_number": 58,
+      "start_time": "2026-06-12T02:24:17.017268+00:00",
+      "end_time": "2026-06-12T02:24:17.024142+00:00",
+      "duration_seconds": 0.006874,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "ca215637-26ee-40c0-8476-13494b5a289b",
+      "run_number": 59,
+      "start_time": "2026-06-12T02:24:17.018280+00:00",
+      "end_time": "2026-06-12T02:24:17.025010+00:00",
+      "duration_seconds": 0.00673,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "879020e5-6d54-482e-ba7e-2bc1415748eb",
+      "run_number": 60,
+      "start_time": "2026-06-12T02:24:17.019898+00:00",
+      "end_time": "2026-06-12T02:24:17.026963+00:00",
+      "duration_seconds": 0.007065,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "87a4c693-4302-4817-a4de-350a928001e0",
+      "run_number": 61,
+      "start_time": "2026-06-12T02:24:17.021115+00:00",
+      "end_time": "2026-06-12T02:24:17.029194+00:00",
+      "duration_seconds": 0.008079,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "4b20ea71-00a5-4a4e-b906-80d9f9371b88",
+      "run_number": 62,
+      "start_time": "2026-06-12T02:24:17.023083+00:00",
+      "end_time": "2026-06-12T02:24:17.029773+00:00",
+      "duration_seconds": 0.00669,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "630af9fe-4def-4a99-bdc4-048415d7cdc6",
+      "run_number": 63,
+      "start_time": "2026-06-12T02:24:17.023472+00:00",
+      "end_time": "2026-06-12T02:24:17.030856+00:00",
+      "duration_seconds": 0.007384,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "8d310827-7bb9-4069-939e-2e8e1cc93e42",
+      "run_number": 64,
+      "start_time": "2026-06-12T02:24:17.025769+00:00",
+      "end_time": "2026-06-12T02:24:17.033074+00:00",
+      "duration_seconds": 0.007305,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "eb7943db-f051-4019-bd1d-d5abedda4782",
+      "run_number": 65,
+      "start_time": "2026-06-12T02:24:17.026344+00:00",
+      "end_time": "2026-06-12T02:24:17.033930+00:00",
+      "duration_seconds": 0.007586,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "70065a3f-4e69-4247-9292-f56006c5f5f7",
+      "run_number": 66,
+      "start_time": "2026-06-12T02:24:17.028224+00:00",
+      "end_time": "2026-06-12T02:24:17.034334+00:00",
+      "duration_seconds": 0.00611,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "3bc09570-3236-4cbd-8f72-9172ff504b0a",
+      "run_number": 67,
+      "start_time": "2026-06-12T02:24:17.028757+00:00",
+      "end_time": "2026-06-12T02:24:17.035784+00:00",
+      "duration_seconds": 0.007027,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "1220018a-59c2-4257-90b3-37dd24eb9ab9",
+      "run_number": 69,
+      "start_time": "2026-06-12T02:24:17.030195+00:00",
+      "end_time": "2026-06-12T02:24:17.037630+00:00",
+      "duration_seconds": 0.007435,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "bbe233b6-ef32-4758-b38a-85f696a15fb5",
+      "run_number": 68,
+      "start_time": "2026-06-12T02:24:17.030728+00:00",
+      "end_time": "2026-06-12T02:24:17.037997+00:00",
+      "duration_seconds": 0.007269,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "d828a4b5-42d6-46d4-8fe3-eeb60d8f8059",
+      "run_number": 70,
+      "start_time": "2026-06-12T02:24:17.032434+00:00",
+      "end_time": "2026-06-12T02:24:17.039830+00:00",
+      "duration_seconds": 0.007396,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "9212490b-934d-4262-a461-ae22d02d7100",
+      "run_number": 71,
+      "start_time": "2026-06-12T02:24:17.034531+00:00",
+      "end_time": "2026-06-12T02:24:17.042134+00:00",
+      "duration_seconds": 0.007603,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "f0c86449-ea1b-4ab3-ab1d-018f8455a338",
+      "run_number": 72,
+      "start_time": "2026-06-12T02:24:17.034170+00:00",
+      "end_time": "2026-06-12T02:24:17.041748+00:00",
+      "duration_seconds": 0.007578,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "249fb09f-5314-45c0-adf8-a0a5145865ba",
+      "run_number": 73,
+      "start_time": "2026-06-12T02:24:17.035984+00:00",
+      "end_time": "2026-06-12T02:24:17.043288+00:00",
+      "duration_seconds": 0.007304,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "176889db-4b9d-4443-948b-c7dd7f8875c5",
+      "run_number": 74,
+      "start_time": "2026-06-12T02:24:17.038958+00:00",
+      "end_time": "2026-06-12T02:24:17.046725+00:00",
+      "duration_seconds": 0.007767,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "24572ba0-f180-4c8b-b022-cdfd16b39603",
+      "run_number": 76,
+      "start_time": "2026-06-12T02:24:17.040209+00:00",
+      "end_time": "2026-06-12T02:24:17.048660+00:00",
+      "duration_seconds": 0.008451,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "6f1f5018-f173-4a15-bbb1-56f9c7402722",
+      "run_number": 75,
+      "start_time": "2026-06-12T02:24:17.041588+00:00",
+      "end_time": "2026-06-12T02:24:17.049120+00:00",
+      "duration_seconds": 0.007532,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "6cf5ec48-4caa-4c10-9af9-848df80bb0f1",
+      "run_number": 77,
+      "start_time": "2026-06-12T02:24:17.042392+00:00",
+      "end_time": "2026-06-12T02:24:17.049913+00:00",
+      "duration_seconds": 0.007521,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "9037040b-b200-4501-9ee3-f5f72fe3babf",
+      "run_number": 78,
+      "start_time": "2026-06-12T02:24:17.045324+00:00",
+      "end_time": "2026-06-12T02:24:17.052752+00:00",
+      "duration_seconds": 0.007428,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "a92c9e79-eb89-4313-bab4-f9d0978e9da6",
+      "run_number": 79,
+      "start_time": "2026-06-12T02:24:17.045745+00:00",
+      "end_time": "2026-06-12T02:24:17.053804+00:00",
+      "duration_seconds": 0.008059,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "3211337f-71fc-46da-b68f-5f7d8a97677c",
+      "run_number": 80,
+      "start_time": "2026-06-12T02:24:17.047321+00:00",
+      "end_time": "2026-06-12T02:24:17.054273+00:00",
+      "duration_seconds": 0.006952,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "bcfbbcf3-f7f0-453e-9d88-36992be8fae7",
+      "run_number": 82,
+      "start_time": "2026-06-12T02:24:17.048132+00:00",
+      "end_time": "2026-06-12T02:24:17.055300+00:00",
+      "duration_seconds": 0.007168,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "76adacad-820c-426a-ba4b-fe987f1752cb",
+      "run_number": 83,
+      "start_time": "2026-06-12T02:24:17.049807+00:00",
+      "end_time": "2026-06-12T02:24:17.057520+00:00",
+      "duration_seconds": 0.007713,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "1f191cd6-8f8a-4135-9473-987c3f09b0ef",
+      "run_number": 81,
+      "start_time": "2026-06-12T02:24:17.048423+00:00",
+      "end_time": "2026-06-12T02:24:17.055673+00:00",
+      "duration_seconds": 0.00725,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "91b4d56c-569f-4aa1-b863-bd31bf1ad615",
+      "run_number": 84,
+      "start_time": "2026-06-12T02:24:17.051366+00:00",
+      "end_time": "2026-06-12T02:24:17.059301+00:00",
+      "duration_seconds": 0.007935,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "7b34554e-42ec-4b27-8df4-d2fef03fdcb8",
+      "run_number": 87,
+      "start_time": "2026-06-12T02:24:17.055532+00:00",
+      "end_time": "2026-06-12T02:24:17.061214+00:00",
+      "duration_seconds": 0.005682,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "8532af4c-980c-4ca5-989a-d1a9b4eed781",
+      "run_number": 85,
+      "start_time": "2026-06-12T02:24:17.053654+00:00",
+      "end_time": "2026-06-12T02:24:17.061509+00:00",
+      "duration_seconds": 0.007855,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "14ab0dd6-db36-4bb4-a908-574184141b3b",
+      "run_number": 86,
+      "start_time": "2026-06-12T02:24:17.054592+00:00",
+      "end_time": "2026-06-12T02:24:17.062933+00:00",
+      "duration_seconds": 0.008341,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "93cb682f-1ab3-4f2c-a98a-96192e43f48a",
+      "run_number": 88,
+      "start_time": "2026-06-12T02:24:17.059179+00:00",
+      "end_time": "2026-06-12T02:24:17.067863+00:00",
+      "duration_seconds": 0.008684,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "59543064-c5f1-4470-8ba0-8c5fe8b50157",
+      "run_number": 89,
+      "start_time": "2026-06-12T02:24:17.061113+00:00",
+      "end_time": "2026-06-12T02:24:17.068443+00:00",
+      "duration_seconds": 0.00733,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "09692b6e-a97f-42ec-ab0e-8d159517df45",
+      "run_number": 90,
+      "start_time": "2026-06-12T02:24:17.061737+00:00",
+      "end_time": "2026-06-12T02:24:17.068805+00:00",
+      "duration_seconds": 0.007068,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "0f35f94d-b3ee-4035-b5af-7c98a702a1a6",
+      "run_number": 91,
+      "start_time": "2026-06-12T02:24:17.061965+00:00",
+      "end_time": "2026-06-12T02:24:17.068971+00:00",
+      "duration_seconds": 0.007006,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "ed215b79-2283-472e-b129-f121c338f5d5",
+      "run_number": 94,
+      "start_time": "2026-06-12T02:24:17.065824+00:00",
+      "end_time": "2026-06-12T02:24:17.072892+00:00",
+      "duration_seconds": 0.007068,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "d9c87feb-5fd4-40f5-a7da-827c2a95d867",
+      "run_number": 95,
+      "start_time": "2026-06-12T02:24:17.067431+00:00",
+      "end_time": "2026-06-12T02:24:17.073459+00:00",
+      "duration_seconds": 0.006028,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "f19e73ed-ea08-4e8b-bf04-0f18788a2cc4",
+      "run_number": 92,
+      "start_time": "2026-06-12T02:24:17.065293+00:00",
+      "end_time": "2026-06-12T02:24:17.072418+00:00",
+      "duration_seconds": 0.007125,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "5bf3beee-bf78-4d04-b3fa-6c3a0e3c4c97",
+      "run_number": 93,
+      "start_time": "2026-06-12T02:24:17.067606+00:00",
+      "end_time": "2026-06-12T02:24:17.073784+00:00",
+      "duration_seconds": 0.006178,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "b8a8044f-17ef-43f1-8085-e8dfea25a3d2",
+      "run_number": 96,
+      "start_time": "2026-06-12T02:24:17.068654+00:00",
+      "end_time": "2026-06-12T02:24:17.074801+00:00",
+      "duration_seconds": 0.006147,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "7220411b-b650-4a81-b265-0163bd529565",
+      "run_number": 97,
+      "start_time": "2026-06-12T02:24:17.071507+00:00",
+      "end_time": "2026-06-12T02:24:17.077712+00:00",
+      "duration_seconds": 0.006205,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "1e0d7a99-0a2d-49c7-97c1-070790153786",
+      "run_number": 99,
+      "start_time": "2026-06-12T02:24:17.074097+00:00",
+      "end_time": "2026-06-12T02:24:17.079425+00:00",
+      "duration_seconds": 0.005328,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "09c5b72b-bf57-471c-8a55-f1a8fdc68c20",
+      "run_number": 101,
+      "start_time": "2026-06-12T02:24:17.076725+00:00",
+      "end_time": "2026-06-12T02:24:17.080478+00:00",
+      "duration_seconds": 0.003753,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "8e6a7d82-8643-4878-8f4b-0fbd5dc9d28c",
+      "run_number": 98,
+      "start_time": "2026-06-12T02:24:17.075705+00:00",
+      "end_time": "2026-06-12T02:24:17.079854+00:00",
+      "duration_seconds": 0.004149,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "b294be37-3624-4854-bc74-88735509dda8",
+      "run_number": 100,
+      "start_time": "2026-06-12T02:24:17.077416+00:00",
+      "end_time": "2026-06-12T02:24:17.099435+00:00",
+      "duration_seconds": 0.022019,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    },
+    {
+      "run_id": "65e5ab95-c48d-41e2-80c8-db0f08715eda",
+      "run_number": 102,
+      "start_time": "2026-06-12T02:24:17.080775+00:00",
+      "end_time": "2026-06-12T02:24:17.101895+00:00",
+      "duration_seconds": 0.02112,
+      "status": "FAILED",
+      "phases_completed": 0,
+      "total_phases": 12,
+      "modules_integrated": 77,
+      "errors": [
+        "KORE_LICK_HMAC_KEY environment variable is required"
+      ],
+      "phase_results": {}
+    }
+  ]
+}

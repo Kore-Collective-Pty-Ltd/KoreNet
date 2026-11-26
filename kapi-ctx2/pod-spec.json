@@ -1,0 +1,299 @@
+{
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/restartedAt": "2026-04-07T08:14:48+02:00"
+        },
+        "creationTimestamp": "2026-04-07T06:15:09Z",
+        "generateName": "bank-dashboard-5585878d76-",
+        "generation": 1,
+        "labels": {
+            "app.kubernetes.io/instance": "korenet-umbrella",
+            "app.kubernetes.io/name": "bank-dashboard",
+            "pod-template-hash": "5585878d76"
+        },
+        "name": "bank-dashboard-5585878d76-7sd6p",
+        "namespace": "korenet-umbrella",
+        "ownerReferences": [
+            {
+                "apiVersion": "apps/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "ReplicaSet",
+                "name": "bank-dashboard-5585878d76",
+                "uid": "2ba52f41-6570-40bf-bd2d-1088d8d3b688"
+            }
+        ],
+        "resourceVersion": "2580078",
+        "uid": "648f6bbb-eabd-4a9d-9d29-7ace1733be74"
+    },
+    "spec": {
+        "containers": [
+            {
+                "env": [
+                    {
+                        "name": "KORENET_API_URL",
+                        "value": "https://api.korenet.cloud/api/v1"
+                    },
+                    {
+                        "name": "BLOCKCHAIN_MODE",
+                        "value": "PRODUCTION"
+                    },
+                    {
+                        "name": "SERVICEBUS_CONNECTION_STRING",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "azure-servicebus-connection-string",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    },
+                    {
+                        "name": "AZURE_SERVICEBUS_CONNECTION_STRING",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "azure-servicebus-connection-string",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    },
+                    {
+                        "name": "ConnectionStrings__ServiceBus",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "ConnectionStrings__ServiceBus",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    },
+                    {
+                        "name": "JWT__SecretKey",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "jwt-secret",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    },
+                    {
+                        "name": "DATABASE_CONNECTION_STRING",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "database-connection-string",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    },
+                    {
+                        "name": "ConnectionStrings__FabricDb",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "database-connection-string",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    },
+                    {
+                        "name": "ENCRYPTION_KEY",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "encryption-key",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    },
+                    {
+                        "name": "HMAC_KEY",
+                        "valueFrom": {
+                            "secretKeyRef": {
+                                "key": "UNIVERSAL_LICK_HMAC_KEY",
+                                "name": "korenet-secrets"
+                            }
+                        }
+                    }
+                ],
+                "envFrom": [
+                    {
+                        "configMapRef": {
+                            "name": "korenet-topology-hydration"
+                        }
+                    },
+                    {
+                        "configMapRef": {
+                            "name": "korenet-uv-hydration"
+                        }
+                    }
+                ],
+                "image": "korenetsacr.azurecr.io/korenet/bank-dashboard:7.7.7",
+                "imagePullPolicy": "Always",
+                "livenessProbe": {
+                    "failureThreshold": 3,
+                    "httpGet": {
+                        "path": "/health",
+                        "port": 8080,
+                        "scheme": "HTTP"
+                    },
+                    "initialDelaySeconds": 10,
+                    "periodSeconds": 30,
+                    "successThreshold": 1,
+                    "timeoutSeconds": 1
+                },
+                "name": "bank-dashboard",
+                "ports": [
+                    {
+                        "containerPort": 8080,
+                        "protocol": "TCP"
+                    }
+                ],
+                "readinessProbe": {
+                    "failureThreshold": 3,
+                    "httpGet": {
+                        "path": "/health/ready",
+                        "port": 8080,
+                        "scheme": "HTTP"
+                    },
+                    "initialDelaySeconds": 5,
+                    "periodSeconds": 10,
+                    "successThreshold": 1,
+                    "timeoutSeconds": 1
+                },
+                "resources": {
+                    "limits": {
+                        "cpu": "500m",
+                        "memory": "256Mi"
+                    },
+                    "requests": {
+                        "cpu": "100m",
+                        "memory": "128Mi"
+                    }
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+            }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "aks-bytesb-37152559-vmss000007",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "korenet-deploy",
+        "serviceAccountName": "korenet-deploy",
+        "terminationGracePeriodSeconds": 30,
+        "tolerations": [
+            {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/not-ready",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+            },
+            {
+                "effect": "NoExecute",
+                "key": "node.kubernetes.io/unreachable",
+                "operator": "Exists",
+                "tolerationSeconds": 300
+            },
+            {
+                "effect": "NoSchedule",
+                "key": "node.kubernetes.io/memory-pressure",
+                "operator": "Exists"
+            }
+        ]
+    },
+    "status": {
+        "conditions": [
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-04-07T06:15:13Z",
+                "status": "True",
+                "type": "PodReadyToStartContainers"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-04-07T06:15:12Z",
+                "status": "True",
+                "type": "Initialized"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-04-07T06:15:12Z",
+                "message": "containers with unready status: [bank-dashboard]",
+                "reason": "ContainersNotReady",
+                "status": "False",
+                "type": "Ready"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-04-07T06:15:12Z",
+                "message": "containers with unready status: [bank-dashboard]",
+                "reason": "ContainersNotReady",
+                "status": "False",
+                "type": "ContainersReady"
+            },
+            {
+                "lastProbeTime": null,
+                "lastTransitionTime": "2026-04-07T06:15:12Z",
+                "status": "True",
+                "type": "PodScheduled"
+            }
+        ],
+        "containerStatuses": [
+            {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                },
+                "containerID": "containerd://eadb09acd5d72dce22cf14656aa42f197d99a85bc4cc4562345a038db376ac16",
+                "image": "korenetsacr.azurecr.io/acquisition-bond:7.7.7",
+                "imageID": "korenetsacr.azurecr.io/acquisition-bond@sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87",
+                "lastState": {
+                    "terminated": {
+                        "containerID": "containerd://eadb09acd5d72dce22cf14656aa42f197d99a85bc4cc4562345a038db376ac16",
+                        "exitCode": 139,
+                        "finishedAt": "2026-04-07T08:08:21Z",
+                        "reason": "Error",
+                        "startedAt": "2026-04-07T08:08:20Z"
+                    }
+                },
+                "name": "bank-dashboard",
+                "ready": false,
+                "resources": {
+                    "limits": {
+                        "cpu": "500m",
+                        "memory": "256Mi"
+                    },
+                    "requests": {
+                        "cpu": "100m",
+                        "memory": "128Mi"
+                    }
+                },
+                "restartCount": 27,
+                "started": false,
+                "state": {
+                    "waiting": {
+                        "message": "back-off 5m0s restarting failed container=bank-dashboard pod=bank-dashboard-5585878d76-7sd6p_korenet-umbrella(648f6bbb-eabd-4a9d-9d29-7ace1733be74)",
+                        "reason": "CrashLoopBackOff"
+                    }
+                }
+            }
+        ],
+        "hostIP": "10.224.1.241",
+        "hostIPs": [
+            {
+                "ip": "10.224.1.241"
+            }
+        ],
+        "phase": "Running",
+        "podIP": "10.224.2.4",
+        "podIPs": [
+            {
+                "ip": "10.224.2.4"
+            }
+        ],
+        "qosClass": "Burstable",
+        "startTime": "2026-04-07T06:15:12Z"
+    }
+}

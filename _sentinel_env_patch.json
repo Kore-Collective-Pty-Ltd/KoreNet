@@ -1,15 +1,15 @@
 [
   {
     "op": "add",
-    "path": "/spec/template/spec/containers/0/env/-",
+    "path": "W26-REDACTED",
     "value": {
       "name": "SENTINEL_LICK_MASTER_SECRET",
-      "value": "KoreNet-HMAC-Master-Key-2024-Production-Universal"
+      "value": "W26-REDACTED"
     }
   },
   {
     "op": "add",
-    "path": "/spec/template/spec/containers/0/env/-",
+    "path": "W26-REDACTED",
     "value": {
       "name": "SENTINEL_TRACER_ENDPOINT",
       "value": "http://sentinelcli:80"

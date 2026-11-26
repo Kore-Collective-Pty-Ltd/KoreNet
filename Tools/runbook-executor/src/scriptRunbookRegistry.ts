@@ -44,6 +44,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-CSRB-DISBURSEMENT-001': 'Scripts/rb_csrb_disbursement_001.py',
   'RB-CSRB-INSTRUCTION-POSTING-001': 'Scripts/rb_csrb_instruction_posting_001.py',
   'RB-CSRB-PAIRED-WALLET-FUNDING-001': 'Scripts/rb_csrb_paired_wallet_funding_001.py',
+  'RB-CSOB-SK-MULTICASH-SUBMIT-001': 'Scripts/rb_csob_sk_multicash_submit_001.py',
   'RB-DEPLOY-001': 'Scripts/rb_deploy_001.py',
   'RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001': 'Scripts/rb_emirates_tenant_ingress_rollout_001.py',
   'RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001': 'Scripts/rb_emirates_tenant_portal_rollout_001.py',
@@ -69,6 +70,8 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001': 'Scripts/rb_fnb_kore_collective_account_pair_sync_001.py',
   'RB-FNB-R1-BINDING-RBAC-APPLY-001': 'Scripts/rb_fnb_r1_binding_rbac_apply_001.py',
   'RB-FORCE-SETTLEMENT-M365-DEPLOY-001': 'Scripts/rb_force_settlement_m365_deploy_001.py',
+  'RB-GAB-CYRUS-USD-9500000-001': 'Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py',
+  'RB-GAB-CYRUS-ZAR-4000000-001': 'Scripts/rb_gab_cyrus_zar_4000000_001.py',
   'RB-GENERIC-SPEC-HANDLER': 'Scripts/rb_generic_spec_handler.py',
   'RB-GENESIS-BURN-500T-001': 'runbooks/RB-GENESIS-BURN-500T-001.py',
   'RB-GLOBALPIPELINES-IMAGE-BUILD-001': 'Scripts/rb_globalpipelines_image_build_001.py',
@@ -215,4 +218,5 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001': 'Scripts/execute_zar1_proving_transaction.py',
   'RB-TRUELAYER-PAYMENT-INITIATE-001': 'Scripts/rb_truelayer_payment_initiate_001.py',
   'RB-ABNAMRO-SWIFT-INITIATE-001': 'Scripts/rb_abnamro_swift_initiate_001.py',
+  'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
 };

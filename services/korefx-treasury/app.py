@@ -26,6 +26,21 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose-settlement/propose-rebalance transitions are internal outcomes
+# that advance workflow — each is preceded by a durable
+# InternalOutcomeDecision. These services NEVER hold settlement evidence:
+# payment-adjacent responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
@@ -53,6 +68,42 @@ _publisher = EventPublisher()
 _deals = Repository(_store, _publisher, FxDeal.rehydrate)
 _books = Repository(_store, _publisher, TradingBook.rehydrate)
 _cards = Repository(_store, _publisher, RateCard.rehydrate)
+
+# Durable internal-outcome decisions (KOREFX_TREASURY_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREFX_TREASURY_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korefx-treasury",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -241,6 +292,17 @@ def propose_settlement(
     snap = _mutate_deal(
         deal_id, "propose_settlement", cid, runbook_id=DEAL_SETTLE_RUNBOOK
     )
+    _record_decision(
+        scope=f"korefx-treasury:deal:{deal_id}",
+        decision="accept_for_purpose",
+        rule_id="fx.propose-settlement",
+        evidence_ref=DEAL_SETTLE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before settlement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         DEAL_SETTLE_RUNBOOK,
         "FX settlement is not executed here — confirm the runbook to settle.",
@@ -340,6 +402,17 @@ def propose_rebalance(
     cid = _cid(x_correlation_id)
     snap = _mutate_book(
         book_id, "propose_rebalance", cid, runbook_id=BOOK_REBALANCE_RUNBOOK
+    )
+    _record_decision(
+        scope=f"korefx-treasury:book:{book_id}",
+        decision="accept_for_purpose",
+        rule_id="fx.propose-rebalance",
+        evidence_ref=BOOK_REBALANCE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before flatten",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
     )
     snap["gatedExecution"] = _gate(
         BOOK_REBALANCE_RUNBOOK,
