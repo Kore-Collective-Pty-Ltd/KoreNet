@@ -281,15 +281,25 @@ flags:
   - "deutsche-bank-deutdedb is a distinct legal-entity desk (DEUTDEDB) alongside DEUTDEFF"
   - "hsbc (MIDLGB22) desk is distinct from hsbc-uk (HBUKGB4B) member desk"
   - >-
-    ZA/member BIC conflicts (OWNER DECISION REQUIRED): USETTL registry BICs
-    differ from live desk env BICs for 10 ZA members + namespace mismatch on
-    modhumoti — african-bank AFRCZAJJ vs AFRIZA21, tymebank CBZAZAJJ vs
-    TYMEZAJ1, discovery LOYDZA2X vs DISCZAJ2, grindrod GRIDZAJJ vs GRIDZAJ1,
-    ithala ITHLZAJJ vs ITHAZAJJ, postbank POSCZAJJ vs SBZAZAJP, sarb SARBZAJP
-    vs SRBPZAJP, sasfin SASFZAJJ vs SASFZAJ1, ubank UBANZAJJ vs UBANZAJ1,
-    zerobank ZERMZAJJ vs ZERBZAJJ; modhumoti desk lives at bank-modbddh while
-    registry BIC MODHBDDH implies bank-modhbddh (env BIC already correct).
-    Live desks kept; registry BICs suspect — do NOT auto-remediate.
+    BIC conflicts — PARTIALLY REMEDIATED 2026-11-26: registry
+    member-bank-roots.json corrected to canonical live BICs for 8 members
+    verified against ISO 9362/repo BIC directory (W6 ruling re-applied
+    after regeneration lost it): african-bank AFRCZAJJ, tymebank CBZAZAJJ,
+    discovery DISCZAJJ, grindrod GRIDZAJJ, sarb SARBZAJP, sasfin SASFZAJJ,
+    zerobank ZERMZAJJ, bidvest BIDBZAJJ (registry already canonical; live
+    env patched BIDVZAJJ->BIDBZAJJ). discovery live env was LOYDZA2X
+    (Lloyds BIC mislabel from corridor stubs) — patched to DISCZAJJ and
+    corridor mislabel remediation in progress. Generator scripts
+    (generate_usettl_member_packs.py, gen_usettl_bank_pdfs*.py) updated so
+    regeneration won't reintroduce drift. STILL OPEN (unverified either
+    side, bank confirmation required): postbank (POSCZAJJ vs POSKZAJJ vs
+    corrupt SBZAZAJP), ubank (UBANZAJJ vs real YOUBZAJJ; uBank absorbed by
+    African Bank 2022), ithala (ITHLZAJJ vs ITHAZAJJ; entity may be
+    unlicensed). Entity-binding decisions still open: barclays
+    BARCGB22/BUKBGB22, goldman-sachs GSLTUS33/GOLDUS33/GSCMUS33,
+    morgan-stanley MSBKUS5W/MSNYUS33, revolut REVONL22/REVOGB21 (possible
+    second desk bank-revogb21 per RB-ONBOARD-REVOGB21-001), bni
+    BNINIDJA-vs-BRI confirmation.
   - >-
     aks-korenet-banks-eastus capacity: nodepool1 (1x Standard_D4s_v3) hit
     max-pods=30; added user node pool "desks" (1x Standard_D2s_v6) on
@@ -307,8 +317,9 @@ flags:
     desks running and consuming td-bank-ledger-sync; flagged for later
     reconciliation — accepted split-consumer posture.
   - >-
-    bidvest BIC mismatch: live desk env BIDVZAJJ (bank-bidbzajj) vs
-    registry BIDBZAJJ — added to the BIC-conflict set pending owner call.
+    bidvest BIC mismatch RESOLVED 2026-11-26: registry was already canonical
+    (BIDBZAJJ); live desk env patched BIDVZAJJ->BIDBZAJJ on
+    bank-bidbzajj/bidvest-agent-node, rolled out 1/1.
   - >-
     DSM baseline hygiene fixed 2026-11-25: edgeAbsentNamespaces updated in
     all 10 banks manifests for every RTN desk namespace lacking edge trios;

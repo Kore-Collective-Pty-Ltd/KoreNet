@@ -1,5 +1,12 @@
 # DESK-RECON — Node Desk membership reconciliation (both directions)
 
+> **SUPERSEDED 2026-11-26.** The member↔desk mapping below is stale. Per runbook
+> `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` and the DSM manifests, the
+> registry now has **75 members** and **all 75 have a live ready desk
+> (0 member gap)** across 92 agent-node Deployments in 10 `cluster-*.banks.json`
+> manifests (+ `fnb-agent-node` in `korenet` ns); 16 desks remain unregistered.
+> Retained below for historical reference only.
+
 Read-only audit. No files modified. Generated from the desired-state corpus,
 USETTL registries, pairing manifests and the SuperNode registry.
 
