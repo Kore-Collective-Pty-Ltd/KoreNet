@@ -27,7 +27,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/sentinel/force-local-posting")]
-    [Authorize]
+    [Authorize(Policy = "MachineOrUser")]
     public partial class SentinelForceLocalPostingController : ControllerBase
         {
             private readonly ILogger<SentinelForceLocalPostingController> _logger;
@@ -721,7 +721,6 @@ namespace KoreNet.API.Controllers
         /// Get async execution result by executionId.
         /// </summary>
         [HttpGet("internal/async-result/{executionId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> GetAsyncResult(string executionId)
