@@ -24,7 +24,6 @@ MASKED_BUILD_STEP|.github/workflows/jpm-genesis-ci-cd.yml|dotnet#1
 MASKED_BUILD_STEP|.github/workflows/jpm-primeval-source-deploy.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/korenet-bump-pr.yml|helm#0
 MASKED_BUILD_STEP|.github/workflows/korenet-bump-pr.yml|helm#1
-MASKED_BUILD_STEP|.github/workflows/omegaomega-korenet-portal.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/omniview-api-ci.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/sentinel-inbound-worker-deploy.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/sentinel-krpt-api-ci.yml|dotnet#0

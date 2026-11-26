@@ -6,7 +6,7 @@ public static class TeamsApprovalDatabaseTarget
 {
     /// <summary>
     /// Detects a SqlClient-format connection string (Azure SQL / MSSQL), which
-    /// uses Server=/Initial Catalog=/User ID= keywords that Npgsql cannot parse.
+    /// uses Server=/Initial Catalog=/User ID= keywords for the approved SQL target.
     /// </summary>
     public static bool IsSqlServerFormat(string connectionString)
         => connectionString.Contains("Initial Catalog", StringComparison.OrdinalIgnoreCase)
@@ -33,7 +33,7 @@ public static class TeamsApprovalDatabaseTarget
         catch (ArgumentException) { throw new InvalidOperationException("Invalid Teams database configuration; contents withheld"); }
         if (!string.Equals(connection.InitialCatalog, expectedDatabase, StringComparison.Ordinal))
             throw new InvalidOperationException("Teams database does not match the approved migration target");
-        if (string.IsNullOrWhiteSpace(connection.DataSource) || !connection.Encrypt)
-            throw new InvalidOperationException("Teams persistence requires an explicit server and encrypted transport");
+        if (string.IsNullOrWhiteSpace(connection.DataSource) || !connection.Encrypt || connection.TrustServerCertificate)
+            throw new InvalidOperationException("Teams persistence requires an explicit server and encrypted transport with certificate verification");
     }
 }
