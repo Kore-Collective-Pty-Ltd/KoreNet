@@ -246,10 +246,6 @@ import {
   dispatchUniversalSettlementRolloutRunbook,
 } from './universalSettlementRolloutRunbook';
 import {
-  dispatchInfrastructureFastApiRolloutRunbook,
-  INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
-} from './infrastructureFastApiRolloutRunbook';
-import {
   GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
   dispatchGenesisFinalizationExecuteRunbook,
 } from './genesisFinalizationExecuteRunbook';
