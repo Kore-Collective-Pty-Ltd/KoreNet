@@ -267,8 +267,13 @@ class DeploymentFactoryTests(TestCase):
             self.render(node="SN-AI-GENERAL-BENJII-EXTERNAL")
 
     def test_refuses_undiscovered_node(self):
+        reg, fac, pla = _inputs()
+        node = _node(reg, "SN-AI-BENJII-MIRROR")
+        node["status"] = "UNCLAIMED"
+        node["evidence"] = [e for e in node["evidence"] if e.get("result") == "FAILED"]
+        node["blockers"] = [{"owner": "Engineering", "requirement": "Claim the host"}]
         with self.assertRaisesRegex(factory_mod.Refused, "DISCOVERY"):
-            self.render(node="SN-AI-BENJII-MIRROR")
+            self.render(node="SN-AI-BENJII-MIRROR", inputs=(reg, fac, pla))
 
     def test_refuses_bank_resident_without_bank_authorisation(self):
         reg, fac, pla = _inputs()
