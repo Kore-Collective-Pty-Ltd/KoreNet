@@ -5,6 +5,10 @@ description: KoreNet Omega Ultra Production Platform - Military Sovereign Omnive
 version: 7.7.7
 appVersion: 7.7.7
 dependencies:
+- name: usettl-control-plane
+  version: 7.7.7
+  repository: file://./charts/usettl-control-plane
+  condition: usettl-control-plane.enabled
 - name: common-fabric
   version: 7.7.7
   repository: file://./charts/common-fabric
@@ -1213,6 +1217,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/omega-engine
   condition: omega-engine.enabled
+- name: omega777
+  version: 7.7.7
+  repository: file://./charts/omega777
+  condition: omega777.enabled
 - name: network-token-service
   version: 7.7.7
   repository: file://./charts/network-token-service
