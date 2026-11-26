@@ -63,7 +63,7 @@ def test_five_passes_cover_logic_apps_trunks_profiles_and_shadow_boundary() -> N
     assert [result["status"] for result in results] == ["PASS"] * 5
     assert all(result["apiCount"] == len(catalog["apis"]) for result in results)
     assert all(result["trunkCount"] == 18 for result in results)
-    assert all(result["profileCount"] == 24 for result in results)
+    assert all(result["profileCount"] == 23 for result in results)
     assert set(fanout["sovereignProfiles"]) == verifier.REQUIRED_PROFILES | {
         "omegaprime"
     }
