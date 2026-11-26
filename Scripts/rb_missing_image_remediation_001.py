@@ -21,8 +21,8 @@ try:
     )
     from Scripts.rb_globalpipelines_image_build_001 import (
         RunbookError,
-        github_json,
         github_request,
+        wait_for_run_artifact_url,
     )
 except ModuleNotFoundError:
     from governed_workflow_dispatch import (  # type: ignore[no-redef]
@@ -32,8 +32,8 @@ except ModuleNotFoundError:
     )
     from rb_globalpipelines_image_build_001 import (  # type: ignore[no-redef]
         RunbookError,
-        github_json,
         github_request,
+        wait_for_run_artifact_url,
     )
 
 RUNBOOK_ID = "RB-MISSING-IMAGE-REMEDIATION-001"
@@ -103,28 +103,13 @@ def run_title(source_sha: str, correlation_id: str) -> str:
 
 
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = github_json(
-        "GET",
-        f"/repos/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/{run_id}/artifacts",
+    archive_url = wait_for_run_artifact_url(
         token,
+        run_id,
+        f"missing-image-remediation-receipt-{correlation_id}",
+        "remediation receipt artifact is missing",
     )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    expected = f"missing-image-remediation-receipt-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts or []
-            if isinstance(item, dict)
-            and item.get("name") == expected
-            and item.get("expired") is False
-        ),
-        None,
-    )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise RunbookError("remediation receipt artifact is missing", 14)
-    _, archive = github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
-    )
+    _, archive = github_request("GET", archive_url, token, expected_statuses=(200,))
     try:
         with zipfile.ZipFile(BytesIO(archive)) as payload:
             return json.loads(payload.read("missing-image-remediation-receipt.json"))
