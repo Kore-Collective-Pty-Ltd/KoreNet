@@ -87,10 +87,10 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
         // Persist the conversation reference so proactive messages can be sent back into this thread.
         var convRef = turnContext.Activity.GetConversationReference();
-        _ = _referenceStore.SaveAsync(conversationId, botAppId ?? string.Empty, convRef, cancellationToken);
+        await _referenceStore.SaveAsync(conversationId, botAppId ?? string.Empty, convRef, cancellationToken);
 
-        _logger.LogInformation("[{Persona}] Received message from {User} in conversation {ConversationId}: {Text}",
-            persona.Name, turnContext.Activity.From?.Name, conversationId, turnContext.Activity.Text);
+        _logger.LogInformation("[{Persona}] Received authenticated Teams activity {ActivityId} in conversation {ConversationId}",
+            persona.Name, turnContext.Activity.Id, conversationId);
 
         var text = turnContext.Activity.Text?.Trim()?.ToLowerInvariant() ?? string.Empty;
 

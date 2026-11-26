@@ -588,7 +588,7 @@
     },
     {
       "folder": "omegafinal-certification-authority",
-      "botId": "b3b69f02-e2e9-4f2a-b713-198e915bdbda",
+      "botId": "96817616-dfc5-444c-b12b-40c4e2ccbd42",
       "shortName": "OMEGAFINAL Certification Authority",
       "accentColor": "#4A148C",
       "errorTopics": [
@@ -604,7 +604,7 @@
     },
     {
       "folder": "omegafinal-librarian",
-      "botId": "28e6001e-86d6-4967-9a04-fc99e29802dd",
+      "botId": "c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063",
       "shortName": "OMEGAFINAL Librarian",
       "accentColor": "#37474F",
       "errorTopics": [
@@ -619,7 +619,7 @@
     },
     {
       "folder": "omegafinal-training-director",
-      "botId": "8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb",
+      "botId": "c6e7beab-471b-4b6f-b45f-4026b1521d57",
       "shortName": "OMEGAFINAL Training Director",
       "accentColor": "#00695C",
       "errorTopics": [

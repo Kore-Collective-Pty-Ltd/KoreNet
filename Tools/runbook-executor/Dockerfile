@@ -2860,6 +2860,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/rb_omegafinal_vault_pair_backfill_001.py ./Scripts/rb_omegafinal_vault_pair_backfill_001.py
 COPY docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
 COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
+COPY Scripts/rb_kcm1_payroll_readiness_001.py ./Scripts/rb_kcm1_payroll_readiness_001.py
 # COPY Scripts/_tmp_crm_emp_count.py ./Scripts/_tmp_crm_emp_count.py
 # COPY Scripts/_tmp_fix_absa_canvas.py ./Scripts/_tmp_fix_absa_canvas.py
 # COPY Scripts/_tmp_fnb_h2h_retry.py ./Scripts/_tmp_fnb_h2h_retry.py
@@ -3704,7 +3705,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/rb_corridor_rescore_001.py ./Scripts/rb_corridor_rescore_001.py
 # COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_rollout_001.py
 # COPY Scripts/rb_crm_payroll_koreid_backfill_001.py ./Scripts/rb_crm_payroll_koreid_backfill_001.py
-# COPY Scripts/rb_crm_sql_cutover_resync_001.py ./Scripts/rb_crm_sql_cutover_resync_001.py
 # COPY Scripts/rb_crm_sql_schema_align_001.py ./Scripts/rb_crm_sql_schema_align_001.py
 # COPY Scripts/rb_cronjob_suspend_duplicate_001.py ./Scripts/rb_cronjob_suspend_duplicate_001.py
 # COPY Scripts/rb_crypto_browser_rollout_001.py ./Scripts/rb_crypto_browser_rollout_001.py
@@ -3887,8 +3887,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/rb_tyganpay_tenant_onboard_001.py ./Scripts/rb_tyganpay_tenant_onboard_001.py
 # COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
 # COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_memory_brain_convergence_001.py
-# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
-# COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_attribute_confirmed_credit_001.py ./Scripts/rb_vault_attribute_confirmed_credit_001.py
 # COPY Scripts/rb_vault_canonical_import_001.py ./Scripts/rb_vault_canonical_import_001.py
@@ -4270,7 +4268,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml
 # COPY config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml ./config/runbooks/RB-CRM-PAYROLL-KOREID-BACKFILL-001.yaml
-# COPY config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml ./config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml
 # COPY config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml ./config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 # COPY config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml ./config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml
 # COPY config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml ./config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
@@ -4364,6 +4361,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml ./config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml
 # COPY config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml ./config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml
 # COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
+# COPY config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml ./config/runbooks/RB-KORENET-NS-FASTAPI-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml ./config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml
 # COPY config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml ./config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml ./config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml
@@ -4389,7 +4387,6 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-ISSUER-KEY-PROVISION-001.yaml
 # COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 # COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml ./config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
-# COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
 # COPY config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml ./config/runbooks/RB-LLOYDS-TENANT-DEPLOY-001.yaml
 # COPY config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml ./config/runbooks/RB-MANNY-WALLET-KEYGEN-001.yaml
 # COPY config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml ./config/runbooks/RB-MASTER-VAULT-SYNC-001.yaml
@@ -4419,6 +4416,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-OMEGA-001.yaml ./config/runbooks/RB-OMEGA-001.yaml
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
+# COPY config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-ENGINE-IMAGE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml ./config/runbooks/RB-OMEGA-ORCHESTRATE-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml
@@ -4436,6 +4434,7 @@ COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml ./config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 # COPY config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml ./config/runbooks/RB-PCF-AUTHORITY-CUTOVER-001.yaml
 # COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+# COPY config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml ./config/runbooks/RB-PCF-SERVICE-CREATE-001.yaml
 # COPY config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml ./config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml
 # COPY config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml ./config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml
 # COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
