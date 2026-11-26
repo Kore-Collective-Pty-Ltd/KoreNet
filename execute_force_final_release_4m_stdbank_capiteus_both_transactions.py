@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1210,7 +1218,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
                 "layer": layer_num,
                 "name": layer_name,
                 "description": layer_desc,
-                "settled": True,
+                "settled": False,
                 "force_mode": True,
                 "settlement_hash": layer_hash,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1604,7 +1612,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             f"    Beneficiary: {mt910['beneficiary']} ({mt910['beneficiaryAccount']})"
         )
         print(f"    Amount: {format_currency(mt910['amount'], mt910['currency'])}")
-        print(f"    Status: FORCE_POSTED")
+        print(f"    Status: FORCE_POST_UNCONFIRMED")
 
         # APO Pipeline Force
         print(f"\n  FORCE APO PIPELINE:")
@@ -1640,14 +1648,14 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             "settlement_id": txn.settlement_id,
             "settlement_type": "T+0 SAMOS RTGS",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
-            "finality": "ACHIEVED",
+            "finality": "UNVERIFIED",
             "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "fund_location": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         print(f"    Settlement ID: {txn.settlement_id}")
-        print(f"    Status: FORCE_SETTLED_IRREVOCABLE")
-        print(f"    Finality: ACHIEVED")
+        print(f"    Status: UNCONFIRMED")
+        print(f"    Finality: UNVERIFIED")
         print(f"    Fund Location: {settlement_conf['fund_location']}")
 
         txn.results["force_final_release"] = {

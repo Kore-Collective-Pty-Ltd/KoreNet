@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Entry-to-Entry Comprehensive Settlement: 100k ZAR Escrow Release to Capitec
 Implements double-entry bookkeeping with 7-phase settlement process, KIP resync, and release workflow
@@ -579,7 +585,7 @@ class EntryToEntrySettlement:
 
             self.settlement_results["phases"]["phase_1"] = {
                 "name": "Create Transaction with Double-Entry Bookkeeping",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "transaction_id": self.transaction_id,
                 "debit_entry_id": debit_entry_id,
                 "credit_entry_id": credit_entry_id,
@@ -638,7 +644,7 @@ class EntryToEntrySettlement:
                     self.workflow_id,
                     2,
                     "Real-Time Settlement Processing",
-                    "COMPLETED",
+                    "UNCONFIRMED",
                     json.dumps(settlement_data, default=str),
                 ),
             )
@@ -654,7 +660,7 @@ class EntryToEntrySettlement:
 
             self.settlement_results["phases"]["phase_2"] = {
                 "name": "Real-Time Settlement Processing",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "settlement_data": settlement_data,
             }
 
@@ -719,7 +725,7 @@ class EntryToEntrySettlement:
                     self.workflow_id,
                     3,
                     "KoreLedger Reconciliation",
-                    "COMPLETED",
+                    "UNCONFIRMED",
                     json.dumps(reconciliation_data, default=str),
                 ),
             )
@@ -734,7 +740,7 @@ class EntryToEntrySettlement:
 
             self.settlement_results["phases"]["phase_3"] = {
                 "name": "KoreLedger Reconciliation",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "reconciliation_data": reconciliation_data,
             }
 
@@ -788,7 +794,7 @@ class EntryToEntrySettlement:
                     self.workflow_id,
                     4,
                     "ULL Broadcasting",
-                    "COMPLETED",
+                    "UNCONFIRMED",
                     json.dumps(broadcast_data, default=str),
                 ),
             )
@@ -801,7 +807,7 @@ class EntryToEntrySettlement:
 
             self.settlement_results["phases"]["phase_4"] = {
                 "name": "ULL Broadcasting",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "broadcast_data": broadcast_data,
             }
 
@@ -855,7 +861,7 @@ class EntryToEntrySettlement:
                     self.workflow_id,
                     5,
                     "Compliance Proof Generation",
-                    "COMPLETED",
+                    "UNCONFIRMED",
                     json.dumps(compliance_data, default=str),
                 ),
             )
@@ -872,7 +878,7 @@ class EntryToEntrySettlement:
 
             self.settlement_results["phases"]["phase_5"] = {
                 "name": "Compliance Proof Generation",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "compliance_data": compliance_data,
             }
 
@@ -898,7 +904,7 @@ class EntryToEntrySettlement:
             self.db_cursor.execute(
                 """
                 UPDATE ull_transactions
-                SET status = 'COMPLETED'
+                SET status = 'UNCONFIRMED'
                 WHERE transaction_id = %s
             """,
                 (self.transaction_id,),
@@ -910,7 +916,7 @@ class EntryToEntrySettlement:
                 "finality_timestamp": datetime.datetime.now(
                     datetime.timezone.utc
                 ).isoformat(),
-                "irrevocable": True,
+                "irrevocable": False,
                 "certification": f"Transaction {self.trn} marked as Bank-Final",
             }
 
@@ -925,7 +931,7 @@ class EntryToEntrySettlement:
                     self.workflow_id,
                     6,
                     "Bank-Final Status Marking",
-                    "COMPLETED",
+                    "UNCONFIRMED",
                     json.dumps(final_status_data, default=str),
                 ),
             )
@@ -939,7 +945,7 @@ class EntryToEntrySettlement:
 
             self.settlement_results["phases"]["phase_6"] = {
                 "name": "Bank-Final Status Marking",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "final_status_data": final_status_data,
             }
 
@@ -972,7 +978,7 @@ class EntryToEntrySettlement:
                     "currency": self.currency,
                     "transaction_type": "ESCROW_RELEASE",
                     "settlement_type": "T+0",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                 },
                 "source_details": {
                     "vault_id": self.source_vault,
@@ -1035,7 +1041,7 @@ class EntryToEntrySettlement:
                     "signature_algorithm": "RSA-4096 + CRYSTALS-Dilithium-5",
                 },
                 "kip_resync": {
-                    "status": "COMPLETED",
+                    "status": "COMPLETED_LOCAL",
                     "resync_timestamp": datetime.datetime.now(
                         datetime.timezone.utc
                     ).isoformat(),
@@ -1056,7 +1062,7 @@ class EntryToEntrySettlement:
             kip_data = {
                 "documentation_file": doc_filename,
                 "pdf_generation_pending": True,
-                "kip_resync_status": "COMPLETED",
+                "kip_resync_status": "COMPLETED_LOCAL",
             }
 
             self.db_cursor.execute(
@@ -1070,7 +1076,7 @@ class EntryToEntrySettlement:
                     self.workflow_id,
                     7,
                     "KIP Resync & Documentation",
-                    "COMPLETED",
+                    "COMPLETED_LOCAL",
                     json.dumps(kip_data, default=str),
                 ),
             )
@@ -1084,7 +1090,7 @@ class EntryToEntrySettlement:
 
             self.settlement_results["phases"]["phase_7"] = {
                 "name": "KIP Resync & Documentation",
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "kip_data": kip_data,
                 "documentation_file": doc_filename,
             }
@@ -1198,7 +1204,7 @@ class EntryToEntrySettlement:
             completed_phases = sum(
                 1
                 for p in self.settlement_results["phases"].values()
-                if p["status"] == "COMPLETED"
+                if p["status"] in ("COMPLETED", "UNCONFIRMED", "COMPLETED_LOCAL")
             )
             total_phases = len(self.settlement_results["phases"])
 

@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Regression tests: absence of evidence must never read as settlement.
 
 Guards the session-3 remediation — UV/sync ledger defaults, portal-status
@@ -24,7 +29,9 @@ class TestPortalStatusMapping:
         # A ledger post is not beneficiary-credit evidence.
         assert uetr_uv_koreid_store.map_portal_status_to_uv_state(status) == "AVAILABLE"
 
-    @pytest.mark.parametrize("status", ["IN_PROGRESS", "PROCESSING", "QUEUED", "", None])
+    # W18-UPSTREAM-FAB: NOT_POSTED / NOT_EVIDENCED assert the *absence* of a
+    # ledger post — they must fail closed to PENDING, never AVAILABLE.
+    @pytest.mark.parametrize("status", ["NOT_POSTED", "NOT_EVIDENCED", "IN_PROGRESS", "PROCESSING", "QUEUED", "", None])
     def test_unknown_or_inflight_maps_to_pending(self, status):
         assert uetr_uv_koreid_store.map_portal_status_to_uv_state(status or "") == "PENDING"
 
@@ -56,30 +63,32 @@ class TestSeedStatements:
         assert uv_inserts, "expected uv_sync_ledger seed inserts"
         for sql, _params in uv_inserts:
             assert "'SETTLED'" not in sql
-            assert "'PENDING'" in sql
+            # W20-BOOL: seeds now write 'UNVERIFIED' (was 'PENDING') — both
+            # are non-final fail-closed labels; SETTLED remains forbidden.
+            assert "'UNVERIFIED'" in sql
 
 
 class TestSchemaDefaults:
-    """Source-level guard: no schema may default settlement state to SETTLED."""
+    """Source-level guard: no schema may default settlement state to SETTLED/SPENDABLE."""
 
+    # W18-UPSTREAM-FAB: pg_database.py is a stub with no uv_sync_ledger DDL —
+    # the schema lives in sync_ledger_schema.py / sql_database.py only.
     @pytest.mark.parametrize("filename", [
         "sync_ledger_schema.py",
-        "pg_database.py",
         "sql_database.py",
     ])
     def test_no_settled_default_on_uv_sync_ledger(self, filename):
         text = (PERSISTENCE_DIR / filename).read_text(encoding="utf-8")
-        # Locate every uv_sync_ledger mention; the CREATE TABLE block is the
-        # one whose window contains a current_state column definition.
-        positions = [m.start() for m in re.finditer(r"uv_sync_ledger", text)]
-        assert positions, f"uv_sync_ledger not found in {filename}"
-        block = None
-        for pos in positions:
-            window = text[pos:pos + 2000]
-            if "current_state" in window:
-                block = window
-                break
-        assert block is not None, f"no uv_sync_ledger DDL block in {filename}"
+        # Locate the CREATE TABLE block for uv_sync_ledger specifically —
+        # W20-BOOL added ALTER/upgrade blocks that also mention
+        # current_state and would false-positive a bare substring scan.
+        m = re.search(
+            r"CREATE TABLE\s+(?:\{?s\}\.|N?'|\w+\.)?uv_sync_ledger\s*\((.{0,2000})",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        )
+        assert m, f"no uv_sync_ledger CREATE TABLE block in {filename}"
+        block = m.group(1)
         create_idx = block.find("current_state")
         default_idx = block.find("DEFAULT", create_idx)
         assert default_idx != -1

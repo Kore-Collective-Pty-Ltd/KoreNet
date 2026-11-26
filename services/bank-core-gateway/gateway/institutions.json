@@ -1,484 +1,505 @@
 {
- "abn-amro": {
-  "tenantVaultId": "ABNANL2A-TENANT",
-  "accounts": {
-   "NL37ABNA0125412649": {
-    "vaultId": "ABNANL2A-TENANT-ACC-NL37ABNA0125412649",
-    "accountName": "Erica Swart",
-    "accountType": "CUSTOMER"
-   },
-   "NL71ABNA0136213278": {
-    "vaultId": "ABNANL2A-TENANT-ACC-NL71ABNA0136213278",
-    "accountName": "Kate Maiden",
-    "accountType": "CUSTOMER"
-   },
-   "ABNANL2A-TENANT": {
-    "vaultId": "ABNANL2A-TENANT-ACC-ABN-NOSTRO-EUR",
-    "accountName": "ABN AMRO EUR Nostro (KoreNet-held)",
-    "accountType": "NOSTRO"
-   },
-   "KORE-FUNDING-EUR": {
-    "vaultId": "ABNANL2A-TENANT-ACC-KORE-FUNDING-EUR",
-    "accountName": "KoreNet Settlement Funding EUR",
-    "accountType": "TREASURY"
-   }
+  "abn-amro": {
+    "tenantVaultId": "ABNANL2A-TENANT",
+    "accounts": {
+      "NL37ABNA0125412649": {
+        "vaultId": "ABNANL2A-TENANT-ACC-NL37ABNA0125412649",
+        "accountName": "Erica Swart",
+        "accountType": "CUSTOMER"
+      },
+      "NL71ABNA0136213278": {
+        "vaultId": "ABNANL2A-TENANT-ACC-NL71ABNA0136213278",
+        "accountName": "Kate Maiden",
+        "accountType": "CUSTOMER"
+      },
+      "ABNANL2A-TENANT": {
+        "vaultId": "ABNANL2A-TENANT-ACC-ABN-NOSTRO-EUR",
+        "accountName": "ABN AMRO EUR Nostro (KoreNet-held)",
+        "accountType": "NOSTRO"
+      },
+      "KORE-FUNDING-EUR": {
+        "vaultId": "ABNANL2A-TENANT-ACC-KORE-FUNDING-EUR",
+        "accountName": "KoreNet Settlement Funding EUR",
+        "accountType": "TREASURY"
+      },
+      "DE44503240003000031952": {
+        "vaultId": "ABNANL2A-TENANT-ACC-DE44503240003000031952",
+        "accountName": "RDS Worldwide Machinery B.V. - EUR (ABN AMRO Frankfurt FTSBDEFA)",
+        "accountType": "CUSTOMER"
+      },
+      "DE91503240003000031979": {
+        "vaultId": "ABNANL2A-TENANT-ACC-DE91503240003000031979",
+        "accountName": "RDS Worldwide Machinery B.V. - USD (ABN AMRO Frankfurt FTSBDEFA)",
+        "accountType": "CUSTOMER"
+      }
+    }
+  },
+  "barclays": {
+    "tenantVaultId": "BARCGB22-TENANT",
+    "accounts": {
+      "BARCLAYS-SETTLEMENT": {
+        "vaultId": "BARCGB22-TENANT-ACC-BARCLAYS-SETTLEMENT",
+        "accountName": "settlement/nostro account",
+        "accountType": "OPERATING"
+      },
+      "KORE-FUNDING-EUR": {
+        "vaultId": "BARCGB22-TENANT-ACC-KORE-FUNDING-EUR",
+        "accountName": "KoreNet Settlement Funding EUR",
+        "accountType": "TREASURY"
+      },
+      "KORE-FUNDING-USD": {
+        "vaultId": "BARCGB22-TENANT-ACC-KORE-FUNDING-USD",
+        "accountName": "KoreNet Settlement Funding USD",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "jpmorgan": {
+    "tenantVaultId": "CHASUS33-TENANT",
+    "accounts": {
+      "825097931": {
+        "vaultId": "CHASUS33-TENANT-ACC-825097931",
+        "accountName": "Lara Lavi",
+        "accountType": "CUSTOMER"
+      },
+      "480853909748": {
+        "vaultId": "CHASUS33-TENANT-ACC-480853909748",
+        "accountName": "CYRUS TECHNOLOGY (PTY) LTD - Portage Bank",
+        "accountType": "CUSTOMER"
+      },
+      "000000656009993": {
+        "vaultId": "CHASUS33-TENANT-ACC-000000656009993",
+        "accountName": "VX Financial LLC",
+        "accountType": "CUSTOMER"
+      },
+      "595097828": {
+        "vaultId": "CHASUS33-TENANT-ACC-595097828",
+        "accountName": "JPMorgan Chase USD Settlement Account (KoreNet)",
+        "accountType": "OPERATING"
+      },
+      "JPM-CAD-NOSTRO": {
+        "vaultId": "CHASUS33-TENANT-ACC-JPM-CAD-NOSTRO",
+        "accountName": "JPMorgan CAD Nostro Account (KoreNet)",
+        "accountType": "NOSTRO"
+      },
+      "KORE-FUNDING-USD": {
+        "vaultId": "CHASUS33-TENANT-ACC-KORE-FUNDING-USD",
+        "accountName": "KoreNet Settlement Funding USD",
+        "accountType": "TREASURY"
+      },
+      "KORE-FUNDING-CAD": {
+        "vaultId": "CHASUS33-TENANT-ACC-KORE-FUNDING-CAD",
+        "accountName": "KoreNet Settlement Funding CAD",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "metrobank": {
+    "tenantVaultId": "MBTCPHMM-TENANT",
+    "accounts": {}
+  },
+  "modhumoti": {
+    "tenantVaultId": "MODHBDDH-TENANT",
+    "accounts": {
+      "MODHUMOTI-BD-USD-001": {
+        "vaultId": "MODHBDDH-TENANT-ACC-MODHUMOTI-BD-USD-001",
+        "accountName": "Modhumoti Bank PLC",
+        "accountType": "CUSTOMER"
+      }
+    }
+  },
+  "rbc": {
+    "tenantVaultId": "ROYCCAT2-TENANT",
+    "accounts": {
+      "08577-5498696": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-08577-5498696",
+        "accountName": "Guy R Vandal",
+        "accountType": "CUSTOMER"
+      },
+      "RBC-NOSTRO-CAD": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-RBC-NOSTRO-CAD",
+        "accountName": "RBC CAD Nostro Account (KoreNet)",
+        "accountType": "NOSTRO"
+      },
+      "KORE-FUNDING-CAD": {
+        "vaultId": "ROYCCAT2-TENANT-ACC-KORE-FUNDING-CAD",
+        "accountName": "KoreNet Settlement Funding CAD",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "emirates-islamic": {
+    "tenantVaultId": "emirates-islamic",
+    "accounts": {}
+  },
+  "ubs": {
+    "tenantVaultId": "ubs",
+    "accounts": {}
+  },
+  "standardbank": {
+    "tenantVaultId": "SBZAZAJJ-TENANT",
+    "accounts": {
+      "020739273": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-020739273",
+        "accountName": "INOTRAH (PTY) LTD / INNOVATORS AND TRAILBLAZERS HOLDINGS",
+        "accountType": "CUSTOMER"
+      },
+      "10277185279": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-10277185279",
+        "accountName": "Bryan Wayne Maiden - Signature Account",
+        "accountType": "CUSTOMER"
+      },
+      "STANDARDBANK-SETTLEMENT": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-STANDARDBANK-SETTLEMENT",
+        "accountName": "settlement/nostro account",
+        "accountType": "OPERATING"
+      },
+      "KORE-FUNDING-ZAR": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+        "accountName": "KoreNet Settlement Funding ZAR",
+        "accountType": "TREASURY"
+      },
+      "003273865": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-003273865-OVEX",
+        "accountName": "OVEX - Standard Bank acct 003273865 branch 051001",
+        "accountType": "CUSTOMER"
+      }
+    }
+  },
+  "bangladesh-bank": {
+    "tenantVaultId": "BBLBBDDH-TENANT",
+    "accounts": {}
+  },
+  "dev-bank-maldives": {
+    "tenantVaultId": "DMADMVMV-TENANT",
+    "accounts": {}
+  },
+  "bank-of-ceylon-london": {
+    "tenantVaultId": "BCEYGB2L-TENANT",
+    "accounts": {}
+  },
+  "global-bank-commerce": {
+    "tenantVaultId": "GBCLAGAG-TENANT",
+    "accounts": {}
+  },
+  "idbi": {
+    "tenantVaultId": "IBKLINBB-TENANT",
+    "accounts": {
+      "IDBI-USD-BENEFICIARY-001": {
+        "vaultId": "IBKLINBB-TENANT-ACC-KORE-USD-001",
+        "accountName": "Kore Collective USD Beneficiary (IDBI)",
+        "accountType": "CUSTOMER"
+      }
+    }
+  },
+  "absa": {
+    "tenantVaultId": "ABSAZAJJ-TENANT",
+    "accounts": {
+      "4066977251": {
+        "vaultId": "ABSAZAJJ-TENANT-ACC-4066977251",
+        "accountName": "Pharoah Auto Investments",
+        "accountType": "CUSTOMER"
+      }
+    }
+  },
+  "african-bank": {
+    "tenantVaultId": "AFRCZAJJ-TENANT",
+    "accounts": {}
+  },
+  "bidvest": {
+    "tenantVaultId": "BIDBZAJJ-TENANT",
+    "accounts": {}
+  },
+  "capitec": {
+    "tenantVaultId": "CABLZAJJ-TENANT",
+    "accounts": {
+      "1055662995": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1055662995",
+        "accountName": "Capiteus Holdings (Pty) Ltd",
+        "accountType": "CUSTOMER"
+      },
+      "KORECOLLECTIVE-BUS": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-KORECOLLECTIVE-BUS",
+        "accountName": "Kore Collective Pty Ltd",
+        "accountType": "CUSTOMER"
+      },
+      "CAPITEC-SETTLEMENT": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-CAPITEC-SETTLEMENT",
+        "accountName": "settlement/nostro account",
+        "accountType": "OPERATING"
+      },
+      "KORE-FUNDING-ZAR": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+        "accountName": "KoreNet Settlement Funding ZAR",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "discovery": {
+    "tenantVaultId": "DISCZAJJ-TENANT",
+    "accounts": {}
+  },
+  "fnb": {
+    "tenantVaultId": "FIRNZAJJ-TENANT",
+    "accounts": {
+      "825097931": {
+        "vaultId": "FNB-USD-VAULT-825097931",
+        "accountName": "Lara Lavi",
+        "accountType": "CUSTOMER"
+      },
+      "63193784006": {
+        "vaultId": "FNB-ZAR-VAULT-KORE-CHAIN-631937",
+        "accountName": "Kore Chain (Pty) Ltd",
+        "accountType": "PLATINUM BUSINESS ACCOUNT"
+      },
+      "62890547123": {
+        "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
+        "accountName": "FNB ZAR Nostro (Omega777)",
+        "accountType": "NOSTRO"
+      },
+      "63143136273": {
+        "vaultId": "FNB-ZAR-VAULT-BW-MAIDEN-631431",
+        "accountName": "BW Maiden",
+        "accountType": "CUSTOMER"
+      },
+      "63193789155": {
+        "vaultId": "FNB-ZAR-VAULT-BRYAN-MAIDEN-918855",
+        "accountName": "Bryan Wayne Maiden",
+        "accountType": "CUSTOMER"
+      },
+      "NL71ABNA0136213278": {
+        "vaultId": "FNB-EUR-VAULT-NL71ABNA0136213278",
+        "accountName": "Kate Maiden",
+        "accountType": "CUSTOMER"
+      },
+      "NL38REVO8461355980": {
+        "vaultId": "FNB-EUR-VAULT-NL38REVO8461355980",
+        "accountName": "Luke Maiden",
+        "accountType": "CUSTOMER"
+      },
+      "62792142095": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-62792142095",
+        "accountName": "fnb settlement account",
+        "accountType": "OPERATING"
+      },
+      "KORE-FUNDING-ZAR": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+        "accountName": "KoreNet Settlement Funding ZAR",
+        "accountType": "TREASURY"
+      },
+      "KORE-FUNDING-USD": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-USD",
+        "accountName": "KoreNet Settlement Funding USD",
+        "accountType": "TREASURY"
+      },
+      "KORE-FUNDING-EUR": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
+        "accountName": "KoreNet Settlement Funding EUR",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "grindrod": {
+    "tenantVaultId": "GRIDZAJJ-TENANT",
+    "accounts": {}
+  },
+  "investec": {
+    "tenantVaultId": "IVESZAJJ-TENANT",
+    "accounts": {}
+  },
+  "ithala": {
+    "tenantVaultId": "ITHLZAJJ-TENANT",
+    "accounts": {}
+  },
+  "mercantile": {
+    "tenantVaultId": "LISAZAJJ-TENANT",
+    "accounts": {
+      "MERCANTILE-VOSTRO-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
+        "accountName": "Mercantile Vostro ZAR (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-USD": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-USD",
+        "accountName": "Mercantile Vostro USD (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "MERCANTILE-VOSTRO-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-EUR",
+        "accountName": "Mercantile Vostro EUR (KoreNet-held)",
+        "accountType": "VOSTRO"
+      },
+      "KORE-FUNDING-USD": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-USD",
+        "accountName": "KoreNet Settlement Funding USD",
+        "accountType": "TREASURY"
+      },
+      "KORE-FUNDING-EUR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
+        "accountName": "KoreNet Settlement Funding EUR",
+        "accountType": "TREASURY"
+      },
+      "KORE-FUNDING-ZAR": {
+        "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
+        "accountName": "KoreNet Settlement Funding ZAR",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "nedbank": {
+    "tenantVaultId": "NEDSZAJJ-TENANT",
+    "accounts": {}
+  },
+  "postbank": {
+    "tenantVaultId": "POSCZAJJ-TENANT",
+    "accounts": {}
+  },
+  "rmb": {
+    "tenantVaultId": "FIRNZAJJ-TENANT",
+    "accounts": {}
+  },
+  "sarb": {
+    "tenantVaultId": "SARBZAJP-TENANT",
+    "accounts": {}
+  },
+  "sasfin": {
+    "tenantVaultId": "SASFZAJJ-TENANT",
+    "accounts": {}
+  },
+  "tymebank": {
+    "tenantVaultId": "CBZAZAJJ-TENANT",
+    "accounts": {}
+  },
+  "ubank": {
+    "tenantVaultId": "UBANZAJJ-TENANT",
+    "accounts": {}
+  },
+  "zerobank": {
+    "tenantVaultId": "ZERMZAJJ-TENANT",
+    "accounts": {}
+  },
+  "hsbc": {
+    "tenantVaultId": "MIDLGB22-TENANT",
+    "accounts": {}
+  },
+  "hsbc-uk": {
+    "tenantVaultId": "HBUKGB4B-TENANT",
+    "accounts": {}
+  },
+  "citibank": {
+    "tenantVaultId": "CITIUS33-TENANT",
+    "accounts": {}
+  },
+  "bank-of-america": {
+    "tenantVaultId": "BOFAUS3N-TENANT",
+    "accounts": {
+      "138135116634": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-138135116634",
+        "accountName": "Media Law Group IOLTA",
+        "accountType": "CUSTOMER"
+      },
+      "4881349780280985": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-4881349780280985",
+        "accountName": "Bank of America USD Settlement Account (KoreNet)",
+        "accountType": "OPERATING"
+      },
+      "KORE-FUNDING-USD": {
+        "vaultId": "BOFAUS3N-TENANT-ACC-KORE-FUNDING-USD",
+        "accountName": "KoreNet Settlement Funding USD",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "bny-mellon": {
+    "tenantVaultId": "IRVTUS3N-TENANT",
+    "accounts": {}
+  },
+  "truist": {
+    "tenantVaultId": "TRUSUS33-TENANT",
+    "accounts": {}
+  },
+  "us-bancorp": {
+    "tenantVaultId": "USBKUS44-TENANT",
+    "accounts": {}
+  },
+  "wells-fargo": {
+    "tenantVaultId": "WFBIUS6S-TENANT",
+    "accounts": {
+      "2861998850": {
+        "vaultId": "WFBIUS6S-TENANT-ACC-2861998850",
+        "accountName": "Media Law Group IOLTA (attn Laura Ann Lavi, Esq.)",
+        "accountType": "CUSTOMER"
+      },
+      "1301599765": {
+        "vaultId": "WFBIUS6S-TENANT-ACC-1301599765",
+        "accountName": "Wells Fargo USD Settlement Account (KoreNet)",
+        "accountType": "OPERATING"
+      },
+      "KORE-FUNDING-USD": {
+        "vaultId": "WFBIUS6S-TENANT-ACC-KORE-FUNDING-USD",
+        "accountName": "KoreNet Settlement Funding USD",
+        "accountType": "TREASURY"
+      }
+    }
+  },
+  "hamilton-reserve": {
+    "tenantVaultId": "HAMRKN22-TENANT",
+    "accounts": {}
+  },
+  "deutsche-bank": {
+    "tenantVaultId": "DEUTDEDB-TENANT",
+    "accounts": {
+      "SOV-DEUTDEFF-1002050012345678": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEFF-1002050012345678",
+        "accountName": "Deutsche Bank Treasury Corridor EUR Nostro",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "deutsche-bank-deutdeff": {
+    "tenantVaultId": "DEUTDEFF-TENANT",
+    "accounts": {}
+  },
+  "ing": {
+    "tenantVaultId": "INGBNL2A-TENANT",
+    "accounts": {}
+  },
+  "lgt": {
+    "tenantVaultId": "LGTBLI22-TENANT",
+    "accounts": {}
+  },
+  "lloyds-uk": {
+    "tenantVaultId": "LOYDGB2L-TENANT",
+    "accounts": {}
+  },
+  "rabobank": {
+    "tenantVaultId": "RABONL2U-TENANT",
+    "accounts": {}
+  },
+  "zurich-cantonal-bank": {
+    "tenantVaultId": "ZKBKCHZZ-TENANT",
+    "accounts": {}
+  },
+  "bni": {
+    "tenantVaultId": "BNINIDJA-TENANT",
+    "accounts": {}
+  },
+  "bochk": {
+    "tenantVaultId": "BKCHHKHH-TENANT",
+    "accounts": {}
+  },
+  "macquarie": {
+    "tenantVaultId": "MACQAU2S-TENANT",
+    "accounts": {}
+  },
+  "revolut": {
+    "tenantVaultId": "REVONL22-TENANT",
+    "accounts": {
+      "NL38REVO8461355980": {
+        "vaultId": "REVONL22-TENANT-ACC-NL38REVO8461355980",
+        "accountName": "Luke Maiden",
+        "accountType": "CUSTOMER"
+      }
+    }
   }
- },
- "barclays": {
-  "tenantVaultId": "BARCGB22-TENANT",
-  "accounts": {
-   "BARCLAYS-SETTLEMENT": {
-    "vaultId": "BARCGB22-TENANT-ACC-BARCLAYS-SETTLEMENT",
-    "accountName": "settlement/nostro account",
-    "accountType": "OPERATING"
-   },
-   "KORE-FUNDING-EUR": {
-    "vaultId": "BARCGB22-TENANT-ACC-KORE-FUNDING-EUR",
-    "accountName": "KoreNet Settlement Funding EUR",
-    "accountType": "TREASURY"
-   },
-   "KORE-FUNDING-USD": {
-    "vaultId": "BARCGB22-TENANT-ACC-KORE-FUNDING-USD",
-    "accountName": "KoreNet Settlement Funding USD",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "jpmorgan": {
-  "tenantVaultId": "CHASUS33-TENANT",
-  "accounts": {
-   "825097931": {
-    "vaultId": "CHASUS33-TENANT-ACC-825097931",
-    "accountName": "Lara Lavi",
-    "accountType": "CUSTOMER"
-   },
-   "480853909748": {
-    "vaultId": "CHASUS33-TENANT-ACC-480853909748",
-    "accountName": "CYRUS TECHNOLOGY (PTY) LTD - Portage Bank",
-    "accountType": "CUSTOMER"
-   },
-   "000000656009993": {
-    "vaultId": "CHASUS33-TENANT-ACC-000000656009993",
-    "accountName": "VX Financial LLC",
-    "accountType": "CUSTOMER"
-   },
-   "595097828": {
-    "vaultId": "CHASUS33-TENANT-ACC-595097828",
-    "accountName": "JPMorgan Chase USD Settlement Account (KoreNet)",
-    "accountType": "OPERATING"
-   },
-   "JPM-CAD-NOSTRO": {
-    "vaultId": "CHASUS33-TENANT-ACC-JPM-CAD-NOSTRO",
-    "accountName": "JPMorgan CAD Nostro Account (KoreNet)",
-    "accountType": "NOSTRO"
-   },
-   "KORE-FUNDING-USD": {
-    "vaultId": "CHASUS33-TENANT-ACC-KORE-FUNDING-USD",
-    "accountName": "KoreNet Settlement Funding USD",
-    "accountType": "TREASURY"
-   },
-   "KORE-FUNDING-CAD": {
-    "vaultId": "CHASUS33-TENANT-ACC-KORE-FUNDING-CAD",
-    "accountName": "KoreNet Settlement Funding CAD",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "metrobank": {
-  "tenantVaultId": "MBTCPHMM-TENANT",
-  "accounts": {}
- },
- "modhumoti": {
-  "tenantVaultId": "MODHBDDH-TENANT",
-  "accounts": {
-   "MODHUMOTI-BD-USD-001": {
-    "vaultId": "MODHBDDH-TENANT-ACC-MODHUMOTI-BD-USD-001",
-    "accountName": "Modhumoti Bank PLC",
-    "accountType": "CUSTOMER"
-   }
-  }
- },
- "rbc": {
-  "tenantVaultId": "ROYCCAT2-TENANT",
-  "accounts": {
-   "08577-5498696": {
-    "vaultId": "ROYCCAT2-TENANT-ACC-08577-5498696",
-    "accountName": "Guy R Vandal",
-    "accountType": "CUSTOMER"
-   },
-   "RBC-NOSTRO-CAD": {
-    "vaultId": "ROYCCAT2-TENANT-ACC-RBC-NOSTRO-CAD",
-    "accountName": "RBC CAD Nostro Account (KoreNet)",
-    "accountType": "NOSTRO"
-   },
-   "KORE-FUNDING-CAD": {
-    "vaultId": "ROYCCAT2-TENANT-ACC-KORE-FUNDING-CAD",
-    "accountName": "KoreNet Settlement Funding CAD",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "emirates-islamic": {
-  "tenantVaultId": "emirates-islamic",
-  "accounts": {}
- },
- "ubs": {
-  "tenantVaultId": "ubs",
-  "accounts": {}
- },
- "standardbank": {
-  "tenantVaultId": "SBZAZAJJ-TENANT",
-  "accounts": {
-   "020739273": {
-    "vaultId": "SBZAZAJJ-TENANT-ACC-020739273",
-    "accountName": "INOTRAH (PTY) LTD / INNOVATORS AND TRAILBLAZERS HOLDINGS",
-    "accountType": "CUSTOMER"
-   },
-   "10277185279": {
-    "vaultId": "SBZAZAJJ-TENANT-ACC-10277185279",
-    "accountName": "Bryan Wayne Maiden - Signature Account",
-    "accountType": "CUSTOMER"
-   },
-   "STANDARDBANK-SETTLEMENT": {
-    "vaultId": "SBZAZAJJ-TENANT-ACC-STANDARDBANK-SETTLEMENT",
-    "accountName": "settlement/nostro account",
-    "accountType": "OPERATING"
-   },
-   "KORE-FUNDING-ZAR": {
-    "vaultId": "SBZAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
-    "accountName": "KoreNet Settlement Funding ZAR",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "bangladesh-bank": {
-  "tenantVaultId": "BBLBBDDH-TENANT",
-  "accounts": {}
- },
- "dev-bank-maldives": {
-  "tenantVaultId": "DMADMVMV-TENANT",
-  "accounts": {}
- },
- "bank-of-ceylon-london": {
-  "tenantVaultId": "BCEYGB2L-TENANT",
-  "accounts": {}
- },
- "global-bank-commerce": {
-  "tenantVaultId": "GBCLAGAG-TENANT",
-  "accounts": {}
- },
- "idbi": {
-  "tenantVaultId": "IBKLINBB-TENANT",
-  "accounts": {
-   "IDBI-USD-BENEFICIARY-001": {
-    "vaultId": "IBKLINBB-TENANT-ACC-KORE-USD-001",
-    "accountName": "Kore Collective USD Beneficiary (IDBI)",
-    "accountType": "CUSTOMER"
-   }
-  }
- },
- "absa": {
-  "tenantVaultId": "ABSAZAJJ-TENANT",
-  "accounts": {
-   "4066977251": {
-    "vaultId": "ABSAZAJJ-TENANT-ACC-4066977251",
-    "accountName": "Pharoah Auto Investments",
-    "accountType": "CUSTOMER"
-   }
-  }
- },
- "african-bank": {
-  "tenantVaultId": "AFRCZAJJ-TENANT",
-  "accounts": {}
- },
- "bidvest": {
-  "tenantVaultId": "BIDBZAJJ-TENANT",
-  "accounts": {}
- },
- "capitec": {
-  "tenantVaultId": "CABLZAJJ-TENANT",
-  "accounts": {
-   "1055662995": {
-    "vaultId": "CABLZAJJ-TENANT-ACC-1055662995",
-    "accountName": "Capiteus Holdings (Pty) Ltd",
-    "accountType": "CUSTOMER"
-   },
-   "KORECOLLECTIVE-BUS": {
-    "vaultId": "CABLZAJJ-TENANT-ACC-KORECOLLECTIVE-BUS",
-    "accountName": "Kore Collective Pty Ltd",
-    "accountType": "CUSTOMER"
-   },
-   "CAPITEC-SETTLEMENT": {
-    "vaultId": "CABLZAJJ-TENANT-ACC-CAPITEC-SETTLEMENT",
-    "accountName": "settlement/nostro account",
-    "accountType": "OPERATING"
-   },
-   "KORE-FUNDING-ZAR": {
-    "vaultId": "CABLZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
-    "accountName": "KoreNet Settlement Funding ZAR",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "discovery": {
-  "tenantVaultId": "DISCZAJJ-TENANT",
-  "accounts": {}
- },
- "fnb": {
-  "tenantVaultId": "FIRNZAJJ-TENANT",
-  "accounts": {
-   "825097931": {
-    "vaultId": "FNB-USD-VAULT-825097931",
-    "accountName": "Lara Lavi",
-    "accountType": "CUSTOMER"
-   },
-   "63193784006": {
-    "vaultId": "FNB-ZAR-VAULT-KORE-CHAIN-631937",
-    "accountName": "Kore Chain (Pty) Ltd",
-    "accountType": "PLATINUM BUSINESS ACCOUNT"
-   },
-   "62890547123": {
-    "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
-    "accountName": "FNB ZAR Nostro (Omega777)",
-    "accountType": "NOSTRO"
-   },
-   "63143136273": {
-    "vaultId": "FNB-ZAR-VAULT-BW-MAIDEN-631431",
-    "accountName": "BW Maiden",
-    "accountType": "CUSTOMER"
-   },
-   "63193789155": {
-    "vaultId": "FNB-ZAR-VAULT-BRYAN-MAIDEN-918855",
-    "accountName": "Bryan Wayne Maiden",
-    "accountType": "CUSTOMER"
-   },
-   "NL71ABNA0136213278": {
-    "vaultId": "FNB-EUR-VAULT-NL71ABNA0136213278",
-    "accountName": "Kate Maiden",
-    "accountType": "CUSTOMER"
-   },
-   "NL38REVO8461355980": {
-    "vaultId": "FNB-EUR-VAULT-NL38REVO8461355980",
-    "accountName": "Luke Maiden",
-    "accountType": "CUSTOMER"
-   },
-   "62792142095": {
-    "vaultId": "FIRNZAJJ-TENANT-ACC-62792142095",
-    "accountName": "fnb settlement account",
-    "accountType": "OPERATING"
-   },
-   "KORE-FUNDING-ZAR": {
-    "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
-    "accountName": "KoreNet Settlement Funding ZAR",
-    "accountType": "TREASURY"
-   },
-   "KORE-FUNDING-USD": {
-    "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-USD",
-    "accountName": "KoreNet Settlement Funding USD",
-    "accountType": "TREASURY"
-   },
-   "KORE-FUNDING-EUR": {
-    "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
-    "accountName": "KoreNet Settlement Funding EUR",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "grindrod": {
-  "tenantVaultId": "GRIDZAJJ-TENANT",
-  "accounts": {}
- },
- "investec": {
-  "tenantVaultId": "IVESZAJJ-TENANT",
-  "accounts": {}
- },
- "ithala": {
-  "tenantVaultId": "ITHLZAJJ-TENANT",
-  "accounts": {}
- },
- "mercantile": {
-  "tenantVaultId": "LISAZAJJ-TENANT",
-  "accounts": {
-   "MERCANTILE-VOSTRO-ZAR": {
-    "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
-    "accountName": "Mercantile Vostro ZAR (KoreNet-held)",
-    "accountType": "VOSTRO"
-   },
-   "MERCANTILE-VOSTRO-USD": {
-    "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-USD",
-    "accountName": "Mercantile Vostro USD (KoreNet-held)",
-    "accountType": "VOSTRO"
-   },
-   "MERCANTILE-VOSTRO-EUR": {
-    "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-EUR",
-    "accountName": "Mercantile Vostro EUR (KoreNet-held)",
-    "accountType": "VOSTRO"
-   },
-   "KORE-FUNDING-USD": {
-    "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-USD",
-    "accountName": "KoreNet Settlement Funding USD",
-    "accountType": "TREASURY"
-   },
-   "KORE-FUNDING-EUR": {
-    "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
-    "accountName": "KoreNet Settlement Funding EUR",
-    "accountType": "TREASURY"
-   },
-   "KORE-FUNDING-ZAR": {
-    "vaultId": "LISAZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
-    "accountName": "KoreNet Settlement Funding ZAR",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "nedbank": {
-  "tenantVaultId": "NEDSZAJJ-TENANT",
-  "accounts": {}
- },
- "postbank": {
-  "tenantVaultId": "POSCZAJJ-TENANT",
-  "accounts": {}
- },
- "rmb": {
-  "tenantVaultId": "FIRNZAJJ-TENANT",
-  "accounts": {}
- },
- "sarb": {
-  "tenantVaultId": "SARBZAJP-TENANT",
-  "accounts": {}
- },
- "sasfin": {
-  "tenantVaultId": "SASFZAJJ-TENANT",
-  "accounts": {}
- },
- "tymebank": {
-  "tenantVaultId": "CBZAZAJJ-TENANT",
-  "accounts": {}
- },
- "ubank": {
-  "tenantVaultId": "UBANZAJJ-TENANT",
-  "accounts": {}
- },
- "zerobank": {
-  "tenantVaultId": "ZERMZAJJ-TENANT",
-  "accounts": {}
- },
- "hsbc": {
-  "tenantVaultId": "MIDLGB22-TENANT",
-  "accounts": {}
- },
- "hsbc-uk": {
-  "tenantVaultId": "HBUKGB4B-TENANT",
-  "accounts": {}
- },
- "citibank": {
-  "tenantVaultId": "CITIUS33-TENANT",
-  "accounts": {}
- },
- "bank-of-america": {
-  "tenantVaultId": "BOFAUS3N-TENANT",
-  "accounts": {
-   "138135116634": {
-    "vaultId": "BOFAUS3N-TENANT-ACC-138135116634",
-    "accountName": "Media Law Group IOLTA",
-    "accountType": "CUSTOMER"
-   },
-   "4881349780280985": {
-    "vaultId": "BOFAUS3N-TENANT-ACC-4881349780280985",
-    "accountName": "Bank of America USD Settlement Account (KoreNet)",
-    "accountType": "OPERATING"
-   },
-   "KORE-FUNDING-USD": {
-    "vaultId": "BOFAUS3N-TENANT-ACC-KORE-FUNDING-USD",
-    "accountName": "KoreNet Settlement Funding USD",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "bny-mellon": {
-  "tenantVaultId": "IRVTUS3N-TENANT",
-  "accounts": {}
- },
- "truist": {
-  "tenantVaultId": "TRUSUS33-TENANT",
-  "accounts": {}
- },
- "us-bancorp": {
-  "tenantVaultId": "USBKUS44-TENANT",
-  "accounts": {}
- },
- "wells-fargo": {
-  "tenantVaultId": "WFBIUS6S-TENANT",
-  "accounts": {
-   "2861998850": {
-    "vaultId": "WFBIUS6S-TENANT-ACC-2861998850",
-    "accountName": "Media Law Group IOLTA (attn Laura Ann Lavi, Esq.)",
-    "accountType": "CUSTOMER"
-   },
-   "1301599765": {
-    "vaultId": "WFBIUS6S-TENANT-ACC-1301599765",
-    "accountName": "Wells Fargo USD Settlement Account (KoreNet)",
-    "accountType": "OPERATING"
-   },
-   "KORE-FUNDING-USD": {
-    "vaultId": "WFBIUS6S-TENANT-ACC-KORE-FUNDING-USD",
-    "accountName": "KoreNet Settlement Funding USD",
-    "accountType": "TREASURY"
-   }
-  }
- },
- "hamilton-reserve": {
-  "tenantVaultId": "HAMRKN22-TENANT",
-  "accounts": {}
- },
- "deutsche-bank": {
-  "tenantVaultId": "DEUTDEDB-TENANT",
-  "accounts": {}
- },
- "deutsche-bank-deutdeff": {
-  "tenantVaultId": "DEUTDEFF-TENANT",
-  "accounts": {}
- },
- "ing": {
-  "tenantVaultId": "INGBNL2A-TENANT",
-  "accounts": {}
- },
- "lgt": {
-  "tenantVaultId": "LGTBLI22-TENANT",
-  "accounts": {}
- },
- "lloyds-uk": {
-  "tenantVaultId": "LOYDGB2L-TENANT",
-  "accounts": {}
- },
- "rabobank": {
-  "tenantVaultId": "RABONL2U-TENANT",
-  "accounts": {}
- },
- "zurich-cantonal-bank": {
-  "tenantVaultId": "ZKBKCHZZ-TENANT",
-  "accounts": {}
- },
- "bni": {
-  "tenantVaultId": "BNINIDJA-TENANT",
-  "accounts": {}
- },
- "bochk": {
-  "tenantVaultId": "BKCHHKHH-TENANT",
-  "accounts": {}
- },
- "macquarie": {
-  "tenantVaultId": "MACQAU2S-TENANT",
-  "accounts": {}
- },
- "revolut": {
-  "tenantVaultId": "REVONL22-TENANT",
-  "accounts": {
-   "NL38REVO8461355980": {
-    "vaultId": "REVONL22-TENANT-ACC-NL38REVO8461355980",
-    "accountName": "Luke Maiden",
-    "accountType": "CUSTOMER"
-   }
-  }
- }
 }

@@ -35,7 +35,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [AllowAnonymous]
+    [Authorize]
     public class KoreNationMasterPromptController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -59,7 +59,6 @@ namespace KoreNet.API.Controllers
         /// Phases: Authority Lock -> Ledger Convergence -> Notifications -> Sentinel Enforcement
         /// </summary>
         [HttpPost("execute")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(MasterPromptExecutionResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -106,7 +105,6 @@ namespace KoreNet.API.Controllers
         /// - Log authority hash and timestamp
         /// </summary>
         [HttpPost("phase1/authority-lock")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(AuthorityLockResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -184,7 +182,6 @@ namespace KoreNet.API.Controllers
         /// Any deviation is a breach unless supported by written statutory authority.
         /// </summary>
         [HttpPost("phase2/ledger-convergence")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(LedgerConvergenceResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -288,7 +285,6 @@ namespace KoreNet.API.Controllers
         /// Issue Go-Live notices to all supported banks
         /// </summary>
         [HttpPost("phase3/issue-all-golive-notices")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(GoLiveNoticeResult[]), 200)]
         [ProducesResponseType(500)]
         public async Task<IActionResult> IssueAllGoLiveNotices(CancellationToken ct = default)
@@ -324,7 +320,6 @@ namespace KoreNet.API.Controllers
         /// - Escalate to GBCC, Executives, Regulator
         /// </summary>
         [HttpPost("phase4/sentinel-enforcement")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SentinelEnforcementResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -406,7 +401,6 @@ namespace KoreNet.API.Controllers
         /// - Log revocation with LICK signature
         /// </summary>
         [HttpPost("phase5/revoke-legacy-authority")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(RevokeLegacyAuthorityResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -439,7 +433,6 @@ namespace KoreNet.API.Controllers
         /// - Log promotion with LICK signature
         /// </summary>
         [HttpPost("phase6/promote-single-source-of-truth")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(PromoteSingleSourceOfTruthResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

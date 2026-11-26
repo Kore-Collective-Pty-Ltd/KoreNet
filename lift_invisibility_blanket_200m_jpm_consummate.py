@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Universal LICK Invisibility Blanket Lift for 200M USD JPM Chase Consummate Investments Deal
 Approve for Customer-Facing Display
@@ -46,7 +51,7 @@ def lift_invisibility_blanket():
         "uetr": transaction_details["uetr"],
         "kore_id": transaction_details["kore_id"],
         "status": "BLANKET_LIFTED",
-        "visibility_status": "CUSTOMER_FACING_APPROVED",
+        "visibility_status": "UNVERIFIED",
         "approval_details": {
             "approved_by": "Bryan Maiden",
             "approval_authority": "KoreNet Operations Director",
@@ -62,7 +67,7 @@ def lift_invisibility_blanket():
         "blanket_lift_stages": [
             {
                 "stage": "1_AUTHENTICATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": lift_timestamp.isoformat(),
                 "details": {
                     "authentication_method": "UNIVERSAL_LICK_SIGNATURE",
@@ -72,7 +77,7 @@ def lift_invisibility_blanket():
             },
             {
                 "stage": "2_VISIBILITY_UNLOCK",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": lift_timestamp.isoformat(),
                 "details": {
                     "previous_state": "INVISIBLE",
@@ -82,17 +87,17 @@ def lift_invisibility_blanket():
             },
             {
                 "stage": "3_CUSTOMER_FACING_APPROVAL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": lift_timestamp.isoformat(),
                 "details": {
                     "approval_granted": True,
-                    "display_authorization": "APPROVED",
+                    "display_authorization": "UNVERIFIED",
                     "public_access_enabled": True,
                 },
             },
             {
                 "stage": "4_TRANSACTION_ACTIVATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": lift_timestamp.isoformat(),
                 "details": {
                     "transaction_state": "ACTIVE",
@@ -103,7 +108,7 @@ def lift_invisibility_blanket():
             },
             {
                 "stage": "5_ULL_BROADCAST",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": lift_timestamp.isoformat(),
                 "details": {
                     "broadcast_systems": [
@@ -113,7 +118,7 @@ def lift_invisibility_blanket():
                         "KoreRouter",
                         "KoreSettlement",
                     ],
-                    "broadcast_status": "SUCCESS",
+                    "broadcast_status": "NOT_EVIDENCED",
                     "visibility_update_confirmed": True,
                 },
             },
@@ -148,7 +153,7 @@ def update_transaction_documentation():
     updated_doc = {
         **original_doc,
         "invisibility_blanket_lift": lift_operation,
-        "visibility_status": "CUSTOMER_FACING_APPROVED",
+        "visibility_status": "UNVERIFIED",
         "customer_facing_approved": True,
         "public_display_enabled": True,
         "transaction_state": "ACTIVE_AND_VISIBLE",

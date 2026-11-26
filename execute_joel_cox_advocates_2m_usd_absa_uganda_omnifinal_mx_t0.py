@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 import hashlib
 import hmac
 import json
@@ -542,7 +548,7 @@ def main():
         "release_id": f"REL-WF-{uuid.uuid4().hex[:12].upper()}",
         "kore_id": TRANSFER["kore_id"],
         "steps": [
-            {"step": i + 1, "name": n, "status": "COMPLETED"}
+            {"step": i + 1, "name": n, "status": "UNCONFIRMED"}
             for i, n in enumerate(
                 [
                     "FUND_RELEASE",

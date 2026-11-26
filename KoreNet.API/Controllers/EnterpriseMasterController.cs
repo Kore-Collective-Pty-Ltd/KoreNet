@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/enterprise")]
     [Produces("application/json")]
+    [Authorize]
     public class EnterpriseMasterController : ControllerBase
     {
         private readonly EnterpriseOrchestrationService _orchestrationService;

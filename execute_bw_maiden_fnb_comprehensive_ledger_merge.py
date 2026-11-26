@@ -788,7 +788,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
                 "account_number": BW_MAIDEN_FNB_ACCOUNT["accountNumber"],
                 "account_holder": BW_MAIDEN_FNB_ACCOUNT["accountHolder"],
                 "ledger_entries": len(self.ledger_entries),
-                "reconciled": True,
+                "reconciled": False,
                 "audit_mode": "PRODUCTION_AUDITABLE",
                 "run_id": self.run_id,
             }

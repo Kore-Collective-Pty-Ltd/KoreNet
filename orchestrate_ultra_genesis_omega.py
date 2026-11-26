@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -1511,7 +1518,7 @@ class UltraGenesisOrchestrator:
             {"operation": "RESERVE_FUNDS", "status": "NOT_EVIDENCED"},
             {"operation": "MULTISIG_APPROVAL", "status": "NOT_EVIDENCED", "signers": 2},
             {"operation": "LEDGER_UPDATE", "status": "NOT_EVIDENCED"},
-            {"operation": "RECONCILIATION", "status": "COMPLETED"},
+            {"operation": "RECONCILIATION", "status": "UNCONFIRMED"},
             {"operation": "AUDIT_TRAIL", "status": "NOT_EVIDENCED"},
         ]
 

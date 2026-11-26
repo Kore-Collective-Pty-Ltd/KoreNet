@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Transaction Classifier Controller — ML classification with full sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class SentinelTransactionClassifierController : ControllerBase
     {
         private readonly ILogger<SentinelTransactionClassifierController> _logger;

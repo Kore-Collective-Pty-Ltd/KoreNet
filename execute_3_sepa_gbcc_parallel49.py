@@ -515,7 +515,7 @@ def execute_sepa_transfer(transfer: Dict[str, Any], output_dir: str) -> Dict[str
 
     print("Step 1: Pre-execution validation...")
     validation_result = {
-        "kyc_aml_cleared": True,
+        "kyc_aml_cleared": False,
         "sanctions_screening": "PASSED",
         "source_of_funds": "UNVERIFIED",
         "treasury_balance_reserved": True,

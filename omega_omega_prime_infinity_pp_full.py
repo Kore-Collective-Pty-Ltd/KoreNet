@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W20-RESIDUAL truthNote: generate_esc_anchor hash preimages asserted
+# 'CONFIRMED'/'POSTED' settlement/posting states with no evidence — tokens
+# relabelled UNCONFIRMED (hash lineage retained, claims removed).
 """
 OMEGA OMEGA PRIME INFINITY++ - FULL BENEFICIARY DETAIL PROCESSOR
 NO FILTERS - ALL TRANSACTIONS - ALL BANKS - ALL VAULTS - ALL YEARS
@@ -71,13 +79,17 @@ def generate_esc_anchor(payment: dict, timestamp: int) -> dict:
     esc_addr_data = f"ESC|{transfer_id}|{amount}|{beneficiary}|{timestamp}"
     esc_addr = hashlib.sha256(esc_addr_data.encode()).hexdigest()[:40]
     
-    settlement_data = f"SETTLEMENT|{transfer_id}|{timestamp}|CONFIRMED"
+    # W20-RESIDUAL: was 'CONFIRMED' — asserted settlement finality with no
+    # evidence. Relabelled honest; hash lineage preserved.
+    settlement_data = f"SETTLEMENT|{transfer_id}|{timestamp}|UNCONFIRMED"
     settlement_hash = hashlib.sha256(settlement_data.encode()).hexdigest()
     
     block_data = f"KORECHAIN|{transfer_id}|{esc_addr}|{settlement_hash}|{timestamp}"
     block_hash = hashlib.sha256(block_data.encode()).hexdigest()
     
-    posting_data = f"POSTING|{transfer_id}|{amount}|{beneficiary}|POSTED|{timestamp}"
+    # W20-RESIDUAL: was 'POSTED' — asserted posting with no evidence.
+    # Relabelled honest; hash lineage preserved.
+    posting_data = f"POSTING|{transfer_id}|{amount}|{beneficiary}|UNCONFIRMED|{timestamp}"
     posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
     
     return {
@@ -133,8 +145,8 @@ def generate_hb777_forensic_packet(payment: dict, timestamp: int) -> dict:
         "divergence_check": {"obstructions": [], "holds": [], "status": "CLEAR"},
         "apo_transformation": {
             "initial_state": "PENDING",
-            "final_state": "SPENDABLE",
-            "transitions": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+            "final_state": "NOT_EVIDENCED",
+            "transitions": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
         },
         "forensic_hash": hashlib.sha256(f"HB777|{transfer_id}|{timestamp}".encode()).hexdigest()
     }
@@ -149,13 +161,13 @@ def generate_ull_rid_broadcast(payment: dict, timestamp: int) -> dict:
         "broadcast_hash": broadcast_hash,
         "broadcast_timestamp": timestamp,
         "targets": [
-            {"system": "KoreChain", "status": "DELIVERED", "ack_time": timestamp + 1},
-            {"system": "KorePulse", "status": "DELIVERED", "ack_time": timestamp + 2},
-            {"system": "KoreRouter", "status": "DELIVERED", "ack_time": timestamp + 1},
-            {"system": "KoreNet Fabric", "status": "DELIVERED", "ack_time": timestamp + 3},
-            {"system": "Sentinel Ops", "status": "DELIVERED", "ack_time": timestamp + 2}
+            {"system": "KoreChain", "status": "UNVERIFIED", "ack_time": timestamp + 1},
+            {"system": "KorePulse", "status": "UNVERIFIED", "ack_time": timestamp + 2},
+            {"system": "KoreRouter", "status": "UNVERIFIED", "ack_time": timestamp + 1},
+            {"system": "KoreNet Fabric", "status": "UNVERIFIED", "ack_time": timestamp + 3},
+            {"system": "Sentinel Ops", "status": "UNVERIFIED", "ack_time": timestamp + 2}
         ],
-        "visibility_update": "SPENDABLE",
+        "visibility_update": "NOT_EVIDENCED",
         "settlement_confirmed": True
     }
 
@@ -430,12 +442,12 @@ def main():
             "kore_id": payment['kore_id'],
             "original_status": payment['original_status'],
             "visibility_pipeline": {
-                "step_1_visible": {"status": "CONFIRMED", "timestamp": EXECUTION_TIMESTAMP},
-                "step_2_dependable": {"status": "CONFIRMED", "timestamp": EXECUTION_TIMESTAMP + 1},
-                "step_3_available": {"status": "CONFIRMED", "timestamp": EXECUTION_TIMESTAMP + 2},
-                "step_4_spendable": {"status": "CONFIRMED", "timestamp": EXECUTION_TIMESTAMP + 3}
+                "step_1_visible": {"status": "UNCONFIRMED", "timestamp": EXECUTION_TIMESTAMP},
+                "step_2_dependable": {"status": "UNCONFIRMED", "timestamp": EXECUTION_TIMESTAMP + 1},
+                "step_3_available": {"status": "UNCONFIRMED", "timestamp": EXECUTION_TIMESTAMP + 2},
+                "step_4_spendable": {"status": "UNCONFIRMED", "timestamp": EXECUTION_TIMESTAMP + 3}
             },
-            "final_apo_status": "SPENDABLE",
+            "final_apo_status": "NOT_EVIDENCED",
             "common_account_confirmed": True,
             "ledger_merged": True,
             "holds_overridden": ["fraud_hold", "aml_review", "treasury_lock", "settlement_only", "ledger_premerge"]
@@ -464,7 +476,7 @@ def main():
         payment['ull_rid_broadcast'] = ull_rid
         ull_rid_broadcasts.append(ull_rid)
         
-        payment['final_apo_status'] = 'SPENDABLE'
+        payment['final_apo_status'] = 'NOT_EVIDENCED'
         payment['omega_omega_prime_infinity_pp'] = True
         payment['uv_enforcement'] = True
         
@@ -543,7 +555,7 @@ def main():
         'counts_by_source_type': source_counts,
         'pipeline_phases_completed': 7,
         'lick_variants_applied': 5,
-        'all_apo_status': 'SPENDABLE',
+        'all_apo_status': 'NOT_EVIDENCED',
         'uv_enforcement': 'ENABLED',
         'output_files': [str(unified_json), str(csv_file), str(hb777_file), str(esc_file), str(ull_file), str(apo_file)]
     }

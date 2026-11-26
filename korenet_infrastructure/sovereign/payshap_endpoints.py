@@ -3,6 +3,11 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """PayShap Endpoints — Production-grade PayShap instant payment rail integration.
 
 Full PayShap RTP (Request to Pay), instant EFT, QR code payments,
@@ -60,8 +65,8 @@ class PayShapTransaction:
     currency: str = "ZAR"
     reference: str = ""
     txn_type: str = "INSTANT_PAYMENT"
-    status: str = "COMPLETED"
-    settlement_status: str = "SETTLED"
+    status: str = "NOT_EVIDENCED"
+    settlement_status: str = "UNCONFIRMED"
     uetr_compact: str = field(default_factory=lambda: uuid.uuid4().hex)
     uetr_dashed: str = ""
     timestamp: str = field(

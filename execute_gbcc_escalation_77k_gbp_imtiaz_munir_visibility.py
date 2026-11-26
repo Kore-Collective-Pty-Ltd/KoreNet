@@ -773,7 +773,7 @@ class ForcedPostingAuthority:
             "new_status": "NOT_EVIDENCED",
             "fund_availability": {
                 "status": "IMMEDIATELY_AVAILABLE",
-                "spendable": True,
+                "spendable": False,
                 "holds": "NONE",
                 "restrictions": "NONE",
                 "available_balance": AMOUNT,
@@ -783,7 +783,7 @@ class ForcedPostingAuthority:
                 "visible": True,
                 "dependable": True,
                 "available": True,
-                "spendable": True,
+                "spendable": False,
             },
             "executed_at": datetime.now(timezone.utc).isoformat(),
         }

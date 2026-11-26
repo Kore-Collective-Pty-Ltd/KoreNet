@@ -14,6 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/integration/cross-module")]
+    [Authorize]
     public class CrossModuleIntegrationController : ControllerBase
     {
         private readonly KoreNet.API.Services.ICrossModuleIntegrationService _integrationService;

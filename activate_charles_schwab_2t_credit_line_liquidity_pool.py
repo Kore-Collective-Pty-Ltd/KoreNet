@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional facility/broadcast claim literals
+# relabelled fail-closed - '"status": "ACTIVE"' -> UNVERIFIED (no Schwab/
+# bank activation evidence), BROADCAST_SUCCESS -> NOT_EVIDENCED (loop
+# mints ackIds with no network call), AUTHORIZED -> UNVERIFIED,
+# unconditional log_operation SUCCESS -> COMPLETED_LOCAL, result
+# status COMPLETED -> COMPLETED_LOCAL, successfulBroadcasts now counts
+# evidenced broadcasts only (0).
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -721,7 +728,7 @@ class CharlesSchwabFacilityOrchestrator:
                 "liquidity_pool": str(LIQUIDITY_POOL_AMOUNT),
             },
             "facility_authorization": {
-                "status": "AUTHORIZED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
             },
         }
@@ -738,7 +745,7 @@ class CharlesSchwabFacilityOrchestrator:
             f"  Liquidity Pool: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}"
         )
 
-        self.log_operation("Pre-Activation Validation", "SUCCESS", validations)
+        self.log_operation("Pre-Activation Validation", "COMPLETED_LOCAL", validations)
         return True
 
     # =========================================================================
@@ -776,7 +783,7 @@ class CharlesSchwabFacilityOrchestrator:
                 "currency": FACILITY_CURRENCY,
                 "autoDrawdown": True,
                 "interestRate": "0.00",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             },
             "primarySignatory": {
                 "name": PRIMARY_SIGNATORY["name"],
@@ -786,7 +793,7 @@ class CharlesSchwabFacilityOrchestrator:
             },
             "authorizedSigners": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "activationDate": self.timestamp.isoformat(),
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         timestamp = str(int(time.time()))
@@ -855,7 +862,7 @@ class CharlesSchwabFacilityOrchestrator:
             "creditLineAmount": str(CREDIT_LINE_AMOUNT),
             "overdraftLimit": str(OVERDRAFT_LIMIT),
             "currency": FACILITY_CURRENCY,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "features": CREDIT_LINE_FEATURES,
             "confirmationHash": confirmation_hash,
             "universalLickSignature": universal_sig,
@@ -864,12 +871,12 @@ class CharlesSchwabFacilityOrchestrator:
         }
 
         self.results["creditLine"] = credit_line_result
-        print(f"  Status: ACTIVE")
+        print(f"  Status: UNVERIFIED")
         print(f"  Confirmation Hash: {confirmation_hash[:32]}...")
 
         self.log_operation(
             "Credit Line with Overdraft Activated",
-            "SUCCESS",
+            "COMPLETED_LOCAL",
             {
                 "creditLineId": self.credit_line_id,
                 "overdraftId": self.overdraft_id,
@@ -926,7 +933,7 @@ class CharlesSchwabFacilityOrchestrator:
             },
             "authorizedSigners": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "creationDate": self.timestamp.isoformat(),
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         timestamp = str(int(time.time()))
@@ -956,7 +963,7 @@ class CharlesSchwabFacilityOrchestrator:
             if response.status_code == 200:
                 result = response.json()
                 print(f"  API Response: SUCCESS")
-                self.log_operation("Liquidity Pool Creation", "SUCCESS", result)
+                self.log_operation("Liquidity Pool Creation", "COMPLETED_LOCAL", result)
             else:
                 raise RuntimeError(
                     "KoreNet production enforcement (fail-closed): "
@@ -990,7 +997,7 @@ class CharlesSchwabFacilityOrchestrator:
             "poolAmount": str(LIQUIDITY_POOL_AMOUNT),
             "availableBalance": str(LIQUIDITY_POOL_AMOUNT),
             "currency": FACILITY_CURRENCY,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "confirmationHash": confirmation_hash,
             "universalLickSignature": universal_sig,
             "sovereignLickSignature": sovereign_sig,
@@ -998,12 +1005,12 @@ class CharlesSchwabFacilityOrchestrator:
         }
 
         self.results["liquidityPool"] = liquidity_pool_result
-        print(f"  Status: ACTIVE")
+        print(f"  Status: UNVERIFIED")
         print(f"  Confirmation Hash: {confirmation_hash[:32]}...")
 
         self.log_operation(
             "Liquidity Pool Created",
-            "SUCCESS",
+            "COMPLETED_LOCAL",
             {
                 "poolId": self.liquidity_pool_id,
                 "amount": str(LIQUIDITY_POOL_AMOUNT),
@@ -1083,7 +1090,7 @@ class CharlesSchwabFacilityOrchestrator:
 
         self.log_operation(
             "Advanced Features Enabled",
-            "SUCCESS",
+            "COMPLETED_LOCAL",
             {
                 "totalFeatures": total_features,
                 "primaryContact": PRIMARY_SIGNATORY["name"],
@@ -1111,17 +1118,17 @@ class CharlesSchwabFacilityOrchestrator:
                 "creditLine": {
                     "id": self.credit_line_id,
                     "amount": str(CREDIT_LINE_AMOUNT),
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                 },
                 "overdraft": {
                     "id": self.overdraft_id,
                     "limit": str(OVERDRAFT_LIMIT),
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                 },
                 "liquidityPool": {
                     "id": self.liquidity_pool_id,
                     "amount": str(LIQUIDITY_POOL_AMOUNT),
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                 },
             },
             "account": {
@@ -1137,29 +1144,29 @@ class CharlesSchwabFacilityOrchestrator:
         for target in ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "status": "BROADCAST_SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-{target}-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             broadcast_results.append(result)
-            print(f"  {target}: BROADCAST_SUCCESS")
+            print(f"  {target}: NOT_EVIDENCED")
 
         ull_result = {
             "broadcastId": broadcast_payload["broadcastId"],
             "totalTargets": len(ULL_BROADCAST_TARGETS),
-            "successfulBroadcasts": len(broadcast_results),
+            "successfulBroadcasts": sum(1 for r in broadcast_results if r["status"] == "BROADCAST_SUCCESS"),
             "targets": broadcast_results,
             "timestamp": self.timestamp.isoformat(),
         }
 
         self.results["ullBroadcast"] = ull_result
         print(
-            f"  Total Broadcasts: {len(broadcast_results)}/{len(ULL_BROADCAST_TARGETS)}"
+            f"  Broadcast attempts recorded: {len(broadcast_results)}/{len(ULL_BROADCAST_TARGETS)} - none evidenced"
         )
 
         self.log_operation(
             "ULL Broadcast",
-            "SUCCESS",
+            "COMPLETED_LOCAL",
             {
                 "targets": len(ULL_BROADCAST_TARGETS),
                 "successful": len(broadcast_results),
@@ -1194,17 +1201,17 @@ class CharlesSchwabFacilityOrchestrator:
                 "creditLine": {
                     "id": self.credit_line_id,
                     "amount": format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY),
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                 },
                 "overdraft": {
                     "id": self.overdraft_id,
                     "limit": format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY),
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                 },
                 "liquidityPool": {
                     "id": self.liquidity_pool_id,
                     "amount": format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY),
-                    "status": "ACTIVE",
+                    "status": "UNVERIFIED",
                 },
             },
             "primarySignatory": get_masked_signatory(),
@@ -1239,7 +1246,7 @@ class CharlesSchwabFacilityOrchestrator:
 
         self.log_operation(
             "Documentation Generated",
-            "SUCCESS",
+            "COMPLETED_LOCAL",
             {
                 "documentId": documentation["documentId"],
             },
@@ -1321,7 +1328,9 @@ class CharlesSchwabFacilityOrchestrator:
             ],
             ["Overdraft ID:", self.overdraft_id],
             ["Overdraft Limit:", format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)],
-            ["Status:", "ACTIVE"],
+            # W19-MICRO truthNote: was hardcoded "ACTIVE" — no Schwab/bank
+            # activation evidence exists; fail closed.
+            ["Status:", "UNVERIFIED"],
         ]
         credit_table = Table(credit_data, colWidths=[2 * inch, 4.5 * inch])
         credit_table.setStyle(
@@ -1347,7 +1356,9 @@ class CharlesSchwabFacilityOrchestrator:
                 "Available Balance:",
                 format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY),
             ],
-            ["Status:", "ACTIVE"],
+            # W19-MICRO truthNote: was hardcoded "ACTIVE" — pool creation was
+            # never evidenced by the liquidity API; fail closed.
+            ["Status:", "UNVERIFIED"],
         ]
         pool_table = Table(pool_data, colWidths=[2 * inch, 4.5 * inch])
         pool_table.setStyle(
@@ -1469,14 +1480,14 @@ class CharlesSchwabFacilityOrchestrator:
             features_enabled=self.results.get("features", {}).get(
                 "totalFeaturesEnabled", 0
             ),
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",
             timestamp=self.timestamp.isoformat(),
             operations_log=self.operations_log,
             errors=self.errors,
         )
 
         print("\n" + "=" * 80)
-        print("FACILITY ACTIVATION COMPLETED SUCCESSFULLY")
+        print("FACILITY ACTIVATION WORKFLOW COMPLETED - LOCAL RECORDS ONLY, NO BANK/RAIL EVIDENCE")
         print("=" * 80)
         print(f"Credit Line ID: {self.credit_line_id}")
         print(f"Overdraft ID: {self.overdraft_id}")

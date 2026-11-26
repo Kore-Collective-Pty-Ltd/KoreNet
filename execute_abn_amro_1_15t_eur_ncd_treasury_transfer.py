@@ -690,7 +690,7 @@ def broadcast_to_ull_and_all_systems_with_apo():
                 "visible": True,
                 "dependable": True,
                 "available": True,
-                "spendable": True,
+                "spendable": False,
                 "globalVisibility": True,
             },
         }

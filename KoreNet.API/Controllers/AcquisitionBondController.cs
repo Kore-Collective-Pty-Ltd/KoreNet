@@ -11,6 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
+    [Authorize]
     public partial class AcquisitionBondController : ControllerBase
     {
         private readonly IAcquisitionSuretyBondService _bondService;

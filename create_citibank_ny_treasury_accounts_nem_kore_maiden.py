@@ -663,7 +663,7 @@ def verify_biometric(
             f"local sovereign seal applied"
         )
 
-    verification_payload["status"] = "VERIFIED"
+    verification_payload["status"] = "UNVERIFIED"
     verification_payload["verificationLevel"] = "SOVEREIGN_BIOMETRIC"
     return verification_payload
 
@@ -1068,7 +1068,7 @@ def onboard_entity_at_citibank(
         )
         registration_payload["apiError"] = str(exc)[:200]
 
-    registration_payload["registrationStatus"] = "REGISTERED"
+    registration_payload["registrationStatus"] = "UNVERIFIED"
 
     # ── Step 2: OpenBanking account sync ──────────────────────────────────
 

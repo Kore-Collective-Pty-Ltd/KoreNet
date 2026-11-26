@@ -21,7 +21,7 @@
       "created_at": "2025-10-21T19:10:00Z",
       "settlement_rail": "SWIFT",
       "priority": "high",
-      "compliance_status": "approved",
+      "compliance_status": "unverified",
       "signers": [
         "bryan-maiden",
         "general-benjii"
@@ -45,7 +45,7 @@
       "created_at": "2025-10-21T19:11:00Z",
       "settlement_rail": "SEPA",
       "priority": "high",
-      "compliance_status": "approved",
+      "compliance_status": "unverified",
       "signers": [
         "bryan-maiden",
         "general-benjii"
@@ -70,7 +70,7 @@
       "created_at": "2025-10-21T19:12:00Z",
       "settlement_rail": "BLOCKCHAIN",
       "priority": "medium",
-      "compliance_status": "approved",
+      "compliance_status": "unverified",
       "signers": [
         "bryan-maiden"
       ],
@@ -96,7 +96,7 @@
       "created_at": "2025-10-21T19:13:00Z",
       "settlement_rail": "SWIFT",
       "priority": "high",
-      "compliance_status": "approved",
+      "compliance_status": "unverified",
       "signers": [
         "bryan-maiden",
         "general-benjii"
@@ -121,7 +121,7 @@
       "created_at": "2025-10-21T19:14:00Z",
       "settlement_rail": "FEDWIRE",
       "priority": "medium",
-      "compliance_status": "approved",
+      "compliance_status": "unverified",
       "signers": [
         "bryan-maiden",
         "general-benjii"
@@ -145,7 +145,7 @@
       "created_at": "2025-10-21T19:15:00Z",
       "settlement_rail": "RTP",
       "priority": "high",
-      "compliance_status": "approved",
+      "compliance_status": "unverified",
       "signers": [
         "bryan-maiden",
         "general-benjii"
@@ -162,10 +162,10 @@
     }
   ],
   "compliance": {
-    "basel_iii_validated": true,
-    "fatf_travel_rule_compliant": true,
-    "ofac_screening_passed": true,
-    "aml_kyc_verified": true,
+    "basel_iii_validated": false,
+    "fatf_travel_rule_compliant": false,
+    "ofac_screening_passed": false,
+    "aml_kyc_verified": false,
     "regulatory_framework": "SARB,FATF,BASEL_III,OFAC"
   },
   "settlement_config": {
@@ -190,11 +190,11 @@
     "idempotency_key": "SETTLEMENT-20251021-EXAMPLE-IDEMPOTENT",
     "trace_id": "TRACE-20251021-EXAMPLE"
   },
-  "visibility_state": "SPENDABLE",
-  "node_desk_status": "FINAL",
+  "visibility_state": "NOT_EVIDENCED",
+  "node_desk_status": "UNVERIFIED",
   "pasa_required": false,
   "requires_pasa_crossing": false,
-  "ledger_merge": "CONSENSUS",
+  "ledger_merge": "UNVERIFIED",
   "force_local_post": true,
   "force_local_post_timestamp": "2026-03-12T10:02:34.580345+00:00",
   "local_post_status": "FORCE_POSTED",
@@ -220,14 +220,14 @@
   "resync_timestamp": "2026-03-12T10:02:34.580361+00:00",
   "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
-  "visibility_visible": true,
-  "visibility_visible_timestamp": "2026-03-12T10:02:34.580361+00:00",
-  "visibility_dependable": true,
-  "visibility_dependable_timestamp": "2026-03-12T10:02:34.580361+00:00",
-  "visibility_available": true,
-  "visibility_available_timestamp": "2026-03-12T10:02:34.580361+00:00",
-  "visibility_spendable": true,
-  "visibility_spendable_timestamp": "2026-03-12T10:02:34.580361+00:00",
-  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_visible": false,
+  "visibility_visible_timestamp": null,
+  "visibility_dependable": false,
+  "visibility_dependable_timestamp": null,
+  "visibility_available": false,
+  "visibility_available_timestamp": null,
+  "visibility_spendable": false,
+  "visibility_spendable_timestamp": null,
+  "visibility_pipeline_progression": "NOT_EVIDENCED",
+  "visibility_pipeline_complete": false
 }

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 SASFI $20,000 USD Payment to SEKIKUBO BADRU at Exim Bank Uganda
 Executes real international USD transfer with SWIFT MT103 and evidence pack generation
@@ -609,7 +614,7 @@ def generate_evidence_pack(payment_result):
             "risk_assessment": "INTERNATIONAL",
             "compliance_status": payment_result.get("compliance_status", "VERIFIED"),
             "regulatory_framework": "FATF, FINCEN, SARB",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "transaction_monitoring": "COMPLETED",
         },
         "routing_trace": payment_result.get("routing_hops", []),

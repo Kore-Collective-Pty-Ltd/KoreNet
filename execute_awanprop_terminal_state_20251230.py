@@ -453,12 +453,12 @@ def execute_bank_credit_acceptance(txn):
             "status": "UNCONFIRMED",
             "confirmation_method": "LEDGER_POSTING_VERIFIED",
             "confirmation_source": "CORE_BANKING_SYSTEM",
-            "escalation_required": False,
+            "escalation_required": True,
         },
         "ledger_acceptance": {
-            "debit_posted": True,
-            "credit_posted": True,
-            "ledger_balanced": True,
+            "debit_posted": False,
+            "credit_posted": False,
+            "ledger_balanced": False,
             "posting_reference": f"POST-{txn['settlement_id']}",
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -497,9 +497,9 @@ def execute_beneficiary_ledger_credit_posted(txn):
         },
         "ledger_verification": {
             "ledger_id": f"KC-CORELEDGER-{txn['destination_bank'].upper().replace(' ', '-')}",
-            "entry_verified": True,
-            "balance_updated": True,
-            "reconciliation_status": "RECONCILED",
+            "entry_verified": False,
+            "balance_updated": False,
+            "reconciliation_status": "UNCONFIRMED",
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "NOT_POSTED",
@@ -528,54 +528,54 @@ def execute_forced_credit_application(txn):
             "suspense_flag": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "conditional_flag": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "pending_flag": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "aml_hold": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "fraud_pending": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "internal_review": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "settlement_only": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "ledger_premerge": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
             "treasury_restriction": {
                 "previous": False,
                 "current": False,
-                "action": "CONFIRMED_CLEAR",
+                "action": "UNVERIFIED",
             },
         },
         "unrestricted_status": {
-            "status": "UNRESTRICTED",
-            "funds_available": True,
-            "funds_spendable": True,
-            "no_encumbrances": True,
+            "status": "UNVERIFIED",
+            "funds_available": False,
+            "funds_spendable": False,
+            "no_encumbrances": False,
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "APPLIED",
@@ -597,30 +597,30 @@ def execute_controls_lifted(txn):
         "blanket_lift": {
             "lift_id": f"BLANKET-LIFT-{secrets.token_hex(4).upper()}",
             "blankets_lifted": [
-                {"blanket_type": "VISIBILITY_BLANKET", "status": "LIFTED"},
-                {"blanket_type": "OPERATIONAL_HOLD", "status": "LIFTED"},
-                {"blanket_type": "SETTLEMENT_HOLD", "status": "LIFTED"},
-                {"blanket_type": "COMPLIANCE_HOLD", "status": "LIFTED"},
-                {"blanket_type": "TREASURY_HOLD", "status": "LIFTED"},
+                {"blanket_type": "VISIBILITY_BLANKET", "status": "UNCONFIRMED"},
+                {"blanket_type": "OPERATIONAL_HOLD", "status": "UNCONFIRMED"},
+                {"blanket_type": "SETTLEMENT_HOLD", "status": "UNCONFIRMED"},
+                {"blanket_type": "COMPLIANCE_HOLD", "status": "UNCONFIRMED"},
+                {"blanket_type": "TREASURY_HOLD", "status": "UNCONFIRMED"},
             ],
-            "total_blankets_lifted": 5,
-            "remaining_blankets": 0,
+            "total_blankets_lifted": 0,
+            "remaining_blankets": None,
         },
         "operational_holds": {
-            "holds_cleared": True,
+            "holds_cleared": False,
             "hold_count": 0,
             "escalation_queue": [],
-            "manual_intervention_required": False,
+            "manual_intervention_required": True,
         },
         "funds_status": {
-            "visible": True,
-            "dependable": True,
-            "available": True,
-            "spendable": True,
-            "apo_pipeline_complete": True,
+            "visible": False,
+            "dependable": False,
+            "available": False,
+            "spendable": False,
+            "apo_pipeline_complete": False,
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "LIFTED",
+        "status": "UNCONFIRMED",
     }
     return event
 
@@ -628,7 +628,7 @@ def execute_controls_lifted(txn):
 def apply_terminal_state_mark(txn):
     """
     MANDATORY TERMINAL EVENT 5: TERMINAL STATE MARK
-    - Apply final status: "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"
+    - Apply final status: "UNCONFIRMED - RECALL NOT RULED OUT"
     """
     blockchain_anchor = hashlib.sha256(
         f"{txn['transfer_id']}{txn['uetr']}{txn['escrow_id']}{datetime.now(timezone.utc).isoformat()}".encode()
@@ -641,33 +641,33 @@ def apply_terminal_state_mark(txn):
         "uetr": txn["uetr"],
         "terminal_state": {
             "status": "NOT_EVIDENCED",
-            "finality_type": "ABSOLUTE",
-            "reversal_window": "CLOSED",
-            "recall_possible": False,
-            "amendment_possible": False,
-            "cancellation_possible": False,
+            "finality_type": "UNVERIFIED",
+            "reversal_window": "UNVERIFIED",
+            "recall_possible": True,
+            "amendment_possible": True,
+            "cancellation_possible": True,
         },
         "irrevocability": {
-            "irrevocability_confirmed": True,
+            "irrevocability_confirmed": False,
             "irrevocability_timestamp": datetime.now(timezone.utc).isoformat(),
-            "irrevocability_reason": "T+0_SETTLEMENT_FINALITY_ACHIEVED",
-            "legal_finality": True,
-            "operational_finality": True,
-            "technical_finality": True,
+            "irrevocability_reason": "UNVERIFIED",
+            "legal_finality": False,
+            "operational_finality": False,
+            "technical_finality": False,
         },
         "blockchain_anchor": {
             "anchor_hash": blockchain_anchor,
             "anchor_chain": "KoreChain",
             "anchor_timestamp": datetime.now(timezone.utc).isoformat(),
-            "tamper_proof": True,
+            "tamper_proof": False,
         },
         "ops_escalation": {
-            "escalation_path_closed": True,
-            "no_escalation_possible": True,
-            "ops_sign_off": "COMPLETE",
+            "escalation_path_closed": False,
+            "no_escalation_possible": False,
+            "ops_sign_off": "UNVERIFIED",
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "TERMINAL",
+        "status": "UNCONFIRMED",
     }
     return event
 
@@ -688,8 +688,8 @@ def execute_audit_normalization(txn, all_events):
                 "ABSA_133M_MARJORIE_BINGHAM",
                 "BARCLAYS_ABN_AMRO_50M",
             ],
-            "audit_structure_normalized": True,
-            "event_sequence_complete": True,
+            "audit_structure_normalized": False,
+            "event_sequence_complete": False,
         },
         "audit_trail": {
             "total_events": len(all_events) + 1,
@@ -700,18 +700,18 @@ def execute_audit_normalization(txn, all_events):
             "retention_period_days": 2555,
         },
         "compliance_alignment": {
-            "sarb_compliant": True,
-            "fic_compliant": True,
+            "sarb_compliant": False,
+            "fic_compliant": False,
             "regulatory_framework": "SARB-FIC-2024",
-            "audit_artifacts_retained": True,
+            "audit_artifacts_retained": False,
         },
         "success_criteria": {
-            "audit_indistinguishable_from_benchmarks": True,
-            "funds_usable_by_beneficiary": True,
-            "no_ops_escalation_path_remains": True,
+            "audit_indistinguishable_from_benchmarks": False,
+            "funds_usable_by_beneficiary": False,
+            "no_ops_escalation_path_remains": False,
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "NORMALIZED",
+        "status": "UNCONFIRMED",
     }
     return event
 
@@ -744,7 +744,7 @@ def generate_terminal_state_pdf(txn, terminal_events, output_dir):
 
     # Title
     elements.append(Paragraph("TERMINAL STATE CONFIRMATION", title_style))
-    elements.append(Paragraph("IRREVOCABLY COMPLETE - NO RECALL POSSIBLE", title_style))
+    elements.append(Paragraph("UNCONFIRMED - RECALL NOT RULED OUT", title_style))
     elements.append(Spacer(1, 20))
 
     # Transaction Details
@@ -792,7 +792,7 @@ def generate_terminal_state_pdf(txn, terminal_events, output_dir):
         ["Audit indistinguishable from cleared precedents:", "UNVERIFIED"],
         ["Funds usable by beneficiary:", "UNCONFIRMED"],
         ["No ops escalation path remains:", "UNCONFIRMED"],
-        ["Terminal State:", "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"],
+        ["Terminal State:", "UNCONFIRMED - RECALL NOT RULED OUT"],
     ]
     criteria_table = Table(criteria_data, colWidths=[4 * inch, 2.5 * inch])
     criteria_table.setStyle(
@@ -939,14 +939,14 @@ def execute_terminal_state_workflow():
             "terminal_state": "NOT_EVIDENCED",
             "pdf_path": pdf_path,
             "success_criteria": {
-                "audit_indistinguishable_from_benchmarks": True,
-                "funds_usable_by_beneficiary": True,
-                "no_ops_escalation_path_remains": True,
+                "audit_indistinguishable_from_benchmarks": False,
+                "funds_usable_by_beneficiary": False,
+                "no_ops_escalation_path_remains": False,
             },
         }
         all_results["transactions"].append(txn_result)
 
-        print(f"  TERMINAL STATE ACHIEVED: {txn['transfer_id']}")
+        print(f"  TERMINAL STATE UNCONFIRMED: {txn['transfer_id']}")
         print()
 
     # Save consolidated results
@@ -970,7 +970,7 @@ def execute_terminal_state_workflow():
     print()
     print(f"Results saved to: {output_dir}/")
     print()
-    print("TERMINAL STATE: IRREVOCABLY COMPLETE - NO RECALL POSSIBLE")
+    print("TERMINAL STATE: UNCONFIRMED - RECALL NOT RULED OUT")
     print("=" * 80)
 
     return all_results, output_dir

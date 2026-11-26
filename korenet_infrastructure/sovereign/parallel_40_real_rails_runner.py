@@ -9,6 +9,16 @@ Each worker runs a complete orchestrator with real HTTP calls.
 No stubs, no placeholders, no simulators.
 """
 
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+
+
 from __future__ import annotations
 
 import hashlib
@@ -386,8 +396,8 @@ def worker_ledger_finality(worker_id: int) -> Dict[str, Any]:
     check = ledger.check_finality(
         ledger_id="KORENET-MAIN",
         posting_ref=f"P40-W{worker_id}",
-        core_status="POSTED",
-        kore_status="VERIFIED",
+        core_status="NOT_POSTED",
+        kore_status="UNVERIFIED",
     )
     ledger.seal_ledger(ledger_id="KORENET-MAIN", epoch=worker_id, posting_count=1)
     cert = ledger.issue_epoch_certificate(worker_id)

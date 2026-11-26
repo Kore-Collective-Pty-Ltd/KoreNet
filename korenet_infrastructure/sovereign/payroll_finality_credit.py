@@ -1,4 +1,9 @@
 # -*- coding: utf-8 -*-
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Payroll payment finality settlement, bank credit-line issuance, and token proofs."""
 
 from __future__ import annotations
@@ -230,7 +235,11 @@ def settle_payroll_payment_finality(
     correlation_id: str,
     period: str = "",
 ) -> PayrollFinalityRecord:
-    """Mark payroll payment finality-settled (T+0 irrevocable) with LICK evidence when available."""
+    """Record payroll payment finality + LICK seal.
+
+    W18-UPSTREAM-FAB: no rail/ledger/bank evidence is consulted — the record
+    is emitted UNCONFIRMED / is_final=False until upstream evidence exists.
+    """
     posting_ref = f"PAY-{beneficiary_id}-{run_id}"
     uetr = _canonical_uetr(beneficiary_id, run_id, correlation_id)
     korechain_anchor = hashlib.sha256(f"{posting_ref}|{uetr}|{correlation_id}".encode()).hexdigest()
@@ -318,8 +327,10 @@ def confirm_credit_line_with_bank_reference(
         "bankId": str(bank.get("bankId") or cl.get("bankId") or ""),
         "bankName": bank_name,
         "bankSwift": bank_swift,
-        "bankStamp": f"{bank_name.upper()} - STAMPED AND SEALED",
-        "status": "CREDIT_LINE_CONFIRMED",
+        # W18-UPSTREAM-FAB: no bank channel is contacted here — a "STAMPED
+        # AND SEALED" bank stamp would be fabricated. Fail closed.
+        "bankStamp": f"{bank_name.upper()} - UNCONFIRMED",
+        "status": "UNCONFIRMED",
         "instrumentReference": {
             "uetr": str(fin.get("uetr") or ""),
             "postingRef": str(fin.get("postingRef") or ""),
@@ -338,7 +349,9 @@ def confirm_credit_line_with_bank_reference(
     payload["sovereignSeal"] = {
         "sealId": f"SEAL-{confirmation_id}",
         "authority": "KoreNet Sovereign Authority",
-        "status": "STAMPED_AND_SEALED",
+        # W18-UPSTREAM-FAB: sealHash is a locally computed SHA-256 of this
+        # payload — self-sealed only, never bank/external attestation.
+        "status": "SELF_SEALED",
         "sealHash": seal_hash,
         "bankStamp": payload["bankStamp"],
     }
@@ -357,7 +370,7 @@ def issue_credit_line_and_tokens(
     correlation_id: str,
     uetr: str,
 ) -> CreditLineIssuance:
-    """Issue irrevocable credit line + bank tokens for payroll disbursement corridor."""
+    """Issue credit line + tokens per payroll payment (self-issued, UNCONFIRMED)."""
     limit = (net_pay * Decimal("1.15")).quantize(Decimal("0.01"))
     if limit <= 0:
         limit = net_pay
@@ -378,7 +391,9 @@ def issue_credit_line_and_tokens(
         "coverageRatio": ratio,
         "tokenIds": token_ids,
         "instrumentReference": {"uetr": uetr, "runId": run_id},
-        "terms": "UNCONDITIONAL_IRREVOCABLE",
+        # W18-UPSTREAM-FAB: terms are self-issued here, never confirmed by
+        # the receiving bank — UNCONDITIONAL_IRREVOCABLE was fabricated.
+        "terms": "UNCONFIRMED",
         "issuedAt": _utcnow(),
         "correlationId": correlation_id,
     }
@@ -458,7 +473,11 @@ def ensure_all_payroll_finality_settled(
     gross_by_id: Optional[Dict[str, Decimal]] = None,
     net_by_id: Optional[Dict[str, Decimal]] = None,
 ) -> Dict[str, Any]:
-    """Ensure every payroll employee payment is finality-settled with credit line issued."""
+    """Ensure every payroll employee payment has a finality record + credit line.
+
+    W18-UPSTREAM-FAB: records are UNCONFIRMED until bank/rail evidence exists;
+    ``ok`` stays False (fail-closed) while is_final is False.
+    """
     results: List[Dict[str, Any]] = []
     settled = 0
     for row in employees:

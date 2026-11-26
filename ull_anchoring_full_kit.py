@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KORENET - ULL Anchoring FULL KIT
 -------------------------------
@@ -442,7 +447,7 @@ class CorePatchModule:
             )
 
             if response.status_code in [200, 201, 204]:
-                print("  SUCCESS: ULL-Core-API configuration synchronized")
+                print("  NOT_EVIDENCED: ULL-Core-API configuration synchronized")
                 return {"step": "SYNC_API_CONFIG", "success": True, "config": config}
             else:
                 raise RuntimeError(
@@ -495,7 +500,7 @@ class CorePatchModule:
             )
 
             if response.status_code in [200, 201, 204]:
-                print("  SUCCESS: Tracers rebound to KORECHAIN_MAIN")
+                print("  NOT_EVIDENCED: Tracers rebound to KORECHAIN_MAIN")
                 return {
                     "step": "REATTACH_TRACER",
                     "success": True,
@@ -560,7 +565,7 @@ class CorePatchModule:
             if response.status_code in [200, 201]:
                 result = response.json()
                 anchor_status = result.get("status", "ANCHOR_OK")
-                print(f"  SUCCESS: Test anchor completed with status: {anchor_status}")
+                print(f"  NOT_EVIDENCED: Test anchor completed with status: {anchor_status}")
                 return {
                     "step": "TEST_ANCHOR",
                     "success": True,
@@ -1633,7 +1638,7 @@ def main():
     print("\n" + "=" * 80)
     print("EXECUTION COMPLETE")
     print("=" * 80)
-    print(f"\nRunbook Status: {'SUCCESS' if result['success'] else 'PARTIAL'}")
+    print(f"\nRunbook Status: {'NOT_EVIDENCED' if result['success'] else 'PARTIAL'}")
     print(f"Steps Completed: {result['completed']}/{result['total']}")
     print(f"\nResults saved to: {output_path}")
     print()

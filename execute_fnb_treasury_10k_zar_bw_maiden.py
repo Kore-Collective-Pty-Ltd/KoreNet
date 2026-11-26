@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 DEPRECATED — use Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py
 (Runbook RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0; PASA RTC + GFO-36; confirmation gate.)
@@ -820,7 +825,7 @@ def generate_execution_summary(tracking_info):
         "risk_assessment": {
             "transfer_type": "Domestic",
             "risk_level": "LOW",
-            "aml_status": "CLEARED",
+            "aml_status": "UNVERIFIED",
             "sanctions_check": "PASSED",
         },
         "confirmations": {

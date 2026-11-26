@@ -28,7 +28,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/transcendent")]
-[AllowAnonymous]
+[Authorize]
 public class TranscendentUniversalController : ControllerBase
 {
     private readonly ITranscendentUniversalOrchestrator _orchestrator;

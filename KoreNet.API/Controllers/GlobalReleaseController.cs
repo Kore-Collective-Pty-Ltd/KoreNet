@@ -50,6 +50,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         public async Task<ActionResult<GlobalReleaseResult>> ExecuteGlobalRelease(
@@ -94,6 +95,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
+        [Authorize(Policy = "KoreVaultWrite")]
                 public async Task<IActionResult> ExecuteGlobalReleaseAuto(CancellationToken ct = default)
         {
             try
@@ -131,6 +133,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("force-release")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         public async Task<ActionResult<GlobalForceReleaseResult>> ExecuteGlobalForceRelease(
@@ -167,6 +170,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger-sync-merge")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         public async Task<ActionResult<LedgerSyncMergeResult>> ExecuteLedgerSyncMerge(
@@ -206,6 +210,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ull-broadcast-override")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         public async Task<ActionResult<ULLBroadcastOverrideResult>> ExecuteULLBroadcastOverride(

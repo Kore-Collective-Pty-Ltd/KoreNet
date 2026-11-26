@@ -1227,7 +1227,7 @@ END OF FEDWIRE MESSAGE
                 "email": signatory["email"],
                 "signature": signature,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "verified": True,
+                "verified": False,
             }
             logger.info(
                 f"  {signatory['name']} ({signatory['role']}): SIGNED - {signature[:16]}..."
@@ -1469,7 +1469,7 @@ END OF FEDWIRE MESSAGE
             "posting_date": self.timestamp.strftime("%Y-%m-%d"),
             "posting_time": self.timestamp.strftime("%H:%M:%S"),
             "status": "NOT_POSTED",
-            "verified": True,
+            "verified": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1492,7 +1492,7 @@ END OF FEDWIRE MESSAGE
             "posting_date": self.timestamp.strftime("%Y-%m-%d"),
             "posting_time": self.timestamp.strftime("%H:%M:%S"),
             "status": "NOT_POSTED",
-            "verified": True,
+            "verified": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1560,13 +1560,13 @@ END OF FEDWIRE MESSAGE
                 {
                     "approver": "BW Maiden",
                     "role": "Governor",
-                    "approved": True,
+                    "approved": False,
                     "timestamp": self.timestamp.isoformat(),
                 },
                 {
                     "approver": "General Benjii",
                     "role": "Military Signatory",
-                    "approved": True,
+                    "approved": False,
                     "timestamp": self.timestamp.isoformat(),
                 },
             ],
