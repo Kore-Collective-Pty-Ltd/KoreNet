@@ -1829,6 +1829,31 @@ builder.Services.AddAuthorization(options =>
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
 
+    // Machine-caller policy (service-auth contract, docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md):
+    // accepts user JWT, agent API key, per-service key (ServiceAuth) or LICK HMAC.
+    // Any one valid scheme authenticates; each scheme issues only its own claims,
+    // so a service key can never satisfy a permission-claim policy.
+    options.AddPolicy("MachineOrUser", p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+    });
+
+    // Service-only variant: cronjobs/orchestrators/mesh callers. Excludes the
+    // read-only agent hub key — ServiceAuth or LICK only (JWT still accepted for
+    // operator-driven service calls via MachineOrUser where appropriate).
+    options.AddPolicy("ServiceCaller", p =>
+    {
+        p.AddAuthenticationSchemes(
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+    });
+
     options.AddPolicy("ZeroTrust", policy =>
     {
         policy.RequireAuthenticatedUser();
@@ -2798,6 +2823,12 @@ var vectorZuluJwtTvp = new TokenValidationParameters
 builder.Services.AddAuthentication()
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
         KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
+        _ => { })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.ServiceAuthAuthenticationHandler>(
+        KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+        _ => { })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
+        KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
         _ => { });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
