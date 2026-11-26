@@ -702,11 +702,6 @@ const OMEGAFINAL_VAULT_DEMOTE_ALLOWED_PARAMS = new Set([
   'executionIntentObject',
   'dryRun',
 ]);
-const UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID = 'RB-UNIFIED-ORCH-LIVE-ENABLE-001';
-const UNIFIED_ORCH_LIVE_ENABLE_ALLOWED_PARAMS = new Set([
-  'executionIntentObject',
-  'dryRun',
-]);
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -722,7 +717,6 @@ type GodmodeExecutableRunbook = {
 };
 
 const TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID = 'RB-TYGANPAY-TENANT-ONBOARD-001';
-const LEDGERGRAPH_POSTGRES_RUNBOOK_ID = 'RB-LEDGERGRAPH-POSTGRES-001';
 const MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID =
   'RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001';
 const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
@@ -2070,51 +2064,6 @@ function dispatchOmegaFinalVaultDemoteRunbook(
   if (parameters['dryRun'] === true) {
     throw new Error('dryRun is not supported by the demote handler — the gate evaluation is the handler');
   }
-
-  assertHandlerPresent(scriptPath, runbookId);
-  const proc = spawnSync('python', [scriptPath], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    timeout: 1_800_000,
-    env: {
-      ...process.env,
-      REPO_ROOT,
-      KORENET_RUNBOOK_ID: runbookId,
-      KORENET_CORRELATION_ID: correlationId,
-      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-    },
-  });
-  return {
-    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
-    exitCode: proc.status,
-    stdoutTail: (proc.stdout ?? '').slice(-8000),
-    stderrTail: (proc.stderr ?? '').slice(-3000),
-  };
-}
-
-function dispatchUnifiedOrchLiveEnableRunbook(
-  correlationId: string,
-  confirmationPhrase: string,
-  parameters: Record<string, unknown>
-): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  const runbookId = UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID;
-  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_unified_orch_live_enable_001.py');
-  if (confirmationPhrase !== `CONFIRM RUNBOOK EXECUTION: ${runbookId}`) {
-    throw new Error('Unified orchestrator live-enablement confirmation phrase mismatch');
-  }
-  if (Object.keys(parameters).some((key) => !UNIFIED_ORCH_LIVE_ENABLE_ALLOWED_PARAMS.has(key))) {
-    throw new Error('Unsupported unified orchestrator live-enablement parameters');
-  }
-  z.object({
-    runbookId: z.literal(runbookId),
-    requestedAction: z.literal('ENABLE_UNIFIED_ORCHESTRATOR_LIVE'),
-    verificationOnly: z.literal(false),
-    movesMoney: z.literal(true),
-    executeMode: z.literal(true),
-  })
-    .strict()
-    .parse(parameters['executionIntentObject']);
 
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
@@ -6575,26 +6524,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Customer-visible full-stack go-live: phase0 life-ladder probe, FCMO full run, portal/app/web/bank visibility registry refresh. Bound to Scripts/execute_customer_visible_full_stack_go_live_v1.py. Armed + executable per owner directive 2026-09-26.',
   },
   {
-    runbookId: UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID,
-    title: 'Unified Orchestrator Live Enablement',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UNIFIED_ORCH_LIVE_ENABLE', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['executionIntentObject'],
-    optionalParams: ['dryRun'],
-    movesMoney: true,
-    setsCustomerVisible: true,
-    directExecutionSupported: false,
-    risk: 'CRITICAL',
-    specPath: 'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Bound to Scripts/rb_unified_orch_live_enable_001.py. The handler re-verifies every gate itself (spec ships un-armed, Ed25519 quorum re-verify on the master sovereign quorum request, PASS shadow evidence hash, golive readiness, live PNR armed + kill-switch clear, executeMode=true via intent) and refuses fail-closed on any failure. On pass it writes an immutable arming record + KoreChain decision envelope, then detaches SovereignStackUnifiedOrchestrator with SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true. dryRun evaluates gates without arming or spawning.',
-  },
-  {
     runbookId: 'sovereign-liquidity-production-deploy-v1',
     title: 'Sovereign Liquidity Production Deploy V1',
     registered: true,
@@ -8953,26 +8882,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Provisions a dedicated AKS Workload Identity, assigns Viewer on the verified KoreNet Fabric workspace, rolls an immutable module image, verifies workspace/capacity/Lakehouse/SQL evidence, and rolls back Kubernetes plus the Fabric role on failure.',
   },
-    {
-        runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-        title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
-        registered: true,
-        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_POSTGRES', false),
-        eligibleOnlyAfterArming: true,
-        executionIntentRequired: true,
-        executable: true,
-        executionPath: 'python-script',
-        requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
-        optionalParams: ['execute'],
-        movesMoney: false,
-        setsCustomerVisible: false,
-        directExecutionSupported: true,
-        risk: 'HIGH',
-        specPath: 'config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml',
-        registrationStatus: 'ACTIVE',
-        implementationStatus: 'READY',
-        note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
-      },
   {
     runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
     title: 'Azure SQL LedgerGraph Read-Only View Deployment',
@@ -9036,26 +8945,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
   },
   {
-    runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
-    title: 'PCF Operational State Schema Preparation',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_STATE_SCHEMA_PREPARE', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['schemaSha256', 'executionIntentObject'],
-    optionalParams: ['execute'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
-  },
-  {
     runbookId: PCF_AUTHORITY_CUTOVER_RUNBOOK_ID,
     title: 'PCF In-Process Authority Cutover',
     registered: true,
@@ -9094,26 +8983,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Exact-hash additive CRM migrations 002 and 004, with OAuth migration 005 only when includeOauthEphemera=true and migration005Sha256 matches. Uses Entra-token auth; preserves legacy crm_pnr_go_live_state and any OAuth records during rollback.',
-  },
-  {
-    runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
-    title: 'Azure SQL LedgerGraph Read-Only View Deployment',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_MSSQL', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
-    optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
   },
   {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
@@ -9668,6 +9537,8 @@ const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [
 
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = (
   [
+    ['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'Unified Orchestrator Live Enablement', 'CRITICAL',
+      'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml'],
     ['RB-DC10-AUTHORITY-CUTOVER-001', 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
       'CRITICAL', 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'],
   ] as [string, string, Severity, string][]
@@ -12114,24 +11985,6 @@ function createMcpServer(): McpServer {
               risk: 'HIGH',
               note: 'Create-only dedicated RTGS egress, exact Workload Identity federation, vault-scoped secret access, immutable mTLS image, server dry-run, health gate, and bounded rollback.',
             },
-              {
-                            runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-                            title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
-                            executable: true,
-                            executionPath: 'python-script',
-                            scriptPath: 'Scripts/rb_ledgergraph_postgres_001.py',
-                            confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001',
-                            requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
-                            optionalParams: ['execute'],
-                            movesMoney: false,
-                            setsCustomerVisible: false,
-                            idempotent: true,
-                            pnrPreflightRequired: true,
-                            approvalEnvelopeRequired: true,
-                            autoRollbackOnFailure: true,
-                            risk: 'HIGH',
-                            note: 'Exact-hash additive PostgreSQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
-                          },
             {
               runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
               title: 'Azure SQL LedgerGraph Read-Only View Deployment',
@@ -12149,23 +12002,6 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Exact-hash additive Azure SQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
-            },
-            {
-              runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
-              title: 'PCF Operational State Schema Preparation',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_pcf_state_schema_prepare_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PCF-STATE-SCHEMA-PREPARE-001',
-              requiredParams: ['schemaSha256', 'executionIntentObject'],
-              optionalParams: ['execute'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              risk: 'HIGH',
-              note: 'Schema-only preparation with fixed target, exact artifact hash and transactional shape verification. Does not provision a writer, import data, select a tenant, flip authority or deploy PCF.',
             },
             {
               runbookId: PCF_AUTHORITY_CUTOVER_RUNBOOK_ID,
@@ -17704,40 +17540,6 @@ function createMcpServer(): McpServer {
           ?.slice(0, 500) ?? 'no diagnostic captured';
         throw new Error(
           `[RUNBOOK] ${runbookId} arming refused (exit ${dispatched.exitCode}): ${diagnostic}`
-        );
-      }
-    } else if (runbookId === UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID) {
-      const dispatched = dispatchUnifiedOrchLiveEnableRunbook(
-        corrId,
-        confirmationPhrase,
-        parameters,
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
-          status: dispatched.status, script: dispatched,
-        });
-        const diagnostic = dispatched.stderrTail
-          .split(/\r?\n/)
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .at(-1)
-          ?.slice(0, 500) ?? dispatched.stdoutTail
-          .split(/\r?\n/)
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .at(-1)
-          ?.slice(0, 500) ?? 'no diagnostic captured';
-        throw new Error(
-          `[RUNBOOK] ${runbookId} live enablement refused (exit ${dispatched.exitCode}): ${diagnostic}`
         );
       }
     } else if (runbookId === BRYAN_APPROVAL_TABLE_READER_RUNBOOK_ID) {
