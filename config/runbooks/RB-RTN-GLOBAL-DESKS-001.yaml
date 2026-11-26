@@ -295,6 +295,26 @@ flags:
     max-pods=30; added user node pool "desks" (1x Standard_D2s_v6) on
     2026-11-25. DSv3 quota exhausted in eastus — scale-up of nodepool1
     blocked until quota increase.
+  - >-
+    TD BANK DUPLICATE CONSUMER (owner decision required): two live
+    td-bank-agent-node deployments consume td-bank-ledger-sync —
+    bank-tdomus33/TDOMUS33 (eastus, this runbook, matches registry member
+    td-bank BIC TDOMUS33) and bank-tdomcatt/TDOMCATT (canadacentral, legacy
+    desk admitted as unregistered). TDOMCATT is TD's Canadian BIC — likely a
+    distinct entity desk misbound to the member subscription. Resolution
+    options: repoint canada desk to tdomcatt-ledger-sync, retire one desk,
+    or confirm single-member binding. Do NOT leave both consuming.
+  - >-
+    bidvest BIC mismatch: live desk env BIDVZAJJ (bank-bidbzajj) vs
+    registry BIDBZAJJ — added to the BIC-conflict set pending owner call.
+  - >-
+    DSM baseline hygiene fixed 2026-11-25: edgeAbsentNamespaces updated in
+    all 10 banks manifests for every RTN desk namespace lacking edge trios;
+    sa-southafricanorth Baseline.source corrected to 31 namespaces;
+    westeurope Baseline.source corrected (bank-flornl2a no longer an empty
+    shell). cluster-sa-southafricanorth.korenet.json retains 213
+    Required:false components — documented korenet-ns posture, outside the
+    banks-manifest sweep scope.
 
 rollback:
   perDesk: >-
