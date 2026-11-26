@@ -2656,7 +2656,9 @@ def _sql_registry_enabled() -> bool:
 
     configured = bool(os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip())
     if not configured and os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
-        raise RuntimeError("NCD production registry requires authoritative MSSQL persistence")
+        raise RuntimeError(
+            "NCD production registry requires authoritative MSSQL persistence"
+        )
     if ncd_event_outbox.enabled() and not configured:
         raise RuntimeError("NCD outbox requires the authoritative MSSQL registry")
     return configured
@@ -2751,7 +2753,10 @@ def _persist_instrument_identifiers(instrument: dict) -> None:
         return
     if os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
         raise RuntimeError("NCD identifier projection requires MSSQL persistence")
-    if not (os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip() or os.environ.get("SQL_CONNECTION_STRING", "").strip()):
+    if not (
+        os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+        or os.environ.get("SQL_CONNECTION_STRING", "").strip()
+    ):
         # Identifier sync is a deliberately-gated feature; no connection string
         # means it is not wired in this environment. This is config, not error.
         return
@@ -4274,8 +4279,7 @@ var instrumentDetailRows = [];
 var analyticsDetailRows = [];
 
 function detailButton(kind, index, label) {
-  return '<button type="button" class="ncd-detail-button" data-detail-kind="' + kind
-    + '" data-detail-index="' + index + '" aria-haspopup="dialog">' + escHtml(label) + '</button>';
+  return '<button type="button" class="ncd-detail-button" data-detail-kind="' + kind + '" data-detail-index="' + index + '" aria-haspopup="dialog">' + escHtml(label) + '</button>';
 }
 
 function instrumentDetail(instrument) {

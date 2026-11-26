@@ -14,25 +14,26 @@ namespace KoreNet.JPM.CallbackUnifier.Services
     public sealed class SqlCallbackArchive : ICallbackArchive
     {
         private const string Schema = @"
-CREATE TABLE IF NOT EXISTS jpm_callback_archive (
-    callback_id          text PRIMARY KEY,
-    correlation_id       text NOT NULL,
-    payload_sha256       text NOT NULL,
-    source               text NOT NULL,
-    content_type         text NOT NULL,
-    signature_algorithm  text NOT NULL,
-    signature_hex        text NOT NULL,
-    raw_payload          text NOT NULL,
-    received_at_utc      timestamptz NOT NULL,
-    disposition          text NOT NULL,
-    dead_letter_reason   text NULL
+IF OBJECT_ID(N'dbo.jpm_callback_archive', 'U') IS NULL
+CREATE TABLE dbo.jpm_callback_archive (
+    callback_id          nvarchar(450) NOT NULL CONSTRAINT PK_jpm_callback_archive PRIMARY KEY,
+    correlation_id       nvarchar(450) NOT NULL,
+    payload_sha256       nvarchar(128) NOT NULL,
+    source               nvarchar(100) NOT NULL,
+    content_type         nvarchar(200) NOT NULL,
+    signature_algorithm  nvarchar(100) NOT NULL,
+    signature_hex        nvarchar(max) NOT NULL,
+    raw_payload          nvarchar(max) NOT NULL,
+    received_at_utc      datetime2(6) NOT NULL,
+    disposition          nvarchar(50) NOT NULL,
+    dead_letter_reason   nvarchar(500) NULL
 );
-CREATE INDEX IF NOT EXISTS ix_jpm_callback_archive_correlation
-    ON jpm_callback_archive (correlation_id, received_at_utc DESC);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_jpm_callback_archive_dedupe
-    ON jpm_callback_archive (correlation_id, payload_sha256);
-CREATE INDEX IF NOT EXISTS ix_jpm_callback_archive_received
-    ON jpm_callback_archive (received_at_utc);";
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_jpm_callback_archive_correlation' AND object_id = OBJECT_ID(N'dbo.jpm_callback_archive'))
+CREATE INDEX ix_jpm_callback_archive_correlation ON dbo.jpm_callback_archive (correlation_id, received_at_utc DESC);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ux_jpm_callback_archive_dedupe' AND object_id = OBJECT_ID(N'dbo.jpm_callback_archive'))
+CREATE UNIQUE INDEX ux_jpm_callback_archive_dedupe ON dbo.jpm_callback_archive (correlation_id, payload_sha256);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_jpm_callback_archive_received' AND object_id = OBJECT_ID(N'dbo.jpm_callback_archive'))
+CREATE INDEX ix_jpm_callback_archive_received ON dbo.jpm_callback_archive (received_at_utc);";
 
         private const string SelectColumns =
             "callback_id, correlation_id, payload_sha256, source, content_type, signature_algorithm, " +
@@ -51,7 +52,8 @@ CREATE INDEX IF NOT EXISTS ix_jpm_callback_archive_received
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(KoreDb.Sql(Schema, null, null));
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = Schema;
             await cmd.ExecuteNonQueryAsync(ct);
             _logger.LogInformation("Callback archive schema ready (table jpm_callback_archive, no row expiry)");
         }
@@ -59,13 +61,13 @@ CREATE INDEX IF NOT EXISTS ix_jpm_callback_archive_received
         public async Task<string> AppendAsync(ArchivedCallback record, CancellationToken ct = default)
         {
             const string sql = @"
-INSERT INTO jpm_callback_archive (
+INSERT INTO dbo.jpm_callback_archive (
     callback_id, correlation_id, payload_sha256, source, content_type,
     signature_algorithm, signature_hex, raw_payload, received_at_utc,
     disposition, dead_letter_reason)
 OUTPUT INSERTED.callback_id
 SELECT @id, @corr, @sha, @src, @ctype, @alg, @sig, @raw, @recv, @disp, @reason
-WHERE NOT EXISTS (SELECT 1 FROM jpm_callback_archive
+WHERE NOT EXISTS (SELECT 1 FROM dbo.jpm_callback_archive
                   WHERE correlation_id = @corr AND payload_sha256 = @sha);";
 
             await using var conn = KoreDb.CreateResolved(_connectionString);
@@ -96,7 +98,7 @@ WHERE NOT EXISTS (SELECT 1 FROM jpm_callback_archive
 
         public async Task<ArchivedCallback?> GetByCorrelationIdAsync(string correlationId, CancellationToken ct = default)
         {
-            var sql = $"SELECT {SelectColumns} FROM jpm_callback_archive " +
+            var sql = $"SELECT {SelectColumns} FROM dbo.jpm_callback_archive " +
                       "WHERE correlation_id = @corr ORDER BY received_at_utc DESC LIMIT 1;";
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
@@ -107,7 +109,7 @@ WHERE NOT EXISTS (SELECT 1 FROM jpm_callback_archive
 
         public async Task<ArchivedCallback?> GetByCallbackIdAsync(string callbackId, CancellationToken ct = default)
         {
-            var sql = $"SELECT {SelectColumns} FROM jpm_callback_archive WHERE callback_id = @id;";
+            var sql = $"SELECT {SelectColumns} FROM dbo.jpm_callback_archive WHERE callback_id = @id;";
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
@@ -122,7 +124,7 @@ SELECT
     COUNT(*)::int AS total,
     COUNT(*) FILTER (WHERE disposition = 'accepted')::int AS accepted,
     COUNT(*) FILTER (WHERE disposition = 'dead-lettered')::int AS dead_lettered
-FROM jpm_callback_archive
+FROM dbo.jpm_callback_archive
 WHERE received_at_utc >= @from AND received_at_utc < @to;";
 
             await using var conn = KoreDb.CreateResolved(_connectionString);

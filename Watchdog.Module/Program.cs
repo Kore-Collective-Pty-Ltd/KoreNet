@@ -50,7 +50,7 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 
-// Database configuration - uses Azure PostgreSQL for persistent metrics storage
+// Database configuration - uses Azure SQL for persistent metrics storage
 var connectionString = builder.Configuration.GetConnectionString("WatchdogDb") 
     ?? builder.Configuration["Database:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("WATCHDOG_DB_CONNECTION_STRING");
