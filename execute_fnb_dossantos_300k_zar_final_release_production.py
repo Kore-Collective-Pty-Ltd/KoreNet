@@ -148,7 +148,9 @@ def run_final_release(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
             "/visibility/lift-blanket",
             {
                 **bp,
-                "visibilityBlanket": "LIFTED",
+                # W24: tense fix (W20 owner-pack item) — the instruction is
+                # to LIFT; "LIFTED" asserted a completed past action.
+                "visibilityBlanket": "LIFT",
                 "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
                 "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
             },
