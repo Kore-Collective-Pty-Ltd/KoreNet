@@ -63,10 +63,14 @@ describe('executor self-rollout Job', () => {
     expect(script).toContain('sleep "$HANDOFF_DELAY_SECONDS"');
     expect(script).not.toContain('trap rollback ERR');
     expect(script).toContain('rollout_failed()');
-    expect(script).toContain('set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE" || rollout_failed');
+    expect(script).toContain('acquire_lease || exit 1');
+    expect(script).toContain('runbook-executor-deploy-lock');
+    expect(script).toContain('deploy.korenet/lock-holder');
+    expect(script).toContain('trap release_lease EXIT');
+    expect(script).toContain('write_deployment "$TARGET_IMAGE" "$CORRELATION_ID" || rollout_failed');
     expect(script).toContain('korenet.cloud/self-rollout-id');
     expect(script).toContain('"$CORRELATION_ID"');
-    expect(script).toContain('restore_restart_marker');
+    expect(script).toContain('write_deployment "$PREVIOUS_IMAGE" "$PREVIOUS_RESTART_MARKER"');
     expect(script).toContain('rollout status');
     expect(script).toContain('test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed');
     expect(script).toContain('test "$ACTUAL_RESTART_MARKER" = "$CORRELATION_ID" || rollout_failed');
@@ -77,6 +81,10 @@ describe('executor self-rollout Job', () => {
     expect(container.env).toContainEqual({
       name: 'CORRELATION_ID',
       value: '5cfe564e-404c-4a19-b73e-421d8fb91758',
+    });
+    expect(container.env).toContainEqual({
+      name: 'DEPLOY_LOCK_HOLDER',
+      value: 'system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa:5cfe564e-404c-4a19-b73e-421d8fb91758',
     });
   });
 

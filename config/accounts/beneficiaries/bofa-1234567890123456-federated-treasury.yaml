@@ -7,7 +7,7 @@
 
 beneficiaryId: BEN-BOFA-1234567890123456
 beneficiaryRef: BOFA-1234567890123456-FEDERATED-TREASURY
-status: ACTIVE
+status: BLOCKED_PENDING_BANK_VERIFICATION
 onboardedAt: "2026-10-14T00:00:00Z"
 approvedAt: "2026-10-14T00:00:00Z"
 approvalAuthority: SOVEREIGN_TREASURY_OPS
@@ -22,7 +22,7 @@ accountHolder:
   nameConfirmation: "UNRESOLVED — registry label only; bank-side registered name not evidenced"
 
 account:
-  accountNumber: "1234567890123456"
+  accountNumber: null
   accountName: "Treasury Account"
   accountType: "Treasury Receiving (federated)"
   accountClass: TREASURY_RECEIVING
@@ -41,11 +41,11 @@ verification:
   notes: >-
     Account number originates from the 220B rollback-settlement registry
     record. Bank-side confirmation (statement or CIS sheet) has not been
-    sighted; treat as declared until BofA evidence lands.
+    sighted; do not route, approve payouts or claim spendability until bank-issued evidence lands. The declared identifier is retained only in the historical registry reference, not as a routable account number.
 
 trustProfile:
-  trusted: true
-  approvedPayout: true
+  trusted: false
+  approvedPayout: false
   payoutCategory: TREASURY
   allowedPurposeCodes:
     - CASH
@@ -68,4 +68,4 @@ ledgerSync:
     - KoreLedger
     - BeneficiaryLedger
     - ComplianceLedger
-  visibilityState: SPENDABLE
+  visibilityState: UNVERIFIED

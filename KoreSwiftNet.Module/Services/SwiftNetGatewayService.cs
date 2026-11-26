@@ -27,6 +27,14 @@ public interface ISwiftNetGatewayService
     /// and NEVER fabricates a messageId.
     /// </summary>
     Task<SwiftNetResponse> SendStatusRequestAsync(SwiftNetStatusRequest request);
+
+    /// <summary>
+    /// Transmit a stored, non-value-bearing MT199 notice (e.g. a staged
+    /// SWIFT-MT199-MESSAGES row) through the same gated outbound channel.
+    /// Fail-closed: LICK-verified, armed only by the status-request outbound
+    /// gate, and NEVER fabricates a messageId.
+    /// </summary>
+    Task<SwiftNetResponse> SendNoticeAsync(SwiftNetNoticeRequest request);
 }
 
 public class SwiftNetGatewayService : ISwiftNetGatewayService
@@ -385,6 +393,125 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         }
     }
 
+
+    public async Task<SwiftNetResponse> SendNoticeAsync(SwiftNetNoticeRequest request)
+    {
+        var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
+        var corr = string.IsNullOrWhiteSpace(request.CorrelationId) ? koreId : request.CorrelationId!;
+
+        if (string.IsNullOrWhiteSpace(request.SenderBic) || string.IsNullOrWhiteSpace(request.ReceiverBic)
+            || string.IsNullOrWhiteSpace(request.Narrative79))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "senderBic, receiverBic and narrative79 are required" };
+        }
+        if (string.IsNullOrWhiteSpace(request.Uetr))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "uetr is required" };
+        }
+        if (!SwiftNetReadiness.Evaluate(_configuration).SignerConfigured)
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "LICK authorization is not configured (fail-closed)" };
+        }
+        var signedPayload = $"{request.SenderBic}|{request.ReceiverBic}|{request.Reference20}|{request.RelatedReference21}|{request.Uetr}|{request.LickTimestamp}";
+        if (request.LickTimestamp is null || string.IsNullOrWhiteSpace(request.LickSignature) ||
+            !_lickSigner.Verify(signedPayload, request.LickTimestamp.Value, request.LickSignature))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "Invalid or stale LICK authorization (fail-closed)" };
+        }
+
+        await PublishAuditBestEffortAsync("swiftnet.notice.initiated", new
+        {
+            KoreId = koreId,
+            CorrelationId = corr,
+            request.Uetr,
+            request.SenderBic,
+            request.ReceiverBic,
+            request.Reference20,
+            Timestamp = DateTime.UtcNow
+        }, corr);
+
+        if (!IsStatusRequestOutboundEnabled())
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_SENT", ErrorMessage = "SWIFT notice outbound disabled (SWIFT_STATUS_REQUEST_OUTBOUND) — fail-closed; no messageId fabricated" };
+        }
+
+        var endpoint = Environment.GetEnvironmentVariable("SWIFT_STATUS_REQUEST_ENDPOINT")
+            ?? Environment.GetEnvironmentVariable("SWIFT_NETWORK_ENDPOINT")
+            ?? _configuration["SwiftNet:Endpoint"];
+        if (string.IsNullOrWhiteSpace(endpoint))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_SENT", ErrorMessage = "SWIFT outbound endpoint not configured — fail-closed" };
+        }
+
+        try
+        {
+            var messageBody = BuildMt199Notice(request);
+            var client = _httpClientFactory.CreateClient("SwiftNet");
+            var content = new StringContent(messageBody, Encoding.UTF8, "text/plain");
+            content.Headers.Add("X-Message-Type", "MT199");
+            content.Headers.Add("X-UETR", request.Uetr);
+            content.Headers.Add("X-Kore-Id", koreId);
+            content.Headers.Add("X-Sender-Bic", request.SenderBic);
+            content.Headers.Add("X-Receiver-Bic", request.ReceiverBic);
+            content.Headers.Add("X-Non-Value-Bearing", "true");
+            content.Headers.Add("X-LICK-Signature", request.LickSignature!);
+            content.Headers.Add("X-LICK-Timestamp", request.LickTimestamp!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+            _logger.LogInformation("Transmitting MT199 notice to SWIFT {Endpoint} UETR={Uetr}", endpoint, request.Uetr);
+            var response = await client.PostAsync(endpoint, content);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("SWIFT notice failed {Status}: {Body}", response.StatusCode, body);
+                return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "FAILED", ErrorMessage = $"SWIFT outbound HTTP {(int)response.StatusCode}" };
+            }
+
+            var messageId = ExtractMessageId(body)
+                ?? (response.Headers.TryGetValues("X-Message-Id", out var vals) ? vals.FirstOrDefault() : null);
+            if (string.IsNullOrWhiteSpace(messageId))
+            {
+                _logger.LogError("SWIFT notice: gateway did not return a messageId (fail-closed) UETR={Uetr}", request.Uetr);
+                return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_CONFIRMED", ErrorMessage = "SWIFT channel did not confirm a real send (no messageId) — fail-closed" };
+            }
+
+            await PublishAuditBestEffortAsync("swiftnet.notice.transmitted", new
+            {
+                KoreId = koreId,
+                CorrelationId = corr,
+                request.Uetr,
+                MessageId = messageId,
+                Timestamp = DateTime.UtcNow
+            }, corr);
+
+            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = request.Uetr, MessageId = messageId, Status = "TRANSMITTED", TransactionReference = messageId };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "SWIFT notice transmission error for UETR {Uetr}", request.Uetr);
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "ERROR", ErrorMessage = ex.Message };
+        }
+    }
+
+    private static string BuildMt199Notice(SwiftNetNoticeRequest r)
+    {
+        // Free-format MT199 carrying the staged notice narrative verbatim.
+        // NON-VALUE-BEARING: no :32A: amount field.
+        var sender = (r.SenderBic ?? string.Empty).PadRight(11, 'X').Substring(0, 11);
+        var receiver = (r.ReceiverBic ?? string.Empty).PadRight(11, 'X').Substring(0, 11);
+        var sb = new StringBuilder();
+        sb.Append("{1:F01").Append(sender).Append("0000000000}");
+        sb.Append("{2:I199").Append(receiver).Append("N}");
+        sb.Append("{4:\r\n");
+        sb.Append(":20:").Append(r.Reference20 ?? string.Empty).Append("\r\n");
+        if (!string.IsNullOrWhiteSpace(r.RelatedReference21))
+            sb.Append(":21:").Append(r.RelatedReference21).Append("\r\n");
+        sb.Append(":79:").Append(r.Narrative79).Append("\r\n");
+        if (!string.IsNullOrWhiteSpace(r.Uetr))
+            sb.Append("/UETR/").Append(r.Uetr).Append("\r\n");
+        sb.Append("-}");
+        return sb.ToString();
+    }
+
     /// <summary>
     /// Publish a SWIFT status-request audit event best-effort. The status-request
     /// endpoint is a fail-closed sovereign surface: its deterministic result
@@ -628,4 +755,22 @@ public class SwiftNetStatusRequest
             uetr,
         });
     }
+}
+
+/// <summary>
+/// A staged, non-value-bearing MT199 notice dispatched by
+/// SwiftNoticeDispatchWorker. LICK-signed by the worker over
+/// sender|receiver|reference20|reference21|uetr|timestamp.
+/// </summary>
+public class SwiftNetNoticeRequest
+{
+    public string SenderBic { get; set; } = string.Empty;
+    public string ReceiverBic { get; set; } = string.Empty;
+    public string Reference20 { get; set; } = string.Empty;
+    public string? RelatedReference21 { get; set; }
+    public string Narrative79 { get; set; } = string.Empty;
+    public string Uetr { get; set; } = string.Empty;
+    public string? CorrelationId { get; set; }
+    public string? LickSignature { get; set; }
+    public long? LickTimestamp { get; set; }
 }
