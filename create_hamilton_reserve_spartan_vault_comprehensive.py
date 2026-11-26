@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Hamilton Reserve Sovereign Perpetual Vault Creation for Kore Collective Pty Ltd
 Owner: Kore Collective Pty Ltd | Signatory: Bryan Wayne Maiden
@@ -498,7 +501,7 @@ class HamiltonReserveSpartanVaultCreator:
                 green_color,
             ),
             (
-                f"Synchronized: ALL SYSTEMS | Compliance: VERIFIED",
+                f"Synchronized: ALL SYSTEMS | Compliance: UNVERIFIED",
                 font_small,
                 green_color,
             ),
@@ -759,7 +762,7 @@ class HamiltonReserveSpartanVaultCreator:
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Notary Public",

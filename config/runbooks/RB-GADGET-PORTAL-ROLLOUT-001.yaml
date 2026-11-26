@@ -1,5 +1,5 @@
 runbookId: RB-GADGET-PORTAL-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 status: CANDIDATE
 title: Fixed-target Gadget global audit web application cutover
 risk: HIGH
@@ -10,7 +10,9 @@ contract:
   executable: false
   movesMoney: false
   setsCustomerVisible: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   immutableImageRequired: true
   rollbackOnFailure: true
   pnrPreflightRequired: true

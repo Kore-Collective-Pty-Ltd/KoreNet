@@ -17,7 +17,7 @@ accounts:
     glCode: "GL-CAP-CR-001"
     status: "ACTIVE"
     koreId: "KORE-CAPITEC-TREASURY-ZAR-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets:
       - "ULL"
       - "UBL"
@@ -27,8 +27,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 5000
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-SETTLEMENT-ZAR"
     accountName: "Capitec Settlement Account"
@@ -48,8 +48,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-OPERATING-ZAR"
     accountName: "Capitec Operating Account"
@@ -69,8 +69,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 5000
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-SUSPENSE-ZAR"
     accountName: "Capitec Suspense Account"
@@ -90,8 +90,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 250000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-ESCROW-ZAR"
     accountName: "Capitec Escrow Account"
@@ -111,8 +111,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 250000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-FEE-ZAR"
     accountName: "Capitec Fee Collection Account"
@@ -132,8 +132,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 50000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-OPERATING-USD"
     accountName: "Capitec Operating USD Account"
@@ -153,8 +153,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 50000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-OPERATING-EUR"
     accountName: "Capitec Operating EUR Account"
@@ -174,8 +174,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 50000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets:
   - "ULL"
@@ -184,7 +184,7 @@ ledgerSyncTargets:
   - "KoreLedger"
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

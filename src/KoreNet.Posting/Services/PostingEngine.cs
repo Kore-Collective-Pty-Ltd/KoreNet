@@ -167,6 +167,10 @@ public class PostingEngine : IPostingEngine
 
             await _repository.InsertPostingAsync(postingEntry, ct);
 
+            // Keep the balance snapshot in step with applied postings; the
+            // admissibility gate reads AvailableBalance from this table.
+            await _repository.UpdateBalanceSnapshotAsync(request.VaultId, request.EpochId, newBalance, postingId, ct, request.Currency);
+
             await _auditTrail.LogAsync("Posting.Applied", new
             {
                 postingId,
@@ -585,10 +589,14 @@ public class PostingEngine : IPostingEngine
                 return true;
             }
 
-            for (int i = 1; i < entries.Count; i++)
+            // GetPostingHistoryAsync returns newest-first (descending PostedAtUtc);
+            // chain links must be walked oldest-first.
+            var ordered = entries.OrderBy(e => e.PostedAtUtc).ToList();
+
+            for (int i = 1; i < ordered.Count; i++)
             {
-                var current = entries[i];
-                var previous = entries[i - 1];
+                var current = ordered[i];
+                var previous = ordered[i - 1];
 
                 if (current.PreviousPostingHash != previous.Hash)
                 {

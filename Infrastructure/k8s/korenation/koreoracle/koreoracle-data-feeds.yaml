@@ -113,6 +113,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "5"
+    korenet.io/scale-down-requires: "human-instruction"
   name: koreoracle
   namespace: koreoracle
   labels:
@@ -391,3 +394,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreoracle-pdb
+  namespace: koreoracle
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: koreoracle

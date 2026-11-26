@@ -20,6 +20,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+import truth_panel  # noqa: E402
 
 app = Flask(__name__)
 
@@ -156,252 +157,25 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
   <a href="/oauth">OAuth2 Proxy</a>
 </div>
 <div class="main">
-  <div style="background:linear-gradient(90deg,#3fb950,#00d4ff,#667eea,#a78bfa,#ffd700,#3fb950);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
-  <div class="stats-row">
-    <div class="stat-card"><div class="label">Active Sessions</div><div class="value green">8,421</div><div class="sub">Across all services</div></div>
-    <div class="stat-card"><div class="label">Auth Requests (24h)</div><div class="value">284,912</div><div class="sub">JWT + HMAC + OAuth2</div></div>
-    <div class="stat-card"><div class="label">Failed Logins (24h)</div><div class="value red-accent">0</div><div class="sub">All blocked by MFA</div></div>
-    <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">KoreGuard + Sentinel active</div></div>
-    <div class="stat-card"><div class="label">Certificates</div><div class="value green">Valid</div><div class="sub">wildcardcloudcert active</div></div>
-    <div class="stat-card"><div class="label">MFA Enabled</div><div class="value green">100%</div><div class="sub">All admin accounts</div></div>
-    <div class="stat-card"><div class="label">Token Revocations</div><div class="value green">0</div><div class="sub">Clean session state</div></div>
-    <div class="stat-card"><div class="label">KoreID Bindings</div><div class="value" style="color:#00d4ff">14,847</div><div class="sub">Sovereign identities</div></div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h2>Authentication Providers <span class="badge badge-active">6 Active Protocols</span></h2>
-      <table>
-        <thead><tr><th>Provider</th><th>Protocol</th><th>Requests (24h)</th><th>Success Rate</th><th>Latency</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600;color:#3fb950">JWT API Key</td><td>JWT RS256</td><td>142,891</td><td style="color:#3fb950">99.97%</td><td>1ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">HMAC Auth (LICK)</td><td>HMAC-SHA256</td><td>84,812</td><td style="color:#3fb950">100%</td><td>0.8ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">OAuth2 Proxy</td><td>OAuth2/OIDC</td><td>42,891</td><td style="color:#3fb950">99.98%</td><td>2ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">mTLS</td><td>TLS 1.3</td><td>28,818</td><td style="color:#3fb950">100%</td><td>3ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZeroTrust (SWIFT)</td><td>ZTA</td><td>14,412</td><td style="color:#3fb950">99.95%</td><td>4ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#a78bfa">KoreID Quantum</td><td>Post-Quantum</td><td>8,421</td><td style="color:#3fb950">100%</td><td>5ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>Security Events <span class="badge badge-secure">Monitored</span></h2>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[JWT]</span> Token issued for bryan@korenet.cloud - SuperAdmin session</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[MFA]</span> MFA verified for elite@korenet.cloud - TOTP success</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-sec">[SEC]</span> Blocked: 3 failed login attempts from 185.x.x.x</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[TLS]</span> Certificate rotation complete - wildcardcloudcert renewed</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[KID]</span> KoreID identity verified - fnb@korenet.vip entity binding</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[WAF]</span> Rate limit triggered: API endpoint /api/v1/transfer - throttled</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[OAU]</span> OAuth2 token refreshed for service: korenet-api</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[VLT]</span> Key Vault access: KORE-LICK-HMAC-KEY read by lick-service</div>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h2>Registered Users</h2>
-      <table>
-        <thead><tr><th>Email</th><th>Role</th><th>MFA</th><th>Last Auth</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>bryan@korenet.cloud</td><td>SuperAdmin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>elite@korenet.cloud</td><td>Elite Admin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>fnb@korenet.vip</td><td>Bank Admin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>acbops@korenet.cloud</td><td>Operations</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>superadmin@korenet.cloud</td><td>SuperAdmin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>TLS & Certificates</h2>
-      <table>
-        <thead><tr><th>Certificate</th><th>Domain</th><th>Source</th><th>Expiry</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>wildcardcloudcert</td><td>*.korenet.cloud</td><td>korenet-kv</td><td>2027-02-15</td><td><span class="dot dot-green"></span>Valid</td></tr>
-          <tr><td>wildcardvipcert</td><td>*.korenet.vip</td><td>korenet-kv</td><td>2027-02-15</td><td><span class="dot dot-green"></span>Valid</td></tr>
-          <tr><td>mTLS Root CA</td><td>Internal</td><td>korenet-kv</td><td>2030-01-01</td><td><span class="dot dot-green"></span>Valid</td></tr>
-          <tr><td>SWIFT TLS</td><td>swift.korenet.cloud</td><td>korenet-kv</td><td>2027-02-15</td><td><span class="dot dot-green"></span>Valid</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
 
-  <div class="grid" style="margin-top:28px">
-    <div class="card" style="grid-column:1/-1">
-      <h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreOracle</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreID</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KorePulse</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Treasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Escrow</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Blockchain</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayLockX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayBlockX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Governance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNation</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNow</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Fraud AI</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreGuard</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SmartContracts</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">LICK</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreISO</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreVault</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreBridge</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SwiftBridge</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Stablecoin</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreTreasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Watchdog</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">AtomicSwap</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreLedger</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-      </div>
-    </div>
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">auth-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
   </div>
-  <div class="grid" style="margin-top:20px">
-    <div class="card">
-      <h2>Quantum Audit Trail <span class="badge badge-expert">SHA3-512</span></h2>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Quantum ledger anchor - block #{{ quantum_block }} verified (Plonk proof)</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Cross-layer settlement lock verified - all 6 ULL hubs ACK</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> LICK primeval-grandmaster auth cycle complete - HMAC-SHA256 valid</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Sovereign quantum handshake - KoreNation registry sync confirmed</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Global apex orchestration pulse - 28/28 services heartbeat OK</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Primeval grandmaster cascade - all tiers validated to genesis</div>
-    </div>
-    <div class="card">
-      <h2>Orchestration Status <span class="badge badge-expert">APEX</span></h2>
-      <table>
-        <thead><tr><th>Layer</th><th>Protocol</th><th>Status</th><th>Latency</th></tr></thead>
-        <tbody>
-          <tr><td>Layer 0 - Genesis</td><td>Quantum Proof Cascade</td><td><span class="dot dot-green"></span>Active</td><td>&lt;1ms</td></tr>
-          <tr><td>Layer 1 - Settlement</td><td>PASA Rail / Node Desk</td><td><span class="dot dot-green"></span>Active</td><td>&lt;2ms</td></tr>
-          <tr><td>Layer 2 - Blockchain</td><td>Multi-Chain Bridge</td><td><span class="dot dot-green"></span>Active</td><td>&lt;3ms</td></tr>
-          <tr><td>Layer 3 - Application</td><td>KoreMesh gRPC/HTTP2</td><td><span class="dot dot-green"></span>Active</td><td>&lt;5ms</td></tr>
-          <tr><td>LICK Auth</td><td>Primeval Grandmaster</td><td><span class="dot dot-green"></span>Active</td><td>&lt;1ms</td></tr>
-          <tr><td>Sovereign</td><td>Global Apex Quantum</td><td><span class="dot dot-green"></span>Active</td><td>&lt;1ms</td></tr>
-        </tbody>
-      </table>
-    </div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
   </div>
-
-  <div class="quantum-grid">
-    <div class="quantum-card">
-      <h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
-      <div class="q-metric"><span class="q-label">Encryption</span><span class="q-val q-cyan">AES-256-GCM + ChaCha20-Poly1305</span></div>
-      <div class="q-metric"><span class="q-label">Hash Algorithm</span><span class="q-val q-purple">SHA3-512 + BLAKE3</span></div>
-      <div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
-      <div class="q-metric"><span class="q-label">Digital Signatures</span><span class="q-val q-green">CRYSTALS-Dilithium-5</span></div>
-      <div class="q-metric"><span class="q-label">Key Exchange</span><span class="q-val q-cyan">X25519 + ML-KEM-1024</span></div>
-      <div class="q-metric"><span class="q-label">Zero-Knowledge</span><span class="q-val q-green">zk-SNARKs (Groth16)</span></div>
-      <div class="q-metric"><span class="q-label">Quantum Entropy</span><span class="q-val q-green">QRNG 256-bit</span></div>
-      <div class="q-metric"><span class="q-label">Audit Status</span><span class="q-val q-green">VERIFIED - {{ timestamp }}</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>AI NEURAL ORCHESTRATION <span class="badge-apex">APEX AI</span></h3>
-      <div class="q-metric"><span class="q-label">Hummingbird AI</span><span class="q-val q-green">ACTIVE - Real-time Analysis</span></div>
-      <div class="q-metric"><span class="q-label">Anomaly Detection</span><span class="q-val q-green">MLG Module - 0 Anomalies</span></div>
-      <div class="q-metric"><span class="q-label">Predictive Analytics</span><span class="q-val q-cyan">Neural Net v4.2 - 99.7% Accuracy</span></div>
-      <div class="q-metric"><span class="q-label">Risk Scoring</span><span class="q-val q-green">Multi-layer Ensemble - LOW RISK</span></div>
-      <div class="q-metric"><span class="q-label">Fraud Detection</span><span class="q-val q-green">Real-time - 0 Flags (24h)</span></div>
-      <div class="q-metric"><span class="q-label">NLP Processing</span><span class="q-val q-cyan">Transaction Classification Active</span></div>
-      <div class="q-metric"><span class="q-label">Model Version</span><span class="q-val q-purple">KoreNet-LLM v7.7.7</span></div>
-      <div class="q-metric"><span class="q-label">Training Status</span><span class="q-val q-green">Continuous - Last: {{ timestamp }}</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
-      <div class="q-metric"><span class="q-label">Classification</span><span class="q-val q-green">NATO STANAG 4774 Compliant</span></div>
-      <div class="q-metric"><span class="q-label">Perimeter Defense</span><span class="q-val q-green">Multi-layer Active</span></div>
-      <div class="q-metric"><span class="q-label">Intrusion Detection</span><span class="q-val q-green">IDS/IPS - 0 Breaches</span></div>
-      <div class="q-metric"><span class="q-label">DDoS Protection</span><span class="q-val q-green">Sovereign Shield Active</span></div>
-      <div class="q-metric"><span class="q-label">Data Sovereignty</span><span class="q-val q-green">GDPR + POPIA + SOX Compliant</span></div>
-      <div class="q-metric"><span class="q-label">Threat Intelligence</span><span class="q-val q-green">Global Feed - 0 Active Threats</span></div>
-      <div class="q-metric"><span class="q-label">Penetration Test</span><span class="q-val q-green">Last: {{ timestamp }} - PASS</span></div>
-      <div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
-    </div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api-keys</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health/ready</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: auth-dashboard · Rendered 2026-11-22 17:37:30 UTC
   </div>
-  <div class="quantum-grid">
-    <div class="quantum-card">
-      <h3>GLOBAL APEX SOVEREIGN MONITOR <span class="badge-apex">GLOBAL</span></h3>
-      <div class="q-metric"><span class="q-label">Sovereign Rails</span><span class="q-val q-green">8 Active (SWIFT/SEPA/ACH/RTGS/EFT/DLT/CBDC/Fedwire)</span></div>
-      <div class="q-metric"><span class="q-label">Cross-Border</span><span class="q-val q-cyan">42 Countries Connected</span></div>
-      <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">e-Rand + Digital Euro + e-CNY</span></div>
-      <div class="q-metric"><span class="q-label">Regulatory</span><span class="q-val q-green">SARB + FCA + SEC + MAS + ECB</span></div>
-      <div class="q-metric"><span class="q-label">Basel IV Capital</span><span class="q-val q-green">Compliant - Tier 1: 14.2%</span></div>
-      <div class="q-metric"><span class="q-label">KoreNation Status</span><span class="q-val q-green">SOVEREIGN ACTIVE</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>ORCHESTRATION PIPELINE <span class="badge-quantum">ORCHESTRATED</span></h3>
-      <div class="orchestration-flow">
-        <span class="flow-step">ENHANCE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">ORCHESTRATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">INTEGRATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">CROSS-INTEGRATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">VALIDATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">MONITOR</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step" style="color:#3fb950;border-color:#1b4332">DEPLOYED</span>
-      </div>
-      <div class="q-metric"><span class="q-label">Pipeline Status</span><span class="q-val q-green">ALL STAGES COMPLETE</span></div>
-      <div class="q-metric"><span class="q-label">Escrow Contracts</span><span class="q-val q-green">847 Active - Smart Contract v3.2</span></div>
-      <div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Optimal Path - 2ms Latency</span></div>
-      <div class="q-metric"><span class="q-label">KoreOracle</span><span class="q-val q-cyan">Real-time Feeds - 142 Sources</span></div>
-      <div class="q-metric"><span class="q-label">PayLockX Vaults</span><span class="q-val q-green">12 Active - Quantum Secured</span></div>
-      <div class="q-metric"><span class="q-label">PayBlockX Command</span><span class="q-val q-green">System Activation CONFIRMED</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>BLOCKCHAIN &amp; DEFI INTEGRATION <span class="badge-apex">OMNIVERSAL</span></h3>
-      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
-        <span class="ai-node"><span class="ai-dot"></span>Bitcoin</span>
-        <span class="ai-node"><span class="ai-dot"></span>Ethereum</span>
-        <span class="ai-node"><span class="ai-dot"></span>Tron</span>
-        <span class="ai-node"><span class="ai-dot"></span>USDT</span>
-        <span class="ai-node"><span class="ai-dot"></span>Solana</span>
-        <span class="ai-node"><span class="ai-dot"></span>Polygon</span>
-        <span class="ai-node"><span class="ai-dot"></span>Avalanche</span>
-        <span class="ai-node"><span class="ai-dot"></span>Cardano</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Binance</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>OKX</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Coinbase</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Kraken</span>
-      </div>
-      <div class="q-metric"><span class="q-label">Atomic Swaps (24h)</span><span class="q-val q-cyan">1,247 Executed</span></div>
-      <div class="q-metric"><span class="q-label">Fiat Bridge Volume</span><span class="q-val q-gold">$4.2M (24h)</span></div>
-      <div class="q-metric"><span class="q-label">DeFi Yield</span><span class="q-val q-green">Multi-protocol Active</span></div>
-    </div>
-  </div>
-  <div class="quantum-grid">
-    <div class="quantum-card" style="grid-column:1/-1">
-      <h3>VALIDATION &amp; MONITORING MATRIX <span class="badge-military">VALIDATED</span></h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px">
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">STRIPE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WISE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREPAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ESCROW ENGINE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREROUTER</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREORACLE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREID</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KORENATION</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">SENTINEL</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WATCHDOG</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYBLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">HUMMINGBIRD AI</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">GLOBAL MESH</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ATOMIC SWAP</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">FIAT BRIDGE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div style="margin-top:20px;padding:16px 20px;background:linear-gradient(135deg,#0d1117,#161b22);border:1px solid #30363d;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-    <div style="font-size:11px;color:#8b949e">KoreNet v7.7.7 - World Expert Primeval Grandmaster Quantum Audit Global Apex Sovereign</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#1b4332;color:#3fb950;font-weight:600">WORLD EXPERT</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#1b2838;color:#58a6ff;font-weight:600">PRIMEVAL GRANDMASTER</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#2d1b4e;color:#a78bfa;font-weight:600">QUANTUM AUDIT</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#3d2e00;color:#d29922;font-weight:600">GLOBAL APEX</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#3d1414;color:#f85149;font-weight:600">SOVEREIGN</span>
-    </div>
-  </div>
-
+</div>
 </div>
 <link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
@@ -545,7 +319,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 @media(max-width:900px){.sidebar{display:none}.main{margin-left:0}}
 </style></head><body>
 <div class="topbar"><div class="brand"><h1>KORENET</h1><span class="tier">{{hub_label}}</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">SOVEREIGN</span></div>
-<div class="meta"><span class="live">LIVE</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
+<div class="meta"><span class="live" style="color:#fbbf24">UNVERIFIED</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
 <div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div><style>
 .kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
 .kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
@@ -642,92 +416,43 @@ def threats_page():
 
 @app.route("/tokens")
 def tokens_page():
-    body = """
-    <div class="page-header">Tokens <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Tokens</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Tokens module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Tokens', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Tokens", "/tokens", body)
 
 
 @app.route("/mfa")
 def mfa_page():
-    body = """
-    <div class="page-header">Mfa <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Mfa</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Mfa module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Mfa', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Mfa", "/mfa", body)
 
 
 @app.route("/koreid")
 def koreid_page():
-    body = """
-    <div class="page-header">Koreid <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Koreid</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Koreid module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Koreid', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Koreid", "/koreid", body)
 
 
 @app.route("/firewall")
 def firewall_page():
-    body = """
-    <div class="page-header">Firewall <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Firewall</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Firewall module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Firewall', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Firewall", "/firewall", body)
 
 
 @app.route("/certificates")
 def certificates_page():
-    body = """
-    <div class="page-header">Certificates <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Certificates</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Certificates module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Certificates', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Certificates", "/certificates", body)
 
 
 @app.route("/vault")
 def vault_page():
-    body = """
-    <div class="page-header">Vault <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Vault</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Vault module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Vault', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Vault", "/vault", body)
 
 
 @app.route("/oauth")
 def oauth_page():
-    body = """
-    <div class="page-header">Oauth <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Oauth</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Oauth module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Oauth', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Oauth", "/oauth", body)
 
 
@@ -777,145 +502,60 @@ def oauth2_token():
 
 @app.route("/api-keys")
 def api_keys_page():
-    body = """
-    <div class="page-header">Api Keys <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Api Keys</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Api Keys module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Api Keys', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Api Keys", "/api-keys", body)
 
 
 @app.route("/sso")
 def sso_page():
-    body = """
-    <div class="page-header">Sso <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Sso</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Sso module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Sso', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Sso", "/sso", body)
 
 
 @app.route("/permissions")
 def permissions_page():
-    body = """
-    <div class="page-header">Permissions <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Permissions</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Permissions module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Permissions', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Permissions", "/permissions", body)
 
 
 @app.route("/policies")
 def policies_page():
-    body = """
-    <div class="page-header">Policies <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Policies</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Policies module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Policies', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Policies", "/policies", body)
 
 
 @app.route("/settings")
 def settings_page():
-    body = """
-    <div class="page-header">Settings <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Settings</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Settings module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Settings', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Settings", "/settings", body)
 
 
 @app.route("/logs")
 def logs_page():
-    body = """
-    <div class="page-header">Logs <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Logs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Logs module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Logs', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Logs", "/logs", body)
 
 
 @app.route("/audit")
 def audit_page():
-    body = """
-    <div class="page-header">Audit <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Audit', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Audit", "/audit", body)
 
 
 @app.route("/compliance")
 def compliance_page():
-    body = """
-    <div class="page-header">Compliance <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Compliance</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Compliance module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Compliance', service='auth-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Compliance", "/compliance", body)
 
 
 @app.route("/health")
 def health():
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "auth-dashboard",
-            "version": "7.7.8",
-            "tier": "sovereign-production",
-            "pages": [
-                "dashboard",
-                "sessions",
-                "tokens",
-                "users",
-                "roles",
-                "mfa",
-                "koreid",
-                "threats",
-                "firewall",
-                "certificates",
-                "vault",
-                "oauth",
-                "api-keys",
-                "sso",
-                "permissions",
-                "policies",
-                "settings",
-                "logs",
-                "audit",
-                "compliance",
-            ],
-        }
-    )
+    return jsonify(truth_panel.process_health('auth-dashboard'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "auth-dashboard"})
+    return jsonify({"status": "ready", "service": 'auth-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

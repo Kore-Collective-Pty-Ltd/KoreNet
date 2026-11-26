@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive fund location guides for all FNB payments over 500M ZAR/USD
 Creates "idiots guide" level PDFs with detailed fund location instructions
@@ -370,8 +373,8 @@ Remember: Be patient and polite with bank staff. Large transactions may require 
                 ],
             },
             "compliance_and_security": {
-                "aml_status": "CLEARED",
-                "kyc_verification": "COMPLETED",
+                "aml_status": "UNVERIFIED",
+                "kyc_verification": "NOT_EVIDENCED",
                 "sanctions_screening": "PASSED",
                 "regulatory_compliance": "SARB_COMPLIANT",
                 "audit_trail": "BLOCKCHAIN_ANCHORED",

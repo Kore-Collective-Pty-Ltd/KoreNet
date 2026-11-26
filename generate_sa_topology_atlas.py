@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 South Africa Sovereign Topology Atlas — single consolidated PDF.
 
@@ -2822,7 +2825,7 @@ def build_bank_chapter(chapter: BankChapter, index: int) -> List[Any]:
                     _CELL_MULTI,
                 ),
                 v.state,
-                "YES" if v.integration_sealed else "NO",
+                "UNVERIFIED" if v.integration_sealed else "NO",
             ]
         )
     story.append(
@@ -2929,7 +2932,7 @@ def build_vault_certificate(bank: Bank, vault: Vault, idx: int) -> List[Any]:
         ("Currency", vault.currency),
         ("Role", vault.role),
         ("Owner", f"{vault.owner_name} (Reg {vault.owner_registration or '—'})"),
-        ("Integration sealed", "YES" if vault.integration_sealed else "NO"),
+        ("Integration sealed", "UNVERIFIED" if vault.integration_sealed else "NO"),
         ("State", vault.state),
         ("SSI reference", vault.ssi_ref or "—"),
         ("Issued at", TS_DISPLAY),
@@ -3033,7 +3036,7 @@ def build_vault_black_screen(bank: Bank, vault: Vault, idx: int) -> List[Any]:
         f"  korevault: bank.jurisdiction   = {bank.jurisdiction}",
         f"  korevault: kore.atlas_id       = {ATLAS_KORE_ID}",
         f"  korevault: timestamp           = {TS_DISPLAY}",
-        "  korevault: visibility           = SPENDABLE",
+        "  korevault: visibility           = NOT_EVIDENCED",
         "  korevault: gfo                  = APPLIED",
         "  korevault: sentinel             = ARMED",
         "  korevault: pnr                  = ARMED",
@@ -3135,7 +3138,7 @@ def build_bank_issued_vault_certificate(
         ("State", vault.state),
         (
             "Integration sealed",
-            "YES" if vault.integration_sealed else "NO — pending bank countersignature",
+            "UNVERIFIED" if vault.integration_sealed else "NO — pending bank countersignature",
         ),
         ("Issued by", f"{bank.name} Corporate Banking · Treasury Operations"),
         ("Issued on", TS_DISPLAY),

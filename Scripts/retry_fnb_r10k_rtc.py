@@ -85,12 +85,51 @@ def main() -> int:
     token = _token()
     url = f"{api}/api/v1/fnb/payments/rtc"
     print(f"POST {url}", file=sys.stderr)
-    resp = requests.post(
-        url,
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        json=payload,
-        timeout=120,
+
+    # W7-SCRIPTS-SWEEP: durable claim before dispatch — a rerun of this retry
+    # must not double-submit the RTC payment.
+    from payment_idempotency import PaymentGuard, record_script_decision
+
+    guard = PaymentGuard()
+    payment_id = f"FNB-R10K-RTC-RETRY:{KORE_ID}:{UETR}"
+    instruction = {"url": url, "payload": payload}
+    claim = guard.claim(payment_id, instruction, channel="fnb-payments-rtc")
+    if claim.status == "duplicate":
+        print("dedupe skip: identical RTC instruction already acknowledged", file=sys.stderr)
+        return 0
+    if claim.status == "indeterminate":
+        print("IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt outcome "
+              "unknown — reconcile, never auto-resubmit", file=sys.stderr)
+        return 2
+    try:
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json=payload,
+            timeout=120,
+        )
+    except Exception:
+        guard.finish(payment_id, instruction, "indeterminate",
+                     detail="transport exception — outcome unknown")
+        raise
+    guard.finish(
+        payment_id, instruction,
+        "acknowledged" if resp.ok
+        else "rejected" if 400 <= resp.status_code < 500 else "indeterminate",
+        detail=f"HTTP {resp.status_code}",
     )
+    if resp.ok:
+        record_script_decision(
+            scope=f"fnb-rtc-retry:{KORE_ID}",
+            decision="accept_for_purpose",
+            rule_id="FNB_RTC_RETRY_SUBMISSION",
+            evidence_ref=f"rtc-retry:{CORR}",
+            next_authorised_action=(
+                "verify bank-side RTC acknowledgement/settlement evidence "
+                "before treating the payment as dispatched"
+            ),
+            service="retry_fnb_r10k_rtc",
+        )
     print(resp.status_code, resp.text)
     out_dir = REPO / "deployments/sovereign_evidence/fnb_treasury_bw_maiden_10k_pasa"
     out_dir.mkdir(parents=True, exist_ok=True)

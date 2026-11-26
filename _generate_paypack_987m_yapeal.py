@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate PayPack 7.7.7 PDF for EUR 987M Yapeal AG SWIFT MX Settlement."""
 import os
 import uuid
@@ -32,7 +35,7 @@ P = {
     'payment_type': 'SWIFT MX pacs.008.001.10',
     'value_date': '2026-06-10',
     'settlement_date': '2026-06-10',
-    'status': 'SETTLED',
+    'status': 'UNCONFIRMED',
     'narrative': 'PDP Agreement Settlement — EUR 987,000,000.00 — Yapeal AG Switzerland',
     'lick_sig': 'ed344795ff4f2d1f9a3bc6e8d2470159a8f3c1b7e06d9524f0b8a3e7c1d24f6b',
     'correlation_id': str(uuid.uuid4()),

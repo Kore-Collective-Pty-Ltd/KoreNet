@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 20M EUR Transfer to Janine Lynn Moulton via Revolut
 ====================================================
@@ -323,7 +327,7 @@ class ValeRevolutTransferOrchestrator:
 
         if SOURCE_VAULT["balance_eur"] >= TRANSFER_AMOUNT:
             self.log_operation(
-                "VAULT_VALIDATION", "SUCCESS", {"sufficient_funds": True}
+                "VAULT_VALIDATION", "NOT_EVIDENCED", {"sufficient_funds": True}
             )
             return True
         return False
@@ -353,7 +357,7 @@ class ValeRevolutTransferOrchestrator:
                 "beneficiary": BENEFICIARY["beneficiary_name"],
             },
             "conditions": {"release_type": "AUTOMATIC", "settlement_type": "T+0"},
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -379,7 +383,7 @@ class ValeRevolutTransferOrchestrator:
         self.log_operation(
             "E2E_ESCROW_CREATION",
             "SUCCESS",
-            {"escrow_id": self.escrow_id, "status": "FUNDED"},
+            {"escrow_id": self.escrow_id, "status": "UNVERIFIED"},
         )
         return escrow_contract
 
@@ -445,7 +449,7 @@ class ValeRevolutTransferOrchestrator:
                 "authorization_level": "SOVEREIGN",
                 "blanket_lifted": True,
             },
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "released_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -486,9 +490,9 @@ class ValeRevolutTransferOrchestrator:
             "settlement_method": "T+0",
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
-            "source": {"debit_status": "COMPLETED"},
-            "destination": {"credit_status": "COMPLETED"},
-            "status": "SETTLED",
+            "source": {"debit_status": "NOT_EVIDENCED"},
+            "destination": {"credit_status": "NOT_EVIDENCED"},
+            "status": "UNCONFIRMED",
             "settled_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -514,7 +518,7 @@ class ValeRevolutTransferOrchestrator:
         self.log_operation(
             "E2E_ESCROW_SETTLEMENT",
             "SUCCESS",
-            {"settlement_id": self.settlement_id, "status": "SETTLED"},
+            {"settlement_id": self.settlement_id, "status": "UNCONFIRMED_NOT_EVIDENCED"},
         )
         return settlement_record
 
@@ -544,7 +548,7 @@ class ValeRevolutTransferOrchestrator:
                 "status": "BROADCASTED",
                 "acknowledged": True,
             }
-            self.log_operation(f"ULL_BROADCAST_{target}", "SUCCESS")
+            self.log_operation(f"ULL_BROADCAST_{target}", "NOT_EVIDENCED")
 
         return broadcast_record
 
@@ -570,7 +574,7 @@ class ValeRevolutTransferOrchestrator:
         }
 
         for stage in kip_stages:
-            kip_record["stages"][stage] = {"status": "SYNCED"}
+            kip_record["stages"][stage] = {"status": "UNVERIFIED"}
             self.log_operation(f"KIP_STAGE_{stage}", "SYNCED")
 
         anchor_data = (
@@ -582,7 +586,7 @@ class ValeRevolutTransferOrchestrator:
 
         self.log_operation(
             "KIP_RESYNC",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             {"kip_id": kip_record["kip_id"], "stages_synced": len(kip_stages)},
         )
         return kip_record
@@ -597,7 +601,7 @@ class ValeRevolutTransferOrchestrator:
                 "transfer_id": self.transfer_id,
                 "uetr": self.uetr,
                 "session_id": self.session_id,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "completed_at": datetime.now(timezone.utc).isoformat(),
             },
             "transfer_details": {
@@ -640,8 +644,8 @@ class ValeRevolutTransferOrchestrator:
                 "blockchain_anchor": kip["blockchain_anchor"],
             },
             "compliance": {
-                "aml_kyc": "VERIFIED",
-                "sanctions_screening": "CLEARED",
+                "aml_kyc": "UNVERIFIED",
+                "sanctions_screening": "UNVERIFIED",
                 "risk_classification": "INTERNATIONAL",
             },
             "digital_signatures": DIGITAL_SIGNATORIES,
@@ -656,7 +660,7 @@ class ValeRevolutTransferOrchestrator:
 
         confirmation["json_file"] = json_filename
         self.log_operation(
-            "CONFIRMATION_GENERATION", "SUCCESS", {"json_file": json_filename}
+            "CONFIRMATION_GENERATION", "NOT_EVIDENCED", {"json_file": json_filename}
         )
         return confirmation
 
@@ -696,7 +700,7 @@ class ValeRevolutTransferOrchestrator:
         print(f"Amount:         {TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f}")
         print(f"Beneficiary:    {BENEFICIARY['beneficiary_name']}")
         print(f"Account:        {BENEFICIARY['account_number']}")
-        print(f"Status:         COMPLETED")
+        print(f"Status:         NOT_EVIDENCED")
         print(f"XML File:       {pacs008_data['xml_file']}")
         print(f"JSON File:      {confirmation['json_file']}")
         print("=" * 80)

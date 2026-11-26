@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """L.I.F.E. Bridge domain models - directions, lanes, requests, receipts, errors.
 
 All monetary amounts are :class:`decimal.Decimal` to preserve exactness across
@@ -200,6 +205,16 @@ class BridgeRequest:
     requestor_id: str = ""
     policy_envelope_id: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
+    # ISO 20022 settlement parties — distinct endpoints from the on-chain
+    # wallet addresses above. A DLT wallet is transport, not identity: it does
+    # not replace the Creditor, Creditor Account, or Ultimate Creditor. These
+    # fields are optional but, once supplied, travel with the durable transfer
+    # record unchanged so reconciliation and ISO20022 reporting map parties
+    # independently of chain addresses.
+    creditor_name: str = ""
+    creditor_account: str = ""
+    creditor_bic: str = ""
+    ultimate_creditor: str = ""
 
     def __post_init__(self) -> None:
         if not isinstance(self.amount, Decimal):
@@ -265,6 +280,10 @@ class BridgeRequest:
             requestor_id=str(payload.get("requestorId", "")),
             policy_envelope_id=str(payload.get("policyEnvelopeId", "")),
             metadata=dict(payload.get("metadata") or {}),
+            creditor_name=str(payload.get("creditorName", "")),
+            creditor_account=str(payload.get("creditorAccount", "")),
+            creditor_bic=str(payload.get("creditorBic", "")),
+            ultimate_creditor=str(payload.get("ultimateCreditor", "")),
         )
 
 
@@ -288,6 +307,10 @@ class BridgeTransferRecord:
     source_lock_id: str = ""
     source_escrow_id: str = ""
     destination_contract_or_wallet: str = ""
+    creditor_name: str = ""
+    creditor_account: str = ""
+    creditor_bic: str = ""
+    ultimate_creditor: str = ""
     source_tx_hash: str = ""
     destination_tx_hash: str = ""
     bridge_proof_id: str = ""
@@ -331,6 +354,12 @@ class BridgeTransferRecord:
             "sourceLockId": self.source_lock_id,
             "sourceEscrowId": self.source_escrow_id,
             "destinationContractOrWallet": self.destination_contract_or_wallet,
+            "creditor": {
+                "name": self.creditor_name,
+                "account": self.creditor_account,
+                "bic": self.creditor_bic,
+                "ultimateCreditor": self.ultimate_creditor,
+            },
             "sourceTxHash": self.source_tx_hash,
             "destinationTxHash": self.destination_tx_hash,
             "bridgeProofId": self.bridge_proof_id,

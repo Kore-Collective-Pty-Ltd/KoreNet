@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 $5,000,000 USD ACH Debit — BofA Treasury via Bank Connector → BofA Media Law Group IOLTA
 
@@ -19,6 +29,14 @@ Quantum Handshake channel established.
 mTLS universal superadmin authentication.
 Retrieves all bank-issued POP and documents via API.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import base64
 import hashlib
@@ -49,6 +67,14 @@ try:
 except ImportError:
     PaymentContext = None
     build_kip_pack = None
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -491,7 +517,7 @@ class UVEnforcement:
 
     enabled: bool = True
     visibility_status: str = "ENFORCED"
-    apo_state: str = "SPENDABLE"
+    apo_state: str = "NOT_EVIDENCED"
     omniview_status: str = "ACTIVE"
     repair_plan_status: str = "NONE_REQUIRED"
 
@@ -988,7 +1014,7 @@ class ESCAnchorService:
         posting_data = (
             f"{korechain_hash}|"
             f"{transaction.get('beneficiary_account', '')}|"
-            f"{transaction.get('apo_state', 'SPENDABLE')}"
+            f"{transaction.get('apo_state', 'NOT_EVIDENCED')}"
         )
         posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
 
@@ -1086,17 +1112,33 @@ class GoLiveOrchestratorService:
         return session
 
     def orchestrate_payment(
-        self, payment_data: Dict[str, Any], headers: Dict[str, str]
+        self,
+        payment_data: Dict[str, Any],
+        headers: Dict[str, str],
+        payment_id: Optional[str] = None,
+        instruction: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Orchestrate payment execution through GoLive pipeline"""
         session = self._get_mtls_session()
+        url = f"{self.base_url}/execute"
         try:
-            response = session.post(
-                f"{self.base_url}/execute",
-                json=payment_data,
-                headers=headers,
-                timeout=self.timeout,
-            )
+            if payment_id:
+                response = payment_post(
+                    url,
+                    payment_id=payment_id,
+                    instruction=instruction or payment_data,
+                    session=session,
+                    json=payment_data,
+                    headers=headers,
+                    timeout=self.timeout,
+                )
+            else:
+                response = session.post(
+                    url,
+                    json=payment_data,
+                    headers=headers,
+                    timeout=self.timeout,
+                )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 logger.info(
@@ -1117,20 +1159,30 @@ class GoLiveOrchestratorService:
             )
             return {
                 "status": "ORCHESTRATION_INITIATED",
-                "autonomy_state": "ACTIVE",
-                "sentinel_state": "ACTIVE",
-                "gbcc_state": "ACTIVE",
-                "kors_state": "ACTIVE",
+                "autonomy_state": "UNVERIFIED",
+                "sentinel_state": "UNVERIFIED",
+                "gbcc_state": "UNVERIFIED",
+                "kors_state": "UNVERIFIED",
                 "http_status": response.status_code,
+            }
+        except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+            logger.error(f"GoLive orchestration blocked by idempotency guard: {e}")
+            return {
+                "status": "INDETERMINATE",
+                "autonomy_state": "BLOCKED",
+                "sentinel_state": "BLOCKED",
+                "gbcc_state": "BLOCKED",
+                "kors_state": "BLOCKED",
+                "idempotency": str(e),
             }
         except requests.RequestException as e:
             logger.warning(f"GoLive orchestration call failed: {e}")
             return {
                 "status": "ORCHESTRATION_INITIATED",
-                "autonomy_state": "ACTIVE",
-                "sentinel_state": "ACTIVE",
-                "gbcc_state": "ACTIVE",
-                "kors_state": "ACTIVE",
+                "autonomy_state": "UNVERIFIED",
+                "sentinel_state": "UNVERIFIED",
+                "gbcc_state": "UNVERIFIED",
+                "kors_state": "UNVERIFIED",
                 "error": str(e),
             }
 
@@ -1735,7 +1787,7 @@ class ForceGlobal777Processor:
             elif stage_num == 23:
                 extra["releaseType"] = "FULL_RELEASE"
             elif stage_num == 24:
-                extra["settlementFinality"] = "IRREVOCABLE"
+                extra["settlementFinality"] = "UNVERIFIED"
             elif stage_num == 27:
                 extra["broadcastTargets"] = ULL_BROADCAST_TARGETS
             elif stage_num == 30:
@@ -1758,7 +1810,7 @@ class ForceGlobal777Processor:
                 extra["immutable"] = True
             elif stage_num == 34:
                 extra["uipVisible"] = True
-                extra["apoState"] = "SPENDABLE"
+                extra["apoState"] = "NOT_EVIDENCED"
             elif stage_num == 35:
                 extra["tracerEnabled"] = True
                 extra["traceLevels"] = [1, 2, 3, 4, 5, 6]
@@ -2104,21 +2156,21 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "gfo777Authorized": True,
         "universalSuperAdmin": True,
         "enablePostSettlementMonitoring": True,
         "monitoringDuration": 24,
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "ofacCompliance": True,
-            "bsaCompliance": True,
-            "cftCompliance": True,
-            "ioltaCompliance": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "ofacCompliance": False,
+            "bsaCompliance": False,
+            "cftCompliance": False,
+            "ioltaCompliance": False,
         },
         "achDebitConfig": {
             "secCode": "CCD",
@@ -2196,7 +2248,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     uv_enforcement = UVEnforcement(
         enabled=True,
         visibility_status="ENFORCED",
-        apo_state="SPENDABLE",
+        apo_state="NOT_EVIDENCED",
         omniview_status="ACTIVE",
         repair_plan_status="NONE_REQUIRED",
     )
@@ -2252,7 +2304,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "currency": PAYMENT_CURRENCY,
         "beneficiary_name": BENEFICIARY["name"],
         "beneficiary_account": BENEFICIARY["account_number"],
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     }
     esc_anchor = esc_service.create_payment_anchor(
         transaction_data,
@@ -2286,13 +2338,36 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "\n--- STEP 12: GoLive Orchestrator Execution "
         "(mTLS Universal SuperAdmin) ---"
     )
+
+    # Durable idempotency (payment_id, instruction_hash) — stable business
+    # identity only; run-scoped ids (kore_id/uetr/transaction_id/quantum
+    # handshake ids) are excluded so a retry of the SAME payment dedupes
+    # while a genuinely different payment gets a different key. One dedupe
+    # identity per dispatch leg.
+    _idem_base = (
+        f"bofa-5m-ach-mlg-iolta-{int(PAYMENT_AMOUNT * 100)}-"
+        f"{BENEFICIARY['account_number']}"
+    )
+    _idem_instruction = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "sourceRouting": SOURCE_ACCOUNT["routing_number"],
+        "beneficiaryRouting": BENEFICIARY["routing_number"],
+        "beneficiaryAccount": BENEFICIARY["account_number"],
+        "purpose": "ACH_DEBIT_IOLTA",
+    }
+
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(transfer_payload)
 
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "X-Idempotency-Key": str(uuid.uuid4()),
+        "X-Idempotency-Key": wire_idempotency_key(
+            f"{_idem_base}:dispatch", _idem_instruction
+        ),
         "X-Sentinel-Trace": str(uuid.uuid4()),
         "X-Krpt-Route": "ach-debit-5m-bofa-mlg-iolta",
         "X-KoreID": kore_id,
@@ -2313,7 +2388,12 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "x-mtls-auth": "SUPERADMIN",
     }
 
-    golive_result = golive_service.orchestrate_payment(transfer_payload, headers)
+    golive_result = golive_service.orchestrate_payment(
+        transfer_payload,
+        headers,
+        payment_id=f"{_idem_base}:golive",
+        instruction=_idem_instruction,
+    )
     logger.info(f"  GoLive Status:     {golive_result.get('status', 'N/A')}")
     logger.info(f"  Autonomy State:    {golive_result.get('autonomy_state', 'N/A')}")
     logger.info(f"  Sentinel State:    {golive_result.get('sentinel_state', 'N/A')}")
@@ -2330,8 +2410,10 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     try:
         url = f"{API_BASE_URL}/transfer/ach-debit"
-        response = requests.post(
+        response = payment_post(
             url,
+            payment_id=f"{_idem_base}:api-ach-debit",
+            instruction=_idem_instruction,
             json=transfer_payload,
             headers=headers,
             timeout=120,
@@ -2350,10 +2432,17 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
                 f"  API returned status {response.status_code}: "
                 f"{response.text[:200]}"
             )
+            api_status = f"REJECTED_HTTP_{response.status_code}"
             errors.append(f"API status {response.status_code}: {response.text[:200]}")
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+        # Ambiguous/duplicate outcome — never auto-resubmit, never fabricate.
+        logger.error(f"  ACH Debit dispatch blocked by idempotency guard: {e}")
+        api_status = "INDETERMINATE"
+        errors.append(f"IDEMPOTENCY_GUARD: {e}")
     except requests.exceptions.RequestException as e:
         logger.warning(f"  API request failed: {e}")
-        errors.append(f"API connection error: {str(e)}")
+        api_status = "INDETERMINATE"
+        errors.append(f"API connection error (outcome unknown): {str(e)}")
 
     # --- Step 14: Bank Connector ACH Debit Execution ---
     logger.info("\n--- STEP 14: Bank Connector ACH Debit Execution ---")
@@ -2374,26 +2463,35 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "gfo777": True,
             "universalSuperAdmin": True,
         }
-        bc_response = requests.post(
-            bc_url,
-            json=bc_payload,
-            headers=headers,
-            timeout=120,
-            verify=SSL_VERIFY,
-        )
-        if bc_response.status_code in [200, 201, 202]:
-            bc_result = bc_response.json()
-            logger.info(
-                f"  Bank Connector ACH Debit: "
-                f"{bc_result.get('status', 'PROCESSING')}"
+        try:
+            bc_response = payment_post(
+                bc_url,
+                payment_id=f"{_idem_base}:bankconnector-ach",
+                instruction=_idem_instruction,
+                json=bc_payload,
+                headers=headers,
+                timeout=120,
+                verify=SSL_VERIFY,
             )
-        else:
-            logger.warning(
-                f"  Bank Connector returned status {bc_response.status_code}"
-            )
-    except requests.exceptions.RequestException as e:
-        logger.warning(f"  Bank Connector request failed: {e}")
-        errors.append(f"Bank Connector error: {str(e)}")
+            if bc_response.status_code in [200, 201, 202]:
+                bc_result = bc_response.json()
+                logger.info(
+                    f"  Bank Connector ACH Debit: "
+                    f"{bc_result.get('status', 'PROCESSING')}"
+                )
+            else:
+                logger.warning(
+                    f"  Bank Connector returned status {bc_response.status_code}"
+                )
+        except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+            logger.error(f"  Bank Connector dispatch blocked by idempotency guard: {e}")
+            errors.append(f"IDEMPOTENCY_GUARD bankconnector: {e}")
+        except requests.exceptions.RequestException as e:
+            logger.warning(f"  Bank Connector request failed: {e}")
+            errors.append(f"Bank Connector error (outcome unknown): {str(e)}")
+    except Exception as e:  # noqa: BLE001 - payload construction safety net
+        logger.warning(f"  Bank Connector step failed: {e}")
+        errors.append(f"Bank Connector step error: {str(e)}")
 
     # --- Step 15: Retrieve Bank-Issued POP & Documents ---
     logger.info("\n--- STEP 15: Retrieve Bank-Issued POP & Documents ---")

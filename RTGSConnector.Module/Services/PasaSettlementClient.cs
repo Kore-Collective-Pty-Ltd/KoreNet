@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
+using Common.Fabric.SettlementTruth;
 using RTGSConnector.Module.Iso20022;
 using RTGSConnector.Module.Models;
 
@@ -62,6 +63,24 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
     {
         Validate(req);
 
+        // GUARD — payment-identity dedupe: UETR + instruction hash may never settle
+        // twice across retries, concurrent callers, delayed callbacks or failover.
+        // The hash binds debtor/creditor BICs, creditor account, amount, currency,
+        // branch, node desk and purpose — a mutated beneficiary destination is a
+        // different instruction, never a silent retry of the authenticated one.
+        var instructionHash = RtgsTruthGuards.InstructionHash(
+            $"{req.Uetr}|{req.DebtorBic}|{req.CreditorBic}|{req.CreditorAccount}|{req.Amount:F2}|{req.Currency}|{req.BranchCode}|{req.NodeDeskId}|{req.RemittanceInformation ?? string.Empty}");
+        var executionId = $"exec-{req.Uetr}-{Guid.NewGuid():N}";
+        var gate = await RtgsTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(req.Uetr, instructionHash), executionId, "rtgs-connector-pasa", ct);
+        if (!gate.Granted)
+        {
+            _log.LogWarning("PASA settlement refused by truth guard {Code} for UETR {uetr}: {Detail}",
+                gate.Code, req.Uetr, gate.Detail);
+            return new PasaSettlementResponse(req.Uetr, $"TRUTH-GUARD-{gate.Code}", ApoState.FAILED,
+                false, DateTime.UtcNow, gate.Detail);
+        }
+
         var messageId = $"PASA-{DateTime.UtcNow:yyyyMMddHHmmss}-{req.Uetr[..8]}";
         var pacs008   = Pacs008Builder.BuildPasa(req, messageId, DateTime.UtcNow);
 
@@ -104,12 +123,15 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         {
             _log.LogError(ex, "PASA submit transport error for UETR {uetr}", req.Uetr);
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
+            // Ambiguous submission outcome — block automatic resubmission until resolved with evidence.
+            await RtgsTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
             throw new InvalidOperationException($"PASA transport failure (fail-closed): {ex.Message}", ex);
         }
 
         if (resp.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
         {
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
+            await RtgsTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
             throw new UnauthorizedAccessException("PASA rejected credentials (fail-closed).");
         }
 
@@ -126,6 +148,8 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         {
             _log.LogError("PASA acknowledgement invalid for {CorrelationId}; outcome UNKNOWN", req.Uetr);
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
+            // Ambiguous acknowledgement outcome — resubmission stays blocked until resolved with evidence.
+            await RtgsTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
             await _events.PublishAsync("korenet-settlement-errors", "pasa.acknowledgement.unknown", new
             {
                 correlationId = req.Uetr, causationId = req.Uetr, timestampUtc = DateTime.UtcNow,
@@ -138,9 +162,18 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         if (!resp.IsSuccessStatusCode || acknowledgementStatus == "RJCT")
         {
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED, pasaRef);
+            await RtgsTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
             return new PasaSettlementResponse(req.Uetr, pasaRef!, ApoState.FAILED, false, DateTime.UtcNow,
                 $"PASA submit HTTP {(int)resp.StatusCode}");
         }
+
+        // GUARD — evidence-class recording: pacs.002 acceptance is a TRANSPORT ACK.
+        // Rail settlement and beneficiary credit are separate facts; no
+        // authenticated beneficiary-credit evidence exists on this path.
+        await RtgsTruthGuards.RecordEvidenceAsync(
+            SettlementEvidenceClass.TransportAck, req.Uetr, req.Amount, req.Currency,
+            "rtgs-connector-pasa", instructionHash, req.Uetr, req.Uetr, ct);
+        await RtgsTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, pasaRef!, ct);
 
         // promote VISIBLE -> DEPENDABLE (rail accepted)
         await _ledger.UpdateStateAsync(req.Uetr, ApoState.DEPENDABLE, pasaRef);
@@ -152,6 +185,35 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         // Node-desk crossing gate — funds are NOT spendable until this returns crossed=true
         var crossed = await AwaitNodeDeskCrossingAsync(req.Uetr, req.NodeDeskId, client, ct);
         var final   = crossed ? ApoState.SPENDABLE : ApoState.AVAILABLE;
+
+        // GUARD — evidence-class recording: a confirmed node-desk crossing evidences
+        // RAIL SETTLEMENT on the PASA universal rail. It is still not beneficiary
+        // credit — the destination credit leg remains outstanding.
+        if (crossed)
+        {
+            await RtgsTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.RailSettlement, req.Uetr, req.Amount, req.Currency,
+                "rtgs-connector-pasa", instructionHash, req.Uetr, req.Uetr, ct);
+        }
+
+        // GUARD — durable internal-outcome decision before the internal APO promotion
+        // (AVAILABLE or SPENDABLE) may advance the settlement workflow. Fail closed
+        // on denial: the rail accepted, but the internal promotion is refused.
+        var verdict = await RtgsTruthGuards.AuthorizeApoPromotionAsync(
+            req.Uetr, final, pasaRef ?? messageId, req.RequestingIdentity, ct);
+        if (!verdict.Allowed)
+        {
+            _log.LogWarning("PASA promotion to {State} denied for UETR {uetr}: {Code} {Detail}",
+                final, req.Uetr, verdict.Code, verdict.Detail);
+            await _events.PublishAsync("korenet-settlement-errors", "pasa.promotion.denied", new
+            {
+                uetr = req.Uetr, pasaRef, targetState = final.ToString(),
+                code = verdict.Code, detail = verdict.Detail,
+                timestampUtc = DateTime.UtcNow, retryAllowed = false
+            });
+            return new PasaSettlementResponse(req.Uetr, pasaRef!, ApoState.DEPENDABLE, crossed,
+                DateTime.UtcNow, $"Promotion to {final} denied by settlement-truth decision: {verdict.Detail}");
+        }
 
         await _ledger.UpdateStateAsync(req.Uetr, final, pasaRef);
         await _events.PublishAsync("rtgs-events",

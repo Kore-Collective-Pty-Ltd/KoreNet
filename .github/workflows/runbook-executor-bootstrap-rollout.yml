@@ -411,6 +411,8 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-platform-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-managed-db-secret-sync.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-krn-jwt-secret-rotation.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-krn-fleet-secret-rotation.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-fnb-edge-deploy.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-graph-client-secret-recovery.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-mail-sender-provision.yaml
@@ -595,6 +597,25 @@ jobs:
           test "$(kubectl auth can-i delete secret/korenet-secrets \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "no"
+          for jwt_ns in default korenet; do
+            test "$(kubectl auth can-i patch secret/korenet-secrets \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n "${jwt_ns}")" = "yes"
+            test "$(kubectl auth can-i delete secret/korenet-secrets \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n "${jwt_ns}")" = "no"
+          done
+          for jwt_target in \
+            default:banking-portal default:korenet-api default:korenet-korenet-api \
+            default:korenet-spot-commodity-exchange default:koreswiftnet default:omega777-api \
+            default:swift-gateway default:wise \
+            korenet:korenet-akskoreneet-korenet-api korenet:korenet-akskoreneet-wise \
+            korenet:korenet-api korenet:koreswiftnet korenet:licksovereign; do
+            jwt_ns="${jwt_target%%:*}"; jwt_dep="${jwt_target##*:}"
+            test "$(kubectl auth can-i patch deployments.apps/${jwt_dep} \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n "${jwt_ns}")" = "yes"
+          done
           test "$(kubectl auth can-i get deployment/crm-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
@@ -1157,8 +1178,18 @@ jobs:
           });
           NODE
 
-          curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/healthz >/tmp/public-health.json
-          curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/readyz >/tmp/public-ready.json
+          # The public ingress enforces client mTLS
+          # (nginx.ingress.kubernetes.io/auth-tls-verify-client: on, CA bundle
+          # korenet-copilot/korenet-client-mtls). Anonymous curl gets
+          # "400 No required SSL certificate was sent" - observed run
+          # 45087095002. Present the dedicated CI client cert issued by
+          # ClusterIssuer korenet-mtls-ca-g3 (cert github-actions-runbook-ci-mtls).
+          kubectl -n "${NAMESPACE}" get secret github-actions-runbook-ci-mtls -o jsonpath='{.data.tls\.crt}' | base64 -d > "${RUNNER_TEMP}/mtls-client.crt"
+          kubectl -n "${NAMESPACE}" get secret github-actions-runbook-ci-mtls -o jsonpath='{.data.tls\.key}' | base64 -d > "${RUNNER_TEMP}/mtls-client.key"
+          chmod 600 "${RUNNER_TEMP}/mtls-client.key"
+          curl -fsS --max-time 15 --cert "${RUNNER_TEMP}/mtls-client.crt" --key "${RUNNER_TEMP}/mtls-client.key" https://mcp-runbook-executor.korenet.cloud/healthz >/tmp/public-health.json
+          curl -fsS --max-time 15 --cert "${RUNNER_TEMP}/mtls-client.crt" --key "${RUNNER_TEMP}/mtls-client.key" https://mcp-runbook-executor.korenet.cloud/readyz >/tmp/public-ready.json
+          rm -f "${RUNNER_TEMP}/mtls-client.crt" "${RUNNER_TEMP}/mtls-client.key"
           cleanup
           rm -f "${DEPLOYMENT_SNAPSHOT}"
           trap - ERR EXIT

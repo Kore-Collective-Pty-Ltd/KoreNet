@@ -308,7 +308,7 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
       expect(block).toContain('directExecutionSupported: false');
     }
     const pendingIds = pendingBlock.match(/RB-[A-Z0-9-]+/g) ?? [];
-    expect([...new Set(pendingIds)]).toEqual(['RB-DC10-AUTHORITY-CUTOVER-001']);
+    expect([...new Set(pendingIds)]).toEqual(['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'RB-DC10-AUTHORITY-CUTOVER-001']);
     const cutover = parse(readFileSync(resolve(ROOT, 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'), 'utf8'));
     expect(cutover.registration).toMatchObject({
       executable: false,

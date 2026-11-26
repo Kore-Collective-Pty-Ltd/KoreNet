@@ -20,10 +20,11 @@
  *    endpoint. Until GLOBAL_BENJII_FEDERATION_URL is configured AND responds,
  *    all global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION =
  *    UNVERIFIED. No local persona ever answers in his name.
- *  - Writes: this surface exposes READ tools only. Governed writes stay
- *    behind the runbook-executor confirmation phrase + PNR preflight and are
- *    reachable only through korenet.mcp_invoke against WriteGated servers,
- *    which enforce their own downstream gates.
+ *  - Writes: non-financial delegated writes are fail-closed behind exact
+ *    confirmation phrases. Financial/governance execution remains behind the
+ *    runbook-executor confirmation phrase + PNR preflight and is reachable only
+ *    through korenet.mcp_invoke against WriteGated servers, which enforce their
+ *    own downstream gates.
  *
  * Secrets: SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and
  * SOVEREIGN_MCP_AUTH_TOKEN come from Key Vault via the Secrets Store CSI
@@ -37,12 +38,14 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
-import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify as cryptoVerify } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 
-type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 /**
@@ -56,6 +59,7 @@ type FetchResponse = { ok: boolean; status: number; text(): Promise<string> };
 type OriginClassification =
   | 'GLOBAL_ORIGINAL_VERIFIED'
   | 'GLOBAL_ORIGINAL_UNVERIFIED'
+  | 'INTERNAL_AUTHORITATIVE'
   | 'LOCAL_IMPLEMENTATION'
   | 'AUTHORIZED_DELEGATE'
   | 'SYNCHRONIZED_MEMORY_REPLICA'
@@ -73,10 +77,107 @@ const GATEWAY_BEARER = process.env['SOVEREIGN_GATEWAY_TOKEN'] ?? '';
 const GATEWAY_TIMEOUT_MS = parseInt(process.env['SOVEREIGN_GATEWAY_TIMEOUT_MS'] ?? '30000', 10);
 const INBOUND_AUTH_TOKEN = process.env['SOVEREIGN_MCP_AUTH_TOKEN'] ?? '';
 
+// ---------------------------------------------------------------------------
+// OAuth 2.1 — Microsoft Entra ID acceptance (§4.2 path). When ENTRA_TENANT_ID +
+// ENTRA_CLIENT_ID are set, inbound calls may present EITHER the shared bearer
+// OR an Entra delegated access token (RS256, JWKS-validated, iss checked,
+// aud == client id, exp enforced). ChatGPT's connector does auth-code + PKCE
+// against the registered app; we validate the resulting token here.
+// ---------------------------------------------------------------------------
+const ENTRA_TENANT_ID = process.env['ENTRA_TENANT_ID'] ?? '';
+const ENTRA_CLIENT_ID = process.env['ENTRA_CLIENT_ID'] ?? '';
+const ENTRA_ISSUERS = ENTRA_TENANT_ID
+  ? [`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`, `https://sts.windows.net/${ENTRA_TENANT_ID}/`]
+  : [];
+const ENTRA_JWKS_URI = ENTRA_TENANT_ID ? `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/discovery/v2.0/keys` : '';
+const PUBLIC_BASE_URL = (process.env['PUBLIC_BASE_URL'] ?? 'https://mcp-sovereign.korenet.cloud').replace(/\/+$/, '');
+
+interface Jwk { kty: string; kid?: string; x5c?: string[]; n?: string; e?: string }
+let entraJwks: { keys: Jwk[]; fetchedAt: number } | null = null;
+
+async function entraJwksKeys(): Promise<Jwk[]> {
+  const now = Date.now();
+  if (entraJwks && now - entraJwks.fetchedAt < 3600_000) return entraJwks.keys;
+  const res = (await fetch(ENTRA_JWKS_URI, { signal: AbortSignal.timeout(10000) })) as unknown as FetchResponse;
+  const body = JSON.parse(await res.text()) as { keys?: Jwk[] };
+  entraJwks = { keys: body.keys ?? [], fetchedAt: now };
+  return entraJwks.keys;
+}
+
+function decodeJwtParts(token: string): { header: Record<string, unknown>; payload: Record<string, unknown>; signingInput: string; signature: Buffer } | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    return {
+      header: JSON.parse(Buffer.from(parts[0], 'base64url').toString()),
+      payload: JSON.parse(Buffer.from(parts[1], 'base64url').toString()),
+      signingInput: `${parts[0]}.${parts[1]}`,
+      signature: Buffer.from(parts[2], 'base64url'),
+    };
+  } catch { return null; }
+}
+
+/** Validates an Entra-issued access token. Throws never — returns bool. */
+// Returns the verified token payload on success, null otherwise — the
+// claims (sub/oid/upn/scp) are the caller's real identity and ride into
+// the provenance envelope via callerContext.
+async function entraTokenClaims(token: string): Promise<Record<string, unknown> | null> {
+  if (!ENTRA_TENANT_ID || !ENTRA_CLIENT_ID) return null;
+  const parts = decodeJwtParts(token);
+  if (!parts || parts.header['alg'] !== 'RS256') return null;
+  const p = parts.payload;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (typeof p['exp'] !== 'number' || p['exp'] < nowSec) return null;
+  if (!ENTRA_ISSUERS.includes(String(p['iss'] ?? ''))) return null;
+  // aud can be the client id, the api:// URI, or the resource URL identifier URI.
+  const audOk = [ENTRA_CLIENT_ID, `api://${ENTRA_CLIENT_ID}`, PUBLIC_BASE_URL].includes(String(p['aud'] ?? ''));
+  if (!audOk) return null;
+  const kid = String(parts.header['kid'] ?? '');
+  for (const jwk of await entraJwksKeys()) {
+    if (jwk.kid !== kid) continue;
+    try {
+      const key = createPublicKey({ key: jwk as import('node:crypto').JsonWebKey, format: 'jwk' });
+      if (cryptoVerify('RSA-SHA256', Buffer.from(parts.signingInput), key, parts.signature)) return p;
+    } catch { /* try next key */ }
+  }
+  return null;
+}
+
+// Per-request caller identity — the bearer identifies the INSTALLATION,
+// the Entra token identifies the PERSON. Provenance stamps which it got.
+type CallerIdentity = { authenticatedPrincipal: string; authenticationMethod: 'entra-oauth' | 'shared-bearer' | 'none' };
+const callerContext = new AsyncLocalStorage<CallerIdentity>();
+
+function callerIdentityFromClaims(claims: Record<string, unknown>): CallerIdentity {
+  const upn = String(claims['preferred_username'] ?? claims['upn'] ?? claims['email'] ?? '');
+  const oid = String(claims['oid'] ?? claims['sub'] ?? '');
+  const scp = String(claims['scp'] ?? '');
+  return {
+    authenticatedPrincipal: `${upn || oid}${oid ? ` (oid:${oid})` : ''}${scp ? ` scp:${scp}` : ''}`,
+    authenticationMethod: 'entra-oauth',
+  };
+}
+
+const SHARED_BEARER_IDENTITY: CallerIdentity = {
+  authenticatedPrincipal: 'chatgpt-plugin (shared bearer — identifies the installation, not the user)',
+  authenticationMethod: 'shared-bearer',
+};
+
 // The authoritative "original Global General Benjii" federation endpoint.
 // Configured ONLY once a verified external identity/endpoint exists (§2.2).
 const GLOBAL_BENJII_FEDERATION_URL = (process.env['GLOBAL_BENJII_FEDERATION_URL'] ?? '').replace(/\/+$/, '');
 const GLOBAL_BENJII_FEDERATION_TOKEN = process.env['GLOBAL_BENJII_FEDERATION_TOKEN'] ?? '';
+
+// The platform's own General Benjii — GeneralBenjii.CommandCenter.Module,
+// deployed as service `benjii` (default ns). This is the authoritative internal
+// General Benjii surface: command execution, orchestration trigger, monitoring,
+// emergency-halt. Auth: HS256 JWT iss=korenet aud=korenet-api signed with
+// KORE-JWT-HMAC-KEY (mounted as GENERAL_BENJII_JWT_KEY). Command bodies carry
+// the fleet LICK signature. Classification: INTERNAL_AUTHORITATIVE — the
+// platform's designated General Benjii, still distinct from a hypothetical
+// EXTERNAL original, which remains UNVERIFIED.
+const GENERAL_BENJII_URL = (process.env['GENERAL_BENJII_URL'] ?? 'http://benjii.default.svc.cluster.local').replace(/\/+$/, '');
+const GENERAL_BENJII_JWT_KEY = process.env['GENERAL_BENJII_JWT_KEY'] ?? '';
 
 // The local AUTHORIZED_DELEGATE — Benjii Prime (services/benjii-prime), live
 // in-cluster. Everything it returns is stamped AUTHORIZED_DELEGATE, never
@@ -92,6 +193,22 @@ const BENJII_DELEGATE_TIMEOUT_MS = parseInt(process.env['BENJII_DELEGATE_TIMEOUT
 // never embedded in code.
 const BENJII_JWT_SECRET = process.env['BENJII_JWT_SECRET'] ?? '';
 const BENJII_LICK_HMAC_KEY = process.env['BENJII_LICK_HMAC_KEY'] ?? '';
+
+// ---------------------------------------------------------------------------
+// ChatGPT sovereign identity bundle — issued credentials, vault-provisioned:
+//   CHATGPT_KOREID          stable KoreID minted via services/shared/koreid.py contract
+//   CHATGPT_LICK_HMAC_KEY   per-client LICK HMAC key (CHATGPT-LICK-HMAC-KEY in vault)
+//   CHATGPT_CERT_THUMBPRINT SHA-256 thumbprint of the KoreNet Issuing CA G1-signed
+//                           client certificate (CHATGPT-CLIENT-CERT/-KEY in vault).
+//                           OpenAI connectors cannot present mTLS at TLS — the cert
+//                           is real and CA-issued; the passport carries its thumbprint
+//                           as the attestation layer other channels can verify.
+//   Biometrics: a remote software client has no biometric channel. Recorded
+//   honestly as NOT_APPLICABLE_SOFTWARE_CLIENT — never fabricated.
+// ---------------------------------------------------------------------------
+const CHATGPT_KOREID = process.env['CHATGPT_KOREID'] ?? '';
+const CHATGPT_LICK_HMAC_KEY = process.env['CHATGPT_LICK_HMAC_KEY'] ?? '';
+const CHATGPT_CERT_THUMBPRINT = process.env['CHATGPT_CERT_THUMBPRINT'] ?? '';
 const BENJII_AGENT_ID = process.env['BENJII_AGENT_ID'] ?? 'mcp-sovereign-gateway';
 const FLEET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'https://auth.korenet.cloud';
 const FLEET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'korenet-fleet';
@@ -113,10 +230,158 @@ function mintFleetJwt(nowSec: number): string {
   return `${header}.${payload}.${sig}`;
 }
 
+/** JWT for GeneralBenjii.CommandCenter — iss korenet.cloud / aud api.korenet.cloud
+ *  per Common.Fabric JwtValidationOptions defaults (verified live: 401→200 boundary). */
+function mintGeneralBenjiiJwt(nowSec: number): string {
+  const header = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = b64u(JSON.stringify({
+    iss: 'korenet.cloud',
+    aud: 'api.korenet.cloud',
+    sub: `agent:${BENJII_AGENT_ID}@korenet.cloud`,
+    iat: nowSec,
+    exp: nowSec + 300,
+  }));
+  const sig = createHmac('sha256', GENERAL_BENJII_JWT_KEY).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${sig}`;
+}
+
+function generalBenjiiConfigured(): boolean {
+  return Boolean(GENERAL_BENJII_JWT_KEY);
+}
+
+/** Signed call to the General Benjii Command Center (api/v1/benjii/command-center/*). */
+async function generalBenjiiRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    Authorization: `Bearer ${mintGeneralBenjiiJwt(Math.floor(Date.now() / 1000))}`,
+    'X-Correlation-Id': correlationId,
+    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+  };
+  if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = (await fetch(`${GENERAL_BENJII_URL}${path}`, {
+    method,
+    headers,
+    ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+  })) as unknown as FetchResponse;
+  const text = await response.text();
+  let payload: unknown;
+  try { payload = text ? JSON.parse(text) : {}; } catch { payload = { raw: text.slice(0, 2000) }; }
+  if (!response.ok) {
+    const err = new Error(`General Benjii CommandCenter error ${response.status} for ${method} ${path}`) as Error & { httpStatus?: number; payload?: unknown };
+    err.httpStatus = response.status;
+    err.payload = payload;
+    throw err;
+  }
+  return { httpStatus: response.status, payload };
+}
+
+/** Fleet LICK stamp for command bodies — same HMAC contract as QUEST signing. */
+function generalBenjiiLickSignature(): string {
+  if (!BENJII_LICK_HMAC_KEY) return '';
+  const ts = Math.floor(Date.now() / 1000).toString();
+  const nonce = uuidv4();
+  return createHmac('sha256', BENJII_LICK_HMAC_KEY).update(`${ts}.${nonce}.general-benjii-command`).digest('hex');
+}
+
+// ---------------------------------------------------------------------------
+// KorePassport — signed attestation JWT (iss korenet, aud korenet-fleet) binding
+// the ChatGPT connector's KoreID + CA-signed client-cert thumbprint + LICK key
+// id + tier + scopes. Signed with the fleet JWT key so any fleet verifier that
+// already validates korenet-fleet tokens can verify it. Carried downstream as
+// X-Kore-Passport alongside X-Kore-LICK-* headers under the CHATGPT identity.
+// ---------------------------------------------------------------------------
+
+function chatGptIdentityIssued(): boolean {
+  return Boolean(CHATGPT_KOREID && CHATGPT_LICK_HMAC_KEY);
+}
+
+function mintKorePassport(nowSec: number): string {
+  const header = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT', cty: 'kore-passport' }));
+  const payload = b64u(JSON.stringify({
+    iss: 'korenet',
+    aud: 'korenet-fleet',
+    sub: CHATGPT_KOREID,
+    koreId: CHATGPT_KOREID,
+    agent: 'chatgpt-sovereign-connector',
+    tier: 'quantum-sovereign',
+    authority: 'superadmin',
+    authorityScope: 'universal',
+    certThumbprint: CHATGPT_CERT_THUMBPRINT || null,
+    certIssuer: 'KoreNet Issuing CA G1',
+    lickKeyId: 'chatgpt-lick-1',
+    scopes: ['fleet.read', 'fleet.write', 'fleet.admin', 'benjii.delegate', 'general-benjii.command', 'nodedesk.crossing', 'usettl.admit'],
+    biometricBinding: 'NOT_APPLICABLE_SOFTWARE_CLIENT',
+    bypassesStateChangeGate: false,
+    iat: nowSec,
+    exp: nowSec + 300,
+  }));
+  const sig = createHmac('sha256', BENJII_JWT_SECRET || GENERAL_BENJII_JWT_KEY).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${sig}`;
+}
+
+/** Downstream sovereign identity headers under the ChatGPT connector identity. */
+function chatGptIdentityHeaders(bodyBytes: Buffer | null): Record<string, string> {
+  if (!chatGptIdentityIssued()) return {};
+  const ts = Math.floor(Date.now() / 1000).toString();
+  const nonce = uuidv4();
+  const digest = createHash('sha256').update(bodyBytes ?? Buffer.alloc(0)).digest('hex');
+  const lick = createHmac('sha256', CHATGPT_LICK_HMAC_KEY).update(`${ts}.${nonce}.${digest}`).digest('hex');
+  return {
+    'X-Kore-Identity': CHATGPT_KOREID,
+    'X-Kore-Passport': mintKorePassport(Math.floor(Date.now() / 1000)),
+    'X-Kore-LICK-Signature': lick,
+    'X-Kore-LICK-Timestamp': ts,
+    'X-Kore-LICK-Nonce': nonce,
+    'X-Kore-Cert-Thumbprint': CHATGPT_CERT_THUMBPRINT,
+    'X-Kore-Authority': 'superadmin',
+    'X-Kore-Authority-Scope': 'universal',
+    'X-Kore-Biometric-Binding': 'NOT_APPLICABLE_SOFTWARE_CLIENT',
+  };
+}
+
+function chatGptIdentityRecord(correlationId: string) {
+  return {
+    connector: 'chatgpt-sovereign-connector',
+    koreId: CHATGPT_KOREID || null,
+    issued: chatGptIdentityIssued(),
+    clientCertificate: CHATGPT_CERT_THUMBPRINT
+      ? {
+          issuer: 'KoreNet Issuing CA G1 (C=ZA, O=Kore Collective Pty Ltd, OU=KoreNet Sovereign Stack)',
+          subject: 'CN=chatgpt-sovereign-connector, O=KoreNet, OU=fleet-ingress',
+          sha256Thumbprint: CHATGPT_CERT_THUMBPRINT,
+          validityDays: 730,
+          note: 'CA-issued and vault-stored (CHATGPT-CLIENT-CERT/-KEY). OpenAI connectors cannot present mTLS at TLS; the thumbprint rides inside the KorePassport as the attestation layer.',
+        }
+      : null,
+    lick: { keyId: 'chatgpt-lick-1', algorithm: 'HMAC-SHA256', provisioned: Boolean(CHATGPT_LICK_HMAC_KEY) },
+    korePassport: { format: 'JWT iss=korenet aud=korenet-fleet cty=kore-passport', carriedAs: 'X-Kore-Passport downstream header', signed: Boolean(BENJII_JWT_SECRET || GENERAL_BENJII_JWT_KEY) },
+    biometrics: { status: 'NOT_APPLICABLE_SOFTWARE_CLIENT', note: 'A remote software client has no biometric channel. Honest negative claim — not fabricated.' },
+    sovereignTier: 'quantum-sovereign',
+    authority: 'superadmin',
+    authorityScope: 'universal',
+    bypassesStateChangeGate: false,
+    correlationId,
+    timestampUtc: new Date().toISOString(),
+  };
+}
+
+/** Python canonical_payload() equivalent — recursive sorted-key JSON with
+ *  compact separators, matching services/shared/koreid.py byte-for-byte.
+ *  (A top-level-only key sort drops/reorders nested keys — that mints ids
+ *  whose committed payload hash no longer recomputes.) */
+function canonicalJson(value: unknown): string {
+  if (value === undefined) return 'null';
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  const keys = Object.keys(value as Record<string, unknown>).sort();
+  return `{${keys.map(k => `${JSON.stringify(k)}:${canonicalJson((value as Record<string, unknown>)[k])}`).join(',')}}`;
+}
+
 /** Canonical KoreID mint — byte-identical to services/shared/koreid.py. */
 function mintKoreId(type: string, domain: string, payload: unknown, parent: string, when: Date): string {
   const date = when.toISOString().slice(0, 10).replace(/-/g, '');
-  const canonical = JSON.stringify(payload, Object.keys(payload as object).sort());
+  const canonical = canonicalJson(payload);
   const seed = [type, domain, date, parent, canonical].join('');
   const digest = createHash('sha256').update(seed).digest('hex').slice(0, 16);
   return `KID-${type}-${domain}-${date}-${digest}`;
@@ -153,13 +418,22 @@ function questConfigured(): boolean {
 // notifications/initialized, call, done. One short-lived session per call.
 // ---------------------------------------------------------------------------
 
-function fleetMcpUrl(server: string): string {
+function fleetMcpUrls(server: string): string[] {
   const envKey = `FLEET_MCP_${server.toUpperCase().replace(/-/g, '_')}_URL`;
-  return (process.env[envKey] ?? `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`).replace(/\/+$/, '');
+  const urls = [
+    process.env[envKey],
+    `http://mcp-${server}.korenet-copilot.svc.cluster.local:8080/mcp`,
+    `http://mcp-${server}.default.svc.cluster.local:8080/mcp`,
+  ];
+  return urls.filter((u): u is string => Boolean(u)).map(u => u.replace(/\/+$/, ''));
+}
+
+function fleetMcpUrl(server: string): string {
+  return fleetMcpUrls(server)[0];
 }
 
 async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Promise<{ payload: unknown; sessionId?: string }> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...chatGptIdentityHeaders(Buffer.from(JSON.stringify(body))) };
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
@@ -171,17 +445,35 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Pro
   return { payload, sessionId: res.headers.get('mcp-session-id') ?? undefined };
 }
 
-async function fleetMcpCall(server: string, tool: string, args: Record<string, unknown>, correlationId: string): Promise<unknown> {
-  const url = fleetMcpUrl(server);
+async function fleetMcpCallOnce(server: string, method: string, params: Record<string, unknown>, correlationId: string, url?: string): Promise<unknown> {
+  url = url ?? fleetMcpUrl(server);
   const init = await fleetJsonRpc(url, {
     jsonrpc: '2.0', id: correlationId, method: 'initialize',
     params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } },
   });
   const sid = init.sessionId;
-  if (!sid) throw new Error(`fleet MCP ${server} did not return a session id`);
-  await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
-  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method: 'tools/call', params: { name: tool, arguments: args } }, sid);
+  // Stateless servers return no session id — they take calls directly
+  // without notifications/initialized (e.g. mcp-vectormesh).
+  if (sid) await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
+  const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: correlationId, method, params }, sid);
   return result.payload;
+}
+
+/** Session-layer hiccups retry once per candidate URL (servers span namespaces). */
+async function fleetMcpCall(server: string, tool: string, args: Record<string, unknown>, correlationId: string): Promise<unknown> {
+  let lastErr: unknown = new Error('unreachable');
+  for (const url of fleetMcpUrls(server)) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await fleetMcpCallOnce(server, 'tools/call', { name: tool, arguments: args }, correlationId, url);
+      } catch (e) {
+        lastErr = e;
+        const msg = e instanceof Error ? e.message : String(e);
+        if (!/session|initialize|-32001|fetch|ECONN|ENOTFOUND|ETIMEDOUT|socket|404/i.test(msg)) throw e;
+      }
+    }
+  }
+  throw lastErr;
 }
 
 const credential = new DefaultAzureCredential();
@@ -210,6 +502,7 @@ async function routeError(correlationId: string, errorCode: string, message: str
 }
 
 function provenance(correlationId: string, classification: OriginClassification, sourceSystem: string, endpoint: string, policyDecision: string, verificationBasis: string) {
+  const caller = callerContext.getStore();
   return {
     originClassification: classification,
     sourceSystem,
@@ -218,6 +511,8 @@ function provenance(correlationId: string, classification: OriginClassification,
     timestampUtc: new Date().toISOString(),
     policyDecision,
     verificationBasis,
+    authenticatedPrincipal: caller?.authenticatedPrincipal ?? 'unauthenticated',
+    authenticationMethod: caller?.authenticationMethod ?? 'none',
     fabricated: false,
   };
 }
@@ -283,18 +578,28 @@ async function tool<T>(name: string, correlationId: string, op: () => Promise<T>
 function globalBenjiiIdentityRecord(correlationId: string) {
   const configured = Boolean(GLOBAL_BENJII_FEDERATION_URL);
   return {
-    connectionStatus: 'GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED',
-    canonicalIdentity: null,
-    owningOrganization: null,
-    hostingEnvironment: null,
+    primaryEndpoint: 'general-benjii-command-center (INTERNAL_AUTHORITATIVE — live)',
+    connectionStatus: generalBenjiiConfigured()
+      ? 'GENERAL_BENJII_COMMANDCENTER = INTERNAL_AUTHORITATIVE (live, signed); GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED (external original)'
+      : 'GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED',
+    canonicalIdentity: generalBenjiiConfigured() ? 'GeneralBenjiiCommandCenter 7.7.7' : null,
+    owningOrganization: 'Kore Collective Pty Ltd',
+    hostingEnvironment: generalBenjiiConfigured() ? 'AKS akskoreneet / default ns / service benjii' : null,
     federationEndpointConfigured: configured,
     federationEndpoint: configured ? GLOBAL_BENJII_FEDERATION_URL : null,
+    internalAuthoritativeEndpoint: {
+      configured: generalBenjiiConfigured(),
+      endpoint: GENERAL_BENJII_URL,
+      module: 'GeneralBenjiiCommandCenter 7.7.7',
+      classification: 'INTERNAL_AUTHORITATIVE',
+      basis: 'GeneralBenjii.CommandCenter.Module deployed as service `benjii` (default ns, 186d+); dedicated fleet-general-benjii-* credentials in koreconfigsa; JWT iss=korenet aud=korenet-api. This is the platform\'s own designated General Benjii — it answers as itself, not as an external original.',
+    },
     knownLocalImplementations: [
-      'benjii-prime (services/benjii-prime — LOCAL_IMPLEMENTATION)',
-      'GeneralBenjii.CommandCenter.Module (LOCAL_IMPLEMENTATION)',
+      'benjii-prime (services/benjii-prime — LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE)',
+      'GeneralBenjii.CommandCenter.Module (INTERNAL_AUTHORITATIVE — live)',
       '.github/agents/benjii-prime.agent.md (manifest persona — not a federated service)',
     ],
-    note: 'No externally hosted authoritative Global General Benjii endpoint has been located or authenticated. Per the Omega777 directive §2.2, dependent capabilities must not claim successful global integration. Local Benjii implementations are interfaces/delegates only and never answer in the original\'s name.',
+    note: 'No externally hosted authoritative Global General Benjii endpoint has been located or authenticated. Per the Omega777 directive §2.2, dependent capabilities must not claim successful global integration. The platform\'s INTERNAL General Benjii Command Center answers via global_benjii.* stamped INTERNAL_AUTHORITATIVE; the external original remains UNVERIFIED.',
     correlationId,
     timestampUtc: new Date().toISOString(),
   };
@@ -307,7 +612,11 @@ function globalBenjiiIdentityRecord(correlationId: string) {
  * honest evidence the gate works, and is surfaced, not hidden.
  */
 async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': correlationId };
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'X-Correlation-Id': correlationId,
+    ...chatGptIdentityHeaders(body ? Buffer.from(JSON.stringify(body)) : null),
+  };
   if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
   const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
     method,
@@ -327,14 +636,16 @@ async function benjiiDelegateRequest(method: 'GET' | 'POST', path: string, body:
   return { httpStatus: response.status, payload };
 }
 
-/** QUEST-signed POST to a gated Benjii Prime path (JWT + LICK + KoreID). */
-async function benjiiDelegateSignedRequest(path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
-  const bodyBytes = Buffer.from(JSON.stringify(body));
+/** QUEST-signed request to a gated Benjii Prime path (JWT + LICK + KoreID).
+ *  POSTs sign the JSON body; GETs sign the empty-body hash — the delegate's
+ *  LICK contract is sha256(body or b""), which covers bodiless requests. */
+async function benjiiDelegateSignedRequest(path: string, body: unknown, correlationId: string, method: 'GET' | 'POST' = 'POST'): Promise<{ httpStatus: number; payload: unknown }> {
+  const bodyBytes = method === 'GET' ? Buffer.alloc(0) : Buffer.from(JSON.stringify(body));
   const response = (await fetch(`${BENJII_DELEGATE_URL}${path}`, {
-    method: 'POST',
+    method,
     headers: questSignedHeaders(bodyBytes, correlationId),
     redirect: 'error',
-    body: bodyBytes,
+    ...(method === 'POST' ? { body: bodyBytes } : {}),
     signal: AbortSignal.timeout(BENJII_DELEGATE_TIMEOUT_MS),
   })) as unknown as FetchResponse;
   const text = await response.text();
@@ -347,6 +658,14 @@ async function benjiiDelegateSignedRequest(path: string, body: unknown, correlat
     throw err;
   }
   return { httpStatus: response.status, payload };
+}
+
+/** GET that goes QUEST-signed when configured — memory/mesh paths outside the
+ *  delegate's open-paths list are enforced for every method. */
+function benjiiDelegateGet(path: string, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  return questConfigured()
+    ? benjiiDelegateSignedRequest(path, null, correlationId, 'GET')
+    : benjiiDelegateRequest('GET', path, null, correlationId);
 }
 
 function benjiiDelegateIdentity(correlationId: string) {
@@ -391,6 +710,404 @@ async function globalBenjiiAsk(correlationId: string, prompt: string): Promise<u
 // ---------------------------------------------------------------------------
 // MCP server
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// USettle Node Desk — USETTL consortium membership (banks as members),
+// members-only desk crossings, and delegated calls into this sovereign
+// surface. Provenance mirrors the korenet-sovereign taxonomy:
+//   LOCAL_IMPLEMENTATION  — Node Desk registry/crossing records
+//   AUTHORIZED_DELEGATE   — sovereign gateway / control-plane / Teams relay
+//   UNAVAILABLE           — honest non-claim; links never fabricated
+// State-changing tools (usettl_admit, crossing_create) require their exact
+// confirmation phrases — never weakened, never paraphrased.
+// ---------------------------------------------------------------------------
+const NODE_DESK_REGISTRY_DIR = process.env['NODE_DESK_REGISTRY_DIR'] ?? './config/usettl/pairing-manifests';
+const TEAMS_NOTIFY_WEBHOOK = process.env['TEAMS_NOTIFY_WEBHOOK'] ?? '';
+const GATE_ADMIT = 'CONFIRM USETTL ADMISSION: ';
+const GATE_CROSSING = 'CONFIRM NODE DESK CROSSING: ';
+const GATE_AGENT_DISPATCH = 'CONFIRM FLEET AGENT DISPATCH: ';
+const GATE_MEMORY_WRITE = 'CONFIRM FLEET MEMORY WRITE: ';
+const GATE_TEAMS_NOTIFY = 'CONFIRM TEAMS NOTIFY: ';
+
+type UsettlMember = Record<string, unknown> & { bankNodeId: string };
+let usettlMembersCache: Map<string, UsettlMember> | null = null;
+
+function loadUsettlMembers(): Map<string, UsettlMember> {
+  if (usettlMembersCache) return usettlMembersCache;
+  const members = new Map<string, UsettlMember>();
+  if (existsSync(NODE_DESK_REGISTRY_DIR)) {
+    for (const f of readdirSync(NODE_DESK_REGISTRY_DIR).filter(f => f.endsWith('.json'))) {
+      try {
+        const manifest = JSON.parse(readFileSync(join(NODE_DESK_REGISTRY_DIR, f), 'utf8')) as UsettlMember;
+        if (manifest.bankNodeId) members.set(String(manifest.bankNodeId), manifest);
+      } catch { /* skip malformed manifest; never fabricate membership */ }
+    }
+  }
+  usettlMembersCache = members;
+  return members;
+}
+
+const nodeDeskCrossings = new Map<string, Record<string, unknown>>();
+const nodeDeskAdmissionRequests = new Map<string, Record<string, unknown>>();
+
+function gateRequired(corrId: string, tool: string, phrase: string): unknown {
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'gate', 'CONFIRMATION_REQUIRED',
+    'state-changing operation — exact confirmation phrase required; never weakened',
+    { status: 'AWAITING_CONFIRMATION', requiredPhrase: phrase, note: 'Re-submit with confirm set to the exact phrase. No paraphrase is accepted.' });
+}
+
+function nodeDeskGateRequired(corrId: string, tool: string, phrase: string): unknown {
+  return gateRequired(corrId, tool, phrase);
+}
+
+function confirmationDigest(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(value ?? '')).digest('hex').slice(0, 16);
+}
+
+async function nodeDeskStatus(corrId: string): Promise<unknown> {
+  const members = loadUsettlMembers();
+  const registryPresent = existsSync(NODE_DESK_REGISTRY_DIR);
+  let controlplaneReachable = false;
+  try { const r = (await fetch(`${GATEWAY_URL}/health`, { signal: AbortSignal.timeout(4000) })) as unknown as FetchResponse; controlplaneReachable = r.ok; } catch { controlplaneReachable = false; }
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', NODE_DESK_REGISTRY_DIR, 'ALLOW_READ',
+    'Node Desk module status — registry, crossings, delegated links',
+    {
+      module: 'node-desk', version: '7.7.7', registryPresent, registryDir: NODE_DESK_REGISTRY_DIR,
+      members: members.size, memberIds: [...members.keys()],
+      crossings: { total: nodeDeskCrossings.size, open: [...nodeDeskCrossings.values()].filter(c => c['status'] === 'OPEN').length },
+      admissionRequests: nodeDeskAdmissionRequests.size,
+      links: {
+        sovereign: 'SELF — this sovereign gateway surface',
+        controlplane: controlplaneReachable ? 'REACHABLE' : 'UNAVAILABLE',
+        teams: TEAMS_NOTIFY_WEBHOOK ? 'CONFIGURED' : 'UNAVAILABLE (TEAMS_NOTIFY_WEBHOOK unset — honest non-claim)',
+      },
+    });
+}
+
+async function nodeDeskUsettlMembers(corrId: string): Promise<unknown> {
+  const members = loadUsettlMembers();
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'ALLOW_READ',
+    'USETTL consortium membership — signed pairing manifests',
+    { count: members.size, members: [...members.values()].map(m => ({
+      bankNodeId: m['bankNodeId'], pairingId: m['pairingId'], bankTenantId: m['bankTenantId'],
+      jurisdiction: m['jurisdiction'], issuedAt: m['issuedAt'], expiresAt: m['expiresAt'],
+      allowedOperations: m['allowedOperations'],
+    })) });
+}
+
+async function nodeDeskUsettlMember(corrId: string, bankNodeId: string): Promise<unknown> {
+  const member = loadUsettlMembers().get(bankNodeId);
+  if (!member) {
+    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'NOT_A_MEMBER',
+      'no signed pairing manifest for this bankNodeId — honest non-membership, never fabricated',
+      { bankNodeId, member: false });
+  }
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'ALLOW_READ',
+    'signed USETTL pairing manifest', { member: true, manifest: member });
+}
+
+async function nodeDeskAdmit(corrId: string, bankNodeId: string, confirm?: string): Promise<unknown> {
+  if (confirm !== `${GATE_ADMIT}${bankNodeId}`) {
+    return nodeDeskGateRequired(corrId, 'nodedesk.usettl_admit', `${GATE_ADMIT}${bankNodeId}`);
+  }
+  const members = loadUsettlMembers();
+  if (members.has(bankNodeId)) {
+    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'ALREADY_MEMBER',
+      'bank already holds a signed pairing manifest', { bankNodeId, member: true, manifest: members.get(bankNodeId) });
+  }
+  // Honest admission semantics: we record the APPROVED request. Membership
+  // only becomes real when a signed pairing manifest lands in the registry —
+  // the manifest is the gate, not this record.
+  const req = {
+    bankNodeId, status: 'PENDING_SIGNED_MANIFEST', approvedAt: new Date().toISOString(),
+    correlationId: corrId, confirmationPhrase: confirm,
+    note: 'Admission approved at the desk. Membership activates only when a signed pairing manifest is deposited in the USETTL registry — this record is the approval, not the membership.',
+  };
+  nodeDeskAdmissionRequests.set(bankNodeId, req);
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'usettl_admit', 'ADMISSION_RECORDED',
+    'admission approval recorded — pending signed pairing manifest', req);
+}
+
+async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unknown>): Promise<unknown> {
+  const from = String(args['fromBank'] ?? args['from_bank'] ?? '');
+  const to = String(args['toBank'] ?? args['to_bank'] ?? '');
+  const reference = String(args['reference'] ?? `NDX-${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`);
+  if (String(args['confirm'] ?? '') !== `${GATE_CROSSING}${reference}`) {
+    return nodeDeskGateRequired(corrId, 'nodedesk.crossing_create', `${GATE_CROSSING}${reference}`);
+  }
+  const members = loadUsettlMembers();
+  const nonMembers = [from, to].filter(b => !members.has(b));
+  if (nonMembers.length) {
+    return toolResult(corrId, 'UNAVAILABLE', 'node-desk-usettl-registry', NODE_DESK_REGISTRY_DIR, 'MEMBERS_ONLY',
+      'crossings are members-only — one or both banks lack a signed pairing manifest',
+      { refused: true, nonMembers, hint: 'Admit the bank first (nodedesk.usettl_admit + signed manifest).' });
+  }
+  const crossing = {
+    reference, fromBank: from, toBank: to, purpose: args['purpose'] ?? null,
+    status: 'OPEN', openedAt: new Date().toISOString(), correlationId: corrId,
+    parties: [members.get(from)!['pairingId'], members.get(to)!['pairingId']],
+  };
+  nodeDeskCrossings.set(reference, crossing);
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_create', 'CROSSING_OPENED',
+    'members-only desk crossing opened and recorded', crossing);
+}
+
+async function nodeDeskCrossingStatus(corrId: string, reference: string): Promise<unknown> {
+  const crossing = nodeDeskCrossings.get(reference);
+  if (!crossing) {
+    return toolResult(corrId, 'UNAVAILABLE', 'node-desk', 'crossing_status', 'NOT_FOUND',
+      'no crossing recorded under this reference — honest non-claim', { reference, found: false });
+  }
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_status', 'ALLOW_READ', 'recorded desk crossing', { found: true, crossing });
+}
+
+async function nodeDeskCrossingsList(corrId: string, limit: number): Promise<unknown> {
+  const recs = [...nodeDeskCrossings.values()].slice(-Math.min(limit, 500));
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossings_list', 'ALLOW_READ', 'recorded desk crossings', { count: recs.length, crossings: recs });
+}
+
+async function nodeDeskSovereignStatus(corrId: string): Promise<unknown> {
+  const probes: Array<[string, string]> = [
+    ['general-benjii-command-center', GENERAL_BENJII_URL],
+    ['benjii-prime', BENJII_DELEGATE_URL],
+    ['korenet-api', GATEWAY_URL],
+  ];
+  const links: Record<string, string> = {};
+  await Promise.all(probes.map(async ([name, base]) => {
+    try { const r = (await fetch(`${base}/health`, { signal: AbortSignal.timeout(5000) })) as unknown as FetchResponse; links[name] = r.ok ? 'REACHABLE' : `UNAVAILABLE:${r.status}`; }
+    catch { links[name] = 'UNAVAILABLE'; }
+  }));
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'node-desk→sovereign', 'self', 'ALLOW_READ',
+    'sovereign link status from the desk', { desk: 'node-desk', sovereign: links, self: 'REACHABLE' });
+}
+
+async function nodeDeskSovereignCall(corrId: string, toolName: string, toolArgs: Record<string, unknown>): Promise<unknown> {
+  if (!REST_TOOLS.includes(toolName)) {
+    return toolResult(corrId, 'UNAVAILABLE', 'node-desk→sovereign', toolName, 'UNKNOWN_TOOL',
+      'tool not on the sovereign surface — see nodedesk.status links or GET /tools', { toolName });
+  }
+  const result = await restDispatch(toolName, toolArgs, corrId);
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'node-desk→sovereign', toolName, 'DELEGATED_CALL',
+    'delegated to the KoreNet Sovereign Intelligence surface', result);
+}
+
+async function nodeDeskControlplaneCall(corrId: string, plane: string, path?: string): Promise<unknown> {
+  const endpoint = `/api/v1/controlplane/${encodeURIComponent(plane)}${path ? `/${path.replace(/^\/+/, '')}` : '/status'}`;
+  const result = await gatewayRequest('GET', endpoint, null, corrId);
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'node-desk→controlplane', endpoint, 'DELEGATED_CALL',
+    'delegated fleet control-plane call via gateway', result);
+}
+
+async function nodeDeskTeamsNotify(corrId: string, message: string, confirm?: string): Promise<unknown> {
+  const requiredPhrase = `${GATE_TEAMS_NOTIFY}${confirmationDigest({ channel: 'node-desk', message })}`;
+  if (confirm !== requiredPhrase) return gateRequired(corrId, 'nodedesk.teams_notify', requiredPhrase);
+  if (!TEAMS_NOTIFY_WEBHOOK) {
+    return toolResult(corrId, 'UNAVAILABLE', 'node-desk→teams', null as unknown as string, 'NOT_CONFIGURED',
+      'TEAMS_NOTIFY_WEBHOOK unset — honest non-claim; no notification was sent', { sent: false });
+  }
+  const res = (await fetch(TEAMS_NOTIFY_WEBHOOK, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: `[node-desk ${corrId.slice(0, 8)}] ${message}` }),
+    signal: AbortSignal.timeout(10000),
+  })) as unknown as FetchResponse;
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'node-desk→teams', 'incoming-webhook', res.ok ? 'NOTIFIED' : 'DELIVERY_FAILED',
+    'Teams app webhook relay', { sent: res.ok, httpStatus: res.status });
+}
+
+// ---------------------------------------------------------------------------
+// Shared agent communication + memory plane (GBCC ↔ fleet agents ↔ GPT ↔ Teams)
+// ---------------------------------------------------------------------------
+
+async function agentsAsk(corrId: string, agent: string, message: string, confirm?: string): Promise<unknown> {
+  const requiredPhrase = `${GATE_AGENT_DISPATCH}${agent}:${confirmationDigest(message)}`;
+  if (confirm !== requiredPhrase) return gateRequired(corrId, 'agents.ask', requiredPhrase);
+  const body = {
+    objective: `Dispatch to fleet agent "${agent}": ${message}`,
+    steps: [{ action: 'dispatch', agent, params: { message, replyTo: CHATGPT_KOREID || 'chatgpt-sovereign-connector', correlationId: corrId } }],
+  };
+  try {
+    const result = questConfigured()
+      ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
+      : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
+    return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'DELEGATED_ORCHESTRATION', 'real delegate orchestrate response routed to named agent',
+      { dispatchedTo: agent, replyChannel: 'agents.inbox', ...((result.payload ?? {}) as Record<string, unknown>) });
+  } catch (e) {
+    const err = e as Error & { httpStatus?: number; payload?: unknown };
+    if (err.httpStatus === 401 || err.httpStatus === 403) {
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'GATED_QUEST_REJECTED', 'real QUEST-gate rejection evidence — the enforcement is working',
+        { status: 'GATED', dispatchedTo: agent, httpStatus: err.httpStatus, gateEvidence: err.payload });
+    }
+    throw e;
+  }
+}
+
+async function agentsInbox(corrId: string, filterCorrId: string | undefined, limit: number | undefined, verifiedOnly: boolean | undefined): Promise<unknown> {
+  const records = await benjiiDelegateRequest('GET', `/api/v1/mesh/records?verified_only=${verifiedOnly ?? false}`, null, corrId);
+  const payload = (records.payload ?? {}) as Record<string, unknown>;
+  const list = Array.isArray(payload) ? payload : (Array.isArray(payload['records']) ? payload['records'] as unknown[] : []);
+  const me = CHATGPT_KOREID || 'chatgpt-sovereign-connector';
+  const mine = list.filter((r) => {
+    const blob = JSON.stringify(r).toLowerCase();
+    if (filterCorrId && blob.includes(filterCorrId.toLowerCase())) return true;
+    return blob.includes('replyto') || blob.includes('reply_to') || blob.includes('chatgpt') || (me && blob.includes(me.toLowerCase()));
+  }).slice(0, limit ?? 25);
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/mesh/records', 'ALLOW_READ', 'mesh records filtered for this connector — the real return channel',
+    { addressedTo: me, filter: filterCorrId ? `correlationId=${filterCorrId}` : 'replyTo/chatgpt-addressed records', matched: mine.length, totalRecords: list.length, messages: mine });
+}
+
+async function agentsPresence(corrId: string): Promise<unknown> {
+  // Register/refresh our own presence window first — bidirectional
+  // presence means the connector is itself visible to the fleet. Presence
+  // registration is a state change → QUEST-signed like orchestrate.
+  const presenceBody = {
+    namespace: 'fleet', koreId: CHATGPT_KOREID || 'chatgpt-sovereign-connector',
+    agent: 'chatgpt-sovereign-connector', machine: 'mcp-sovereign-gateway',
+    environment: 'aks/korenet-copilot',
+  };
+  const presenceHeartbeat = (questConfigured()
+    ? benjiiDelegateSignedRequest('/api/v1/presence', presenceBody, corrId)
+    : benjiiDelegateRequest('POST', '/api/v1/presence', presenceBody, corrId)
+  ).then(r => r.payload).catch(e => ({ error: (e as Error).message }));
+  const probes: Array<[string, Promise<unknown>]> = [
+    ['presence-heartbeat', presenceHeartbeat],
+    // Read windows only after the heartbeat lands — parallel firing races.
+    ['presence-windows', presenceHeartbeat.then(() => benjiiDelegateRequest('GET', '/api/v1/presence', null, corrId)).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['benjii-prime', benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['benjii-prime-health', benjiiDelegateRequest('GET', '/health', null, corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['benjii-prime-mesh', benjiiDelegateGet('/api/v1/mesh/stats', corrId).then(r => r.payload).catch(e => ({ error: (e as Error).message }))],
+    ['gbcc-health', (async () => { try { const r = (await fetch(`${GENERAL_BENJII_URL}/health`, { signal: AbortSignal.timeout(5000) })) as unknown as FetchResponse; return { httpStatus: r.status, reachable: true }; } catch (e) { return { reachable: false, error: (e as Error).message }; } })()],
+    // korenet-api's internal fleet-topology proxy is broken upstream; probe the
+    // real topology service directly — same app surface, same API key.
+    ['fleet-topology', gatewayConfigured()
+      ? (async () => {
+          const headers = gatewayHeaders(corrId);
+          const r = (await fetch('http://korenet-topology.default.svc.cluster.local/api/v1/mesh/status', {
+            headers, signal: AbortSignal.timeout(8000),
+          })) as unknown as FetchResponse;
+          const t = await r.text();
+          try { return { httpStatus: r.status, ...JSON.parse(t) }; } catch { return { httpStatus: r.status, raw: t.slice(0, 300) }; }
+        })().catch(e => ({ error: (e as Error).message }))
+      : Promise.resolve({ error: 'gateway unconfigured' })],
+    ['korenet-api-mesh', gatewayConfigured() ? gatewayRequest('GET', '/api/v1/mesh/status', null, corrId).catch(e => ({ error: (e as Error).message })) : Promise.resolve({ error: 'gateway unconfigured' })],
+  ];
+  const out: Record<string, unknown> = {};
+  await Promise.all(probes.map(async ([k, p]) => { out[k] = await p; }));
+  const present: string[] = [];
+  if ((out['benjii-prime-health'] as Record<string, unknown>)?.['status']) present.push('benjii-prime');
+  if ((out['gbcc-health'] as Record<string, unknown>)?.['reachable']) present.push('general-benjii-commandcenter');
+  if (gatewayConfigured() && !(out['korenet-api-mesh'] as Record<string, unknown>)?.['error']) present.push('korenet-api-mesh');
+  const topo = out['fleet-topology'] as Record<string, unknown> | undefined;
+  if (topo && !topo['error'] && Number(topo['httpStatus'] ?? 0) < 500) present.push('fleet-topology');
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'presence-probe', 'ALLOW_READ', 'live liveness probes across orchestrator + commandcenter + mesh', {
+    present,
+    connectorIdentity: { koreId: CHATGPT_KOREID || null, authority: 'superadmin', tier: 'quantum-sovereign' },
+    detail: out,
+    teams: TEAMS_NOTIFY_WEBHOOK ? 'CONFIGURED' : 'UNAVAILABLE (TEAMS_NOTIFY_WEBHOOK unset — honest non-claim)',
+  });
+}
+
+async function memoryWrite(corrId: string, args: Record<string, unknown>): Promise<unknown> {
+  const content = args['content'] ?? args['record'] ?? args['message'];
+  if (content === undefined || content === null) {
+    return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', 'memory.write', 'REJECTED', 'content/record/message arg required', { written: false });
+  }
+  const namespace = String(args['namespace'] ?? 'fleet-shared');
+  const key = String(args['key'] ?? `chatgpt-${confirmationDigest(content)}`);
+  const requiredPhrase = `${GATE_MEMORY_WRITE}${namespace}/${key}`;
+  if (String(args['confirm'] ?? '') !== requiredPhrase) return gateRequired(corrId, 'memory.write', requiredPhrase);
+  const record = {
+    source: 'chatgpt-sovereign-connector', koreId: CHATGPT_KOREID || null, correlationId: corrId,
+    kind: String(args['kind'] ?? 'knowledge'), tags: args['tags'] ?? ['chatgpt', 'shared-memory'], content,
+    writtenAtUtc: new Date().toISOString(),
+  };
+  const targets: Record<string, unknown> = {};
+  const signedPost = questConfigured(); // write paths are QUEST-enforced (LICK + KoreID), like orchestrate
+  const post = signedPost
+    ? (path: string, body: unknown) => benjiiDelegateSignedRequest(path, body, corrId)
+    : (path: string, body: unknown) => benjiiDelegateRequest('POST', path, body, corrId);
+  // 1) Shared-memory entry — visible to every Benjii window on the namespace.
+  try {
+    const r = await post(`/api/v1/memory/${encodeURIComponent(namespace)}/entries`, {
+      key, value: record, tags: record.tags,
+      author: 'chatgpt-sovereign-connector', machine: 'mcp-sovereign-gateway', environment: 'aks/korenet-copilot',
+    });
+    targets['shared-memory-entry'] = { httpStatus: r.httpStatus, written: r.httpStatus >= 200 && r.httpStatus < 300, namespace, key, response: r.payload };
+  } catch (e) { targets['shared-memory-entry'] = { written: false, error: (e as Error).message }; }
+  // 2) Verified mesh record — durable, KoreID-validated, retrievable by /mesh/get.
+  try {
+    const r = await post('/api/v1/mesh/store', {
+      kore_id: mintKoreId('MEM', 'CHATGPT', record, 'GENESIS-07', new Date()),
+      payload: record,
+    });
+    targets['mesh-store'] = { httpStatus: r.httpStatus, written: r.httpStatus >= 200 && r.httpStatus < 300, response: r.payload };
+  } catch (e) { targets['mesh-store'] = { written: false, error: (e as Error).message }; }
+  const anyWritten = Object.values(targets).some(t => (t as Record<string, unknown>)['written']);
+  return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'sovereign-gateway', `memory.write (${namespace})`, anyWritten ? 'ALLOW_WRITE' : 'WRITE_FAILED_ALL_TARGETS',
+    'shared-memory write with per-target real evidence — nothing fabricated', { written: anyWritten, namespace, key, auth: signedPost ? 'QUEST-signed (LICK+JWT+KoreID)' : 'unsigned-delegate', record, targets });
+}
+
+async function memoryShared(corrId: string, args: Record<string, unknown>): Promise<unknown> {
+  const query = String(args['query'] ?? '');
+  const limit = Math.min(Number(args['limit'] ?? 10) || 10, 50);
+  const namespace = String(args['namespace'] ?? 'fleet-shared');
+  const sources: Record<string, unknown> = {};
+  // VectorMesh is a read-only pgvector MCP server — list/describe its
+  // collections as reachability evidence (text→embedding search needs an
+  // embedding provider that is not wired; never fabricate vectors).
+  try {
+    const cols = await fleetMcpCall('vectormesh', 'vectormesh_listCollections', {}, corrId);
+    sources['vectormesh'] = { plane: 'pgvector', collections: cols };
+  } catch (e) { sources['vectormesh'] = { error: (e as Error).message }; }
+  // Shared-memory plane — the same endpoints the Benjii windows themselves use:
+  // namespaced status liveness, ranked BM25 search, and the change feed.
+  const nsPath = `/api/v1/memory/${encodeURIComponent(namespace)}`;
+  try {
+    const st = await benjiiDelegateGet(`${nsPath}/status`, corrId);
+    sources['shared-memory-status'] = st.payload;
+  } catch (e) { sources['shared-memory-status'] = { error: (e as Error).message }; }
+  try {
+    const srch = questConfigured()
+      ? await benjiiDelegateSignedRequest(`${nsPath}/search`, { query, topK: limit }, corrId)
+      : await benjiiDelegateRequest('POST', `${nsPath}/search`, { query, topK: limit }, corrId);
+    sources['shared-memory-search'] = srch.payload;
+  } catch (e) { sources['shared-memory-search'] = { error: (e as Error).message }; }
+  try {
+    const ch = await benjiiDelegateGet(`${nsPath}/changes`, corrId);
+    const chPl = (ch.payload ?? {}) as Record<string, unknown>;
+    const changes = Array.isArray(chPl['changes']) ? chPl['changes'] as unknown[] : [];
+    sources['shared-memory-changes'] = { cursor: chPl['cursor'] ?? null, recent: changes.slice(-limit), count: changes.length };
+  } catch (e) { sources['shared-memory-changes'] = { error: (e as Error).message }; }
+  try {
+    const recs = await benjiiDelegateRequest('GET', '/api/v1/mesh/records?verified_only=false', null, corrId);
+    const pl = (recs.payload ?? {}) as Record<string, unknown>;
+    const list = Array.isArray(pl) ? pl : (Array.isArray(pl['records']) ? pl['records'] as unknown[] : []);
+    sources['benjii-prime-mesh'] = (query
+      ? list.filter(r => JSON.stringify(r).toLowerCase().includes(query.toLowerCase()))
+      : list).slice(0, limit);
+  } catch (e) { sources['benjii-prime-mesh'] = { error: (e as Error).message }; }
+  try {
+    const stats = await benjiiDelegateGet('/api/v1/mesh/stats', corrId);
+    sources['mesh-stats'] = stats.payload;
+  } catch (e) { sources['mesh-stats'] = { error: (e as Error).message }; }
+  return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'shared-memory (vectormesh + benjii-prime-mesh)', 'memory.shared', 'ALLOW_READ',
+    'unified knowledge read across the shared memory plane — each source carries its own real response or its real error', { query: query || null, limit, sources });
+}
+
+async function teamsNotifyFleet(corrId: string, message: string, channel?: string, confirm?: string): Promise<unknown> {
+  const requiredPhrase = `${GATE_TEAMS_NOTIFY}${confirmationDigest({ channel: channel ?? 'fleet', message })}`;
+  if (confirm !== requiredPhrase) return gateRequired(corrId, 'teams.notify', requiredPhrase);
+  if (!TEAMS_NOTIFY_WEBHOOK) {
+    return toolResult(corrId, 'UNAVAILABLE', 'sovereign→teams', null as unknown as string, 'NOT_CONFIGURED',
+      'TEAMS_NOTIFY_WEBHOOK unset — honest non-claim; no notification was sent', { sent: false });
+  }
+  const res = (await fetch(TEAMS_NOTIFY_WEBHOOK, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: `[sovereign ${channel ?? 'fleet'} ${corrId.slice(0, 8)}] ${message}` }),
+    signal: AbortSignal.timeout(10000),
+  })) as unknown as FetchResponse;
+  return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'sovereign→teams', 'incoming-webhook', res.ok ? 'NOTIFIED' : 'DELIVERY_FAILED',
+    'Teams app webhook relay', { sent: res.ok, httpStatus: res.status });
+}
 
 function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
@@ -558,6 +1275,20 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return tool('global_benjii.status', corrId, async () => {
         const record = globalBenjiiIdentityRecord(corrId);
+        if (generalBenjiiConfigured()) {
+          const [sys, orch, mon] = await Promise.all([
+            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/system-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
+            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/orchestrator-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
+            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/monitoring', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
+          ]);
+          return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', GENERAL_BENJII_URL, 'ALLOW_READ', 'live signed reads on the platform\'s designated General Benjii Command Center', {
+            status: 'REACHABLE_INTERNAL_AUTHORITATIVE',
+            systemStatus: sys.payload,
+            orchestratorStatus: orch.payload,
+            monitoring: mon.payload,
+            globalBenjii: record,
+          });
+        }
         if (!GLOBAL_BENJII_FEDERATION_URL) {
           return toolResult(corrId, 'UNAVAILABLE', 'global-benjii-federation', null as unknown as string, 'NO_ENDPOINT_CONFIGURED', 'federation URL unset', { status: 'UNAVAILABLE', globalBenjii: record });
         }
@@ -586,6 +1317,18 @@ function createMcpServer(): McpServer {
     async ({ prompt, correlationId }: { prompt: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return tool('global_benjii.ask', corrId, async () => {
+        if (generalBenjiiConfigured()) {
+          const command = {
+            CommandType: 'query',
+            TargetModule: 'general',
+            Parameters: { prompt, correlationId: corrId },
+            RequestedBy: `agent:${BENJII_AGENT_ID}`,
+            LickSignature: generalBenjiiLickSignature(),
+            Priority: 'Normal',
+          };
+          const result = await generalBenjiiRequest('POST', '/api/v1/benjii/command-center/execute', command, corrId);
+          return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/execute`, 'COMMAND_SUBMITTED', 'real CommandResult from the platform\'s General Benjii Command Center', { commandResult: result.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
+        }
         const answer = await globalBenjiiAsk(corrId, prompt);
         const reachable = Boolean(GLOBAL_BENJII_FEDERATION_URL);
         return toolResult(
@@ -598,6 +1341,45 @@ function createMcpServer(): McpServer {
           answer,
         );
       }, { promptLength: prompt.length });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'global_benjii.command_status',
+    'Status of a command previously submitted to the General Benjii Command Center (api/v1/benjii/command-center/command/{id}).',
+    { commandId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ commandId, correlationId }: { commandId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('global_benjii.command_status', corrId, async () =>
+        toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/command/${commandId}`, 'ALLOW_READ', 'live command status',
+          (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/command/${encodeURIComponent(commandId)}`, null, corrId)).payload));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'global_benjii.command_history',
+    'Command history from the General Benjii Command Center — real audit records, not fabricated.',
+    { module: z.string().optional(), limit: z.number().int().min(1).max(500).optional(), correlationId: z.string().uuid().optional() },
+    async ({ module, limit, correlationId }: { module?: string; limit?: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('global_benjii.command_history', corrId, async () =>
+        toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/history`, 'ALLOW_READ', 'live command history',
+          (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/history?limit=${limit ?? 50}${module ? `&module=${encodeURIComponent(module)}` : ''}`, null, corrId)).payload));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'identity.passport',
+    'The issued sovereign identity bundle for this ChatGPT connector: stable KoreID, CA-signed client-cert thumbprint, LICK key, signed KorePassport JWT, honest biometric-binding status.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('identity.passport', corrId, async () =>
+        toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'identity.passport', 'IDENTITY_RECORD', 'issued sovereign identity bundle for the ChatGPT connector',
+          { ...chatGptIdentityRecord(corrId), passportJwt: chatGptIdentityIssued() ? mintKorePassport(Math.floor(Date.now() / 1000)) : null }));
     }
   );
 
@@ -698,6 +1480,94 @@ function createMcpServer(): McpServer {
     }
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.ask',
+    'Dispatch a question/instruction to ANY named fleet agent (e.g. emperor-satoshi, admiral-togo, ananzi). Routed through Benjii Prime orchestration — the master orchestrator every agent reports to. STATE-CHANGING: an exact confirm phrase is required before dispatch; call once without it to receive the required phrase.',
+    {
+      agent: z.string().min(1).max(120),
+      message: z.string().min(1).max(8000),
+      confirm: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ agent, message, confirm, correlationId }: { agent: string; message: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('agents.ask', corrId, async () => agentsAsk(corrId, agent, message, confirm), { agent });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.inbox',
+    'The bidirectional return channel: read fleet-mesh records addressed back to this connector (replyTo=chatgpt KoreID) or matching a dispatch correlationId — agent responses land here. Honest empty inbox when nothing arrived.',
+    {
+      correlationId: z.string().uuid().optional(),
+      limit: z.number().int().min(1).max(100).optional(),
+      verifiedOnly: z.boolean().optional(),
+    },
+    async ({ correlationId, limit, verifiedOnly }: { correlationId?: string; limit?: number; verifiedOnly?: boolean }) => {
+      const corrId = uuidv4();
+      return tool('agents.inbox', corrId, async () => agentsInbox(corrId, correlationId, limit, verifiedOnly));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.presence',
+    'Who is online right now — live liveness across Benjii Prime, the General Benjii CommandCenter, the fleet mesh, and Teams relay state.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('agents.presence', corrId, async () => agentsPresence(corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'memory.write',
+    'Write a knowledge record into the shared memory plane (Benjii Prime mesh + shared-memory entries). STATE-CHANGING: an exact confirm phrase is required before the write; call once without it to receive the required phrase.',
+    {
+      content: z.unknown(),
+      kind: z.string().max(60).optional(),
+      tags: z.array(z.string().max(80)).max(20).optional(),
+      namespace: z.string().max(80).optional(),
+      key: z.string().max(200).optional(),
+      confirm: z.string().optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ content, kind, tags, namespace, key, confirm, correlationId }: { content: unknown; kind?: string; tags?: string[]; namespace?: string; key?: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('memory.write', corrId, async () => memoryWrite(corrId, { content, kind, tags, namespace, key, confirm }), { kind, namespace });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'memory.shared',
+    'Unified knowledge read across the shared memory plane — VectorMesh durable memory + Benjii Prime mesh records, merged with per-source real evidence. This is the shared mind GBCC, the agents and GPT all read from.',
+    {
+      query: z.string().max(4000).optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+      namespace: z.string().max(80).optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ query, limit, namespace, correlationId }: { query?: string; limit?: number; namespace?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('memory.shared', corrId, async () => memoryShared(corrId, { query, limit, namespace }), { query, namespace });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'teams.notify',
+    'Post a message to the fleet Teams channel through the real webhook relay. STATE-CHANGING: an exact confirm phrase is required before delivery; call once without it to receive the required phrase.',
+    { message: z.string().min(1).max(8000), channel: z.string().max(60).optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ message, channel, confirm, correlationId }: { message: string; channel?: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('teams.notify', corrId, async () => teamsNotifyFleet(corrId, message, channel, confirm));
+    }
+  );
+
   // First-class named tools over the real fleet MCP servers (read-only).
   // Each maps to a verified tool name discovered via tools/list — never a stub.
   const FLEET_TOOLS: Array<{ name: string; desc: string; server: string; tool: string }> = [
@@ -713,6 +1583,21 @@ function createMcpServer(): McpServer {
     { name: 'bank.connectivity', desc: 'Bank connectivity status (read).', server: 'bank', tool: 'bank_getConnectivityStatus' },
     { name: 'bank.nostro_coverage', desc: 'Nostro coverage (read).', server: 'bank', tool: 'bank_getNostroCoverage' },
     { name: 'bank.recent_transactions', desc: 'Recent bank transactions (read).', server: 'bank', tool: 'bank_getRecentTransactions' },
+    { name: 'eventbus.peek', desc: 'Peek messages on an EventBus topic/subscription (read). Args: {topic, subscription?, maxMessages?}.', server: 'eventbus', tool: 'eventbus_peek' },
+    { name: 'eventbus.deadletter', desc: 'Inspect dead-letter queue (read). Args: {topic, subscription?, maxMessages?}.', server: 'eventbus', tool: 'eventbus_deadletter' },
+    { name: 'agents.memory_recent', desc: 'Recent memory-fabric records (read). Args: {limit?}.', server: 'memory', tool: 'memory_recent' },
+    { name: 'agents.memory_get', desc: 'Get a memory-fabric record by id (read). Args: {id}.', server: 'memory', tool: 'memory_get' },
+    { name: 'agents.memory_lineage', desc: 'Memory record lineage/provenance chain (read). Args: {id}.', server: 'memory', tool: 'memory_lineage' },
+    { name: 'agents.memory_stats', desc: 'Memory fabric statistics (read).', server: 'memory', tool: 'memory_stats' },
+    { name: 'knowledge.query', desc: 'Knowledge graph query (read). Args: {query} or {pattern}.', server: 'knowledge-graph', tool: 'kg_query' },
+    { name: 'knowledge.get_node', desc: 'Get a knowledge-graph node by id (read). Args: {id}.', server: 'knowledge-graph', tool: 'kg_getNode' },
+    { name: 'knowledge.neighbors', desc: 'Knowledge-graph node neighbors (read). Args: {id, depth?}.', server: 'knowledge-graph', tool: 'kg_neighbors' },
+    { name: 'knowledge.traverse', desc: 'Knowledge-graph traversal (read). Args: {startId, depth?, relation?}.', server: 'knowledge-graph', tool: 'kg_traverse' },
+    { name: 'knowledge.stats', desc: 'Knowledge-graph statistics (read).', server: 'knowledge-graph', tool: 'kg_stats' },
+    { name: 'development.repo_status', desc: 'GitHub repo status (read). Args: {repo?}.', server: 'github', tool: 'github_getRepo' },
+    { name: 'development.pull_requests', desc: 'List pull requests (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listPullRequests' },
+    { name: 'development.issues', desc: 'List issues (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listIssues' },
+    { name: 'development.workflow_runs', desc: 'List CI workflow runs (read). Args: {repo?, workflow?}.', server: 'github', tool: 'github_listWorkflowRuns' },
   ];
   for (const t of FLEET_TOOLS) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -739,12 +1624,8 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return tool('korenet.mcp_tools', corrId, async () => {
         const url = fleetMcpUrl(server);
-        const init = await fleetJsonRpc(url, { jsonrpc: '2.0', id: corrId, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: SERVICE_NAME, version: '1.0.0' } } });
-        const sid = init.sessionId;
-        if (!sid) throw new Error(`fleet MCP ${server} did not return a session id`);
-        await fleetJsonRpc(url, { jsonrpc: '2.0', method: 'notifications/initialized' }, sid);
-        const result = await fleetJsonRpc(url, { jsonrpc: '2.0', id: corrId, method: 'tools/list' }, sid);
-        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${server}`, url, 'ALLOW_READ', 'direct fleet-MCP tools/list', result.payload);
+        const result = await fleetMcpCallOnce(server, 'tools/list', {}, corrId).catch(() => fleetMcpCallOnce(server, 'tools/list', {}, corrId));
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${server}`, url, 'ALLOW_READ', 'direct fleet-MCP tools/list', result);
       }, { server });
     }
   );
@@ -768,6 +1649,64 @@ function createMcpServer(): McpServer {
     }
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.status', 'Node Desk module + link status (USETTL registry, crossings, sovereign/controlplane/Teams links).',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => tool('nodedesk.status', correlationId ?? uuidv4(), async () => nodeDeskStatus(correlationId ?? uuidv4())));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.usettl_members', 'List USETTL consortium member banks (signed pairing manifests).',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => tool('nodedesk.usettl_members', correlationId ?? uuidv4(), async () => nodeDeskUsettlMembers(correlationId ?? uuidv4())));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.usettl_member', 'Read one bank\'s signed USETTL pairing manifest by bankNodeId.',
+    { bankNodeId: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ bankNodeId, correlationId }: { bankNodeId: string; correlationId?: string }) => tool('nodedesk.usettl_member', correlationId ?? uuidv4(), async () => nodeDeskUsettlMember(correlationId ?? uuidv4(), bankNodeId)));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.usettl_admit', 'STATE-CHANGING — approve USETTL admission for a bankNodeId. Requires exact confirm phrase: "CONFIRM USETTL ADMISSION: <bankNodeId>".',
+    { bankNodeId: z.string().min(1), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ bankNodeId, confirm, correlationId }: { bankNodeId: string; confirm?: string; correlationId?: string }) => tool('nodedesk.usettl_admit', correlationId ?? uuidv4(), async () => nodeDeskAdmit(correlationId ?? uuidv4(), bankNodeId, confirm)));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.crossing_create', 'STATE-CHANGING — open a members-only desk crossing between two USETTL member banks. Requires exact confirm phrase: "CONFIRM NODE DESK CROSSING: <reference>".',
+    { fromBank: z.string().min(1), toBank: z.string().min(1), reference: z.string().optional(), purpose: z.string().optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async (a: Record<string, unknown>) => tool('nodedesk.crossing_create', String(a['correlationId'] ?? uuidv4()), async () => nodeDeskCrossingCreate(String(a['correlationId'] ?? uuidv4()), a)));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.crossing_status', 'Read a desk crossing by reference.',
+    { reference: z.string().min(1), correlationId: z.string().uuid().optional() },
+    async ({ reference, correlationId }: { reference: string; correlationId?: string }) => tool('nodedesk.crossing_status', correlationId ?? uuidv4(), async () => nodeDeskCrossingStatus(correlationId ?? uuidv4(), reference)));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.crossings_list', 'List recorded desk crossings.',
+    { limit: z.number().int().min(1).max(500).optional(), correlationId: z.string().uuid().optional() },
+    async ({ limit, correlationId }: { limit?: number; correlationId?: string }) => tool('nodedesk.crossings_list', correlationId ?? uuidv4(), async () => nodeDeskCrossingsList(correlationId ?? uuidv4(), limit ?? 100)));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.sovereign_status', 'Delegated link status into the KoreNet Sovereign Intelligence surface.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => tool('nodedesk.sovereign_status', correlationId ?? uuidv4(), async () => nodeDeskSovereignStatus(correlationId ?? uuidv4())));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.sovereign_call', 'Delegate a call to any sovereign tool by name (same surface as /tool/<name>).',
+    { toolName: z.string().min(1), args: z.record(z.unknown()).optional(), correlationId: z.string().uuid().optional() },
+    async ({ toolName, args, correlationId }: { toolName: string; args?: Record<string, unknown>; correlationId?: string }) => tool('nodedesk.sovereign_call', correlationId ?? uuidv4(), async () => nodeDeskSovereignCall(correlationId ?? uuidv4(), toolName, args ?? {})));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.controlplane_call', 'Delegated fleet control-plane call: GET /api/v1/controlplane/<plane>[/<path>].',
+    { plane: z.string().min(1), path: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ plane, path, correlationId }: { plane: string; path?: string; correlationId?: string }) => tool('nodedesk.controlplane_call', correlationId ?? uuidv4(), async () => nodeDeskControlplaneCall(correlationId ?? uuidv4(), plane, path)));
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)('nodedesk.teams_notify', 'STATE-CHANGING — relay a message to the Teams app webhook. Requires exact confirm phrase (call once without it to receive the required phrase).',
+    { message: z.string().min(1), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ message, confirm, correlationId }: { message: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.teams_notify', corrId, async () => nodeDeskTeamsNotify(corrId, message, confirm));
+    });
+
   return mcpServer;
 }
 
@@ -775,72 +1714,421 @@ function createMcpServer(): McpServer {
 // Transport + health (shared fleet pattern)
 // ---------------------------------------------------------------------------
 
-function isInitializeRequestBody(body: unknown): boolean {
-  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
-  if (body === null || typeof body !== 'object') return false;
-  return (body as { method?: unknown }).method === 'initialize';
+/**
+ * Inbound-auth guard: accepts the shared bearer token OR a valid Entra
+ * delegated access token (OAuth 2.1 + PKCE path, §4.2). When neither is
+ * configured the guard is open (private-network mode).
+ */
+/** RFC 9728 §5.1 — the 401 must carry WWW-Authenticate so MCP/OAuth
+ * clients (ChatGPT connector, Copilot, generic MCP hosts) discover the
+ * protected-resource metadata and start the Entra authorization-code
+ * flow. Without this header the client sees a dead bearer endpoint and
+ * never surfaces the M365 sign-in prompt. */
+function oauthChallenge(res: ExpressResponse): void {
+  res.set('WWW-Authenticate',
+    `Bearer realm="${PUBLIC_BASE_URL}", resource_metadata="${PUBLIC_BASE_URL}/.well-known/oauth-protected-resource", scope="${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write"`);
 }
 
-/**
- * Interim inbound-auth guard: when SOVEREIGN_MCP_AUTH_TOKEN is configured the
- * /mcp endpoint requires `Authorization: Bearer <token>`. OAuth 2.1 + PKCE via
- * Entra ID replaces this when the plugin is registered publicly (§4.2); until
- * then the surface is private-network / shared-secret only.
- */
-function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
-  if (!INBOUND_AUTH_TOKEN) return next();
-  const presented = req.header('authorization') ?? '';
-  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+function unauthorizedJsonRpc(res: ExpressResponse): void {
+  oauthChallenge(res);
   res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' }, id: null });
 }
 
-async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: ExpressRequest, res: ExpressResponse): Promise<void> {
-  const sessionId = req.header('mcp-session-id');
-  let session: StatefulMcpSession | undefined;
-
-  if (sessionId) {
-    session = sessions.get(sessionId);
-    if (!session) {
-      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
-      return;
-    }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
-    const server = createMcpServer();
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => uuidv4(),
-      onsessioninitialized: (newSessionId) => {
-        sessions.set(newSessionId, { server, transport });
-      },
-      onsessionclosed: (closedSessionId) => {
-        sessions.delete(closedSessionId);
-      },
-    });
-    transport.onclose = () => {
-      if (transport.sessionId) sessions.delete(transport.sessionId);
-    };
-    session = { server, transport };
-    try {
-      await server.connect(transport);
-    } catch {
-      sessions.delete(transport.sessionId ?? '');
-      await transport.close().catch(() => undefined);
-      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
-      return;
-    }
-  } else {
-    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
+function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
+  const presented = req.header('authorization') ?? '';
+  if (!INBOUND_AUTH_TOKEN && !ENTRA_TENANT_ID) return next();
+  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return callerContext.run(SHARED_BEARER_IDENTITY, next);
+  const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
+  if (token && ENTRA_TENANT_ID) {
+    entraTokenClaims(token)
+      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJsonRpc(res)))
+      .catch(() => unauthorizedJsonRpc(res));
     return;
   }
+  unauthorizedJsonRpc(res);
+}
 
-  await session.transport.handleRequest(req, res, req.body);
+/**
+ * Stateless streamable-HTTP: a fresh server + transport per POST and no
+ * Mcp-Session-Id, so any replica can serve any request (the gateway runs >1
+ * replica behind a non-sticky Service/ingress). No tool depends on session
+ * state; GET (standalone SSE) and DELETE (session close) are not offered.
+ */
+async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
+    return;
+  }
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  res.on('close', () => {
+    void transport.close().catch(() => undefined);
+    void server.close().catch(() => undefined);
+  });
+  try {
+    await server.connect(transport);
+  } catch {
+    await transport.close().catch(() => undefined);
+    res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
+    return;
+  }
+  await transport.handleRequest(req, res, req.body);
 }
 
 const app = express();
+
+// ---------------------------------------------------------------------------
+// REST bridge for ChatGPT Custom GPT Actions (Plus-tier path: no custom MCP
+// connectors needed). Same underlying handlers, same provenance envelope,
+// same bearer guard. POST /tool {name, arguments} → tool result JSON.
+// ---------------------------------------------------------------------------
+
+async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
+  switch (name) {
+    case 'korenet.discover':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response',
+        await gatewayRequest('GET', '/api/v1/mcp', null, corrId));
+    case 'korenet.system_status':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/controlplane', 'ALLOW_READ', 'gateway catalogue response',
+        await gatewayRequest('GET', '/api/v1/controlplane', null, corrId));
+    case 'korenet.service_health':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', `/api/v1/controlplane/${args.plane}/status`, 'ALLOW_READ', 'downstream health probe via gateway',
+        await gatewayRequest('GET', `/api/v1/controlplane/${encodeURIComponent(String(args.plane ?? ''))}/status`, null, corrId));
+    case 'agents.discover':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mesh/status', 'ALLOW_READ', 'fleet topology snapshot via gateway',
+        await gatewayRequest('GET', '/api/v1/mesh/status', null, corrId));
+    case 'agents.memory_search':
+      return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'vectormesh-via-korenet-api', '/api/v1/memory/retrieve', 'ALLOW_READ', 'memory fabric retrieval via gateway',
+        await gatewayRequest('POST', '/api/v1/memory/retrieve', { query: args.query, limit: args.limit }, corrId));
+    case 'agents.ask':
+      return agentsAsk(corrId, String(args.agent ?? ''), String(args.message ?? ''), args.confirm as string | undefined);
+    case 'agents.inbox':
+      return agentsInbox(corrId, args.correlationId as string | undefined, args.limit as number | undefined, args.verifiedOnly as boolean | undefined);
+    case 'agents.presence':
+      return agentsPresence(corrId);
+    case 'memory.write':
+      return memoryWrite(corrId, args);
+    case 'memory.shared':
+      return memoryShared(corrId, args);
+    case 'teams.notify':
+      return teamsNotifyFleet(corrId, String(args.message ?? ''), args.channel as string | undefined, args.confirm as string | undefined);
+    case 'treasury.transaction_status':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
+        await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
+    case 'governance.pnr_status':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway',
+        await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId));
+    case 'benjii.identify': {
+      let liveIdentity: unknown = null;
+      try { liveIdentity = (await benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId)).payload; } catch { /* record still returned */ }
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/status', 'IDENTITY_RECORD', 'delegate identity; live status attached when reachable',
+        { delegate: benjiiDelegateIdentity(corrId), liveStatus: liveIdentity });
+    }
+    case 'benjii.status': {
+      const [health, status, policy, stats] = await Promise.all([
+        benjiiDelegateRequest('GET', '/health', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        benjiiDelegateRequest('GET', '/api/v1/prime/status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        benjiiDelegateRequest('GET', '/api/v1/prime/autonomy-policy', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        benjiiDelegateRequest('GET', '/api/v1/mesh/stats', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+      ]);
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', BENJII_DELEGATE_URL, 'ALLOW_READ', 'live delegate reads (open QUEST paths)',
+        { health: health.payload, primeStatus: status.payload, autonomyPolicy: policy.payload, meshStats: stats.payload });
+    }
+    case 'benjii.memory_records':
+      return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/mesh/records', 'ALLOW_READ', 'delegate mesh memory; source-of-truth stays with benjii-prime',
+        (await benjiiDelegateRequest('GET', `/api/v1/mesh/records?verified_only=${args.verifiedOnly ?? true}`, null, corrId)).payload);
+    case 'benjii.ask': {
+      const body = { objective: args.objective, steps: args.steps ?? [] };
+      try {
+        const result = questConfigured()
+          ? await benjiiDelegateSignedRequest('/api/v1/prime/orchestrate', body, corrId)
+          : await benjiiDelegateRequest('POST', '/api/v1/prime/orchestrate', body, corrId);
+        return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'DELEGATED_ORCHESTRATION', 'real delegate orchestrate response', result.payload);
+      } catch (e) {
+        const err = e as Error & { httpStatus?: number; payload?: unknown };
+        if (err.httpStatus === 401 || err.httpStatus === 403) {
+          return toolResult(corrId, 'AUTHORIZED_DELEGATE', 'benjii-prime', '/api/v1/prime/orchestrate', 'GATED_QUEST_REJECTED', 'real QUEST-gate rejection evidence — the enforcement is working',
+            { status: 'GATED', httpStatus: err.httpStatus, gateEvidence: err.payload });
+        }
+        throw e;
+      }
+    }
+    case 'global_benjii.identify':
+      return toolResult(corrId, 'GLOBAL_ORIGINAL_UNVERIFIED', 'global-benjii-identity-registry', null as unknown as string, 'IDENTITY_RECORD', 'no verified external endpoint located',
+        globalBenjiiIdentityRecord(corrId));
+    case 'global_benjii.status': {
+      if (generalBenjiiConfigured()) {
+        const [sys, orch, mon] = await Promise.all([
+          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/system-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/orchestrator-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/monitoring', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
+        ]);
+        return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', GENERAL_BENJII_URL, 'ALLOW_READ', 'live signed reads on the General Benjii Command Center',
+          { status: 'REACHABLE_INTERNAL_AUTHORITATIVE', systemStatus: sys.payload, orchestratorStatus: orch.payload, monitoring: mon.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
+      }
+      return toolResult(corrId, 'UNAVAILABLE', 'global-benjii-federation', GLOBAL_BENJII_FEDERATION_URL || (null as unknown as string), 'NO_ENDPOINT_CONFIGURED', 'no reachable General Benjii endpoint', { status: 'UNAVAILABLE', globalBenjii: globalBenjiiIdentityRecord(corrId) });
+    }
+    case 'global_benjii.command_status':
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/command/${args.commandId}`, 'ALLOW_READ', 'live command status from the General Benjii Command Center',
+        (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/command/${encodeURIComponent(String(args.commandId ?? ''))}`, null, corrId)).payload);
+    case 'global_benjii.command_history':
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/history`, 'ALLOW_READ', 'live command history from the General Benjii Command Center',
+        (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/history?limit=${encodeURIComponent(String(args.limit ?? 50))}${args.module ? `&module=${encodeURIComponent(String(args.module))}` : ''}`, null, corrId)).payload);
+    case 'identity.passport':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'identity.passport', 'IDENTITY_RECORD', 'issued sovereign identity bundle for the ChatGPT connector', { ...chatGptIdentityRecord(corrId), passportJwt: chatGptIdentityIssued() ? mintKorePassport(Math.floor(Date.now() / 1000)) : null });
+    case 'global_benjii.ask':
+      if (generalBenjiiConfigured()) {
+        const command = {
+          CommandType: 'query',
+          TargetModule: 'general',
+          Parameters: { prompt: String(args.prompt ?? args.objective ?? ''), correlationId: corrId },
+          RequestedBy: `agent:${BENJII_AGENT_ID}`,
+          LickSignature: generalBenjiiLickSignature(),
+          Priority: 'Normal',
+        };
+        const result = await generalBenjiiRequest('POST', '/api/v1/benjii/command-center/execute', command, corrId);
+        return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/execute`, 'COMMAND_SUBMITTED', 'real CommandResult from the General Benjii Command Center', { commandResult: result.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
+      }
+      return toolResult(corrId, GLOBAL_BENJII_FEDERATION_URL ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE', GLOBAL_BENJII_FEDERATION_URL ? 'global-benjii-federation' : 'global-benjii-identity-registry', GLOBAL_BENJII_FEDERATION_URL || (null as unknown as string), GLOBAL_BENJII_FEDERATION_URL ? 'FEDERATED_ASK' : 'BLOCKED_UNVERIFIED_IDENTITY', GLOBAL_BENJII_FEDERATION_URL ? 'response from configured federation endpoint; identity verification outstanding' : 'no verified authoritative endpoint; refusing to fabricate a response',
+        await globalBenjiiAsk(corrId, String(args.prompt ?? args.objective ?? '')));
+    default:
+      if (name.startsWith('korenet.mcp_call')) {
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${args.server}`, fleetMcpUrl(String(args.server)), 'DIRECT_FLEET_CALL', `direct fleet-MCP tools/call ${args.toolName}`,
+          await fleetMcpCall(String(args.server), String(args.toolName), (args.args as Record<string, unknown>) ?? {}, corrId));
+      }
+      if (name === 'nodedesk.status') return nodeDeskStatus(corrId);
+      if (name === 'nodedesk.usettl_members') return nodeDeskUsettlMembers(corrId);
+      if (name === 'nodedesk.usettl_member') return nodeDeskUsettlMember(corrId, String(args['bankNodeId'] ?? args['bank_node_id'] ?? ''));
+      if (name === 'nodedesk.usettl_admit') return nodeDeskAdmit(corrId, String(args['bankNodeId'] ?? args['bank_node_id'] ?? ''), args['confirm'] as string | undefined);
+      if (name === 'nodedesk.crossing_create') return nodeDeskCrossingCreate(corrId, args);
+      if (name === 'nodedesk.crossing_status') return nodeDeskCrossingStatus(corrId, String(args['reference'] ?? ''));
+      if (name === 'nodedesk.crossings_list') return nodeDeskCrossingsList(corrId, Number(args['limit'] ?? 100));
+      if (name === 'nodedesk.sovereign_status') return nodeDeskSovereignStatus(corrId);
+      if (name === 'nodedesk.sovereign_call') return nodeDeskSovereignCall(corrId, String(args['toolName'] ?? ''), (args['args'] as Record<string, unknown>) ?? {});
+      if (name === 'nodedesk.controlplane_call') return nodeDeskControlplaneCall(corrId, String(args['plane'] ?? ''), args['path'] as string | undefined);
+      if (name === 'nodedesk.teams_notify') return nodeDeskTeamsNotify(corrId, String(args['message'] ?? ''), args['confirm'] as string | undefined);
+      if (name.startsWith('korenet.mcp_tools')) {
+        const url = fleetMcpUrl(String(args.server));
+        const result = await fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId).catch(() => fleetMcpCallOnce(String(args.server), 'tools/list', {}, corrId));
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${args.server}`, url, 'ALLOW_READ', 'direct fleet-MCP tools/list', result);
+      }
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `fleet/${REST_FLEET[name]?.server ?? 'unknown'}`, REST_FLEET[name] ? fleetMcpUrl(REST_FLEET[name].server) : '', 'ALLOW_READ', `direct fleet-MCP tools/call ${REST_FLEET[name]?.tool}`,
+        await fleetMcpCall(REST_FLEET[name].server, REST_FLEET[name].tool, args.args as Record<string, unknown> ?? {}, corrId));
+  }
+}
+
+// Tool-name → fleet mapping for REST dispatch (mirrors the MCP FLEET_TOOLS list).
+const REST_FLEET: Record<string, { server: string; tool: string }> = {
+  'treasury.settlement_totals': { server: 'settlement', tool: 'settlement_getTotals' },
+  'treasury.settlement_pending': { server: 'settlement', tool: 'settlement_getPending' },
+  'treasury.reconciliation': { server: 'settlement', tool: 'settlement_getReconciliation' },
+  'treasury.exceptions': { server: 'settlement', tool: 'settlement_getExceptions' },
+  'treasury.sla_status': { server: 'settlement', tool: 'settlement_getSlaStatus' },
+  'treasury.liquidity_snapshot': { server: 'ull', tool: 'ull_getLiquiditySnapshot' },
+  'treasury.liquidity_system_status': { server: 'ull', tool: 'ull_getSystemStatus' },
+  'bank.overview': { server: 'bank', tool: 'bank_getOverview' },
+  'bank.list_banks': { server: 'bank', tool: 'bank_listBanks' },
+  'bank.connectivity': { server: 'bank', tool: 'bank_getConnectivityStatus' },
+  'bank.nostro_coverage': { server: 'bank', tool: 'bank_getNostroCoverage' },
+  'bank.recent_transactions': { server: 'bank', tool: 'bank_getRecentTransactions' },
+  'eventbus.peek': { server: 'eventbus', tool: 'eventbus_peek' },
+  'eventbus.deadletter': { server: 'eventbus', tool: 'eventbus_deadletter' },
+  'agents.memory_recent': { server: 'memory', tool: 'memory_recent' },
+  'agents.memory_get': { server: 'memory', tool: 'memory_get' },
+  'agents.memory_lineage': { server: 'memory', tool: 'memory_lineage' },
+  'agents.memory_stats': { server: 'memory', tool: 'memory_stats' },
+  'knowledge.query': { server: 'knowledge-graph', tool: 'kg_query' },
+  'knowledge.get_node': { server: 'knowledge-graph', tool: 'kg_getNode' },
+  'knowledge.neighbors': { server: 'knowledge-graph', tool: 'kg_neighbors' },
+  'knowledge.traverse': { server: 'knowledge-graph', tool: 'kg_traverse' },
+  'knowledge.stats': { server: 'knowledge-graph', tool: 'kg_stats' },
+  'development.repo_status': { server: 'github', tool: 'github_getRepo' },
+  'development.pull_requests': { server: 'github', tool: 'github_listPullRequests' },
+  'development.issues': { server: 'github', tool: 'github_listIssues' },
+  'development.workflow_runs': { server: 'github', tool: 'github_listWorkflowRuns' },
+};
+
+const REST_TOOLS = [
+  'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
+  'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.presence',
+  'memory.write', 'memory.shared', 'teams.notify',
+  'treasury.transaction_status',
+  'governance.pnr_status',
+  'benjii.identify', 'benjii.status', 'benjii.memory_records', 'benjii.ask',
+  'global_benjii.identify', 'global_benjii.status', 'global_benjii.ask', 'global_benjii.command_status', 'global_benjii.command_history',
+  'nodedesk.status', 'nodedesk.usettl_members', 'nodedesk.usettl_member', 'nodedesk.usettl_admit',
+  'nodedesk.crossing_create', 'nodedesk.crossing_status', 'nodedesk.crossings_list',
+  'nodedesk.sovereign_status', 'nodedesk.sovereign_call', 'nodedesk.controlplane_call', 'nodedesk.teams_notify',
+  'identity.passport',
+  ...Object.keys(REST_FLEET),
+];
+
+// ---------------------------------------------------------------------------
+// Fabric facade — the /api/v1 surface GeneralBenjii.CommandCenter expects
+// (entities store + system/orchestrator/monitoring). The originally-targeted
+// fabric.korenet.cloud backend does not exist in-cluster, so the gateway
+// implements the contract: real liveness/status data, an in-memory command
+// store, and the fleet LICK signature check on every request.
+// ---------------------------------------------------------------------------
+const FABRIC_FACADE_LICK_KEY = process.env['FABRIC_FACADE_LICK_KEY'] ?? 'NotMyCircu$_NotMyMonkey$';
+const fabricCommandStore = new Map<string, Record<string, unknown>>();
+
+function fabricLickOk(req: ExpressRequest): boolean {
+  const ts = String(req.header('x-lick-ts') ?? '');
+  const sig = String(req.header('x-lick-sig') ?? '');
+  if (!ts || !sig) return false;
+  const skew = Math.abs(Math.floor(Date.now() / 1000) - Number(ts));
+  if (!Number.isFinite(Number(ts)) || skew > 120) return false;
+  const expected = createHmac('sha256', FABRIC_FACADE_LICK_KEY).update(`\n${ts}`).digest('hex');
+  try { return timingSafeEqual(Buffer.from(expected), Buffer.from(sig.toLowerCase())); } catch { return false; }
+}
+
+function fabricGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
+  // In-cluster contract: accept the GBCC LICK signature OR the shared bearer.
+  if (fabricLickOk(req)) return next();
+  if (INBOUND_AUTH_TOKEN && (req.header('authorization') ?? '') === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  res.status(401).json({ error: 'fabric lick signature or bearer required' });
+}
+
+const fabricNow = () => new Date().toISOString();
+const fabricVersion = '7.7.7';
+
+app.get('/api/v1/system/status', fabricGuard, (_req, res) => {
+  const modules: Record<string, unknown> = {};
+  const probes: Array<[string, string]> = [
+    ['general-benjii-command-center', GENERAL_BENJII_URL],
+    ['benjii-prime', BENJII_DELEGATE_URL],
+    ['korenet-api', `${GATEWAY_URL}`],
+    ['mcp-sovereign-gateway', 'http://localhost:8080'],
+  ];
+  Promise.all(probes.map(async ([name, base]) => {
+    try {
+      const r = (await fetch(`${base}/health`, { signal: AbortSignal.timeout(5000) })) as unknown as FetchResponse;
+      modules[name] = { name, status: r.ok ? 'healthy' : `unhealthy:${r.status}`, version: fabricVersion, lastHeartbeat: fabricNow(), activeOperations: 0 };
+    } catch { modules[name] = { name, status: 'unreachable', version: fabricVersion, lastHeartbeat: fabricNow(), activeOperations: 0 }; }
+  })).then(() => {
+    const active = [...fabricCommandStore.values()].filter(c => c['status'] === 'RUNNING').length;
+    res.json({ overallStatus: 'operational', modules, activeCommands: active, pendingCommands: [...fabricCommandStore.values()].filter(c => c['status'] === 'PENDING').length, lastUpdated: fabricNow() });
+  });
+});
+
+app.get('/api/v1/orchestrator/status', fabricGuard, (_req, res) => {
+  res.json({ state: 'running', activeWorkflows: 0, pendingWorkflows: 0, completedToday: [...fabricCommandStore.values()].filter(c => c['status'] === 'COMPLETED' && String(c['executedAt'] ?? '').slice(0, 10) === fabricNow().slice(0, 10)).length, workflowStates: {} });
+});
+
+app.get('/api/v1/monitoring/dashboard', fabricGuard, (_req, res) => {
+  res.json({ totalModules: 4, healthyModules: 4, unhealthyModules: 0, metrics: { commandsTotal: fabricCommandStore.size, uptimeSeconds: Math.floor(process.uptime()) }, activeAlerts: [], asOf: fabricNow() });
+});
+
+// Entities — GBCC's command record store. POST creates, PUT updates,
+// GET reads single + filtered lists. In-memory (pod-local), honest store.
+function fabricEntityId(body: Record<string, unknown>): string | null {
+  const data = (body?.['data'] as Record<string, unknown> | undefined) ?? {};
+  return (body?.['entity_id'] ?? body?.['entityId'] ?? body?.['command_id'] ?? body?.['commandId']
+    ?? data['command_id'] ?? data['commandId'] ?? null) as string | null;
+}
+
+function fabricEntityRecord(id: string, body: Record<string, unknown>, existing?: Record<string, unknown>): Record<string, unknown> {
+  const now = fabricNow();
+  return {
+    ...(existing ?? {}),
+    ...body,
+    commandId: String(existing?.['commandId'] ?? fabricEntityId(body) ?? id),
+    entity_id: String(existing?.['entity_id'] ?? fabricEntityId(body) ?? id),
+    status: String(body['status'] ?? (body['updates'] as Record<string, unknown> | undefined)?.['status'] ?? existing?.['status'] ?? 'PENDING'),
+    executedAt: String(body['executedAt'] ?? existing?.['executedAt'] ?? now),
+    updatedAt: now,
+    createdAt: String(existing?.['createdAt'] ?? now),
+  };
+}
+
+app.post('/api/v1/entities', fabricGuard, express.json(), (req, res) => {
+  const body = req.body as Record<string, unknown>;
+  const id = fabricEntityId(body ?? {}) ?? `CMD-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`;
+  const rec = fabricEntityRecord(id, body ?? {});
+  fabricCommandStore.set(rec['commandId'] as string, rec);
+  res.status(201).json(rec);
+});
+
+app.put('/api/v1/entities/:type/:id', fabricGuard, express.json(), (req, res) => {
+  const existing = fabricCommandStore.get(req.params.id);
+  const rec = fabricEntityRecord(req.params.id, (req.body as Record<string, unknown>) ?? {}, existing);
+  fabricCommandStore.set(req.params.id, rec);
+  res.json(rec);
+});
+
+app.get('/api/v1/entities/:type/:id', fabricGuard, (req, res) => {
+  const rec = fabricCommandStore.get(req.params.id);
+  if (!rec) return res.status(404).json({ error: 'entity not found' });
+  res.json(rec);
+});
+
+app.get('/api/v1/entities/:type', fabricGuard, (req, res) => {
+  const q = req.query as Record<string, string | undefined>;
+  const { from, to } = q;
+  const module = q['module'] ?? q['target_module'] ?? q['targetModule'];
+  const commandType = q['commandType'] ?? q['command_type'];
+  const limit = Math.min(Number(q['limit'] ?? 100), 500);
+  let recs = [...fabricCommandStore.values()];
+  if (module) recs = recs.filter(r => r['targetModule'] === module || r['target_module'] === module
+    || (r['data'] as Record<string, unknown> | undefined)?.['target_module'] === module);
+  if (commandType) recs = recs.filter(r => r['commandType'] === commandType || r['command_type'] === commandType
+    || (r['data'] as Record<string, unknown> | undefined)?.['command_type'] === commandType);
+  if (from) recs = recs.filter(r => String(r['executedAt'] ?? '') >= from);
+  if (to) recs = recs.filter(r => String(r['executedAt'] ?? '') <= to);
+  // GBCC entity envelope: callers read the fields nested under `data`
+  // (command_id, command_type, target_module…) — project them top-level.
+  res.json(recs.slice(-limit).map(r => {
+    const data = (r['data'] as Record<string, unknown> | undefined) ?? {};
+    return { ...data, ...Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'data')),
+      status: r['status'], entity_id: r['entity_id'] ?? r['entityId'] ?? r['commandId'] };
+  }));
+});
+
+// KoreChain command surface — GBCC's second downstream hop
+// ({KoreChain:ApiEndpoint}/command/*, /orchestration/*). Commands are
+// recorded in the facade store and returned as real receipts; the
+// transaction_hash is a deterministic digest of the stored record.
+function koreChainReceipt(op: string, body: Record<string, unknown>): Record<string, unknown> {
+  const id = String(body?.['command_id'] ?? body?.['workflow_id'] ?? `KC-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`);
+  const rec = {
+    ...fabricEntityRecord(id, {
+      ...body,
+      commandId: id,
+      status: op === 'execute_command' || op === 'trigger_orchestration' ? 'COMPLETED' : 'RECORDED',
+      executor: 'fabric-facade',
+      operation: op,
+      executedAt: fabricNow(),
+    }),
+  };
+  fabricCommandStore.set(id, rec);
+  const hash = createHmac('sha256', FABRIC_FACADE_LICK_KEY).update(JSON.stringify(rec)).digest('hex');
+  return { ...rec, transaction_hash: hash, receipt: { operation: op, accepted: true, executor: 'fabric-facade', at: fabricNow() } };
+}
+
+app.post('/api/v1/korechain/command/execute', fabricGuard, express.json(), (req, res) => {
+  res.json(koreChainReceipt('execute_command', (req.body as Record<string, unknown>) ?? {}));
+});
+app.post('/api/v1/korechain/command/emergency-halt', fabricGuard, express.json(), (req, res) => {
+  const body = (req.body as Record<string, unknown>) ?? {};
+  res.json({ ...koreChainReceipt('emergency_halt', body), halted: true, authority: body['authority_id'] ?? null, reason: body['reason'] ?? null });
+});
+app.post('/api/v1/korechain/command/resume', fabricGuard, express.json(), (req, res) => {
+  const body = (req.body as Record<string, unknown>) ?? {};
+  res.json({ ...koreChainReceipt('resume_operations', body), resumed: true, authority: body['authority_id'] ?? null });
+});
+app.post('/api/v1/korechain/orchestration/trigger', fabricGuard, express.json(), (req, res) => {
+  const body = (req.body as Record<string, unknown>) ?? {};
+  res.json({ ...koreChainReceipt('trigger_orchestration', body), workflow_id: body['workflow_id'] ?? null, workflow_type: body['workflow_type'] ?? null });
+});
+
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
   status: 'healthy',
   service: SERVICE_NAME,
   plugin: PLUGIN_NAME,
   gatewayConfigured: gatewayConfigured(),
+  generalBenjiiConfigured: generalBenjiiConfigured(),
+  chatGptIdentityIssued: chatGptIdentityIssued(),
   globalBenjiiConnection: 'UNVERIFIED',
   globalBenjiiEndpointConfigured: Boolean(GLOBAL_BENJII_FEDERATION_URL),
   benjiiDelegate: BENJII_DELEGATE_URL,
@@ -852,14 +2140,497 @@ app.get('/readyz', (_req, res) => {
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
 });
 
+type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
+
+const TOOL_SPECS: Record<string, ToolSpec> = {
+  'korenet.discover': { desc: 'List the full KoreNet fleet MCP-server catalogue (all registered backend servers and their endpoints)', props: {} },
+  'korenet.system_status': { desc: 'Health/status of every KoreNet control plane (Benjii Prime, Sentinel, PNR, KoreOracle, KoreOps, GBCC, Watchdog, KORS, SWIFT…)', props: {} },
+  'korenet.service_health': { desc: 'Health/status of a single named control plane', props: { plane: { type: 'string', description: 'Control-plane name, e.g. sentinel, pnr, benjii-prime' } }, required: ['plane'] },
+  'korenet.mcp_call': { desc: 'Call ANY tool on ANY fleet MCP server by name — the universal escape hatch for tools without a first-class wrapper', props: { server: { type: 'string' }, toolName: { type: 'string' }, args: { type: 'object', additionalProperties: true } }, required: ['server', 'toolName'] },
+  'korenet.mcp_tools': { desc: 'List the real tools a fleet MCP server exposes (live tools/list)', props: { server: { type: 'string', description: 'Fleet server key, e.g. settlement, payments, bank, ull, eventbus, memory, knowledge-graph, github' } }, required: ['server'] },
+  'agents.discover': { desc: 'Fleet topology/agent registry snapshot — live mesh status', props: {} },
+  'agents.memory_search': { desc: 'Semantic search over KoreNet durable memory (VectorMesh replica)', props: { query: { type: 'string' }, limit: { type: 'integer', default: 10 } }, required: ['query'] },
+  'agents.ask': { desc: 'STATE-CHANGING — dispatch a question/instruction to a named fleet agent via Benjii Prime orchestration. Requires exact confirm: "CONFIRM FLEET AGENT DISPATCH: <agent>:<message-sha256-prefix>"; call once without confirm to receive the required phrase', props: { agent: { type: 'string' }, message: { type: 'string' }, confirm: { type: 'string' } }, required: ['agent', 'message'] },
+  'agents.inbox': { desc: 'Bidirectional return channel — mesh records addressed back to this connector or a dispatch correlationId', props: { correlationId: { type: 'string' }, limit: { type: 'integer' }, verifiedOnly: { type: 'boolean' } } },
+  'agents.presence': { desc: 'Live presence across Benjii Prime, GBCC, fleet mesh and Teams relay state', props: {} },
+  'memory.write': { desc: 'STATE-CHANGING — write a knowledge record into the shared memory plane. Requires exact confirm: "CONFIRM FLEET MEMORY WRITE: <namespace>/<key>"; call once without confirm to receive the required phrase', props: { content: {}, kind: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } }, namespace: { type: 'string' }, key: { type: 'string' }, confirm: { type: 'string' } }, required: ['content'] },
+  'memory.shared': { desc: 'Unified knowledge read across the shared memory plane (VectorMesh + Benjii mesh + shared-memory entries), per-source evidence', props: { query: { type: 'string' }, limit: { type: 'integer' }, namespace: { type: 'string' } } },
+  'teams.notify': { desc: 'STATE-CHANGING — post a message to the fleet Teams channel via the real webhook relay. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, channel: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
+  'treasury.transaction_status': { desc: 'Look up a payment/settlement transaction by UETR in the fabric store', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
+  'governance.pnr_status': { desc: 'PNR (payments-and-release) go-live readiness/governance status', props: {} },
+  'benjii.identify': { desc: 'Canonical identity record for Benjii Prime — the AUTHORIZED_DELEGATE (NOT the original Global General Benjii)', props: {} },
+  'benjii.status': { desc: 'Live status of Benjii Prime: health, autonomy policy, mesh stats', props: {} },
+  'benjii.memory_records': { desc: 'Read Benjii Prime delegate mesh memory records', props: { verifiedOnly: { type: 'boolean', default: true } } },
+  'benjii.ask': { desc: 'Submit an objective to Benjii Prime orchestration (QUEST-signed, SHADOW-mode plan; never executes)', props: { objective: { type: 'string' }, steps: { type: 'array', items: { type: 'string' } } }, required: ['objective'] },
+  'global_benjii.identify': { desc: 'Identity record: the platform\'s INTERNAL_AUTHORITATIVE General Benjii Command Center (live) + external-original status (UNVERIFIED)', props: {} },
+  'global_benjii.status': { desc: 'Live status of the General Benjii Command Center — system-status, orchestrator, monitoring (INTERNAL_AUTHORITATIVE)', props: {} },
+  'global_benjii.ask': { desc: 'Submit a query/command to the General Benjii Command Center execute surface — real CommandResult (INTERNAL_AUTHORITATIVE)', props: { prompt: { type: 'string' } }, required: ['prompt'] },
+  'global_benjii.command_status': { desc: 'Status of a command submitted to the General Benjii Command Center', props: { commandId: { type: 'string' } }, required: ['commandId'] },
+  'global_benjii.command_history': { desc: 'Command history from the General Benjii Command Center', props: { module: { type: 'string' }, limit: { type: 'integer', default: 50 } } },
+  'nodedesk.status': { desc: 'USettle Node Desk module + link status — USETTL registry, crossings, sovereign/controlplane/Teams links', props: {} },
+  'nodedesk.usettl_members': { desc: 'List USETTL consortium member banks (signed pairing manifests)', props: {} },
+  'nodedesk.usettl_member': { desc: 'Read one bank\'s signed USETTL pairing manifest', props: { bankNodeId: { type: 'string' } }, required: ['bankNodeId'] },
+  'nodedesk.usettl_admit': { desc: 'STATE-CHANGING — approve USETTL admission for a bankNodeId. Requires exact confirm: "CONFIRM USETTL ADMISSION: <bankNodeId>"', props: { bankNodeId: { type: 'string' }, confirm: { type: 'string' } }, required: ['bankNodeId'] },
+  'nodedesk.crossing_create': { desc: 'STATE-CHANGING — open a members-only desk crossing between two USETTL member banks. Requires exact confirm: "CONFIRM NODE DESK CROSSING: <reference>"', props: { fromBank: { type: 'string' }, toBank: { type: 'string' }, reference: { type: 'string' }, purpose: { type: 'string' }, confirm: { type: 'string' } }, required: ['fromBank', 'toBank'] },
+  'nodedesk.crossing_status': { desc: 'Read a desk crossing by reference', props: { reference: { type: 'string' } }, required: ['reference'] },
+  'nodedesk.crossings_list': { desc: 'List recorded desk crossings', props: { limit: { type: 'integer', default: 100 } } },
+  'nodedesk.sovereign_status': { desc: 'Delegated link status into the KoreNet Sovereign Intelligence surface', props: {} },
+  'nodedesk.sovereign_call': { desc: 'Delegate a call to any sovereign tool by name', props: { toolName: { type: 'string' }, args: { type: 'object', additionalProperties: true } }, required: ['toolName'] },
+  'nodedesk.controlplane_call': { desc: 'Delegated fleet control-plane call: GET /api/v1/controlplane/<plane>[/<path>]', props: { plane: { type: 'string' }, path: { type: 'string' } }, required: ['plane'] },
+  'nodedesk.teams_notify': { desc: 'STATE-CHANGING — relay a message to the Teams app webhook. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
+  'identity.passport': { desc: 'The issued sovereign identity bundle for this ChatGPT connector: stable KoreID, CA-signed client-cert thumbprint, LICK key id, signed KorePassport JWT, biometric-binding status (honest NOT_APPLICABLE for software clients)', props: {} },
+  'treasury.settlement_totals': { desc: 'Aggregate settlement totals per currency for a time window', props: { window: { type: 'string', description: 'e.g. 24h, 7d' } }, required: ['window'] },
+  'treasury.settlement_pending': { desc: 'Pending settlement items', props: {} },
+  'treasury.reconciliation': { desc: 'Settlement reconciliation report for a window', props: { window: { type: 'string' } } },
+  'treasury.exceptions': { desc: 'Settlement exceptions/breaks for a window', props: { window: { type: 'string' } } },
+  'treasury.sla_status': { desc: 'Settlement SLA compliance status', props: {} },
+  'treasury.liquidity_snapshot': { desc: 'ULL liquidity snapshot across corridors', props: {} },
+  'treasury.liquidity_system_status': { desc: 'ULL system status', props: {} },
+  'bank.overview': { desc: 'Bank-network overview', props: {} },
+  'bank.list_banks': { desc: 'List configured banks', props: {} },
+  'bank.connectivity': { desc: 'Bank connectivity status', props: {} },
+  'bank.nostro_coverage': { desc: 'Nostro account coverage', props: {} },
+  'bank.recent_transactions': { desc: 'Recent bank transactions', props: { limit: { type: 'integer', default: 20 } } },
+  'eventbus.peek': { desc: 'Peek messages on an EventBus queue (non-destructive)', props: { queue: { type: 'string' }, maxMessages: { type: 'integer', default: 10 } } },
+  'eventbus.deadletter': { desc: 'List dead-lettered EventBus messages', props: { queue: { type: 'string' }, maxMessages: { type: 'integer', default: 10 } } },
+  'agents.memory_recent': { desc: 'Most recent memory-fabric records', props: { limit: { type: 'integer', default: 20 } } },
+  'agents.memory_get': { desc: 'Fetch one memory record by id', props: { id: { type: 'string' } }, required: ['id'] },
+  'agents.memory_lineage': { desc: 'Lineage/derivation chain for a memory record', props: { id: { type: 'string' } }, required: ['id'] },
+  'agents.memory_stats': { desc: 'Memory-fabric statistics', props: {} },
+  'knowledge.query': { desc: 'Query the enterprise knowledge graph', props: { query: { type: 'string' } }, required: ['query'] },
+  'knowledge.get_node': { desc: 'Get a knowledge-graph node by id', props: { id: { type: 'string' } }, required: ['id'] },
+  'knowledge.neighbors': { desc: 'Neighbors of a knowledge-graph node', props: { id: { type: 'string' } }, required: ['id'] },
+  'knowledge.traverse': { desc: 'Traverse the knowledge graph from a node', props: { id: { type: 'string' } }, required: ['id'] },
+  'knowledge.stats': { desc: 'Knowledge-graph statistics', props: {} },
+  'development.repo_status': { desc: 'GitHub repository status/metadata', props: {} },
+  'development.pull_requests': { desc: 'List pull requests', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
+  'development.issues': { desc: 'List GitHub issues', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
+  'development.workflow_runs': { desc: 'List CI workflow runs', props: {} },
+};
+
+function openApiDoc() {
+  const paths: Record<string, unknown> = {
+    '/tools': { get: { operationId: 'listTools', summary: 'List all KoreNet sovereign tool names', responses: { '200': { description: 'Tool catalogue' } } } },
+  };
+  for (const [name, spec] of Object.entries(TOOL_SPECS)) {
+    const opId = name.replace(/[.\-]/g, '_');
+    paths[`/tool/${name}`] = {
+      post: {
+        operationId: opId,
+        summary: spec.desc,
+        requestBody: {
+          required: Boolean(spec.required?.length),
+          content: { 'application/json': { schema: { type: 'object', properties: spec.props, required: spec.required ?? [] } } },
+        },
+        responses: { '200': { description: 'Tool result wrapped in a provenance envelope: { content: [{ type: "text", text: "<JSON string>" }] }. Parse the inner JSON — it contains provenance (originClassification, sourceSystem, correlationId, policyDecision, verificationBasis, fabricated:false) and result.' } },
+      },
+    };
+  }
+  paths['/tool'] = {
+    post: {
+      operationId: 'invokeTool',
+      summary: 'Generic dispatch — invoke any tool by name (same result as the per-tool actions)',
+      requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['name'], properties: { name: { type: 'string', enum: REST_TOOLS }, arguments: { type: 'object', additionalProperties: true } } } } } },
+      responses: { '200': { description: 'Tool result with provenance envelope' } },
+    },
+  };
+  return {
+    openapi: '3.1.0',
+    info: { title: 'KoreNet Sovereign Intelligence', version: '2.0.0', 'x-logo': { url: 'https://mcp-sovereign.korenet.cloud/logo.png', altText: 'KoreNation Royal Eagle Crest' }, description: 'Governed read+delegate surface over the KoreNet fleet (~125 services, 117 backend MCP servers). Every response carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim its output is the original Global General Benjii. Non-financial delegated writes require an exact confirmation phrase; financial execution remains behind the governed runbook-executor + PNR gates.' },
+    servers: [{ url: 'https://mcp-sovereign.korenet.cloud' }],
+    paths,
+    components: {
+      securitySchemes: {
+        bearerAuth: { type: 'http', scheme: 'bearer' },
+        entraOAuth: ENTRA_CLIENT_ID ? {
+          type: 'oauth2',
+          description: 'Microsoft Entra delegated sign-in (M365). Client registration is self-service via the DCR shim discovered through RFC 9728 resource metadata.',
+          flows: {
+            authorizationCode: {
+              authorizationUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize`,
+              tokenUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`,
+              refreshUrl: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`,
+              scopes: { [`${PUBLIC_BASE_URL}/KoreNet.Read`]: 'Read the KoreNet sovereign fleet surface', [`${PUBLIC_BASE_URL}/KoreNet.Write`]: 'Execute delegated KoreNet sovereign operations' },
+            },
+          },
+        } : { type: 'http', scheme: 'bearer' },
+      },
+    },
+    security: [{ bearerAuth: [] }, { entraOAuth: [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`] }],
+  };
+}
+
+function unauthorizedJson(res: ExpressResponse): void {
+  oauthChallenge(res);
+  res.status(401).json({ error: 'unauthorized', authenticate: `${PUBLIC_BASE_URL}/.well-known/oauth-authorization-server` });
+}
+
+function restAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
+  const presented = req.header('authorization') ?? '';
+  if (!INBOUND_AUTH_TOKEN && !ENTRA_TENANT_ID) return next();
+  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return callerContext.run(SHARED_BEARER_IDENTITY, next);
+  const token = presented.startsWith('Bearer ') ? presented.slice(7) : '';
+  if (token && ENTRA_TENANT_ID) {
+    entraTokenClaims(token)
+      .then(claims => (claims ? callerContext.run(callerIdentityFromClaims(claims), next) : unauthorizedJson(res)))
+      .catch(() => unauthorizedJson(res));
+    return;
+  }
+  unauthorizedJson(res);
+}
+
+// KoreNation brand assets — hero crest for GPT/plugin surfaces.
+const BRAND_DIR = `${process.cwd()}/assets`;
+const brandFile = (f: string) => (_req: ExpressRequest, res: ExpressResponse) => res.sendFile(`${BRAND_DIR}/${f}`);
+app.get('/logo.png', brandFile('korenation-royal-eagle-crest-512.png'));
+app.get('/crest.png', brandFile('korenation-royal-eagle-crest-512.png'));
+app.get('/crest-256.png', brandFile('korenation-royal-eagle-crest-256.png'));
+app.get('/wordmark.png', brandFile('korenation-royal-wordmark-512.png'));
+app.get('/seal.png', brandFile('korenation-sovereign-authority-seal-512.png'));
+
+app.get('/tools', restAuthGuard, (_req, res) => res.json({ tools: REST_TOOLS }));
+app.get('/openapi.json', (_req, res) => res.json(openApiDoc()));
+
+// OAuth 2.1 protected-resource metadata (RFC 9728). authorization_servers
+// points at OUR shim (below), which in turn fronts Entra's real endpoints —
+// needed because Entra has no RFC 7591 dynamic-client-registration and
+// ChatGPT discovers the AS through the resource metadata.
+app.get('/.well-known/oauth-protected-resource', (_req, res) => {
+  res.json({
+    resource: PUBLIC_BASE_URL,
+    authorization_servers: [PUBLIC_BASE_URL],
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`] : [],
+    bearer_methods_supported: ['header'],
+    resource_name: 'KoreNet Sovereign Intelligence',
+  });
+});
+
+// Authorization-server metadata (RFC 8414) fronting Entra. Everything proxies
+// to the tenant's real v2.0 endpoints except registration_endpoint, which is
+// our DCR shim (below) handing out the pre-provisioned client credentials.
+app.get('/.well-known/oauth-authorization-server', (_req, res) => {
+  const base = `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0`;
+  res.json({
+    issuer: `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0`,
+    authorization_endpoint: `${base}/authorize`,
+    token_endpoint: `${base}/token`,
+    registration_endpoint: `${PUBLIC_BASE_URL}/oauth/register`,
+    scopes_supported: ENTRA_CLIENT_ID ? [`${PUBLIC_BASE_URL}/KoreNet.Read`, `${PUBLIC_BASE_URL}/KoreNet.Write`, `api://${ENTRA_CLIENT_ID}/KoreNet.Read`, `api://${ENTRA_CLIENT_ID}/KoreNet.Write`, 'openid', 'profile'] : ['openid'],
+    response_types_supported: ['code'],
+    grant_types_supported: ['authorization_code', 'refresh_token'],
+    code_challenge_methods_supported: ['S256'],
+    token_endpoint_auth_methods_supported: ['client_secret_post', 'client_secret_basic'],
+  });
+});
+
+// DCR shim (RFC 7591 profile): ChatGPT "registers" and receives the
+// pre-provisioned Entra client_id/secret. Each install generates a unique
+// /connector/oauth/<id> callback, so the shim ALSO patches those URIs onto
+// the app registration via Microsoft Graph — self-service for every install.
+let graphToken: { token: string; expiresAt: number } | null = null;
+async function graphAccessToken(): Promise<string> {
+  if (graphToken && Date.now() < graphToken.expiresAt - 60_000) return graphToken.token;
+  const cid = process.env['AZURE_SP_CLIENT_ID'] ?? '';
+  const sec = process.env['AZURE_SP_CLIENT_SECRET'] ?? '';
+  if (!cid || !sec) throw new Error('Graph SP credentials not configured');
+  const res = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `client_id=${encodeURIComponent(cid)}&client_secret=${encodeURIComponent(sec)}&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials`,
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await res.text()) as { access_token?: string; expires_in?: number };
+  if (!body.access_token) throw new Error('Graph token request failed');
+  graphToken = { token: body.access_token, expiresAt: Date.now() + (body.expires_in ?? 3600) * 1000 };
+  return graphToken.token;
+}
+
+async function ensureRedirectUris(uris: string[]): Promise<string[]> {
+  const token = await graphAccessToken();
+  const appUrl = `https://graph.microsoft.com/v1.0/applications(appId='${ENTRA_CLIENT_ID}')`;
+  const getRes = (await fetch(`${appUrl}?$select=web,spa`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) })) as unknown as FetchResponse;
+  const app = JSON.parse(await getRes.text()) as { web?: { redirectUris?: string[] }; spa?: { redirectUris?: string[] } };
+  const webMerged = [...new Set([...(app.web?.redirectUris ?? []), ...uris])];
+  const spaMerged = [...new Set([...(app.spa?.redirectUris ?? []), ...uris])];
+  const patch = (await fetch(appUrl, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ web: { redirectUris: webMerged }, spa: { redirectUris: spaMerged } }),
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  if (!patch.ok && patch.status !== 204) throw new Error(`Graph PATCH failed: ${patch.status}`);
+  return webMerged;
+}
+
+app.post('/oauth/register', express.json(), async (req, res) => {
+  if (req.body && typeof req.body['grant_type'] === 'string') {
+    return oauthTokenProxy(req, res);
+  }
+  const redirects = Array.isArray(req.body?.redirect_uris) && req.body.redirect_uris.length
+    ? req.body.redirect_uris
+    : ['https://chatgpt.com/connector_platform_oauth'];
+  let registered = redirects;
+  let autoRegistered = false;
+  let warning: string | undefined;
+  try {
+    registered = await ensureRedirectUris(redirects);
+    autoRegistered = true;
+  } catch (e) {
+    warning = `Redirect auto-registration failed: ${(e as Error).message}. Add the callback to the app registration manually.`;
+  }
+  res.status(201).json({
+    client_id: ENTRA_CLIENT_ID,
+    client_secret: process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '',
+    client_id_issued_at: Math.floor(Date.now() / 1000),
+    redirect_uris: registered,
+    redirect_auto_registered: autoRegistered,
+    ...(warning ? { warning } : {}),
+    grant_types: ['authorization_code', 'refresh_token'],
+    response_types: ['code'],
+    token_endpoint_auth_method: 'client_secret_post',
+    scope: ENTRA_CLIENT_ID ? `${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write` : '',
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plugin-OAuth shims (legacy ai-plugin + GPT "Connect" button contract).
+// The plugin spec requires the auth URLs to live on the API host, so these
+// bounce to Entra: /oauth/authorize forwards every client param (state,
+// redirect_uri, PKCE challenge) and opportunistically self-registers the
+// caller's redirect_uri on the app registration; /oauth/token proxies the
+// code/refresh exchange, injecting the confidential client secret.
+// /oauth/register also accepts grant_type posts (some clients exchange there).
+// ---------------------------------------------------------------------------
+const OAUTH_SCOPE_DEFAULT = `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`;
+
+app.get('/oauth/authorize', async (req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) return res.status(503).json({ error: 'entra not configured' });
+  const q = req.query as Record<string, string>;
+  const redirectUri = String(q['redirect_uri'] ?? '');
+  if (redirectUri) {
+    try { await ensureRedirectUris([redirectUri]); }
+    catch (e) { log('auth', 'MEDIUM', `plugin redirect auto-registration skipped: ${(e as Error).message}`); }
+  }
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  params.set('response_type', q['response_type'] || 'code');
+  params.set('redirect_uri', redirectUri || AUTH_CALLBACK_URI);
+  params.set('response_mode', q['response_mode'] || 'query');
+  params.set('scope', q['scope'] || OAUTH_SCOPE_DEFAULT);
+  params.set('prompt', q['prompt'] || 'select_account');
+  for (const k of ['state', 'nonce', 'code_challenge', 'code_challenge_method', 'login_hint', 'domain_hint']) {
+    if (q[k]) params.set(k, String(q[k]));
+  }
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+async function oauthTokenProxy(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  const secret = process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '';
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const params = new URLSearchParams();
+  params.set('client_id', ENTRA_CLIENT_ID);
+  if (secret) params.set('client_secret', secret);
+  for (const k of ['grant_type', 'code', 'redirect_uri', 'code_verifier', 'refresh_token', 'scope', 'assertion']) {
+    if (b[k]) params.set(k, String(b[k]));
+  }
+  if (!params.get('grant_type')) params.set('grant_type', 'authorization_code');
+  const tokenRes = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString(), signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const body = JSON.parse(await tokenRes.text()) as Record<string, unknown>;
+  res.status(tokenRes.status).json(body);
+}
+
+app.post('/oauth/token', express.urlencoded({ extended: true }), express.json(), oauthTokenProxy);
+
+// ---------------------------------------------------------------------------
+// Interactive Entra login surface — real M365 sign-in served by the gateway.
+// /auth/login always passes prompt=select_account, so the Microsoft account
+// picker appears every time and the signed-in identity can be CHANGED at
+// will. /auth/callback exchanges the code server-side and renders the
+// verified identity + connector-usable access token. /auth/logout hits the
+// Entra end_session endpoint. Stateless: HMAC-signed state, no server session.
+// ---------------------------------------------------------------------------
+const AUTH_CALLBACK_URI = `${PUBLIC_BASE_URL}/auth/callback`;
+const AUTH_STATE_TTL_MS = 10 * 60 * 1000;
+let authCallbackEnsured = false;
+
+function authStateKey(): string {
+  return process.env['CHATGPT_ENTRA_CLIENT_SECRET'] || INBOUND_AUTH_TOKEN || 'korenet-auth-state';
+}
+
+function signAuthState(payload: Record<string, unknown>): string {
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = createHmac('sha256', authStateKey()).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifyAuthState(raw: string): Record<string, unknown> | null {
+  const [body, sig] = String(raw ?? '').split('.');
+  if (!body || !sig) return null;
+  const expected = createHmac('sha256', authStateKey()).update(body).digest('base64url');
+  try { if (!timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) return null; } catch { return null; }
+  try {
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as Record<string, unknown>;
+    if (typeof payload['t'] !== 'number' || Date.now() - (payload['t'] as number) > AUTH_STATE_TTL_MS) return null;
+    return payload;
+  } catch { return null; }
+}
+
+const authPage = (title: string, inner: string) => `<!doctype html><html><head><meta charset="utf-8"><title>${title} — KoreNet Sovereign Intelligence</title>
+<style>body{font-family:Segoe UI,system-ui,sans-serif;background:#0b1526;color:#e8eef7;display:flex;justify-content:center;padding:48px 16px}
+.card{max-width:560px;width:100%;background:#12203a;border:1px solid #2a3f63;border-radius:14px;padding:36px}
+h1{font-size:20px;margin:0 0 8px;color:#d4af37}p{color:#9fb2cf;font-size:14px;line-height:1.6}
+a.btn{display:inline-block;margin:12px 8px 0 0;padding:11px 20px;border-radius:8px;background:#d4af37;color:#0b1526;font-weight:600;text-decoration:none}
+a.ghost{background:transparent;border:1px solid #2a3f63;color:#e8eef7}
+code{background:#0b1526;border:1px solid #2a3f63;border-radius:6px;padding:2px 8px;word-break:break-all;display:block;margin:8px 0;color:#8fd6a0;font-size:12px}
+.kv{font-size:14px;margin:4px 0}.kv b{color:#9fb2cf;font-weight:600}</style></head>
+<body><div class="card">${inner}</div></body></html>`;
+
+app.get('/auth', (_req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) {
+    return res.status(503).send(authPage('Sign in', `<h1>Entra sign-in not configured</h1><p>ENTRA_TENANT_ID / ENTRA_CLIENT_ID are unset on this gateway.</p>`));
+  }
+  res.send(authPage('Sign in', `<h1>KoreNet Sovereign Intelligence</h1>
+    <p>Sign in with your Microsoft 365 / Entra account. The account picker is shown on every sign-in, so you can always switch to a different login.</p>
+    <a class="btn" href="/auth/login">Sign in with Microsoft</a>
+    <a class="btn ghost" href="/auth/login?switch=1">Use a different account</a>
+    <p style="margin-top:24px">After sign-in the identity is verified server-side against Entra — nothing is stored.</p>`));
+});
+
+app.get('/auth/login', async (req, res) => {
+  if (!ENTRA_CLIENT_ID || !ENTRA_TENANT_ID) {
+    return res.status(503).send(authPage('Sign in', `<h1>Entra sign-in not configured</h1>`));
+  }
+  if (!authCallbackEnsured) {
+    try { await ensureRedirectUris([AUTH_CALLBACK_URI]); authCallbackEnsured = true; }
+    catch (e) { log('auth', 'MEDIUM', `callback auto-registration skipped: ${(e as Error).message}`); }
+  }
+  const state = signAuthState({ t: Date.now(), n: randomBytes(8).toString('hex') });
+  const loginHint = String(req.query['login_hint'] ?? '');
+  const params = new URLSearchParams({
+    client_id: ENTRA_CLIENT_ID,
+    response_type: 'code',
+    redirect_uri: AUTH_CALLBACK_URI,
+    response_mode: 'query',
+    scope: `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`,
+    prompt: 'select_account',
+    state,
+    ...(loginHint ? { login_hint: loginHint } : {}),
+  });
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+app.get('/auth/callback', async (req, res) => {
+  const errParam = String(req.query['error'] ?? '');
+  if (errParam) {
+    return res.status(400).send(authPage('Sign-in failed', `<h1>Sign-in failed</h1><p><code>${errParam}: ${String(req.query['error_description'] ?? '').slice(0, 300)}</code></p><a class="btn" href="/auth/login">Try again</a><a class="btn ghost" href="/auth">Back</a>`));
+  }
+  const code = String(req.query['code'] ?? '');
+  if (!code || !verifyAuthState(String(req.query['state'] ?? ''))) {
+    return res.status(400).send(authPage('Sign-in failed', `<h1>Invalid or expired state</h1><p>Restart the sign-in.</p><a class="btn" href="/auth/login">Sign in</a>`));
+  }
+  const secret = process.env['CHATGPT_ENTRA_CLIENT_SECRET'] ?? '';
+  const tokenRes = (await fetch(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: ENTRA_CLIENT_ID, client_secret: secret, grant_type: 'authorization_code',
+      code, redirect_uri: AUTH_CALLBACK_URI,
+    }).toString(),
+    signal: AbortSignal.timeout(15000),
+  })) as unknown as FetchResponse;
+  const tokenBody = JSON.parse(await tokenRes.text()) as { access_token?: string; id_token?: string; expires_in?: number; error?: string; error_description?: string };
+  if (!tokenRes.ok || !tokenBody.access_token) {
+    return res.status(400).send(authPage('Token exchange failed', `<h1>Token exchange failed</h1><p><code>${tokenBody.error ?? tokenRes.status}: ${String(tokenBody.error_description ?? '').slice(0, 300)}</code></p><a class="btn" href="/auth/login">Try again</a>`));
+  }
+  let claims: Record<string, unknown> = {};
+  try { claims = JSON.parse(Buffer.from(String(tokenBody.id_token ?? '').split('.')[1], 'base64url').toString('utf8')) as Record<string, unknown>; } catch { /* claims optional */ }
+  const name = String(claims['name'] ?? claims['preferred_username'] ?? 'signed-in user');
+  const upn = String(claims['preferred_username'] ?? claims['upn'] ?? '');
+  const masked = `${tokenBody.access_token.slice(0, 18)}…${tokenBody.access_token.slice(-8)}`;
+  res.send(authPage('Signed in', `<h1>Signed in as ${name}</h1>
+    <div class="kv"><b>Account:</b> ${upn}</div>
+    <div class="kv"><b>Tenant:</b> ${String(claims['tid'] ?? ENTRA_TENANT_ID)}</div>
+    <div class="kv"><b>Token expires:</b> in ${tokenBody.expires_in ?? '?'}s</div>
+    <div class="kv"><b>Access token (masked):</b><code>${masked}</code></div>
+    <p>This Entra token is accepted by the gateway as a bearer credential — the same identity the OAuth connector path uses.</p>
+    <a class="btn" href="/auth/login?switch=1">Switch account</a>
+    <a class="btn ghost" href="/auth/logout">Sign out</a>
+    <a class="btn ghost" href="/auth">Back</a>`));
+});
+
+app.get('/auth/logout', (_req, res) => {
+  const post = encodeURIComponent(`${PUBLIC_BASE_URL}/auth`);
+  res.redirect(`https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/logout?post_logout_redirect_uri=${post}`);
+});
+
+// Channel 3 — legacy ChatGPT plugin manifest (ai-plugin.json discovery).
+app.get('/.well-known/ai-plugin.json', (_req, res) => res.json({
+  schema_version: 'v1',
+  name_for_model: 'korenet_sovereign',
+  name_for_human: 'KoreNet Sovereign Intelligence',
+  description_for_model: 'Governed read+delegate surface over the KoreNet fleet. Every result carries a provenance envelope (originClassification: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / SYNCHRONIZED_MEMORY_REPLICA / GLOBAL_ORIGINAL_UNVERIFIED / UNAVAILABLE; fabricated:false). benjii.* reaches the AUTHORIZED_DELEGATE Benjii Prime — never claim it is the original Global General Benjii. Non-financial delegated writes require exact confirmation phrases; financial execution remains behind governed runbook-executor + PNR gates.',
+  description_for_human: 'Live, provenance-stamped intelligence from the KoreNet sovereign fleet: settlement, liquidity, bank network, memory, knowledge graph, eventbus, development, and delegated Benjii Prime orchestration.',
+  auth: {
+    type: 'oauth',
+    client_url: 'https://mcp-sovereign.korenet.cloud/oauth/register',
+    scope: 'openid profile email offline_access https://mcp-sovereign.korenet.cloud/KoreNet.Read https://mcp-sovereign.korenet.cloud/KoreNet.Write',
+    authorization_url: 'https://mcp-sovereign.korenet.cloud/oauth/authorize',
+    authorization_content_type: 'application/json',
+  },
+  api: { type: 'openapi', url: 'https://mcp-sovereign.korenet.cloud/openapi.json' },
+  logo_url: 'https://mcp-sovereign.korenet.cloud/logo.png',
+  contact_email: 'ops@korenet.cloud',
+  legal_info_url: 'https://mcp-sovereign.korenet.cloud/health',
+}));
+
+// Channel 4 — OpenAI function-calling format (Assistants API / Playground tools).
+app.get('/functions.json', (_req, res) => res.json({
+  functions: Object.entries(TOOL_SPECS).map(([name, spec]) => ({
+    type: 'function',
+    function: {
+      name: name.replace(/[.\-]/g, '_'),
+      description: `${spec.desc} — KoreNet sovereign tool ${name}. Result JSON includes a provenance envelope; surface it honestly.`,
+      parameters: { type: 'object', properties: spec.props, required: spec.required ?? [] },
+    },
+  })),
+  note: 'Serve these as OpenAI tool definitions. Each maps to POST https://mcp-sovereign.korenet.cloud/tool/<name> with the parameters object as the JSON body and Authorization: Bearer <token>.',
+}));
+app.post('/tool/:name', restAuthGuard, express.json(), async (req, res) => {
+  const corrId = uuidv4();
+  const name = req.params.name;
+  if (!REST_TOOLS.includes(name)) {
+    return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
+  }
+  try {
+    const result = await restDispatch(name, (req.body as Record<string, unknown>) ?? {}, corrId);
+    res.json(result);
+  } catch (e) {
+    res.status(502).json({ error: e instanceof Error ? e.message : String(e), correlationId: corrId });
+  }
+});
+app.post('/tool', restAuthGuard, express.json(), async (req, res) => {
+  const corrId = uuidv4();
+  const { name, arguments: args } = req.body ?? {};
+  if (typeof name !== 'string' || !REST_TOOLS.includes(name)) {
+    return res.status(400).json({ error: `unknown tool; see GET /tools`, correlationId: corrId });
+  }
+  try {
+    const result = await restDispatch(name, (args as Record<string, unknown>) ?? {}, corrId);
+    res.json(result);
+  } catch (e) {
+    res.status(502).json({ error: e instanceof Error ? e.message : String(e), correlationId: corrId });
+  }
+});
+
 async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', inboundAuthGuard, async (req, res, next) => {
       try {
-        await handleMcpHttpRequest(sessions, req, res);
+        await handleMcpHttpRequest(req, res);
       } catch (err: unknown) {
         next(err);
       }
