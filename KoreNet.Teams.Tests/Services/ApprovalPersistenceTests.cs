@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Fabric.Data.Entities.Teams;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
@@ -11,17 +13,17 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Moq;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using Xunit;
 
 namespace KoreNet.Teams.Tests.Services;
 
-public sealed class PostgreSqlFactAttribute : FactAttribute
+public sealed class SqlServerFactAttribute : FactAttribute
 {
-    public PostgreSqlFactAttribute()
+    public SqlServerFactAttribute()
     {
         if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")))
-            Skip = "Requires a disposable PostgreSQL database via TEAMS_APPROVAL_TEST_CONNECTION";
+            Skip = "Requires a disposable SQL Server database via TEAMS_APPROVAL_TEST_CONNECTION";
     }
 }
 
@@ -33,7 +35,7 @@ public sealed class ApprovalPersistenceTests
     private readonly TeamsOptions _options = new();
 
     private TeamsApprovalDbContext Open() => new(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
-        .UseNpgsql(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")).Options);
+        .UseSqlServer(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")).Options);
 
     private ApprovalService Service(TeamsApprovalDbContext database) => new(Options.Create(_options),
         NullLogger<ApprovalService>.Instance, Mock.Of<ITeamsClient>(), Mock.Of<ITeamsMessageComposer>(),
@@ -42,22 +44,23 @@ public sealed class ApprovalPersistenceTests
     private async Task<Guid> SeedCaseAsync()
     {
         var connectionString = Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")!;
-        var builder = new NpgsqlConnectionStringBuilder(connectionString);
-        Assert.Contains(builder.Host, new[] { "localhost", "127.0.0.1" });
-        Assert.Equal("teams_approval_test", builder.Database);
+        var builder = new SqlConnectionStringBuilder(connectionString);
+        Assert.True(new[] { "localhost", "127.0.0.1" }.Any(host => builder.DataSource.Contains(host, StringComparison.OrdinalIgnoreCase)),
+            $"Test database must be local, got '{builder.DataSource}'");
+        Assert.Equal("teams_approval_test", builder.InitialCatalog);
         await using var database = Open();
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql"))) root = root.Parent;
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql"))) root = root.Parent;
         Assert.NotNull(root);
-        await database.Database.ExecuteSqlRawAsync(await File.ReadAllTextAsync(Path.Combine(root!.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql")));
-        await database.Database.ExecuteSqlRawAsync(await File.ReadAllTextAsync(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql")));
+        await database.Database.ExecuteSqlRawAsync(await File.ReadAllTextAsync(Path.Combine(root!.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql")));
+        await database.Database.ExecuteSqlRawAsync(await File.ReadAllTextAsync(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql")));
         var caseId = Guid.NewGuid();
         var koreId = Guid.NewGuid();
         await database.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO teams.teams_case (id, kore_id, bank, teams_team_id, teams_channel_id) VALUES ({caseId}, {koreId}, 'TEST', 'test-team', 'test-channel')");
         return caseId;
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task RequestsDecisionsAndAuditSurviveFreshInstancesAndReplay()
     {
         var caseId = await SeedCaseAsync();
@@ -88,7 +91,7 @@ public sealed class ApprovalPersistenceTests
         Assert.Equal(3, await third.Audit.CountAsync(entry => entry.CorrelationId == correlationId));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task ParallelDistinctGroupsBothPersistWithoutLostVote()
     {
         var caseId = await SeedCaseAsync();
@@ -104,7 +107,7 @@ public sealed class ApprovalPersistenceTests
         Assert.Equal(2, await reader.Decisions.CountAsync(entry => entry.ApprovalId == approval.Id));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task ParallelIdenticalCallbacksReturnOneDurableDecision()
     {
         var caseId = await SeedCaseAsync();
@@ -120,7 +123,7 @@ public sealed class ApprovalPersistenceTests
         Assert.Single(await Service(reader).GetDecisionsAsync(approval.Id));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task RejectsConflictsSelfApprovalInvalidVoteAndTerminalRewrite()
     {
         var caseId = await SeedCaseAsync();
@@ -135,7 +138,7 @@ public sealed class ApprovalPersistenceTests
         Assert.True(await service.IsRejectedAsync(approval.Id));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task ExpiryPersistsAndDatabaseFailureDoesNotFallBackToMemory()
     {
         var caseId = await SeedCaseAsync();
@@ -153,7 +156,7 @@ public sealed class ApprovalPersistenceTests
         await Assert.ThrowsAsync<ObjectDisposedException>(() => Service(reader).GetApprovalAsync(approval.Id));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task AuditAndNotificationIntentCommitTogetherAndRetryOnlyFailedDestination()
     {
         var caseId = await SeedCaseAsync();
@@ -172,7 +175,7 @@ public sealed class ApprovalPersistenceTests
             var audit = new AuditWriter(Options.Create(_options), NullLogger<AuditWriter>.Instance, reader);
             Assert.Single(await audit.GetAuditLogsByCorrelationAsync(correlationId));
             Assert.True(await reader.Outbox.AnyAsync(entry => entry.Id == auditId));
-            await reader.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval_outbox SET next_attempt_at=now() + interval '1 day' WHERE id <> {auditId}");
+            await reader.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval_outbox SET next_attempt_at=DATEADD(day, 1, SYSUTCDATETIME()) WHERE id <> {auditId}");
         }
         var sink = new Mock<ITeamsApprovalNotificationSink>();
         sink.Setup(service => service.SendBusAsync(It.IsAny<TeamsApprovalOutboxEntry>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
@@ -186,7 +189,7 @@ public sealed class ApprovalPersistenceTests
             Assert.False(pending.TeamsDelivered);
             Assert.Equal(1, pending.Attempts);
             Assert.DoesNotContain("test destination unavailable", pending.LastError!);
-            await reader.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval_outbox SET next_attempt_at=now() WHERE id={auditId}");
+            await reader.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval_outbox SET next_attempt_at=SYSUTCDATETIME() WHERE id={auditId}");
         }
         sink.Setup(service => service.SendTeamsAsync(It.IsAny<TeamsApprovalOutboxEntry>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         await using (var retry = Open())
@@ -196,7 +199,7 @@ public sealed class ApprovalPersistenceTests
         Assert.True((await completed.Outbox.SingleAsync(entry => entry.Id == auditId)).TeamsDelivered);
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task FailedTransactionPersistsNeitherAuditNorOutbox()
     {
         await SeedCaseAsync();
@@ -214,7 +217,7 @@ public sealed class ApprovalPersistenceTests
         Assert.False(await reader.Outbox.AnyAsync(entry => entry.Id == eventId));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task CaseUpdatesSurviveFreshInstances()
     {
         var caseId = await SeedCaseAsync();
@@ -235,7 +238,7 @@ public sealed class ApprovalPersistenceTests
         Assert.Contains(await Cases(reader).GetOpenCasesAsync(), entry => entry.Id == caseId);
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task CompetingActorsForOneGroupCannotBothVote()
     {
         var caseId = await SeedCaseAsync();
@@ -253,7 +256,7 @@ public sealed class ApprovalPersistenceTests
         Assert.True(await Service(reader).IsPendingAsync(approval.Id));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task CaseCreationRetryUsesStoredIdentityAndThread()
     {
         await SeedCaseAsync();
@@ -348,7 +351,7 @@ public sealed class ApprovalPersistenceTests
         Assert.Equal(HealthStatus.Unhealthy, (await check.CheckHealthAsync(new HealthCheckContext())).Status);
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task R1ParametersPersistAndChangedRetriesRequireNewReview()
     {
         var caseId = await SeedCaseAsync();
@@ -373,13 +376,13 @@ public sealed class ApprovalPersistenceTests
             R1ActivationBinding.ActionName, Requester, "Requester", Guid.NewGuid()));
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task SharedApprovalCardSupportsTwoDurableVotesAcrossRestart()
     {
         var caseId = await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseNpgsql(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
+            options.UseSqlServer(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
         _options.CardSecurity.HmacSecret = "isolated-approval-card-test-signing-key";
         TeamsApprovalDto approval;
         string token;
@@ -389,7 +392,7 @@ public sealed class ApprovalPersistenceTests
             approval = await Service(database).CreateApprovalAsync(caseId, "ACTIVATE_R1", Requester,
                 "Requester", Guid.NewGuid());
             var signer = new CardTokenSigner(Options.Create(_options), NullLogger<CardTokenSigner>.Instance,
-                new PostgresCardNonceStore(provider.GetRequiredService<IServiceScopeFactory>()));
+                new SqlCardNonceStore(provider.GetRequiredService<IServiceScopeFactory>()));
             token = signer.CreateApprovalToken(approval);
             Assert.True(signer.VerifyApprovalToken(token, approval, Guid.Parse(TreasuryActor)).IsValid);
             await Service(database).RecordDecisionAsync(approval.Id, TreasuryActor, "Treasury",
@@ -398,7 +401,7 @@ public sealed class ApprovalPersistenceTests
         }
         using var restarted = services.BuildServiceProvider();
         var restoredSigner = new CardTokenSigner(Options.Create(_options), NullLogger<CardTokenSigner>.Instance,
-            new PostgresCardNonceStore(restarted.GetRequiredService<IServiceScopeFactory>()));
+            new SqlCardNonceStore(restarted.GetRequiredService<IServiceScopeFactory>()));
         Assert.False(restoredSigner.VerifyApprovalToken(token, approval, Guid.Parse(TreasuryActor)).IsValid);
         Assert.True(restoredSigner.VerifyApprovalToken(token, approval, Guid.Parse(ComplianceActor)).IsValid);
         await using var reader = Open();
@@ -409,28 +412,29 @@ public sealed class ApprovalPersistenceTests
         Assert.False(restoredSigner.VerifyApprovalToken(token, approval, Guid.Parse(ComplianceActor)).IsValid);
     }
 
-    [PostgreSqlFact]
+    [SqlServerFact]
     public async Task NonceClaimsAreAtomicAcrossInstancesAndSurviveRestart()
     {
         await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseNpgsql(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
+            options.UseSqlServer(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
         var nonce = Guid.NewGuid().ToString();
         using (var provider = services.BuildServiceProvider())
         {
-            var first = new PostgresCardNonceStore(provider.GetRequiredService<IServiceScopeFactory>());
-            var second = new PostgresCardNonceStore(provider.GetRequiredService<IServiceScopeFactory>());
+            var first = new SqlCardNonceStore(provider.GetRequiredService<IServiceScopeFactory>());
+            var second = new SqlCardNonceStore(provider.GetRequiredService<IServiceScopeFactory>());
             var results = await Task.WhenAll(Task.Run(() => first.TryConsume(nonce, DateTimeOffset.UtcNow.AddMinutes(5))),
                 Task.Run(() => second.TryConsume(nonce, DateTimeOffset.UtcNow.AddMinutes(5))));
             Assert.Single(results, result => result);
         }
         using var restarted = services.BuildServiceProvider();
-        var restored = new PostgresCardNonceStore(restarted.GetRequiredService<IServiceScopeFactory>());
+        var restored = new SqlCardNonceStore(restarted.GetRequiredService<IServiceScopeFactory>());
         Assert.True(restored.Contains(nonce));
         Assert.False(restored.TryConsume(nonce, DateTimeOffset.UtcNow.AddMinutes(5)));
         await using var reader = Open();
-        var rawCount = await reader.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM teams.teams_card_nonce WHERE nonce_sha256={nonce}").SingleAsync();
-        Assert.Equal(0, rawCount);
+        var nonceHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(nonce))).ToLowerInvariant();
+        var rowCount = await reader.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM teams.teams_card_nonce WHERE nonce_sha256={nonceHash}").SingleAsync();
+        Assert.Equal(1, rowCount);
     }
 }
