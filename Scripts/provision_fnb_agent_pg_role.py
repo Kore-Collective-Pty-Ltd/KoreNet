@@ -4,7 +4,7 @@ WHY NOT REUSE THE ADMIN CONNECTION STRING
 -----------------------------------------
 The node's whole design is least privilege: it observes what the bank reported,
 reconciles it, and has no authority to post or move anything. Handing it
-`bryanadmin` would make that a promise enforced only by application code. This
+the PG admin role would make that a promise enforced only by application code. This
 role makes it enforced by the database.
 
 The grant is deliberately narrow:

@@ -441,7 +441,7 @@ API_MAX_RETRIES = int(os.getenv("KORENET_API_MAX_RETRIES", "5"))
 API_INITIAL_BACKOFF = float(os.getenv("KORENET_API_INITIAL_BACKOFF", "2.0"))
 
 # Production JWT secret
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )

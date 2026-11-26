@@ -490,6 +490,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryBookingPostQu
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
+builder.Services.AddScoped<KoreNet.API.Services.IParallelBatchExecutionService, KoreNet.API.Services.ParallelBatchExecutionService>();
 
 // Movement Orchestrator — safety-poller that picks up PENDING transfers and dispatches via multi-rail
 builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
@@ -2054,6 +2055,10 @@ builder.Services.AddScoped<FX.Module.Services.IFXService, FX.Module.Services.FXS
 builder.Services.AddScoped<OnOffRamp.Module.Services.IOnOffRampService, OnOffRamp.Module.Services.OnOffRampService>();
 builder.Services.AddScoped<GlobalMesh.Module.Services.IGlobalMeshService, GlobalMesh.Module.Services.GlobalMeshService>();
 builder.Services.AddScoped<Quest.Module.Services.IQuestService, Quest.Module.Services.QuestService>();
+builder.Services.AddScoped<KoreNet.API.Services.IPaymentChannelService, KoreNet.API.Services.PaymentChannelService>();
+builder.Services.AddScoped<KoreVaultDAO.Module.Services.IWeb3FinancialVaultService, KoreVaultDAO.Module.Services.Web3FinancialVaultService>();
+builder.Services.AddScoped<LICK.Module.Services.IDynamicLiquidityPoolService, LICK.Module.Services.DynamicLiquidityPoolService>();
+builder.Services.AddScoped<PayLocksX.Module.Services.IPayLocksXService, PayLocksX.Module.Services.PayLocksXService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();

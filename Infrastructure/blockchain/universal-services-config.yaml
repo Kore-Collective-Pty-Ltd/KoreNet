@@ -17,7 +17,8 @@ services:
     bitcoin:
       rpc_url: http://bitcoin-validator:8332
       rpc_user: validator
-      rpc_password: S!exy123!@#
+      # W26: inject via env/secret — no hardcoded credential.
+      rpc_password: "${BITCOIN_RPC_PASSWORD}"
     
     ethereum:
       rpc_url: http://ethereum-validator:8545

@@ -124,10 +124,7 @@ def get_production_jwt_token():
             "blockchain_mode": "PRODUCTION",
         }
 
-        secret_key = os.getenv(
-            "JWT_SECRET",
-            "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
-        )
+        secret_key = os.environ["JWT_SECRET"]
 
         header = (
             base64.urlsafe_b64encode(
