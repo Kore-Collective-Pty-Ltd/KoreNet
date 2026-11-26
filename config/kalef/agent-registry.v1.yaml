@@ -84,6 +84,12 @@ agents:
     agentRole: Audit and compliance coordinator — evidence packs, inspections
     capabilityTags: [audit, compliance, evidence]
     domains: [compliance, operations]
+  - agentId: inspectorgadget
+    agentName: Inspector Gadget (fused workload alias)
+    manifest: .github/agents/inspector-gadget.agent.md
+    agentRole: Helm/K8s workload alias — charts/inspectorgadget, ingress + parallel50 deploy lists
+    capabilityTags: [audit, compliance, evidence]
+    domains: [compliance, operations]
   - agentId: hardkore-team
     agentName: HardKore Team
     manifest: .github/agents/hardkore-team.agent.md
@@ -200,6 +206,12 @@ agents:
     agentName: Eternal Dragon Kingdom
     manifest: .github/agents/eternal-dragon-kingdom.agent.md
     agentRole: Sovereign dominion — Royal Treasury, Dragon Vaults
+    capabilityTags: [treasury, vaults, settlement]
+    domains: [treasury, settlement]
+  - agentId: eternal-dragon
+    agentName: Eternal Dragon (workload alias)
+    manifest: .github/agents/eternal-dragon-kingdom.agent.md
+    agentRole: Helm/K8s workload alias — fleet-persona-modules, Deployment/eternal-dragon, eternal-dragon.korenet.cloud
     capabilityTags: [treasury, vaults, settlement]
     domains: [treasury, settlement]
   - agentId: liquidity-agent
