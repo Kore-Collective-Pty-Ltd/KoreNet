@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -1284,7 +1285,7 @@ BENEFICIARY NAME
                 "transaction_id": txn.transaction_id,
                 "amount": txn.amount,
                 "currency": txn.currency,
-                "is_spendable": True,
+                "is_spendable": False,
                 "certified_at": now.isoformat(),
                 "certified_by": "Omega Prime Infinity++ Certification Authority",
                 "lick_signature": apo_record.lick_chain_signature if apo_record else "",

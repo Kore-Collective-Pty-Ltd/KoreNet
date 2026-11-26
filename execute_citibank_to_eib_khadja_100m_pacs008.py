@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 """
 Citibank to EIB Khadja 100M USD PACS.008 Payment Orchestration
 --------------------------------------------------------------
@@ -730,8 +731,8 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                     "amount": credit_line_request["creditLineAmount"],
                     "currency": credit_line_request["creditLineCurrency"],
                     "status": "active",
-                    "usable": True,
-                    "callable": True,
+                    "usable": False,
+                    "callable": False,
                 },
                 "recipients": [
                     "KoreNetwork",
@@ -761,8 +762,8 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "amount": credit_line_request["creditLineAmount"],
                 "currency": credit_line_request["creditLineCurrency"],
                 "status": "active",
-                "usable": True,
-                "callable": True,
+                "usable": False,
+                "callable": False,
                 "ull_broadcast_id": ull_response.get(
                     "broadcastId", f"ULL-{self.session_id}"
                 ),

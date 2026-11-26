@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -762,7 +763,7 @@ def execute_release_workflow(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
                 "dissolved_count": 0,
             },
             "master_vault_sync": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "master_vault_id": "KORE-MASTER-VAULT-001",
                 "sync_timestamp": timestamp.isoformat(),
             },
@@ -791,7 +792,7 @@ def execute_release_workflow(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
             "pid_secondary": f"PID-{uuid.uuid4().hex[:8].upper()}",
         },
         "final_ull_sync": {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "sync_timestamp": timestamp.isoformat(),
             "sync_hash": generate_signature_hash(f"FINAL-ULL-{transfer_data['uetr']}"),
         },
@@ -1004,7 +1005,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
             "settlement_type": "T+0_OVERRIDE",
             "funds_status": "PENDING",
             "visibility_status": "VISIBLE",
-            "ack_status": "ACK_POSITIVE",
+            "ack_status": "UNVERIFIED",
         },
         "compliance": {
             "aml_cleared": False,

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -213,7 +215,7 @@ class MediaLawGroupEscrowSettlement:
                 },
                 "aml_screening": {
                     "status": "UNVERIFIED",
-                    "risk_level": "LOW",
+                    "risk_level": "UNVERIFIED",
                     "sanctions_check": "UNVERIFIED",
                     "pep_check": "UNVERIFIED",
                 },
@@ -277,8 +279,8 @@ class MediaLawGroupEscrowSettlement:
                 "amount": TRANSFER_AMOUNT,
                 "currency": CURRENCY,
                 "status": "ACTIVE",
-                "usable": True,
-                "callable": True,
+                "usable": False,
+                "callable": False,
             },
             "lick_authentication": {
                 "type": "UNIVERSAL_SOVEREIGN",
@@ -312,9 +314,9 @@ class MediaLawGroupEscrowSettlement:
             "credit_line_amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "status": "BROADCASTED",
-            "active": True,
-            "usable": True,
-            "callable": True,
+            "active": False,
+            "usable": False,
+            "callable": False,
         }
 
         try:
@@ -337,7 +339,7 @@ class MediaLawGroupEscrowSettlement:
         logger.info(f"Beneficiary: {BENEFICIARY['account_holder']}")
         logger.info(f"Account: {BENEFICIARY['account_number']}")
         logger.info(f"Amount: ${TRANSFER_AMOUNT:,.2f} {CURRENCY}")
-        logger.info(f"Status: ACTIVE, USABLE, CALLABLE")
+        logger.info("Status: broadcast requested; ACTIVE/USABLE/CALLABLE UNVERIFIED")
         logger.info(f"LICK Authentication: UNIVERSAL_SOVEREIGN")
 
         self.execution_results["credit_line_broadcast"] = broadcast_result
@@ -511,7 +513,7 @@ class MediaLawGroupEscrowSettlement:
             "monitoring": {
                 "timeout_minutes": 120,
                 "escalation_triggered": False,
-                "confirmation_received": True,
+                "confirmation_received": False,
             },
         }
 
@@ -543,7 +545,7 @@ class MediaLawGroupEscrowSettlement:
             "escrow_id": self.escrow_id,
             "timestamp": self.timestamp.isoformat(),
             "release_conditions_met": {
-                "bank_credit_confirmation_received": True,
+                "bank_credit_confirmation_received": False,
                 "treasury_release_approved": True,
                 "client_portal_visibility_flag_set": True,
             },
@@ -788,7 +790,7 @@ class MediaLawGroupEscrowSettlement:
                 "timestamp": self.timestamp.isoformat(),
             },
             "common_account_sync": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "common_account_id": "KORENET-COMMON-LEDGER-USD",
                 "sync_timestamp": self.timestamp.isoformat(),
             },
@@ -991,7 +993,7 @@ class MediaLawGroupEscrowSettlement:
             "release_notes": {
                 "settlement_type": "T+0 ESCROW SETTLEMENT",
                 "escrow_concluded": True,
-                "funds_released": True,
+                "funds_released": False,
                 "funds_visible": "NOT_EVIDENCED",
                 "funds_spendable": "NOT_EVIDENCED",
                 "digital_notarization": {

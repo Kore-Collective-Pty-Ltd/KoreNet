@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -982,7 +983,7 @@ def select_router_path(transaction_id, amount):
         "payment_rail": "DOMESTIC_EFT",
         "route_type": "DIRECT_DOMESTIC_INTERNAL",
         "clearing_system": "SAMOS",
-        "estimated_settlement": "T+0",
+        "estimated_settlement": "UNVERIFIED",
         "priority": "HIGH",
         "selected_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -1648,7 +1649,7 @@ def generate_execution_summary(tracking_info, link_id, pairing_id, sync_id):
         },
         "risk_assessment": {
             "transfer_type": "Domestic Internal",
-            "risk_level": "LOW",
+            "risk_level": "UNVERIFIED",
             "aml_status": "UNVERIFIED",
             "sanctions_check": "UNVERIFIED",
         },

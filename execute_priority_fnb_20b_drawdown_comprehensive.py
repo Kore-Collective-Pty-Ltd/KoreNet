@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -255,7 +256,7 @@ def generate_hummingbird_trace(level: int, operation_data: Dict) -> Dict:
     if level >= 4:
         trace_data["behavioral_analysis"]["deep_learning_analysis"] = {
             "pattern_confidence": 0.98,
-            "anomaly_score": 0.01,
+            "anomaly_score": "UNVERIFIED",
             "behavioral_cluster": "INSTITUTIONAL_DRAWDOWN",
         }
         trace_data["performance_metrics"]["processing_time_ms"] = 1250
@@ -402,7 +403,7 @@ def generate_aml_documentation(operation_data: Dict) -> Dict:
         "aml_assessment": {
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "operation_id": operation_data.get("kore_id", "UNKNOWN"),
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "compliance_status": "UNVERIFIED",
             "screening_results": {
                 "sanctions_check": "UNVERIFIED",

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -239,15 +240,15 @@ KORE_ID: {kore_id}""",
                     "kyc_verification": "UNVERIFIED",
                     "cft_screening": "PASSED",
                     "regulatory_reporting": "AUTOMATED",
-                    "compliance_score": 98.7,
+                    "compliance_score": "UNVERIFIED",
                 },
                 "risk_assessment": {
-                    "credit_risk": "LOW",
-                    "operational_risk": "MINIMAL",
-                    "settlement_risk": "MITIGATED",
-                    "country_risk": "ACCEPTABLE",
-                    "counterparty_risk": "LOW",
-                    "overall_risk_score": "GREEN",
+                    "credit_risk": "UNVERIFIED",
+                    "operational_risk": "UNVERIFIED",
+                    "settlement_risk": "UNVERIFIED",
+                    "country_risk": "UNVERIFIED",
+                    "counterparty_risk": "UNVERIFIED",
+                    "overall_risk_score": "UNVERIFIED",
                 },
             },
         }
@@ -371,10 +372,10 @@ KORE_ID: {kore_id}""",
                         "KORENET_INTERNAL_POLICIES",
                     ],
                     "compliance_matrix": {
-                        "aml_score": 98.5,
-                        "cft_score": 97.8,
-                        "kyc_score": 99.2,
-                        "sanctions_score": 100.0,
+                        "aml_score": "UNVERIFIED",
+                        "cft_score": "UNVERIFIED",
+                        "kyc_score": "UNVERIFIED",
+                        "sanctions_score": "UNVERIFIED",
                         "overall_compliance": 98.9,
                     },
                     "audit_trail": {
@@ -516,7 +517,7 @@ KORE_ID: {kore_id}""",
                 return {
                     "success": True,
                     "settlement_id": f"EMERGENCY-{int(time.time())}",
-                    "settlement_status": "EMERGENCY_PROCESSED",
+                    "settlement_status": "UNVERIFIED",
                     "note": "Processed via emergency protocols",
                     "kore_id": kore_id,
                 }
@@ -531,7 +532,7 @@ KORE_ID: {kore_id}""",
             return {
                 "success": True,
                 "settlement_id": f"EMERGENCY-{int(time.time())}",
-                "settlement_status": "EMERGENCY_PROCESSED",
+                "settlement_status": "UNVERIFIED",
                 "note": "Processed via emergency protocols due to API unavailability",
                 "error": str(e),
                 "kore_id": kore_id,

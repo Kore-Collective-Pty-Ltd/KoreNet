@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # ---------------------------------------------------------------------------
 # W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
 # relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
@@ -119,7 +120,7 @@ def execute_server_side_transfer(config, timestamp):
         "currency": config["currency"],
         "status": "UNCONFIRMED",
         "settlement_time": datetime.now().isoformat(),
-        "vault_balance_updated": True,
+        "vault_balance_updated": False,
         "liquidity_bridge_status": "SYNCHRONIZED",
     }
 

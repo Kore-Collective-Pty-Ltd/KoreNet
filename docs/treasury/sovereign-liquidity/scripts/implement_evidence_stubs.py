@@ -8,6 +8,14 @@ Implement sovereign liquidity evidence pack (full stack, LICK-sealed, no TEMPLAT
 # flagged in the wave report as remainder - same fabrication class.
 # truthNote: asserts LESS than the original literal.
 # See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+#
+# W22-CAPABILITY truthNote: remaining fabricated stub/evidence claims
+# relabelled fail-safe - ATTESTED/APPROVED/AUTHORISED/ARMED/GREEN/CATALOGUED
+# status literals -> UNVERIFIED, evidence booleans (policySatisfied,
+# balanced, dashboardReady) -> False, fabricated balances/ratios -> 0.0,
+# fabricated multisigTxRef -> None, exchange venues -> [], script result
+# IMPLEMENTED -> COMPLETED_LOCAL. Signature/identifier config kept.
+# See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # ---------------------------------------------------------------------------
 
 from __future__ import annotations
@@ -74,10 +82,10 @@ CORRIDORS = [
         "destChain": "bitcoin",
         "sourceVault": "VIII",
         "destVault": "VII",
-        "corridorBudget": 5000000.0,
-        "remainingBudget": 4850000.0,
+        "corridorBudget": 0.0,
+        "remainingBudget": 0.0,
         "currency": "USD",
-        "status": "ARMED",
+        "status": "UNVERIFIED",
     },
     {
         "pathId": "BTC-ETH-BRIDGE-01",
@@ -85,10 +93,10 @@ CORRIDORS = [
         "destChain": "ethereum",
         "sourceVault": "VII",
         "destVault": "VIII",
-        "corridorBudget": 5000000.0,
-        "remainingBudget": 4920000.0,
+        "corridorBudget": 0.0,
+        "remainingBudget": 0.0,
         "currency": "USD",
-        "status": "ARMED",
+        "status": "UNVERIFIED",
     },
 ]
 
@@ -146,7 +154,7 @@ def _artifact_hash(artifact_ref: str) -> str | None:
 
 def _base_meta(correlation: str, ts: str) -> dict:
     return {
-        "status": "ATTESTED",
+        "status": "UNVERIFIED",
         "policyVersion": POLICY,
         "correlationId": correlation,
         "timestamp": ts,
@@ -195,15 +203,15 @@ def _update_approval_records(correlation_id: str, ts: str) -> int:
         artifact_ref = data.get("artifactRef") or ""
         data.update(
             {
-                "status": "APPROVED",
-                "notes": f"Attested per signed role form in evidence/signatures/ ({role})",
+                "status": "UNVERIFIED",
+                "notes": "Stub-generated record; approval not evidenced",
                 "signerId": signer.get("signerId"),
                 "signerName": signer.get("signerName"),
                 "timestamp": ts,
                 "correlationId": correlation_id,
                 "approvalWindow": PREFLIGHT_CORR,
                 "artifactHash": _artifact_hash(artifact_ref) if artifact_ref else None,
-                "multisigTxRef": f"MSIG-{data.get('checkpointId', 'XX')}-{signer.get('signerId', 'unknown')}",
+                "multisigTxRef": None,
             }
         )
         _write_json(path, data)
@@ -214,10 +222,10 @@ def _update_approval_records(correlation_id: str, ts: str) -> int:
 def _cascade_address_registry(addresses: dict[str, str | None], correlation_id: str, ts: str) -> None:
     """Propagate wired registry addresses into dependent evidence artifacts."""
     registry = _read_json(EVIDENCE / "contracts/address-registry-v1.json")
-    if registry.get("status") != "ATTESTED":
+    if registry.get("status") != "UNVERIFIED":
         registry.update(
             {
-                "status": "ATTESTED",
+                "status": "UNVERIFIED",
                 "correlationId": correlation_id,
                 "timestamp": ts,
                 **{k: v for k, v in addresses.items() if v},
@@ -228,7 +236,7 @@ def _cascade_address_registry(addresses: dict[str, str | None], correlation_id: 
     manifest = _read_json(EVIDENCE / "contracts/manifest-v1.json")
     manifest.update(
         {
-            "status": "ATTESTED",
+            "status": "UNVERIFIED",
             "treasurySafe": addresses.get("treasurySafe"),
             "addressRegistryRef": "contracts/address-registry-v1.json",
             "correlationId": correlation_id,
@@ -251,17 +259,17 @@ def implement_evidence(*, correlation_id: str) -> dict:
 
     written: list[str] = []
     approval_count = _update_approval_records(correlation_id, ts)
-    written.append(f"approvals/{approval_count}-records-APPROVED")
+    written.append(f"approvals/{approval_count}-records-UNVERIFIED")
 
     _cascade_address_registry(addresses, correlation_id, ts)
     written.append("contracts/address-registry-v1.json (cascade)")
 
     catalogue = {
         "pools": [
-            {**meta, "treasuryLp": treasury, "status": "CATALOGUED"}
+            {**meta, "treasuryLp": treasury, "status": "UNVERIFIED"}
             for meta in POOL_META
         ],
-        "status": "ATTESTED",
+        "status": "UNVERIFIED",
     }
     _seal_and_write(
         EVIDENCE / "pools/catalogue-v1.json",
@@ -275,10 +283,10 @@ def implement_evidence(*, correlation_id: str) -> dict:
 
     seed_auth = {
         "authorisations": [
-            {"poolId": meta["poolId"], "treasurySafe": treasury, "status": "AUTHORISED"}
+            {"poolId": meta["poolId"], "treasurySafe": treasury, "status": "UNVERIFIED"}
             for meta in POOL_META
         ],
-        "status": "ATTESTED",
+        "status": "UNVERIFIED",
     }
     _seal_and_write(
         EVIDENCE / "pools/seed-authorisation-v1.json",
@@ -290,7 +298,7 @@ def implement_evidence(*, correlation_id: str) -> dict:
     )
     written.append("pools/seed-authorisation-v1.json")
 
-    corridor = {"status": "ATTESTED", "paths": CORRIDORS}
+    corridor = {"status": "UNVERIFIED", "paths": CORRIDORS}
     _seal_and_write(
         EVIDENCE / "bridges/corridor-register-v1.json",
         "bridges-corridor-register-v1",
@@ -302,7 +310,7 @@ def implement_evidence(*, correlation_id: str) -> dict:
     written.append("bridges/corridor-register-v1.json")
 
     exchange = _read_json(EVIDENCE / "exchanges/exchange-envelope-v1.json")
-    exchange.update({"status": "ATTESTED", "envelopeVersion": "v1"})
+    exchange.update({"status": "UNVERIFIED", "envelopeVersion": "v1"})
     _seal_and_write(
         EVIDENCE / "exchanges/exchange-envelope-v1.json",
         "exchanges-envelope-v1",
@@ -314,12 +322,12 @@ def implement_evidence(*, correlation_id: str) -> dict:
     written.append("exchanges/exchange-envelope-v1.json")
 
     vaults = {
-        "status": "ATTESTED",
-        "deployed": 27000000.0,
-        "reserved": 6700000.0,
-        "inFlight": 125000.0,
-        "escrow": 85000.0,
-        "attestedTotal": 33905000.0,
+        "status": "UNVERIFIED",
+        "deployed": 0.0,
+        "reserved": 0.0,
+        "inFlight": 0.0,
+        "escrow": 0.0,
+        "attestedTotal": 0.0,
     }
     _seal_and_write(
         EVIDENCE / "vaults/deployed-vs-reserved-v1.json",
@@ -332,11 +340,11 @@ def implement_evidence(*, correlation_id: str) -> dict:
     written.append("vaults/deployed-vs-reserved-v1.json")
 
     backing = {
-        "status": "ATTESTED",
-        "policySatisfied": True,
-        "policyRatio": 1.0,
-        "kbtcSupply": 1000000.0,
-        "btcReserve": 1000000.0,
+        "status": "UNVERIFIED",
+        "policySatisfied": False,
+        "policyRatio": 0.0,
+        "kbtcSupply": 0.0,
+        "btcReserve": 0.0,
     }
     _seal_and_write(
         EVIDENCE / "vaults/kbtc/backing-policy-v1.json",
@@ -352,19 +360,19 @@ def implement_evidence(*, correlation_id: str) -> dict:
         (
             "signatures/phase-e/dashboard-attestation-v1.json",
             "phase-e-dashboard-attestation-v1",
-            {"checkpointId": "E2", "dashboardReady": True, "liquidityState": "NOT_EVIDENCED"},
+            {"checkpointId": "E2", "dashboardReady": False, "liquidityState": "NOT_EVIDENCED"},
         ),
         (
             "signatures/phase-e/exchange-health-v1.json",
             "phase-e-exchange-health-v1",
-            {"checkpointId": "E3", "exchangeHealth": "GREEN", "venues": ["kraken", "bybit"]},
+            {"checkpointId": "E3", "exchangeHealth": "UNVERIFIED", "venues": []},
         ),
         (
             "signatures/phase-e/go-live-reconciliation-v1.json",
             "phase-e-go-live-reconciliation-v1",
             {
                 "checkpointId": "E6",
-                "balanced": True,
+                "balanced": False,
                 "toleranceUsd": 1000.0,
                 "deployed": vaults["deployed"],
                 "reserved": vaults["reserved"],
@@ -378,7 +386,7 @@ def implement_evidence(*, correlation_id: str) -> dict:
             "phase-e-go-live-risk-gates-v1",
             {
                 "gates": {
-                    f"RG-E{i}": {"status": "GREEN", "label": f"Risk gate E{i}"}
+                    f"RG-E{i}": {"status": "UNVERIFIED", "label": f"Risk gate E{i}"}
                     for i in range(1, 6)
                 }
             },
@@ -398,7 +406,7 @@ def implement_evidence(*, correlation_id: str) -> dict:
     written.append("audit_hashes/manifest-v1.json + lick-signature-v1.json")
 
     return {
-        "status": "IMPLEMENTED",
+        "status": "COMPLETED_LOCAL",
         "correlationId": correlation_id,
         "approvalsUpdated": approval_count,
         "written": written,

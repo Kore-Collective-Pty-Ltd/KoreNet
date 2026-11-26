@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
 # literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
 # booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
@@ -1214,19 +1215,19 @@ def _build_hummingbird_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, An
         "correlation_id": fc.correlation_id,
         "behavioral_analysis": {
             "pattern_match": "INSTITUTIONAL_TRANSFER",
-            "risk_score": 0.12,
+            "risk_score": "UNVERIFIED",
             "anomaly_flags": [],
             "gpu_acceleration": True,
         },
         "datalogic_engine": {
             "version": "HB777-v3.2.1",
             "processing_time_ms": 45,
-            "confidence": 0.98,
+            "confidence": "UNVERIFIED",
         },
         "hop_analysis": [
             {"hop": 1, "node": "ORIGINATOR_VAULT", "status": "UNVERIFIED"},
             {"hop": 2, "node": "UNIVERSAL_SETTLEMENT", "status": "UNVERIFIED"},
-            {"hop": 3, "node": "BANK_GATEWAY", "status": "RECEIVED"},
+            {"hop": 3, "node": "BANK_GATEWAY", "status": "NOT_EVIDENCED"},
             {"hop": 4, "node": "CORE_LEDGER", "status": fc.customer_ledger_status or "PENDING"},
         ] if level >= 3 else [],
         "timestamp": _now_iso(),
@@ -1242,7 +1243,7 @@ def _build_sniffsniff_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, Any
         "uetr": fc.uetr,
         "ai_monitoring": {
             "model_version": "SniffSniff-v4.1.0",
-            "anomaly_score": 0.08,
+            "anomaly_score": "UNVERIFIED",
             "pep_screening": "UNVERIFIED",
             "sanctions_check": "UNVERIFIED",
             "behavior_pattern": "NORMAL_INSTITUTIONAL",
@@ -1258,7 +1259,7 @@ def _build_sniffsniff_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, Any
         "intelligence_summary": {
             "risk_classification": "LOW",
             "recommended_action": "PROCEED",
-            "confidence": 0.96,
+            "confidence": "UNVERIFIED",
         },
         "timestamp": _now_iso(),
     }
@@ -1380,7 +1381,7 @@ def _build_aml_compliance_pack(fc: ForcedCreditRecord) -> Dict[str, Any]:
             "frameworks": ["KYC", "AML", "FATF", "Basel III", "PASA", "SARB", "FSCA"],
         },
         "risk_assessment": {
-            "overall_risk": "LOW",
+            "overall_risk": "UNVERIFIED",
             "risk_factors": [],
             "mitigating_controls": ["MULTI_SIGNATURE", "LICK_AUTHENTICATION", "GBCC_AUTHORITY"],
         },

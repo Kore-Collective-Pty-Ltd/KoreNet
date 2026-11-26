@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -726,7 +727,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "risk_assessment": {
                 "status": "UNVERIFIED",
                 "classification": "international",  # Non-South African = international
-                "risk_level": "LOW",
+                "risk_level": "UNVERIFIED",
             },
         }
 
@@ -1318,7 +1319,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "step": "master_vault_sync",
             "vault_id": BARCLAYS_TREASURY_ACCOUNT["vaultId"],
             "master_vault": "KORE-MASTER-VAULT",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(master_vault_sync)
@@ -1350,7 +1351,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         print("  8.6: Final ULL synchronization...")
         final_ull_sync = {
             "step": "final_ull_sync",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(final_ull_sync)
@@ -1728,7 +1729,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "amount": float(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "posting_id": self.coreledger_posting_id,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
         }
 
@@ -1741,23 +1742,23 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "amount": float(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "kore_id": self.kore_id,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
             "subledgers": [
                 {
                     "name": "Treasury Subledger",
                     "id": "KL-SUB-TREASURY",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "name": "Capital Injection Subledger",
                     "id": "KL-SUB-CAPITAL",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "name": "Vault Backing Subledger",
                     "id": "KL-SUB-VAULT",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                 },
             ],
         }
@@ -2551,21 +2552,21 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                         "id": "KL-SUB-TREASURY",
                         "balance": float(TRANSFER_AMOUNT),
                         "currency": TRANSFER_CURRENCY,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "name": "Capital Injection Subledger",
                         "id": "KL-SUB-CAPITAL",
                         "balance": float(TRANSFER_AMOUNT),
                         "currency": TRANSFER_CURRENCY,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "name": "Vault Backing Subledger",
                         "id": "KL-SUB-VAULT",
                         "balance": float(TRANSFER_AMOUNT),
                         "currency": TRANSFER_CURRENCY,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                 ],
                 "credit_lines_visible": True,

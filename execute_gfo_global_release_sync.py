@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -406,7 +407,7 @@ class GFOExecutor:
                 op_result["shade_tags"] = "REMOVED"
             elif i == 15:
                 op_result["node_status"] = "RECALIBRATED"
-                op_result["broadcast_status"] = "VERIFIED"
+                op_result["broadcast_status"] = "UNVERIFIED"
             elif i == 16:
                 op_result["finality"] = "LOCKED"
                 op_result["commit_hash"] = generate_hash(self.results)[:32]
@@ -450,7 +451,7 @@ class GFOExecutor:
                 "step": "MASTER_VAULT_SYNC",
                 "description": "Sync with master vault",
                 "sync_targets": ["KoreVault", "MasterVault", "InstitutionalVault"],
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
             },
             {
                 "step": "ULL_BROADCAST",
@@ -512,7 +513,7 @@ class GFOExecutor:
             ledger_result = {
                 "ledger": ledger_name,
                 "description": description,
-                "sync_status": "SYNCHRONIZED",
+                "sync_status": "UNVERIFIED",
                 "entries_synced": 1,
                 "hash": generate_hash(
                     {"ledger": ledger_name, "ts": generate_timestamp().isoformat()}
@@ -562,11 +563,11 @@ class GFOExecutor:
         for target in ull_targets:
             result = {
                 "target": target,
-                "broadcast_status": "DELIVERED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "broadcast_status": "NOT_EVIDENCED",
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
                 "timestamp": generate_timestamp().isoformat(),
             }
             broadcast_results.append(result)
@@ -579,10 +580,10 @@ class GFOExecutor:
             "total_targets": len(broadcast_results),
             "successful_broadcasts": len(broadcast_results),
             "verification": {
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
             },
             "status": "VERIFIED",
         }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -837,7 +838,7 @@ def step10_monitor_confirmation() -> Dict[str, Any]:
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
         "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
-        "ack_received": True,
+        "ack_received": False,
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1126,7 +1127,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                 "account_name": BENEFICIARY_NAME,
                 "account_number": BENEFICIARY_ACCOUNT,
             },
-            "reconciliation_status": "RECONCILED",
+            "reconciliation_status": "UNVERIFIED",
         },
         "level_5_trace": {
             "description": "Final confirmation and audit",
@@ -1181,7 +1182,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                     "aml_status": "UNVERIFIED",
                     "sanctions_status": "UNVERIFIED",
                     "cbk_regulatory": "UNVERIFIED",
-                    "risk_rating": "LOW",
+                    "risk_rating": "UNVERIFIED",
                 },
             },
             "L3": {
@@ -1208,13 +1209,13 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             },
             "L5": {
                 "name": "ULL Synchronization",
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
                 "timestamp": timestamp,
                 "details": {
                     "ull_targets": ULL_BROADCAST_TARGETS,
                     "sync_status": "ALL_UNVERIFIED",
                     "balkc_sync": True,
-                    "master_vault_sync": True,
+                    "master_vault_sync": False,
                 },
             },
             "L6": {
@@ -1226,7 +1227,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                     "beneficiary_account": BENEFICIARY_ACCOUNT,
                     "beneficiary_bank": PREMIER_BANK_NAME,
                     "beneficiary_branch": PREMIER_BRANCH_NAME,
-                    "credit_status": "POSTED_AND_AVAILABLE",
+                    "credit_status": "UNVERIFIED",
                 },
             },
         },
@@ -1317,7 +1318,7 @@ def generate_sender_ledger() -> Dict[str, Any]:
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"CBK Treasury transfer to {PREMIER_BANK_NAME} nostro for {BENEFICIARY_NAME} ({BENEFICIARY_ACCOUNT})",
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
             }
         ],
         "status": LedgerState.NOT_POSTED.value,
@@ -1347,7 +1348,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"Nostro credit from {CBK_BANK_NAME} treasury",
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
             },
             {
                 "sequence": 2,
@@ -1360,7 +1361,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"Further credit to {BENEFICIARY_NAME} account {BENEFICIARY_ACCOUNT}",
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
             },
             {
                 "sequence": 3,
@@ -1373,7 +1374,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
                 "timestamp": TIMESTAMP.isoformat(),
                 "description": f"Final credit - {BENEFICIARY_NAME}",
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
             },
         ],
         "status": LedgerState.NOT_POSTED.value,
@@ -1456,7 +1457,7 @@ def broadcast_to_ull() -> Dict[str, Any]:
         "delivery_status": {},
         "all_delivered": True,
         "balkc_sync": True,
-        "master_vault_sync": True,
+        "master_vault_sync": False,
         "timestamp": TIMESTAMP.isoformat(),
     }
 

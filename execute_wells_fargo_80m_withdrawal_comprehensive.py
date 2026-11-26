@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -984,16 +985,16 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll ull bro
                 "settlement_id": self.settlement_id,
                 "kore_id": self.kore_id,
                 "broadcast_targets": broadcast_targets,
-                "regulatory_notification": True,
+                "regulatory_notification": False,
                 "compliance_required": True,
                 "amount": WELLS_FARGO_CONFIG["amount"],
                 "currency": WELLS_FARGO_CONFIG["currency"],
                 "reconciliation": {
-                    "settlement_reconciled": True,
-                    "vault_balance_updated": True,
-                    "company_account_credited": True,
-                    "regulatory_notifications_sent": True,
-                    "ull_broadcast_completed": True,
+                    "settlement_reconciled": False,
+                    "vault_balance_updated": False,
+                    "company_account_credited": False,
+                    "regulatory_notifications_sent": False,
+                    "ull_broadcast_completed": False,
                 },
                 "ull_broadcast": {
                     "success": result.returncode == 0,
@@ -1149,7 +1150,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll balance
                     "workflow_status": "COMPLETED",
                     "regulatory_notifications": True,
                     "ull_broadcast": True,
-                    "settlement_reconciled": True,
+                    "settlement_reconciled": False,
                     "balance_verified": False,
                     "digital_signatures": [
                         "BW Maiden Governor",

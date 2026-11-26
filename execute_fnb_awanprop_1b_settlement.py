@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 FNB Awanprop 1B ZAR Comprehensive Settlement Workflow
 Specialized settlement workflow for 1 billion ZAR transaction through First National Bank
@@ -577,11 +578,11 @@ class FNBAwanprop1BSettlement(ComprehensiveTransactionSettlement):
                 "notary_public": "DIGITALLY_SIGNED",
             },
             "release_workflow_status": {
-                "fund_release": "COMPLETED",
-                "vault_pairing_dissolution": "COMPLETED",
-                "master_vault_sync": "COMPLETED",
-                "ull_broadcast": "COMPLETED",
-                "pairing_reinstatement": "COMPLETED",
+                "fund_release": "UNVERIFIED",
+                "vault_pairing_dissolution": "UNVERIFIED",
+                "master_vault_sync": "UNVERIFIED",
+                "ull_broadcast": "UNVERIFIED",
+                "pairing_reinstatement": "UNVERIFIED",
             },
             "timestamp": self.timestamp.isoformat(),
         }

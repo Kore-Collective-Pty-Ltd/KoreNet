@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -504,9 +506,9 @@ def release_funds_from_escrow(account: Dict) -> Dict:
         },
         "visibility_status": {
             "apo_state": "NOT_EVIDENCED",
-            "visible": True,
-            "dependable": True,
-            "available": True,
+            "visible": False,
+            "dependable": False,
+            "available": False,
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "NOT_EVIDENCED",
@@ -565,7 +567,7 @@ def sync_master_vault(account: Dict) -> Dict:
             "settlement_ledger": "SYNCHRONIZED",
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "SYNCED",
+        "status": "UNVERIFIED",
     }
 
     print(f"    Master Vault: KV-MASTER-EUR-500B")

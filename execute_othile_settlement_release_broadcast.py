@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -322,7 +323,7 @@ def execute_othile_settlement_release_broadcast():
             ],
             "broadcast_data": {
                 "account_status": "ACTIVE",
-                "settlement_status": "RELEASED_AND_SYNCED",
+                "settlement_status": "UNVERIFIED",
                 "compliance_status": "UNVERIFIED",
                 "last_sync": datetime.now().isoformat(),
             },
@@ -349,7 +350,7 @@ def execute_othile_settlement_release_broadcast():
             "sync_data": {
                 "account_verified": False,
                 "settlement_complete": True,
-                "broadcast_complete": True,
+                "broadcast_complete": False,
                 "sync_timestamp": datetime.now().isoformat(),
             },
         }

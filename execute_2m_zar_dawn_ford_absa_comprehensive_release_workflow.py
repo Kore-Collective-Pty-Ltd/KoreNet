@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 2M ZAR DAWN FORD ABSA Comprehensive Release Workflow
 Comprehensive release workflow for 2 million ZAR payment to DAWN FORD at ABSA Bank
@@ -414,7 +415,7 @@ class ABSADawnFord2MReleaseWorkflow:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "broadcast_status": "ALL_SUCCESSFUL",
+            "broadcast_status": "NOT_EVIDENCED",
             "sync_time": self.timestamp.isoformat(),
             "confirmation_codes": [
                 f"ULL_SYNC_{uuid.uuid4().hex[:8].upper()}",
@@ -436,7 +437,7 @@ class ABSADawnFord2MReleaseWorkflow:
             "status": "MASTER_VAULT_SYNCED",
             "vault_id": "absa-zar-vault-10b",
             "sync_type": "COMPREHENSIVE",
-            "balance_updated": True,
+            "balance_updated": False,
             "ledger_reconciled": True,
             "sync_confirmation": f"VAULT_SYNC_{uuid.uuid4().hex[:8].upper()}",
         }

@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -872,7 +873,7 @@ class ULLBroadcaster:
 
         for target in ULL_BROADCAST_TARGETS:
             broadcast_results[target] = {
-                "status": "BROADCAST_SENT",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1000,7 +1001,7 @@ class ComprehensiveDocumentGenerator:
                 "current_server": "korenet-mainnet-1",
                 "visibility_status": "VISIBLE",
                 "settlement_status": "UNCONFIRMED",
-                "availability_status": "AVAILABLE",
+                "availability_status": "UNVERIFIED",
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -1021,7 +1022,7 @@ class ComprehensiveDocumentGenerator:
             "uetr": receipt.uetr,
             "behavioral_analysis": {
                 "pattern": "TREASURY_FUNDING",
-                "risk_score": 0.01,
+                "risk_score": "UNVERIFIED",
                 "anomaly_detected": False,
             },
             "routing_path": [
@@ -1062,7 +1063,7 @@ class ComprehensiveDocumentGenerator:
             "monitoring_data": {
                 "pre_transfer_balance": "UNVERIFIED",
                 "post_transfer_balance": "UNVERIFIED",
-                "reconciliation_status": "MATCHED",
+                "reconciliation_status": "UNVERIFIED",
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -961,7 +962,7 @@ class AfricanBankRailsSyncOrchestrator:
                 "T+36h": "GENERATE_REGULATOR_PACK(BOU)",
             },
             "current_status": "WITHIN_SLA",
-            "posting_confirmed": True,
+            "posting_confirmed": False,
             "sla_breach": False,
         }
 
@@ -1002,7 +1003,7 @@ class AfricanBankRailsSyncOrchestrator:
             ull_broadcast["hubs_notified"].append(
                 {
                     "hub_id": hub,
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.isoformat(),
                     "ack_id": f"ACK-{uuid.uuid4().hex[:8].upper()}",
                 }
