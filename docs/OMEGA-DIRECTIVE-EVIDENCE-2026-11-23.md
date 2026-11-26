@@ -317,3 +317,24 @@ import it) — now committed.
 - `Sentinel*Controller` (9 files) + internal service-mesh controllers (InternalFabric, FleetHeartbeat, FleetGovernance, QuantumHandshake, KoreChainAnchor, OrchestratorGfo777, GlobalRestrictionsDeploy, InstitutionMesh, UllUpstreamFacade, ApiCompatibility, Tools) — class `[AllowAnonymous]`; several carry state-changing actions; need the service-to-service auth contract decision.
 - `ModulesController` heartbeat + `MobileAppController` APK GETs left anonymous (service-to-service / app distribution) — flagged.
 - `Common.Fabric/SettlementTruth/PaymentTruthGuards.cs` (~1,360 lines: beneficiary-destination invariant, evidence register, outcome projection) remains unwired — no production callers. Wiring it into the payment write/read paths is the largest remaining §2–§4 engineering item; needs an integration-point decision.
+
+## Wave-6 remediation (2026-11-25) — service-auth contract approved + implemented
+
+Owner approved `docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md`
+("confirm approve and continue"). Implementation:
+
+| Item | Fix | Commit |
+|---|---|---|
+| No machine-caller auth scheme existed | `ServiceAuthAuthenticationHandler` — per-service `X-Service-Name`/`X-Service-Key`, keys from `KORENET_SERVICE_KEY_<NAME>` env / `ServiceAuth:Keys` config / Key Vault `SERVICE-KEY-<NAME>` (5-min cache), constant-time compare, `ServiceAuth:Scopes:<name>` scopes. `LickAuthenticationHandler` — body-bound `X-Lick-Sig`/`X-Lick-Ts` via `ILickSigner` with skew check. Both additive (NoResult when headers absent). | `0c88d2c237` |
+| No policy covering machine callers | `MachineOrUser` (Bearer+AgentApiKey+ServiceAuth+Lick) and `ServiceCaller` (ServiceAuth+Lick) authorization policies. | `0c88d2c237` |
+| ~15 anonymous machine surfaces | `MachineOrUser` on GenesisCelestialPortal, 13 Sentinel* controllers, QuantumHandshake, OrchestratorGfo777, GlobalRestrictionsDeploy, ApiCompatibility, Tools, Modules, KoreChainAnchor; `ServiceCaller` on InternalFabric, FleetHeartbeat, FleetGovernance, InstitutionMesh, UllUpstreamFacade. Health probes kept anonymous. | `75a8680e4a` |
+| V1UniversalRoutes topology/sa-topology POSTs skipped `ValidateLickAuth` | `ValidateLickAuth()` gate added to 18 ungated POSTs (transfers, lick/authenticate, uv/visibility, gfo/execute, cross-integration, orchestrator, topology hydrate/sync/mesh/orchestrate). | `75a8680e4a` |
+
+### Remaining owner decisions (wave-6)
+
+- `ToolsController` — Logic Apps callers present only `GENESIS_WEBHOOK_SECRET` signature, not ServiceAuth/Lick/JWT → will 401. Either update Logic Apps to send service creds or add a webhook-signature scheme.
+- `LickAuthenticate` endpoint now LICK-gated — verify it is not the bootstrap path for issuing LICK creds (chicken-and-egg).
+- `BondPortalController` money actions still anonymous — needs portal-session auth handler (class H in proposal).
+- Webhook receivers (Stripe/Wise/Treasury/Linear/KoreBridge) still need per-provider signature verification.
+- `PaymentTruth:StoreDirectory`/`KORENET_PAYMENT_TRUTH_STORE_DIR` must be set in production before SettlementTruth guard stores resolve (fail-closed by design).
+- Service keys must be provisioned (`KORENET_SERVICE_KEY_*` env or `SERVICE-KEY-*` Key Vault secrets) before ServiceCaller/MachineOrUser surfaces pass machine traffic.
