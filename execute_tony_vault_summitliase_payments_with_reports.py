@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -804,10 +816,10 @@ class SummitliasePaymentOrchestrator:
         logger.info("Step 5: Compliance validation...")
         workflow_results["compliance"] = {
             "status": "NOT_EVIDENCED",
-            "aml_screening": "PASSED",
+            "aml_screening": "UNVERIFIED",
             "kyc_verification": "UNVERIFIED",
             "ofac_check": "UNVERIFIED",
-            "sanctions_screening": "PASSED",
+            "sanctions_screening": "UNVERIFIED",
             "pep_screening": "UNVERIFIED",
             "risk_rating": "LOW",
             "compliance_certificate": compliance_cert,
@@ -885,7 +897,7 @@ class SummitliasePaymentOrchestrator:
             "settlement_date": datetime.datetime.now().strftime("%Y-%m-%d"),
             "completion_time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "sla_met": True,
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "spendable": False,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }

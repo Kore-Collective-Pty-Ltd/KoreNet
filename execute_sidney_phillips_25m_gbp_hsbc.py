@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Execute GBP 25M payment to Sidney Phillips Limited at HSBC Hereford
 Source: Deutsche Bank Treasury (Kore Collective Pty Ltd)
@@ -522,7 +528,7 @@ def generate_traces(payment: Dict, kore_id: str, uetr: str) -> Dict:
         },
         "hummingbird_traces": {
             "L2": {"routing_decision": "DIRECT_SWIFT", "latency_ms": 45},
-            "L3": {"compliance_check": "PASSED", "aml_score": 0.02},
+            "L3": {"compliance_check": "UNVERIFIED", "aml_score": 0.02},
             "L4": {"settlement_path": "DEUTSCHE->CHAPS->HSBC"},
             "L5": {"confirmation_received": True, "ack_time_ms": 120},
         },
@@ -554,14 +560,14 @@ def generate_compliance(payment: Dict, kore_id: str) -> Dict:
 
     compliance = {
         "aml_check": {
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "score": 0.02,
             "screening_date": ts.strftime("%Y-%m-%d"),
-            "sanctions_check": "CLEAR",
-            "pep_check": "CLEAR",
+            "sanctions_check": "UNVERIFIED",
+            "pep_check": "UNVERIFIED",
         },
         "kyc_verification": {
-            "beneficiary_verified": True,
+            "beneficiary_verified": False,
             "company_registration": payment["company_registration"],
             "jurisdiction": payment["jurisdiction"],
             "verification_date": ts.strftime("%Y-%m-%d"),
@@ -576,17 +582,17 @@ def generate_compliance(payment: Dict, kore_id: str) -> Dict:
             {
                 "signer": "BW Maiden Governor",
                 "timestamp": ts.isoformat(),
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
             },
             {
                 "signer": "Kore Society Sovereign DAO Cooperative",
                 "timestamp": ts.isoformat(),
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
             },
             {
                 "signer": "General Benjii",
                 "timestamp": ts.isoformat(),
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
             },
             {
                 "signer": "Notary Public",

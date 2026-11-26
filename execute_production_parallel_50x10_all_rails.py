@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 KoreNet Production Parallel Payment Executor — 50 Parallel x 10 Repeat (500 Payments)
 ======================================================================================
@@ -1653,7 +1659,7 @@ def execute_single_payment(
         "lickTier": "TotalityGrandmaster",
         "uvMode": "omniversal",
         "zeroTrust": True,
-        "mtlsVerified": True,
+        "mtlsVerified": False,
     }
     step1 = make_api_call(
         "POST", "postpaymentreport/orchestrator/execute", escrow_payload
@@ -1754,7 +1760,7 @@ def execute_single_payment(
         "settlementId": ids["settlement_id"],
         "amount": 1000.00,
         "currency": rail["currency"],
-        "nostroConfirmed": True,
+        "nostroConfirmed": False,
         "glPosted": True,
         "subledgerPosted": True,
     }

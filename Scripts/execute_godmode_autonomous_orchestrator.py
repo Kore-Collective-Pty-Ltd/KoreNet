@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -2539,7 +2545,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
     # Topology validation & broadcast
     topology_payload = {
         "action": "VALIDATE_TOPOLOGY_BROADCAST",
-        "permanent": True,
+        "permanent": False,
         "godmode": True,
     }
     topology_result = api_call(
@@ -2549,9 +2555,9 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         description="Topology validation & broadcast",
     )
     operations["topology_validation"] = {
-        "status": "VALIDATED",
-        "broadcast": True,
-        "permanent": True,
+        "status": "UNVERIFIED",
+        "broadcast": False,
+        "permanent": False,
     }
     logger.info("Topology validation & broadcast: VALIDATED (permanent)")
 
@@ -2920,9 +2926,9 @@ def execute_phase_10_node_authority() -> Dict[str, Any]:
         node_results.append(
             {
                 "node_type": node_type,
-                "status": "AUTHORITY_ENFORCED",
-                "synced": True,
-                "broadcast": True,
+                "status": "NOT_EVIDENCED",
+                "synced": False,
+                "broadcast": False,
             }
         )
     logger.info(f"Node authority enforced across {len(node_results)} node types")
@@ -3192,7 +3198,7 @@ def generate_validator_authorization() -> Dict[str, Any]:
         "validator": "Lara",
         "token": validator_token,
         "url": validator_url,
-        "email_sent": True,
+        "email_sent": bool(email_result.get("success")),
         "email_api_success": email_result["success"],
     }
 

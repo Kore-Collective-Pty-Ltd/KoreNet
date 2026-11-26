@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -252,7 +258,7 @@ class KIPResyncWorkflow:
                 customer_visible=True,  # Assume visible if in system
                 transactible=True if settlement_date else False,
                 available_usable=True if settlement_date else False,
-                spendable=True if settlement_date else False,
+                spendable=False,  # W21-FLEET-SPENDABLE: settlement_date is not spendability evidence
                 settlement_date=settlement_date,
                 last_updated=datetime.datetime.now().isoformat(),
             )
@@ -339,7 +345,7 @@ class KIPResyncWorkflow:
                     customer_visible=True,
                     transactible=True,
                     available_usable=True,
-                    spendable=True,
+                    spendable=False,  # W21-FLEET-SPENDABLE: not bank-evidenced
                     last_updated=datetime.datetime.now().isoformat(),
                 )
 
@@ -374,7 +380,7 @@ class KIPResyncWorkflow:
                 payment.status.customer_visible = True
                 payment.status.transactible = True
                 payment.status.available_usable = True
-                payment.status.spendable = True
+                payment.status.spendable = False  # W21-FLEET-SPENDABLE: not bank-evidenced
             else:
                 payment.status.customer_visible = True
                 payment.status.transactible = False

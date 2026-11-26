@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # ---------------------------------------------------------------------------
 # W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
 # payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
@@ -1343,7 +1349,7 @@ class BlackstoneDualSEPAWorkflow:
                 "bank": payment["bank_name"],
                 "credit_confirmed": True,
                 "credit_timestamp": timestamp.isoformat(),
-                "funds_available": True,
+                "funds_available": "NOT_EVIDENCED",
                 "availability_status": "IMMEDIATE",
             },
             "settlement_confirmation": {

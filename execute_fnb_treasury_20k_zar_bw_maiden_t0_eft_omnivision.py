@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -602,8 +608,8 @@ class FNBTreasury20KBWMaidenExecutor:
 
             elif stage == "ACCOUNT_VERIFICATION":
                 stage_result["details"] = {
-                    "source_verified": True,
-                    "target_verified": True,
+                    "source_verified": False,
+                    "target_verified": False,
                     "kyc_status": "UNVERIFIED",
                     "aml_status": "UNVERIFIED",
                 }
@@ -633,7 +639,7 @@ class FNBTreasury20KBWMaidenExecutor:
                 stage_result["details"] = {
                     "sanctions_check": "UNVERIFIED",
                     "pep_check": "UNVERIFIED",
-                    "risk_assessment": "DOMESTIC",
+                    "risk_assessment": "UNVERIFIED",
                     "compliance_cert": f"CC-{uuid.uuid4().hex[:8]}",
                 }
 
@@ -1129,7 +1135,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                     "name": signatory["name"],
                     "role": signatory["role"],
                     "signature": sig_hash,
-                    "status": "SIGNED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )

@@ -1,3 +1,9 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -437,11 +443,11 @@ def execute_kore_orchestrator_workflow():
                 "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
-                    "aml_screening": "PASSED",
-                    "kyc_verification": "PASSED",
-                    "sanctions_check": "PASSED",
-                    "pep_screening": "PASSED",
-                    "special_instructions_verified": True,
+                    "aml_screening": "UNVERIFIED",
+                    "kyc_verification": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
+                    "pep_screening": "UNVERIFIED",
+                    "special_instructions_verified": False,
                     "clean_funds_certification": "VERIFIED",
                 },
             },
@@ -590,7 +596,7 @@ def execute_kore_router():
             "routing_time_ms": 145,
             "path_optimization": "DIRECT_ROUTE",
             "cost_optimization": "MINIMAL_FEES",
-            "compliance_verified": True,
+            "compliance_verified": False,
         },
     }
     return router
@@ -634,11 +640,11 @@ def generate_comprehensive_documentation():
             "signature_timestamp": transaction_date.isoformat(),
         },
         "compliance": {
-            "aml_screening": "PASSED",
-            "kyc_verification": "PASSED",
-            "sanctions_check": "PASSED",
-            "pep_screening": "PASSED",
-            "risk_assessment": "INTERNATIONAL",
+            "aml_screening": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
+            "risk_assessment": "UNVERIFIED",
             "clean_funds_certification": "VERIFIED",
             "special_instructions": PAYMENT_CONFIG["special_instructions"],
         },

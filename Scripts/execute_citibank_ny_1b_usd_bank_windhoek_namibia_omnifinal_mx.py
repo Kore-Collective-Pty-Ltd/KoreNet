@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Execute Dual-Leg Sovereign Settlement:
   LEG 1: USD 1,000,000,000.00 from Citibank NY Treasury -> Bank of Windhoek
@@ -838,8 +848,8 @@ def execute_mtls_universal_auth(
         "clientCertFingerprint": hashlib.sha256(
             f"{kore_id}-{uetr}-mtls-universal".encode()
         ).hexdigest(),
-        "serverCertValidation": True,
-        "mutualAuthentication": True,
+        "serverCertValidation": False,
+        "mutualAuthentication": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -1007,7 +1017,7 @@ def execute_mx_message_dispatch(
             "accountNumber": beneficiary["account_number"],
         },
         "remittanceInformation": remittance_tag,
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -1147,7 +1157,7 @@ def execute_universal_settlement_with_escrow(
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "orchestration": {
             "koreOrchestrator": True,
@@ -1178,11 +1188,11 @@ def execute_universal_settlement_with_escrow(
             "gfo777Enabled": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "fatfTravelRule": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "fatfTravelRule": False,
         },
     }
 
@@ -1609,9 +1619,9 @@ def retrieve_bank_issued_documents_viqa(
         ],
         "format": "TXT",
         "lickAuthenticated": True,
-        "uvBroadcast": True,
+        "uvBroadcast": False,
         "mtlsUniversal": True,
-        "quantumHandshake": True,
+        "quantumHandshake": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -1968,7 +1978,7 @@ def write_execution_summary(
             "mtls_universal": True,
             "quantum_handshake": True,
             "escrow_smart_contract": True,
-            "korechain_anchored": True,
+            "korechain_anchored": False,
         },
     }
     with open(summary_path, "w") as f:

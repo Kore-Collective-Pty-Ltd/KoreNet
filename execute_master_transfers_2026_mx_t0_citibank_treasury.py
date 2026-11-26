@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1255,8 +1261,8 @@ def build_hummingbird_traces(
             "event": "COMPLIANCE_CHECK_PASSED",
             "aml_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
-            "sanctions_check": "PASSED",
-            "risk_score": "LOW",
+            "sanctions_check": "UNVERIFIED",
+            "risk_score": "UNVERIFIED",
         },
         "level_3_vault_authorization": {
             "trace_id": f"HB-L3-{uuid.uuid4().hex[:8].upper()}",
@@ -1368,23 +1374,23 @@ def build_compliance_certificate(
             "trn": identifiers["trn"],
         },
         "aml_screening": {
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "provider": "KoreGuard AML Engine",
             "risk_level": "LOW" if transfer["amount"] < 100000000 else "MEDIUM",
             "sanctions_check": "UNVERIFIED",
             "pep_check": "UNVERIFIED",
-            "adverse_media": "NONE_FOUND",
+            "adverse_media": "UNVERIFIED",
         },
         "kyc_verification": {
             "status": "UNVERIFIED",
-            "verification_level": "ENHANCED",
-            "source_verified": True,
-            "beneficiary_verified": True,
+            "verification_level": "UNVERIFIED",
+            "source_verified": False,
+            "beneficiary_verified": False,
         },
         "regulatory_compliance": {
-            "fatf_compliant": True,
-            "basel_iii_compliant": True,
+            "fatf_compliant": False,
+            "basel_iii_compliant": False,
             "local_regulations": f"Compliant with {transfer['country']} regulations",
             "cross_border_reporting": transfer["country"] != "US",
         },
@@ -1512,8 +1518,8 @@ def build_post_settlement_monitoring(
         },
         "audit_artifacts": {
             "mt103_generated": True,
-            "pacs008_generated": True,
-            "compliance_cert_generated": True,
+            "pacs008_generated": False,
+            "compliance_cert_generated": False,
             "traces_generated": True,
             "total_artifacts": 12,
         },

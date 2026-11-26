@@ -6,6 +6,16 @@ Execute auto final settlement, validations clear, and KIP resync for three ABSA 
 2. 30M ZAR to Marjorie Bingham Attorneys (same account)
 3. 2.5M ZAR to Dr Li Strydom (account 4051895797)
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- phase-result literals asserting available-balance
+# update / balance verification / notification delivery / client sync with no
+# evidence (several bypass _w12_defabricate: booleans and non-claimed strings
+# pass through unchanged). Relabelled to honest floors; spendable_status
+# AVAILABLE -> NOT_EVIDENCED at source.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import hmac
@@ -714,7 +724,7 @@ class ABSAThreePaymentsSettlement:
             "final_status": "UNCONFIRMED",
             "settlement_status": "NOT_EVIDENCED",
             "credit_confirmation": "UNCONFIRMED",
-            "available_balance": "VERIFIED",
+            "available_balance": "NOT_EVIDENCED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
             "confirmation_codes": {
@@ -845,17 +855,17 @@ class ABSAThreePaymentsSettlement:
             "status": "completed",
             "update_id": f"CLIENT-UPD-{uuid.uuid4().hex[:8].upper()}",
             "balance_updates": {
-                "available_balance_updated": True,
-                "spendable_status": "AVAILABLE",
+                "available_balance_updated": "NOT_EVIDENCED",
+                "spendable_status": "NOT_EVIDENCED",
                 "funds_status": "NOT_EVIDENCED",
-                "balance_verification": "CONFIRMED",
+                "balance_verification": "UNVERIFIED",
             },
             "notification_delivery": {
-                "push_notifications": "SENT",
-                "email_notifications": "SENT",
-                "sms_notifications": "SENT",
+                "push_notifications": "UNCONFIRMED",
+                "email_notifications": "UNCONFIRMED",
+                "sms_notifications": "UNCONFIRMED",
             },
-            "client_sync_status": "SYNCHRONIZED",
+            "client_sync_status": "UNCONFIRMED",
             "note": "Client notifications handled by API webhooks",
             "timestamp": self.timestamp.isoformat(),
         }

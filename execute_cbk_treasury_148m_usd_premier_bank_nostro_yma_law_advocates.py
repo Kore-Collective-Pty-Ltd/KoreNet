@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # ---------------------------------------------------------------------------
 # W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
@@ -1072,7 +1078,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
                     "bank_code": PREMIER_BANK_CODE,
                     "branch_code": PREMIER_BRANCH_CODE,
                     "credit_status": "NOT_POSTED",
-                    "available_balance": "UPDATED",
+                    "available_balance": "NOT_EVIDENCED",
                 },
             },
         ],

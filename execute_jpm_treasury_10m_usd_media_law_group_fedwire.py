@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -703,7 +716,7 @@ def build_deep_ledger_trace(
                     "account": BENEFICIARY["account"],
                     "account_name": BENEFICIARY["name"],
                     "credit_status": "NOT_POSTED",
-                    "available_balance": "UPDATED",
+                    "available_balance": "NOT_EVIDENCED",
                 },
             },
         ],
@@ -742,9 +755,9 @@ def build_deep_ledger_trace(
             "description": "Deep downstream analysis",
             "fund_location": "BENEFICIARY_ACCOUNT",
             "fund_status": "AVAILABLE",
-            "compliance_status": "CLEARED",
+            "compliance_status": "UNVERIFIED",
             "aml_status": "UNVERIFIED",
-            "sanctions_status": "CLEARED",
+            "sanctions_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
             "final_status": "UNCONFIRMED",
         },
@@ -956,7 +969,7 @@ def build_proof_of_payment(
         "release_codes": release_codes,
         "compliance": {
             "aml_status": "UNVERIFIED",
-            "sanctions_status": "CLEARED",
+            "sanctions_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
             "compliance_certificate": release_codes.get(
                 "complianceCertificateNumber", ""
@@ -1077,11 +1090,11 @@ def build_audit_log(
             },
         ],
         "compliance_log": {
-            "aml_check": {"status": "PASSED", "timestamp": timestamp},
-            "sanctions_check": {"status": "PASSED", "timestamp": timestamp},
-            "kyc_verification": {"status": "VERIFIED", "timestamp": timestamp},
-            "fatf_compliance": {"status": "COMPLIANT", "timestamp": timestamp},
-            "basel_iii_compliance": {"status": "COMPLIANT", "timestamp": timestamp},
+            "aml_check": {"status": "UNVERIFIED", "timestamp": timestamp},
+            "sanctions_check": {"status": "UNVERIFIED", "timestamp": timestamp},
+            "kyc_verification": {"status": "UNVERIFIED", "timestamp": timestamp},
+            "fatf_compliance": {"status": "UNVERIFIED", "timestamp": timestamp},
+            "basel_iii_compliance": {"status": "UNVERIFIED", "timestamp": timestamp},
         },
     }
 

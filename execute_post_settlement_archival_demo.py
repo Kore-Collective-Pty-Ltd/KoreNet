@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Post-Settlement Archival and Transaction Closure Workflow - DEMO VERSION
 Comprehensive demo workflow for archiving proofs, reconciling balances, and closing transactions
@@ -647,7 +653,7 @@ class PostSettlementArchivalWorkflowDemo:
         app_notifications = {}
         for app in self.client_apps:
             app_notifications[app] = {
-                "notification_sent": True,
+                "notification_sent": False,
                 "delivery_status": "DELIVERED",
                 "acknowledgment_received": True,
                 "delivery_timestamp": self.timestamp.isoformat(),
@@ -704,7 +710,7 @@ class PostSettlementArchivalWorkflowDemo:
                 "UN_SANCTIONS",
                 "SARB_AML",
             ],
-            "riskAssessment": True,
+            "riskAssessment": False,
             "continuousMonitoring": True,
         }
 
@@ -721,22 +727,22 @@ class PostSettlementArchivalWorkflowDemo:
             "screening_id": f"AML-KYC-{uuid.uuid4().hex[:8].upper()}",
             "screening_results": {
                 "enhanced_due_diligence": {
-                    "status": "PASSED",
+                    "status": "UNVERIFIED",
                     "risk_score": 0.12,
                     "risk_level": "LOW",
                 },
                 "sanctions_screening": {
-                    "status": "CLEAR",
+                    "status": "UNVERIFIED",
                     "matches_found": 0,
                     "false_positives": 0,
                 },
                 "pep_screening": {
-                    "status": "CLEAR",
+                    "status": "UNVERIFIED",
                     "pep_matches": 0,
                     "risk_level": "LOW",
                 },
                 "adverse_media_screening": {
-                    "status": "CLEAR",
+                    "status": "UNVERIFIED",
                     "negative_news": 0,
                     "risk_indicators": 0,
                 },
@@ -838,8 +844,8 @@ class PostSettlementArchivalWorkflowDemo:
                 },
             },
             "governance_compliance": {
-                "multi_signature_verified": True,
-                "sovereign_authority_confirmed": True,
+                "multi_signature_verified": False,
+                "sovereign_authority_confirmed": False,
                 "dao_consensus_achieved": True,
                 "governance_requirements_met": True,
             },
@@ -880,9 +886,9 @@ class PostSettlementArchivalWorkflowDemo:
                 "BLOCKCHAIN_ANCHORING",
             ],
             "auditTrailComplete": True,
-            "complianceVerified": True,
-            "riskAssessmentClosed": True,
-            "regulatoryReportingComplete": True,
+            "complianceVerified": False,
+            "riskAssessmentClosed": False,
+            "regulatoryReportingComplete": False,
         }
 
         success, result = self.execute_api_call(
@@ -930,7 +936,7 @@ class PostSettlementArchivalWorkflowDemo:
                     "status": "CLOSED",
                     "final_risk_score": 0.09,
                     "risk_level": "LOW",
-                    "risk_mitigation_complete": True,
+                    "risk_mitigation_complete": False,
                 },
                 "regulatory_reporting": {
                     "status": "INSTRUCTION_PREPARED",

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 JPMorgan Chase Private Bank - Personal Account Registration
 Register Personal Account at JPM Private for Bryan Wayne Maiden
@@ -712,8 +718,8 @@ def execute_initial_transfer(
         },
         "compliance": {
             "aml_cleared": False,
-            "kyc_verified": True,
-            "sanctions_checked": True,
+            "kyc_verified": False,
+            "sanctions_checked": False,
             "source_of_funds_verified": False,
         },
         "signers": PERSONAL_ACCOUNT_CONFIG["signers"],

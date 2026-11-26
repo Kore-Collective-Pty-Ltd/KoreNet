@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1213,7 +1225,7 @@ def _build_hummingbird_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, An
         },
         "hop_analysis": [
             {"hop": 1, "node": "ORIGINATOR_VAULT", "status": "UNVERIFIED"},
-            {"hop": 2, "node": "UNIVERSAL_SETTLEMENT", "status": "SIGNED"},
+            {"hop": 2, "node": "UNIVERSAL_SETTLEMENT", "status": "UNVERIFIED"},
             {"hop": 3, "node": "BANK_GATEWAY", "status": "RECEIVED"},
             {"hop": 4, "node": "CORE_LEDGER", "status": fc.customer_ledger_status or "PENDING"},
         ] if level >= 3 else [],
@@ -1231,8 +1243,8 @@ def _build_sniffsniff_trace(fc: ForcedCreditRecord, level: int) -> Dict[str, Any
         "ai_monitoring": {
             "model_version": "SniffSniff-v4.1.0",
             "anomaly_score": 0.08,
-            "pep_screening": "CLEAR",
-            "sanctions_check": "PASSED",
+            "pep_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
             "behavior_pattern": "NORMAL_INSTITUTIONAL",
         },
         "downstream_ledger_monitor": {
@@ -1344,16 +1356,16 @@ def _build_aml_compliance_pack(fc: ForcedCreditRecord) -> Dict[str, Any]:
     """Build comprehensive AML compliance documentation pack."""
     return {
         "aml_screening": {
-            "ofac_check": {"status": "CLEAR", "timestamp": _now_iso(), "reference": f"OFAC-{_gen_hex(8)}"},
-            "eu_sanctions_check": {"status": "CLEAR", "timestamp": _now_iso(), "reference": f"EU-{_gen_hex(8)}"},
-            "un_sanctions_check": {"status": "CLEAR", "timestamp": _now_iso(), "reference": f"UN-{_gen_hex(8)}"},
-            "pep_screening": {"status": "CLEAR", "timestamp": _now_iso(), "reference": f"PEP-{_gen_hex(8)}"},
-            "adverse_media": {"status": "CLEAR", "timestamp": _now_iso(), "reference": f"AM-{_gen_hex(8)}"},
+            "ofac_check": {"status": "UNVERIFIED", "timestamp": _now_iso(), "reference": f"OFAC-{_gen_hex(8)}"},
+            "eu_sanctions_check": {"status": "UNVERIFIED", "timestamp": _now_iso(), "reference": f"EU-{_gen_hex(8)}"},
+            "un_sanctions_check": {"status": "UNVERIFIED", "timestamp": _now_iso(), "reference": f"UN-{_gen_hex(8)}"},
+            "pep_screening": {"status": "UNVERIFIED", "timestamp": _now_iso(), "reference": f"PEP-{_gen_hex(8)}"},
+            "adverse_media": {"status": "UNVERIFIED", "timestamp": _now_iso(), "reference": f"AM-{_gen_hex(8)}"},
         },
         "kyc_verification": {
-            "beneficiary_verified": True,
+            "beneficiary_verified": False,
             "source_of_funds": "INSTITUTIONAL_VAULT",
-            "verification_level": "ENHANCED",
+            "verification_level": "UNVERIFIED",
             "verification_date": _now_iso(),
         },
         "transaction_justification": {

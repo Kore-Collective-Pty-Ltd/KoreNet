@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Investec Account Activation and Funding Script
 Transfers funds, activates features, broadcasts KYC/PoR, and moves to production
@@ -400,14 +406,14 @@ def broadcast_kyc_validation(
         "kycData": {
             "entity_name": entity_name,
             "entity_type": entity_type,
-            "validation_status": "APPROVED",
+            "validation_status": "UNVERIFIED",
             "validation_date": datetime.now(timezone.utc).isoformat() + "Z",
             "compliance_checks": {
-                "identity_verification": "PASSED",
-                "aml_screening": "PASSED",
-                "pep_screening": "PASSED",
-                "sanctions_screening": "PASSED",
-                "ofac_screening": "PASSED"
+                "identity_verification": "UNVERIFIED",
+                "aml_screening": "UNVERIFIED",
+                "pep_screening": "UNVERIFIED",
+                "sanctions_screening": "UNVERIFIED",
+                "ofac_screening": "UNVERIFIED"
             },
             "kyc_details": kyc_data,
             "risk_rating": "LOW" if entity_type == "Personal" else "MEDIUM",
@@ -492,11 +498,11 @@ def broadcast_proof_of_reserves(
                 "excess_reserves": vault_balance - total_liabilities,
                 "coverage_multiple": round(vault_balance / total_liabilities, 2) if total_liabilities > 0 else 0
             },
-            "compliance_status": "FULLY_RESERVED",
+            "compliance_status": "UNVERIFIED",
             "audit_trail": {
                 "audited_by": "KoreNet Internal Audit",
                 "audit_date": datetime.now(timezone.utc).isoformat() + "Z",
-                "audit_status": "VERIFIED"
+                "audit_status": "UNVERIFIED"
             },
             "blockchain_anchor": {
                 "anchor_type": "ULL",

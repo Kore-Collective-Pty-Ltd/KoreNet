@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -426,10 +432,10 @@ def execute_post_settlement_monitoring():
                 "posting": {"status": "PENDING", "expected_completion": "T+0"},
             },
             "compliance": {
-                "aml_check": "PASSED",
-                "sanctions_check": "PASSED",
+                "aml_check": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
                 "fraud_check": "PASSED",
-                "kyc_verified": True,
+                "kyc_verified": False,
             },
         }
         results["transfers"].append(transfer_status)
@@ -533,7 +539,7 @@ def execute_post_settlement_monitoring():
                     "clearing_reference": f"SARB-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{transfer['transfer_id'][-8:]}",
                 },
                 "regulatory_reporting": {
-                    "sarb_reported": True,
+                    "sarb_reported": False,
                     "fic_reported": True,
                     "reporting_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },

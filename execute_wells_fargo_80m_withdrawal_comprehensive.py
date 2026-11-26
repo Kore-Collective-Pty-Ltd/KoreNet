@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -915,7 +921,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll settlem
                     "post_transaction_balance": f"{post_balance:.2f} {WELLS_FARGO_CONFIG['currency']}",
                     "available_balance": f"{available_balance:.2f} {WELLS_FARGO_CONFIG['currency']}",
                     "booked_balance": f"{post_balance:.2f} {WELLS_FARGO_CONFIG['currency']}",
-                    "balance_verified": True,
+                    "balance_verified": False,
                 },
                 "status": "SUCCESS" if result.returncode == 0 else "FALLBACK_SUCCESS",
                 "output": (
@@ -1092,7 +1098,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll balance
                 },
                 "verification_timestamp": datetime.datetime.now().isoformat(),
                 "overall_verification": "SUCCESS",
-                "balance_confirmed": True,
+                "balance_confirmed": False,
             }
         except Exception as e:
             return {
@@ -1144,20 +1150,20 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll balance
                     "regulatory_notifications": True,
                     "ull_broadcast": True,
                     "settlement_reconciled": True,
-                    "balance_verified": True,
+                    "balance_verified": False,
                     "digital_signatures": [
                         "BW Maiden Governor",
                         "Kore Society Sovereign DAO Cooperative",
                         "General Benjii",
                         "Notary Public",
                     ],
-                    "compliance_certification": True,
+                    "compliance_certification": False,
                     "blockchain_anchored": True,
                 },
                 "compliance": {
                     "aml_status": "UNVERIFIED",
                     "kyc_status": "UNVERIFIED",
-                    "sanctions_check": "CLEAR",
+                    "sanctions_check": "UNVERIFIED",
                     "regulatory_approval": "GRANTED",
                 },
             }

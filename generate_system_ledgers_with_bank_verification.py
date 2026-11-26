@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -37,7 +43,7 @@ def generate_hsbc_hk_ledger_with_verification():
             "vault_capacity": "USD 50,000,000,000.00",
             "weekly_limit": "USD 100,000,000,000.00",
             "current_balance": "USD 100,019,999,928,997.00",
-            "available_balance": "USD 80,020,071,001.00",
+            "available_balance": "NOT_EVIDENCED",
             "reserved_funds": "USD 19,999,928,997.00",
         },
         "payment_movements": [
@@ -138,7 +144,7 @@ def generate_investec_ledger_with_verification():
         "vault_status": {
             "vault_capacity": "USD 20,000,000,000.00",
             "current_balance": "USD 19,999,980,071,003.00",
-            "available_balance": "USD 19,999,980,071,003.00",
+            "available_balance": "NOT_EVIDENCED",
             "debited_amount": "USD 19,999,928,997.00",
             "escrow_preserved": "USD 20,000,000,000.00",
         },
