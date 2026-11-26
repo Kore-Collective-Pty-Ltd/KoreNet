@@ -41,7 +41,7 @@
    "Namespace": "bank-adcbaeaa",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -49,9 +49,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member adcb (ADCBAEAA, ADMITTED, pairingId BAP-ADCBAEAA-KORE-TREASURY-AE-001, jurisdiction AE); Adcb (Abu Dhabi Commercial Bank); registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member adcb (ADCBAEAA, ADMITTED, pairingId BAP-ADCBAEAA-KORE-TREASURY-AE-001, jurisdiction AE); Adcb (Abu Dhabi Commercial Bank); deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -60,7 +61,7 @@
    "Namespace": "bank-cbauaeaa",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -68,9 +69,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member central-bank-uae (CBAUAEAA, ADMITTED, pairingId BAP-CBAUAEAA-KORE-CENTRAL-AE-001, jurisdiction AE); Central Bank Uae; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member central-bank-uae (CBAUAEAA, ADMITTED, pairingId BAP-CBAUAEAA-KORE-CENTRAL-AE-001, jurisdiction AE); Central Bank Uae; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -79,7 +81,7 @@
    "Namespace": "bank-nbadomas",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -87,9 +89,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member first-abu-dhabi (NBADOMAS, ADMITTED, pairingId BAP-NBADOMAS-KORE-TREASURY-AE-001, jurisdiction AE); First Abu Dhabi (First Abu Dhabi Bank); registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member first-abu-dhabi (NBADOMAS, ADMITTED, pairingId BAP-NBADOMAS-KORE-TREASURY-AE-001, jurisdiction AE); First Abu Dhabi (First Abu Dhabi Bank); deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -98,7 +101,7 @@
    "Namespace": "bank-cbomomru",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -106,9 +109,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member central-bank-oman (CBOMOMRU, ADMITTED, pairingId BAP-CBOMOMRU-KORE-CENTRAL-OM-001, jurisdiction OM); Central Bank Oman; ASSUMPTION: no Oman banks manifest exists — placed in uaenorth (Gulf/Middle East) as closest fit; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member central-bank-oman (CBOMOMRU, ADMITTED, pairingId BAP-CBOMOMRU-KORE-CENTRAL-OM-001, jurisdiction OM); Central Bank Oman; ASSUMPTION: no Oman banks manifest exists — placed in uaenorth (Gulf/Middle East) as closest fit; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -117,7 +121,7 @@
    "Namespace": "bank-bsotomru",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -125,9 +129,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member sohar-international (BSOTOMRU, ADMITTED, pairingId BAP-BSOTOMRU-KORE-TREASURY-OM-001, jurisdiction OM); Sohar International; ASSUMPTION: no Oman banks manifest exists — placed in uaenorth (Gulf/Middle East) as closest fit; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member sohar-international (BSOTOMRU, ADMITTED, pairingId BAP-BSOTOMRU-KORE-TREASURY-OM-001, jurisdiction OM); Sohar International; ASSUMPTION: no Oman banks manifest exists — placed in uaenorth (Gulf/Middle East) as closest fit; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   }
  ],
@@ -141,6 +146,11 @@
    "atUtc": "2026-11-25T19:45:00Z",
    "by": "Devin-DSM-member-coverage",
    "change": "member coverage gap closure 2026-11-25 (wave 2 — post-registry-expansion to 75 members): added 5 USETTL member agent-node desk declaration(s) with no prior DSM coverage: adcb-agent-node, central-bank-uae-agent-node, first-abu-dhabi-agent-node, central-bank-oman-agent-node, sohar-international-agent-node; Required=false pending live verification; Oman members placed here as regional assumption (no Oman banks manifest)"
+  },
+  {
+   "atUtc": "2026-11-25T23:59:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks wave-3 2026-11-25: deployed 5 USETTL member desks (adcb, central-bank-uae, first-abu-dhabi, central-bank-oman, sohar-international) bank-agent-node:1.1.7 verified 1/1; all 5 flipped Required false->true"
   }
  ]
 }
