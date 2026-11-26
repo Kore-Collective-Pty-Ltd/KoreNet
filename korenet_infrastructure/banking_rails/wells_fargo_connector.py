@@ -146,6 +146,7 @@ class WellsFargoConnector(BankingRailConnector):
             self._oauth_token = self._authenticate()
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             logger.info(
                 "Connected to Wells Fargo: channel=%s, rail=%s",
                 self._channel,
@@ -158,7 +159,7 @@ class WellsFargoConnector(BankingRailConnector):
             require_live_oauth_or_raise("Wells Fargo", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def _authenticate(self) -> str:

@@ -416,6 +416,7 @@ class BankingRailConnector(ABC):
         self._rail_type = rail_type
         self._connected = False
         self._connectivity_status = "INTEGRATION_READY"
+        self._connectivity_error: Optional[str] = None
         logger.info(
             "%s connector initialized (BIC: %s, rail: %s)",
             bank_name,
@@ -442,6 +443,27 @@ class BankingRailConnector(ABC):
     @property
     def connectivity_status(self) -> str:
         return self._connectivity_status
+
+    def _mark_degraded(self, error: Any) -> None:
+        """Record an honest DEGRADED state after a failed live-auth attempt.
+
+        Used on the sovereign-override path: live bank auth (OAuth/token
+        endpoint) failed — DNS, TLS, HTTP error or credential rejection — but
+        the sovereign-override gate permits the rail to stay open in
+        non-production. The connector must NOT report SOVEREIGN_CONNECTED in
+        that state: that label is reserved for a rail whose auth and health
+        actually verified. DEGRADED plus the real error keeps dashboards and
+        the dispatcher truthful while preserving the override behaviour.
+        """
+        self._connectivity_status = "DEGRADED"
+        self._connectivity_error = f"{type(error).__name__}: {error}"
+        logger.warning(
+            "DEGRADED [%s %s]: live bank auth failed (%s); rail remains open "
+            "under sovereign override — not SOVEREIGN_CONNECTED",
+            self._bank_name,
+            self._bic,
+            self._connectivity_error,
+        )
 
     @abstractmethod
     def connect(self, credentials: Dict[str, Any]) -> bool:
@@ -961,6 +983,7 @@ class BankingRailConnector(ABC):
             "rail_type": self._rail_type.value,
             "connected": self._connected,
             "connectivity_status": self._connectivity_status,
+            "connectivity_error": self._connectivity_error,
         }
 
     def to_dict(self) -> Dict[str, Any]:
