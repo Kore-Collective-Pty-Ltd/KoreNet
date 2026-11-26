@@ -20,6 +20,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/v1/swift-pacs")]
 
+[Authorize]
+
 public class SwiftPacsRealtimeController : ControllerBase
 
 {
@@ -402,9 +404,9 @@ public class SwiftPacsRealtimeController : ControllerBase
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 

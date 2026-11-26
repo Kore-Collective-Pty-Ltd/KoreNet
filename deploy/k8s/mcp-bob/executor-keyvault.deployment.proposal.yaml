@@ -1,9 +1,13 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-bob
   namespace: korenet-copilot
 spec:
+  replicas: 2
   template:
     metadata:
       labels:

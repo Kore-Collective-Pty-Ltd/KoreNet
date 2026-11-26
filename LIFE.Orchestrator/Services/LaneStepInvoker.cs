@@ -87,6 +87,26 @@ public sealed class LaneStepInvoker : ILaneStepInvoker
         var baseUrl = ResolveServiceBase(module);
         var (method, path) = ResolveRoute(step, module, op);
 
+        // TRUTH-ADOPT: durable outcome decision per lane step (the
+        // OutcomeDecisionLog). Absent, conflicting or ambiguous authority
+        // fails closed — the step is BLOCKED before any downstream call.
+        var stepHash = LifeTruthGuards.StepInstructionHash(step, request);
+        var stepVerdict = await LifeTruthGuards.RecordStepDecisionAsync(step, request, stepHash, ct);
+        if (!stepVerdict.Allowed)
+        {
+            _logger.LogWarning(
+                "life.lane.step.blocked correlationId={CorrelationId} step={Step} code={Code} detail={Detail}",
+                request.CorrelationId, step, stepVerdict.Code, stepVerdict.Detail);
+            return new LaneStepResult
+            {
+                StepName = step,
+                Module = module,
+                Status = "BLOCKED",
+                Detail = $"blocked: outcome-decision — {stepVerdict.Code}: {stepVerdict.Detail}",
+                ExecutedAt = DateTimeOffset.UtcNow,
+            };
+        }
+
         var client = _httpClientFactory.CreateClient("LifeLane");
         client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
 

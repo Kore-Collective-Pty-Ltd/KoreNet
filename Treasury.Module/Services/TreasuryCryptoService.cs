@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Services;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 
 namespace Treasury.Module.Services;
@@ -85,12 +86,36 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         _lickSigner = lickSigner;
     }
 
+    // W24 remediation: the Fedwire ack/settle waits, liquidity credit, market
+    // buy and withdrawal steps in this service are SIMULATED stubs — no bank
+    // rail, exchange or chain connectivity exists here. They may only run when
+    // the explicit opt-in env flag KORENET_TREASURY_CRYPTO_SIMULATION=true|1 is
+    // set AND the host is not Production; otherwise they fail closed. Simulated
+    // results are labelled SIMULATED_* and never mint RailSettlement evidence.
+    private static bool SimulationAllowed
+    {
+        get
+        {
+            var env = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                      ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            if (string.Equals(env, "Production", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            var flag = Environment.GetEnvironmentVariable("KORENET_TREASURY_CRYPTO_SIMULATION");
+            return string.Equals(flag, "true", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(flag, "1", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     public async Task<TreasuryCryptoIntentResult> CreatePaymentIntentAsync(
         TreasuryCryptoIntentRequest request,
         CancellationToken cancellationToken = default)
     {
         var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         var koreId = $"KORE-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        string? intentExecutionId = null;
 
         _logger.LogInformation(
             "Creating Treasury Crypto Payment Intent: {CorrelationId}, Amount: {Amount} USD, Destination: {Wallet}",
@@ -131,6 +156,30 @@ public class TreasuryCryptoService : ITreasuryCryptoService
                 }
             }
 
+            // TRUTH CONTROL: payment-identity dedupe (PaymentDedupe
+            // semantics) on the idempotency key + instruction hash binding
+            // amount, destination wallet, network, asset and requester —
+            // the same intent can never be created twice across retries,
+            // concurrent callers, delayed callbacks or failover. The
+            // in-memory idempotency-key scan above remains the replay path
+            // for already-created intents; this guard covers the execution
+            // identity itself.
+            var intentHash = TreasuryTruthGuards.InstructionHash(
+                $"tcpi|{request.AmountUsd}|{request.DestinationWallet}|" +
+                $"{request.WithdrawalNetwork}|{request.TargetAsset}|{request.RequestedBy}");
+            intentExecutionId = $"TCPI-{Guid.NewGuid():N}";
+            var intentGate = await TreasuryTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(request.IdempotencyKey, intentHash),
+                intentExecutionId, "TREASURY-CRYPTO", cancellationToken);
+            if (!intentGate.Granted)
+            {
+                _logger.LogWarning(
+                    "Payment-intent creation blocked for key {Key} by duplicate-execution guard: {Code} — {Detail}",
+                    request.IdempotencyKey, intentGate.Code, intentGate.Detail);
+                return new TreasuryCryptoIntentResult(false, correlationId, "FAILED",
+                    $"Duplicate execution blocked: {intentGate.Code}", DateTime.UtcNow, "DUPLICATE_EXECUTION");
+            }
+
             var intent = new PaymentIntentState
             {
                 Id = Guid.NewGuid(),
@@ -155,6 +204,10 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             _approvals[correlationId] = new List<ApprovalState>();
             _auditEvents[correlationId] = new List<AuditEventState>();
             _stateTransitions[correlationId] = new List<StateTransitionState>();
+
+            // Intent record persisted locally — the creation execution is complete.
+            await TreasuryTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                intentExecutionId, correlationId, cancellationToken);
 
             await LogAuditEventAsync(correlationId, "PAYMENT_INTENT_CREATED", "PaymentIntent", intent.Id, new
             {
@@ -198,6 +251,14 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating payment intent: {CorrelationId}", correlationId);
+            // Creation has no external side effects before the intent record
+            // is persisted; a granted-but-unfinished execution is marked
+            // failed so a corrected retry may proceed.
+            if (intentExecutionId is not null)
+            {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    intentExecutionId, CancellationToken.None);
+            }
             return new TreasuryCryptoIntentResult(false, correlationId, "FAILED",
                 $"Error creating payment intent: {ex.Message}", DateTime.UtcNow, "CREATION_ERROR");
         }
@@ -302,6 +363,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Executing payment intent: {CorrelationId}", correlationId);
 
+        string? execExecutionId = null;
+
         try
         {
             if (!_paymentIntents.TryGetValue(correlationId, out var intent))
@@ -318,36 +381,107 @@ public class TreasuryCryptoService : ITreasuryCryptoService
                     null, "INVALID_STATUS");
             }
 
+            // TRUTH CONTROL: payment-identity dedupe on the intent
+            // correlation id + instruction hash binding amount, destination
+            // wallet, network, asset and rail — the same approved intent can
+            // never be executed twice across retries, concurrent callers,
+            // delayed callbacks or failover. Ambiguous rail outcomes are
+            // marked indeterminate and block resubmission until resolved
+            // with evidence.
+            var execHash = TreasuryTruthGuards.InstructionHash(
+                $"tcpi-exec|{intent.AmountUsd}|{intent.DestinationWallet}|" +
+                $"{intent.WithdrawalNetwork}|{intent.TargetAsset}|{intent.Rail}|{intent.KoreId}");
+            execExecutionId = $"TCPI-EXEC-{Guid.NewGuid():N}";
+            var execGate = await TreasuryTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(correlationId, execHash),
+                execExecutionId, "TREASURY-CRYPTO", cancellationToken);
+            if (!execGate.Granted)
+            {
+                _logger.LogWarning(
+                    "Payment-intent execution blocked for {CorrelationId} by duplicate-execution guard: {Code} — {Detail}",
+                    correlationId, execGate.Code, execGate.Detail);
+                return new TreasuryCryptoExecutionResult(false, correlationId, "DUPLICATE",
+                    null, null, null, null, null,
+                    $"Duplicate execution blocked: {execGate.Code}", null, "DUPLICATE_EXECUTION");
+            }
+
             var fedwireResult = await InitiateFedwireTransferAsync(correlationId, intent, cancellationToken);
             if (!fedwireResult.Success)
             {
+                // Fedwire submission outcome is ambiguous (the rail may have
+                // accepted before the failure surfaced) → indeterminate.
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     null, null, null, null, null, fedwireResult.Message, null, "FEDWIRE_ERROR");
             }
+
+            // TRUTH CONTROL: Fedwire submission acknowledgement is
+            // TransportAck evidence only — never rail settlement or credit.
+            await TreasuryTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, correlationId, intent.AmountUsd,
+                "USD", "FEDWIRE", fedwireResult.IMAD ?? correlationId, correlationId,
+                CancellationToken.None);
 
             await TransitionStateAsync(correlationId, "APPROVED", "FEDWIRE_SUBMITTED", "FEDWIRE_INITIATED", "SYSTEM");
 
             var ackResult = await WaitForFedwireAckAsync(correlationId, cancellationToken);
             if (!ackResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, null, null, null, null, ackResult.Message, null, "FEDWIRE_ACK_ERROR");
             }
 
-            await TransitionStateAsync(correlationId, "FEDWIRE_SUBMITTED", "FEDWIRE_ACKED", "IMAD_RECEIVED", "SYSTEM");
+            await TransitionStateAsync(correlationId, "FEDWIRE_SUBMITTED", "FEDWIRE_ACKED",
+                ackResult.Simulated ? "SIMULATED_FEDWIRE_ACK" : "IMAD_RECEIVED", "SYSTEM");
 
             var settlementResult = await WaitForSettlementAsync(correlationId, cancellationToken);
             if (!settlementResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, null, null, null, settlementResult.Message, null, "SETTLEMENT_ERROR");
             }
 
-            await TransitionStateAsync(correlationId, "FEDWIRE_ACKED", "SETTLED", "FEDWIRE_SETTLED", "SYSTEM");
+            // TRUTH CONTROL: a Fedwire-reported settlement is RailSettlement
+            // evidence — rail finality, NOT beneficiary credit. The credit
+            // leg stays outstanding until authenticated beneficiary-credit
+            // evidence exists (none does on this path).
+            // W24 remediation: a SIMULATED settlement result is never rail
+            // evidence — skip evidence registration entirely and record an
+            // explicit not-evidenced audit event instead.
+            if (settlementResult.Simulated)
+            {
+                await LogAuditEventAsync(correlationId, "SIMULATED_SETTLEMENT_NOT_EVIDENCED", "Fedwire", Guid.Empty, new
+                {
+                    correlationId,
+                    imad = fedwireResult.IMAD,
+                    omad = ackResult.OMAD,
+                    note = "Simulated settlement stub result — no RailSettlement evidence recorded"
+                });
+                _logger.LogWarning("Simulated settlement for {CorrelationId} — no settlement evidence recorded", correlationId);
+            }
+            else
+            {
+                await TreasuryTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.RailSettlement, correlationId, intent.AmountUsd,
+                    "USD", "FEDWIRE", ackResult.OMAD ?? fedwireResult.IMAD ?? correlationId,
+                    correlationId, CancellationToken.None);
+            }
+
+            await TransitionStateAsync(correlationId, "FEDWIRE_ACKED", "SETTLED",
+                settlementResult.Simulated ? "SIMULATED_SETTLEMENT" : "FEDWIRE_SETTLED", "SYSTEM");
 
             var creditResult = await CreditLiquidityPoolAsync(correlationId, intent, cancellationToken);
             if (!creditResult.Success)
             {
+                // Funds settled at the rail but the internal credit leg
+                // failed — partial outcome; indeterminate pending recovery.
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, null, null, null, creditResult.Message, null, "CREDIT_ERROR");
             }
@@ -357,6 +491,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             var orderResult = await ExecuteMarketBuyAsync(correlationId, intent, cancellationToken);
             if (!orderResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, null, null, null, orderResult.Message, null, "ORDER_ERROR");
             }
@@ -364,9 +500,43 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             var withdrawalResult = await ExecuteWithdrawalAsync(correlationId, intent, orderResult, cancellationToken);
             if (!withdrawalResult.Success)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
                 return new TreasuryCryptoExecutionResult(false, correlationId, "FAILED",
                     fedwireResult.IMAD, ackResult.OMAD, orderResult.OrderId, null, null,
                     withdrawalResult.Message, null, "WITHDRAWAL_ERROR");
+            }
+
+            // TRUTH CONTROL: advancing the intent to COMPLETED is an
+            // internal outcome claim — it requires a durable
+            // internal-outcome decision. Absent/conflicting/ambiguous
+            // authority fails closed: the workflow stays at the last
+            // evidenced state (CREDITED) and the claim is not advanced.
+            var completeVerdict = await TreasuryTruthGuards.AuthorizeInternalOutcomeAsync(
+                correlationId, "TreasuryCrypto.PaymentCompleted",
+                ProposedInternalOutcome.InternallyFinalised,
+                withdrawalResult.TxId ?? orderResult.OrderId ?? correlationId,
+                "TREASURY-CRYPTO", "ADVANCE_TO_COMPLETED", cancellationToken);
+            if (!completeVerdict.Allowed)
+            {
+                _logger.LogWarning(
+                    "Payment-intent completion denied for {CorrelationId} by settlement-truth guard: {Code} — {Detail}",
+                    correlationId, completeVerdict.Code, completeVerdict.Detail);
+                intent.Status = "CREDITED";
+                intent.UpdatedAt = DateTime.UtcNow;
+                await _auditTrail.LogAsync("TreasuryCrypto.CompletionDenied", new
+                {
+                    correlationId,
+                    guardCode = completeVerdict.Code,
+                    guardDetail = completeVerdict.Detail
+                });
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
+                return new TreasuryCryptoExecutionResult(true, correlationId, "CREDITED",
+                    fedwireResult.IMAD, ackResult.OMAD, orderResult.OrderId, withdrawalResult.WithdrawalId,
+                    withdrawalResult.TxId,
+                    $"Execution reached CREDITED; COMPLETED claim denied by settlement-truth guard: {completeVerdict.Code}",
+                    intent.UpdatedAt, null);
             }
 
             await TransitionStateAsync(correlationId, "CREDITED", "COMPLETED", "WITHDRAWAL_COMPLETE", "SYSTEM");
@@ -399,6 +569,11 @@ public class TreasuryCryptoService : ITreasuryCryptoService
                 ["status"] = "COMPLETED"
             });
 
+            // The execution reached a definitive terminal outcome.
+            await TreasuryTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                execExecutionId, withdrawalResult.TxId ?? orderResult.OrderId ?? correlationId,
+                CancellationToken.None);
+
             return new TreasuryCryptoExecutionResult(true, correlationId, "COMPLETED",
                 fedwireResult.IMAD, ackResult.OMAD, orderResult.OrderId, withdrawalResult.WithdrawalId,
                 withdrawalResult.TxId, "Payment intent executed successfully", intent.CompletedAt);
@@ -406,7 +581,16 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing payment intent: {CorrelationId}", correlationId);
-            
+
+            // Ambiguous rail/step outcome → indeterminate: blocks
+            // resubmission until resolved with evidence. Only mark when the
+            // execution identity was actually granted (null before the gate).
+            if (execExecutionId is not null)
+            {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    execExecutionId, CancellationToken.None);
+            }
+
             if (_paymentIntents.TryGetValue(correlationId, out var intent))
             {
                 intent.Status = "FAILED";
@@ -586,6 +770,19 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Initiating Fedwire transfer for {CorrelationId}", correlationId);
 
+        // Fail closed: this service has no Fedwire gateway client — it generates
+        // IMAD/OMAD values locally. Any downstream SETTLED transition would be a
+        // fabricated claim, so refuse unless the explicit non-production
+        // simulation flag is set (W24 remediation).
+        if (!SimulationAllowed)
+        {
+            _logger.LogError("Fedwire gateway integration not implemented - refusing fabricated Fedwire instruction for {CorrelationId}", correlationId);
+            return new FedwireResult(false, null, null,
+                "Fedwire gateway integration not implemented. Real bank connectivity required before this workflow can execute.");
+        }
+
+        _logger.LogWarning("SIMULATION MODE: generating synthetic Fedwire instruction for {CorrelationId} — no rail is contacted", correlationId);
+
         var fedwireId = $"FW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         var imad = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
@@ -601,24 +798,37 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         _fedwireDetails[correlationId] = fedwire;
 
-        await LogAuditEventAsync(correlationId, "FEDWIRE_INITIATED", "Fedwire", fedwire.Id, new
+        await LogAuditEventAsync(correlationId, "FEDWIRE_INITIATED_SIMULATED", "Fedwire", fedwire.Id, new
         {
             correlationId,
             fedwireId,
             imad,
             amount = intent.AmountUsd,
             sender = intent.SourceBank,
-            rail = intent.Rail
+            rail = intent.Rail,
+            simulated = true
         });
 
-        return new FedwireResult(true, fedwireId, imad, "Fedwire transfer initiated");
+        return new FedwireResult(true, fedwireId, imad, "SIMULATED Fedwire instruction (no rail contacted)");
     }
 
+    // W24 remediation: SIMULATED stub — only reachable when the explicit
+    // non-production simulation flag is set. Generates a synthetic OMAD after
+    // a fixed 100ms delay; no bank rail is contacted. The result is labelled
+    // Simulated and writes SIMULATED_* audit events only — it is transport-
+    // simulation, never rail evidence.
     private async Task<FedwireAckResult> WaitForFedwireAckAsync(
         string correlationId,
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("Waiting for Fedwire acknowledgement for {CorrelationId}", correlationId);
+
+        if (!SimulationAllowed)
+        {
+            _logger.LogError("Fedwire acknowledgement requires a real rail status poll - refusing simulated ack for {CorrelationId}", correlationId);
+            return new FedwireAckResult(false, null,
+                "Fedwire acknowledgement requires a real rail integration; simulation is disabled in this environment.");
+        }
 
         if (!_fedwireDetails.TryGetValue(correlationId, out var fedwire))
         {
@@ -629,25 +839,37 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         var omad = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
         fedwire.OMAD = omad;
-        fedwire.Status = "ACKNOWLEDGED";
+        fedwire.Status = "SIMULATED_ACK";
         fedwire.AckAt = DateTime.UtcNow;
 
-        await LogAuditEventAsync(correlationId, "FEDWIRE_ACKNOWLEDGED", "Fedwire", fedwire.Id, new
+        await LogAuditEventAsync(correlationId, "FEDWIRE_ACK_SIMULATED", "Fedwire", fedwire.Id, new
         {
             correlationId,
             imad = fedwire.IMAD,
             omad,
-            ackAt = fedwire.AckAt
+            ackAt = fedwire.AckAt,
+            simulated = true
         });
 
-        return new FedwireAckResult(true, omad, "Fedwire acknowledged");
+        return new FedwireAckResult(true, omad, "SIMULATED Fedwire acknowledgement (no rail contacted)", Simulated: true);
     }
 
+    // W24 remediation: SIMULATED stub — only reachable when the explicit
+    // non-production simulation flag is set. Marks the in-memory Fedwire
+    // record SIMULATED_SETTLED after a fixed 100ms delay with no settlement
+    // evidence. Callers MUST NOT record this as RailSettlement evidence.
     private async Task<SettlementResult> WaitForSettlementAsync(
         string correlationId,
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("Waiting for settlement for {CorrelationId}", correlationId);
+
+        if (!SimulationAllowed)
+        {
+            _logger.LogError("Fedwire settlement requires a real rail status poll - refusing simulated settlement for {CorrelationId}", correlationId);
+            return new SettlementResult(false,
+                "Fedwire settlement requires a real rail integration; simulation is disabled in this environment.");
+        }
 
         if (!_fedwireDetails.TryGetValue(correlationId, out var fedwire))
         {
@@ -656,18 +878,19 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         await Task.Delay(100, cancellationToken);
 
-        fedwire.Status = "SETTLED";
+        fedwire.Status = "SIMULATED_SETTLED";
         fedwire.SettledAt = DateTime.UtcNow;
 
-        await LogAuditEventAsync(correlationId, "FEDWIRE_SETTLED", "Fedwire", fedwire.Id, new
+        await LogAuditEventAsync(correlationId, "FEDWIRE_SETTLEMENT_SIMULATED", "Fedwire", fedwire.Id, new
         {
             correlationId,
             imad = fedwire.IMAD,
             omad = fedwire.OMAD,
-            settledAt = fedwire.SettledAt
+            settledAt = fedwire.SettledAt,
+            simulated = true
         });
 
-        return new SettlementResult(true, "Settlement confirmed");
+        return new SettlementResult(true, "SIMULATED settlement (no rail contacted)", Simulated: true);
     }
 
     private async Task<CreditResult> CreditLiquidityPoolAsync(
@@ -676,6 +899,16 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("Crediting liquidity pool for {CorrelationId}", correlationId);
+
+        // W24 remediation: no real liquidity-credit connector exists — this
+        // step writes an internal CREDITED state unconditionally. Fail closed
+        // unless the explicit non-production simulation flag is set.
+        if (!SimulationAllowed)
+        {
+            _logger.LogError("Liquidity credit requires a real credit connector - refusing simulated credit for {CorrelationId}", correlationId);
+            return new CreditResult(false, null,
+                "Liquidity credit requires a real connector; simulation is disabled in this environment.");
+        }
 
         var creditId = $"LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
@@ -690,15 +923,16 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         _liquidityCredits[correlationId] = credit;
 
-        await LogAuditEventAsync(correlationId, "LIQUIDITY_CREDITED", "LiquidityCredit", credit.Id, new
+        await LogAuditEventAsync(correlationId, "LIQUIDITY_CREDITED_SIMULATED", "LiquidityCredit", credit.Id, new
         {
             correlationId,
             creditId,
             amountUsd = intent.AmountUsd,
-            creditedAt = credit.CreditedAt
+            creditedAt = credit.CreditedAt,
+            simulated = true
         });
 
-        return new CreditResult(true, creditId, "Liquidity credited");
+        return new CreditResult(true, creditId, "SIMULATED liquidity credit (no real connector)");
     }
 
     private async Task<MarketOrderResult> ExecuteMarketBuyAsync(
@@ -707,6 +941,16 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("Executing market buy for {CorrelationId}", correlationId);
+
+        // W24 remediation: no exchange connector exists — this step fabricates
+        // a FILLED order with a hardcoded price and synthetic external id.
+        // Fail closed unless the explicit non-production simulation flag is set.
+        if (!SimulationAllowed)
+        {
+            _logger.LogError("Market order requires a real exchange connector - refusing simulated order for {CorrelationId}", correlationId);
+            return new MarketOrderResult(false, null, null, 0m, 0m,
+                "Market order requires a real exchange connector; simulation is disabled in this environment.");
+        }
 
         var orderId = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         var externalOrderId = $"BYBIT-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
@@ -733,7 +977,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         _marketOrders[correlationId] = order;
 
-        await LogAuditEventAsync(correlationId, "MARKET_ORDER_FILLED", "MarketOrder", order.Id, new
+        await LogAuditEventAsync(correlationId, "MARKET_ORDER_FILLED_SIMULATED", "MarketOrder", order.Id, new
         {
             correlationId,
             orderId,
@@ -743,10 +987,11 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             filledAmount,
             avgPrice,
             fee,
-            exchange = DefaultExchange
+            exchange = DefaultExchange,
+            simulated = true
         });
 
-        return new MarketOrderResult(true, orderId, externalOrderId, filledAmount, avgPrice, "Market order filled");
+        return new MarketOrderResult(true, orderId, externalOrderId, filledAmount, avgPrice, "SIMULATED market order fill (no exchange contacted)");
     }
 
     private async Task<WithdrawalResult> ExecuteWithdrawalAsync(
@@ -756,6 +1001,17 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("Executing withdrawal for {CorrelationId}", correlationId);
+
+        // W24 remediation: no chain/exchange withdrawal connector exists —
+        // this step fabricates a COMPLETE withdrawal with a synthetic TxId and
+        // hardcoded confirmations. Fail closed unless the explicit
+        // non-production simulation flag is set.
+        if (!SimulationAllowed)
+        {
+            _logger.LogError("Withdrawal requires a real exchange/chain connector - refusing simulated withdrawal for {CorrelationId}", correlationId);
+            return new WithdrawalResult(false, null, null, null,
+                "Withdrawal requires a real connector; simulation is disabled in this environment.");
+        }
 
         var withdrawalId = $"WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         var externalWithdrawalId = $"BYBIT-WD-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
@@ -784,7 +1040,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         _withdrawals[correlationId] = withdrawal;
 
-        await LogAuditEventAsync(correlationId, "WITHDRAWAL_COMPLETED", "Withdrawal", withdrawal.Id, new
+        await LogAuditEventAsync(correlationId, "WITHDRAWAL_COMPLETED_SIMULATED", "Withdrawal", withdrawal.Id, new
         {
             correlationId,
             withdrawalId,
@@ -795,10 +1051,11 @@ public class TreasuryCryptoService : ITreasuryCryptoService
             fee = withdrawalFee,
             destinationAddress = intent.DestinationWallet,
             txId,
-            confirmations = withdrawal.Confirmations
+            confirmations = withdrawal.Confirmations,
+            simulated = true
         });
 
-        return new WithdrawalResult(true, withdrawalId, externalWithdrawalId, txId, "Withdrawal completed");
+        return new WithdrawalResult(true, withdrawalId, externalWithdrawalId, txId, "SIMULATED withdrawal complete (no connector contacted)");
     }
 
     private async Task TransitionStateAsync(
@@ -1022,8 +1279,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     }
 
     private record FedwireResult(bool Success, string? FedwireId, string? IMAD, string Message);
-    private record FedwireAckResult(bool Success, string? OMAD, string Message);
-    private record SettlementResult(bool Success, string Message);
+    private record FedwireAckResult(bool Success, string? OMAD, string Message, bool Simulated = false);
+    private record SettlementResult(bool Success, string Message, bool Simulated = false);
     private record CreditResult(bool Success, string? CreditId, string Message);
     private record MarketOrderResult(bool Success, string? OrderId, string? ExternalOrderId, decimal FilledAmount, decimal AvgPrice, string Message);
     private record WithdrawalResult(bool Success, string? WithdrawalId, string? ExternalWithdrawalId, string? TxId, string Message);

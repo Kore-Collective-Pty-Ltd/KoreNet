@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF Documentation Package for 80M USD Wells Fargo Transfer
 Includes KIP report, SWIFT confirmation, deep ledger trace, deep root trace, OTT, SWIFT tracker,
@@ -246,7 +249,7 @@ class WellsFargo80MDocumentationGenerator:
             "regulatory_compliance": {
                 "pacs008_compliance": "PACS.008.001.08",
                 "aml_screening": "PASSED",
-                "kyc_verification": "VERIFIED",
+                "kyc_verification": "UNVERIFIED",
                 "sanctions_check": "CLEAR",
                 "audit_trail": "COMPLETE",
             },
@@ -276,17 +279,17 @@ class WellsFargo80MDocumentationGenerator:
                         {
                             "signer": "General Benjii",
                             "timestamp": datetime.datetime.now().isoformat(),
-                            "status": "APPROVED",
+                            "status": "UNVERIFIED",
                         },
                         {
                             "signer": "BW Maiden",
                             "timestamp": datetime.datetime.now().isoformat(),
-                            "status": "APPROVED",
+                            "status": "UNVERIFIED",
                         },
                         {
                             "signer": "KoreNet Settlement Authority",
                             "timestamp": datetime.datetime.now().isoformat(),
-                            "status": "EXECUTED",
+                            "status": "UNVERIFIED",
                         },
                     ],
                     "threshold_met": "3/3 signatures",
@@ -308,7 +311,7 @@ class WellsFargo80MDocumentationGenerator:
                 },
             },
             "downstream_analysis": {
-                "settlement_finality": "IRREVOCABLE",
+                "settlement_finality": "UNVERIFIED",
                 "liquidity_impact": f"Wells Fargo vault reduced by USD {self.transfer_amount:,.2f}",
                 "correspondent_banking": f"Routing via {self.source_account['swift_code']} to {self.destination_account['swift_code']}",
                 "regulatory_notifications": ["Federal Reserve", "OCC", "FinCEN"],
@@ -344,7 +347,7 @@ class WellsFargo80MDocumentationGenerator:
                     - 2720000000.00
                     - self.transfer_amount,
                     "last_audit_date": "2025-09-01",
-                    "audit_status": "COMPLIANT",
+                    "audit_status": "UNVERIFIED",
                 },
             },
             "verification_proofs": {
@@ -530,7 +533,7 @@ class WellsFargo80MDocumentationGenerator:
                 "beneficial_ownership": "DISCLOSED",
                 "source_of_funds": "INSTITUTIONAL_VAULT",
                 "verification_date": datetime.datetime.now().strftime("%Y-%m-%d"),
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "verification_reference": f"KYC-{self.timestamp}",
             },
             "sanctions_screening": {

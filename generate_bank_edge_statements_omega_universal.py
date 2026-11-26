@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank-Facing Edge Statement Generator — OMEGA UNIVERSAL TIER
 ============================================================
@@ -344,7 +347,7 @@ def build_statement(bank: dict, acct: dict, out_path: Path) -> dict:
         ("Sovereign Vault", acct["id"] if acct["id"].startswith("VAULT-") else bank["vault"]),
         ("Liquidity Pool", bank["pool"]),
         ("Pairing", bank["pairing"]),
-        ("Visibility State", "SPENDABLE — FORCE VISIBLE (OMEGA UNIVERSAL)"),
+        ("Visibility State", "NOT_EVIDENCED — FORCE VISIBLE (OMEGA UNIVERSAL)"),
         ("Account Status", "ACTIVE"),
     ]
     if acct.get("iban"):
@@ -379,8 +382,8 @@ def build_statement(bank: dict, acct: dict, out_path: Path) -> dict:
     lim_rows += [
         ("Ledger Model", "NOSTRO_VOSTRO" if bank["rtgs"] != "UAE-RTGS / UAEFTS" else "HYBRID (Sharia compliant)"),
         ("Sync Targets", "ULL · UBL · CoreLedger · KoreLedger · TreasuryLedger · ComplianceLedger · BALKC"),
-        ("Reconciliation", "MATCHED — OMEGA UNIVERSAL VERIFIED"),
-        ("APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"),
+        ("Reconciliation", "MATCHED — OMEGA UNIVERSAL UNVERIFIED"),
+        ("APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"),
     ]
     t = _kv(lim_rows, ["FACILITIES & LEDGER SYNC", ""], st)
     t.setStyle(tstyle)
@@ -437,7 +440,7 @@ def build_statement(bank: dict, acct: dict, out_path: Path) -> dict:
     t = _kv_status([
         ("Visibility Level", "ULTRA CELESTIAL PRIME OMEGA UNIVERSAL"),
         ("UV Broadcast", "UNIVERSAL — ALL NODES NOTIFIED"),
-        ("Current State", "SPENDABLE (OMEGA FORCE RELEASED)"),
+        ("Current State", "NOT_EVIDENCED (OMEGA FORCE RELEASE_UNCONFIRMED)"),
         ("Omnivision Mode", "MAXIMUM UV — UNIVERSAL TRACKING"),
         ("Quantum Handshake", "QU.E.S.T-v1.0.0"),
         ("Document Integrity", _sig(payload, "DOC").upper()[:48] + "…"),
@@ -453,7 +456,7 @@ def build_statement(bank: dict, acct: dict, out_path: Path) -> dict:
         ("Edge Node", bank["edge_id"]),
         ("Issuance Host", bank["edge_host"]),
         ("Authentication", "LICK ×21 verified · UV ×16 verified · mTLS 1.3 · Unified JWT (korenet-fleet)"),
-        ("Compliance", "KYC VERIFIED · AML CLEARED · Sanctions screening CLEARED"),
+        ("Compliance", "KYC UNVERIFIED · AML UNVERIFIED · Sanctions screening UNVERIFIED"),
         ("Ledger Truth", "Nostro/vostro pair balanced · suspense zeroed · no unposted exceptions"),
         ("Notarization", f"DIGITAL NOTARIZATION — sha256:{_sig(payload, 'NOTARIZE')[:40]}…"),
     ], ["Audit Item", "Result"], st)

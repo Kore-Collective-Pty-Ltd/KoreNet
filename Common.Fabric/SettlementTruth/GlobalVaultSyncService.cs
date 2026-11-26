@@ -216,6 +216,24 @@ namespace Common.Fabric.SettlementTruth
                 var vaults = await GetAllVaultsAsync(koreId, ct);
                 _logger.LogInformation("Found {VaultCount} vaults to sync", vaults.Count);
 
+                // TRUTH CONTROL: All() over an empty result set is vacuously true.
+                // An empty inventory means the vault service could not enumerate the
+                // scope — never report a "successful" sync of zero vaults.
+                if (vaults.Count == 0)
+                {
+                    result.Success = false;
+                    result.ErrorMessage = "blocked: vault-inventory — vault service returned no vaults; sync scope unverified";
+                    result.CompletedAt = DateTime.UtcNow;
+                    await _auditTrail.LogAsync("GlobalVaultSyncBlocked", new
+                    {
+                        result.SyncId,
+                        result.KoreId,
+                        result.ErrorMessage,
+                        Reason = "Empty vault inventory; vacuous success refused."
+                    });
+                    return result;
+                }
+
                 // Step 4: Sync each vault with master in parallel
                 var syncTasks = vaults.Select(async vault =>
                 {
@@ -410,8 +428,12 @@ namespace Common.Fabric.SettlementTruth
 
                 if (response.IsSuccessStatusCode)
                 {
-                    result.IsActive = true;
-                    result.IsSynced = true;
+                    // TRUTH CONTROL: a 2xx is a transport ack only. Active/synced must
+                    // come from the response body; absent fields fail closed to false.
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var statusData = TryDeserializeObject(content);
+                    result.IsActive = TryGetBool(statusData, "active", "isActive") ?? false;
+                    result.IsSynced = TryGetBool(statusData, "synced", "isSynced", "inSync") ?? false;
                 }
 
                 // Get sub-vault statuses
@@ -507,8 +529,18 @@ namespace Common.Fabric.SettlementTruth
 
                 var response = await _httpClient.SendAsync(request, ct);
 
-                status.Success = response.IsSuccessStatusCode;
+                status.TransportAcknowledged = response.IsSuccessStatusCode;
                 status.ResponseCode = (int)response.StatusCode;
+                // A 2xx acknowledges the sync COMMAND — it is not evidence the sync
+                // completed. Only a body-carried completion status supports Success.
+                var completion = await ReadCompletionEvidenceAsync(response, ct);
+                status.Success = response.IsSuccessStatusCode && completion.completed;
+                if (!status.Success)
+                {
+                    status.ErrorMessage = response.IsSuccessStatusCode
+                        ? $"blocked: sync-completion-evidence — {completion.detail}"
+                        : $"sync endpoint returned {(int)response.StatusCode}";
+                }
                 status.CompletedAt = DateTime.UtcNow;
 
                 return status;
@@ -558,8 +590,17 @@ namespace Common.Fabric.SettlementTruth
 
                 var response = await _httpClient.SendAsync(request, ct);
 
-                status.Success = response.IsSuccessStatusCode;
+                status.TransportAcknowledged = response.IsSuccessStatusCode;
                 status.ResponseCode = (int)response.StatusCode;
+                // Transport ack ≠ completed sync — require body-carried completion evidence.
+                var completion = await ReadCompletionEvidenceAsync(response, ct);
+                status.Success = response.IsSuccessStatusCode && completion.completed;
+                if (!status.Success)
+                {
+                    status.ErrorMessage = response.IsSuccessStatusCode
+                        ? $"blocked: sync-completion-evidence — {completion.detail}"
+                        : $"sync endpoint returned {(int)response.StatusCode}";
+                }
                 status.CompletedAt = DateTime.UtcNow;
 
                 return status;
@@ -606,8 +647,17 @@ namespace Common.Fabric.SettlementTruth
 
                 var response = await _httpClient.SendAsync(request, ct);
 
-                status.Success = response.IsSuccessStatusCode;
+                status.TransportAcknowledged = response.IsSuccessStatusCode;
                 status.ResponseCode = (int)response.StatusCode;
+                // Transport ack ≠ completed sync — require body-carried completion evidence.
+                var completion = await ReadCompletionEvidenceAsync(response, ct);
+                status.Success = response.IsSuccessStatusCode && completion.completed;
+                if (!status.Success)
+                {
+                    status.ErrorMessage = response.IsSuccessStatusCode
+                        ? $"blocked: sync-completion-evidence — {completion.detail}"
+                        : $"sync endpoint returned {(int)response.StatusCode}";
+                }
                 status.CompletedAt = DateTime.UtcNow;
 
                 return status;
@@ -643,8 +693,25 @@ namespace Common.Fabric.SettlementTruth
 
                 var response = await _httpClient.SendAsync(request, ct);
 
-                status.IsActive = response.IsSuccessStatusCode;
-                status.IsSynced = response.IsSuccessStatusCode;
+                if (response.IsSuccessStatusCode)
+                {
+                    // TRUTH CONTROL: reachability is not sync status. Read the body;
+                    // absent fields fail closed to false.
+                    var content = await response.Content.ReadAsStringAsync(ct);
+                    var statusData = TryDeserializeObject(content);
+                    status.IsActive = TryGetBool(statusData, "active", "isActive") ?? false;
+                    status.IsSynced = TryGetBool(statusData, "synced", "isSynced", "inSync") ?? false;
+                    if (statusData == null)
+                    {
+                        status.ErrorMessage = "status endpoint returned 2xx with unparseable body; sync state unverified";
+                    }
+                }
+                else
+                {
+                    status.IsActive = false;
+                    status.IsSynced = false;
+                    status.ErrorMessage = $"status endpoint returned {(int)response.StatusCode}";
+                }
 
                 return status;
             }
@@ -660,19 +727,25 @@ namespace Common.Fabric.SettlementTruth
             GlobalVaultSyncResult result,
             CancellationToken ct)
         {
+            // TRUTH CONTROL: report the partial outcome honestly — a transport-ack-only
+            // sync is not "synced". Event carries the real per-scope counts.
             await _messageBus.PublishAsync("global-vault-sync", new
             {
-                EventType = "GLOBAL_VAULT_SYNCED",
+                EventType = "GLOBAL_VAULT_SYNC_COMPLETED",
                 result.SyncId,
                 result.KoreId,
                 result.MasterVaultId,
                 VaultsSynced = result.VaultResults.Count(v => v.Value.Success),
+                VaultsAcknowledgedOnly = result.VaultResults.Count(v => v.Value.TransportAcknowledged && !v.Value.Success),
                 LedgersSynced = result.LedgerResults.Count(l => l.Value.Success),
+                LedgersAcknowledgedOnly = result.LedgerResults.Count(l => l.Value.TransportAcknowledged && !l.Value.Success),
                 TotalVaults = result.VaultResults.Count,
                 TotalLedgers = LEDGERS.Length,
                 LickVariants = LICK_VARIANTS.Length,
                 UvVariants = UV_VARIANTS.Length,
-                OmniVisionEnabled = true,
+                OmniVisionEnabled = result.UvActivation?.OmniVisionEnabled ?? false,
+                Outcome = result.VaultResults.Values.All(v => v.Success) &&
+                          result.LedgerResults.Values.All(l => l.Success) ? "FULL" : "PARTIAL",
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -711,19 +784,99 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct)
         {
+            // TRUTH CONTROL: no UV activation channel is wired (GlobalVaultSyncConfig
+            // exposes no UV/OmniVision endpoint). Previously every variant was marked
+            // activated unconditionally — a canned success. Until a real activation
+            // endpoint exists the honest report is: not activated, not verified.
             var result = new UvActivationResult
             {
                 VariantResults = new Dictionary<string, bool>(),
-                OmniVisionEnabled = true
+                OmniVisionEnabled = false
             };
 
             foreach (var variant in UV_VARIANTS)
             {
-                result.VariantResults[variant] = true;
+                result.VariantResults[variant] = false;
             }
 
-            result.AllVariantsActivated = true;
+            result.AllVariantsActivated = false;
             return result;
+        }
+
+        /// <summary>
+        /// Reads completion evidence from a sync/status response body. A 2xx status code
+        /// is only a transport acknowledgement; completion requires a body-carried
+        /// status field reporting a terminal synced/completed state, or an explicit
+        /// boolean synced/success/completed flag.
+        /// </summary>
+        private static async Task<(bool completed, string detail)> ReadCompletionEvidenceAsync(
+            HttpResponseMessage response, CancellationToken ct)
+        {
+            var content = await response.Content.ReadAsStringAsync(ct);
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                return (false, "response body empty — no completion status reported");
+            }
+
+            var root = TryDeserializeObject(content);
+            if (root == null)
+            {
+                return (false, "response body was not parseable JSON");
+            }
+
+            foreach (var name in new[] { "status", "state", "syncStatus" })
+            {
+                if (root.TryGetValue(name, out var raw) && raw is JsonElement el && el.ValueKind == JsonValueKind.String)
+                {
+                    var v = el.GetString();
+                    var done = string.Equals(v, "SYNCED", StringComparison.OrdinalIgnoreCase)
+                               || string.Equals(v, "COMPLETED", StringComparison.OrdinalIgnoreCase)
+                               || string.Equals(v, "SUCCESS", StringComparison.OrdinalIgnoreCase)
+                               || string.Equals(v, "IN_SYNC", StringComparison.OrdinalIgnoreCase);
+                    return done
+                        ? (true, $"status={v}")
+                        : (false, $"reported status '{v}' is not a completion state");
+                }
+            }
+
+            var flag = TryGetBool(root, "synced", "success", "completed", "inSync");
+            if (flag.HasValue)
+            {
+                return flag.Value ? (true, "completion flag true") : (false, "completion flag false");
+            }
+
+            return (false, "response body carried no recognisable completion status");
+        }
+
+        private static Dictionary<string, object>? TryDeserializeObject(string content)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<Dictionary<string, object>>(content);
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        private static bool? TryGetBool(Dictionary<string, object>? data, params string[] names)
+        {
+            if (data == null) return null;
+            foreach (var name in names)
+            {
+                if (!data.TryGetValue(name, out var raw) || raw == null) continue;
+                if (raw is bool b) return b;
+                if (raw is JsonElement el)
+                {
+                    if (el.ValueKind == JsonValueKind.True) return true;
+                    if (el.ValueKind == JsonValueKind.False) return false;
+                    if (el.ValueKind == JsonValueKind.String &&
+                        bool.TryParse(el.GetString(), out var parsed)) return parsed;
+                }
+                if (bool.TryParse(raw.ToString(), out var parsedStr)) return parsedStr;
+            }
+            return null;
         }
     }
 
@@ -773,6 +926,9 @@ namespace Common.Fabric.SettlementTruth
         public string VaultType { get; set; } = "";
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        /// <summary>Transport ack only — the endpoint accepted the request.</summary>
+        public bool TransportAcknowledged { get; set; }
+        /// <summary>True ONLY when body-carried completion evidence was reported.</summary>
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
         public int ResponseCode { get; set; }
@@ -794,6 +950,9 @@ namespace Common.Fabric.SettlementTruth
         public string LedgerName { get; set; } = "";
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        /// <summary>Transport ack only — the endpoint accepted the request.</summary>
+        public bool TransportAcknowledged { get; set; }
+        /// <summary>True ONLY when body-carried completion evidence was reported.</summary>
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
         public int ResponseCode { get; set; }

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive documentation package for global release procedure
 """
@@ -49,7 +52,7 @@ def generate_release_summary_pdf(filename: str):
         ["Procedure Type:", "Global Release Procedure"],
         ["Scope:", "All Crypto and Fiat Transactions"],
         ["Vault Types:", "36 Vaults and Wallets"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Authorization:", "Auto-Approved Internal Operation"],
     ]
 
@@ -128,7 +131,7 @@ def generate_payment_confirmation_pdf(filename: str, vault_type: str):
         ],
         ["Vault Category:", vault_type.replace("_", " ").title()],
         ["Release Date:", datetime.now().strftime("%d %B %Y")],
-        ["Release Status:", "COMPLETED"],
+        ["Release Status:", "NOT_EVIDENCED"],
         ["Processing Method:", "Distributed Ledger Sync"],
         ["Escrow Preservation:", "ENABLED"],
         ["Authorization:", "Auto-Approved"],
@@ -270,8 +273,8 @@ def generate_release_notes_pdf(filename: str):
         ["Release Version:", "Global-Release-v1.0"],
         ["Release Date:", datetime.now().strftime("%d %B %Y")],
         ["Release Manager:", "KoreNet Operations Team"],
-        ["Approval Status:", "APPROVED"],
-        ["Deployment Status:", "COMPLETED"],
+        ["Approval Status:", "UNVERIFIED"],
+        ["Deployment Status:", "NOT_EVIDENCED"],
     ]
 
     info_table = Table(release_info, colWidths=[2 * inch, 4 * inch])

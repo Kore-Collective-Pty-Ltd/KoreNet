@@ -29,6 +29,9 @@ Detect or clean conflict markers
 - Strip markers: bash Scripts/cleanup-conflict-markers.sh strip
 
   Note: stripping removes marker lines; manual merge review is still required.
+  *(mandatory: merge review is human judgement on conflict intent — stripping
+  markers does not resolve the underlying conflict; role: operator; resume
+  automation: none — auto-resolving conflicts would silently pick a side.)*
 
 
 

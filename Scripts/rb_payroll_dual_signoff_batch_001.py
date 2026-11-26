@@ -38,6 +38,24 @@ from pathlib import Path
 RUNBOOK_ID = "RB-PAYROLL-DUAL-SIGNOFF-BATCH-001"
 REQUIRED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# W6-PY-EXEC: durable per-(escrow, role) sign-off dedupe + outcome decisions.
+# A sign-off submission is a governed state change on a payroll escrow —
+# claimed BEFORE send so a rerun never double-submits a signature.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_RUNBOOK_GUARD = None
+
+
+def _get_guard():
+    global _RUNBOOK_GUARD
+    if _RUNBOOK_GUARD is None:
+        _RUNBOOK_GUARD = PaymentGuard()
+    return _RUNBOOK_GUARD
 
 SETTLEMENT_BASE = (
     os.getenv("UNIVERSAL_SETTLEMENT_BASE")
@@ -100,6 +118,24 @@ def _mint_jwt() -> str | None:
 
 
 def _post_signoff(escrow_id: str, role: str, name: str, email: str, token: str) -> dict:
+    # W6-PY-EXEC: durable claim BEFORE the sign-off POST.
+    payment_id = f"{RUNBOOK_ID}:{escrow_id}:{role}"
+    instruction = {"runbook": RUNBOOK_ID, "escrowId": escrow_id, "role": role}
+    try:
+        claim = _get_guard().claim(payment_id, instruction,
+                                   channel="escrow-signoff")
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        return {"http": None, "idempotency_blocked": type(exc).__name__,
+                "body": {"error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"}}
+    if claim.status == "duplicate":
+        return {"http": None, "dedupe_skipped": True,
+                "body": {"success": True, "dedupeSkipped": True,
+                         "note": "sign-off already submitted and acknowledged"}}
+    if claim.status == "indeterminate":
+        return {"http": None, "idempotency_blocked": "IndeterminateSubmission",
+                "body": {"error": ("prior sign-off attempt outcome unknown — "
+                                   "reconcile, never auto-resubmit")}}
+
     body = {
         "escrowId": escrow_id,
         "signerName": name,
@@ -120,7 +156,7 @@ def _post_signoff(escrow_id: str, role: str, name: str, email: str, token: str) 
     )
     try:
         with urllib.request.urlopen(req, timeout=90) as resp:
-            return {
+            result = {
                 "http": resp.status,
                 "body": json.loads(resp.read().decode() or "{}"),
             }
@@ -129,9 +165,24 @@ def _post_signoff(escrow_id: str, role: str, name: str, email: str, token: str) 
             detail = json.loads(e.read().decode() or "{}")
         except Exception:
             detail = {}
-        return {"http": e.code, "body": detail}
+        result = {"http": e.code, "body": detail}
     except Exception as exc:
-        return {"http": None, "error": str(exc)}
+        result = {"http": None, "error": str(exc)}
+
+    # W6-PY-EXEC: record the sign-off outcome on the durable claim.
+    _http = result.get("http")
+    if isinstance(_http, int) and 200 <= _http < 300:
+        _outcome = "acknowledged"
+    elif isinstance(_http, int) and 400 <= _http < 500:
+        _outcome = "rejected"
+    else:
+        _outcome = "indeterminate"
+    try:
+        _get_guard().finish(payment_id, instruction, _outcome,
+                            detail=f"HTTP {_http}")
+    except Exception:
+        pass
+    return result
 
 
 def _pending_rows(cur, pay_period: str, limit: int | None):
@@ -287,9 +338,12 @@ def main() -> int:
             )
         ok = all(
             (
-                s.get("http") == 200
-                and s.get("body", {}).get("success")
-                and not s.get("body", {}).get("errorMessage")
+                s.get("dedupe_skipped")
+                or (
+                    s.get("http") == 200
+                    and s.get("body", {}).get("success")
+                    and not s.get("body", {}).get("errorMessage")
+                )
             )
             for s in out["steps"].values()
         )
@@ -320,7 +374,43 @@ def main() -> int:
         "partial": sum(1 for r in results if r.get("status") == "PARTIAL"),
         "failed": sum(1 for r in results if r.get("status") == "FAILED"),
         "skipped": sum(1 for r in results if r.get("skipped")),
+        "dedupeSkipped": sum(
+            1 for r in results
+            for s in (r.get("steps") or {}).values()
+            if s.get("dedupe_skipped")
+        ),
+        "idempotencyBlocked": sum(
+            1 for r in results
+            for s in (r.get("steps") or {}).values()
+            if s.get("idempotency_blocked")
+        ),
+        # Canonical truth label: dual sign-off advances the escrow toward
+        # release but moves no funds — internal governance state only.
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "sign-off submissions are governance state changes; they are "
+            "not settlement, destination-posting, or beneficiary-credit "
+            "evidence"
+        ),
     }
+
+    # W6-PY-EXEC: durable internal outcome decision for this sign-off batch.
+    _blocked = summary["idempotencyBlocked"]
+    _bad = summary["failed"] + _blocked
+    record_script_decision(
+        scope=f"{RUNBOOK_ID}:{pay_period}",
+        decision="fail_closed" if _bad else "accept_for_purpose",
+        rule_id="payroll_dual_signoff_batch.run",
+        evidence_ref=correlation_id if not _bad else "",
+        next_authorised_action=(
+            "escrows advanced toward release pending the separate governed "
+            "release step; no funds moved by this runbook"
+            if not _bad
+            else "do not resubmit; reconcile blocked/failed sign-offs and "
+            "remediate before retry"
+        ),
+        service="rb_payroll_dual_signoff_batch_001",
+    )
     try:
         pack = (
             EVIDENCE_DIR

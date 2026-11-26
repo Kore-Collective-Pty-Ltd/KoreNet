@@ -35,10 +35,6 @@
       "name": "korenet-lord-vader",
       "version": "1"
     },
-    "28e6001e-86d6-4967-9a04-fc99e29802dd": {
-      "name": "korenet-omegafinal-librarian",
-      "version": "1"
-    },
     "2a711324-b907-4c32-a794-05716a312528": {
       "name": "korenet-korehq",
       "version": "1"
@@ -123,10 +119,6 @@
       "name": "korenet-benjii-prime",
       "version": "1"
     },
-    "8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb": {
-      "name": "korenet-omegafinal-training-director",
-      "version": "1"
-    },
     "90719879-0221-4dfa-a94e-77c815b60b17": {
       "name": "korenet-mass",
       "version": "1"
@@ -157,10 +149,6 @@
     },
     "af10987e-78cf-4094-a98e-f7d05aa85bf5": {
       "name": "korenet-settlement-reconciliation-agent",
-      "version": "1"
-    },
-    "b3b69f02-e2e9-4f2a-b713-198e915bdbda": {
-      "name": "korenet-omegafinal-certification-authority",
       "version": "1"
     },
     "bc9df930-089b-42ac-8eff-587c4005fcc9": {
@@ -225,6 +213,18 @@
     },
     "ff90c742-8d2b-42bf-930a-c07b18136ffd": {
       "name": "korenet-admiral-togo",
+      "version": "1"
+    },
+    "96817616-dfc5-444c-b12b-40c4e2ccbd42": {
+      "name": "korenet-omegafinal-certification-authority",
+      "version": "1"
+    },
+    "c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063": {
+      "name": "korenet-omegafinal-librarian",
+      "version": "1"
+    },
+    "c6e7beab-471b-4b6f-b45f-4026b1521d57": {
+      "name": "korenet-omegafinal-training-director",
       "version": "1"
     }
   }

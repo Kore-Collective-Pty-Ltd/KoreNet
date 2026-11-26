@@ -486,21 +486,16 @@ namespace KMA.Module.Services
         {
             _logger.LogInformation("Getting transfer status for {TransferId}", transferId);
 
-            // In production, this would query the database
+            // No transfer store is integrated with this service — it cannot know the
+            // real status of an arbitrary transferId. Reporting COMPLETED/SPENDABLE
+            // or a SETTLED event here would fabricate settlement evidence.
             return new KMATransferStatus
             {
                 TransferId = transferId,
-                Status = "COMPLETED",
-                APOState = "SPENDABLE",
-                Progress = 100m,
-                Events = new List<KMATransferEvent>
-                {
-                    new() { EventType = "INITIATED", Description = "Transfer initiated", Timestamp = DateTime.UtcNow.AddMinutes(-5) },
-                    new() { EventType = "VALIDATED", Description = "Compliance validated", Timestamp = DateTime.UtcNow.AddMinutes(-4) },
-                    new() { EventType = "PROCESSING", Description = "Processing transfer", Timestamp = DateTime.UtcNow.AddMinutes(-3) },
-                    new() { EventType = "SETTLED", Description = "Settlement completed", Timestamp = DateTime.UtcNow.AddMinutes(-1) },
-                    new() { EventType = "COMPLETED", Description = "Transfer completed", Timestamp = DateTime.UtcNow }
-                },
+                Status = "UNKNOWN",
+                APOState = "UNKNOWN",
+                Progress = 0m,
+                Events = new List<KMATransferEvent>(),
                 LastUpdated = DateTime.UtcNow
             };
         }

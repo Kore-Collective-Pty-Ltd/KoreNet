@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — FNB / Standard Bank / Capitec Complete Pack Generator
 All payments terminating at each bank + all instruments + payroll + summary
@@ -273,7 +276,7 @@ def make_pay_pack(p_tuple, bk, out_dir):
         ["Amount:",        fmt(amt,ccy), "Payment Type:",   pay_type],
         ["Rail:",          "SAMOS RTGS / SWIFT GPI", "Settlement:", "T+0 — SAME DAY"],
         ["LICK:",          lick[:38],   "PNR:",            "ARMED / GFO-777"],
-        ["Signatory:",     "Bryan Wayne Maiden (SOLE)", "Status:", "SETTLED / CONFIRMED"],
+        ["Signatory:",     "Bryan Wayne Maiden (SOLE)", "Status:", "UNCONFIRMED / UNCONFIRMED"],
     ]
     dt = Table(det, colWidths=[32*mm,68*mm,30*mm,53*mm])
     dt.setStyle(TableStyle([

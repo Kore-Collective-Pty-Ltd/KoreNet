@@ -37,6 +37,103 @@ from sovereign_stack import audit_anchor, enforce_omega_full
 
 log = logging.getLogger("banking-portal.quest")
 
+# ---------------------------------------------------------------------------
+# W16-CLASSA-MIXED — durable payment idempotency on the settlement leg
+#
+# ``POST /api/quest/settle`` dispatches a KoreBridge 2.0 settlement through
+# ``integration.post("kore-bridge", "/settle", ...)`` — a money-moving call.
+# It now claims a durable (payment_id, instruction_hash) record BEFORE
+# dispatch via the shared in-package guard
+# ``korenet_infrastructure.payment.idempotency`` (same pattern as the
+# sibling ``escrow_smartcontract.py`` W15-VAULT-RELEASE wiring) and records
+# acknowledged|rejected|indeterminate AFTER. Guard unavailability, a
+# duplicate, or an indeterminate prior claim refuses the dispatch — an
+# unguarded settlement is never sent. The LICK+PNR+SENTINEL gates are
+# unchanged; sanctions screen and quantum handshake are non-money and stay
+# unguarded.
+# ---------------------------------------------------------------------------
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10 pattern)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        log.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _guarded_settle_post(body: Dict[str, Any], *, correlation_id: str) -> Dict[str, Any]:
+    """Claim→dispatch→finish around ``integration.post`` for /settle.
+
+    Returns the integration result dict on a completed exchange; returns an
+    honest error payload (never dispatches) when the guard is unavailable
+    or the claim is duplicate/indeterminate.
+    """
+    idem = _payment_idempotency()
+    guard = idem.new_payment_guard() if idem is not None else None
+    if guard is None:
+        return {
+            "status": "error",
+            "error": "IDEMPOTENCY_GUARD_UNAVAILABLE",
+            "detail": "Durable payment idempotency guard unavailable; refusing dispatch",
+        }
+    leg_id = (
+        f"QUEST-SETTLE:{body.get('kore_id', '')}:"
+        f"{body.get('amount', '')}:{body.get('currency', '')}:"
+        f"{body.get('from_bic', '')}>{body.get('to_bic', '')}"
+    )
+    instruction = {"service": "kore-bridge", "path": "/settle", "body": body}
+    claim, claim_err = idem.claim_or_none(
+        guard, leg_id, instruction, channel="banking-portal-quest"
+    )
+    cstatus = getattr(claim, "status", None) if claim is not None else None
+    if claim is None or cstatus != "proceed":
+        cdetail = (
+            (getattr(claim, "detail", "") or claim_err or "")
+            if claim is not None
+            else (claim_err or "")
+        )
+        return {
+            "status": "error",
+            "error": f"IDEMPOTENT_{str(cstatus or 'error').upper()}",
+            "detail": f"Quest settle leg {leg_id} not dispatched: {cdetail}",
+        }
+    try:
+        result = integration.post(
+            "kore-bridge", "/settle", body,
+            correlation_id=correlation_id, kore_id=body.get("kore_id", ""),
+        )
+    except Exception as exc:  # noqa: BLE001 - transport failure = ambiguous
+        idem.finish_leg(
+            guard, leg_id, instruction, idem.STATUS_INDETERMINATE,
+            detail=f"{type(exc).__name__}: {exc}",
+        )
+        raise
+    http = result.get("http") if isinstance(result, dict) else None
+    rstatus = result.get("status") if isinstance(result, dict) else None
+    if rstatus == "ok":
+        outcome = idem.STATUS_ACKNOWLEDGED
+    elif isinstance(http, int) and 400 <= http < 500:
+        outcome = idem.STATUS_REJECTED
+    else:
+        outcome = idem.STATUS_INDETERMINATE
+    idem.finish_leg(
+        guard, leg_id, instruction, outcome,
+        detail=f"status={rstatus} http={http}",
+    )
+    return result
+
+
 bp = Blueprint("quest", __name__, url_prefix="/api/quest")
 
 
@@ -153,9 +250,7 @@ def quest_settle():
         return jsonify({"error": "missing fields", "missing": missing}), 400
 
     t0 = time.perf_counter()
-    bridge_res = integration.post(
-        "kore-bridge", "/settle", body, correlation_id=corr, kore_id=body["kore_id"]
-    )
+    bridge_res = _guarded_settle_post(body, correlation_id=corr)
     elapsed_ms = int((time.perf_counter() - t0) * 1000)
 
     record = {

@@ -13,14 +13,14 @@ accounts:
     glCode: "GL-SAN-TR-001"
     status: "ACTIVE"
     koreId: "KORE-SAN-TREASURY-EUR-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "EUComplianceLedger", "BALKC"]
     overdraftAllowed: true
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "SAN-SETTLEMENT-EUR"
     accountName: "Banco Santander S.A. Settlement Account"
     accountType: "ASSET"
@@ -34,8 +34,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "SAN-NOSTRO-EUR"
     accountName: "Banco Santander S.A. Nostro Account"
     accountType: "NOSTRO"
@@ -50,8 +50,8 @@ accounts:
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "SAN-ESCROW-EUR"
     accountName: "Banco Santander S.A. Escrow Account"
     accountType: "LIABILITY"
@@ -65,13 +65,13 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "EUComplianceLedger", "BALKC"]
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

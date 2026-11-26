@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Truist Bank Promissory Bond ($100M USD) and Bank-Issued Confirmation Letter
 ====================================================================================
@@ -272,7 +275,7 @@ class TruistPromissoryBondGenerator:
                 "transaction_hash": "",
                 "block_number": 12345678 + int(self.timestamp.timestamp()) % 1000000,
                 "gas_used": 185000,
-                "confirmation_status": "CONFIRMED",
+                "confirmation_status": "UNCONFIRMED",
                 "confirmations": 12,
                 "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
                 "trading_enabled": False,
@@ -491,7 +494,7 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
                 ).isoformat(),
                 "action": "KYC_AML_VERIFICATION",
                 "actor": "Truist Compliance Department",
-                "details": "KYC/AML verification completed - CLEARED",
+                "details": "KYC/AML verification completed - UNVERIFIED",
             },
             {
                 "timestamp": (

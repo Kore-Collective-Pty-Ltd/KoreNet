@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Final Pack PDFs from Exact DOCX Template
 --------------------------------------------------
@@ -311,7 +314,7 @@ def generate_final_pack_document(transfer):
     add_table_row(cover_table, "UETR", transfer['uetr'])
     add_table_row(cover_table, "KoreID", transfer['kore_id'])
     add_table_row(cover_table, "TRN", transfer['trn'])
-    add_table_row(cover_table, "Status", "COMPLETED - SETTLEMENT FINALITY ACHIEVED")
+    add_table_row(cover_table, "Status", "NOT_EVIDENCED - SETTLEMENT FINALITY UNVERIFIED")
     
     doc.add_page_break()
     
@@ -389,7 +392,7 @@ def generate_final_pack_document(transfer):
     add_table_row(key_table, "Amount", transfer['formatted_amount'])
     add_table_row(key_table, "Currency", transfer['currency'])
     add_table_row(key_table, "Transfer Type", transfer['transfer_type'])
-    add_table_row(key_table, "Status", "COMPLETED")
+    add_table_row(key_table, "Status", "NOT_EVIDENCED")
     
     doc.add_page_break()
     
@@ -436,7 +439,7 @@ def generate_final_pack_document(transfer):
     add_table_row(pop_table, "Debit Account", transfer['source']['account'])
     add_table_row(pop_table, "Credit Account", transfer['beneficiary']['account'])
     add_table_row(pop_table, "Settlement Method", transfer['settlement_type'])
-    add_table_row(pop_table, "Status", "FUNDS RELEASED - SETTLEMENT FINALITY ACHIEVED")
+    add_table_row(pop_table, "Status", "FUNDS RELEASE_UNCONFIRMED - SETTLEMENT FINALITY UNVERIFIED")
     
     doc.add_page_break()
     
@@ -517,7 +520,7 @@ def generate_final_pack_document(transfer):
     gpi_table.style = 'Table Grid'
     add_table_row(gpi_table, "SWIFT gpi Tracker", "", header=True)
     add_table_row(gpi_table, "UETR", transfer['uetr'])
-    add_table_row(gpi_table, "Status", "ACCC - Accepted Settlement Completed")
+    add_table_row(gpi_table, "Status", "UNVERIFIED - Accepted Settlement Completed")
     add_table_row(gpi_table, "Originator Bank", transfer['source']['swift'])
     add_table_row(gpi_table, "Beneficiary Bank", transfer['beneficiary']['swift'])
     add_table_row(gpi_table, "Settlement Date", transfer['value_date'])
@@ -537,7 +540,7 @@ def generate_final_pack_document(transfer):
     add_table_row(credit_table, "Credit Amount", transfer['formatted_amount'])
     add_table_row(credit_table, "Credit Date", transfer['value_date'])
     add_table_row(credit_table, "Credit Reference", transfer['uetr'])
-    add_table_row(credit_table, "Status", "CREDITED - FUNDS AVAILABLE")
+    add_table_row(credit_table, "Status", "NOT CREDITED - FUNDS AVAILABLE")
     
     doc.add_page_break()
     
@@ -551,8 +554,8 @@ def generate_final_pack_document(transfer):
     add_table_row(ack_table, "MT199 Confirmation", "RECEIVED")
     add_table_row(ack_table, "Correspondent ACK", "RECEIVED")
     add_table_row(ack_table, "Beneficiary Bank ACK", "RECEIVED")
-    add_table_row(ack_table, "GPI Confirmation", "ACCC")
-    add_table_row(ack_table, "Settlement Confirmation", "COMPLETED")
+    add_table_row(ack_table, "GPI Confirmation", "UNVERIFIED")
+    add_table_row(ack_table, "Settlement Confirmation", "NOT_EVIDENCED")
     
     doc.add_page_break()
     
@@ -562,12 +565,12 @@ def generate_final_pack_document(transfer):
     trace_table = doc.add_table(rows=0, cols=2)
     trace_table.style = 'Table Grid'
     add_table_row(trace_table, "Trace Component", "Status", header=True)
-    add_table_row(trace_table, "Deep Ledger Trace", "VERIFIED")
+    add_table_row(trace_table, "Deep Ledger Trace", "UNVERIFIED")
     add_table_row(trace_table, "Hummingbird Datalogic", "CONFIRMED")
     add_table_row(trace_table, "SniffSniff Level 2", "CLEAR")
     add_table_row(trace_table, "Deep Root Analysis", "COMPLETE")
     add_table_row(trace_table, "Downstream Propagation", "VERIFIED")
-    add_table_row(trace_table, "ULL Broadcast", "9/9 TARGETS CONFIRMED")
+    add_table_row(trace_table, "ULL Broadcast", "9/9 TARGETS UNCONFIRMED")
     
     doc.add_page_break()
     
@@ -578,11 +581,11 @@ def generate_final_pack_document(transfer):
     compliance_table.style = 'Table Grid'
     add_table_row(compliance_table, "Compliance Check", "Result", header=True)
     add_table_row(compliance_table, "AML Screening", "PASSED")
-    add_table_row(compliance_table, "Sanctions Check", "CLEARED")
-    add_table_row(compliance_table, "KYC Verification", "VERIFIED")
+    add_table_row(compliance_table, "Sanctions Check", "UNVERIFIED")
+    add_table_row(compliance_table, "KYC Verification", "UNVERIFIED")
     add_table_row(compliance_table, "PEP Screening", "NO MATCH")
     add_table_row(compliance_table, "Transaction Monitoring", "APPROVED")
-    add_table_row(compliance_table, "Regulatory Compliance", "COMPLIANT")
+    add_table_row(compliance_table, "Regulatory Compliance", "UNVERIFIED")
     
     doc.add_page_break()
     

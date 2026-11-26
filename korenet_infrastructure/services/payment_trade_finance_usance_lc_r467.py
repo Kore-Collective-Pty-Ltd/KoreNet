@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Usance letter of credit service for trade finance."""
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
@@ -154,7 +159,7 @@ class TradeFinanceUsanceLCR467:
             raise ValueError(f"Cannot accept documents from status {record.status}")
 
         accepted_dt = _parse_datetime(accepted_at) if accepted_at else _utc_now()
-        record.status = "DOCUMENTS_ACCEPTED"
+        record.status = "UNVERIFIED"
         record.documents_received_at = _isoformat(accepted_dt)
         record.discrepancy_reason = ""
         if metadata:
@@ -225,7 +230,7 @@ class TradeFinanceUsanceLCR467:
         if settlement_dt < maturity_dt and record.status != "MATURED":
             raise ValueError("Usance LC cannot be settled before maturity_date unless already marked matured")
 
-        record.status = "SETTLED"
+        record.status = "UNCONFIRMED"
         record.settled_at = _isoformat(settlement_dt)
         if settlement_reference.strip():
             record.metadata["settlement_reference"] = settlement_reference.strip()

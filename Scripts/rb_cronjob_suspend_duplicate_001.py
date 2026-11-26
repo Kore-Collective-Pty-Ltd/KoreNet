@@ -8,6 +8,14 @@ import os
 import subprocess
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scale_instruction_gate import (  # noqa: E402
+    ScaleInstructionError,
+    assert_target_allowed,
+    load_instruction,
+)
 
 RUNBOOK_ID = "RB-CRONJOB-SUSPEND-DUPLICATE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -71,6 +79,26 @@ def main() -> int:
     namespace = params.get("namespace")
     names = params.get("cronJobs")
     execute = params.get("execute") is True
+    # Owner directive (SCRIPTS remediation): suspension is a scale-down-class
+    # operation and has no implicit authority. The execute path requires an
+    # authenticated human instruction artifact at
+    # config/scale-control/instructions/<instructionId>.json whose action is
+    # "suspend" and whose targets cover every CronJob in the request.
+    instruction = None
+    if execute:
+        try:
+            instruction = load_instruction(params.get("instructionId"))
+        except ScaleInstructionError as exc:
+            emit("REJECTED", correlation_id, f"scale-control instruction refused: {exc}")
+            return 5
+        if instruction["action"] != "suspend":
+            emit(
+                "REJECTED",
+                correlation_id,
+                f"instruction {instruction['instructionId']} action "
+                f"{instruction['action']!r} does not authorise 'suspend'",
+            )
+            return 5
 
     if namespace in PROTECTED_NAMESPACES or namespace != ALLOWED_NAMESPACE:
         emit(
@@ -108,6 +136,14 @@ def main() -> int:
             return 8
 
         already = bool(target["spec"].get("suspend"))
+        if execute:
+            try:
+                assert_target_allowed(
+                    instruction, kind="cronjob", namespace=namespace, name=name
+                )
+            except ScaleInstructionError as exc:
+                emit("REJECTED", correlation_id, f"scale-control instruction refused: {exc}")
+                return 8
         plan.append(
             {
                 "cronJob": f"{namespace}/{name}",
@@ -184,6 +220,7 @@ def main() -> int:
         correlation_id,
         f"Suspended {len(suspended)} duplicate CronJob(s) in {namespace}",
         mode="EXECUTE",
+        instructionId=instruction["instructionId"],
         suspended=suspended,
         alreadySuspended=[str(i["cronJob"]) for i in plan if i["currentlySuspended"]],
         plan=plan,
