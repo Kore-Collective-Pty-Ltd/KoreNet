@@ -6,7 +6,7 @@ EXPOSE 8443
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "NuGet.Config", "global.json", ".editorconfig", "./"]
+COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "NuGet.config", "global.json", ".editorconfig", "./"]
 COPY ["CardManagementPortal.Module/CardManagementPortal.Module.csproj", "CardManagementPortal.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]

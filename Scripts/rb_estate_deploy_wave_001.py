@@ -90,7 +90,7 @@ WAVE_UNITS: list[dict[str, Any]] = [
         "unit": "payment-confirmation-fabric",
         "namespace": "default",
         "manifest": "services/payment-confirmation-fabric/k8s.yaml",
-        "deployment": "payment-confirmation-fabric",
+        "deployment": "payment-confirmation-ledger-bridge",
         "imageRepo": "korenetsacr.azurecr.io/payment-confirmation-fabric",
         "imageDigest": "sha256:9e7427fd65c0219943736f8b5ff6a7a45026c4461345ba7a687045ee19dbc0f4",
     },

@@ -27,7 +27,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: universal-node-mesh
 data:
-  mainnets-109.yaml: "\nmainnets:\n  - name: bitcoin\n    chain_id: 1\n    symbol:\
+  mainnets-110.yaml: "\nmainnets:\n  - name: bitcoin\n    chain_id: 1\n    symbol:\
     \ BTC\n    rpc_url: http://bitcoin-validator:8332\n    confirmations: 6\n    \n\
     \  - name: ethereum\n    chain_id: 1\n    symbol: ETH\n    rpc_url: http://ethereum-validator:8545\n\
     \    confirmations: 12\n    \n  - name: binance_smart_chain\n    chain_id: 56\n\
@@ -200,7 +200,9 @@ data:
     \ 1\n\n    \n\n  - name: story_protocol\n\n    chain_id: 1514\n\n    symbol: IP\n\
     \n    rpc_url: https://mainnet.storyrpc.io\n\n    confirmations: 1\n\n    \n\n\
     \  - name: sonic\n\n    chain_id: 146\n\n    symbol: S\n\n    rpc_url: https://rpc.soniclabs.com\n\
-    \n    confirmations: 1\n\n"
+    \n    confirmations: 1\n\n    \n\n  - name: amitis\n\n    chain_id: amitis-network\n\
+    \n    symbol: AMTS\n\n    rpc_url: https://rpc.amitis.network\n\n    confirmations:\
+    \ 1\n\n"
 
 ---
 apiVersion: apps/v1
@@ -288,8 +290,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -424,8 +426,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -560,8 +562,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -696,8 +698,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -832,8 +834,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -968,8 +970,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -1104,8 +1106,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -1240,8 +1242,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -1376,8 +1378,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -1512,8 +1514,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: '1'
+            memory: 2Gi
           limits:
             cpu: '4'
             memory: 8Gi
@@ -1639,8 +1641,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -1766,8 +1768,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -1893,8 +1895,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2020,8 +2022,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2147,8 +2149,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2274,8 +2276,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2401,8 +2403,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2528,8 +2530,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2655,8 +2657,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2782,8 +2784,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -2909,8 +2911,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3036,8 +3038,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3163,8 +3165,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3290,8 +3292,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3417,8 +3419,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3544,8 +3546,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3671,8 +3673,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3798,8 +3800,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -3925,8 +3927,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4052,8 +4054,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4179,8 +4181,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4306,8 +4308,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4433,8 +4435,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4560,8 +4562,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4687,8 +4689,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4814,8 +4816,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -4941,8 +4943,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5068,8 +5070,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5195,8 +5197,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5322,8 +5324,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5449,8 +5451,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5576,8 +5578,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5703,8 +5705,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5830,8 +5832,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -5957,8 +5959,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6084,8 +6086,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6211,8 +6213,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6338,8 +6340,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6465,8 +6467,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6592,8 +6594,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6719,8 +6721,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6846,8 +6848,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -6973,8 +6975,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7100,8 +7102,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7227,8 +7229,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7354,8 +7356,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7481,8 +7483,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7608,8 +7610,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7735,8 +7737,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7862,8 +7864,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -7989,8 +7991,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -8116,8 +8118,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -8243,8 +8245,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -8370,8 +8372,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -8497,8 +8499,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -8624,8 +8626,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -8751,8 +8753,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -8878,8 +8880,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9005,8 +9007,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9132,8 +9134,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9259,8 +9261,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9386,8 +9388,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9513,8 +9515,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9640,8 +9642,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9767,8 +9769,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -9894,8 +9896,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10021,8 +10023,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10148,8 +10150,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10275,8 +10277,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10402,8 +10404,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10529,8 +10531,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10656,8 +10658,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10783,8 +10785,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -10910,8 +10912,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11037,8 +11039,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11164,8 +11166,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11291,8 +11293,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11418,8 +11420,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11545,8 +11547,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11672,8 +11674,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11799,8 +11801,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -11926,8 +11928,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12053,8 +12055,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12180,8 +12182,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12307,8 +12309,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12434,8 +12436,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12561,8 +12563,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12688,8 +12690,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12815,8 +12817,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -12942,8 +12944,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13069,8 +13071,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13196,8 +13198,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13323,8 +13325,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13450,8 +13452,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13577,8 +13579,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13704,8 +13706,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13831,8 +13833,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -13958,8 +13960,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -14085,8 +14087,8 @@ spec:
           name: grpc
         resources:
           requests:
-            cpu: 100m
-            memory: 256Mi
+            cpu: 500m
+            memory: 1Gi
           limits:
             cpu: '2'
             memory: 4Gi
@@ -14130,6 +14132,131 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: sonic-validator
+  podMetricsEndpoints:
+  - port: http
+    interval: 15s
+    path: /metrics
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amitis-validator
+  namespace: universal-validators
+  labels: &id001
+    app.kubernetes.io/name: amitis-validator
+    app.kubernetes.io/part-of: universal-node-mesh
+    chain: amitis
+    korenet.cloud/tier: tier3
+    korenet.cloud/region: japaneast
+    azure.workload.identity/use: 'true'
+  annotations: &id002 {}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: amitis-validator
+  template:
+    metadata:
+      labels: *id001
+      annotations: *id002
+    spec:
+      serviceAccountName: universal-validator
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: amitis-validator
+      nodeSelector:
+        korenet.cloud/workload: universal-validator
+      tolerations:
+      - key: korenet.cloud/workload
+        operator: Equal
+        value: universal-validator
+        effect: NoSchedule
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/universal-validator@sha256:422b14db7215f5506875345b079ba8b414867f19a22d156ffcc89cbe6abc8963
+        env:
+        - name: CHAIN_TYPE
+          value: AMITIS
+        - name: VALIDATOR_MODE
+          value: ATTESTATION
+        - name: CONSENSUS_SIGNING
+          value: disabled
+        - name: FINANCIAL_AUTHORITY
+          value: 'false'
+        - name: CHAIN_RPC_ENDPOINT
+          value: https://rpc.amitis.network
+        - name: MESH_REGION
+          value: japaneast
+        - name: SUPERSONIC_ENABLED
+          value: 'true'
+        - name: SUPERSONIC_PROFILE
+          value: ATTESTATION
+        - name: SUPERSONIC_PARALLELISM
+          value: '16'
+        - name: SUPERSONIC_CACHE_MIB
+          value: '4096'
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: '2'
+            memory: 4Gi
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 60
+          periodSeconds: 60
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: amitis-validator
+  namespace: universal-validators
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: amitis-validator
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: amitis-validator
+  namespace: universal-validators
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+    chain: amitis
+    korenet.cloud/tier: tier3
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: amitis-validator
   podMetricsEndpoints:
   - port: http
     interval: 15s
