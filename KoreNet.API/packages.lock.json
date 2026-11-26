@@ -2425,6 +2425,7 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.BankingLayers": "[7.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "KoreNet.Governance": "[7.7.7, )",
           "KoreNet.OmegaEngine": "[7.7.7, )",
           "OpenTelemetry.Api": "[1.15.3, )"
