@@ -1,3 +1,9 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -968,7 +974,7 @@ BENEFICIARY NAME
             compliance={
                 "compliance_certificate_number": f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
                 "aml_cleared": False,
-                "kyc_verified": True,
+                "kyc_verified": False,
                 "sanctions_cleared": False,
                 "basel_compliance_level": "TIER_1",
                 "fatf_compliance_status": "UNVERIFIED",
@@ -1270,7 +1276,7 @@ BENEFICIARY NAME
                 "total_hops": len(hb777_pack.hop_pathway) if hb777_pack else 0,
                 "origin_vault": txn.vault_id,
                 "final_destination": txn.destination_account,
-                "compliance_status": "FULLY_COMPLIANT",
+                "compliance_status": "UNVERIFIED",
             },
             spendability_cert={
                 "certificate_id": f"SPEND-CERT-{uuid.uuid4().hex[:8].upper()}",

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 🌟 KoreNet Auto-Approval System for 1000 USDT Transfer to OKX
 ======================================================================
@@ -353,7 +359,7 @@ class KoreNetAutoApprovalSystem:
             "authorization": {
                 "bryan_maiden_signature": self.bryan_signature,
                 "general_benjii_signature": self.benjii_signature,
-                "dual_auth_verified": True,
+                "dual_auth_verified": False,
                 "auto_approved": True,
                 "timestamp": int(time.time()),
             },
@@ -446,7 +452,7 @@ class KoreNetAutoApprovalSystem:
             "authorization": {
                 "bryan_maiden_signature": self.bryan_signature,
                 "general_benjii_signature": self.benjii_signature,
-                "dual_auth_status": "VERIFIED",
+                "dual_auth_status": "UNVERIFIED",
                 "auto_approval_timestamp": int(time.time()),
             },
             "execution_details": {

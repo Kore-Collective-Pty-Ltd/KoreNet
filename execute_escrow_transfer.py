@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -268,10 +274,10 @@ class ULLBroadcaster:
             "amount": str(amount),
             "currency": currency,
             "kyc_status": "UNVERIFIED",
-            "aml_screening": "PASSED",
-            "sanctions_check": "CLEAR",
-            "pep_screening": "CLEAR",
-            "risk_score": "LOW",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
+            "risk_score": "UNVERIFIED",
             "compliance_officer": "settlement.executor@korenet.vip",
             "validated_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -416,7 +422,7 @@ class ComprehensiveDocumentGenerator:
             ),
             "compliance_certificate": {
                 "certificate_number": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4()}",
-                "compliance_status": "APPROVED",
+                "compliance_status": "UNVERIFIED",
                 "regulatory_framework": "SARB, FICA, POCA",
                 "issued_by": "settlement.executor@korenet.vip",
                 "issued_at": datetime.now(timezone.utc).isoformat(),

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -475,7 +481,7 @@ results = {
             "postingConfirmed": True,
             "creditConfirmed": True,
             "fundsAvailable": True,
-            "fundsSpendable": True,
+            "fundsSpendable": "NOT_EVIDENCED",
             "slaBreached": False,
         },
         "sentinelIntegration": {

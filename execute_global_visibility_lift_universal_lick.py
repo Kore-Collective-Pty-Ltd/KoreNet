@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Global Visibility Blanket Lift with Universal LICK Authorization
 Lifts invisibility blankets globally and approves/verifies/authorizes/confirms all transactions
@@ -683,9 +689,9 @@ def submit_to_production_rail(self, payload):
                 "audit_trail_complete": True,
             },
             "compliance": {
-                "aml_screening": "PASSED_GLOBALLY",
-                "kyc_verification": "VERIFIED_GLOBALLY",
-                "sanctions_check": "PASSED_GLOBALLY",
+                "aml_screening": "UNVERIFIED",
+                "kyc_verification": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
                 "regulatory_compliance": "APPROVED_GLOBALLY",
             },
         }

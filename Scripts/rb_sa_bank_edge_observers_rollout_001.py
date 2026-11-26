@@ -231,7 +231,7 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
             "kubelogin",
             "convert-kubeconfig",
             "--login",
-            "workloadidentity",
+            "azurecli",
             "--kubeconfig",
             str(destination),
         ],

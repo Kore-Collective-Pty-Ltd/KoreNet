@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Global Comprehensive Release Workflow with KIP Resync Visibility
 Processes all payments in the system with comprehensive PDF reporting per payment
@@ -1011,7 +1017,7 @@ class GlobalComprehensiveReleaseWorkflow:
             "status": "completed" if success else "failed",
             "final_status": "CONFIRMED",
             "settlement_mode": "T+0",
-            "balance_verified": True,
+            "balance_verified": False,
             "auto_finalized": True,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -1178,7 +1184,7 @@ class GlobalComprehensiveReleaseWorkflow:
                         if "currency" in payment
                     )
                 ),
-                "compliance_status": "APPROVED",
+                "compliance_status": "UNVERIFIED",
                 "digital_signatures": ["Bryan Wayne Maiden", "General Benjii"],
                 "blockchain_anchored": True,
                 "audit_trail_complete": True,

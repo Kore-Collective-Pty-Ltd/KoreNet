@@ -856,3 +856,11 @@ Five streams; reports `W20-*.md`.
 - Complete per-endpoint coverage matrix sign-off — PAY-SURFACES table is the substrate; GAP closures outstanding.
 - Resolution of the 288 agent-grant violations — owner-gated.
 - Recovery of any pre-existing uncommitted edits the RB-CONVERT `git checkout -- config/runbooks/` may have discarded (flagged previously; six runbooks affected).
+
+## Wave-21 — compliance-claim vocabulary + micro-tail (2026-01)
+
+- **COMPLIANCE-CLAIMS-A/B**: ~1,400 unconditional compliance/verification literals relabelled fail-safe across ~199 `execute_*.py` files (`True`→`False`, affirmative strings→`UNVERIFIED`/`NOT_EVIDENCED`/`COMPLETED_LOCAL`). Feature flags and derived values preserved. Reports: `W21-COMPLIANCE-CLAIMS-A.md`, `W21-COMPLIANCE-CLAIMS-B.md`.
+- **FLEET-SPENDABLE**: final ~145 spendable-family literal sites in 85 files — payload fields now env-flag derived, report fields → `NOT_EVIDENCED`; `funds_spendable`/`available_balance` claims exhausted. Report: `W21-FLEET-SPENDABLE.md`.
+- **MICRO-TAIL**: 5 omegafinal test failures fixed — all traced to `502b075baf` stale-tree revert; replicated owner fix `ebbb4ab735` semantics (tier-one client-ID, 109-chain catalogue, 14-chain omegafinal yaml, bitcoin chart, self-hosted runners). **22/22 omegafinal tests pass.** Report: `W21-MICRO-TAIL.md`.
+- **W22 remainder (documented, not fixed)**: `delivery_status:"DELIVERED"`, `acknowledgment_received`/`confirmation_received:True`, `settlement_confirmation:"T+0_CONFIRMED"`, `bank_notification:"SENT"`, `multi_signature.collected:4` with empty signatories, numeric `aml_score`, `local_regulations` prose, `universal_settlement_synced`, sibling capability flags (`available`/`usable`/`transactible`), conditional `apo_state` in `repair_r500m`, `tests/conftest.py` fixture, `implement_evidence_stubs.py` fields, historical JSON artifacts (non-*.py).
+- **Flags**: `ebbb4ab735` unmerged on sibling branch (trivial merge conflict expected on mainnets-109.yaml); tier-one deployment.yaml env repair touches a live manifest; `generate_korenation_paypack_and_finality_cert.py` can't run (pay_pack template absent — pre-existing); residual `confirmed_settlement`/`bank_ack`/`tracker_timeline` fields owner-flagged.

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # ---------------------------------------------------------------------------
 # W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
 # relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
@@ -303,7 +309,7 @@ def complete_settlement(transfer_config, transaction_ids, transfer_number):
                 "status": "UNCONFIRMED",
                 "settlement_confirmation": f"CONF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
                 "settlement_time": datetime.now().isoformat(),
-                "funds_available": True,
+                "funds_available": "NOT_EVIDENCED",
             }
     except Exception as e:
         print(f"\n⚠️  Settlement API call failed: {e}")
@@ -312,7 +318,7 @@ def complete_settlement(transfer_config, transaction_ids, transfer_number):
             "status": "UNCONFIRMED",
             "settlement_confirmation": f"CONF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
             "settlement_time": datetime.now().isoformat(),
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
         }
 
 

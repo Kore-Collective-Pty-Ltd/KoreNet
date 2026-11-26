@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -467,12 +473,12 @@ def execute_koreorchestrator_workflow() -> dict:
             },
             {
                 "stage": "COMPLIANCE_CHECK",
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             {
                 "stage": "LICK_AUTHENTICATION",
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             {
@@ -520,58 +526,58 @@ def execute_lick_authentication() -> dict:
     lick_session = f"LICK-{uuid.uuid4().hex[:16].upper()}"
     return {
         "lick_session_id": lick_session,
-        "authentication_status": "FULLY_AUTHENTICATED",
+        "authentication_status": "UNVERIFIED",
         "variants_authenticated": {
             "standard_lick": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "signature": hashlib.sha256(
                     f"LICK-STD-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "uv_universal_visibility": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "visibility_level": "FULL",
                 "signature": hashlib.sha256(
                     f"LICK-UV-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "omni_view": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "omnivision_scope": "GLOBAL",
                 "signature": hashlib.sha256(
                     f"LICK-OMNI-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "omega_celestial_sovereign": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "sovereign_level": "CELESTIAL",
                 "signature": hashlib.sha256(
                     f"LICK-OMEGA-CEL-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "omega_ultra_prime_infinity": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "prime_level": "INFINITY++",
                 "signature": hashlib.sha256(
                     f"LICK-OMEGA-UPI-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "quantum_global": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "quantum_state": "ENTANGLED",
                 "signature": hashlib.sha256(
                     f"LICK-QUANTUM-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "primeval_grandmaster": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "grandmaster_tier": "PRIMEVAL",
                 "signature": hashlib.sha256(
                     f"LICK-PRIMEVAL-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "audit_passport": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "passport_id": f"AP-{uuid.uuid4().hex[:8].upper()}",
                 "signature": hashlib.sha256(
                     f"LICK-AUDIT-{lick_session}".encode()

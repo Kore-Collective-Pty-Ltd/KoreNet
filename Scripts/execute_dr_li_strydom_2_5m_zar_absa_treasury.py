@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Execute R2.5M ZAR Treasury Transfer from ABSA Treasury to Dr Li Strydom
 ================================================================================
@@ -377,7 +383,7 @@ def build_credit_confirmation(
                 f"CONF_{transfer_id}_{timestamp.isoformat()}"
             ),
             "variant": "UNIVERSAL",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
     }
 
@@ -459,19 +465,19 @@ def build_hummingbird_trace(
         },
         "level3": {
             "name": "TRANSACTION_FLOW_ANALYSIS",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "flowPattern": "TREASURY_TO_INDIVIDUAL",
             "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COUNTERPARTY_VERIFICATION",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "counterparty": BENEFICIARY["full_name"],
             "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "SETTLEMENT_VERIFICATION",
-            "status": "CONFIRMED",
+            "status": "NOT_EVIDENCED",
             "settlementType": "TREASURY_INTERNAL",
             "timestamp": timestamp.isoformat(),
         },

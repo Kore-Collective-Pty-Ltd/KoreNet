@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 FNB BW Maiden 4B ZAR Comprehensive Settlement Workflow
 Specialized settlement workflow for 4 billion ZAR transaction through First National Bank
@@ -351,7 +357,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
             "signatory_requirements": self.signatory_config,
             "priority": "INSTITUTIONAL_HIGH",
             "settlement_type": "T+0_IMMEDIATE",
-            "compliance_level": "ENHANCED_INSTITUTIONAL",
+            "compliance_level": "UNVERIFIED",
         }
 
     def phase_1_fnb_settlement_processing(
@@ -426,7 +432,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
             "currency": "ZAR",
             "hashVerification": True,
             "ullIntegration": True,
-            "sarbCompliance": True,
+            "sarbCompliance": False,
             "institutionalLevel": True,
         }
 
@@ -445,7 +451,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
                 "transaction_hash": hashlib.sha256(
                     json.dumps(transaction_data, sort_keys=True, default=str).encode()
                 ).hexdigest(),
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "hash_algorithm": "SHA256",
                 "fnb_hash_confirmation": "UNCONFIRMED",
             },
@@ -456,7 +462,7 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
                 "is_reconciled": True,
                 "variance": 0.0,
                 "fnb_ledger_match": True,
-                "sarb_compliance_verified": True,
+                "sarb_compliance_verified": False,
             },
             "sarb_compliance": {
                 "regulatory_check": "PASSED",
@@ -511,8 +517,8 @@ class FNBBWMaiden4BSettlement(ComprehensiveTransactionSettlement):
                 "fnb_settlement_reference": f"FNB-FINAL-{uuid.uuid4().hex[:8].upper()}",
                 "bw_maiden_account_confirmed": self.fnb_config["bw_maiden_account"],
                 "institutional_vault_confirmed": "FNB-ENHANCED-VAULT-50B-ZAR",
-                "sarb_large_transaction_filed": True,
-                "multi_signature_verified": True,
+                "sarb_large_transaction_filed": False,
+                "multi_signature_verified": False,
             },
             "confirmation_codes": {
                 "settlement_transaction_id": f"FNB-STI-{uuid.uuid4().hex[:8].upper()}",

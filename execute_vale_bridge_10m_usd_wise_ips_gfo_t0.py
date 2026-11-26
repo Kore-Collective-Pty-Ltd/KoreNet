@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -989,10 +995,10 @@ class ComplianceAndBroadcast:
             "amount": str(TRANSFER_DETAILS["amount"]),
             "currency": TRANSFER_DETAILS["currency"],
             "kyc_status": "UNVERIFIED",
-            "aml_screening": "PASSED",
-            "sanctions_check": "CLEAR",
-            "pep_screening": "CLEAR",
-            "risk_score": "LOW",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
+            "risk_score": "UNVERIFIED",
             "compliance_officer": "settlement.executor@korenet.vip",
             "validated_at": datetime.now(timezone.utc).isoformat(),
         }

@@ -1,3 +1,10 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -523,7 +530,7 @@ def generate_all_lick_authentication(payload: str, hmac_key: bytes) -> Dict[str,
             "description": variant["description"],
             "timestamp": timestamp,
             "nonce": nonce,
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
         }
 
     return {
@@ -708,7 +715,7 @@ def execute_escrow_settlement_smart_contract(
             "proofId": f"POF-{uuid.uuid4().hex[:8].upper()}",
             "amount": bank_config["amount"],
             "currency": bank_config["currency"],
-            "sourceConfirmed": True,
+            "sourceConfirmed": False,
             "fundsAvailable": True,
         },
         "settlement": {

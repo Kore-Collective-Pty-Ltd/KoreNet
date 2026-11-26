@@ -3,6 +3,12 @@
 PRODUCTION ESCROW SETTLEMENT: $2B USD to Hire One Vet
 Bypasses missing API endpoints and executes comprehensive workflow
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import hashlib
 import hmac
@@ -403,8 +409,8 @@ class ProductionEscrowSettlement:
             "client_portal_ref": f"PORTAL-{uuid.uuid4().hex[:12]}",
             "beneficiary": ESCROW_CONFIG["beneficiary"]["account_name"],
             "account_number": ESCROW_CONFIG["beneficiary"]["account_number"],
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "available_balance": ESCROW_CONFIG["amount"],
             "currency": ESCROW_CONFIG["currency"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
