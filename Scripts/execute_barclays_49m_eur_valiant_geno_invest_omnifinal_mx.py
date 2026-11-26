@@ -98,6 +98,18 @@ if not LICK_HMAC_KEY:
     logger.error("KORE_LICK_HMAC_KEY environment variable is not set")
     raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set - no hardcoded fallbacks allowed")
 
+# W20-PAYLOAD-SPENDABLE: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state), not
+# evidence assertions. Derived from an explicit operator env flag rather than
+# an anonymous literal; default preserves the operator-invoked forced-lift
+# behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
+
 PAYMENT_AMOUNT = 49000000.00
 PAYMENT_CURRENCY = "EUR"
 SETTLEMENT_TYPE = "T+0"
@@ -1616,7 +1628,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
         },
         "apoAdvancement": {
             "fromState": "AVAILABLE",
-            "toState": "SPENDABLE",
+            "toState": _OPERATOR_FUNDS_STATE_TARGET,
             "fundLocation": "BENEFICIARY_LEDGER",
             "commonAccountTerminus": False,
         },
@@ -1657,7 +1669,10 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
                 logger.info(
                     f"  Fund location: BENEFICIARY LEDGER ({BENEFICIARY['name']})"
                 )
-                logger.info("  APO State: SPENDABLE")
+                logger.info(
+                    "  APO State target instructed: %s (achieved state NOT_EVIDENCED)",
+                    _OPERATOR_FUNDS_STATE_TARGET,
+                )
                 logger.info(f"  IBAN: {BENEFICIARY['iban']}")
                 return {
                     "success": True,

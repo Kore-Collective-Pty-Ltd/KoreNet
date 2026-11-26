@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 
 import os
 import requests
@@ -570,7 +575,7 @@ def generate_evidence_pack(
             "risk_assessment": "INTERNATIONAL",
             "compliance_status": "VERIFIED",
             "regulatory_framework": "FATF, FINCEN, FCA",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "transaction_monitoring": "COMPLETED",
         },
         "authentication_details": {

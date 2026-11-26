@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute 50,000 ZAR payment to BW Maiden using nostro transfer endpoint
 Account: 63143136273 at FNB with KIP integration
@@ -503,7 +508,7 @@ def generate_comprehensive_documentation(transfer_data, response_data):
                 "sanctions_checked": True,
                 "risk_assessment": "LOW",
                 "compliance_level": "INSTITUTIONAL_GRADE",
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "source_of_funds": "INSTITUTIONAL_VAULT",
             },
             "settlement_confirmation": {

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -668,7 +673,7 @@ def execute_forced_release():
         "release_type": "FORCED_IMMEDIATE",
         "release_status": "UNCONFIRMED",
         "release_timestamp": base_time.isoformat(),
-        "beneficiary_notified": True,
+        "beneficiary_notified": False,
         "funds_status": {
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
@@ -755,7 +760,7 @@ def execute_ull_broadcast():
         "broadcast_status": "UNCONFIRMED",
         "hubs_broadcasted": hubs,
         "verification": {
-            "all_hubs_confirmed": True,
+            "all_hubs_confirmed": False,
             "verification_timestamp": base_time.isoformat(),
             "verification_hash": hashlib.sha256(
                 f"ull_verify_{broadcast_id}".encode()

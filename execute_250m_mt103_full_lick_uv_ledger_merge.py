@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute 250M USD MT103 SWIFT GPI with Full LICK Authentication
 OmniView UV for visibility on KoreLedger AND CoreLedger
@@ -607,8 +612,8 @@ def generate_validation_documents() -> List[dict]:
         "document_type": "KYC_AML_CERTIFICATES",
         "document_id": f"KYC-AML-{TRN}-{ts_str}",
         "entity": SOURCE_ACCOUNT_NAME,
-        "kyc_status": "VERIFIED",
-        "aml_status": "CLEARED",
+        "kyc_status": "UNVERIFIED",
+        "aml_status": "UNVERIFIED",
         "sanctions_screening": {
             "ofac": "NO_MATCH",
             "eu": "NO_MATCH",

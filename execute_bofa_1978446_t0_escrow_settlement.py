@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -974,8 +979,8 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "local_bank_id": config["beneficiary"]["account_number"],
         },
         "section_4_compliance_approvals": {
-            "kyc_status": "PASSED",
-            "aml_status": "PASSED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
             "sanctions_status": "PASSED",
             "ucc1_filing": "UNVERIFIED",
             "pid_codes": result.get("pid_codes", {}),
