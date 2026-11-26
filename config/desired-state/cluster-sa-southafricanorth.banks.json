@@ -7,7 +7,7 @@
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-09",
-  "source": "live kubectl inventory \u2014 29 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed); bank-zermzajj added 2026-11-09 after onboarding verification (zerobank-agent-node on bank-agent-node normalized to fleet tag 1.1.7, KORENET_BANK_BIC corrected to ZERMZAJJ)",
+  "source": "live kubectl inventory — 29 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed); bank-zermzajj added 2026-11-09 after onboarding verification (zerobank-agent-node on bank-agent-node normalized to fleet tag 1.1.7, KORENET_BANK_BIC corrected to ZERMZAJJ)",
   "edgeNamespaces": [
    "bank-absazajj",
    "bank-bidbzajj",
@@ -42,7 +42,7 @@
    "bank-cschus6s"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-  "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
+  "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"
  },
  "Components": [
   {
@@ -964,17 +964,18 @@
    "Namespace": "bank-swazszmb",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
-    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage â€” added 2026-11-25",
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member central-bank-eswatini (SWAZSZMB, ADMITTED, pairingId BAP-SWAZSZMB-KORE-CENTRAL-SZ-001, jurisdiction SZ); Central Bank of Eswatini; Eswatini (SZ) member placed in the sa-southafricanorth banks manifest as the Africa regional cluster (sibling sbsw desk @ bank-sbswszmb is Standard Bank Eswatini SBSWSZMB — a different BIC/entity); registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member central-bank-eswatini (SWAZSZMB, ADMITTED, pairingId BAP-SWAZSZMB-KORE-CENTRAL-SZ-001, jurisdiction SZ); Central Bank of Eswatini; Eswatini (SZ) member placed in the sa-southafricanorth banks manifest as the Africa regional cluster (sibling sbsw desk @ bank-sbswszmb is Standard Bank Eswatini SBSWSZMB â€” a different BIC/entity); registry member without prior DSM coverage â€” declared 2026-11-25 (deployed 2026-11-25 via Scripts/deploy_global_rtn_desks.py; verified 1/1 ready on aks-korenet-banks-southafricanorth)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -983,17 +984,18 @@
    "Namespace": "bank-sbicszmx",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
-    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage â€” added 2026-11-25",
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member standard-bank-eswatini (SBICSZMX, ADMITTED, pairingId BAP-SBICSZMX-KORE-TREASURY-SZ-001, jurisdiction SZ); Standard Bank Eswatini Limited (config/banks/standard-bank-eswatini.yaml, config/accounts/_bank_accounts_standard-bank-eswatini.yaml; shadow-mode onboarding RB-ONBOARD-SBICSZMX-001); Eswatini (SZ) member placed in the sa-southafricanorth banks manifest as the Africa regional cluster; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member standard-bank-eswatini (SBICSZMX, ADMITTED, pairingId BAP-SBICSZMX-KORE-TREASURY-SZ-001, jurisdiction SZ); Standard Bank Eswatini Limited (config/banks/standard-bank-eswatini.yaml, config/accounts/_bank_accounts_standard-bank-eswatini.yaml; shadow-mode onboarding RB-ONBOARD-SBICSZMX-001); Eswatini (SZ) member placed in the sa-southafricanorth banks manifest as the Africa regional cluster; registry member without prior DSM coverage â€” declared 2026-11-25 (deployed 2026-11-25 via Scripts/deploy_global_rtn_desks.py; verified 1/1 ready on aks-korenet-banks-southafricanorth)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   }
  ],
@@ -1006,7 +1008,17 @@
   {
    "atUtc": "2026-11-25T19:45:00Z",
    "by": "Devin-DSM-member-coverage",
-   "change": "member coverage gap closure 2026-11-25 (wave 2 — post-registry-expansion to 75 members): added 2 USETTL member agent-node desk declaration(s) with no prior DSM coverage: central-bank-eswatini-agent-node, standard-bank-eswatini-agent-node; Required=false pending live verification"
+   "change": "member coverage gap closure 2026-11-25 (wave 2 â€” post-registry-expansion to 75 members): added 2 USETTL member agent-node desk declaration(s) with no prior DSM coverage: central-bank-eswatini-agent-node, standard-bank-eswatini-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T21:30:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks follow-up (southafricanorth): deployed central-bank-eswatini-agent-node (bank-swazszmb, SWAZSZMB) and standard-bank-eswatini-agent-node (bank-sbicszmx, SBICSZMX) — namespaces created, edge-gateway-secrets copied, swazszmb/sbicszmx-ledger-sync subscriptions created on rail-events, bank-agent-node:1.1.7 verified 1/1 ready; Required=false->true"
+  },
+  {
+   "atUtc": "2026-11-25T23:59:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks wave-3 2026-11-25: BIC-conflict discovery — 10 ZA member desks already live under legacy BIC namespaces (bank-afrczajj etc.); registry-BIC duplicates deployed then retired pending owner decision; no component changes"
   }
  ]
 }
