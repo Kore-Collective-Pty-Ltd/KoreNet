@@ -12,6 +12,15 @@ on:
       - "config/supernodes/supernode-registry.v1.yaml"
       - "config/omegafinal/payment-confirmation-fabric.v1.yaml"
       - "services/payment-confirmation-fabric/pcf/**"
+      - "PaymentConfirmationFabric.Module/**"
+      - "Common.Fabric/**"
+      - "KoreNet.Common/**"
+      - "Fabric.Data/**"
+      - "RailSync.Contracts/**"
+      - "KoreNet.Sentinel.Contracts/**"
+      - "Directory.Build.*"
+      - "Directory.Packages.props"
+      - "global.json"
       - "services/korechain-settlement/app.py"
       - "services/vault-dashboard/app.py"
       - "ULL.Module/Program.cs"
@@ -52,3 +61,16 @@ jobs:
 
       - name: Unit tests
         run: python -m unittest tests.test_financial_infrastructure_contract -v
+
+  payment-confirmation-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - name: Build payment confirmation image without publishing
+        run: docker build --file PaymentConfirmationFabric.Module/Dockerfile .
