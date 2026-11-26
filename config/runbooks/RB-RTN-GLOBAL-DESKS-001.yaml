@@ -303,7 +303,9 @@ flags:
     desk admitted as unregistered). TDOMCATT is TD's Canadian BIC — likely a
     distinct entity desk misbound to the member subscription. Resolution
     options: repoint canada desk to tdomcatt-ledger-sync, retire one desk,
-    or confirm single-member binding. Do NOT leave both consuming.
+    or confirm single-member binding. OWNER DECISION 2026-11-25: keep both
+    desks running and consuming td-bank-ledger-sync; flagged for later
+    reconciliation — accepted split-consumer posture.
   - >-
     bidvest BIC mismatch: live desk env BIDVZAJJ (bank-bidbzajj) vs
     registry BIDBZAJJ — added to the BIC-conflict set pending owner call.
