@@ -44,7 +44,7 @@ resources:
 
 env:
   Bus__FullyQualifiedNamespace: ""
-  Bus__TopicEvents: "korenet.events"
+  Bus__TopicEvents: "korenet-events"
   KeyVault__VaultUri: ""
   Policy__MinCorridorScore: "70"
   Policy__MinConnectorScore: "80"
