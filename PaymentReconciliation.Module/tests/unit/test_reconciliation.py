@@ -9,6 +9,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
+os.environ.setdefault("DATABASE_URL", "sqlite:///test_reconciliation.db")
 
 from models.reconciliation_models import (
     LedgerEntry,

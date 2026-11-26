@@ -39,7 +39,9 @@ from typing import Any, Dict, List, Tuple
 RUNBOOK_ID = "RB-SVC-ROLLOUT-RESTART-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 ROLLOUT_TIMEOUT = "300s"
-EVIDENCE_SUBDIR = Path("deployments") / "sovereign_evidence" / "svc_rollout_restart" / RUNBOOK_ID
+EVIDENCE_SUBDIR = (
+    Path("deployments") / "sovereign_evidence" / "svc_rollout_restart" / RUNBOOK_ID
+)
 
 # Allowlist — captured from live cluster 2026-10-24. Extend via the runbook spec
 # (config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml), never ad hoc.
@@ -183,7 +185,11 @@ def main() -> int:
         ns, dep = target.split("/", 1)
         cp = kubectl(
             [
-                "rollout", "status", f"deployment/{dep}", "-n", ns,
+                "rollout",
+                "status",
+                f"deployment/{dep}",
+                "-n",
+                ns,
                 f"--timeout={ROLLOUT_TIMEOUT}",
             ],
             check=False,
@@ -191,7 +197,12 @@ def main() -> int:
         if cp.returncode != 0:
             failures.append(target)
 
-    evidence_root = repo_root / EVIDENCE_SUBDIR
+    evidence_base = os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "").strip()
+    evidence_root = (
+        Path(evidence_base) / "svc_rollout_restart" / RUNBOOK_ID
+        if evidence_base
+        else repo_root / EVIDENCE_SUBDIR
+    )
     evidence_root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     payload = {

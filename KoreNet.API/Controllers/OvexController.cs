@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// OVEX Exchange Integration Controller
 /// Version: 7.7.7 - Production Grade
@@ -32,7 +30,6 @@ public class OvexController : ControllerBase
     private readonly IAuditTrail _auditTrail;
     private readonly IOvexBitcoinService _ovexBitcoinService;
     private readonly IKoreIdService _koreIdService;
-
     public OvexController(
         ILogger<OvexController> logger,
         IAuditTrail auditTrail,
@@ -48,7 +45,6 @@ public class OvexController : ControllerBase
         _ovexBitcoinService = ovexBitcoinService;
         _koreIdService = koreIdService;
     }
-
     // ──────────── Market Data ────────────
     /// <summary>Get current BTC/ZAR price from OVEX.</summary>
     [HttpGet("price/btczar")]
@@ -66,7 +62,6 @@ public class OvexController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Account ────────────
     /// <summary>Get OVEX account balances (BTC and ZAR).</summary>
     [HttpGet("balance")]
@@ -83,7 +78,6 @@ public class OvexController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Trading & Transfers ────────────
     /// <summary>Purchase Bitcoin on OVEX and send to a destination address.</summary>
     [HttpPost("purchase/bitcoin")]
@@ -97,7 +91,6 @@ public class OvexController : ControllerBase
             var result = await _ovexBitcoinService.PurchaseBitcoinForZarAsync(request.AmountZar, request.DestinationAddress, request.VaultId);
             if (!result.Success || string.IsNullOrWhiteSpace(result.OrderId))
                 return StatusCode(StatusCodes.Status502BadGateway, result);
-
             return Ok(new { success = true, koreId, purchaseId = result.PurchaseId, btcAmount = result.BtcAmount, zarAmount = result.ZarAmount, txHash = result.TransactionHash, exchange = "ovex", timestamp = DateTime.UtcNow });
         }
         catch (Exception ex)
@@ -106,7 +99,6 @@ public class OvexController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Standard KoreNet endpoints ────────────
     /// <summary>
     /// Health.
@@ -140,7 +132,7 @@ public class OvexController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "OVEX", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "OVEX");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -231,9 +223,7 @@ public class OvexController : ControllerBase
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 // ──────────── Request models ────────────
-
 public class OvexBitcoinPurchaseRequest
 {
     public decimal AmountZar { get; set; }
@@ -247,7 +237,6 @@ public class OvexBitcoinPurchaseRequest
     public string OperationId { get; set; } = string.Empty;
     public OvexAuthorizationRequest? Authorization { get; set; }
 }
-
 public class OvexAuthorizationRequest
 {
     public string AuthorizedBy { get; set; } = string.Empty;

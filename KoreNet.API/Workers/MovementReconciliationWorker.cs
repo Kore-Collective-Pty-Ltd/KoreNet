@@ -92,6 +92,7 @@ public sealed class MovementReconciliationWorker : BackgroundService
         var transferService = scope.ServiceProvider.GetRequiredService<ITreasuryTransferService>();
         var wfService = scope.ServiceProvider.GetRequiredService<IWellsFargoAchService>();
         var payShapService = scope.ServiceProvider.GetRequiredService<IPayShapService>();
+        var ledgerPostings = scope.ServiceProvider.GetRequiredService<ISettlementLedgerPostingService>();
 
         var dispatched = await transferService.GetDispatchedForReconciliationAsync(
             _opts.ReconciliationBatchSize, MinReconciliationAge, ct);
@@ -109,7 +110,7 @@ public sealed class MovementReconciliationWorker : BackgroundService
         foreach (var transfer in dispatched)
         {
             if (ct.IsCancellationRequested) break;
-            await ReconcileOneAsync(transfer, transferService, wfService, payShapService, settlementTimeout, ct);
+            await ReconcileOneAsync(transfer, transferService, wfService, payShapService, ledgerPostings, settlementTimeout, ct);
         }
     }
 
@@ -118,6 +119,7 @@ public sealed class MovementReconciliationWorker : BackgroundService
         ITreasuryTransferService transferService,
         IWellsFargoAchService wfService,
         IPayShapService payShapService,
+        ISettlementLedgerPostingService ledgerPostings,
         TimeSpan settlementTimeout,
         CancellationToken ct)
     {
@@ -133,6 +135,21 @@ public sealed class MovementReconciliationWorker : BackgroundService
 
             await MarkSettlementFailedAsync(transfer, transferService,
                 $"Settlement timeout after {_opts.SettlementTimeoutHours}h", ct);
+
+            // DEFECT-20261027 fix — evidence never landed: roll back the
+            // in-transit posting and restore the vault. No-op when the
+            // transfer posted no dispatch legs (non-settlement rails).
+            try
+            {
+                await ledgerPostings.PostReversalLegsAsync(
+                    transfer, $"Settlement timeout after {_opts.SettlementTimeoutHours}h",
+                    rejected: false, ct);
+            }
+            catch (Exception lpEx)
+            {
+                _logger.LogCritical(lpEx,
+                    "Transfer {TransferId}: funding reversal failed after settlement timeout; manual reconciliation required.", tid);
+            }
             return;
         }
 

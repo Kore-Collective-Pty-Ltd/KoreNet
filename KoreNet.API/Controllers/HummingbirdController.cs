@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -18,7 +17,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<HummingbirdController> _logger;
         private readonly Hummingbird.Module.ITracingService _tracingService;
-
         public HummingbirdController(ILogger<HummingbirdController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
@@ -229,7 +227,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Hummingbird", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, tracesCompleted = 0, anomaliesDetected = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Hummingbird");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -320,7 +318,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class HBTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
     public class HBDeepTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5; }
 }

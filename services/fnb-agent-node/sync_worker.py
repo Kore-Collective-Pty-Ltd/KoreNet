@@ -57,6 +57,14 @@ MAX_DELIVERY_ATTEMPTS = 5
 DEPENDENCY_RETRY_S = 30
 READINESS_MAX_AGE_S = 90
 
+# Bounded dependency wait. A worker that cannot reach its dependencies stays
+# up and consumes nothing — but only for this long. Past the limit it exits
+# non-zero so the kubelet replaces the pod: a process stuck in the dependency
+# wait this long is more likely holding stale state (dead connections, expired
+# tokens) than waiting on a genuine provisioning gap, and an unready pod is
+# never restarted on its own.
+DEPENDENCY_WAIT_LIMIT_S = 30 * 60
+
 _LOOKUP_UETR = """SELECT TOP (2) [Id], [Amount], [Currency], [EntryType], CONVERT(nvarchar(40), [CreatedAtUtc], 127),
     [Uetr], [CorrelationId], [ExternalReference], [KoreId], [TargetAccountId], [DestinationVaultId]
     FROM ledger.LedgerEntries WHERE [Uetr] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
@@ -739,6 +747,35 @@ class LedgerSyncWorker:
             _log(correlation_id, "MEDIUM", "sync failure not persisted", error=str(exc))
 
 
+def _dependency_wait_exceeded(started: float) -> bool:
+    return time.monotonic() - started > DEPENDENCY_WAIT_LIMIT_S
+
+
+def _abandon_for_restart(config, publisher, startup: str, gaps: list) -> int:
+    """Emit the terminal dependency-gap signal, then exit non-zero.
+
+    An unready pod is never restarted by Kubernetes, so waiting forever on a
+    dependency the process may never recover from leaves the worker dead in
+    the water. Exiting lets the kubelet replace it; the replacement re-runs
+    the same gate and either consumes or waits again.
+    """
+    _log(
+        startup,
+        "CRITICAL",
+        "worker exiting: dependencies unmet beyond wait limit",
+        unmetRequirements=gaps,
+    )
+    publisher.publish_error(
+        correlation_id=startup,
+        error_code=_ec(config, "SYNC_DEPENDENCY_WAIT_EXCEEDED"),
+        message="ledger-sync worker exceeded dependency wait limit; exiting for pod restart",
+        category="settlement",
+        severity="HIGH",
+        context={"unmetRequirements": gaps},
+    )
+    return 1
+
+
 # ---------------------------------------------------------------------------
 # Service Bus receive loop
 # ---------------------------------------------------------------------------
@@ -793,15 +830,20 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
 
     startup = str(uuid.uuid4())
 
-    # Wait for dependencies rather than exiting. A crash-looping pod makes
-    # "the datastore has not been provisioned yet" look identical to "the worker
-    # is broken", and CrashLoopBackOff hides the log line that says which. The
-    # worker stays up, consumes nothing, and states the gap on every cycle.
+    # Wait for dependencies rather than exiting immediately. A crash-looping
+    # pod makes "the datastore has not been provisioned yet" look identical to
+    # "the worker is broken", and CrashLoopBackOff hides the log line that says
+    # which. The worker stays up, consumes nothing, and states the gap on every
+    # cycle — but the wait is bounded (DEPENDENCY_WAIT_LIMIT_S) so a wedged
+    # process is eventually replaced by a fresh pod.
     announced = False
+    wait_started = time.monotonic()
     while True:
         gaps = _dependency_gaps(publisher, store, primary)
         if not gaps:
             break
+        if _dependency_wait_exceeded(wait_started):
+            return _abandon_for_restart(config, publisher, startup, gaps)
         if not announced:
             _log(
                 startup,
@@ -824,9 +866,11 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
     subscription = config.service_bus_subscription
     _log(startup, "INFO", "worker starting", topic=topic, subscription=subscription)
 
-    # A dropped connection returns to the dependency wait rather than exiting.
-    # Exiting would CrashLoopBackOff, which hides the reason behind a restart
-    # count and makes a transient broker outage look like a broken worker.
+    # A dropped connection returns to the dependency wait rather than exiting
+    # immediately. Exiting would CrashLoopBackOff, which hides the reason behind
+    # a restart count and makes a transient broker outage look like a broken
+    # worker. The wait is still bounded — a dependency outage that outlasts
+    # DEPENDENCY_WAIT_LIMIT_S exits so the pod is replaced.
     while True:
         try:
             _consume(config, worker, topic, subscription)
@@ -846,8 +890,13 @@ def run(config: Optional[FnbNodeConfig] = None) -> int:  # pragma: no cover - li
                 severity="HIGH",
             )
             time.sleep(DEPENDENCY_RETRY_S)
-            while _dependency_gaps(publisher, store, primary):
+            wait_started = time.monotonic()
+            gaps = _dependency_gaps(publisher, store, primary)
+            while gaps:
+                if _dependency_wait_exceeded(wait_started):
+                    return _abandon_for_restart(config, publisher, startup, gaps)
                 time.sleep(DEPENDENCY_RETRY_S)
+                gaps = _dependency_gaps(publisher, store, primary)
 
 
 def _consume(  # pragma: no cover - live Azure
@@ -856,10 +905,10 @@ def _consume(  # pragma: no cover - live Azure
     topic: str,
     subscription: str,
 ) -> None:
-    from azure.identity import DefaultAzureCredential
     from azure.servicebus import ServiceBusClient
+    from eventbus import service_bus_credential
 
-    client = ServiceBusClient(config.service_bus_namespace, DefaultAzureCredential())
+    client = ServiceBusClient(config.service_bus_namespace, service_bus_credential())
     with client:
         receiver = client.get_subscription_receiver(
             topic_name=topic, subscription_name=subscription, max_wait_time=30

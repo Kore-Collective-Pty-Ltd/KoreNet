@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using KoreNet.API.Services;
 using KoreNet.API.Services.Integration;
 using KoreNet.API.Services.KoreChain;
-
 using KoreNet.API.Helpers;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -24,7 +22,6 @@ namespace KoreNet.API.Controllers
         private readonly IKoreChainCrossChainOrchestrator _orchestrator;
         private readonly IKoreBridgeCrossChainClient _koreBridge;
         private readonly ICryptoWithdrawalReadinessService _withdrawalReadiness;
-
         public CrossChainController(
             ILogger<CrossChainController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -40,7 +37,6 @@ namespace KoreNet.API.Controllers
             _koreBridge = koreBridge ?? throw new ArgumentNullException(nameof(koreBridge));
             _withdrawalReadiness = withdrawalReadiness ?? throw new ArgumentNullException(nameof(withdrawalReadiness));
         }
-
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer([FromBody] CCTransferRequest request, CancellationToken ct = default)
         {
@@ -48,7 +44,6 @@ namespace KoreNet.API.Controllers
             {
                 return BadRequest(new { success = false, error = "Amount must be positive", timestamp = DateTime.UtcNow.ToString("O") });
             }
-
             var result = await _orchestrator.ExecuteTransferAsync(request, ct);
             if (!result.Success)
             {
@@ -61,7 +56,6 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow.ToString("O")
                 });
             }
-
             return Ok(new
             {
                 success = true,
@@ -78,7 +72,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("transfer/{transferId}")]
         public async Task<IActionResult> GetTransfer(string transferId, CancellationToken ct = default)
         {
@@ -87,7 +80,6 @@ namespace KoreNet.API.Controllers
             {
                 return NotFound(new { success = false, transferId, error = "Transfer not found", timestamp = DateTime.UtcNow.ToString("O") });
             }
-
             return Ok(new
             {
                 success = true,
@@ -99,7 +91,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("chains")]
         public IActionResult ListChains() => Ok(new
         {
@@ -113,7 +104,6 @@ namespace KoreNet.API.Controllers
             },
             timestamp = DateTime.UtcNow.ToString("O")
         });
-
         [HttpPost("verify")]
         public async Task<IActionResult> VerifyTransfer([FromBody] CCVerifyRequest request, CancellationToken ct = default)
         {
@@ -122,7 +112,6 @@ namespace KoreNet.API.Controllers
                 request.TransactionHash,
                 request.Chain,
                 ct);
-
             return Ok(new
             {
                 success = result.Verified,
@@ -135,7 +124,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("health")]
         [AllowAnonymous]
         public async Task<IActionResult> Health(CancellationToken ct = default)
@@ -151,7 +139,6 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-
             return Ok(new
             {
                 success = true,
@@ -161,7 +148,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public async Task<IActionResult> Readiness(
@@ -173,7 +159,6 @@ namespace KoreNet.API.Controllers
             {
                 return StatusCode(503, new { success = false, ready = false, reason = "KoreBridge not ready", timestamp = DateTime.UtcNow });
             }
-
             var corridor = await _withdrawalReadiness.AssessAsync(requiredKusdv2, ct);
             if (!corridor.Ready)
             {
@@ -186,7 +171,6 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow.ToString("O")
                 });
             }
-
             return Ok(new
             {
                 success = true,
@@ -195,11 +179,9 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "CrossChain", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CrossChain");
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
@@ -218,7 +200,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
@@ -236,20 +217,16 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("gfo/execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
-
         [HttpPost("cross-integration/sync")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
-
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class CCTransferRequest
     {
         public string SourceChain { get; set; } = string.Empty;
@@ -271,7 +248,6 @@ namespace KoreNet.API.Controllers
         public bool EnableUniversalLick { get; set; } = true;
         public List<string>? PersonaIds { get; set; }
     }
-
     public class CCVerifyRequest
     {
         public string TransferId { get; set; } = string.Empty;

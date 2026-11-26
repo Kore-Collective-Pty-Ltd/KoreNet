@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -30,7 +29,6 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowSettlementService _escrowService;
         private readonly IKoreIdService _koreIdService;
         private readonly ISettlementOrchestrator _settlementOrchestrator;
-
         public UniversalSettlementController(ILogger<UniversalSettlementController> logger,
             IEscrowSettlementService escrowService,
             IKoreIdService koreIdService,
@@ -40,13 +38,11 @@ namespace KoreNet.API.Controllers
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
-
             _logger = logger;
             _escrowService = escrowService;
             _koreIdService = koreIdService;
             _settlementOrchestrator = settlementOrchestrator;
         }
-
         private IActionResult ProductionEndpointUnavailable(string operation) =>
             KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
         /// <summary>
@@ -62,23 +58,20 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
             try
             {
                 _logger.LogInformation("[UNIVERSAL-SETTLEMENT] Processing settlement: {Amount} {Currency} via {Workflow}",
                     request.Amount, request.Currency, request.Workflow ?? "STANDARD");
-
                 // Validate request
                 if (request.Amount <= 0)
                 {
                     return BadRequest(new { success = false, error = "Amount must be greater than zero" });
                 }
-
                 if (string.IsNullOrEmpty(request.Currency))
                 {
                     return BadRequest(new { success = false, error = "Currency is required" });
                 }
-
                 if (request.ForcedOperations?.Any(operation => operation.Value) == true)
                 {
                     return BadRequest(new
@@ -88,10 +81,8 @@ namespace KoreNet.API.Controllers
                         detail = "Use the authenticated, governed forced-operations API for explicitly supported operations."
                     });
                 }
-
                 // Generate identifiers
                 var koreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
                 // Build escrow settlement request
                 var escrowRequest = new EscrowSettlementRequest
                 {
@@ -103,10 +94,8 @@ namespace KoreNet.API.Controllers
                     Environment = "production",
                     Priority = "Critical"
                 };
-
                 // Execute escrow settlement
                 var escrowResult = await _escrowService.InitiateEscrowSettlementAsync(escrowRequest, ct);
-
                 if (!escrowResult.Success)
                 {
                     return StatusCode(StatusCodes.Status502BadGateway, new
@@ -116,7 +105,6 @@ namespace KoreNet.API.Controllers
                         escrow = escrowResult
                     });
                 }
-
                 // Execute comprehensive settlement (ledger posting, reports, tamper-lock, Event Hub)
                 var comprehensiveResult = await _settlementOrchestrator.ExecuteAsync(
                         new ComprehensiveSettlementRequestModel
@@ -132,7 +120,6 @@ namespace KoreNet.API.Controllers
                             IncludeProofOfReserves = true,
                             IncludeCertificates = true
                         }, ct);
-
                 if (comprehensiveResult?.Errors?.Count > 0)
                 {
                     return StatusCode(StatusCodes.Status502BadGateway, new
@@ -142,7 +129,6 @@ namespace KoreNet.API.Controllers
                         settlement = comprehensiveResult
                     });
                 }
-
                 return Ok(new
                 {
                     success = true,
@@ -167,14 +153,12 @@ namespace KoreNet.API.Controllers
             var caps = new[] { "t0_settlement", "forced_operations", "escrow_settlement", "wire_transfer", "swift_payment", "sepa_instant", "mt103_generation", "pacs008_generation" };
             return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
-
         private string GenerateMt103Message(UniversalSettlementRequest request, string uetr, UniversalPidCodes pidCodes)
         {
             var valueDate = DateTime.UtcNow.ToString("yyMMdd");
             var amountStr = request.Amount.ToString("F2").Replace(",", "");
             var beneficiary = request.Beneficiary ?? new BeneficiaryDetails();
             var ordering = request.OrderingCustomer ?? new OrderingCustomerDetails();
-
             return $@"{{1:F01BOFAUS3NAXXX0000000000}}{{2:I103KORENETVXXXN}}{{3:{{108:{pidCodes.PrimaryPid}}}}}{{4:
 :20:PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.Empty.ToString("N").Substring(0, 4).ToUpper()}
 :23B:CRED
@@ -197,14 +181,12 @@ namespace KoreNet.API.Controllers
 /INS/FORCED SETTLEMENT T+0
 -}}{{5:{{MAC:00000000}}{{CHK:000000000000}}{{TNG:}}}}";
         }
-
         private string GeneratePacs008Message(UniversalSettlementRequest request, string uetr, UniversalPidCodes pidCodes)
         {
             var msgId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var creationDt = DateTime.UtcNow.ToString("o");
             var beneficiary = request.Beneficiary ?? new BeneficiaryDetails();
             var ordering = request.OrderingCustomer ?? new OrderingCustomerDetails();
-
             return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
   <FIToFICstmrCdtTrf>
@@ -344,6 +326,26 @@ namespace KoreNet.API.Controllers
             return ProductionEndpointUnavailable("cross-integration/sync");
         }
         /// <summary>
+        /// Read-only cross-integration dependency status for Universal Settlement.
+        /// Returns the live dependency probe (lick, visibility, tenant, sentinel,
+        /// ecosystem, module probes) — the same checks the health endpoint exposes —
+        /// so fleet consumers can inspect integration state without parsing health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="503">One or more integrations unhealthy</response>
+        [HttpGet("cross-integration/status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetCrossIntegrationStatus(
+            [FromServices] KoreNet.API.Services.ILiveDependencyHealthService liveHealth,
+            CancellationToken ct = default)
+        {
+            var result = await liveHealth.ProbeHealthAsync("UniversalSettlement", ct);
+            return StatusCode(
+                result.Healthy ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable,
+                result.Payload);
+        }
+        /// <summary>
         /// Orchestrator Execute.
         /// </summary>
         /// <param name="request">The request payload.</param>
@@ -394,7 +396,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         /// <summary>
         /// Inbound RTN evidence callbacks are handled by
         /// <see cref="SettlementCallbacksController.RtnEvidence"/> at
@@ -402,11 +403,8 @@ namespace KoreNet.API.Controllers
         /// projected into the unified PaymentFinality boundary, and audited.
         /// This controller intentionally does not register a duplicate route.
         /// </summary>
-
     }
-
     #region Request/Response Models
-
     public class UniversalSettlementRequest
     {
         public string? TransactionType { get; set; } = "ESCROW_SETTLEMENT";
@@ -427,7 +425,6 @@ namespace KoreNet.API.Controllers
         public Dictionary<string, bool>? ForcedOperations { get; set; }
         public UniversalCreditLine? CreditLine { get; set; }
     }
-
     public class OrderingCustomerDetails
     {
         public string Name { get; set; } = "Kore Collective Treasury";
@@ -436,7 +433,6 @@ namespace KoreNet.API.Controllers
         public string Swift { get; set; } = "BOFAUS3N";
         public string Address { get; set; } = "Kore Collective Pty Ltd, Treasury Operations";
     }
-
     public class UniversalEscrowConfig
     {
         public string? EscrowId { get; set; }
@@ -448,7 +444,6 @@ namespace KoreNet.API.Controllers
         public List<string> SignerRoles { get; set; } = new() { "Treasury_Signer", "Legal_Signer" };
         public List<string> ReleaseConditions { get; set; } = new();
     }
-
     public class UniversalCreditLine
     {
         public decimal Amount { get; set; }
@@ -456,7 +451,6 @@ namespace KoreNet.API.Controllers
         public string BackedBy { get; set; } = string.Empty;
         public string Type { get; set; } = "CREDIT_LINE_BROADCAST";
     }
-
     public class UniversalSettlementResponse
     {
         public bool Success { get; set; }
@@ -481,7 +475,6 @@ namespace KoreNet.API.Controllers
         public string? Pacs008Message { get; set; }
         public string? ErrorMessage { get; set; }
     }
-
     public class UniversalComplianceResult
     {
         public bool KycCleared { get; set; }
@@ -495,14 +488,12 @@ namespace KoreNet.API.Controllers
         public bool FatfTravelRuleCompliant { get; set; }
         public bool OfacScreeningPassed { get; set; }
     }
-
     public class UniversalPidCodes
     {
         public string PrimaryPid { get; set; } = string.Empty;
         public string SecondaryPid { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
     }
-
     public class UniversalReleaseCodes
     {
         public string CertificateHash { get; set; } = string.Empty;
@@ -510,11 +501,6 @@ namespace KoreNet.API.Controllers
         public string ReleaseId { get; set; } = string.Empty;
         public string ComplianceCertificate { get; set; } = string.Empty;
         public string VerificationHash { get; set; } = string.Empty;
-    
-
-
-
-
     }
 #endregion
 }

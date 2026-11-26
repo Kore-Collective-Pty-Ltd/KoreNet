@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Revolut Integration Controller
 /// Version: 7.7.7 - Production Grade
@@ -31,7 +29,6 @@ public class RevolutController : ControllerBase
     private readonly IAuditTrail _auditTrail;
     private readonly IRevolutLickIntegrationService _revolutService;
     private readonly IKoreIdService _koreIdService;
-
     public RevolutController(
         ILogger<RevolutController> logger,
         IAuditTrail auditTrail,
@@ -47,7 +44,6 @@ public class RevolutController : ControllerBase
         _revolutService = revolutService;
         _koreIdService = koreIdService;
     }
-
     // ──────────── Transfer Endpoints ────────────
     /// <summary>Transfer funds via Revolut with Classic LICK authentication.</summary>
     [HttpPost("transfer")]
@@ -126,7 +122,6 @@ public class RevolutController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Account Endpoints ────────────
     /// <summary>Retrieve Revolut account list with LICK authentication.</summary>
     [HttpGet("accounts")]
@@ -158,7 +153,6 @@ public class RevolutController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Standard KoreNet endpoints ────────────
     /// <summary>
     /// Health.
@@ -192,7 +186,7 @@ public class RevolutController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "Revolut", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Revolut");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>

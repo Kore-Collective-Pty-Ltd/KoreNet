@@ -9,7 +9,6 @@ using global::Common.Fabric.Messaging;
 using Stripe;
 using System.Text.Json;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -23,7 +22,6 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
         private readonly IMessageBus _messageBus;
-
         public StripeWebhookController(
             IStripeWebhookService stripeWebhookService,
             ILogger<StripeWebhookController> logger,
@@ -58,37 +56,29 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning("Stripe webhook received without signature");
                 return BadRequest("Missing Stripe signature");
             }
-
             string payload;
             using (var reader = new StreamReader(Request.Body))
             {
                 payload = await reader.ReadToEndAsync();
             }
-
             if (string.IsNullOrEmpty(payload))
             {
                 _logger.LogWarning("Stripe webhook received with empty payload");
                 return BadRequest("Empty payload");
             }
-
             if (!await _stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
             {
                 _logger.LogWarning("Invalid Stripe webhook signature");
                 return BadRequest("Invalid signature");
             }
-
             try
             {
                 var webhookSecret = _configuration["Stripe:WebhookSecret"] ??
                                   Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET");
-
                 var stripeEvent = EventUtility.ConstructEvent(payload, signature, webhookSecret);
-
                 _logger.LogInformation("Processing Stripe webhook event: {EventId} ({EventType})",
                     stripeEvent.Id, stripeEvent.Type);
-
                 await _stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
-
                 _logger.LogInformation("Successfully processed Stripe webhook event: {EventId}", stripeEvent.Id);
                 return Ok(new { received = true, eventId = stripeEvent.Id });
             }
@@ -127,12 +117,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("stripehook/ready")]
         public IActionResult Ready()
         {
-            return Ok(new
-            {
-                status = "ready",
-                service = "stripehook",
-                timestamp = DateTime.UtcNow
-            });
+            return KoreNet.API.Helpers.LiveHealthResponses.Readiness(this, "stripehook");
         }
         /// <summary>
         /// Test Webhook.
@@ -149,7 +134,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Test webhook endpoint called");
-
                 return Ok(new
                 {
                     message = "Test webhook received",
@@ -202,13 +186,9 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Processing Benjii ledger webhook for vault: {VaultName} with status: {Status}",
                     payload.VaultName, payload.NewStatus);
-
                 await _auditTrail.LogVaultOperationAsync(payload.VaultName, "LEDGER_UPDATE", payload);
-
                 await _messageBus.PublishVaultOperationAsync(payload.VaultName, "PENDING_BANK_ID", payload);
-
                 _logger.LogInformation("Successfully processed Benjii ledger webhook for vault: {VaultName}", payload.VaultName);
-
                 return Ok(new BenjiiWebhookResponse
                 {
                     VaultName = payload.VaultName,
@@ -238,13 +218,9 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Processing Benjii bank webhook for vault: {VaultName} with bank ID issued: {BankIdIssued}",
                     payload.VaultName, payload.BankIdIssued);
-
                 await _auditTrail.LogVaultOperationAsync(payload.VaultName, "BANK_ID_ISSUED", payload);
-
                 await _messageBus.PublishVaultOperationAsync(payload.VaultName, "BANK_ID_CONFIRMED", payload);
-
                 _logger.LogInformation("Successfully processed Benjii bank webhook for vault: {VaultName}", payload.VaultName);
-
                 return Ok(new BenjiiWebhookResponse
                 {
                     VaultName = payload.VaultName,
@@ -274,13 +250,9 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Processing Benjii signature webhook for vault: {VaultName} with signature confirmed: {SignatureConfirmed}",
                     payload.VaultName, payload.SignatureConfirmed);
-
                 await _auditTrail.LogVaultOperationAsync(payload.VaultName, "SIGNATURE_CONFIRMED", payload);
-
                 await _messageBus.PublishVaultOperationAsync(payload.VaultName, "SIGNATURE_COMPLETE", payload);
-
                 _logger.LogInformation("Successfully processed Benjii signature webhook for vault: {VaultName}", payload.VaultName);
-
                 return Ok(new BenjiiWebhookResponse
                 {
                     VaultName = payload.VaultName,
@@ -432,8 +404,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
-
 }
-
 }

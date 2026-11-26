@@ -63,6 +63,8 @@ spec:
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING } }
           - name: ConnectionStrings__FabricDb
             valueFrom: { secretKeyRef: { name: korenet-postgres-conn, key: ConnectionStrings__FabricDb } }
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom: { secretKeyRef: { name: korenet-sql-connection, key: KORENET_SQL_CONNECTION_STRING } }
           - name: ConnectionStrings__KoreNetDb
             valueFrom: { secretKeyRef: { name: korenet-secrets, key: database-connection-string } }
         envFrom:

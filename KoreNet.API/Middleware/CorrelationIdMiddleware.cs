@@ -2,7 +2,11 @@ using System.Diagnostics;
 
 namespace KoreNet.API.Middleware
 {
-    public class CorrelationIdMiddleware
+    /// <summary>
+    /// Propagates a safe correlation identifier for audit and incident tracing.
+    /// Untrusted client headers cannot inject arbitrary log text.
+    /// </summary>
+    public sealed class CorrelationIdMiddleware
     {
         private const string CorrelationIdHeader = "X-Correlation-Id";
         private readonly RequestDelegate _next;
@@ -14,14 +18,18 @@ namespace KoreNet.API.Middleware
             _logger = logger;
         }
 
+        private static bool IsSafe(string? value) =>
+            !string.IsNullOrWhiteSpace(value) &&
+            value.Length <= 128 &&
+            value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or ':');
+
         public async Task InvokeAsync(HttpContext context)
         {
-            var correlationId = context.Request.Headers[CorrelationIdHeader].FirstOrDefault()
-                ?? Activity.Current?.Id
-                ?? Guid.NewGuid().ToString("N");
+            var supplied = context.Request.Headers[CorrelationIdHeader].FirstOrDefault();
+            var correlationId = IsSafe(supplied) ? supplied! :
+                Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N");
 
             context.Items["CorrelationId"] = correlationId;
-
             context.Response.OnStarting(() =>
             {
                 context.Response.Headers[CorrelationIdHeader] = correlationId;

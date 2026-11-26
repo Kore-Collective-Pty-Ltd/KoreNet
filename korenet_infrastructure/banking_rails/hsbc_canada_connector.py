@@ -19,6 +19,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.HSBCCanada")
@@ -42,8 +43,10 @@ HSBCCA_CHANNELS = {
 }
 
 
-class HSBCCanadaConnector(InternationalConnector):
+class HSBCCanadaConnector(H2HStatementMixin, InternationalConnector):
     """HSBC Bank Canada connector — Lynx / ACSS / Interac + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "HSBC_CANADA"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.LYNX) -> None:
         super().__init__(

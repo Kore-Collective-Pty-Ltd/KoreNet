@@ -4,9 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Genesis.Anchoring;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Genesis Anchor Controller for Phase 1 Genesis Anchoring.
 /// Provides REST endpoints for immutable genesis state anchoring.
@@ -29,7 +27,6 @@ public class GenesisController : ControllerBase
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly ILogger<GenesisController> _logger;
-
     public GenesisController(
         IGenesisAnchorService genesisAnchorService,
         ILogger<GenesisController> logger,
@@ -53,15 +50,12 @@ public class GenesisController : ControllerBase
             _logger.LogInformation(
                 "GENESIS_SEAL: Creating new genesis anchor with {KoreIdCount} KoreIDs, {VaultCount} vaults",
                 request.KoreIdRegistry.Count, request.VaultRegistry.Count);
-
             var result = await _genesisAnchorService.CreateGenesisAnchorAsync(request);
-
             if (!result.Success)
             {
                 _logger.LogWarning(
                     "GENESIS_SEAL: Failed to create genesis anchor: {ErrorCode} - {ErrorMessage}",
                     result.ErrorCode, result.ErrorMessage);
-
                 return BadRequest(new
                 {
                     success = false,
@@ -69,11 +63,9 @@ public class GenesisController : ControllerBase
                     errorMessage = result.ErrorMessage
                 });
             }
-
             _logger.LogInformation(
                 "GENESIS_SEAL: Created epoch {EpochId} with hash {GenesisHash}",
                 result.EpochId, result.GenesisHash);
-
             return Ok(new
             {
                 success = true,
@@ -106,9 +98,7 @@ public class GenesisController : ControllerBase
         try
         {
             _logger.LogInformation("GENESIS_GET: Retrieving epoch {EpochId}", epochId);
-
             var epoch = await _genesisAnchorService.GetEpochByIdAsync(epochId);
-
             if (epoch == null)
             {
                 return NotFound(new
@@ -118,7 +108,6 @@ public class GenesisController : ControllerBase
                     errorMessage = $"Epoch {epochId} not found"
                 });
             }
-
             return Ok(new
             {
                 success = true,
@@ -157,9 +146,7 @@ public class GenesisController : ControllerBase
         try
         {
             _logger.LogInformation("GENESIS_GET_CURRENT: Retrieving current epoch");
-
             var epoch = await _genesisAnchorService.GetCurrentEpochAsync();
-
             if (epoch == null)
             {
                 return NotFound(new
@@ -169,7 +156,6 @@ public class GenesisController : ControllerBase
                     errorMessage = "No current epoch found. Create a genesis anchor first."
                 });
             }
-
             return Ok(new
             {
                 success = true,
@@ -208,9 +194,7 @@ public class GenesisController : ControllerBase
         try
         {
             _logger.LogInformation("GENESIS_HISTORY: Retrieving epoch history (limit={Limit})", limit);
-
             var epochs = await _genesisAnchorService.GetEpochHistoryAsync(limit);
-
             return Ok(new
             {
                 success = true,
@@ -246,9 +230,7 @@ public class GenesisController : ControllerBase
         try
         {
             _logger.LogInformation("GENESIS_VERIFY: Verifying epoch {EpochId}", request.EpochId);
-
             var result = await _genesisAnchorService.VerifyGenesisAnchorAsync(request);
-
             return Ok(new
             {
                 success = true,
@@ -283,9 +265,7 @@ public class GenesisController : ControllerBase
         try
         {
             _logger.LogInformation("GENESIS_ARTIFACTS: Generating artifacts for epoch {EpochId}", epochId);
-
             var artifacts = await _genesisAnchorService.GenerateArtifactsAsync(epochId);
-
             return Ok(new
             {
                 success = true,
@@ -375,7 +355,7 @@ public class GenesisController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "Genesis", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Genesis");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -465,5 +445,4 @@ public class GenesisController : ControllerBase
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }

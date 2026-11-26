@@ -8,7 +8,6 @@
     <NoWarn>$(NoWarn);CS8892</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\KORS.GoLive.Module\Services\PostgreSqlHealthProbe.cs" Link="PostgreSqlHealthProbe.cs" />
     <ProjectReference Include="..\src\KoreNet.Data\KoreNet.Data.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
     <None Include="..\infra\sql\migrate.py" Link="SqlRunner\migrate.py" CopyToOutputDirectory="PreserveNewest" />
@@ -22,8 +21,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-    <PackageReference Include="Testcontainers.MsSql" Version="4.7.0" />
     <Compile Include="..\KoreNet.Data.Migrator\Services\MigrationApplier.cs" Link="MigrationApplier.cs" />
     <Compile Include="..\KoreNet.Data.Migrator\Services\LedgerHashValidator.cs" Link="LedgerHashValidator.cs" />
     <Compile Include="..\KoreNet.Data.Migrator\Services\PostMigrationVerifier.cs" Link="PostMigrationVerifier.cs" />

@@ -5,9 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using System.Text.Json;
-
 namespace KoreNet.API.Controllers;
-
 [ApiController]
 [Route("api/v1/ull-broadcast")]
 [Authorize]
@@ -19,11 +17,9 @@ public class UllBroadcastController : ControllerBase
         "dubai", "frankfurt", "sydney", "hong-kong", "mumbai",
         "sao-paulo", "toronto", "zurich", "nairobi", "lagos"
     };
-
     private readonly IUniversalLickService _lickService;
     private readonly IUniversalVisibilityService _visibilityService;
     private readonly ILogger<UllBroadcastController> _logger;
-
     public UllBroadcastController(
         IUniversalLickService lickService,
         IUniversalVisibilityService visibilityService,
@@ -215,25 +211,14 @@ public class UllBroadcastController : ControllerBase
     /// </summary>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new
-    {
-        service = "UllHubBroadcast",
-        version = "7.7.7",
-        uptime = "operational",
-        requestCount = 0,
-        errorCount = 0,
-        averageLatencyMs = 0,
-        timestamp = DateTime.UtcNow.ToString("O")
-    });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "UllHubBroadcast");
     /// <summary>
     /// Orchestrator Execute — route orchestration command through LICK-signed ULL channel.
     /// </summary>
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     // ── Private helper ────────────────────────────────────────────────────────
-
     private async Task<IActionResult> BroadcastToHubAsync(string hub, object request, CancellationToken ct)
     {
         _logger.LogInformation("[ULL] Broadcast to hub {Hub}", hub);

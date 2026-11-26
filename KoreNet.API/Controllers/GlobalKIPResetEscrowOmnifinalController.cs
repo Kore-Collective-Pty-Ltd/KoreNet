@@ -8,7 +8,6 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -33,7 +32,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<GlobalKIPResetEscrowOmnifinalController> _logger;
         private readonly IGlobalKIPResetEscrowOmnifinalOrchestrator _orchestrator;
-
         public GlobalKIPResetEscrowOmnifinalController(
             ILogger<GlobalKIPResetEscrowOmnifinalController> logger,
             IGlobalKIPResetEscrowOmnifinalOrchestrator orchestrator,
@@ -65,16 +63,13 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Executing Global KIP Reset requested by {RequestedBy}",
                     request.RequestedBy);
-
                 var result = await _orchestrator.ExecuteGlobalKIPResetAsync(request, ct);
-
                 if (!result.Success)
                 {
                     _logger.LogWarning(
                         "Global KIP Reset failed: {Error}",
                         result.ErrorMessage);
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -107,7 +102,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Executing Escrow Settlement Omnifinal-MX for {Amount} {Currency}",
                     request.Amount, request.Currency);
-
                 if (request.Amount <= 0)
                 {
                     return BadRequest(new ProblemDetails
@@ -116,7 +110,6 @@ namespace KoreNet.API.Controllers
                         Detail = "Amount must be greater than zero"
                     });
                 }
-
                 if (string.IsNullOrEmpty(request.SourceAccount) || string.IsNullOrEmpty(request.DestinationAccount))
                 {
                     return BadRequest(new ProblemDetails
@@ -125,16 +118,13 @@ namespace KoreNet.API.Controllers
                         Detail = "SourceAccount and DestinationAccount are required"
                     });
                 }
-
                 var result = await _orchestrator.ExecuteEscrowSettlementOmnifinalMXAsync(request, ct);
-
                 if (!result.Success)
                 {
                     _logger.LogWarning(
                         "Escrow Settlement Omnifinal-MX failed: {Error}",
                         result.ErrorMessage);
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -167,7 +157,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Executing Complete Post-Transfer Workflow T+0 for deal {DealId}",
                     request.DealId);
-
                 if (string.IsNullOrEmpty(request.DealId))
                 {
                     return BadRequest(new ProblemDetails
@@ -176,16 +165,13 @@ namespace KoreNet.API.Controllers
                         Detail = "DealId is required"
                     });
                 }
-
                 var result = await _orchestrator.ExecuteCompletePostTransferWorkflowT0Async(request, ct);
-
                 if (!result.Success)
                 {
                     _logger.LogWarning(
                         "Complete Post-Transfer Workflow T+0 failed for deal {DealId}: {Error}",
                         request.DealId, result.ErrorMessage);
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -218,16 +204,13 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Executing Combined Workflow: KIPReset={KIPReset}, EscrowSettlement={EscrowSettlement}, PostTransferT0={PostTransferT0}",
                     request.IncludeKIPReset, request.IncludeEscrowSettlement, request.IncludePostTransferT0);
-
                 var result = await _orchestrator.ExecuteCombinedWorkflowAsync(request, ct);
-
                 if (!result.Success)
                 {
                     _logger.LogWarning(
                         "Combined Workflow failed: {Error}",
                         result.ErrorMessage);
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -350,7 +333,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "GlobalKIPResetEscrowOmnifinal", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "GlobalKIPResetEscrowOmnifinal");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -440,6 +423,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

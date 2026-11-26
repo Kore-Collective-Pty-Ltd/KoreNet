@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -13,11 +12,9 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class LiquidityCardController : ControllerBase
         {
-    
         private readonly ILogger<LiquidityCardController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-
         public LiquidityCardController(
         ILogger<LiquidityCardController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -136,7 +133,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "LiquidityCard", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "LiquidityCard");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -227,7 +224,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class LCIssueRequest { public string CardholderName { get; set; } = string.Empty; public string? CardType { get; set; } public string? FundingSource { get; set; } public decimal CreditLimit { get; set; } public string? Currency { get; set; } }
     public class LCFundRequest { public decimal Amount { get; set; } }
 }

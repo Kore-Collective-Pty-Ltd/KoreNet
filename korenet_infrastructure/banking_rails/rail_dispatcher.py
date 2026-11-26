@@ -607,6 +607,7 @@ class RailDispatcher:
             "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
             "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
+            "LOYDZA2X": "discovery",
             "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
             "LISAZAJJ": "mercantile", "SARBZAJP": "sarb", "SASFZAJJ": "sasfin",
             "UBANZAJJ": "ubank",
@@ -889,7 +890,7 @@ class RailDispatcher:
                 creds,
                 f"{slug} (agent-node)",
             )
-            if conn is None and _existing is not None:
+            if _existing is not None and not ok:
                 continue
             if conn is not None and hasattr(conn, "_validation_profile"):
                 conn._validation_profile = profile
@@ -1178,6 +1179,9 @@ class RailDispatcher:
             (StandardBankConnector, "SBZAZAJJ"),
             (InvestecConnector, "IVESZAJJXXX"),
             (ABSAConnector, "ABSAZAJJXXX"),
+            (NedbankConnector, "NEDSZAJJ"),
+            (TymeBankConnector, "CBZAZAJJ"),
+            (BankZeroConnector, "ZERMZAJJ"),
         ):
             if self.get_connector(bic) is None:
                 try:

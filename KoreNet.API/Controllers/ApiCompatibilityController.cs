@@ -11,7 +11,6 @@ using Fabric.Data.Data.Models;
 using KoreNet.API.Services;
 using Microsoft.EntityFrameworkCore;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -28,7 +27,6 @@ namespace KoreNet.API.Controllers
         private readonly FabricDbContext _context;
         private readonly ITreasuryTransferService _transferService;
         private readonly ITreasuryRecipientService _recipientService;
-
         public ApiCompatibilityController(
             FabricDbContext context,
             ITreasuryTransferService transferService,
@@ -42,7 +40,6 @@ namespace KoreNet.API.Controllers
             _transferService = transferService;
             _recipientService = recipientService;
         }
-
         #region Treasury Transfers - Alternative Routes
         /// <summary>
         /// Get Transfers Compat.
@@ -59,14 +56,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var query = _context.TreasuryTransfers.AsQueryable();
-                
                 if (!string.IsNullOrEmpty(from_date) && DateTime.TryParse(from_date, out var fromDate))
                 {
                     query = query.Where(t => t.CreatedAt >= fromDate);
                 }
-
                 var transfers = await query.ToListAsync();
-
                 var result = transfers.Select(t => new
                 {
                     transfer_id = t.TransferId,
@@ -80,7 +74,6 @@ namespace KoreNet.API.Controllers
                     created_at = t.CreatedAt,
                     completed_at = t.CompletedAt
                 }).ToList();
-
                 return Ok(new { transfers = result });
             }
             catch (Exception ex)
@@ -103,12 +96,9 @@ namespace KoreNet.API.Controllers
             var transfer = await _transferService.GetTransferAsync(transferId);
             if (transfer == null)
                 return NotFound(new { error = "Transfer not found" });
-
             return Ok(transfer);
         }
-
         #endregion
-
         #region Treasury Recipients - Alternative Routes
         /// <summary>
         /// Get Recipients Compat.
@@ -128,24 +118,18 @@ namespace KoreNet.API.Controllers
                 var recipient = await _recipientService.GetRecipientByExternalReferenceAsync(external_reference);
                 if (recipient == null)
                     return NotFound(new { error = "Recipient not found" });
-
                 return Ok(recipient);
             }
-
             if (!string.IsNullOrEmpty(recipient_code))
             {
                 var recipient = await _recipientService.GetRecipientByCodeAsync(recipient_code);
                 if (recipient == null)
                     return NotFound(new { error = "Recipient not found" });
-
                 return Ok(recipient);
             }
-
             return Ok(new { recipients = new List<object>(), message = "Provide external_reference or recipient_code to filter" });
         }
-
         #endregion
-
         #region Treasury Webhook - Alternative Routes
         /// <summary>
         /// Treasury Webhook Compat.
@@ -165,9 +149,7 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         #endregion
-
         #region Wallet - Alternative Routes
         /// <summary>
         /// Get Wallets Compat.
@@ -207,9 +189,7 @@ namespace KoreNet.API.Controllers
                 message = "Wallet creation requires KoreVaultWrite authorization. Use /wallets endpoint with proper authentication."
             });
         }
-
         #endregion
-
         #region Two Phase Transactions - Alternative Routes
         /// <summary>
         /// Two Phase Compat.
@@ -231,7 +211,6 @@ namespace KoreNet.API.Controllers
                 supported_operations = new[] { "prepare", "commit", "abort" }
             });
         }
-
         #endregion
     /// <summary>
     /// Readiness.
@@ -254,7 +233,7 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("api/compatibility/metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "ApiCompatibility", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ApiCompatibility");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -344,6 +323,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }
