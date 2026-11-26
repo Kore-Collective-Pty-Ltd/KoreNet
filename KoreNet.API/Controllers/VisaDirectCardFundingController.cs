@@ -18,7 +18,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -44,7 +43,6 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowEngineService _escrowService;
         private readonly LedgerSvc.IKoreLedgerService _ledgerService;
         private readonly ICardNetworkLickAuthenticationService? _lickAuthService;
-
         public VisaDirectCardFundingController(
             IVaultHandler vaultHandler,
             IAuditTrail auditTrail,
@@ -74,7 +72,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _lickAuthService = lickAuthService;
         }
-
         /// <summary>
         /// Validates LICK authentication from request headers.
         /// Supports all LICK variants: any, uv, omni-view, omega-celestial, omega-ultra-prime-infinity++, omega-celestial-sovereign0.
@@ -86,11 +83,9 @@ namespace KoreNet.API.Controllers
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickVariant = Request.Headers["x-lick-variant"].FirstOrDefault();
             var sentinelTrace = Request.Headers["x-sentinel-trace"].FirstOrDefault();
-
             // Log LICK authentication attempt
             _logger.LogInformation("LICK authentication for {Operation}: ts={Timestamp}, variant={Variant}, trace={Trace}",
                 operation, lickTs, lickVariant ?? "any", sentinelTrace);
-
             // Validate LICK signature when headers are present; fail-closed if absent
             if (!string.IsNullOrEmpty(lickSig) && !string.IsNullOrEmpty(lickTs))
             {
@@ -104,13 +99,11 @@ namespace KoreNet.API.Controllers
                         lickSig,
                         KoreCardGateway.Module.Services.CardNetworkLickLevel.Any);
                 }
-
                 if (!signatureValid)
                 {
                     _logger.LogWarning("LICK signature validation failed for {Operation}: ts={Timestamp}", operation, lickTs);
                     return (false, "LICK signature validation failed");
                 }
-
                 await _auditTrail.LogAsync("LickAuthenticationValidated", new
                 {
                     operation,
@@ -122,15 +115,12 @@ namespace KoreNet.API.Controllers
                     omegaCelestialEnabled = Request.Headers["X-Omega-Celestial-Enabled"].FirstOrDefault() == "true",
                     omegaUltraPrimeEnabled = Request.Headers["X-Omega-Ultra-Prime-Enabled"].FirstOrDefault() == "true"
                 });
-
                 return (true, null);
             }
-
             // No LICK headers present — reject (fail-closed)
             _logger.LogWarning("LICK authentication required but no headers provided for {Operation}", operation);
             return (false, "LICK authentication required: x-lick-sig and x-lick-ts headers must be present");
         }
-
         /// <summary>
         /// Generates LICK authentication headers for outbound requests.
         /// </summary>
@@ -141,7 +131,6 @@ namespace KoreNet.API.Controllers
                 var headers = await _lickAuthService.GenerateAllLickHeadersAsync(payload, operation, "visa-direct");
                 return headers.ToDictionary();
             }
-
             // Fallback if LICK service not available
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             return new Dictionary<string, string>
@@ -177,10 +166,8 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Initiating orchestration {OrchestrationId} for workflow {WorkflowType}",
                     request.OrchestrationId, request.WorkflowType);
-
                 var orchestrationId = request.OrchestrationId ?? _koreIdService.GenerateTransactionKoreId();
                 var koreId = request.KoreId ?? _koreIdService.GenerateTransactionKoreId();
-
                 await _auditTrail.LogAsync("OrchestrationInitiated", new
                 {
                     orchestrationId,
@@ -193,7 +180,6 @@ namespace KoreNet.API.Controllers
                     productionMode = request.ProductionMode,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Truthful blocked: this endpoint only writes an audit entry and
                 // returns an id — no orchestration workflow is executed, so it
                 // must not claim an "initiated" lifecycle that will never run.
@@ -233,13 +219,11 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Locking escrow {EscrowId} for vault {VaultId} amount {Amount} {Currency}",
                     request.EscrowId, request.VaultId, request.Amount, request.Currency);
-
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
                 if ((decimal)balance < request.Amount)
                 {
                     return BadRequest(new { error = "Insufficient vault balance", available = balance, requested = request.Amount });
                 }
-
                 var escrowCreationRequest = new EscrowCreationRequest
                 {
                     VaultId = request.VaultId,
@@ -262,14 +246,11 @@ namespace KoreNet.API.Controllers
                         ["koreId"] = request.KoreId ?? string.Empty
                     }
                 };
-
                 var escrowResult = await _escrowService.CreateEscrowAsync(escrowCreationRequest);
-
                 if (!escrowResult.Success)
                 {
                     return StatusCode(500, new { error = "Failed to create escrow", errors = escrowResult.Errors });
                 }
-
                 await _auditTrail.LogAsync("EscrowLocked", new
                 {
                     escrowId = escrowResult.EscrowId,
@@ -280,7 +261,6 @@ namespace KoreNet.API.Controllers
                     koreId = request.KoreId,
                     timestamp = DateTime.UtcNow
                 });
-
                 await _eventPublisher.PublishAsync("Escrow.Locked", new
                 {
                     escrowId = escrowResult.EscrowId,
@@ -289,7 +269,6 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -325,9 +304,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Calculating route {RouteId} from {SourceType}:{SourceId} to {DestType}:{DestNetwork}",
                     request.RouteId, request.Source?.Type, request.Source?.Id, request.Destination?.Type, request.Destination?.Network);
-
                 var routeId = request.RouteId ?? $"ROUTE-{_koreIdService.GenerateTransactionKoreId()}";
-
                 var routerRequest = new RouterSvc.ServiceRequest(
                     "calculate_route",
                     new Dictionary<string, object>
@@ -341,9 +318,7 @@ namespace KoreNet.API.Controllers
                         ["koreId"] = request.KoreId ?? string.Empty
                     }
                 );
-
                 var routerResult = await _routerService.ProcessAsync(routerRequest);
-
                 await _auditTrail.LogAsync("RouteCalculated", new
                 {
                     routeId,
@@ -356,11 +331,9 @@ namespace KoreNet.API.Controllers
                     routerSuccess = routerResult.Success,
                     timestamp = DateTime.UtcNow
                 });
-
                 var optimalRoute = "visa-direct";
                 var estimatedFee = 0.00m;
                 var confidence = routerResult.Success ? 100 : 50;
-
                 return Ok(new
                 {
                     success = true,
@@ -399,7 +372,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Processing Visa Direct push funds for transaction {TransactionId} card ****{CardLast4} amount {Amount} {Currency}",
                     request.TransactionId, request.CardNumber?.Substring(Math.Max(0, request.CardNumber.Length - 4)), request.Amount, request.Currency);
-
                 var visaRequest = new KoreCardGateway.Module.Models.CardNetworkRequest
                 {
                     TransactionId = request.TransactionId,
@@ -416,9 +388,7 @@ namespace KoreNet.API.Controllers
                         ["vaultId"] = request.Metadata?.GetValueOrDefault("vaultId") ?? string.Empty
                     }
                 };
-
                 var visaResponse = await _visaDirectService.AuthorizeAsync(visaRequest);
-
                 if (!visaResponse.Success)
                 {
                     _logger.LogWarning("Visa Direct push funds failed for transaction {TransactionId}: {Message}",
@@ -432,13 +402,11 @@ namespace KoreNet.API.Controllers
                         status = visaResponse.Status
                     });
                 }
-
                 var vaultId = request.Metadata?.GetValueOrDefault("vaultId") ?? string.Empty;
                 if (!string.IsNullOrEmpty(vaultId))
                 {
                     await _vaultHandler.UpdateBalanceAsync(vaultId, -(double)request.Amount);
                 }
-
                 await _auditTrail.LogAsync("VisaDirectPushFunds", new
                 {
                     transactionId = request.TransactionId,
@@ -453,7 +421,6 @@ namespace KoreNet.API.Controllers
                     networkTransactionId = visaResponse.NetworkTransactionId,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -492,7 +459,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Releasing escrow {EscrowId} reason {ReleaseReason}",
                     request.EscrowId, request.ReleaseReason);
-
                 var releaseRequest = new global::Common.Fabric.Models.EscrowReleaseRequest
                 {
                     EscrowId = request.EscrowId,
@@ -500,14 +466,11 @@ namespace KoreNet.API.Controllers
                     Reason = request.ReleaseReason,
                     AuthorizedSigners = new List<string>()
                 };
-
                 var releaseResult = await _escrowService.ReleaseEscrowAsync(releaseRequest);
-
                 if (!releaseResult.Success)
                 {
                     return StatusCode(500, new { error = "Failed to release escrow", errors = releaseResult.Errors });
                 }
-
                 await _auditTrail.LogAsync("EscrowReleased", new
                 {
                     escrowId = request.EscrowId,
@@ -518,7 +481,6 @@ namespace KoreNet.API.Controllers
                     transactionId = releaseResult.TransactionId,
                     timestamp = DateTime.UtcNow
                 });
-
                 await _eventPublisher.PublishAsync("Escrow.Released", new
                 {
                     escrowId = request.EscrowId,
@@ -526,7 +488,6 @@ namespace KoreNet.API.Controllers
                     transactionId = releaseResult.TransactionId,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -563,7 +524,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Syncing master vault for transaction {TransactionId} vault {SourceVaultId}",
                     request.TransactionId, request.SourceVaultId);
-
                 await _auditTrail.LogAsync("MasterVaultSync", new
                 {
                     sourceVaultId = request.SourceVaultId,
@@ -576,7 +536,6 @@ namespace KoreNet.API.Controllers
                     koreId = request.KoreId,
                     timestamp = DateTime.UtcNow
                 });
-
                 await _eventPublisher.PublishAsync("MasterVault.SyncRequested", new
                 {
                     sourceVaultId = request.SourceVaultId,
@@ -586,7 +545,6 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Truthful: this endpoint only publishes a sync-requested event;
                 // no master-vault sync is performed here, so it must not claim
                 // "synced"/"completed".
@@ -625,13 +583,10 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Broadcasting to ULL for transaction {TransactionId} type {TransactionType}",
                     request.TransactionId, request.TransactionType);
-
                 var broadcastResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(
                     request.TransactionId ?? string.Empty
                 );
-
                 var broadcastId = $"ULL-{_koreIdService.GenerateTransactionKoreId()}";
-
                 await _auditTrail.LogAsync("ULLBroadcast", new
                 {
                     broadcastId,
@@ -649,7 +604,6 @@ namespace KoreNet.API.Controllers
                     complianceBroadcastId = broadcastResult.BroadcastId,
                     timestamp = DateTime.UtcNow
                 });
-
                 await _eventPublisher.PublishAsync("ULL.BroadcastRequested", new
                 {
                     broadcastId,
@@ -661,7 +615,6 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -698,7 +651,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Syncing BALKC ledger for transaction {TransactionId} type {LedgerType}",
                     request.TransactionId, request.LedgerType);
-
                 var ledgerRequest = new LedgerSvc.ServiceRequest(
                     "sync_balkc_ledger",
                     new Dictionary<string, object>
@@ -713,12 +665,9 @@ namespace KoreNet.API.Controllers
                         ["timestamp"] = request.Timestamp
                     }
                 );
-
                 var ledgerResult = await _ledgerService.ProcessAsync(ledgerRequest);
-
                 var ledgerEntryId = ledgerResult.Data.GetValueOrDefault("ledgerEntryId")?.ToString()
                     ?? $"BALKC-{_koreIdService.GenerateTransactionKoreId()}";
-
                 await _auditTrail.LogAsync("BALKCLedgerSync", new
                 {
                     ledgerEntryId,
@@ -732,7 +681,6 @@ namespace KoreNet.API.Controllers
                     ledgerSuccess = ledgerResult.Success,
                     timestamp = request.Timestamp
                 });
-
                 await _eventPublisher.PublishAsync("BALKC.LedgerSyncRequested", new
                 {
                     ledgerEntryId,
@@ -745,7 +693,6 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new
                 {
                     success = ledgerResult.Success,
@@ -851,7 +798,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
         // Note: GET /api/health is owned exclusively by HealthController.Get()
         // (see KoreNet.API/Controllers/HealthController.cs). The previous duplicate
         // [HttpGet("health")] on this controller — combined with the prior bare
@@ -880,10 +826,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "VisaDirectCardFunding", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "VisaDirectCardFunding");
 }
-
     public class OrchestratorInitiateRequest
     {
         public string? OrchestrationId { get; set; }
@@ -898,7 +842,6 @@ namespace KoreNet.API.Controllers
         public string[]? Signers { get; set; }
         public bool ProductionMode { get; set; }
     }
-
     public class EscrowLockRequest
     {
         public string? EscrowId { get; set; }
@@ -909,7 +852,6 @@ namespace KoreNet.API.Controllers
         public Dictionary<string, object>? ReleaseConditions { get; set; }
         public string? KoreId { get; set; }
     }
-
     public class RouterCalculateRequest
     {
         public string? RouteId { get; set; }
@@ -920,20 +862,17 @@ namespace KoreNet.API.Controllers
         public string Priority { get; set; } = "STANDARD";
         public string? KoreId { get; set; }
     }
-
     public class RouteSource
     {
         public string Type { get; set; } = string.Empty;
         public string Id { get; set; } = string.Empty;
     }
-
     public class RouteDestination
     {
         public string Type { get; set; } = string.Empty;
         public string Network { get; set; } = string.Empty;
         public string? Pan { get; set; }
     }
-
     public class VisaDirectPushRequest
     {
         public string TransactionId { get; set; } = string.Empty;
@@ -946,7 +885,6 @@ namespace KoreNet.API.Controllers
         public string? Reference { get; set; }
         public Dictionary<string, string>? Metadata { get; set; }
     }
-
     public class EscrowReleaseRequest
     {
         public string EscrowId { get; set; } = string.Empty;
@@ -954,7 +892,6 @@ namespace KoreNet.API.Controllers
         public string? VisaDirectTxnId { get; set; }
         public string? KoreId { get; set; }
     }
-
     public class VisaDirectMasterVaultSyncRequest
     {
         public string SourceVaultId { get; set; } = string.Empty;
@@ -966,7 +903,6 @@ namespace KoreNet.API.Controllers
         public string[]? BroadcastTargets { get; set; }
         public string? KoreId { get; set; }
     }
-
     public class ULLBroadcastRequest
     {
         public string EntityId { get; set; } = string.Empty;
@@ -986,7 +922,6 @@ namespace KoreNet.API.Controllers
         public string[]? BroadcastTargets { get; set; }
         public List<string> Recipients { get; set; } = new();
     }
-
     public class BALKCLedgerSyncRequest
     {
         public string TransactionId { get; set; } = string.Empty;

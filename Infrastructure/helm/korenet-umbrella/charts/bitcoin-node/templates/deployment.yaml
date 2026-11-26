@@ -131,11 +131,17 @@ spec:
               CONF_DIR="/home/bitcoin/.bitcoin"
               CONF="$CONF_DIR/bitcoin.conf"
               mkdir -p "$CONF_DIR"
+              BTC_CHAIN="{{ $net := .Values.bitcoin.network | default "mainnet" }}{{ if eq $net "mainnet" }}main{{ else if eq $net "testnet" }}test{{ else }}{{ $net }}{{ end }}"
               {
+                # The upstream image ignores KOREBTC_NETWORK; select the chain here and
+                # put every setting in that chain's section, because bitcoind ignores
+                # top-level port/rpcport/rpcbind on non-main chains.
+                printf 'chain=%s\n[%s]\n' "$BTC_CHAIN" "$BTC_CHAIN"
                 # Normalize rpcbind: drop a duplicated :port suffix if the
                 # configured bind already carries one.
                 sed -E 's/^(rpcbind=.+:[0-9]+):[0-9]+$/\1/' /conf/bitcoin-extra.conf
                 printf 'rpcport=%s\n' "{{ .Values.service.rpcPort }}"
+                printf 'port=%s\n' "{{ .Values.service.p2pPort }}"
                 printf 'rpcuser=%s\n' "$KOREBTC_RPC_USER"
                 printf 'rpcpassword=%s\n' "$KOREBTC_RPC_PASSWORD"
               } > "$CONF"

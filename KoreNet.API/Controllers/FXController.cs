@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -16,12 +15,10 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class FXController : ControllerBase
         {
-    
         private readonly ILogger<FXController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly FX.Module.Services.IFXService _fxService;
-
         public FXController(
         ILogger<FXController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -195,7 +192,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "FX service unavailable", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
             }
         }
-
         private static (string? Base, string? Quote) ParseCurrencyPair(string? pair, string? baseCcy, string? quoteCcy)
         {
             if (!string.IsNullOrWhiteSpace(baseCcy) && !string.IsNullOrWhiteSpace(quoteCcy))
@@ -264,7 +260,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "FX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "FX");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -355,7 +351,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class FXConvertRequest
     {
         public string FromCurrency { get; set; } = "ZAR";

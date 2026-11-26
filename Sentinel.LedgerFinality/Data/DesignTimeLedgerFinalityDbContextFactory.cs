@@ -1,25 +1,20 @@
-using System;
-using Fabric.Data.Data;
+using KoreNet.Common.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
 namespace Sentinel.LedgerFinality.Data;
 
-/// <summary>
-/// Design-time factory — the Sentinel family now shares FabricDbContext
-/// (SQL Server). Used only by EF tooling.
-/// </summary>
-public class DesignTimeLedgerFinalityDbContextFactory : IDesignTimeDbContextFactory<FabricDbContext>
+public class DesignTimeLedgerFinalityDbContextFactory : IDesignTimeDbContextFactory<LedgerFinalityDbContext>
 {
-    public FabricDbContext CreateDbContext(string[] args)
+    public LedgerFinalityDbContext CreateDbContext(string[] args)
     {
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
+        var optionsBuilder = new DbContextOptionsBuilder<LedgerFinalityDbContext>();
+        // Mirror the runtime registration: SQL Server via KoreDb so scaffolded
+        // migrations carry T-SQL column types and the legacy type map applies.
+        // Set KORENET_SQL_CONNECTION_STRING to any syntactically valid string;
+        // design-time scaffolding never opens the connection.
+        optionsBuilder.UseKoreDb(null, null, "LedgerFinalityDb",
+            sqlserver => sqlserver.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality"));
+        return new LedgerFinalityDbContext(optionsBuilder.Options);
     }
 }

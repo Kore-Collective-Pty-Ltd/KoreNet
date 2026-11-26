@@ -1,12 +1,8 @@
 using System.Text.Json;
 using System.Net.Http.Json;
 using Common.Fabric.Services;
-using Fabric.Data.Data;
-using Fabric.Data.Data.Models;
 using KoreCardOrchestrator.Module.Services;
-using CardTransaction = KoreCardOrchestrator.Module.Services.CardTransaction;
 using CardTransactionResult = KoreCardOrchestrator.Module.Services.CardTransactionResult;
-using KoreIdType = Common.Fabric.Services.KoreIdType;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -14,14 +10,13 @@ namespace KoreCardOrchestrator.Module.Data;
 
 /// <summary>
 /// Database-backed implementation of ICardOrchestrationService
-/// Provides persistent storage for cards and transactions via the shared
-/// FabricDbContext (SQL Server, korecard schema).
+/// Provides persistent storage for cards and transactions using Azure SQL
 /// Uses real card network integration for card issuance and transaction processing
 /// </summary>
 public class DbCardOrchestrationService : ICardOrchestrationService
 {
     private readonly ILogger<DbCardOrchestrationService> _logger;
-    private readonly FabricDbContext _dbContext;
+    private readonly CardOrchestratorDbContext _dbContext;
     private readonly IKoreIdService _koreIdService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly string _cardNetworkEndpoint;
@@ -36,7 +31,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
 
     public DbCardOrchestrationService(
         ILogger<DbCardOrchestrationService> logger,
-        FabricDbContext dbContext,
+        CardOrchestratorDbContext dbContext,
         IKoreIdService koreIdService,
         IHttpClientFactory httpClientFactory)
     {
@@ -75,7 +70,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         var maskedPan = networkResult.MaskedPan;
         var expiresAt = networkResult.ExpiresAt;
 
-        var entity = new CardOrchestratorCardEntity
+        var entity = new CardEntity
         {
             Id = cardId,
             UserId = request.UserId,
@@ -99,7 +94,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             UpdatedAt = DateTime.UtcNow
         };
 
-        _dbContext.CardOrchestratorCards.Add(entity);
+        _dbContext.Cards.Add(entity);
         await _dbContext.SaveChangesAsync();
 
         return new CardIssuanceResult(
@@ -113,7 +108,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Activating card {CardId} (database-backed)", cardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
@@ -128,7 +123,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Deactivating card {CardId}: {Reason} (database-backed)", cardId, reason);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             return false;
 
@@ -143,7 +138,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Getting details for card {CardId} (database-backed)", cardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
@@ -154,7 +149,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Getting cards for user {UserId} (database-backed)", userId);
         
-        var cards = await _dbContext.CardOrchestratorCards
+        var cards = await _dbContext.Cards
             .Where(c => c.UserId == userId)
             .ToListAsync();
 
@@ -169,14 +164,14 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         _logger.LogInformation("Processing {TransactionType} transaction for card {CardId} (database-backed)", 
             request.TransactionType, request.CardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(request.CardId);
+        var card = await _dbContext.Cards.FindAsync(request.CardId);
         if (card == null)
             throw new KeyNotFoundException($"Card {request.CardId} not found");
 
         if (card.Status != "Active")
         {
             var declinedTxnId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var declinedTxn = new CardOrchestratorCardTransactionEntity
+            var declinedTxn = new CardTransactionEntity
             {
                 Id = declinedTxnId,
                 CardId = request.CardId,
@@ -189,7 +184,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
                 DeclineReason = "Card not active",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.CardOrchestratorCardTransactions.Add(declinedTxn);
+            _dbContext.CardTransactions.Add(declinedTxn);
             await _dbContext.SaveChangesAsync();
 
             return new CardTransactionResult(
@@ -222,7 +217,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         var authResult = await processorResponse.Content.ReadFromJsonAsync<PaymentProcessorAuthResponse>();
         var authCode = authResult?.AuthCode ?? throw new InvalidOperationException("Failed to get auth code from payment processor"); // Production: operation guard
 
-        var transaction = new CardOrchestratorCardTransactionEntity
+        var transaction = new CardTransactionEntity
         {
             Id = transactionId,
             CardId = request.CardId,
@@ -236,7 +231,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             CreatedAt = DateTime.UtcNow
         };
 
-        _dbContext.CardOrchestratorCardTransactions.Add(transaction);
+        _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
 
         return new CardTransactionResult(
@@ -250,7 +245,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Setting limits for card {CardId} (database-backed)", cardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             return false;
 
@@ -270,7 +265,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Getting limits for card {CardId} (database-backed)", cardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
@@ -285,7 +280,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Blocking card {CardId}: {Reason} (database-backed)", cardId, reason);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             return false;
 
@@ -300,7 +295,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Unblocking card {CardId} (database-backed)", cardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             return false;
 
@@ -315,7 +310,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Requesting replacement for card {CardId}: {Reason} (database-backed)", cardId, request.Reason);
         
-        var oldCard = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var oldCard = await _dbContext.Cards.FindAsync(cardId);
         if (oldCard == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
@@ -343,7 +338,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         var newCardId = networkResult.CardId;
         var newMaskedPan = networkResult.MaskedPan;
 
-        var newCard = new CardOrchestratorCardEntity
+        var newCard = new CardEntity
         {
             Id = newCardId,
             UserId = oldCard.UserId,
@@ -368,7 +363,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
         oldCard.Status = "Replaced";
         oldCard.UpdatedAt = DateTime.UtcNow;
 
-        _dbContext.CardOrchestratorCards.Add(newCard);
+        _dbContext.Cards.Add(newCard);
         await _dbContext.SaveChangesAsync();
 
         return new CardReplacementResult(
@@ -382,7 +377,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Changing PIN for card {CardId} (database-backed)", cardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
@@ -396,7 +391,7 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Getting transaction history for card {CardId} (database-backed)", cardId);
         
-        var transactions = await _dbContext.CardOrchestratorCardTransactions
+        var transactions = await _dbContext.CardTransactions
             .Where(t => t.CardId == cardId && t.Timestamp >= from && t.Timestamp <= to)
             .OrderByDescending(t => t.Timestamp)
             .ToListAsync();
@@ -412,12 +407,12 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Getting balance for card {CardId} (database-backed)", cardId);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             throw new KeyNotFoundException($"Card {cardId} not found");
 
         // Calculate balance from transactions
-        var transactions = await _dbContext.CardOrchestratorCardTransactions
+        var transactions = await _dbContext.CardTransactions
             .Where(t => t.CardId == cardId && t.Status == "Approved")
             .ToListAsync();
 
@@ -442,11 +437,11 @@ public class DbCardOrchestrationService : ICardOrchestrationService
     {
         _logger.LogInformation("Topping up card {CardId} with {Amount} (database-backed)", cardId, request.Amount);
         
-        var card = await _dbContext.CardOrchestratorCards.FindAsync(cardId);
+        var card = await _dbContext.Cards.FindAsync(cardId);
         if (card == null)
             return false;
 
-        var transaction = new CardOrchestratorCardTransactionEntity
+        var transaction = new CardTransactionEntity
         {
             Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..16],
             CardId = cardId,
@@ -459,13 +454,13 @@ public class DbCardOrchestrationService : ICardOrchestrationService
             CreatedAt = DateTime.UtcNow
         };
 
-        _dbContext.CardOrchestratorCardTransactions.Add(transaction);
+        _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
 
         return true;
     }
 
-    private static CardDetails MapToCardDetails(CardOrchestratorCardEntity entity)
+    private static CardDetails MapToCardDetails(CardEntity entity)
     {
         var metadata = !string.IsNullOrEmpty(entity.MetadataJson) && entity.MetadataJson != "{}"
             ? JsonSerializer.Deserialize<Dictionary<string, string>>(entity.MetadataJson, JsonOptions) ?? new()

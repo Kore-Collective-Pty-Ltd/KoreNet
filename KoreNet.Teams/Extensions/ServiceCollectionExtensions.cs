@@ -1,6 +1,6 @@
-using Fabric.Data.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -70,8 +70,18 @@ public static class ServiceCollectionExtensions
 
     private static void AddApprovalPersistence(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<FabricDbContext>(options => ConfigureApprovalDatabase(options, configuration));
-        AddApprovalNotifications(services, ApprovalPersistenceIsConfigured(configuration));
+        services.AddDbContext<TeamsApprovalDbContext>(options => ConfigureApprovalDatabase(options, configuration));
+        // The nonce store must match the approval database dialect: SQL Server uses
+        // UPDLOCK/HOLDLOCK + SYSUTCDATETIME(), PostgreSQL uses ON CONFLICT + now().
+        var connection = ApprovalConnectionString(configuration);
+        if (!string.IsNullOrWhiteSpace(connection)
+            && !connection.StartsWith("${", StringComparison.Ordinal)
+            && !connection.StartsWith("#{", StringComparison.Ordinal)
+            && TeamsApprovalDatabaseTarget.IsSqlServerFormat(connection))
+        {
+            services.AddSingleton<ITeamsCardNonceStore, SqlCardNonceStore>();
+        }
+        AddApprovalNotifications(services, ApprovalPersistenceIsConfigured(configuration), configuration);
     }
 
     // Registration is the switch: approval persistence that was never configured must not gate
@@ -91,14 +101,46 @@ public static class ServiceCollectionExtensions
             ?? configuration["FABRIC_DB_CONNECTION_STRING"]
             ?? configuration["AZURE_SQL_CONNECTION_STRING"];
 
-    private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured)
+    // The notification sink requires BOTH a Service Bus namespace and an HTTPS Teams
+    // webhook (the platform delivers approvals via Graph, so a connector webhook may
+    // legitimately be absent). Registering the sink/dispatcher/worker unconditionally
+    // makes TeamsApprovalOutboxWorker throw InvalidOperationException every cycle.
+    // When unconfigured we skip them: outbox rows stay pending (fail-closed) instead
+    // of crash-looping, and bus-only delivery remains available once configured.
+    internal static bool ApprovalNotificationSinkIsConfigured(IConfiguration configuration)
     {
-        services.AddSingleton<ITeamsCardNonceStore, SqlCardNonceStore>();
-        services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-        services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
-        services.AddScoped<TeamsApprovalOutboxDispatcher>();
-        services.AddHostedService<TeamsApprovalOutboxWorker>();
+        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
+            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
+        var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
+        return !string.IsNullOrWhiteSpace(namespaceFqdn)
+            && !IsUnresolvedPlaceholder(namespaceFqdn)
+            && Uri.TryCreate(webhook, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps;
+    }
+
+    private static bool IsUnresolvedPlaceholder(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("${", StringComparison.Ordinal)
+            || trimmed.StartsWith("#{", StringComparison.Ordinal);
+    }
+
+    private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured, IConfiguration? configuration)
+    {
+        services.TryAddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
+        if (configuration is not null && ApprovalNotificationSinkIsConfigured(configuration))
+        {
+            services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+            services.AddScoped<TeamsApprovalOutboxDispatcher>();
+            services.AddHostedService<TeamsApprovalOutboxWorker>();
+        }
         if (persistenceConfigured)
             services.AddHealthChecks().AddCheck<TeamsApprovalPersistenceHealthCheck>("teams-approval-persistence", tags: new[] { "ready" });
     }
@@ -125,10 +167,11 @@ public static class ServiceCollectionExtensions
         // Register configuration options
         services.Configure(configureOptions);
         services.Configure<TeamsRbacOptions>(_ => { });
-        services.AddDbContext<FabricDbContext>((provider, options) =>
+        services.AddDbContext<TeamsApprovalDbContext>((provider, options) =>
             ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
         // This overload carries no configuration to inspect, so keep the stricter gate.
-        AddApprovalNotifications(services, persistenceConfigured: true);
+        // Approval notifications stay off: the sink cannot prove a webhook exists here.
+        AddApprovalNotifications(services, persistenceConfigured: true, configuration: null);
 
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>

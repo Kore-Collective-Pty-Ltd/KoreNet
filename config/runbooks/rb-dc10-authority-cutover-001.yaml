@@ -1,15 +1,195 @@
-# DC10 Authority Cutover — registration-only, fail-closed
 runbookId: RB-DC10-AUTHORITY-CUTOVER-001
-title: DC10 Authority Cutover
-version: "0.1.0"
+title: DC10 Application Cutover — PG→SQL Authority Switch with Write Severance
+version: "1.0.0"
+status: GOVERNED_ENABLEMENT_CANDIDATE
 risk: CRITICAL
-status: DRAFT_UNRATIFIED
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DC10-AUTHORITY-CUTOVER-001"
+defaultDryRun: true
+
+# ---------------------------------------------------------------------------
+# DC10 of the OmegaFinal data-convergence amendment (A1-A42). Performs the
+# application cutover: severs new settlement/payment writes to PostgreSQL,
+# runs the final drift-sync into Azure SQL, reproduces the DC9 zero-drift
+# reconciliation proof, then flips currentAuthority in
+# config/omegafinal/data-authority.v1.yaml to SQL:korenet-sql for migrated
+# domains.
+#
+# Sovereign-cutover Phase 2 (sealed 2026-09-28, pack SOV-CUTOVER-372bc07d)
+# recorded severance INTENT and applied cluster patches; it explicitly
+# deferred ingress/write severance "via approved infra runbooks". This
+# runbook is that deferred execution.
+#
+# Sequencing doctrine: severance and authority flip run in ONE change
+# window. Severing early prolongs the write freeze; severing late lets
+# drift keep accumulating (observed: 2 settlement_transactions rows created
+# 2026-10-05 in PG absent from fabric.settlement_transactions in SQL).
+#
+# This runbook does not:
+#   - decommission or quarantine Postgres (DC12/A28 — separate gated runbook)
+#   - issue DDL anywhere (target DDL belongs to EF migrations only)
+#   - delete, truncate or rewrite data in either store
+#   - move money, post ledger entries, or resend settlement instructions
+#   - execute until every gate below passes; proposal ≠ authorisation
+# ---------------------------------------------------------------------------
+
 registration:
+  registered: true
+  localCatalogRegistered: true
+  liveRegistrationVerified: false
   executable: false
   disabledForExecution: true
   directExecutionSupported: false
+  implementationStatus: PROPOSED_AWAITING_PR_REVIEW
+  preparationApproved: false
   executionApproved: false
-purpose: >-
-  Records the requested DC10 authority cutover for authorized human review.
-  No dispatcher is bound; no agent may execute the cutover.
+  production: true
+  blockedReason: >-
+    Candidate proposal. Execution requires: DC9 zero-drift evidence (sha256),
+    verified PG backup evidence (DC7), rollback-plan verification, human PR
+    ratification, the exact confirmation phrase, a fresh parameter-bound
+    RS256 approval envelope, single nonce consumption, and passing PNR with
+    kill-switch clear. Phase 2 severance evidence (SOV-CUTOVER-372bc07d)
+    must be referenced, not re-run.
+
+phaseSequence:
+  - id: A_FREEZE_WRITE_INGRESS
+    title: Pause new settlement/payment writes to PostgreSQL
+    mechanism: >-
+      Existing write-freeze controls on the PG-facing writers (settlement
+      ingest, payment posting, canonical sync). Freeze flag is a reversible
+      toggle — writers must acknowledge frozen state before Phase B proceeds.
+    gate: All writer services report writeQuiesced=true; zero in-flight
+      payment/settlement mutations observed across a 60s settle window.
+    evidence: writer-freeze attestation per service + settle-window probe log
+
+  - id: B_FINAL_DRIFT_SYNC
+    title: Final PG→SQL drift-sync for every migrated domain
+    mechanism: >-
+      Re-run Scripts/rb_pg_to_sql_migration_001.py per domain (INSERT-only,
+      idempotent on deterministic source keys). Must cover the generated
+      domain carrying settlement_transactions — the public-schema PG table
+      mirrored to fabric.settlement_transactions — plus settlement.payment
+      (13 PG rows pending map to settlement.settlements).
+    gate: >-
+      Post-run comparison reports drift_rows = 0 AND undrifted_diffs = 0 for
+      every domain; specifically SELECT count(*) parity on
+      settlement_transactions between korenetprog/korenet_fabric and
+      KoreNetProd/fabric (expected 1404 both sides at time of proposal).
+    evidence: per-domain migration + drift reports (sha256 each)
+
+  - id: C_DC9_REPROOF
+    title: Source/target + financial reconciliation re-attestation
+    mechanism: >-
+      Re-run the DC9 reconciliation suite over all migrated domains with
+      the post-freeze snapshots: row counts, NK parity, monetary SUM parity
+      (Decimal), provenance-hash spot checks.
+    gate: >-
+      Zero unresolved breaks; totals reconcile to the cent per currency;
+      evidence hash recorded as dc9ReproofSha256 and consumed by Phase D.
+    evidence: DC9 reproof pack (rows/counts/sums/digests)
+
+  - id: D_AUTHORITY_FLIP
+    title: Flip currentAuthority to SQL:korenet-sql for migrated domains
+    mechanism: >-
+      Update config/omegafinal/data-authority.v1.yaml currentAuthority for
+      each migrated domain (POSTGRESQL:korenetprog -> SQL:korenet-sql,
+      migrationRequired: false). Fleet provider envs already carry
+      KORE_DB_PROVIDER/FABRIC_DB_PROVIDER=sqlserver (verified: 578
+      workloads); this phase makes the registry truthful with reality.
+    gate: >-
+      Registry diff shows exactly the migrated domains flipped; no
+      specialist workloads (BLOB_IMMUTABLE, APPEND_ONLY_AUDIT_STORE,
+      ksscp-unmigrated) touched; all writers confirmed reading/writing SQL.
+    evidence: registry diff artifact + post-flip writer attestations
+
+  - id: E_BURNIN_ROLLBACK_ARMED
+    title: Observation window with rollback armed
+    mechanism: >-
+      Hold PG online READ-ONLY (not decommissioned — DC12 separate) for the
+      burn-in window. Rollback path = re-flip registry to POSTGRESQL +
+      unfreeze PG writers; SQL data accumulated during burn-in replays back
+      via the reverse drift-sync procedure before unfreeze.
+    gate: >-
+      Burn-in duration observed with zero data-loss findings; rollback
+      procedure verified staged (not necessarily executed) before Phase D.
+    evidence: burn-in SITREPs + rollback staging proof
+
+prerequisites:
+  - phase2 severance evidence pack exists (SOV-CUTOVER-372bc07d or newer)
+  - DC7 verified-PostgreSQL-backup evidence sha256 supplied
+  - DC8 migration evidence complete for every domain to be flipped
+  - 5 POSTED settlement stragglers triaged (DLAMINI-NF, SIBUKO-ACRES,
+    KORE-TXN-PROBE-B9564013, KORE-TXN-964E6CEC, KORE-PROBE-FBD36307 —
+    settle/exception decision recorded per row before freeze)
+  - korenet-api legacy provider drift resolved
+    (KORENET_DB_PROVIDER=postgresql/DB_PROVIDER=postgresql alongside
+    sqlserver vars — contradictory env must be cleaned before flip)
+  - genesis-reconcile korenet-ns pod unbound (Pending 10h, PVC + node-group
+    capacity) — not a blocker for flip, flagged for capacity follow-up
+  - rollback plan verified - registry re-flip tested against a staging
+    snapshot; reverse drift-sync procedure documented
+
+effects:
+  databaseMutation: false             # registry YAML + freeze flags only
+  moneyValuesChanged: false
+  movesMoney: false                   # no settlement/ledger mutations anywhere
+  setsCustomerVisible: false
+  genesisActivation: false
+  registryMutation: true              # data-authority.v1.yaml currentAuthority flips
+  authorityCutover: true              # THE runbook that performs the flip
+  secretMutation: false
+  rbacMutation: false
+  ingressMutation: true               # write-freeze toggles on PG-facing writers
+  targetSchemaMutation: false
+  sourceDeletion: false               # PG stays online read-only; DC12 separate
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject, dc9ReproofSha256, backupEvidenceSha256,
+             phase2SeveranceEvidenceId, correlationId, idempotencyKey, execute]
+  properties:
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly, movesMoney]
+      properties:
+        runbookId: { const: RB-DC10-AUTHORITY-CUTOVER-001 }
+        requestedAction: { const: FLIP_DATA_AUTHORITY_TO_SQL }
+        verificationOnly: { const: false }
+        movesMoney: { const: false }
+    dc9ReproofSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+      description: Phase C zero-drift reconciliation proof; flip refuses without it
+    backupEvidenceSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+      description: DC7 verified-PostgreSQL-backup proof
+    phase2SeveranceEvidenceId:
+      type: string
+      minLength: 1
+      description: >-
+        Evidence pack id for the sealed Phase 2 severance record
+        (expected: SOV-CUTOVER-372bc07d or newer)
+    burnInMinutes:
+      type: integer
+      minimum: 30
+      default: 120
+    correlationId: { type: string, format: uuid }
+    idempotencyKey:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: '^\S+$'
+    execute:
+      type: boolean
+      default: false
+
+gates:
+  - "Phase order is strict: A freeze proven -> B drift zero -> C DC9 proof -> D flip -> E burn-in"
+  - "Any non-zero drift_rows or undrifted_diffs halts the runbook before Phase D"
+  - "Kill-switch supreme: any owner halt restores freeze + aborts mid-phase, fail-closed"
+  - "Every phase emits LICK-signed audit events with correlationId"
+  - "Rollback staging proof required before Phase D executes"
+  - "Registration in the runbook catalog is not evidence of readiness"

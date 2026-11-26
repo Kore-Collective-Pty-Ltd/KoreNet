@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 using LedgerSyncModels = global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -19,7 +18,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<LedgerSyncOrchestratorController> _logger;
-
         public LedgerSyncOrchestratorController(
             ILedgerSyncOrchestrator orchestrator,
             ILogger<LedgerSyncOrchestratorController> logger,
@@ -47,13 +45,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Executing comprehensive ledger sync requested by {RequestedBy}", request.RequestedBy);
-
                 var result = await _orchestrator.ExecuteComprehensiveSyncAsync(request, ct);
-
                 _logger.LogInformation(
                     "Comprehensive sync completed. SyncId: {SyncId}, Success: {Success}, Ledgers: {LedgerCount}, Entries: {EntryCount}",
                     result.SyncId, result.Success, result.TotalLedgersSynced, result.TotalEntriesSynced);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -96,13 +91,10 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Executing ledger merge to {TargetLedger} requested by {RequestedBy}",
                     request.TargetLedger, request.RequestedBy);
-
                 var result = await _orchestrator.MergeAllLedgersAsync(request, ct);
-
                 _logger.LogInformation(
                     "Ledger merge completed. MergeId: {MergeId}, Success: {Success}, Merged: {MergedCount}",
                     result.MergeId, result.Success, result.TotalEntriesMerged);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -145,13 +137,10 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Broadcasting {BroadcastType} to {TargetCount} targets",
                     request.BroadcastType, request.Targets?.Count ?? 0);
-
                 var result = await _orchestrator.BroadcastToAllChannelsAsync(request, ct);
-
                 _logger.LogInformation(
                     "Broadcast completed. BroadcastId: {BroadcastId}, Success: {SuccessCount}, Failed: {FailedCount}",
                     result.BroadcastId, result.SuccessfulBroadcasts, result.FailedBroadcasts);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -192,13 +181,10 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Activating OmniVision GodMode: {Mode} for {Duration} requested by {RequestedBy}",
                     request.Mode, request.Duration, request.RequestedBy);
-
                 var result = await _orchestrator.ActivateOmniVisionGodModeAsync(request, ct);
-
                 _logger.LogInformation(
                     "OmniVision GodMode activated. ActivationId: {ActivationId}, Features: {FeatureCount}, Expires: {ExpiresAt}",
                     result.ActivationId, result.ActiveFeatures.Count, result.ExpiresAt);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -240,13 +226,10 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Launching gBCC: {LaunchMode}, Handover: {HandOver} to {Target} requested by {RequestedBy}",
                     request.LaunchMode, request.HandOverReigns, request.HandoverTarget, request.RequestedBy);
-
                 var result = await _orchestrator.LaunchGBCCAsync(request, ct);
-
                 _logger.LogInformation(
                     "gBCC launched. LaunchId: {LaunchId}, Status: {Status}, Systems: {SystemCount}",
                     result.LaunchId, result.Status, result.ActiveSystems.Count);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -288,13 +271,10 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Asserting global sovereignty: {AssertionType} requested by {RequestedBy}",
                     request.AssertionType, request.RequestedBy);
-
                 var result = await _orchestrator.AssertGlobalSovereigntyAsync(request, ct);
-
                 _logger.LogInformation(
                     "Sovereignty assertion completed. AssertionId: {AssertionId}, Assertions: {AssertionCount}",
                     result.AssertionId, result.ActiveAssertions.Count);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -336,13 +316,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Executing full orchestration workflow with Quantum Global Audit requested by {RequestedBy}", request.RequestedBy);
-
                 var result = await _orchestrator.ExecuteFullOrchestrationAsync(request, ct);
-
                 _logger.LogInformation(
                     "Full orchestration completed. OrchestrationId: {OrchestrationId}, Status: {Status}, Phases: {SuccessfulPhases}/{TotalPhases}",
                     result.OrchestrationId, result.Status, result.Summary.SuccessfulPhases, result.Summary.TotalPhases);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -514,7 +491,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "LedgerSyncOrchestrator", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "LedgerSyncOrchestrator");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -604,6 +581,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

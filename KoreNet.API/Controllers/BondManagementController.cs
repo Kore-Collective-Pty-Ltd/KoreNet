@@ -6,7 +6,6 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -20,7 +19,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BondManagementController> _logger;
-
         public BondManagementController(
             IAcquisitionSuretyBondService bondService,
             IBinanceRegistryService binanceRegistryService,
@@ -53,9 +51,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var bonds = await _bondService.SearchBondsAsync(bondId, beneficiaryName, status);
-                
                 await _auditTrail.LogAsync("bond_search", new { bondId, beneficiaryName, status, resultCount = bonds.Count });
-                
                 return Ok(new { success = true, bonds, count = bonds.Count });
             }
             catch (Exception ex)
@@ -79,7 +75,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.CedeBondAsync(request);
-                
                 await _auditTrail.LogAsync("bond_ceded", new 
                 { 
                     bondId = request.BondId, 
@@ -87,7 +82,6 @@ namespace KoreNet.API.Controllers
                     toBeneficiary = request.ToBeneficiary,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -111,7 +105,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.DrawdownBondAsync(request);
-                
                 await _auditTrail.LogAsync("bond_drawdown", new 
                 { 
                     bondId = request.BondId, 
@@ -119,7 +112,6 @@ namespace KoreNet.API.Controllers
                     percentage = request.Percentage,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -143,7 +135,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.CallBondAsync(request);
-                
                 await _auditTrail.LogAsync("bond_called", new 
                 { 
                     bondId = request.BondId, 
@@ -151,7 +142,6 @@ namespace KoreNet.API.Controllers
                     percentage = request.Percentage,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -175,14 +165,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.SubmitBondClaimAsync(request);
-                
                 await _auditTrail.LogAsync("insurance_claim_submitted", new 
                 { 
                     bondId = request.BondId, 
                     claimType = request.ClaimType,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -206,14 +194,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.ReturnBondAsync(request);
-                
                 await _auditTrail.LogAsync("bond_returned", new 
                 { 
                     bondId = request.BondId, 
                     reason = request.Reason,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -237,14 +223,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.CancelBondAsync(request);
-                
                 await _auditTrail.LogAsync("bond_cancelled", new 
                 { 
                     bondId = request.BondId, 
                     reason = request.Reason,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -268,9 +252,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.VerifyBondAsync(bondId);
-                
                 await _auditTrail.LogAsync("bond_verified", new { bondId, isValid = result.IsValid });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -294,14 +276,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.TokenizeBondAsync(request);
-                
                 await _auditTrail.LogAsync("bond_tokenized", new 
                 { 
                     bondId = request.BondId, 
                     tokenAmount = result.TokenAmount,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -325,14 +305,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.TradeBondTokensAsync(request);
-                
                 await _auditTrail.LogAsync("bond_tokens_traded", new 
                 { 
                     bondId = request.BondId, 
                     tokenAmount = request.TokenAmount,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -356,7 +334,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bondService.CashOutBondTokensAsync(request);
-                
                 await _auditTrail.LogAsync("bond_tokens_cashed_out", new 
                 { 
                     bondId = request.BondId, 
@@ -364,7 +341,6 @@ namespace KoreNet.API.Controllers
                     cashAmount = result.CashAmount,
                     success = result.Success 
                 });
-                
                 return Ok(result);
             }
             catch (Exception ex)
@@ -388,9 +364,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pdfBytes = await _bondService.GenerateAllDocumentsPdfAsync(bondId);
-                
                 await _auditTrail.LogAsync("bond_documents_printed", new { bondId });
-                
                 return File(pdfBytes, "application/pdf", $"bond-{bondId}-all-documents.pdf");
             }
             catch (Exception ex)
@@ -428,7 +402,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "BondManagement", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "BondManagement");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -518,6 +492,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

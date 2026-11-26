@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -29,9 +28,7 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<PriorityServiceController> _logger;
         private readonly IPriorityServiceOrchestrator _priorityOrchestrator;
         private readonly IAuditTrail _auditTrail;
-
         private const int PARALLEL_CONCURRENCY = 30;
-
         public PriorityServiceController(
             ILogger<PriorityServiceController> logger,
             IPriorityServiceOrchestrator priorityOrchestrator,
@@ -53,10 +50,8 @@ namespace KoreNet.API.Controllers
         public IActionResult GetPriorityServices()
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-LIST-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             _logger.LogInformation("[{KoreId}] Priority Services: Listing all {Count} priority services",
                 koreId, PriorityServiceOrchestrator.PriorityServices.Count);
-
             var services = PriorityServiceOrchestrator.PriorityServices.Select(s => new
             {
                 s.ServiceId,
@@ -65,7 +60,6 @@ namespace KoreNet.API.Controllers
                 Tier = s.Tier.ToString(),
                 s.Description
             }).ToList();
-
             return Ok(new
             {
                 Success = true,
@@ -85,21 +79,17 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> AggregateHealth(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-HEALTH-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             try
             {
                 _logger.LogInformation("[{KoreId}] Priority Health Aggregation: Starting with parallel {Concurrency} concurrency",
                     koreId, PARALLEL_CONCURRENCY);
-
                 await _auditTrail.LogAsync("PriorityHealthAggregationApiStarted", new
                 {
                     KoreId = koreId,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     Timestamp = DateTime.UtcNow
                 });
-
                 var result = await _priorityOrchestrator.AggregateHealthAsync(ct);
-
                 await _auditTrail.LogAsync("PriorityHealthAggregationApiCompleted", new
                 {
                     KoreId = koreId,
@@ -110,10 +100,8 @@ namespace KoreNet.API.Controllers
                     result.DurationMs,
                     Timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("[{KoreId}] Priority Health Aggregation: Completed - {Healthy}/{Total} healthy in {Duration}ms",
                     koreId, result.HealthyServices, result.TotalServices, result.DurationMs);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -130,21 +118,17 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> IntegrateServices(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-INTEGRATE-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             try
             {
                 _logger.LogInformation("[{KoreId}] Priority Service Integration: Starting with parallel {Concurrency} concurrency",
                     koreId, PARALLEL_CONCURRENCY);
-
                 await _auditTrail.LogAsync("PriorityServiceIntegrationApiStarted", new
                 {
                     KoreId = koreId,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     Timestamp = DateTime.UtcNow
                 });
-
                 var result = await _priorityOrchestrator.IntegrateAllServicesAsync(ct);
-
                 await _auditTrail.LogAsync("PriorityServiceIntegrationApiCompleted", new
                 {
                     KoreId = koreId,
@@ -155,10 +139,8 @@ namespace KoreNet.API.Controllers
                     result.DurationMs,
                     Timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("[{KoreId}] Priority Service Integration: Completed - {Integrated}/{Total} integrated in {Duration}ms",
                     koreId, result.IntegratedServices, result.TotalServices, result.DurationMs);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -175,21 +157,17 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SynchronizeServices(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             try
             {
                 _logger.LogInformation("[{KoreId}] Priority Service Synchronization: Starting with parallel {Concurrency} concurrency",
                     koreId, PARALLEL_CONCURRENCY);
-
                 await _auditTrail.LogAsync("PriorityServiceSyncApiStarted", new
                 {
                     KoreId = koreId,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     Timestamp = DateTime.UtcNow
                 });
-
                 var result = await _priorityOrchestrator.SynchronizeServicesAsync(ct);
-
                 await _auditTrail.LogAsync("PriorityServiceSyncApiCompleted", new
                 {
                     KoreId = koreId,
@@ -200,10 +178,8 @@ namespace KoreNet.API.Controllers
                     result.DurationMs,
                     Timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("[{KoreId}] Priority Service Synchronization: Completed - {Synced}/{Total} synced in {Duration}ms",
                     koreId, result.SyncedServices, result.TotalServices, result.DurationMs);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -221,20 +197,16 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetUnifiedStatus(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             try
             {
                 _logger.LogInformation("[{KoreId}] Priority Unified Status: Starting aggregation", koreId);
-
                 await _auditTrail.LogAsync("PriorityUnifiedStatusApiStarted", new
                 {
                     KoreId = koreId,
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     Timestamp = DateTime.UtcNow
                 });
-
                 var result = await _priorityOrchestrator.GetUnifiedStatusAsync(ct);
-
                 await _auditTrail.LogAsync("PriorityUnifiedStatusApiCompleted", new
                 {
                     KoreId = koreId,
@@ -245,11 +217,9 @@ namespace KoreNet.API.Controllers
                     result.HealthyEcosystemServices,
                     Timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("[{KoreId}] Priority Unified Status: Priority {Healthy}/{Total}, Ecosystem {EcoHealthy}/{EcoTotal}",
                     koreId, result.HealthyPriorityServices, result.TotalPriorityServices,
                     result.HealthyEcosystemServices, result.TotalEcosystemServices);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -266,12 +236,10 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> ExecuteGenesisPhase4(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"GENESIS-PHASE4-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             try
             {
                 _logger.LogInformation("[{KoreId}] Genesis Phase 4 Execution: Starting full orchestration with parallel {Concurrency} concurrency",
                     koreId, PARALLEL_CONCURRENCY);
-
                 await _auditTrail.LogAsync("GenesisPhase4ApiStarted", new
                 {
                     KoreId = koreId,
@@ -279,9 +247,7 @@ namespace KoreNet.API.Controllers
                     ParallelConcurrency = PARALLEL_CONCURRENCY,
                     Timestamp = DateTime.UtcNow
                 });
-
                 var result = await _priorityOrchestrator.ExecuteGenesisPhase4Async(ct);
-
                 await _auditTrail.LogAsync("GenesisPhase4ApiCompleted", new
                 {
                     KoreId = koreId,
@@ -294,10 +260,8 @@ namespace KoreNet.API.Controllers
                     result.FinalGenesisState,
                     Timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("[{KoreId}] Genesis Phase 4 Execution: Completed - {Completed}/{Total} steps in {Duration}ms. Final State: {State}",
                     koreId, result.CompletedSteps, result.TotalSteps, result.TotalDurationMs, result.FinalGenesisState);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -314,7 +278,6 @@ namespace KoreNet.API.Controllers
         public IActionResult GetServicesByTier(string tier)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-TIER-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             if (!Enum.TryParse<PriorityServiceTier>(tier, true, out var serviceTier))
             {
                 return BadRequest(new
@@ -324,7 +287,6 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-
             var services = PriorityServiceOrchestrator.PriorityServices
                 .Where(s => s.Tier == serviceTier)
                 .Select(s => new
@@ -335,10 +297,8 @@ namespace KoreNet.API.Controllers
                     Tier = s.Tier.ToString(),
                     s.Description
                 }).ToList();
-
             _logger.LogInformation("Priority Services by Tier: Found {Count} services in tier {Tier} for KoreId {KoreId}",
                 services.Count, tier, koreId);
-
             return Ok(new
             {
                 Success = true,
@@ -358,10 +318,8 @@ namespace KoreNet.API.Controllers
         public IActionResult GetServiceById(string serviceId)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"PRIORITY-SERVICE-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
             var service = PriorityServiceOrchestrator.PriorityServices
                 .FirstOrDefault(s => s.ServiceId.Equals(serviceId, StringComparison.OrdinalIgnoreCase));
-
             if (service == null)
             {
                 return NotFound(new
@@ -372,10 +330,8 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-
             _logger.LogInformation("[{KoreId}] Priority Service Details: Retrieved {Service}",
                 koreId, service.ServiceName);
-
             return Ok(new
             {
                 Success = true,
@@ -424,7 +380,7 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "PriorityService", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PriorityService");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -514,6 +470,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

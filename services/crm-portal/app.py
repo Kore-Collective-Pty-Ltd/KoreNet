@@ -67,7 +67,6 @@ from korenet_auth import (  # noqa: E402 — local module before shared/
     register_auth,
     require_role,
 )
-from oauth_sql_store import SqlOAuthStore
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
@@ -78,7 +77,6 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
-from werkzeug.exceptions import HTTPException
 from forensic_pack import generate_forensic_pack  # noqa: E402
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402
@@ -155,6 +153,17 @@ register_flask_control_center(
     "kcm1",
     require_role("admin", "superadmin", "crm_admin", "service"),
 )
+
+# ─────────── Royal Vault beneficiary evidence (control-plane proxy) ──────────
+try:
+    from treasury_crm import bp as _treasury_crm_bp  # noqa: E402
+
+    app.register_blueprint(_treasury_crm_bp)
+except Exception:
+    log.exception(
+        "treasury_crm_registration_failed",
+        extra={"severity": "HIGH", "source": "crm-portal"},
+    )
 
 # ─────────────── CRM Modernisation intelligence layer ──────────────────────
 from crm_intelligence import register_crm_intelligence  # noqa: E402

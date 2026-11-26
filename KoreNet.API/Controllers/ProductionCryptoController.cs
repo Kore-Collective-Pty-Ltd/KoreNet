@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -17,7 +16,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<ProductionCryptoController> _logger;
-
         public ProductionCryptoController(
             IVaultWithdrawalService withdrawalService,
             ILogger<ProductionCryptoController> logger,
@@ -45,7 +43,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Production crypto withdrawal request: {VaultId}, {Amount} {Crypto}", 
                     request.VaultId, request.Amount, request.Cryptocurrency);
-
                 var result = await _withdrawalService.WithdrawCryptoAsync(
                     request.VaultId,
                     request.Cryptocurrency,
@@ -58,7 +55,6 @@ namespace KoreNet.API.Controllers
                     request.BypassBitcoinCore,
                     request.UseHotWallet
                 );
-
                 if (result.Success)
                 {
                     return Ok(result);
@@ -106,7 +102,7 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "ProductionCrypto", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ProductionCrypto");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -196,6 +192,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

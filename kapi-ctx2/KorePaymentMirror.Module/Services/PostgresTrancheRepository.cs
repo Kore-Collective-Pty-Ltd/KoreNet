@@ -1,12 +1,13 @@
+using System.Data.Common;
 using System.Text.Json;
+using KoreNet.Common.Persistence;
 using KorePaymentMirror.Module.Models;
-using Npgsql;
 
 namespace KorePaymentMirror.Module.Services;
 
 /// <summary>
-/// PRODUCTION: PostgreSQL-backed tranche repository.
-/// All payment mirror tranches are persisted in the korenet_fabric database.
+/// PRODUCTION: SQL Server-backed tranche repository (Azure SQL / KoreNetProd).
+/// All payment mirror tranches are persisted in the consolidated database.
 /// No in-memory fallback. Fails fast if the database is unreachable.
 /// </summary>
 public sealed class PostgresTrancheRepository : ITrancheRepository
@@ -14,38 +15,45 @@ public sealed class PostgresTrancheRepository : ITrancheRepository
     private readonly string _connectionString;
 
     private const string CreateTableSql = @"
-        CREATE TABLE IF NOT EXISTS payment_mirror_tranches (
-            uetr                    TEXT        PRIMARY KEY,
-            customer_kore_id        TEXT        NOT NULL,
-            asset                   TEXT        NOT NULL,
-            recipient               TEXT        NOT NULL,
-            destination_vault       TEXT        NOT NULL,
-            minted_amount           NUMERIC     NOT NULL,
-            outstanding             NUMERIC     NOT NULL,
-            fiat_redeemed           NUMERIC     NOT NULL,
-            proceeds_captured       NUMERIC     NOT NULL,
-            minted_at               TIMESTAMPTZ NOT NULL,
-            settled_at              TIMESTAMPTZ,
-            status                  TEXT        NOT NULL,
-            rail_ref                TEXT        NOT NULL,
-            tx_hash_mint            TEXT,
-            tx_hash_settle          TEXT,
-            tx_hash_redeem          TEXT,
-            tx_hash_proceeds        TEXT,
-            receipt_nft_token_id    TEXT
+        IF OBJECT_ID(N'dbo.payment_mirror_tranches', 'U') IS NULL
+        CREATE TABLE dbo.payment_mirror_tranches (
+            uetr                    nvarchar(450)   NOT NULL PRIMARY KEY,
+            customer_kore_id        nvarchar(450)   NOT NULL,
+            asset                   nvarchar(100)   NOT NULL,
+            recipient               nvarchar(500)   NOT NULL,
+            destination_vault       nvarchar(500)   NOT NULL,
+            minted_amount           decimal(38,8)   NOT NULL,
+            outstanding             decimal(38,8)   NOT NULL,
+            fiat_redeemed           decimal(38,8)   NOT NULL,
+            proceeds_captured       decimal(38,8)   NOT NULL,
+            minted_at               datetimeoffset  NOT NULL,
+            settled_at              datetimeoffset  NULL,
+            status                  nvarchar(50)    NOT NULL,
+            rail_ref                nvarchar(200)   NOT NULL,
+            tx_hash_mint            nvarchar(200)   NULL,
+            tx_hash_settle          nvarchar(200)   NULL,
+            tx_hash_redeem          nvarchar(200)   NULL,
+            tx_hash_proceeds        nvarchar(200)   NULL,
+            receipt_nft_token_id    nvarchar(200)   NULL
         );
-        CREATE INDEX IF NOT EXISTS idx_payment_mirror_tranches_status ON payment_mirror_tranches (status);
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes
+                       WHERE name = N'IX_payment_mirror_tranches_status'
+                         AND object_id = OBJECT_ID(N'dbo.payment_mirror_tranches'))
+            CREATE INDEX IX_payment_mirror_tranches_status
+                ON dbo.payment_mirror_tranches (status);
     ";
 
-    public PostgresTrancheRepository(string connectionString)
+    public PostgresTrancheRepository()
     {
-        _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+        _connectionString = KoreDb.ResolveConnectionString(null, "MirrorDb")
+            ?? throw new InvalidOperationException(
+                "SQL Server connection string is not configured; PaymentMirror refuses to start (fail-closed).");
         EnsureSchemaAsync().GetAwaiter().GetResult();
     }
 
     private async Task EnsureSchemaAsync()
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.Create(_connectionString);
         await conn.OpenAsync();
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = CreateTableSql;
@@ -54,62 +62,65 @@ public sealed class PostgresTrancheRepository : ITrancheRepository
 
     public async Task UpsertAsync(Tranche tranche, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.Create(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
-            INSERT INTO payment_mirror_tranches
-                (uetr, customer_kore_id, asset, recipient, destination_vault,
-                 minted_amount, outstanding, fiat_redeemed, proceeds_captured,
-                 minted_at, settled_at, status, rail_ref,
-                 tx_hash_mint, tx_hash_settle, tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id)
-            VALUES
-                (@uetr, @customerKoreId, @asset, @recipient, @destinationVault,
-                 @mintedAmount, @outstanding, @fiatRedeemed, @proceedsCaptured,
-                 @mintedAt, @settledAt, @status, @railRef,
-                 @txHashMint, @txHashSettle, @txHashRedeem, @txHashProceeds, @receiptNftTokenId)
-            ON CONFLICT (uetr) DO UPDATE SET
-                customer_kore_id        = EXCLUDED.customer_kore_id,
-                asset                   = EXCLUDED.asset,
-                recipient               = EXCLUDED.recipient,
-                destination_vault       = EXCLUDED.destination_vault,
-                minted_amount           = EXCLUDED.minted_amount,
-                outstanding             = EXCLUDED.outstanding,
-                fiat_redeemed           = EXCLUDED.fiat_redeemed,
-                proceeds_captured       = EXCLUDED.proceeds_captured,
-                minted_at               = EXCLUDED.minted_at,
-                settled_at              = EXCLUDED.settled_at,
-                status                  = EXCLUDED.status,
-                rail_ref                = EXCLUDED.rail_ref,
-                tx_hash_mint            = EXCLUDED.tx_hash_mint,
-                tx_hash_settle          = EXCLUDED.tx_hash_settle,
-                tx_hash_redeem          = EXCLUDED.tx_hash_redeem,
-                tx_hash_proceeds        = EXCLUDED.tx_hash_proceeds,
-                receipt_nft_token_id    = EXCLUDED.receipt_nft_token_id";
-        cmd.Parameters.AddWithValue("uetr", tranche.Uetr);
-        cmd.Parameters.AddWithValue("customerKoreId", tranche.CustomerKoreId);
-        cmd.Parameters.AddWithValue("asset", tranche.Asset);
-        cmd.Parameters.AddWithValue("recipient", tranche.Recipient);
-        cmd.Parameters.AddWithValue("destinationVault", tranche.DestinationVault);
-        cmd.Parameters.AddWithValue("mintedAmount", tranche.MintedAmount);
-        cmd.Parameters.AddWithValue("outstanding", tranche.Outstanding);
-        cmd.Parameters.AddWithValue("fiatRedeemed", tranche.FiatRedeemed);
-        cmd.Parameters.AddWithValue("proceedsCaptured", tranche.ProceedsCaptured);
-        cmd.Parameters.AddWithValue("mintedAt", tranche.MintedAt);
-        cmd.Parameters.AddWithValue("settledAt", (object?)tranche.SettledAt ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("status", tranche.Status.ToString());
-        cmd.Parameters.AddWithValue("railRef", tranche.RailRef);
-        cmd.Parameters.AddWithValue("txHashMint", (object?)tranche.TxHashMint ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("txHashSettle", (object?)tranche.TxHashSettle ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("txHashRedeem", (object?)tranche.TxHashRedeem ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("txHashProceeds", (object?)tranche.TxHashProceeds ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("receiptNftTokenId", (object?)tranche.ReceiptNftTokenId ?? DBNull.Value);
+            IF EXISTS (SELECT 1 FROM dbo.payment_mirror_tranches WITH (UPDLOCK, HOLDLOCK) WHERE uetr = @uetr)
+                UPDATE dbo.payment_mirror_tranches SET
+                    customer_kore_id        = @customerKoreId,
+                    asset                   = @asset,
+                    recipient               = @recipient,
+                    destination_vault       = @destinationVault,
+                    minted_amount           = @mintedAmount,
+                    outstanding             = @outstanding,
+                    fiat_redeemed           = @fiatRedeemed,
+                    proceeds_captured       = @proceedsCaptured,
+                    minted_at               = @mintedAt,
+                    settled_at              = @settledAt,
+                    status                  = @status,
+                    rail_ref                = @railRef,
+                    tx_hash_mint            = @txHashMint,
+                    tx_hash_settle          = @txHashSettle,
+                    tx_hash_redeem          = @txHashRedeem,
+                    tx_hash_proceeds        = @txHashProceeds,
+                    receipt_nft_token_id    = @receiptNftTokenId
+                WHERE uetr = @uetr;
+            ELSE
+                INSERT INTO dbo.payment_mirror_tranches
+                    (uetr, customer_kore_id, asset, recipient, destination_vault,
+                     minted_amount, outstanding, fiat_redeemed, proceeds_captured,
+                     minted_at, settled_at, status, rail_ref,
+                     tx_hash_mint, tx_hash_settle, tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id)
+                VALUES
+                    (@uetr, @customerKoreId, @asset, @recipient, @destinationVault,
+                     @mintedAmount, @outstanding, @fiatRedeemed, @proceedsCaptured,
+                     @mintedAt, @settledAt, @status, @railRef,
+                     @txHashMint, @txHashSettle, @txHashRedeem, @txHashProceeds, @receiptNftTokenId);";
+        cmd.AddParam("uetr", tranche.Uetr);
+        cmd.AddParam("customerKoreId", tranche.CustomerKoreId);
+        cmd.AddParam("asset", tranche.Asset);
+        cmd.AddParam("recipient", tranche.Recipient);
+        cmd.AddParam("destinationVault", tranche.DestinationVault);
+        cmd.AddParam("mintedAmount", tranche.MintedAmount);
+        cmd.AddParam("outstanding", tranche.Outstanding);
+        cmd.AddParam("fiatRedeemed", tranche.FiatRedeemed);
+        cmd.AddParam("proceedsCaptured", tranche.ProceedsCaptured);
+        cmd.AddParam("mintedAt", tranche.MintedAt);
+        cmd.AddParam("settledAt", (object?)tranche.SettledAt ?? DBNull.Value);
+        cmd.AddParam("status", tranche.Status.ToString());
+        cmd.AddParam("railRef", tranche.RailRef);
+        cmd.AddParam("txHashMint", (object?)tranche.TxHashMint ?? DBNull.Value);
+        cmd.AddParam("txHashSettle", (object?)tranche.TxHashSettle ?? DBNull.Value);
+        cmd.AddParam("txHashRedeem", (object?)tranche.TxHashRedeem ?? DBNull.Value);
+        cmd.AddParam("txHashProceeds", (object?)tranche.TxHashProceeds ?? DBNull.Value);
+        cmd.AddParam("receiptNftTokenId", (object?)tranche.ReceiptNftTokenId ?? DBNull.Value);
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
     public async Task<Tranche?> GetAsync(string uetr, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.Create(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
@@ -117,8 +128,8 @@ public sealed class PostgresTrancheRepository : ITrancheRepository
                    minted_amount, outstanding, fiat_redeemed, proceeds_captured,
                    minted_at, settled_at, status, rail_ref,
                    tx_hash_mint, tx_hash_settle, tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id
-            FROM payment_mirror_tranches WHERE uetr = @uetr";
-        cmd.Parameters.AddWithValue("uetr", uetr);
+            FROM dbo.payment_mirror_tranches WHERE uetr = @uetr";
+        cmd.AddParam("uetr", uetr);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct)) return null;
         return MapRow(reader);
@@ -126,32 +137,29 @@ public sealed class PostgresTrancheRepository : ITrancheRepository
 
     public async Task<IReadOnlyList<Tranche>> ListAsync(TrancheStatus? status, int limit, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.Create(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
+        var sql = @"
+            SELECT TOP (@limit) uetr, customer_kore_id, asset, recipient, destination_vault,
+                   minted_amount, outstanding, fiat_redeemed, proceeds_captured,
+                   minted_at, settled_at, status, rail_ref,
+                   tx_hash_mint, tx_hash_settle, tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id
+            FROM dbo.payment_mirror_tranches";
         if (status.HasValue)
         {
-            cmd.CommandText = @"
-                SELECT uetr, customer_kore_id, asset, recipient, destination_vault,
-                       minted_amount, outstanding, fiat_redeemed, proceeds_captured,
-                       minted_at, settled_at, status, rail_ref,
-                       tx_hash_mint, tx_hash_settle, tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id
-                FROM payment_mirror_tranches
+            sql += @"
                 WHERE status = @status
-                ORDER BY minted_at DESC LIMIT @limit";
-            cmd.Parameters.AddWithValue("status", status.Value.ToString());
+                ORDER BY minted_at DESC";
+            cmd.AddParam("status", status.Value.ToString());
         }
         else
         {
-            cmd.CommandText = @"
-                SELECT uetr, customer_kore_id, asset, recipient, destination_vault,
-                       minted_amount, outstanding, fiat_redeemed, proceeds_captured,
-                       minted_at, settled_at, status, rail_ref,
-                       tx_hash_mint, tx_hash_settle, tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id
-                FROM payment_mirror_tranches
-                ORDER BY minted_at DESC LIMIT @limit";
+            sql += @"
+                ORDER BY minted_at DESC";
         }
-        cmd.Parameters.AddWithValue("limit", limit);
+        cmd.CommandText = sql;
+        cmd.AddParam("limit", limit);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         var result = new List<Tranche>();
         while (await reader.ReadAsync(ct))
@@ -159,7 +167,7 @@ public sealed class PostgresTrancheRepository : ITrancheRepository
         return result;
     }
 
-    private static Tranche MapRow(NpgsqlDataReader r) => new(
+    private static Tranche MapRow(DbDataReader r) => new(
         Uetr: r.GetString(0),
         CustomerKoreId: r.GetString(1),
         Asset: r.GetString(2),
