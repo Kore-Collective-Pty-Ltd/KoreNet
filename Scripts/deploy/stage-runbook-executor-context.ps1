@@ -189,7 +189,7 @@ $scriptFiles = @(
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
     "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
     "Scripts/rb_koreoracle_repair_001.py",
-    "Scripts/rb_ledgergraph_postgres_001.py",
+    "Scripts/rb_ledgergraph_mssql_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/execute_pnr_golive_arm_20260612.py",
