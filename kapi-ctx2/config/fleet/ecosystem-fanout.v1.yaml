@@ -1,0 +1,151 @@
+schema: korenet.ecosystem-fanout/v1
+mode: SHADOW
+status: configured
+executionAuthority: none
+financialAuthority: false
+autonomousArming: false
+references:
+  serviceInventory: config/fleet/service-inventory.option3.yaml
+  meshTopology: config/fleet/quantum-sovereign-mesh-topology.option3.yaml
+  communicationFabric: config/fleet/communication-fabric.v777.yaml
+  apimCatalog: config/fleet/apim-api-catalog.v1.json
+  logicAppInventory: config/fleet/logic-app-inventory.v1.json
+  eventSchema: config/fleet/eventbus-message-schema.v1.json
+messageContract:
+  required: [correlationId, causationId, timestampUtc, eventType, source]
+  delivery: at-least-once
+  deduplicationKey: [correlationId, eventType, partitionKey]
+  retrySafe: true
+  deadLetterCompatible: true
+  errors:
+    eventBus: korenet-infrastructure-errors
+    teamsAlert: required
+validation:
+  repeatPasses: 5
+  failClosed: true
+  requiredTransportsPerTrunk: 2
+  activationMeaning: discoverable-and-monitored
+  armingMeaning: forbidden-without-signed-runbook-and-pnr
+trunks:
+  - id: pipelines
+    class: orchestration
+    targets: [globalpipelines, pipeline-project, runbook-executor]
+    transports: [servicebus, eventgrid, mcp]
+  - id: cards
+    class: domain
+    targets: [koreone, cards, kcm2]
+    transports: [https, servicebus, signalr]
+  - id: blockchain
+    class: domain
+    targets: [korechain, explorer, smartcontracts, atomicswap, stablecoin]
+    transports: [grpc, https, eventhub]
+  - id: gateways
+    class: gateway
+    targets: [sovereign-gateway, eternal-gateway, fastpass, korebridge, korerouter]
+    transports: [https, grpc, servicebus]
+  - id: master-control-planes
+    class: control-plane
+    targets: [benjii-prime, control-plane, pnr, gbcc, kors, sentinel, watchdog]
+    transports: [mcp, servicebus, signalr]
+  - id: orchestrators
+    class: orchestration
+    targets: [kore-orchestrator, orchestration-service, runbook-executor, benjii-prime]
+    transports: [grpc, mcp, servicebus]
+  - id: fleet
+    class: fleet
+    targets: [all-fleet-agents, koremesh, quantum-satellite-mesh, vectormesh, globalmesh]
+    transports: [mcp, servicebus, signalr]
+  - id: crm
+    class: domain
+    targets: [crm, graph, pipeline-project]
+    transports: [https, graph, servicebus]
+  - id: ncd
+    class: domain
+    targets: [ncd, koreid, pipeline-project]
+    transports: [https, servicebus, eventgrid]
+  - id: treasury
+    class: domain
+    targets: [treasury, koreoracle, liquidity-engine]
+    transports: [mcp, https, servicebus]
+  - id: compliance
+    class: control
+    targets: [event-compliance-monitor, gbcc, sanctions, aml, kyc]
+    transports: [servicebus, eventhub, graph]
+  - id: security
+    class: control
+    targets: [sentinel, quest-security, watchdog, zero-trust]
+    transports: [servicebus, eventgrid, graph]
+  - id: fabric
+    class: data
+    targets: [fabric-proxy-mcp, microsoft-fabric, onelake, warehouse, lakehouse]
+    transports: [mcp, https, eventhub]
+  - id: apim
+    class: gateway
+    targets: [korenet-unified-v1, korenet-fastapi, korenet-open-banking, korenet-v13]
+    transports: [https, servicebus, applicationinsights]
+  - id: payroll-readiness
+    class: domain
+    targets: [kcm1, kcm2]
+    transports: [https, servicebus, graph]
+  - id: logic-apps
+    class: orchestration
+    targets:
+      - Dev/Swift
+      - KoreNet/treasury-genesis-enforcer
+      - korenetprod/la-ncd-issuance-orchestrator
+      - korenetprod/treasury-transfer-orchestrator
+      - korenetprod/korenet-genesis-execute
+      - korenetprod/treasury-genesis-enforcer
+    transports: [https, eventgrid, servicebus]
+  - id: portals-dashboards
+    class: experience
+    targets: [ncd, crm, admin, superadmin, kcm1, kcm2, onekore, cards, banking, sentinel, governance, compliance, treasury, settlements, vaults, exchange, dex]
+    transports: [https, signalr, graph]
+  - id: global-audit
+    class: evidence
+    targets: [apex-elite, omegafinal, scribe, korechain, applicationinsights]
+    transports: [servicebus, eventhub, graph]
+sovereignProfiles:
+  - master-quantum-apex-elite-sovereign
+  - omega777
+  - omegafinal
+  - omegaprime
+  - primeval-grandmaster
+  - passport
+  - symbolic
+  - universal
+  - omniversal
+  - totality
+  - imax
+  - omnivision
+  - onekore
+  - korehq
+  - novision
+  - eternal-supreme-satoshi
+  - korenation
+  - world-expert
+  - enterprise
+  - ultra
+  - celestial
+  - transcendental
+  - infinity-prime
+  - omegaprime
+fanout:
+  stages:
+    - discover
+    - validate
+    - correlate
+    - publish-shadow-event
+    - monitor-acknowledgement
+  controlPlanes: [benjii-prime, control-plane, pnr, gbcc, kors, sentinel, watchdog]
+  topics:
+    domain: sentinel-events
+    graph: korenet-graph-events
+    compliance: korenet-compliance-errors
+    infrastructure: korenet-infrastructure-errors
+  monitoring: [watchdog, autoheal, applicationinsights, prometheus, grafana]
+  activation:
+    configured: true
+    runtimeStateChange: false
+    runbookRequired: true
+    pnrRequired: true

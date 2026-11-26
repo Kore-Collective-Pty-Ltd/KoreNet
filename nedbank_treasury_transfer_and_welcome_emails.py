@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Nedbank Treasury-to-Treasury Transfer and JPM/Citibank Welcome Emails
 ----------------------------------------------------------------------
@@ -257,7 +260,7 @@ def add_dynamics_release_note(transfer_result: Dict) -> Dict:
         "beneficiary_account": BENEFICIARY["account_number"],
         "amount": TRANSFER_AMOUNT,
         "currency": TRANSFER_CURRENCY,
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "note_text": f"Treasury to Treasury T+0 transfer of {TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f} released to beneficiary ledger. Beneficiary: {BENEFICIARY['account_holder']}, Account: {BENEFICIARY['account_number']}, Bank: {BENEFICIARY['bank_name']}. MT910 credit confirmation generated and forced.",
         "created_by": "KoreNet Ops",
         "approved_by": "Bryan Wayne Maiden",
@@ -378,7 +381,7 @@ class TreasuryTransferOrchestrator:
         logger.info("[STEP 4] Executing T+0 settlement...")
         settlement_result = {
             "settlement_id": f"SETT-{uuid.uuid4().hex[:12].upper()}",
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
             "settlement_rail": "SARB_RTGS",
             "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -402,7 +405,7 @@ class TreasuryTransferOrchestrator:
             "routing": routing_result,
             "escrow": escrow_result,
             "settlement": settlement_result,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -782,7 +785,7 @@ def main():
     results["operations"].append(
         {
             "type": "TREASURY_TRANSFER",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "kore_id": transfer_result["kore_id"],
         }
     )

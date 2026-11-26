@@ -1,0 +1,70 @@
+runbookId: RB-MCP-VERIFICATION-ROLLOUT-001
+title: Verification MCP Scoped Immutable Image Rollout
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-VERIFICATION-ROLLOUT-001"
+contract:
+  imageOnly: true
+  existingDeploymentRequired: true
+  movesMoney: false
+  modifiesRbac: false
+  modifiesCredentials: false
+  modifiesReplicaCount: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+target:
+  context: akskoreneet
+  namespace: korenet-copilot
+  deployment: mcp-verification
+  container: mcp-verification
+  imageRepository: korenetsacr.azurecr.io/mcp/verification
+requiredParameters:
+  - image
+  - rollbackImage
+  - sourceCommit
+  - expectedUid
+  - expectedSpecSha256
+  - rollbackOnFailure
+  - executionIntentObject
+optionalParameters:
+  - execute
+executionIntent:
+  runbookId: RB-MCP-VERIFICATION-ROLLOUT-001
+  requestedAction: ROLLOUT_MCP_VERIFICATION
+  verificationOnly: false
+  movesMoney: false
+verification:
+  - baselineUidAndCanonicalSpecSha256
+  - allActivePodsOwnedThroughDeploymentReplicaSets
+  - exactReadyReplicaAndUpdatedReplicaCounts
+  - rollbackImageAttestedByEveryOwnedPod
+  - readinessStatusReadyAndServiceMcpVerificationServer
+  - serverSideDryRun
+  - compareAndSwapUidAndEntireSpec
+  - exactPostRolloutSpec
+  - targetImageAttestedByEveryOwnedPod
+rollback:
+  strategy: compare-and-swap-image-restoration
+  image: rollbackImage
+  rejectUnrelatedSpecChanges: true
+  verifyAllOwnedPodDigests: true
+  verifyReadiness: true
+  report: [NOT_ATTEMPTED, VERIFIED, FAILED, REFUSED_DRIFT]
+prerequisites:
+  - Executor image containing this registration and handler must be promoted separately.
+  - Existing executor identity must have authorized get/list of deployment, replicasets and pods, and patch of this deployment only.
+  - The fixed kubectl context must resolve to the approved cluster.
+  - Both digests must exist in ACR; target provenance, sourceCommit, scan and full correlated MCP smoke evidence must be reviewed before approval.
+limitations:
+  - Handler checks sourceCommit syntax, not registry provenance; source and image evidence are mandatory operator review prerequisites.
+  - Public readyz verifies suite availability only, not complete MCP functionality or downstream integration.
+  - Exact runtime digest comparison requires approved platform-manifest digests; image-index aliases are not silently accepted.
+  - A mutable baseline template can be restored to its attested immutable rollback digest.
+  - No live registration, RBAC change, image publication or deployment is performed by this file.
+implementation:
+  executionPath: in-process-exact-target-rollout
+  module: Tools/runbook-executor/src/verificationMcpRolloutRunbook.ts

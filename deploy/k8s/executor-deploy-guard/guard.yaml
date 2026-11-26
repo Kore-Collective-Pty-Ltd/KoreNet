@@ -60,6 +60,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: executor-deploy-guard
   namespace: korenet-copilot
   labels:
@@ -145,3 +148,17 @@ webhooks:
         namespace: korenet-copilot
         path: /validate
         port: 443
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: executor-deploy-guard-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: executor-deploy-guard

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 import requests
 import json
 import time
@@ -134,7 +137,7 @@ def main():
 
     print("\n📊 ABN AMRO Operations Final Summary:")
     print("=" * 80)
-    print(f"   Vault Creation: SUCCESS")
+    print(f"   Vault Creation: NOT_EVIDENCED")
     print(f"   Vault ID: {vault_result['vaultId']}")
     print(f"   Vault Amount: 1,000,000,000 EUR")
     print(f"   Vault Type: Kore Collective Institutional")
@@ -145,13 +148,13 @@ def main():
     print(f"   Insurance: Callable insurance wrapper included")
     print(f"   Surety Bonds: Sovereign surety bonds issued to custodian")
     print("")
-    print(f"   Payment Execution: SUCCESS")
+    print(f"   Payment Execution: NOT_EVIDENCED")
     print(f"   Payment ID: {payment_result['paymentId']}")
     print(f"   Transaction ID: {payment_result['transactionId']}")
     print(f"   Payment Amount: 10,000,000 EUR")
     print(f"   Beneficiary: EM SWART")
     print(f"   IBAN: NL71ABNA0136213278")
-    print(f"   Status: EXECUTED")
+    print(f"   Status: UNVERIFIED")
     print(f"   Routing: SEPA Network via ABN AMRO")
     print("")
     print(f"   Audit Trail: COMPLETE")
@@ -175,8 +178,8 @@ def main():
     print(f"   EM SWART Payment ID: {payment_result['paymentId']}")
     print(f"   Vault Manager: kore-collective-abn-amro@korenet.vip")
     print(f"   Total Operations: 2 (Vault Creation + Payment Execution)")
-    print(f"   Status: COMPLETED")
-    print(f"   Compliance Status: FULLY COMPLIANT")
+    print(f"   Status: NOT_EVIDENCED")
+    print(f"   Compliance Status: FULLY UNVERIFIED")
 
     return vault_result, payment_result
 

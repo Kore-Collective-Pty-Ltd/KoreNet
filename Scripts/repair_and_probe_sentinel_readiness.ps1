@@ -3,12 +3,34 @@ param(
     [string]$Namespace = 'default',
     [string]$ApiBaseUrl = 'https://api.korenet.cloud',
     [string]$GovernanceProbeKey = 'sovereign-fleet-readiness',
-    [switch]$SkipRollout
+    [switch]$SkipRollout,
+    # Owner directive (SCRIPTS remediation): every scale-to-zero below requires
+    # an authenticated human instruction artifact at
+    # config/scale-control/instructions/<InstructionId>.json covering each
+    # deployment it drains.
+    [string]$InstructionId = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $Root
+
+. (Join-Path $PSScriptRoot 'lib/ScaleInstructionGate.ps1')
+$script:ScaleInstruction = $null
+
+function Assert-ScaleDownInstruction {
+    param([string]$Deployment)
+    if ($null -eq $script:ScaleInstruction) {
+        if ([string]::IsNullOrWhiteSpace($InstructionId)) {
+            throw "Scale-down of deployment/$Deployment requires -InstructionId " +
+                  'referencing config/scale-control/instructions/<id>.json'
+        }
+        $script:ScaleInstruction = Get-ScaleInstruction -InstructionId $InstructionId -RepoRoot $Root
+    }
+    Assert-ScaleInstructionTarget -Instruction $script:ScaleInstruction `
+        -Kind 'deployment' -Namespace $Namespace -Name $Deployment -Replicas 0 `
+        -ErrorAction Stop
+}
 
 function Invoke-KubectlPatch {
     param([string]$Kind, [string]$Name, [string]$PatchFile, [string]$Ns = $Namespace)
@@ -35,6 +57,7 @@ kubectl apply -f (Join-Path $Root 'deploy/k8s/api/korenet-api-dotnet-externalnam
 
 foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor', 'korenet-sentinel-enforce')) {
     if (kubectl get deployment $deploy -n $Namespace 2>$null) {
+        Assert-ScaleDownInstruction -Deployment $deploy
         kubectl scale deployment/$deploy -n $Namespace --replicas=0 | Out-Null
     }
 }
@@ -46,6 +69,7 @@ foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor')) {
         Invoke-KubectlPatch deployment $deploy (Join-Path $Root "_cluster_patches/$patch")
 foreach ($deploy in @('sentinel-omniview', 'sentinel-live-monitor', 'korenet-sentinel-enforce')) {
     if (kubectl get deployment $deploy -n $Namespace 2>$null) {
+        Assert-ScaleDownInstruction -Deployment $deploy
         kubectl scale deployment/$deploy -n $Namespace --replicas=0 | Out-Null
     }
 }
@@ -103,6 +127,7 @@ Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_
 Invoke-KubectlPatch service korenet-sentinel-enforce (Join-Path $Root '_cluster_patches/sentinel-enforce-service-grpc-port.json')
 & (Join-Path $Root 'deploy/k8s/sentinel/Sync-SentinelEnforceBridge.ps1')
 if (kubectl get deployment korenet-sentinel-enforce -n $Namespace 2>$null) {
+    Assert-ScaleDownInstruction -Deployment 'korenet-sentinel-enforce'
     kubectl scale deployment/korenet-sentinel-enforce -n $Namespace --replicas=0 | Out-Null
 }
 Start-Sleep -Seconds 5

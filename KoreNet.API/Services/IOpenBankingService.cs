@@ -1,5 +1,5 @@
 using KoreNet.API.Models;
-using KoreNet.API.Models.OpenBanking;
+using Fabric.Data.Data.Models;
 
 namespace KoreNet.API.Services
 {

@@ -1,0 +1,28 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# Nostro substitution T+0 — Investec nostro 50023258486 -> Fred Hawman 10012696544 — R3,000
+# Owner instruction 2026-10-12: substitute funds from our nostro in for settlement
+# so Fred's account is topped back up T+0 after the PayShap debit
+# (paired leg: rb-payshap-investec-hawman-bwmaiden-001.spec.yaml)
+
+runbookId: RB-INVESTEC-HAWMAN-NOSTRO-TOPUP-3000-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-HAWMAN-NOSTRO-TOPUP-3000-001"
+
+payment:
+  amount: "3000"
+  currency: ZAR
+  rail: INTRA_BANK_BOOK_TRANSFER   # same-bank — settles instantly at Investec
+  reference: "KORENET-NOSTRO-TOPUP-3000-HAWMAN-T0"
+  sourceVault: kcsa_vault
+  sourceBank: "First National Bank nostro held at Investec (KoreNet treasury)"
+  sourceBic: IVESZAJJ              # account venue — Investec holds the account
+  sourceAccount: "50023258486"     # nostro — pairing PAIR-KCSA-INVESTEC-NOSTRO-58486
+
+beneficiary:
+  beneficiaryId: BEN-IVES-10012696544   # Fred Hawman, Investec 10012696544, branch 580105
+
+notes: >
+  Nostro substitution leg. Same-bank book transfer inside Investec —
+  settles instantly on placement, restoring Fred's balance T+0 after the
+  paired R3,000 PayShap debit to BW Maiden FNB. Ownership provenance per
+  _bank_accounts_investec.yaml: account 50023258486 is an FNB nostro held
+  AT Investec (owningInstitution FIRNZAJJ; holding venue IVESZAJJ).

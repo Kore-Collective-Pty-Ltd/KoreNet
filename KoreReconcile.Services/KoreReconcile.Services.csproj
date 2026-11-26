@@ -27,6 +27,7 @@
     <ProjectReference Include="../KoreReconcile.Core/KoreReconcile.Core.csproj" />
     <ProjectReference Include="../KoreReconcile.Data/KoreReconcile.Data.csproj" />
     <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="Protos/*.proto" GrpcServices="Server" />

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Post-Settlement Monitoring - Emirates NBD 450K AED to AL KHALEEJ AL ARABIA LLC
 ===============================================================================
@@ -88,16 +91,16 @@ class EmiratesNBDPostSettlementMonitor:
             "transferId": self.transfer_details["koreId"],
             "uetr": self.transfer_details["uetr"],
             "settlementStatus": {
-                "coreStatus": "SETTLED",
-                "koreStatus": "VERIFIED",
+                "coreStatus": "UNCONFIRMED",
+                "koreStatus": "UNVERIFIED",
                 "enbdStatus": "PROCESSED",
                 "swiftStatus": "ACKNOWLEDGED",
-                "cbuaeStatus": "COMPLIANT"
+                "cbuaeStatus": "UNVERIFIED"
             },
             "ledgerProgression": {
-                "coreLedger": ["PENDING", "POSTED", "SETTLED"],
-                "koreLedger": ["SYNCED", "ANCHORED", "VERIFIED"],
-                "currentState": "VERIFIED"
+                "coreLedger": ["PENDING", "NOT_POSTED", "UNCONFIRMED"],
+                "koreLedger": ["SYNCED", "ANCHORED", "UNVERIFIED"],
+                "currentState": "UNVERIFIED"
             },
             "settlementConfirmation": {
                 "settlementDate": "2026-01-02",
@@ -120,7 +123,7 @@ class EmiratesNBDPostSettlementMonitor:
                 }
             },
             "verificationHash": self.generate_verification_hash(
-                f"{self.transfer_details['koreId']}:{self.transfer_details['uetr']}:SETTLED"
+                f"{self.transfer_details['koreId']}:{self.transfer_details['uetr']}:UNCONFIRMED"
             )
         }
         
@@ -166,7 +169,7 @@ class EmiratesNBDPostSettlementMonitor:
                     "balance_after": 99550000.00,
                     "timestamp": "2026-01-02T13:50:00.924Z",
                     "reference": self.transfer_details["koreId"],
-                    "status": "POSTED"
+                    "status": "NOT_POSTED"
                 },
                 {
                     "sequence": 2,
@@ -181,7 +184,7 @@ class EmiratesNBDPostSettlementMonitor:
                     "balance_after": 450000.00,
                     "timestamp": "2026-01-02T13:50:02.256Z",
                     "reference": self.transfer_details["koreId"],
-                    "status": "POSTED"
+                    "status": "NOT_POSTED"
                 }
             ],
             "reconciliationStatus": "BALANCED",
@@ -212,7 +215,7 @@ class EmiratesNBDPostSettlementMonitor:
                     "system": "SWIFT gpi",
                     "operation": "STATUS_UPDATE",
                     "uetr": self.transfer_details["uetr"],
-                    "status": "ACSC",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "statusDescription": "AcceptedSettlementCompleted",
                     "timestamp": "2026-01-02T13:50:03.756Z"
                 }
@@ -222,10 +225,10 @@ class EmiratesNBDPostSettlementMonitor:
                 "ackTimestamp": "2026-01-02T13:50:03.756Z",
                 "ackReference": f"ACK-{uuid.uuid4().hex[:8].upper()}"
             },
-            "reconciliationStatus": "CONFIRMED",
+            "reconciliationStatus": "UNCONFIRMED",
             "verificationHash": self.generate_verification_hash(f"L4:{self.transfer_details['koreId']}")
         }
-        print(f"  Level 4 (SWIFT/Messaging): CONFIRMED - ACK received")
+        print(f"  Level 4 (SWIFT/Messaging): UNCONFIRMED - ACK received")
         
         # Level 5 - KoreNet Universal Ledger Layer
         traces["levels"]["level5"] = {
@@ -253,19 +256,19 @@ class EmiratesNBDPostSettlementMonitor:
                     "blockNumber": 19847560,
                     "network": "Ethereum Mainnet",
                     "timestamp": "2026-01-02T13:50:05.512Z",
-                    "status": "CONFIRMED"
+                    "status": "UNCONFIRMED"
                 }
             ],
             "ullBroadcast": {
                 "broadcastId": f"ULL-BC-{uuid.uuid4().hex[:8].upper()}",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "recipients": ["KORENET_MASTER", "COMPLIANCE_NODE", "AUDIT_NODE"],
                 "timestamp": "2026-01-02T13:50:06.256Z"
             },
-            "reconciliationStatus": "VERIFIED",
+            "reconciliationStatus": "UNVERIFIED",
             "verificationHash": self.generate_verification_hash(f"L5:{self.transfer_details['koreId']}")
         }
-        print(f"  Level 5 (KoreNet ULL): VERIFIED - Blockchain anchored")
+        print(f"  Level 5 (KoreNet ULL): UNVERIFIED - Blockchain anchored")
         
         self.monitoring_results["deepLedgerTraces"] = traces
         return traces
@@ -404,7 +407,7 @@ class EmiratesNBDPostSettlementMonitor:
                         "location": f"ENBD-Node-{level}A",
                         "status": "PASSED",
                         "timestamp": f"2026-01-02T13:50:{level + 2:02d}.{100 * level:03d}Z",
-                        "dataIntegrity": "VERIFIED"
+                        "dataIntegrity": "UNVERIFIED"
                     }
                 ],
                 "fundTracking": {
@@ -464,7 +467,7 @@ class EmiratesNBDPostSettlementMonitor:
                     "credit": 0.00,
                     "balance": 99550000.00,
                     "currency": "AED",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "valueDate": "2026-01-02"
                 }
             ],
@@ -516,7 +519,7 @@ class EmiratesNBDPostSettlementMonitor:
                     "credit": 450000.00,
                     "balance": 450000.00,
                     "currency": "AED",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "valueDate": "2026-01-02"
                 }
             ],
@@ -558,7 +561,7 @@ class EmiratesNBDPostSettlementMonitor:
             "transferId": self.transfer_details["koreId"],
             "uetr": self.transfer_details["uetr"],
             "amlScreening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "screeningDate": "2026-01-02T13:49:58Z",
                 "sanctionsCheck": "PASSED",
                 "pepCheck": "PASSED",
@@ -574,10 +577,10 @@ class EmiratesNBDPostSettlementMonitor:
                 "lastReviewDate": "2026-01-02"
             },
             "regulatoryCompliance": {
-                "cbuae": "COMPLIANT",
-                "fatfTravelRule": "COMPLIANT",
-                "uaeAmlLaw": "COMPLIANT",
-                "emiratesNbdPolicy": "COMPLIANT"
+                "cbuae": "UNVERIFIED",
+                "fatfTravelRule": "UNVERIFIED",
+                "uaeAmlLaw": "UNVERIFIED",
+                "emiratesNbdPolicy": "UNVERIFIED"
             },
             "complianceCertificate": {
                 "certificateId": f"CC-ENBD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -587,7 +590,7 @@ class EmiratesNBDPostSettlementMonitor:
                 "status": "VALID"
             },
             "verificationHash": self.generate_verification_hash(
-                f"COMP:{self.transfer_details['koreId']}:CLEARED"
+                f"COMP:{self.transfer_details['koreId']}:UNVERIFIED"
             )
         }
         
@@ -613,7 +616,7 @@ class EmiratesNBDPostSettlementMonitor:
             "timestamp": self.timestamp.isoformat(),
             "transferId": self.transfer_details["koreId"],
             "uetr": self.transfer_details["uetr"],
-            "broadcastStatus": "COMPLETED",
+            "broadcastStatus": "NOT_EVIDENCED",
             "recipients": [
                 {"node": "KORENET_MASTER", "status": "RECEIVED", "timestamp": "2026-01-02T13:50:06.256Z"},
                 {"node": "COMPLIANCE_NODE", "status": "RECEIVED", "timestamp": "2026-01-02T13:50:06.512Z"},
@@ -621,16 +624,16 @@ class EmiratesNBDPostSettlementMonitor:
                 {"node": "SETTLEMENT_NODE", "status": "RECEIVED", "timestamp": "2026-01-02T13:50:07.024Z"}
             ],
             "syncStatus": {
-                "masterVaultSync": "COMPLETED",
-                "balkSync": "COMPLETED",
-                "ledgerSync": "COMPLETED"
+                "masterVaultSync": "NOT_EVIDENCED",
+                "balkSync": "NOT_EVIDENCED",
+                "ledgerSync": "NOT_EVIDENCED"
             },
             "blockchainAnchor": {
                 "network": "Ethereum Mainnet",
                 "txHash": f"0x{hashlib.sha256(self.transfer_details['uetr'].encode()).hexdigest()}",
                 "blockNumber": 19847560,
                 "confirmations": 14,
-                "status": "CONFIRMED"
+                "status": "UNCONFIRMED"
             },
             "verificationHash": self.generate_verification_hash(
                 f"ULL:{self.transfer_details['koreId']}:BROADCAST"
@@ -675,7 +678,7 @@ class EmiratesNBDPostSettlementMonitor:
                 "beneficiaryName": "AL KHALEEJ AL ARABIA LLC"
             },
             "tracesSummary": {
-                "deepLedgerLevels": "3-5 VERIFIED",
+                "deepLedgerLevels": "3-5 UNVERIFIED",
                 "hummingbirdLevels": "1-6 NORMAL",
                 "sniffsniffLevels": "1-6 PASSED"
             },
@@ -829,7 +832,7 @@ class EmiratesNBDPostSettlementMonitor:
         
         return {
             "monitoringId": self.monitoring_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "overallHealth": self.monitoring_results["summary"]["overallStatus"],
             "pdfPath": pdf_path,
             "jsonPath": json_path

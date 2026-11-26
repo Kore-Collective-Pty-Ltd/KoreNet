@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.VaultPage"
+             x:DataType="viewmodel:VaultViewModel"
+             Title="Vaults">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+        
+        <VerticalStackLayout Grid.Row="0" Spacing="10" Padding="10">
+            <Label Text="Vault Management" FontSize="24" FontAttributes="Bold" />
+            <Button Text="Refresh Vaults" Command="{Binding RefreshVaultsCommand}" BackgroundColor="#0066CC" TextColor="White" />
+            <Button Text="Generate Statement" Command="{Binding GenerateVaultStatementCommand}" BackgroundColor="#00AA66" TextColor="White" IsEnabled="{Binding SelectedVault, Converter={StaticResource IsNotNullConverter}}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Vaults}" SelectionMode="Single" SelectedItem="{Binding SelectedVault}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:Vault">
+                    <Frame Padding="15" Margin="5" BackgroundColor="White">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                            <Label Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Status}" FontSize="12" />
+                            
+                            <Label Grid.Row="1" Grid.Column="0" Text="{Binding KoreId}" FontSize="12" TextColor="Gray" />
+                            
+                            <Label Grid.Row="2" Grid.Column="0" Text="{Binding Currency}" FontSize="14" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding Balance, StringFormat='{0:N2}'}" FontSize="18" FontAttributes="Bold" />
+                            
+                            <Label Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding CreatedAt, StringFormat='Created: {0:yyyy-MM-dd}'}" FontSize="12" TextColor="Gray" />
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+
+</ContentPage>

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Revolut LICK Integration Script
 ================================
@@ -1027,8 +1030,8 @@ class RevolutLickOperations:
         auth_data = [
             ["Primary Authority", "B.W. Maiden", "AUTHORIZED"],
             ["Secondary Authority", "General Benjii", "AUTHORIZED"],
-            ["System Authority", "KoreNet LICK System", "VERIFIED"],
-            ["Sovereign Authority", "Kore Society Sovereign DAO", "CONFIRMED"],
+            ["System Authority", "KoreNet LICK System", "UNVERIFIED"],
+            ["Sovereign Authority", "Kore Society Sovereign DAO", "UNCONFIRMED"],
         ]
 
         auth_table = Table(auth_data, colWidths=[2 * inch, 2 * inch, 2 * inch])

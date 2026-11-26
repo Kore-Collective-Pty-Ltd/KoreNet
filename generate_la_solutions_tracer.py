@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SWIFT MT103 Tracer Delivery Report Generator
 For LA Solutions LLC 999.98M EUR Settlement
@@ -426,7 +429,7 @@ class LASolutionsTracerGenerator:
             Paragraph("IMMUTABILITY VERIFICATION", self.styles["TracerSubsection"])
         )
         verification_status = (
-            "VERIFIED - References are cryptographically sealed and immutable"
+            "UNVERIFIED - References are cryptographically sealed and immutable"
         )
         story.append(
             Paragraph(f"Status: {verification_status}", self.styles["TracerBody"])
@@ -480,7 +483,7 @@ class LASolutionsTracerGenerator:
         codes_data = [
             ["MT103 ACK Code:", self.settlement_data["mt103_ack"]],
             ["MT910 CR Code:", self.settlement_data["mt910_cr"]],
-            ["Confirmation Status:", "CONFIRMED"],
+            ["Confirmation Status:", "UNCONFIRMED"],
             [
                 "Confirmation Timestamp:",
                 f"{self.settlement_data['settlement_date']} {self.settlement_data['settlement_time']}",
@@ -681,7 +684,7 @@ class LASolutionsTracerGenerator:
 
         story.append(Paragraph("DELIVERY STATUS", self.styles["TracerSubsection"]))
         delivery_data = [
-            ["Tracer Status:", "DELIVERED"],
+            ["Tracer Status:", "UNVERIFIED"],
             ["Delivery Timestamp:", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Delivery Method:", "SWIFT gpi / KoreNet Direct"],
             ["Delivery Confirmation:", f"DLV-{uuid.uuid4().hex[:12].upper()}"],
@@ -713,8 +716,8 @@ class LASolutionsTracerGenerator:
             ["Settlement Method:", "T+0 IMMEDIATE ESCROW"],
             ["Value Date:", self.settlement_data["settlement_date"]],
             ["Execution Time:", self.settlement_data["settlement_time"]],
-            ["Settlement Status:", "COMPLETED"],
-            ["Final Credit:", "CONFIRMED"],
+            ["Settlement Status:", "NOT_EVIDENCED"],
+            ["Final Credit:", "UNCONFIRMED"],
             ["Escrow ID:", self.settlement_data["escrow_id"]],
         ]
         table = self._create_data_table(settlement_data)

@@ -1,0 +1,179 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Persistence.SqlServer</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Persistence.SqlServer.Abstractions.BaseEntity">
+            <summary>
+            Tenant-scoped, audited aggregate base with domain-event accumulation.
+            Canonical SQL Server persistence base entity.
+            semantics so consumer entities port with only a namespace change.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Abstractions.AppendOnlyEntity">
+            <summary>Append-only ledger/audit entity base; mutation is rejected by AuditInterceptor.</summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Configuration.IdempotencyRecordConfiguration">
+            <summary>
+            SqlServer mapping for <see cref="T:KoreNet.Persistence.SqlServer.Abstractions.IdempotencyRecord"/>. Table/column names
+            remain snake_case for parity (the KRPT nonce store inserts into
+            payments_sa.idempotency_keys by name). datetime2 maps DateTime on SqlServer.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Configuration.OutboxMessageConfiguration">
+            <summary>
+            SqlServer mapping for <see cref="T:KoreNet.Persistence.SqlServer.Abstractions.OutboxMessage"/>. Physical names stay
+            snake_case (outbox_messages / tenant_id / ...) for schema parity with the
+            Postgres estate — the KRPT stores and consumer raw SQL address these names
+            verbatim. Dialect deltas vs the Postgres configuration: jsonb payload maps
+            to nvarchar(max) and the filtered unique index uses bracket-quoted T-SQL.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Conventions.SqlServerNamingConvention">
+             <summary>
+             SQL Server naming convention for the KoreNet MSSQL substrate.
+            
+             Physical object names intentionally remain snake_case — this is NOT a
+             Postgres-ism. The consolidated MSSQL schema keeps the same identifiers
+             (outbox_messages, idempotency_keys, tenant_id, ...) because (a) the KRPT
+             stores and consumer raw SQL address those names verbatim, and (b) parity of
+             physical names is what lets WS-07 retarget consumers without rewriting
+             SQL. The differences vs Postgres are handled elsewhere: nvarchar(max)
+             instead of jsonb, datetime2 instead of timestamptz, bracket-quoted index
+             filters, and schema-scoped __EFMigrationsHistory.
+             </summary>
+        </member>
+        <member name="M:KoreNet.Persistence.SqlServer.Conventions.SqlServerNamingConvention.ApplySqlServerNaming(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <summary>
+            Applies snake_case naming to tables, columns, keys, foreign keys and
+            indexes. Identical algorithm to the Postgres convention so generated
+            names are 1:1 with the existing estate.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Persistence.SqlServer.Conventions.SqlServerNamingConvention.ApplySnakeCaseNaming(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <summary>
+            Drop-in parity alias so consumers that call ApplySnakeCaseNaming()
+            retarget with a pure namespace change (WS-07). Semantics are identical
+            to <see cref="M:KoreNet.Persistence.SqlServer.Conventions.SqlServerNamingConvention.ApplySqlServerNaming(Microsoft.EntityFrameworkCore.ModelBuilder)"/>.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.DbMigratorHostedService`1">
+            <summary>
+            Provider-aware hosted migrator: applies pending EF Core migrations for
+            <typeparamref name="TContext"/> on a decoupled background task so a slow or
+            failing migration cannot contribute to an AggregateException that kills all
+            hosted services. Mirror of the Postgres DbMigratorHostedService — the EF
+            migrator is provider-agnostic once the context is configured.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Persistence.SqlServer.Extensions.ServiceCollectionExtensions.AddKoreNetSqlServer``1(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.String,System.String,System.Action{KoreNet.Persistence.SqlServer.SqlServerPersistenceOptions})">
+            <summary>
+            Registers a DbContext bound to SQL Server / Azure SQL with the KoreNet
+            cross-cutting substrate: tenant context, audit + domain-event + tenant
+            enforcement interceptors, retry and timeout policy.
+            Mirror of <c>AddKoreNetPostgres&lt;TContext&gt;</c> — same semantics,
+            Microsoft.EntityFrameworkCore.SqlServer provider.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Persistence.SqlServer.Extensions.ServiceCollectionExtensions.AddKoreNetSqlServerHealthCheck``1(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Registers <see cref="T:KoreNet.Persistence.SqlServer.SqlServerHealthCheck`1"/> under the given
+            name. Mirror of <c>AddKoreNetPostgresHealthCheck&lt;TContext&gt;</c>.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:KoreNet.Persistence.SqlServer.FinancialSchemaGuard" -->
+        <member name="T:KoreNet.Persistence.SqlServer.Interceptors.AuditInterceptor">
+            <summary>
+            Stamps audit fields (created/updated at+by), assigns the ambient tenant to
+            new tenant entities, and enforces append-only immutability. Mirror of the
+            Postgres AuditInterceptor — provider-agnostic by design.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Interceptors.IAuditableEntity">
+            <summary>
+            Setter-shaped audit contract for entities managed by
+            <see cref="T:KoreNet.Persistence.SqlServer.Interceptors.AuditStampingInterceptor"/>. Mirrors the root Postgres copy;
+            distinct from the read-only Abstractions.IAuditableEntity which
+            AuditInterceptor stamps via the change tracker.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Interceptors.AuditStampingInterceptor">
+            <summary>
+            Property-setter audit stamping interceptor (root Postgres copy parity).
+            Enforces append-only immutability by throwing on Modified/Deleted.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Interceptors.DomainEventInterceptor">
+            <summary>
+            Drains entity domain events into the outbox after a successful save so the
+            domain write and the outbox message commit atomically. Mirror of the
+            Postgres DomainEventInterceptor — provider-agnostic (EF-level).
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.Interceptors.TenantEnforcementInterceptor">
+            <summary>
+            Command-level tenant guard: warns when a read/write statement executes
+            without a tenant_id predicate. On SQL Server the discriminator column keeps
+            the snake_case name tenant_id, so the same substring check applies verbatim
+            to T-SQL command text (bracket quoting preserves the substring).
+            Mirror of the Postgres TenantEnforcementInterceptor.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.ITenantContext">
+            <summary>
+            Ambient tenant context consumed by <see cref="T:KoreNet.Persistence.SqlServer.SqlServerDbContextBase"/> when
+            applying the global tenant query filter. Mirrors the root
+            SQL Server persistence contract.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.ITenantScoped">
+            <summary>Marker for entities that carry a mandatory tenant discriminator.</summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.IAudited">
+            <summary>Setter-shaped audit contract for <c>AuditStampingInterceptor</c>.</summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.MultiTenancy.ITenantContextAccessor">
+            <summary>
+            Ambient tenant/actor accessor. Identical contract to the Postgres layer so
+            consumers and the AuditInterceptor retarget unchanged.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.PartitionMaintenanceService`1">
+             <summary>
+             SQL Server equivalent of the Postgres PartitionMaintenanceService.
+            
+             SQL Server has no declarative PARTITION OF: true sliding-window partitioning
+             requires a partition function + scheme designed per table, which is an
+             owner-level schema decision tracked under WO-2026-1004 WS-08. This
+             implementation preserves the same operational contract — a monthly shard
+             table named {table}_y{yyyy}_m{MM} is detected via sys.tables and, when
+             missing, created as a structural clone of the base table via
+             SELECT TOP (0) * INTO. Column shape is cloned; constraints, indexes and
+             partition schemes are intentionally NOT cloned — they are migration-owned.
+             </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.SqlServerDbContextBase">
+            <summary>
+            Base <see cref="T:Microsoft.EntityFrameworkCore.DbContext"/> for the MSSQL substrate. Applies the SqlServer
+            naming convention (physical names remain snake_case for schema parity with
+            the existing estate and the raw SQL used by the KRPT stores) and the global
+            tenant query filter for every <see cref="T:KoreNet.Persistence.SqlServer.ITenantScoped"/> entity.
+            SQL Server DbContext base for KoreNet persistence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.SqlServerHealthCheck`1">
+            <summary>
+            Connectivity health check for a <typeparamref name="TContext"/> bound to
+            SQL Server / Azure SQL. Mirror of PostgresHealthCheck&lt;TContext&gt;.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Persistence.SqlServer.SqlServerPersistenceOptions">
+            <summary>
+            Options for the MSSQL persistence substrate. Mirrors
+            SQL Server persistence options for the
+            Microsoft.EntityFrameworkCore.SqlServer provider.
+            </summary>
+        </member>
+    </members>
+</doc>

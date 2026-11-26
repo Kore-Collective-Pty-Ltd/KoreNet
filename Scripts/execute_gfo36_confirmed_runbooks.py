@@ -15,6 +15,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# W8-MEGA-2: durable per-leg idempotency + outcome decisions (canonical truth
+# model — services/shared/payment_truth.py). Each runbook leg is claimed on a
+# STABLE (payment_id, instruction_hash) BEFORE any delegated dispatch — the
+# fresh uetr/koreId/transactionId UUIDs minted inside the gfo777 legs are
+# volatile and deliberately excluded from the instruction hash. A prior
+# acknowledged leg is deduped (never re-dispatched); an indeterminate prior
+# fails closed — reconcile before any resubmission.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
 REPO = Path(__file__).resolve().parents[1]
 CORRELATION_ID = os.environ.get("CORRELATION_ID", "SOV-GFO36-KORE-COLLECTIVE-20260521")
 PREP_ROOT = REPO / "deployments/sovereign_evidence/payment_prep_GFO36_20260521"
@@ -57,6 +70,93 @@ RUNBOOKS = [
 ]
 
 REQUIRED_PHRASES = {r["runbookId"]: f"CONFIRM RUNBOOK EXECUTION: {r['runbookId']}" for r in RUNBOOKS}
+
+BATCH_ID = "GFO36-CONFIRMED-RUNBOOKS-BATCH"
+DECISION_SERVICE = "execute_gfo36_confirmed_runbooks"
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard() -> PaymentGuard:
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _finish_guard(payment_id: str, instruction: dict, outcome: str,
+                  detail: str = "") -> None:
+    try:
+        _get_payment_guard().finish(payment_id, instruction, outcome,
+                                    detail=detail)
+    except Exception:
+        pass
+
+
+def _leg_payment_id(spec: dict[str, Any]) -> str:
+    """Stable per-leg payment identity — survives reruns and fresh UUIDs."""
+    return f"{BATCH_ID}:{spec['key']}:{spec['runbookId']}"
+
+
+def _leg_params(spec: dict[str, Any]) -> dict[str, Any] | None:
+    """Prep parameters for gfo777 legs; None for script legs or on failure."""
+    if spec["mode"] != "gfo777":
+        return None
+    try:
+        return _load_params(spec["key"])
+    except Exception:
+        return None
+
+
+def _leg_instruction(spec: dict[str, Any],
+                     params: dict[str, Any] | None) -> dict[str, Any]:
+    """Stable instruction hash input — semantic payment identity only.
+
+    Amount/currency/beneficiary/reference/slug are config-derived and stable
+    across reruns; per-run UUIDs (uetr, koreId, transactionId) are excluded.
+    """
+    inst: dict[str, Any] = {
+        "batch": BATCH_ID,
+        "key": spec["key"],
+        "mode": spec["mode"],
+        "runbookId": spec["runbookId"],
+    }
+    if spec["mode"] == "gfo777":
+        inst["slug"] = spec.get("slug") or spec["key"]
+        if params:
+            ben = params.get("beneficiary") or {}
+            inst.update({
+                "amount": params.get("amount"),
+                "currency": params.get("currency"),
+                "reference": params.get("referenceLine"),
+                "beneficiary_name": ben.get("name"),
+                "beneficiary_account": ben.get("account"),
+                "beneficiary_routing": ben.get("routing"),
+                "beneficiary_swift": ben.get("swift"),
+            })
+        else:
+            inst["params"] = "unavailable"
+    else:
+        inst["script"] = spec["script"]
+    return inst
+
+
+def _record_leg_decision(spec: dict[str, Any], *, accepted: bool,
+                         evidence_ref: str = "",
+                         detail: str = "") -> None:
+    record_script_decision(
+        scope=f"gfo36-batch:{spec['key']}",
+        decision="accept_for_purpose" if accepted else "fail_closed",
+        rule_id="GFO36_BATCH_LEG_OUTCOME",
+        evidence_ref=evidence_ref,
+        next_authorised_action=(
+            "verify rail settlement / beneficiary posting evidence before "
+            "treating the leg as settled"
+            if accepted else
+            "reconcile the leg outcome recorded in the payment-idempotency "
+            "store before any resubmission" + (f" — {detail}" if detail else "")),
+        service=DECISION_SERVICE,
+    )
 
 
 def _log(event: str, **fields: Any) -> None:
@@ -277,9 +377,83 @@ def main() -> int:
             encoding="utf-8",
         )
 
+        # W8-MEGA-2: params preflight BEFORE claiming — a leg whose prep
+        # parameters are missing fails without consuming an idempotency claim
+        # (nothing was dispatched, so a later fixed rerun may proceed).
+        leg_params = _leg_params(spec)
+        if spec["mode"] == "gfo777" and leg_params is None:
+            _log("leg_params_unavailable", runbookId=rid)
+            results.append(
+                {
+                    "runbookId": rid,
+                    "status": "FAILED",
+                    "error": "prep parameters unavailable — refusing to claim/dispatch",
+                    "canonicalEvidenceClass": None,
+                }
+            )
+            failures += 1
+            continue
+
+        # W8-MEGA-2: durable idempotency claim on the STABLE leg identity —
+        # before ANY delegated dispatch (subprocess or in-process gfo777).
+        pid = _leg_payment_id(spec)
+        instruction = _leg_instruction(spec, leg_params)
+        try:
+            claim = _get_payment_guard().claim(
+                pid, instruction, channel=spec["mode"])
+        except Exception as exc:
+            _log("idempotency_guard_conflict", runbookId=rid,
+                 error=f"{type(exc).__name__}: {exc}")
+            results.append(
+                {
+                    "runbookId": rid,
+                    "status": "GUARD_CONFLICT",
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": ("same leg identity previously claimed with a "
+                                  "different instruction — fail closed, operator "
+                                  "reconciliation required"),
+                }
+            )
+            failures += 1
+            _record_leg_decision(spec, accepted=False,
+                                 detail="idempotency guard conflict")
+            continue
+        if claim.status == "duplicate":
+            _log("leg_deduped", runbookId=rid, detail=claim.detail)
+            results.append(
+                {
+                    "runbookId": rid,
+                    "status": "ALREADY_DISPATCHED",
+                    "detail": claim.detail,
+                    "canonicalEvidenceClass": None,
+                    "truthNote": ("leg already dispatched and acknowledged in a "
+                                  "prior run — not resubmitted (durable "
+                                  "idempotency store); verify the original "
+                                  "attempt's settlement evidence"),
+                }
+            )
+            continue
+        if claim.status == "indeterminate":
+            _log("leg_indeterminate", runbookId=rid, detail=claim.detail)
+            results.append(
+                {
+                    "runbookId": rid,
+                    "status": "INDETERMINATE",
+                    "error": claim.detail,
+                    "canonicalEvidenceClass": None,
+                    "truthNote": ("prior attempt outcome unknown — reconcile "
+                                  "the original dispatch, never auto-resubmit"),
+                }
+            )
+            failures += 1
+            _record_leg_decision(spec, accepted=False,
+                                 detail="prior attempt indeterminate")
+            continue
+
         try:
             if spec["mode"] == "gfo777":
-                params = _load_params(spec["key"])
+                params = leg_params
                 if spec["key"] == "mlg_wf_10m":
                     txn = _build_mlg_wf_txn(params)
                 else:
@@ -304,8 +478,19 @@ def main() -> int:
                         "koreId": txn["koreId"],
                         "finalStatus": summary.get("finalStatus"),
                         "totalOps": summary.get("totalOps"),
+                        "canonicalEvidenceClass": None,
+                        "truthNote": ("leg status derives from the delegated "
+                                      "gfo777 summary only — transport/dispatch "
+                                      "level, never settlement or "
+                                      "beneficiary-credit evidence"),
                     }
                 )
+                _finish_guard(pid, instruction, "acknowledged",
+                              detail=f"gfo777 finalStatus={summary.get('finalStatus')}")
+                _record_leg_decision(
+                    spec, accepted=True,
+                    evidence_ref=(f"gfo36:{spec['key']}:uetr:{txn.get('uetr')}"
+                                  f":koreid:{txn.get('koreId')}"))
                 if status != "COMPLETE":
                     failures += 1
             else:
@@ -316,23 +501,73 @@ def main() -> int:
                         "runbookId": rid,
                         "status": status,
                         "exitCode": script_result["exitCode"],
+                        "canonicalEvidenceClass": None,
+                        "truthNote": ("leg status derives from the delegated "
+                                      "subprocess exit code only — a zero exit "
+                                      "is dispatch-level evidence, never "
+                                      "settlement or beneficiary credit"),
                     }
                 )
-                if status != "COMPLETE":
+                if script_result["exitCode"] == 0:
+                    _finish_guard(pid, instruction, "acknowledged",
+                                  detail="subprocess exit 0")
+                    _record_leg_decision(
+                        spec, accepted=True,
+                        evidence_ref=(f"script-exit:0:{out_dir}/script_result.json"))
+                else:
+                    # Non-zero exit: the delegated script may have dispatched
+                    # and then failed — outcome is ambiguous, NEVER auto-resubmit.
+                    _finish_guard(pid, instruction, "indeterminate",
+                                  detail=f"subprocess exit {script_result['exitCode']}")
+                    _record_leg_decision(
+                        spec, accepted=False,
+                        detail=f"subprocess exit {script_result['exitCode']}")
                     failures += 1
         except Exception as exc:
             failures += 1
-            results.append({"runbookId": rid, "status": "FAILED", "error": str(exc)})
+            results.append({"runbookId": rid, "status": "FAILED", "error": str(exc),
+                            "canonicalEvidenceClass": None})
+            _finish_guard(pid, instruction, "indeterminate",
+                          detail=f"{type(exc).__name__}: {exc}")
+            _record_leg_decision(spec, accepted=False, detail=str(exc)[:200])
             (out_dir / "FAILURE.json").write_text(
                 json.dumps({"error": str(exc)}, indent=2), encoding="utf-8"
             )
 
+    # W8-MEGA-2: honest aggregation — every leg status derives from the
+    # delegated sub-runbook/subprocess outcome or the idempotency guard.
+    # COMPLETE requires the leg's own success signal; SUBMITTED/FAILED/
+    # REJECTED/INDETERMINATE/GUARD_CONFLICT all count as failures;
+    # ALREADY_DISPATCHED is a dedupe skip (prior acknowledged dispatch stands,
+    # this run dispatched nothing new).
+    deduped_count = sum(1 for r in results if r.get("status") == "ALREADY_DISPATCHED")
+    completed_count = sum(1 for r in results if r.get("status") == "COMPLETE")
     seal = {
+        "batchId": BATCH_ID,
         "correlationId": CORRELATION_ID,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "results": results,
+        "legCount": len(specs),
+        "completedCount": completed_count,
+        "dedupedCount": deduped_count,
         "failureCount": failures,
         "successCount": len(results) - failures,
+        "allLegsComplete": (
+            len(results) == len(specs)
+            and all(r.get("status") == "COMPLETE" for r in results)
+        ),
+        "truthModel": {
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "leg statuses derive only from delegated outcomes — COMPLETE "
+                "means the sub-runbook/subprocess reported success, which is "
+                "dispatch-level evidence only; rail settlement and "
+                "beneficiary credit are never inferred. ALREADY_DISPATCHED "
+                "legs were deduped by the durable idempotency guard. "
+                "INDETERMINATE/GUARD_CONFLICT legs fail closed and block "
+                "resubmission until an operator reconciles the original "
+                "attempt."),
+        },
     }
     (EXEC_ROOT / "execution_seal.json").write_text(
         json.dumps(seal, indent=2), encoding="utf-8"

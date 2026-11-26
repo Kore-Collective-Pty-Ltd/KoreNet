@@ -22,5 +22,7 @@
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
     <ProjectReference Include="..\KoreNet.BankingLayers\KoreNet.BankingLayers.csproj" />
     <ProjectReference Include="..\KoreNet.OmegaEngine\KoreNet.OmegaEngine.csproj" />
+    <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
 </Project>

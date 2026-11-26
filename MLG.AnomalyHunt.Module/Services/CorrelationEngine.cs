@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
 using System.Security.Cryptography;
@@ -36,12 +36,12 @@ namespace MLG.AnomalyHunt.Module.Services
 
     public class CorrelationEngine : ICorrelationEngine
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ILogger<CorrelationEngine> _logger;
         private readonly MLGAnomalyHuntConfig _config;
 
         public CorrelationEngine(
-            MLGAnomalyHuntDbContext dbContext,
+            FabricDbContext dbContext,
             ILogger<CorrelationEngine> logger,
             MLGAnomalyHuntConfig config)
         {
@@ -53,7 +53,7 @@ namespace MLG.AnomalyHunt.Module.Services
         public async Task<List<CorrelationResult>> CorrelateTransactionsAsync(CancellationToken ct = default)
         {
             var results = new List<CorrelationResult>();
-            var transactions = await _dbContext.Transactions
+            var transactions = await _dbContext.MlgTransactions
                 .AsNoTracking()
                 .ToListAsync(ct);
 
@@ -71,7 +71,7 @@ namespace MLG.AnomalyHunt.Module.Services
                 {
                     var target = transactions[j];
 
-                    var existingCorrelation = await _dbContext.Correlations
+                    var existingCorrelation = await _dbContext.MlgCorrelations
                         .AnyAsync(c => 
                             (c.SourceTransactionId == source.Id && c.TargetTransactionId == target.Id) ||
                             (c.SourceTransactionId == target.Id && c.TargetTransactionId == source.Id), ct);
@@ -96,7 +96,7 @@ namespace MLG.AnomalyHunt.Module.Services
                             CreatedAt = DateTime.UtcNow
                         };
 
-                        _dbContext.Correlations.Add(entity);
+                        _dbContext.MlgCorrelations.Add(entity);
                     }
                 }
 
@@ -115,7 +115,7 @@ namespace MLG.AnomalyHunt.Module.Services
 
         public async Task<CorrelationResult?> FindCorrelationsForTransactionAsync(long transactionId, CancellationToken ct = default)
         {
-            var transaction = await _dbContext.Transactions
+            var transaction = await _dbContext.MlgTransactions
                 .AsNoTracking()
                 .FirstOrDefaultAsync(t => t.Id == transactionId, ct);
 
@@ -124,7 +124,7 @@ namespace MLG.AnomalyHunt.Module.Services
 
             var correlationConfig = _config.IdentifierCorrelation;
 
-            var otherTransactions = await _dbContext.Transactions
+            var otherTransactions = await _dbContext.MlgTransactions
                 .AsNoTracking()
                 .Where(t => t.Id != transactionId)
                 .ToListAsync(ct);
@@ -141,7 +141,7 @@ namespace MLG.AnomalyHunt.Module.Services
 
         public async Task<List<MLGTransactionEntity>> GetCorrelatedTransactionsAsync(long transactionId, CancellationToken ct = default)
         {
-            var correlations = await _dbContext.Correlations
+            var correlations = await _dbContext.MlgCorrelations
                 .AsNoTracking()
                 .Where(c => c.SourceTransactionId == transactionId || c.TargetTransactionId == transactionId)
                 .ToListAsync(ct);
@@ -152,7 +152,7 @@ namespace MLG.AnomalyHunt.Module.Services
                 .Distinct()
                 .ToList();
 
-            return await _dbContext.Transactions
+            return await _dbContext.MlgTransactions
                 .AsNoTracking()
                 .Where(t => correlatedIds.Contains(t.Id))
                 .ToListAsync(ct);

@@ -36,7 +36,7 @@ CERTIFICATE_URL = f"{API_BASE_URL}/certificates"
 
 # Authentication tokens
 AUTH_TOKEN = os.getenv("KORENET_AUTH", "prod-token-ghana-central-bank-2025")
-LICK_SECRET = os.getenv("LICK_SECRET", "ghana-cb-vault-secret-key-2025")
+LICK_SECRET = os.environ["LICK_SECRET"]
 
 # Central Bank of Ghana Configuration
 CENTRAL_BANK_GHANA = {

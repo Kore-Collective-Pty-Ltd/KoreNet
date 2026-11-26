@@ -25,43 +25,19 @@ spec:
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
 
-      {{- if .Values.federation.enabled }}
+      {{- if (.Values.federation | default dict).enabled }}
       # -------------------------------------------------------------------
       # Init container: federation 2-of-3 challenge
-      # Runs the federation check before bitcoind starts.
+      # Runs federation-check.py before bitcoind starts.
       # Reads pubkeys and threshold from K8s secret.
-      # NOTE: the node image ships bash but no python3 — the check is inline
-      # bash, mirroring federation-init-job.yaml in this chart.
       # -------------------------------------------------------------------
       initContainers:
         - name: federation-check
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          image: "{{ (.Values.federation | default dict).checkImage | default "python:3.12-slim" }}"
+          imagePullPolicy: IfNotPresent
           command:
-            - /bin/bash
-            - -euo
-            - pipefail
-            - -c
-            - |
-              echo "[federation-check] Reading pubkeys from secret..."
-              PUBKEYS_RAW="${KOREBTC_FEDERATION_PUBKEYS}"
-              THRESHOLD="${KOREBTC_FEDERATION_THRESHOLD:-2}"
-
-              VALID=0
-              IFS=',' read -ra PUBKEYS <<< "${PUBKEYS_RAW}"
-              for pk in "${PUBKEYS[@]}"; do
-                pk="$(echo "${pk}" | tr -d '[:space:]')"
-                if [[ -n "${pk}" && "${#pk}" -ge 64 ]]; then
-                  VALID=$((VALID + 1))
-                fi
-              done
-
-              if [[ "${VALID}" -lt "${THRESHOLD}" ]]; then
-                echo "[federation-check] FATAL: only ${VALID} valid pubkeys found, need ${THRESHOLD}." >&2
-                exit 1
-              fi
-
-              echo "[federation-check] Federation challenge passed: ${VALID} pubkeys valid (threshold=${THRESHOLD})."
+            - python3
+            - /opt/federation/federation-check.py
           env:
             - name: KOREBTC_FEDERATION_PUBKEYS
               valueFrom:
@@ -77,6 +53,9 @@ spec:
           volumeMounts:
             - name: bitcoin-data
               mountPath: /home/bitcoin/.bitcoin
+            - name: federation-check-script
+              mountPath: /opt/federation
+              readOnly: true
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
@@ -132,7 +111,7 @@ spec:
               mountPath: /home/bitcoin/.bitcoin
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.startupProbe.enabled }}
+          {{- if (.Values.startupProbe | default dict).enabled }}
           startupProbe:
             exec:
               command:
@@ -141,7 +120,7 @@ spec:
             timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
             failureThreshold: {{ .Values.startupProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.livenessProbe.enabled }}
+          {{- if (.Values.livenessProbe | default dict).enabled }}
           livenessProbe:
             exec:
               command:
@@ -151,7 +130,7 @@ spec:
             timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
             failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.readinessProbe.enabled }}
+          {{- if (.Values.readinessProbe | default dict).enabled }}
           readinessProbe:
             exec:
               command:
@@ -178,6 +157,12 @@ spec:
       {{- with .Values.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if (.Values.federation | default dict).enabled }}
+      volumes:
+        - name: federation-check-script
+          configMap:
+            name: {{ include "kbtcnode.fullname" . }}-federation-check
       {{- end }}
 
   volumeClaimTemplates:

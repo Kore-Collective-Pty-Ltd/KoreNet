@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Military-Grade Theme Colors -->
+    <Color x:Key="Primary">#1B4F72</Color><!-- Deep Military Blue -->
+    <Color x:Key="Secondary">#2874A6</Color><!-- Azure Blue -->
+    <Color x:Key="Tertiary">#154360</Color><!-- Dark Navy -->
+    <Color x:Key="Accent">#E74C3C</Color><!-- Alert Red -->
+    <Color x:Key="Success">#27AE60</Color><!-- Military Green -->
+    <Color x:Key="Warning">#F39C12</Color><!-- Tactical Orange -->
+    <Color x:Key="Info">#3498DB</Color><!-- Info Blue -->
+    
+    <!-- Base Colors -->
+    <Color x:Key="White">White</Color>
+    <Color x:Key="Black">Black</Color>
+    
+    <!-- Grayscale Military Palette -->
+    <Color x:Key="Gray100">#ECF0F1</Color><!-- Light Gray -->
+    <Color x:Key="Gray200">#D5DBDB</Color><!-- Medium Light Gray -->
+    <Color x:Key="Gray300">#AEB6BF</Color><!-- Medium Gray -->
+    <Color x:Key="Gray400">#85929E</Color><!-- Medium Dark Gray -->
+    <Color x:Key="Gray500">#5D6D7E</Color><!-- Dark Gray -->
+    <Color x:Key="Gray600">#34495E</Color><!-- Slate Gray -->
+    <Color x:Key="Gray700">#2C3E50</Color><!-- Dark Slate -->
+    <Color x:Key="Gray900">#1C2833</Color><!-- Near Black -->
+    <Color x:Key="Gray950">#17202A</Color><!-- Deep Black -->
+    
+    <!-- Functional Colors -->
+    <Color x:Key="Background">#17202A</Color><!-- Dark Background -->
+    <Color x:Key="Surface">#1C2833</Color><!-- Surface Dark -->
+    <Color x:Key="OnPrimary">White</Color>
+    <Color x:Key="OnSecondary">White</Color>
+    <Color x:Key="OnBackground">#ECF0F1</Color>
+    <Color x:Key="OnSurface">#ECF0F1</Color>
+    
+    <!-- Status Colors -->
+    <Color x:Key="Active">#27AE60</Color>
+    <Color x:Key="Inactive">#95A5A6</Color>
+    <Color x:Key="Critical">#C0392B</Color>
+    <Color x:Key="Classified">#8E44AD</Color>
+</ResourceDictionary>
