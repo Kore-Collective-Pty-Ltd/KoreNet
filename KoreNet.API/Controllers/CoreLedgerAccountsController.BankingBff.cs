@@ -10,8 +10,9 @@ using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using Sentinel.LedgerFinality.Enums;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Controllers
 {
@@ -25,22 +26,21 @@ namespace KoreNet.API.Controllers
             ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? Guid.NewGuid().ToString();
 
-        private NpgsqlConnection OpenFabricConnection()
+        private DbConnection OpenFabricConnection()
         {
             var cs = _configuration.GetConnectionString("Default")
                      ?? _configuration["ConnectionStrings:Default"]
                      ?? _configuration.GetConnectionString("FabricDb")
                      ?? _configuration["ConnectionStrings:FabricDb"]
-                     ?? _configuration.GetConnectionString("PostgresConnection")
-                     ?? _configuration["ConnectionStrings:PostgresConnection"]
+
                      ?? Environment.GetEnvironmentVariable("DATABASE_URL")
-                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                      ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
 
             if (string.IsNullOrWhiteSpace(cs))
-                throw new InvalidOperationException("PostgreSQL connection string not configured");
+                throw new InvalidOperationException("Database connection string not configured (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb)");
 
-            return new NpgsqlConnection(cs);
+            return KoreDb.CreateResolved(cs);
         }
 
         private static string NormalizeBankingEmail(string? email) =>
@@ -247,7 +247,7 @@ namespace KoreNet.API.Controllers
                                pending_balance AS credit_limit,
                                vault_id,
                                linked_at,
-                               NULL::text AS expiry,
+                               CAST(NULL AS nvarchar(16)) AS expiry,
                                'linked_bank_accounts' AS source
                         FROM linked_bank_accounts
                                                 WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
@@ -264,14 +264,14 @@ namespace KoreNet.API.Controllers
                                     ELSE lower(COALESCE(cr."Status", 'pending')) END AS card_status,
                                cr."Currency" AS currency,
                                cr."CardholderName" AS holder_name,
-                               ('**** **** **** ' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
+                               ('**** **** **** ' + COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
                                cr."CardBrand" AS network,
-                               COALESCE(cr."MonthlyLimit", 0)::numeric AS available_credit,
-                               COALESCE(cr."DailyLimit", 0)::numeric AS credit_limit,
+                               CAST(COALESCE(cr."MonthlyLimit", 0) AS decimal(18,2)) AS available_credit,
+                               CAST(COALESCE(cr."DailyLimit", 0) AS decimal(18,2)) AS credit_limit,
                                cr."VaultId" AS vault_id,
                                COALESCE(cr."ActivatedAt", cr."CreatedAt") AS linked_at,
                                CASE WHEN cr."ExpiryMonth" IS NOT NULL AND cr."ExpiryYear" IS NOT NULL
-                                    THEN lpad(cr."ExpiryMonth"::text, 2, '0') || '/' || right(cr."ExpiryYear"::text, 2)
+                                    THEN RIGHT('00' + CAST(cr."ExpiryMonth" AS varchar(2)), 2) + '/' + RIGHT(CAST(cr."ExpiryYear" AS varchar(4)), 2)
                                     ELSE NULL END AS expiry,
                                'CardRecords' AS source
                         FROM "CardRecords" cr
@@ -282,7 +282,7 @@ namespace KoreNet.API.Controllers
                         CASE WHEN lower(network) LIKE '%koreone%' THEN 0
                              WHEN card_type = 'virtual_card' THEN 1
                              ELSE 2 END,
-                        linked_at DESC NULLS LAST
+                        linked_at DESC
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
@@ -562,10 +562,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT from_currency, to_currency, rate, updated_at
+                    SELECT TOP (@take) from_currency, to_currency, rate, updated_at
                     FROM fx_rates
-                    ORDER BY updated_at DESC NULLS LAST
-                    LIMIT @take
+                    ORDER BY updated_at DESC
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 15)).AsList();
@@ -581,7 +580,7 @@ namespace KoreNet.API.Controllers
                     source = rows.Count > 0 ? "FabricDb" : "empty"
                 });
             }
-            catch (PostgresException ex) when (ex.SqlState is "42P01")
+            catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException { Number: 208 })
             {
                 _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
                 return Ok(new
@@ -639,10 +638,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT rate FROM fx_rates
+                    SELECT TOP 1 rate FROM fx_rates
                     WHERE upper(from_currency) = @fromC AND upper(to_currency) = @toC
-                    ORDER BY updated_at DESC NULLS LAST
-                    LIMIT 1
+                    ORDER BY updated_at DESC
                     """;
 
                 var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(sql, new { fromC, toC }, commandTimeout: 15);
@@ -689,7 +687,7 @@ namespace KoreNet.API.Controllers
             var correlationId = BankingCorrelationId;
             try
             {
-                var result = await new InsuranceEvidenceService(_configuration).AssessAsync(request, ct);
+                var result = await new InsuranceEvidenceService(_configuration, _dbConnections).AssessAsync(request, ct);
                 if (result is null)
                     return NotFound(new { error = "claim_coverage_not_found_in_tenant_fund", correlationId });
                 await HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Audit.IAuditTrail>()
@@ -780,11 +778,11 @@ namespace KoreNet.API.Controllers
                     await using var sourceConnection = OpenFabricConnection();
                     var authorizedSource = await sourceConnection.QuerySingleAsync<bool>(
                         """
-                        SELECT EXISTS (
+                        SELECT CAST(CASE WHEN EXISTS (
                             SELECT 1 FROM linked_bank_accounts
                             WHERE id = @sourceId AND currency = @currency
                               AND (lower(linked_by) = @originator OR lower(kore_id) = @originator)
-                        )
+                        ) THEN 1 ELSE 0 END AS bit)
                         """,
                         new { sourceId, currency, originator = NormalizeBankingEmail(originator) },
                         commandTimeout: 30);
@@ -862,10 +860,9 @@ namespace KoreNet.API.Controllers
 
             await using var conn = OpenFabricConnection();
             const string sql = """
-                SELECT rate FROM fx_rates
+                SELECT TOP 1 rate FROM fx_rates
                 WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
-                ORDER BY updated_at DESC NULLS LAST
-                LIMIT 1
+                ORDER BY updated_at DESC
                 """;
             var command = new CommandDefinition(
                 sql,

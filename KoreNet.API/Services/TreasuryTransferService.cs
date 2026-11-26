@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Fabric.Data.Gates;
@@ -125,6 +125,7 @@ namespace KoreNet.API.Services
 
             var candidates = await _context.TreasuryTransfers
                 .Where(t =>
+                    t.TransferType != KoreNet.API.Services.CoreLedger.CoreLedgerDeposits.TransferType &&
                     (t.MovementStatus == "PENDING" ||
                      t.MovementStatus == "PROCESSING") &&
                     (t.ProcessingLeaseUntil == null || t.ProcessingLeaseUntil < now))

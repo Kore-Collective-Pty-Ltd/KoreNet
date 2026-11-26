@@ -1,7 +1,7 @@
 using System.Data.Common;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Options;
-using Npgsql;
+using KoreNet.Common.Persistence;
 
 namespace MicrosoftFabric.Integration.Module.Services;
 
@@ -15,7 +15,7 @@ public sealed record LedgerVerificationResult(
     DateTimeOffset VerifiedAtUtc,
     string? ErrorMessage);
 
-public sealed record PostgresLedgerSnapshot(
+public sealed record FabricLedgerSnapshot(
     long EntryCount,
     long AccountCount,
     long CurrencyMismatchCount,
@@ -27,78 +27,85 @@ public interface IMicrosoftFabricLedgerService
     Task<LedgerVerificationResult> VerifyLedgerAsync(CancellationToken cancellationToken = default);
 }
 
-public interface IPostgresLedgerConnectionFactory
+public interface IFabricLedgerConnectionFactory
 {
     Task<DbConnection> OpenAsync(CancellationToken cancellationToken);
 }
 
-public sealed class PostgresLedgerConnectionFactory : IPostgresLedgerConnectionFactory
+public sealed class FabricLedgerConnectionFactory : IFabricLedgerConnectionFactory
 {
     private readonly MicrosoftFabricLedgerOptions _options;
 
-    public PostgresLedgerConnectionFactory(IOptions<MicrosoftFabricLedgerOptions> options)
+    public FabricLedgerConnectionFactory(IOptions<MicrosoftFabricLedgerOptions> options)
     {
         _options = options.Value;
     }
 
     public async Task<DbConnection> OpenAsync(CancellationToken cancellationToken)
     {
-        var connection = new NpgsqlConnection(_options.ConnectionString);
+        var connection = KoreDb.CreateResolved(_options.ConnectionString);
         await connection.OpenAsync(cancellationToken);
         return connection;
     }
 }
 
-public interface IPostgresLedgerReader
+public interface IFabricLedgerReader
 {
-    Task<PostgresLedgerSnapshot> ReadAsync(CancellationToken cancellationToken = default);
+    Task<FabricLedgerSnapshot> ReadAsync(CancellationToken cancellationToken = default);
 }
 
-public sealed class PostgresLedgerReader : IPostgresLedgerReader
+public sealed class FabricLedgerReader : IFabricLedgerReader
 {
     public const string ReconciliationQuery = """
         WITH latest AS (
-            SELECT DISTINCT ON (account_id)
-                account_id,
-                balance_after_cents
-            FROM ledger.ledger_entries
-            ORDER BY account_id, created_at DESC, id DESC
+            SELECT account_id, balance_after_cents
+            FROM (
+                SELECT account_id, balance_after_cents,
+                       ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY created_at DESC, id DESC) AS rn
+                FROM ledger.ledger_entries
+            ) ranked
+            WHERE rn = 1
         )
         SELECT
-            (SELECT COUNT(*) FROM ledger.ledger_entries) AS entry_count,
-            (SELECT COUNT(*) FROM ledger.ledger_accounts) AS account_count,
+            (SELECT COUNT_BIG(*) FROM ledger.ledger_entries) AS entry_count,
+            (SELECT COUNT_BIG(*) FROM ledger.ledger_accounts) AS account_count,
             (
-                SELECT COUNT(*)
-                FROM ledger.ledger_entries AS entry
-                JOIN ledger.ledger_accounts AS account USING (account_id)
-                WHERE entry.currency <> account.currency
+                SELECT COUNT_BIG(*)
+                FROM ledger.ledger_entries AS e
+                JOIN ledger.ledger_accounts AS a ON e.account_id = a.account_id
+                WHERE e.currency <> a.currency
             ) AS currency_mismatch_count,
             (
-                SELECT COUNT(*)
-                FROM latest
-                JOIN ledger.ledger_accounts AS account USING (account_id)
-                WHERE latest.balance_after_cents <> account.balance_cents
+                SELECT COUNT_BIG(*)
+                FROM latest l
+                JOIN ledger.ledger_accounts AS a ON l.account_id = a.account_id
+                WHERE l.balance_after_cents <> a.balance_cents
             ) AS latest_balance_mismatch_count,
             (SELECT MAX(created_at) FROM ledger.ledger_entries) AS last_entry_utc;
         """;
 
-    private readonly IPostgresLedgerConnectionFactory _connectionFactory;
+    private readonly IFabricLedgerConnectionFactory _connectionFactory;
 
-    public PostgresLedgerReader(IPostgresLedgerConnectionFactory connectionFactory)
+    public FabricLedgerReader(IFabricLedgerConnectionFactory connectionFactory)
     {
         _connectionFactory = connectionFactory;
     }
 
-    public async Task<PostgresLedgerSnapshot> ReadAsync(CancellationToken cancellationToken = default)
+    public async Task<FabricLedgerSnapshot> ReadAsync(CancellationToken cancellationToken = default)
     {
         await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
+        if (!await KoreDb.RelationExistsAsync(connection, "ledger", "ledger_accounts", cancellationToken))
+        {
+            throw new InvalidOperationException(
+                "Ledger reconciliation source table ledger.ledger_accounts is unavailable in the active provider");
+        }
         await using var command = connection.CreateCommand();
-        command.CommandText = ReconciliationQuery;
+        command.CommandText = KoreDb.Sql(ReconciliationQuery, null, null);
         command.CommandTimeout = 30;
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken))
         {
-            throw new InvalidOperationException("Azure PostgreSQL ledger reconciliation returned no result");
+            throw new InvalidOperationException("Authoritative ledger reconciliation returned no result");
         }
 
         DateTimeOffset? lastEntryUtc = null;
@@ -108,7 +115,7 @@ public sealed class PostgresLedgerReader : IPostgresLedgerReader
             lastEntryUtc = new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc));
         }
 
-        return new PostgresLedgerSnapshot(
+        return new FabricLedgerSnapshot(
             reader.GetInt64(0),
             reader.GetInt64(1),
             reader.GetInt64(2),
@@ -118,15 +125,16 @@ public sealed class PostgresLedgerReader : IPostgresLedgerReader
 }
 
 /// <summary>
-/// Reconciles the append-only Azure PostgreSQL ledger against current account balances.
+/// Reconciles the append-only authoritative ledger (Azure SQL; legacy Azure
+/// PostgreSQL) against current account balances.
 /// Read-only: never inserts, updates, deletes, posts, or settles ledger state.
 /// </summary>
 public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
 {
-    private readonly IPostgresLedgerReader _ledgerReader;
+    private readonly IFabricLedgerReader _ledgerReader;
     private readonly IAuditTrail _auditTrail;
 
-    public MicrosoftFabricLedgerService(IPostgresLedgerReader ledgerReader, IAuditTrail auditTrail)
+    public MicrosoftFabricLedgerService(IFabricLedgerReader ledgerReader, IAuditTrail auditTrail)
     {
         _ledgerReader = ledgerReader;
         _auditTrail = auditTrail;
@@ -144,8 +152,8 @@ public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
             var error = verified
                 ? null
                 : snapshot.EntryCount == 0
-                    ? "Azure PostgreSQL ledger contains no entries"
-                    : "Azure PostgreSQL ledger reconciliation found mismatches";
+                    ? "Authoritative ledger contains no entries"
+                    : "Authoritative ledger reconciliation found mismatches";
             var result = new LedgerVerificationResult(
                 verified,
                 snapshot.EntryCount,
@@ -156,7 +164,7 @@ public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
                 DateTimeOffset.UtcNow,
                 error);
             await _auditTrail.LogAsync(
-                verified ? "MicrosoftFabric.PostgresLedger.Verified" : "MicrosoftFabric.PostgresLedger.ReconciliationFailed",
+                verified ? "MicrosoftFabric.FabricLedger.Verified" : "MicrosoftFabric.FabricLedger.ReconciliationFailed",
                 result);
             return result;
         }
@@ -164,7 +172,7 @@ public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
         {
             var failed = new LedgerVerificationResult(
                 false, 0, 0, 0, 0, null, DateTimeOffset.UtcNow, exception.Message);
-            await _auditTrail.LogAsync("MicrosoftFabric.PostgresLedger.VerificationFailed", failed);
+            await _auditTrail.LogAsync("MicrosoftFabric.FabricLedger.VerificationFailed", failed);
             return failed;
         }
     }

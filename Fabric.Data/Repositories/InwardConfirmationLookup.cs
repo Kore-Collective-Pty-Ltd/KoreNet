@@ -29,7 +29,7 @@ namespace Fabric.Data.Repositories
 
             var matches = await _context.Database
                 .SqlQueryRaw<long>(
-                    @"SELECT count(*) AS ""Value"" FROM settlement.inward_confirmations WHERE uetr = {0}",
+                    @"SELECT CAST(count(*) AS bigint) AS ""Value"" FROM settlement.inward_confirmations WHERE uetr = {0}",
                     uetr)
                 .SingleAsync(ct);
 

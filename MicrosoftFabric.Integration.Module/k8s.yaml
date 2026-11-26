@@ -113,7 +113,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: LEDGER_DB_CONNECTION_STRING
+                  key: database-connection-string
             - name: IntegrationDependencies__Payments__wise__Endpoint
               value: "http://wise.default.svc.cluster.local"
             - name: IntegrationDependencies__Payments__okx__Endpoint

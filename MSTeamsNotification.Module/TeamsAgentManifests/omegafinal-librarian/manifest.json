@@ -24,7 +24,7 @@
   "accentColor": "#37474F",
   "bots": [
     {
-      "botId": "c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063",
+      "botId": "93b223a1-6659-408c-9c10-9db78becf780",
       "scopes": [
         "team",
         "personal",
@@ -54,8 +54,8 @@
     }
   ],
   "webApplicationInfo": {
-    "id": "c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063",
-    "resource": "api://teams-bot.korenet.cloud/c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063"
+    "id": "93b223a1-6659-408c-9c10-9db78becf780",
+    "resource": "api://teams-bot.korenet.cloud/93b223a1-6659-408c-9c10-9db78becf780"
   },
   "permissions": [
     "identity",

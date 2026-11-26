@@ -1,0 +1,24 @@
+@* Fail-closed banner and provenance footer for the SuperNode Command Center. *@
+@if (Result is null || !Result.Available)
+{
+    <div class="alert alert-fail" role="alert">
+        <strong>SuperNode snapshot unavailable — nothing is shown in its place.</strong>
+        <p>@(Result?.Error ?? "The snapshot has not been loaded.")</p>
+    </div>
+}
+else
+{
+    var s = Result.Snapshot!;
+    <p class="provenance">
+        Read-only view of <code>@s.Source.Registry</code>
+        (@s.Source.RegistrySchema, version @(s.Source.RegistryVersion ?? "—"), sha256 <code>@Short(s.Source.RegistrySha256)</code>@if (!string.IsNullOrEmpty(s.Source.SourceRevision))
+        {<text>, commit <code>@Short(s.Source.SourceRevision)</code></text>})
+        scored by <code>@s.Source.CertificationGenerator</code>. This console moves no money, records no approvals and arms nothing.
+    </p>
+}
+
+@code {
+    [Parameter] public SuperNodeSnapshotResult? Result { get; set; }
+
+    private static string Short(string value) => value.Length > 12 ? value[..12] : value;
+}

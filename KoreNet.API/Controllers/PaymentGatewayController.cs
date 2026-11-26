@@ -108,7 +108,7 @@ namespace KoreNet.API.Controllers
 
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
 
             try
 
@@ -775,7 +775,7 @@ namespace KoreNet.API.Controllers
 
         public string VerificationHash { get; set; } = string.Empty;
 
-    
+
 
 
 
@@ -790,4 +790,3 @@ namespace KoreNet.API.Controllers
 #endregion
 
 }
-
