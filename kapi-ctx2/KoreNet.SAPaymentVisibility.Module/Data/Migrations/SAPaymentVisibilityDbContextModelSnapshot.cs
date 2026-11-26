@@ -3,6 +3,7 @@ using System;
 using KoreNet.SAPaymentVisibility.Module.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -18,59 +19,60 @@ namespace KoreNet.SAPaymentVisibility.Module.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("sa_visibility")
-                .HasAnnotation("ProductVersion", "9.0.0")
-                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("KoreNet.SAPaymentVisibility.Module.Models.SAPaymentAuditRecord", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
-                        .HasAnnotation("Relational:JsonPropertyName", "id");
+                        .HasJsonPropertyName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityAlwaysColumn);
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("BlobUri")
                         .HasMaxLength(512)
-                        .HasColumnType("character varying(512)")
-                        .HasAnnotation("Relational:JsonPropertyName", "blob_uri");
+                        .HasColumnType("nvarchar(512)")
+                        .HasJsonPropertyName("blob_uri");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime2")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                        .HasAnnotation("Relational:JsonPropertyName", "created_at");
+                        .HasJsonPropertyName("created_at");
 
                     b.Property<string>("EventDataJson")
                         .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasAnnotation("Relational:JsonPropertyName", "event_data_json");
+                        .HasColumnType("nvarchar(max)")
+                        .HasJsonPropertyName("event_data_json");
 
                     b.Property<string>("EventType")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "event_type");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("event_type");
 
                     b.Property<string>("Hash")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "hash");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("hash");
 
                     b.Property<string>("KoreId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "kore_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("kore_id");
 
                     b.Property<string>("PreviousHash")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "previous_hash");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("previous_hash");
 
                     b.HasKey("Id");
 
@@ -91,60 +93,61 @@ namespace KoreNet.SAPaymentVisibility.Module.Data.Migrations
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
-                        .HasAnnotation("Relational:JsonPropertyName", "id");
+                        .HasJsonPropertyName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityAlwaysColumn);
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("AuditHash")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "audit_hash");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("audit_hash");
 
                     b.Property<string>("FromState")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasAnnotation("Relational:JsonPropertyName", "from_state");
+                        .HasColumnType("nvarchar(30)")
+                        .HasJsonPropertyName("from_state");
 
                     b.Property<string>("KoreId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "kore_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("kore_id");
 
                     b.Property<string>("MetadataJson")
                         .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasAnnotation("Relational:JsonPropertyName", "metadata_json");
+                        .HasColumnType("nvarchar(max)")
+                        .HasJsonPropertyName("metadata_json");
 
                     b.Property<string>("PreviousAuditHash")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "previous_audit_hash");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("previous_audit_hash");
 
                     b.Property<string>("ToState")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasAnnotation("Relational:JsonPropertyName", "to_state");
+                        .HasColumnType("nvarchar(30)")
+                        .HasJsonPropertyName("to_state");
 
                     b.Property<DateTime>("TransitionedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime2")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                        .HasAnnotation("Relational:JsonPropertyName", "transitioned_at");
+                        .HasJsonPropertyName("transitioned_at");
 
                     b.Property<string>("Trigger")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "trigger");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("trigger");
 
                     b.Property<long>("VisibilityEntryId")
                         .HasColumnType("bigint")
-                        .HasAnnotation("Relational:JsonPropertyName", "visibility_entry_id");
+                        .HasJsonPropertyName("visibility_entry_id");
 
                     b.HasKey("Id");
 
@@ -164,188 +167,189 @@ namespace KoreNet.SAPaymentVisibility.Module.Data.Migrations
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
-                        .HasAnnotation("Relational:JsonPropertyName", "id");
+                        .HasJsonPropertyName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityAlwaysColumn);
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
-                        .HasColumnType("numeric(18,4)")
-                        .HasAnnotation("Relational:JsonPropertyName", "amount");
+                        .HasColumnType("decimal(18,4)")
+                        .HasJsonPropertyName("amount");
 
                     b.Property<string>("AuditHashChain")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "audit_hash_chain");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("audit_hash_chain");
 
                     b.Property<string>("BeneficiaryAccount")
                         .IsRequired()
                         .HasMaxLength(34)
-                        .HasColumnType("character varying(34)")
-                        .HasAnnotation("Relational:JsonPropertyName", "beneficiary_account");
+                        .HasColumnType("nvarchar(34)")
+                        .HasJsonPropertyName("beneficiary_account");
 
                     b.Property<string>("BeneficiaryBankSwift")
                         .IsRequired()
                         .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
-                        .HasAnnotation("Relational:JsonPropertyName", "beneficiary_bank_swift");
+                        .HasColumnType("nvarchar(11)")
+                        .HasJsonPropertyName("beneficiary_bank_swift");
 
                     b.Property<string>("BeneficiaryName")
                         .IsRequired()
                         .HasMaxLength(140)
-                        .HasColumnType("character varying(140)")
-                        .HasAnnotation("Relational:JsonPropertyName", "beneficiary_name");
+                        .HasColumnType("nvarchar(140)")
+                        .HasJsonPropertyName("beneficiary_name");
 
                     b.Property<bool?>("ChannelSynced")
-                        .HasColumnType("boolean")
-                        .HasAnnotation("Relational:JsonPropertyName", "channel_synced");
+                        .HasColumnType("bit")
+                        .HasJsonPropertyName("channel_synced");
 
                     b.Property<DateTime?>("ComplianceHoldAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "compliance_hold_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("compliance_hold_at");
 
                     b.Property<DateTime?>("ComplianceHoldReleasedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "compliance_hold_released_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("compliance_hold_released_at");
 
                     b.Property<string>("ComplianceHoldReleasedBy")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "compliance_hold_released_by");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("compliance_hold_released_by");
 
                     b.Property<string>("ComplianceHoldType")
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasAnnotation("Relational:JsonPropertyName", "compliance_hold_type");
+                        .HasColumnType("nvarchar(30)")
+                        .HasJsonPropertyName("compliance_hold_type");
 
                     b.Property<string>("CorrelationId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "correlation_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("correlation_id");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime2")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                        .HasAnnotation("Relational:JsonPropertyName", "created_at");
+                        .HasJsonPropertyName("created_at");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)")
-                        .HasAnnotation("Relational:JsonPropertyName", "currency");
+                        .HasColumnType("nvarchar(3)")
+                        .HasJsonPropertyName("currency");
 
                     b.Property<bool?>("DebitCreditBalanced")
-                        .HasColumnType("boolean")
-                        .HasAnnotation("Relational:JsonPropertyName", "debit_credit_balanced");
+                        .HasColumnType("bit")
+                        .HasJsonPropertyName("debit_credit_balanced");
 
                     b.Property<string>("KoreId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "kore_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("kore_id");
 
                     b.Property<string>("LedgerHash")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasAnnotation("Relational:JsonPropertyName", "ledger_hash");
+                        .HasColumnType("nvarchar(128)")
+                        .HasJsonPropertyName("ledger_hash");
 
                     b.Property<DateTime?>("LedgerPostedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "ledger_posted_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("ledger_posted_at");
 
                     b.Property<string>("PreviousState")
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasAnnotation("Relational:JsonPropertyName", "previous_state");
+                        .HasColumnType("nvarchar(30)")
+                        .HasJsonPropertyName("previous_state");
 
                     b.Property<string>("Rail")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasAnnotation("Relational:JsonPropertyName", "rail");
+                        .HasColumnType("nvarchar(20)")
+                        .HasJsonPropertyName("rail");
 
                     b.Property<string>("RailReference")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "rail_reference");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("rail_reference");
 
                     b.Property<DateTime?>("ReconciledAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "reconciled_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("reconciled_at");
 
                     b.Property<string>("ReturnReasonCategory")
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasAnnotation("Relational:JsonPropertyName", "return_reason_category");
+                        .HasColumnType("nvarchar(30)")
+                        .HasJsonPropertyName("return_reason_category");
 
                     b.Property<string>("ReturnReasonCode")
                         .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasAnnotation("Relational:JsonPropertyName", "return_reason_code");
+                        .HasColumnType("nvarchar(10)")
+                        .HasJsonPropertyName("return_reason_code");
 
                     b.Property<string>("ReturnReasonDescription")
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasAnnotation("Relational:JsonPropertyName", "return_reason_description");
+                        .HasColumnType("nvarchar(500)")
+                        .HasJsonPropertyName("return_reason_description");
 
                     b.Property<string>("SamosReference")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "samos_reference");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("samos_reference");
 
                     b.Property<DateTime?>("SettlementConfirmedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "settlement_confirmed_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("settlement_confirmed_at");
 
                     b.Property<string>("SourceAccount")
                         .IsRequired()
                         .HasMaxLength(34)
-                        .HasColumnType("character varying(34)")
-                        .HasAnnotation("Relational:JsonPropertyName", "source_account");
+                        .HasColumnType("nvarchar(34)")
+                        .HasJsonPropertyName("source_account");
 
                     b.Property<string>("SourceBankSwift")
                         .IsRequired()
                         .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
-                        .HasAnnotation("Relational:JsonPropertyName", "source_bank_swift");
+                        .HasColumnType("nvarchar(11)")
+                        .HasJsonPropertyName("source_bank_swift");
 
                     b.Property<string>("State")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasAnnotation("Relational:JsonPropertyName", "state");
+                        .HasColumnType("nvarchar(30)")
+                        .HasJsonPropertyName("state");
 
                     b.Property<string>("SuspenseAccountId")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "suspense_account_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("suspense_account_id");
 
                     b.Property<bool>("SuspenseDetected")
-                        .HasColumnType("boolean")
-                        .HasAnnotation("Relational:JsonPropertyName", "suspense_detected");
+                        .HasColumnType("bit")
+                        .HasJsonPropertyName("suspense_detected");
 
                     b.Property<string>("Uetr")
                         .IsRequired()
                         .HasMaxLength(36)
-                        .HasColumnType("character varying(36)")
-                        .HasAnnotation("Relational:JsonPropertyName", "uetr");
+                        .HasColumnType("nvarchar(36)")
+                        .HasJsonPropertyName("uetr");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime2")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                        .HasAnnotation("Relational:JsonPropertyName", "updated_at");
+                        .HasJsonPropertyName("updated_at");
 
                     b.Property<DateOnly>("ValueDate")
                         .HasColumnType("date")
-                        .HasAnnotation("Relational:JsonPropertyName", "value_date");
+                        .HasJsonPropertyName("value_date");
 
                     b.Property<bool>("ValueDateValidated")
-                        .HasColumnType("boolean")
-                        .HasAnnotation("Relational:JsonPropertyName", "value_date_validated");
+                        .HasColumnType("bit")
+                        .HasJsonPropertyName("value_date_validated");
 
                     b.HasKey("Id");
 
@@ -378,60 +382,61 @@ namespace KoreNet.SAPaymentVisibility.Module.Data.Migrations
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
-                        .HasAnnotation("Relational:JsonPropertyName", "id");
+                        .HasJsonPropertyName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityAlwaysColumn);
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
-                        .HasColumnType("numeric(18,4)")
-                        .HasAnnotation("Relational:JsonPropertyName", "amount");
+                        .HasColumnType("decimal(18,4)")
+                        .HasJsonPropertyName("amount");
 
                     b.Property<decimal?>("AmountDiscrepancy")
                         .HasPrecision(18, 4)
-                        .HasColumnType("numeric(18,4)")
-                        .HasAnnotation("Relational:JsonPropertyName", "amount_discrepancy");
+                        .HasColumnType("decimal(18,4)")
+                        .HasJsonPropertyName("amount_discrepancy");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime2")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                        .HasAnnotation("Relational:JsonPropertyName", "created_at");
+                        .HasJsonPropertyName("created_at");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)")
-                        .HasAnnotation("Relational:JsonPropertyName", "currency");
+                        .HasColumnType("nvarchar(3)")
+                        .HasJsonPropertyName("currency");
 
                     b.Property<string>("KoreId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "kore_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("kore_id");
 
                     b.Property<bool>("Matched")
-                        .HasColumnType("boolean")
-                        .HasAnnotation("Relational:JsonPropertyName", "matched");
+                        .HasColumnType("bit")
+                        .HasJsonPropertyName("matched");
 
                     b.Property<DateTime?>("ReconciledAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "reconciled_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("reconciled_at");
 
                     b.Property<string>("SamosReference")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "samos_reference");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("samos_reference");
 
                     b.Property<string>("SarbDailyReportReference")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "sarb_daily_report_reference");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("sarb_daily_report_reference");
 
                     b.Property<DateOnly>("SettlementDate")
                         .HasColumnType("date")
-                        .HasAnnotation("Relational:JsonPropertyName", "settlement_date");
+                        .HasJsonPropertyName("settlement_date");
 
                     b.HasKey("Id");
 
@@ -451,57 +456,58 @@ namespace KoreNet.SAPaymentVisibility.Module.Data.Migrations
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
-                        .HasAnnotation("Relational:JsonPropertyName", "id");
+                        .HasJsonPropertyName("id")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityAlwaysColumn);
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
-                        .HasColumnType("numeric(18,4)")
-                        .HasAnnotation("Relational:JsonPropertyName", "amount");
+                        .HasColumnType("decimal(18,4)")
+                        .HasJsonPropertyName("amount");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime2")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP")
-                        .HasAnnotation("Relational:JsonPropertyName", "created_at");
+                        .HasJsonPropertyName("created_at");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)")
-                        .HasAnnotation("Relational:JsonPropertyName", "currency");
+                        .HasColumnType("nvarchar(3)")
+                        .HasJsonPropertyName("currency");
 
                     b.Property<DateTime>("DetectedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "detected_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("detected_at");
 
                     b.Property<string>("KoreId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "kore_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("kore_id");
 
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasAnnotation("Relational:JsonPropertyName", "reason");
+                        .HasColumnType("nvarchar(500)")
+                        .HasJsonPropertyName("reason");
 
                     b.Property<string>("ResolutionAction")
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasAnnotation("Relational:JsonPropertyName", "resolution_action");
+                        .HasColumnType("nvarchar(500)")
+                        .HasJsonPropertyName("resolution_action");
 
                     b.Property<DateTime?>("ResolvedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasAnnotation("Relational:JsonPropertyName", "resolved_at");
+                        .HasColumnType("datetime2")
+                        .HasJsonPropertyName("resolved_at");
 
                     b.Property<string>("SuspenseAccountId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasAnnotation("Relational:JsonPropertyName", "suspense_account_id");
+                        .HasColumnType("nvarchar(64)")
+                        .HasJsonPropertyName("suspense_account_id");
 
                     b.HasKey("Id");
 
