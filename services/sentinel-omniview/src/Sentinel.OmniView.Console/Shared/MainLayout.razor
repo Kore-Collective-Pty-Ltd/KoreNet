@@ -1,16 +1,26 @@
 @inherits LayoutComponentBase
 
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="page">
     <aside class="sidebar">
-        <h3>Sentinel Omni-View</h3>
-        <nav>
-            <a href="">Dashboard</a>
-            <a href="gaps">Gaps &amp; KRPT</a>
-            <a href="repair-plan">Repair Plan</a>
-            <a href="ssi">SSI / KoreID</a>
+        <div class="brand">
+            <img src="img/korenation-crest.png" alt="KoreNation crest" width="40" height="43" />
+            <h3>Sentinel Omni-View</h3>
+        </div>
+        <nav aria-label="Primary">
+            <p class="nav-group">Operations</p>
+            <NavLink href="" Match="NavLinkMatch.All">Dashboard</NavLink>
+            <NavLink href="gaps">Gaps &amp; KRPT</NavLink>
+            <NavLink href="repair-plan">Repair Plan</NavLink>
+            <NavLink href="ssi">SSI / KoreID</NavLink>
+            <p class="nav-group">SuperNodes</p>
+            <NavLink href="supernodes" Match="NavLinkMatch.All">Command Center</NavLink>
+            <NavLink href="supernodes/certification">Certification Matrix</NavLink>
+            <NavLink href="supernodes/approvals">Approvals</NavLink>
+            <NavLink href="supernodes/blockers">Blockers</NavLink>
         </nav>
     </aside>
-    <main>
+    <main id="main-content">
         <header class="topbar">
             <span>Environment: PROD</span>
             <span>@DateTime.UtcNow.ToString("u") UTC</span>
