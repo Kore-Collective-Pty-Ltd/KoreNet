@@ -51,6 +51,11 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          /*
+          !/global_sovereign_binder_output/
+        sparse-checkout-cone-mode: false
 
     - name: Initialize CodeQL
       uses: github/codeql-action/init@v4
@@ -84,6 +89,11 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          /*
+          !/global_sovereign_binder_output/
+        sparse-checkout-cone-mode: false
 
     - name: Initialize CodeQL
       uses: github/codeql-action/init@v4

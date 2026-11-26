@@ -93,7 +93,7 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
     print(f"\n{'='*80}")
     print(f"🚀 {name}: {amount:,.2f} {currency}")
     print(f"{'='*80}")
-
+    
     payload = {
         "fromVaultId": "INF-01-SOV",
         "toVaultId": f"{name.upper()}-VAULT",
@@ -104,10 +104,10 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
         "escrowEnabled": True,
         "blockchainAnchoring": True
     }
-
+    
     lick_sig, timestamp, nonce = generate_universal_lick(payload)
     jwt_token = generate_jwt()
-
+    
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -118,7 +118,7 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
         "x-sentinel-trace": uetr,
         "idempotency-key": uetr
     }
-
+    
     # Try internal service first
     try:
         print("  Trying internal service: http://korenet-api.korenet.svc.cluster.local/api/transfer/vault-to-vault")
@@ -135,7 +135,7 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
             return True
     except Exception as e:
         print(f"  Internal service error: {e}")
-
+    
     return False
 
 # Execute all 6 transfers
@@ -174,3 +174,4 @@ echo ""
 echo "================================================================================================"
 echo "✅ EXECUTION COMPLETE"
 echo "================================================================================================"
+

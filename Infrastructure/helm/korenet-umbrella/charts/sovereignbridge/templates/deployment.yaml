@@ -98,18 +98,25 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricDb
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -142,19 +149,9 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-            {{- if .Values.fleetIdentity.enabled }}
-            - name: fleet-identity
-              mountPath: /mnt/fleet-identity
-              readOnly: true
-            {{- end }}
           {{- if .Values.readinessProbe }}
           {{- end }}
           envFrom:
-            {{- if .Values.fleetIdentity.enabled }}
-            - secretRef:
-                name: {{ include "sovereignbridge.fullname" . }}-fleet-identity
-                optional: true
-            {{- end }}
             - configMapRef:
                 name: korenet-topology-hydration
             - configMapRef:
@@ -168,11 +165,3 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
-        {{- if .Values.fleetIdentity.enabled }}
-        - name: fleet-identity
-          csi:
-            driver: secrets-store.csi.k8s.io
-            readOnly: true
-            volumeAttributes:
-              secretProviderClass: {{ include "sovereignbridge.fullname" . }}-fleet-identity
-        {{- end }}

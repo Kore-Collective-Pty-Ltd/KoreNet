@@ -71,7 +71,15 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
   const python = spawnSync('python', ['--version'], { encoding: 'utf8' });
   const itIfPython = python.error ? test.skip : test;
 
-  itIfPython('handler fails closed without the confirmation phrase', () => {
+  const expectRetired = (res: ReturnType<typeof spawnSync>) => {
+    expect(res.error).toBeUndefined();
+    expect(res.status).toBe(1);
+    expect(String(res.stderr)).toContain('RETIRED: PostgreSQL-era tool');
+    expect(String(res.stderr)).toContain('KoreNetProd (Azure SQL) is authoritative');
+    expect(String(res.stdout).trim()).toBe('');
+  };
+
+  itIfPython('retired handler fails before processing the confirmation phrase', () => {
     const env = {
       ...process.env,
       KORENET_RUNBOOK_ID: RUNBOOK_ID,
@@ -80,12 +88,10 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
       KORENET_RUNBOOK_PARAMETERS: '{}',
     };
     const res = spawnSync('python', [resolve(ROOT, SCRIPT)], { env, encoding: 'utf8' });
-    expect(res.status).toBe(2);
-    expect(res.stderr).toContain('FAIL-GATE');
-    expect(res.stderr).toContain('Confirmation phrase required');
+    expectRetired(res);
   });
 
-  itIfPython('handler fails closed on missing required parameters', () => {
+  itIfPython('retired handler cannot be reopened with confirmation or a preflight override', () => {
     const env = {
       ...process.env,
       KORENET_RUNBOOK_ID: RUNBOOK_ID,
@@ -95,17 +101,18 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
       PNR_PREFLIGHT_DISABLED: 'true',
     };
     const res = spawnSync('python', [resolve(ROOT, SCRIPT)], { env, encoding: 'utf8' });
-    expect(res.status).toBe(2);
-    expect(res.stderr).toContain('Missing required parameters');
+    expectRetired(res);
   });
 
-  itIfPython('handler dry-runs with full parameters and never submits', () => {
+  itIfPython.each([true, false])('retired handler rejects fully populated dryRun=%s without submission', dryRun => {
     const env = {
       ...process.env,
       KORENET_RUNBOOK_ID: RUNBOOK_ID,
       KORENET_CONFIRMATION_PHRASE: `CONFIRM RUNBOOK EXECUTION: ${RUNBOOK_ID}`,
       KORENET_CORRELATION_ID: 'test-correlation',
       PNR_PREFLIGHT_DISABLED: 'true',
+      KORENET_API_URL: 'http://127.0.0.1:1',
+      PNR_PREFLIGHT_URL: 'http://127.0.0.1:1',
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify({
         approvalTicket: 'APR-TEST',
         koreId: 'kore-test',
@@ -113,11 +120,10 @@ describe('EMP-001 Standard Bank treasury runbook binding', () => {
         amount: 9530500.0,
         currency: 'ZAR',
         payPeriod: '2026-01',
+        dryRun,
       }),
     };
     const res = spawnSync('python', [resolve(ROOT, SCRIPT)], { env, encoding: 'utf8' });
-    expect(res.status).toBe(0);
-    expect(res.stdout).toContain('mode=DRY-RUN');
-    expect(res.stdout).toContain('no treasury transfer submitted');
+    expectRetired(res);
   });
 });

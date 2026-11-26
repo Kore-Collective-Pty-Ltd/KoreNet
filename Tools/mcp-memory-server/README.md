@@ -3,9 +3,8 @@
 Persistent, cross-agent **cognitive memory** for the KoreNet federated fleet. This
 is the foundational substrate of the Sovereign Intelligence program — the layer the
 Economic Brain, Genesis, Dream/Training, Knowledge Graph, Presence and Intent MCPs
-all build on. Backed by **Azure SQL** (embeddings stored as JSON arrays; k-NN
-distance ranked in-process — Azure SQL has no pgvector operators), authenticated
-with **Microsoft Entra Workload Identity** (no embedded passwords).
+all build on. Backed by **PostgreSQL + pgvector**, authenticated with **Microsoft
+Entra Workload Identity** (no embedded passwords).
 
 ## Governance posture (MACHINE LAW)
 
@@ -18,11 +17,11 @@ FAIL-CLOSED · VISIBLE · AUDITABLE · REVOKABLE · NO SILENT EXECUTION
   transaction, and (when `MEMORY_EVENT_TOPIC` is set) fan out to Service Bus.
 - **Event law.** Every event carries `correlationId`, `causationId`,
   `timestampUtc`, `eventType`.
-- **Fails closed** on missing config, invalid input, or unreachable Azure SQL.
+- **Fails closed** on missing config, invalid input, or unreachable PostgreSQL.
 - Reads run inside `READ ONLY` transactions with a statement timeout. Writes are
   strictly the four memory mutations, always parameterized (no dynamic SQL). All
   identifiers are validated against a strict allow-list regex; embeddings are
-  validated finite before being stored as JSON array literals.
+  validated finite before becoming pgvector literals.
 - Do **not** store raw account numbers, secrets, tokens, or PII in memory content.
 
 ## Memory taxonomy
@@ -57,9 +56,9 @@ resolution via supersede (#49), immutable anchors (#47), long-horizon persistenc
 
 | Env | Default | Purpose |
 |---|---|---|
-| `MEMORY_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` / `SQL_CONNECTION_STRING` | — | Explicit connection string (else Workload Identity) |
-| `SQL_SERVER` / `SQL_PORT` / `SQL_DATABASE` | — / 1433 | Workload Identity connection |
-| `MEMORY_SEARCH_CANDIDATE_CAP` | `2000` | Candidate rows fetched before in-process k-NN ranking |
+| `MEMORY_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Explicit connection string (else Workload Identity) |
+| `PGHOST` / `PGPORT` / `PGDATABASE` / `PGUSER` | — / 5432 | Workload Identity connection |
+| `POSTGRES_AAD_SCOPE` | `https://ossrdbms-aad.database.windows.net/.default` | Entra token scope |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out namespace |
 | `MEMORY_EVENT_TOPIC` | — | Optional topic for memory-mutation events |
 | `MEMORY_SCHEMA` / `MEMORY_TABLE` / `MEMORY_AUDIT_TABLE` | `memory_fabric` / `memories` / `memory_audit` | Storage location |
@@ -71,11 +70,15 @@ resolution via supersede (#49), immutable anchors (#47), long-horizon persistenc
 ## Provisioning
 
 ```sh
-sqlcmd -S "$SQL_SERVER" -d "$SQL_DATABASE" --authentication-method=ActiveDirectoryManagedIdentity -i sql/schema.sql
+psql "$MEMORY_PG_CONNECTION_STRING" -f sql/schema.sql
 ```
 
-No ANN index step is required: embeddings are stored as JSON arrays and k-NN
-distance is ranked in-process over a bounded candidate set.
+After seeding the corpus, rebuild the ANN index with the true embedding dimension:
+
+```sql
+CREATE INDEX CONCURRENTLY ix_memories_embedding_cos
+  ON memory_fabric.memories USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+```
 
 ## Build & run
 
@@ -85,7 +88,7 @@ npm run build
 MCP_HTTP_ENABLED=true node dist/index.js   # HTTP at :8080/mcp, health at :8080/health
 ```
 
-Health: `/health`, `/healthz`. Readiness (checks Azure SQL): `/readyz`.
+Health: `/health`, `/healthz`. Readiness (checks PostgreSQL): `/readyz`.
 
 ## Where it fits in the program
 

@@ -14,11 +14,6 @@ namespace Fabric.Data.Data.Models
         public string AccountNumber { get; set; } = string.Empty;
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         public JurisdictionType Jurisdiction { get; set; }
-        /// <summary>
-        /// Internal provisioning state — the pairing record exists and may be used
-        /// by KoreNet-side flows. IsActive does NOT mean the bank/correspondent
-        /// accepted the relationship; see <see cref="BankAccepted"/>.
-        /// </summary>
         public bool IsActive { get; set; } = true;
         /// <summary>
         /// External acceptance: set true only when bank-side confirmation evidence

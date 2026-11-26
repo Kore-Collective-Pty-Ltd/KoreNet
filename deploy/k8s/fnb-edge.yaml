@@ -23,7 +23,6 @@ metadata:
     app.kubernetes.io/name: korenet-api
     app.kubernetes.io/component: fnb-edge
   annotations:
-    korenet.cloud/deploy-state: "pending-onboarding"
     external-dns.alpha.kubernetes.io/hostname: fnb.edge.korenet.cloud
     external-dns.alpha.kubernetes.io/target: 172.191.98.135
     nginx.ingress.kubernetes.io/ssl-redirect: "true"

@@ -1,0 +1,1459 @@
+{
+  "schema": "korenet.omega-capability-certification/v1",
+  "generator": "Scripts/build_omega_capability_certification.py",
+  "sources": {
+    "catalogue": "KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs",
+    "bindings": "config/supernodes/omega-capability-bindings.v1.yaml",
+    "snapshot": "config/supernodes/omega-endstate-evidence.v1.json",
+    "snapshotCapturedAt": "2026-11-22T21:22:18Z",
+    "snapshotEndpoint": "https://omega-portal.korenet.cloud"
+  },
+  "host": {
+    "node": "SN-CORE-OMEGA-ENDSTATE",
+    "endpoint": "https://omega-portal.korenet.cloud",
+    "persistence": "mssql:omega_endstate",
+    "contract": {
+      "catalogue": "GET /omega/catalogue",
+      "probe": "GET /omega/capabilities/{id}/probe",
+      "endState": "GET /omega/endstate",
+      "evidence": "GET /omega/evidence",
+      "lights": "GET /omega/lights"
+    }
+  },
+  "summary": {
+    "repositoryCatalogue": 77,
+    "deployedCatalogue": 76,
+    "liveConverged": false,
+    "byCertification": {
+      "NOT_CERTIFIED": 77
+    },
+    "byLiveState": {
+      "NotDeployed": 1,
+      "Operational": 76
+    },
+    "undeclaredDeployedEntries": []
+  },
+  "integration": {
+    "permissions": "permissions:http://localhost:8080/omega/endstate/refresh:401",
+    "events": "events:sql:endstate-probe-23e331f37",
+    "deployment": "deployment:ingress:https://omega-portal.korenet.cloud",
+    "monitoring": "monitoring:lights+health",
+    "humanAdmin": "human-admin:console-rendered",
+    "recovery": "recovery:no-owner-chain",
+    "containerPosture": "posture:401",
+    "sbom": "sbom:assemblies=191:bb6bbb03e66ca8e8"
+  },
+  "directiveNames": {
+    "OmegaTranscendental": [
+      "OMEGA-01",
+      "OMEGA-A02"
+    ],
+    "OmegaCelestial": [
+      "OMEGA-02",
+      "OMEGA-A01"
+    ],
+    "OmegaUltra": [
+      "OMEGA-03"
+    ],
+    "OmegaPrime": [
+      "OMEGA-04"
+    ],
+    "Omega777": [
+      "OMEGA-05"
+    ],
+    "OmegaUnification": [
+      "OMEGA-06"
+    ],
+    "OmegaConvergence": [
+      "OMEGA-07"
+    ],
+    "OmegaGenesis": [
+      "OMEGA-08"
+    ],
+    "OmegaContinuum": [
+      "OMEGA-09"
+    ],
+    "OmegaNexus": [
+      "OMEGA-10"
+    ],
+    "OmegaSingularity": [
+      "OMEGA-11",
+      "OMEGA-A07"
+    ],
+    "OmegaResonance": [
+      "OMEGA-12",
+      "OMEGA-A05"
+    ],
+    "OmegaOmniscience": [
+      "OMEGA-13"
+    ],
+    "OmegaSymmetry": [
+      "OMEGA-14"
+    ],
+    "OmegaEternity": [
+      "OMEGA-15"
+    ],
+    "OmegaEquilibrium": [
+      "OMEGA-16"
+    ],
+    "OmegaSynthesis": [
+      "OMEGA-17"
+    ],
+    "OmegaAutogenesis": [
+      "OMEGA-18"
+    ],
+    "OmegaFull": [
+      "OMEGA-19"
+    ],
+    "OmegaFinal": [
+      "OMEGA-20"
+    ],
+    "OmegaAutonomy": [
+      "OMEGAAUTONOMY"
+    ],
+    "OmegaIntelligence": [
+      "OMEGAINTELLIGENCE"
+    ],
+    "OmegaTrust": [
+      "OMEGATRUST"
+    ],
+    "OmegaSecurity": [
+      "OMEGASECURITY"
+    ],
+    "OmegaGovernance": [
+      "OMEGAGOVERNANCE"
+    ],
+    "OmegaLedger": [
+      "OMEGALEDGER"
+    ],
+    "OmegaSettlement": [
+      "OMEGASETTLEMENT"
+    ],
+    "OmegaLiquidity": [
+      "OMEGALIQUIDITY"
+    ],
+    "OmegaOrchestration": [
+      "OMEGAORCHESTRATION"
+    ],
+    "OmegaAssurance": [
+      "OMEGAASSURANCE"
+    ],
+    "OmegaOmega": [
+      "OMEGA-A15"
+    ],
+    "OmegaInfinity": [
+      "OMEGA-A16"
+    ]
+  },
+  "capabilities": [
+    {
+      "catalogueId": "OMEGA-01",
+      "name": "OmegaTranscendental",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-02",
+      "name": "OmegaCelestial",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-03",
+      "name": "OmegaUltra",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-04",
+      "name": "OmegaPrime",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-05",
+      "name": "Omega777",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-06",
+      "name": "OmegaUnification",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-07",
+      "name": "OmegaConvergence",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-08",
+      "name": "OmegaGenesis",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-09",
+      "name": "OmegaContinuum",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-10",
+      "name": "OmegaNexus",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-11",
+      "name": "OmegaSingularity",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-12",
+      "name": "OmegaResonance",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-13",
+      "name": "OmegaOmniscience",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-14",
+      "name": "OmegaSymmetry",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-15",
+      "name": "OmegaEternity",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-16",
+      "name": "OmegaEquilibrium",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-17",
+      "name": "OmegaSynthesis",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-18",
+      "name": "OmegaAutogenesis",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGAAUTONOMY",
+      "name": "OmegaAutonomy",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGAINTELLIGENCE",
+      "name": "OmegaIntelligence",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGATRUST",
+      "name": "OmegaTrust",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGASECURITY",
+      "name": "OmegaSecurity",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGAGOVERNANCE",
+      "name": "OmegaGovernance",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGALEDGER",
+      "name": "OmegaLedger",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGASETTLEMENT",
+      "name": "OmegaSettlement",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGALIQUIDITY",
+      "name": "OmegaLiquidity",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGAORCHESTRATION",
+      "name": "OmegaOrchestration",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGAASSURANCE",
+      "name": "OmegaAssurance",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-19",
+      "name": "OmegaFull",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-20",
+      "name": "OmegaFinal",
+      "tier": 20,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-21",
+      "name": "OmegaFabric",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-22",
+      "name": "OmegaEdge",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-23",
+      "name": "OmegaGateway",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-24",
+      "name": "OmegaWallet",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-25",
+      "name": "OmegaPipeline",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-26",
+      "name": "OmegaSentinel",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-27",
+      "name": "OmegaWorkflow",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-28",
+      "name": "OmegaIdentity",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-29",
+      "name": "OmegaBusiness",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-30",
+      "name": "OmegaCertification",
+      "tier": 30,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-31",
+      "name": "OmegaTruth",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-32",
+      "name": "OmegaRipples",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-33",
+      "name": "OmegaHarmonics",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-34",
+      "name": "OmegaMerge",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-35",
+      "name": "OmegaBankFactory",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-36",
+      "name": "OmegaNodes",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-37",
+      "name": "OmegaControl",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-38",
+      "name": "OmegaConfig",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-39",
+      "name": "OmegaDeploy",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-40",
+      "name": "OmegaStress",
+      "tier": 40,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-41",
+      "name": "OmegaDigitalTwin",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-42",
+      "name": "OmegaCausality",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-43",
+      "name": "OmegaPredict",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-44",
+      "name": "OmegaFinality",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-45",
+      "name": "OmegaRecovery",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-46",
+      "name": "OmegaCommerce",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-47",
+      "name": "OmegaAcademy",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-48",
+      "name": "OmegaAudit",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-49",
+      "name": "OmegaSynchrony",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-50",
+      "name": "OmegaEvolution",
+      "tier": 50,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A01",
+      "name": "OmegaCelestial",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A02",
+      "name": "OmegaTranscendental",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A03",
+      "name": "OmegaAbsolute",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A04",
+      "name": "OmegaOmniVision",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A05",
+      "name": "OmegaResonance",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A06",
+      "name": "OmegaHorizon",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A07",
+      "name": "OmegaSingularity",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A08",
+      "name": "OmegaSovereign",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A09",
+      "name": "OmegaRegenesis",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A10",
+      "name": "OmegaEternal",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A11",
+      "name": "OmegaMetamorphosis",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A12",
+      "name": "OmegaCoherence",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A13",
+      "name": "OmegaVanguard",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A14",
+      "name": "OmegaQuorum",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A15",
+      "name": "OmegaOmega",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A16",
+      "name": "OmegaInfinity",
+      "tier": 60,
+      "liveState": "Operational",
+      "verification": "Verified",
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "live state is Operational, not Certified",
+        "unmet: recovery_verified"
+      ]
+    },
+    {
+      "catalogueId": "OMEGA-A17",
+      "name": "OmegaInfinityPrime",
+      "tier": 60,
+      "liveState": null,
+      "verification": null,
+      "certification": "NOT_CERTIFIED",
+      "reasons": [
+        "not deployed: absent from the live end-state evaluator"
+      ]
+    }
+  ],
+  "supernodes": [
+    {
+      "node": "SN-BANK-ZA-FNB",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-INVESTEC",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-STANDARDBANK",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-US-CITI",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-ABSA",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-CAPITEC",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-CAPITEC-BUSINESS",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-NEDBANK",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-AFRICANBANK",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-BIDVEST",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-ITHALA",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-TYMEBANK",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-ZA-BANKZERO",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-SK-CSOB",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-LU-EFG",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-BANK-BH-SGBD",
+      "applicable": 3,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGA-35"
+      ]
+    },
+    {
+      "node": "SN-CORE-KOREID",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-28"
+      ]
+    },
+    {
+      "node": "SN-CORE-OMNIVIEW",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-A04"
+      ]
+    },
+    {
+      "node": "SN-CORE-SENTINEL",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-26"
+      ]
+    },
+    {
+      "node": "SN-CORE-KOREORACLE",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-A06"
+      ]
+    },
+    {
+      "node": "SN-CHAIN-KORECHAIN",
+      "applicable": 2,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-36",
+        "OMEGA-44"
+      ]
+    },
+    {
+      "node": "SN-TREASURY-KOREVAULTS",
+      "applicable": 2,
+      "certified": 0,
+      "capabilities": [
+        "OMEGALEDGER",
+        "OMEGA-24"
+      ]
+    },
+    {
+      "node": "SN-SETTLE-PCF",
+      "applicable": 2,
+      "certified": 0,
+      "capabilities": [
+        "OMEGASETTLEMENT",
+        "OMEGA-44"
+      ]
+    },
+    {
+      "node": "SN-CORE-OMEGAPRIME",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-04"
+      ]
+    },
+    {
+      "node": "SN-CORE-KOREMESH",
+      "applicable": 2,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-10",
+        "OMEGA-21"
+      ]
+    },
+    {
+      "node": "SN-CORE-OMEGA-ENDSTATE",
+      "applicable": 77,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-01",
+        "OMEGA-02",
+        "OMEGA-03",
+        "OMEGA-04",
+        "OMEGA-05",
+        "OMEGA-06",
+        "OMEGA-07",
+        "OMEGA-08",
+        "OMEGA-09",
+        "OMEGA-10",
+        "OMEGA-11",
+        "OMEGA-12",
+        "OMEGA-13",
+        "OMEGA-14",
+        "OMEGA-15",
+        "OMEGA-16",
+        "OMEGA-17",
+        "OMEGA-18",
+        "OMEGAAUTONOMY",
+        "OMEGAINTELLIGENCE",
+        "OMEGATRUST",
+        "OMEGASECURITY",
+        "OMEGAGOVERNANCE",
+        "OMEGALEDGER",
+        "OMEGASETTLEMENT",
+        "OMEGALIQUIDITY",
+        "OMEGAORCHESTRATION",
+        "OMEGAASSURANCE",
+        "OMEGA-19",
+        "OMEGA-20",
+        "OMEGA-21",
+        "OMEGA-22",
+        "OMEGA-23",
+        "OMEGA-24",
+        "OMEGA-25",
+        "OMEGA-26",
+        "OMEGA-27",
+        "OMEGA-28",
+        "OMEGA-29",
+        "OMEGA-30",
+        "OMEGA-31",
+        "OMEGA-32",
+        "OMEGA-33",
+        "OMEGA-34",
+        "OMEGA-35",
+        "OMEGA-36",
+        "OMEGA-37",
+        "OMEGA-38",
+        "OMEGA-39",
+        "OMEGA-40",
+        "OMEGA-41",
+        "OMEGA-42",
+        "OMEGA-43",
+        "OMEGA-44",
+        "OMEGA-45",
+        "OMEGA-46",
+        "OMEGA-47",
+        "OMEGA-48",
+        "OMEGA-49",
+        "OMEGA-50",
+        "OMEGA-A01",
+        "OMEGA-A02",
+        "OMEGA-A03",
+        "OMEGA-A04",
+        "OMEGA-A05",
+        "OMEGA-A06",
+        "OMEGA-A07",
+        "OMEGA-A08",
+        "OMEGA-A09",
+        "OMEGA-A10",
+        "OMEGA-A11",
+        "OMEGA-A12",
+        "OMEGA-A13",
+        "OMEGA-A14",
+        "OMEGA-A15",
+        "OMEGA-A16",
+        "OMEGA-A17"
+      ]
+    },
+    {
+      "node": "SN-AI-BENJII-PRIME",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGAORCHESTRATION"
+      ]
+    },
+    {
+      "node": "SN-AI-INSPECTOR-GADGET",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGA-48"
+      ]
+    },
+    {
+      "node": "SN-AI-VECTORMESH",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGAINTELLIGENCE"
+      ]
+    },
+    {
+      "node": "SN-AI-GENERAL-BENJII-EXTERNAL",
+      "applicable": 1,
+      "certified": 0,
+      "capabilities": [
+        "OMEGAORCHESTRATION"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "capability": "ALL",
+      "owner": "KoreNet platform engineering (AKS cluster admin) — owner approval required (RBAC)",
+      "requirement": "recovery_verified is unmet for every entry (probe result recovery:no-owner-chain, container posture 401): the portal ServiceAccount cannot read its own pod -> ReplicaSet -> Deployment chain. Needs a namespaced read-only Role (get pods/replicasets/deployments) bound to that ServiceAccount, then a recorded rollout/rollback recovery drill."
+    },
+    {
+      "capability": "ALL",
+      "owner": "Bryan Maiden / OMEGAFINAL Certification Authority (independent human verifier)",
+      "requirement": "Certified requires independently verified evidence and an MQSGA audit reference per entry; all 76 live records are probe-sourced with no mqsgaAuditId. Needs verifier attestation via the authenticated /omega/evidence verification endpoint."
+    },
+    {
+      "capability": "ALL",
+      "owner": "KoreNet engineering / CI",
+      "requirement": "config/certification/omega-certification-evidence.v1.json records all 16 release checks (BUILD..AUDIT) as NOT_RUN; needs run artefacts for the deployed portal image."
+    },
+    {
+      "capability": "OMEGA-A17",
+      "owner": "KoreNet platform engineering (deployment)",
+      "requirement": "OmegaInfinityPrime is in the repository catalogue (77 entries) but not in the deployed portal (76 entries; probe 404). Needs a portal image built from current main rolled out through the governed deploy path."
+    },
+    {
+      "capability": "OMEGASETTLEMENT, OMEGA-44, OMEGA-35, OMEGALIQUIDITY",
+      "owner": "Each bank (see SUPERNODE-CERTIFICATION-MATRIX.md blockers)",
+      "requirement": "Internal probes cannot certify settlement, finality, bank onboarding or liquidity for institutional nodes; bank-authored SETTLEMENT_FINALITY / INSTITUTION_AGREEMENT evidence is required."
+    },
+    {
+      "capability": "OMEGAORCHESTRATION",
+      "owner": "Operator of the original external General Benjii (unidentified)",
+      "requirement": "SN-AI-GENERAL-BENJII-EXTERNAL stays NOT_VERIFIED; internal Benjii Prime does not satisfy it. Needs tenant/project, agent ID, endpoint, OAuth audience/scopes and memory grant from the external operator."
+    }
+  ]
+}

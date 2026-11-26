@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — brownfield assessment index
 
-**Generated:** 2026-10-20T09:55:41Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -17,7 +17,7 @@ KORE NATION / KORENET / L.I.F.E. — brownfield assessment index
 
 | Stage | Tool | Output |
 |---|---|---|
-| Discovery | `Scripts/omega_gap_matrix/discover.py` | 824 components from a read-only filesystem scan |
+| Discovery | `Scripts/omega_gap_matrix/discover.py` | 734 components from a read-only filesystem scan |
 | Capability probe | `Scripts/omega_gap_matrix/capability_probe.py` | 21,729 tracked source files read once, matched against 100 family keyword sets |
 | Re-verification | `Scripts/omega_gap_matrix/_verify_p0.py` | Headline P0 claims re-checked directly against current source |
 | Catalogue | `Scripts/omega_gap_matrix/gap_catalog.py` | Curated, evidence-linked gaps |

@@ -178,9 +178,3 @@ parameters:
     type: boolean
     default: false
     description: Run Full-Chain Master Orchestrator after phase0 (requires --execute + port-forwards)
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

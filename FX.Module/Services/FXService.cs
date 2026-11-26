@@ -1,14 +1,16 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Clients;
 using Common.Fabric.Logging;
-using FX.Module.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace FX.Module.Services;
 
 /// <summary>
-/// Production FX service backed by EF Core / PostgreSQL (<see cref="FXDbContext"/>).
+/// Production FX service backed by EF Core / SQL Server via the shared
+/// <see cref="FabricDbContext"/> (Fabric data layer).
 /// Quotes, orders and hedge positions are durable. The money-moving step
 /// (<see cref="ExecuteConversionAsync"/>) routes its settlement through the Fabric
 /// layer (<see cref="IFabricClient"/>) so the module never credits another service
@@ -19,14 +21,14 @@ public class FXService : IFXService
     private readonly ILogger<FXService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
-    private readonly FXDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly IFabricClient _fabricClient;
 
     public FXService(
         ILogger<FXService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        FXDbContext db,
+        FabricDbContext db,
         IFabricClient fabricClient)
     {
         _logger = logger;
@@ -40,7 +42,7 @@ public class FXService : IFXService
     private static FXOrder ToOrder(FXOrderEntity e) =>
         new(e.OrderId, e.OrderType, e.BaseCurrency, e.QuoteCurrency, e.Amount, e.Rate, e.TargetRate, e.Status, e.CreatedAt, e.ExecutedAt);
 
-    private static HedgePosition ToHedge(HedgeEntity e) =>
+    private static HedgePosition ToHedge(FXHedgeEntity e) =>
         new(e.HedgeId, e.HedgeType, e.BaseCurrency, e.QuoteCurrency, e.Amount, e.Rate, e.ExpiryDate, e.Status, e.CreatedAt, e.ClosedAt, e.UnrealizedPnL);
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
@@ -120,7 +122,7 @@ public class FXService : IFXService
         var toAmount = request.Amount * rate;
         var quoteId = $"QT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         var validUntil = DateTime.UtcNow.AddMinutes(5);
-        _db.Quotes.Add(new QuoteEntity
+        _db.FxQuotes.Add(new FXQuoteEntity
         {
             QuoteId = quoteId,
             FromCurrency = request.FromCurrency,
@@ -140,7 +142,7 @@ public class FXService : IFXService
     {
         try
         {
-            var quote = await _db.Quotes.FindAsync(new object?[] { request.QuoteId }, ct);
+            var quote = await _db.FxQuotes.FindAsync(new object?[] { request.QuoteId }, ct);
             if (quote is null)
                 return new ExecuteConversionResult(false, string.Empty, string.Empty, 0, 0, 0, DateTime.UtcNow, "Quote not found");
             if (DateTime.UtcNow > quote.ValidUntil)
@@ -167,7 +169,7 @@ public class FXService : IFXService
                 ? $"FX-{timestamp:yyyyMMddHHmmss}-{conversionId.GetHashCode():X8}"
                 : credit.TransactionId;
 
-            _db.Quotes.Remove(quote);
+            _db.FxQuotes.Remove(quote);
             await _db.SaveChangesAsync(ct);
 
             await _auditTrail.LogAsync("FX.ExecuteConversion", new { conversionId, request.QuoteId, quote.FromAmount, quote.ToAmount, quote.Rate, settlementRef, isProduction = true, provider = "Fabric" });
@@ -186,7 +188,7 @@ public class FXService : IFXService
         _logger.LogInformation("PRODUCTION: Creating FX order {OrderType} {Base}/{Quote}", request.OrderType, request.BaseCurrency, request.QuoteCurrency);
         var orderId = $"FXO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         var rate = GetLiveRate(request.BaseCurrency, request.QuoteCurrency);
-        _db.Orders.Add(new FXOrderEntity
+        _db.FxOrders.Add(new FXOrderEntity
         {
             OrderId = orderId,
             OrderType = request.OrderType,
@@ -207,7 +209,7 @@ public class FXService : IFXService
     public async Task<GetFXOrderResult> GetFXOrderAsync(string orderId, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Getting FX order {OrderId}", orderId);
-        var order = await _db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.OrderId == orderId, ct);
+        var order = await _db.FxOrders.AsNoTracking().FirstOrDefaultAsync(o => o.OrderId == orderId, ct);
         if (order is not null)
             return new GetFXOrderResult(true, order.OrderId, order.OrderType, order.BaseCurrency, order.QuoteCurrency, "BUY", order.Amount, 0m, order.Rate, order.TargetRate, order.Status, order.CreatedAt, order.ExecutedAt, null);
         return new GetFXOrderResult(false, orderId, "", "", "", "UNKNOWN", 0m, 0m, null, null, "NOT_FOUND", DateTime.MinValue, null, "Order not found");
@@ -216,10 +218,10 @@ public class FXService : IFXService
     public async Task<CancelFXOrderResult> CancelFXOrderAsync(CancelFXOrderRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Cancelling FX order {OrderId}", request.OrderId);
-        var order = await _db.Orders.FindAsync(new object?[] { request.OrderId }, ct);
+        var order = await _db.FxOrders.FindAsync(new object?[] { request.OrderId }, ct);
         if (order is not null)
         {
-            _db.Orders.Remove(order);
+            _db.FxOrders.Remove(order);
             await _db.SaveChangesAsync(ct);
             await _auditTrail.LogAsync("FX.CancelOrder", new { request.OrderId, reason = request.Reason, timestamp = DateTime.UtcNow });
             return new CancelFXOrderResult(true, request.OrderId, DateTime.UtcNow, null);
@@ -230,7 +232,7 @@ public class FXService : IFXService
     public async Task<QueryFXOrdersResult> QueryFXOrdersAsync(QueryFXOrdersRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Querying FX orders");
-        var query = _db.Orders.AsNoTracking().AsQueryable();
+        var query = _db.FxOrders.AsNoTracking().AsQueryable();
         if (!string.IsNullOrEmpty(request.Status)) query = query.Where(o => o.Status == request.Status);
         if (!string.IsNullOrEmpty(request.BaseCurrency)) query = query.Where(o => o.BaseCurrency == request.BaseCurrency);
         var orders = await query.OrderByDescending(o => o.CreatedAt).ToListAsync(ct);
@@ -242,7 +244,7 @@ public class FXService : IFXService
         _logger.LogInformation("PRODUCTION: Creating hedge {HedgeType} {Base}/{Quote}", request.HedgeType, request.BaseCurrency, request.QuoteCurrency);
         var hedgeId = $"HDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         var rate = GetLiveRate(request.BaseCurrency, request.QuoteCurrency);
-        _db.Hedges.Add(new HedgeEntity
+        _db.FxHedges.Add(new FXHedgeEntity
         {
             HedgeId = hedgeId,
             HedgeType = request.HedgeType,
@@ -264,7 +266,7 @@ public class FXService : IFXService
     public async Task<GetHedgePositionResult> GetHedgePositionAsync(string hedgeId, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Getting hedge position {HedgeId}", hedgeId);
-        var hedge = await _db.Hedges.AsNoTracking().FirstOrDefaultAsync(h => h.HedgeId == hedgeId, ct);
+        var hedge = await _db.FxHedges.AsNoTracking().FirstOrDefaultAsync(h => h.HedgeId == hedgeId, ct);
         if (hedge is not null)
         {
             var currentRate = GetLiveRate(hedge.BaseCurrency, hedge.QuoteCurrency);
@@ -277,7 +279,7 @@ public class FXService : IFXService
     public async Task<CloseHedgeResult> CloseHedgeAsync(CloseHedgeRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Closing hedge {HedgeId}", request.HedgeId);
-        var hedge = await _db.Hedges.FindAsync(new object?[] { request.HedgeId }, ct);
+        var hedge = await _db.FxHedges.FindAsync(new object?[] { request.HedgeId }, ct);
         if (hedge is not null)
         {
             var closeRate = GetLiveRate(hedge.BaseCurrency, hedge.QuoteCurrency);

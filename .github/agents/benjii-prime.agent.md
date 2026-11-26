@@ -14,7 +14,7 @@ version: v777
 #    server + every brain-layer/mesh server, incl. the scoped fabric-proxy
 #    write-gate + the full MCP hub. Strict superset of the whole fleet;
 #    identity/tool grant only — never lifts the state-change gate. --
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'access-intelligence-mcp/*', 'aml-intelligence-mcp/*', 'api-contract-intelligence-mcp/*', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'bank-mcp/*', 'bicep/*', 'blockchainmonitor-mcp/*', 'bob-mcp/*', 'capacity-intelligence-mcp/*', 'carbon-intelligence-mcp/*', 'churn-intelligence-mcp/*', 'collective-intelligence-mcp/*', 'com.microsoft/azure/*', 'compliance-mcp/*', 'compliance-mesh-mcp/*', 'config-drift-intelligence-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'coordinator-mcp/*', 'corebanking-mcp/*', 'corridor-intelligence-mcp/*', 'counterparty-intelligence-mcp/*', 'data-quality-intelligence-mcp/*', 'devin-mcp/*', 'docker/*', 'dr-intelligence-mcp/*', 'dream-mcp-local/*', 'dream-mcp/*', 'economic-brain-mcp-local/*', 'economic-brain-mcp/*', 'enterprise-kg-mcp/*', 'enterprise-operations-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'eventgrid-mcp/*', 'fabric-proxy-mcp/*', 'fabriciq/*', 'filesystem/*', 'finops-intelligence-mcp/*', 'flashloan-mcp/*', 'forex-mcp/*', 'foundry-toolkit-mcp/*', 'fraud-intelligence-mcp/*', 'fundstracker-mcp/*', 'gbcc-mcp/*', 'genesis-mcp-local/*', 'genesis-mcp/*', 'github-mcp/*', 'github/*', 'golive-mcp/*', 'governance-mcp/*', 'graph-mcp/*', 'incident-pattern-intelligence-mcp/*', 'intent-mcp-local/*', 'intent-mcp/*', 'io.github.github/github-mcp-server/*', 'knowledge-graph-mcp-local/*', 'knowledge-graph-mcp/*', 'koreaudit-mcp/*', 'korebridge-mcp/*', 'korehq-mcp/*', 'koreid-mcp/*', 'korenation-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreops-mcp/*', 'koreoracle-mcp/*', 'koreorchestrator-mcp/*', 'korepay-mcp/*', 'korerouter-mcp/*', 'koretradex-mcp/*', 'korevaults-mcp/*', 'kors-mcp/*', 'kubernetes/*', 'kyc-intelligence-mcp/*', 'ledger-mcp/*', 'lickdashboard-mcp/*', 'life-os-mcp/*', 'lineage-intelligence-mcp/*', 'liquidity-intelligence-mcp/*', 'm365mcpserver/*', 'memory-mcp-local/*', 'memory-mcp/*', 'memory/*', 'mermaid-mcp/*', 'microsoft/playwright-mcp/*', 'network-intelligence-mcp/*', 'obs-coverage-intelligence-mcp/*', 'omniview-mcp/*', 'onboarding-mcp/*', 'onekore-mcp/*', 'payments-mcp/*', 'playwright/*', 'pnr-mcp/*', 'sql-mcp/*', 'presence-mcp-local/*', 'presence-mcp/*', 'pylance-mcp-server/*', 'railsync-mcp/*', 'recon-intelligence-mcp/*', 'reconciliation-mcp/*', 'redis-mcp/*', 'regreporting-intelligence-mcp/*', 'release-intelligence-mcp/*', 'residency-intelligence-mcp/*', 'resilience-intelligence-mcp/*', 'runbook-mcp/*', 'sanctions-intelligence-mcp/*', 'secrets-intelligence-mcp/*', 'secure-filesystem/*', 'self-healing-mcp/*', 'sentinel-mcp/*', 'sentinel-monitor-mcp/*', 'sequential-thinking/*', 'servicebus-mcp/*', 'settlement-intelligence-mcp/*', 'settlement-mcp/*', 'settlement-risk-intelligence-mcp/*', 'simulation-mcp-local/*', 'simulation-mcp/*', 'skills-mcp/*', 'slo-intelligence-mcp/*', 'software-factory-mcp/*', 'sovereign-signing-mcp-local/*', 'sovereign-signing-mcp/*', 'stablecoin-mcp/*', 'suite-products-mcp/*', 'supplychain-intelligence-mcp/*', 'surveillance-intelligence-mcp/*', 'testing-mcp/*', 'treasury-efficiency-intelligence-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'vectormesh-mcp/*', 'vendor-intelligence-mcp/*', 'verification-mcp/*', 'workiq-copilot-mcp/*', 'workiq-onedrive-mcp/*', 'workiq-sharepoint-mcp/*', 'workiq-teams-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'access-intelligence-mcp/*', 'aml-intelligence-mcp/*', 'api-contract-intelligence-mcp/*', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'bank-mcp/*', 'bicep/*', 'blockchainmonitor-mcp/*', 'bob-mcp/*', 'capacity-intelligence-mcp/*', 'carbon-intelligence-mcp/*', 'churn-intelligence-mcp/*', 'collective-intelligence-mcp/*', 'com.microsoft/azure/*', 'compliance-mcp/*', 'compliance-mesh-mcp/*', 'config-drift-intelligence-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'coordinator-mcp/*', 'corebanking-mcp/*', 'corridor-intelligence-mcp/*', 'counterparty-intelligence-mcp/*', 'data-quality-intelligence-mcp/*', 'devin-mcp/*', 'docker/*', 'dr-intelligence-mcp/*', 'dream-mcp-local/*', 'dream-mcp/*', 'economic-brain-mcp-local/*', 'economic-brain-mcp/*', 'enterprise-kg-mcp/*', 'enterprise-operations-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'eventgrid-mcp/*', 'fabric-proxy-mcp/*', 'fabriciq/*', 'filesystem/*', 'finops-intelligence-mcp/*', 'flashloan-mcp/*', 'forex-mcp/*', 'foundry-toolkit-mcp/*', 'fraud-intelligence-mcp/*', 'fundstracker-mcp/*', 'gbcc-mcp/*', 'genesis-mcp-local/*', 'genesis-mcp/*', 'github-mcp/*', 'github/*', 'golive-mcp/*', 'governance-mcp/*', 'graph-mcp/*', 'incident-pattern-intelligence-mcp/*', 'intent-mcp-local/*', 'intent-mcp/*', 'io.github.github/github-mcp-server/*', 'knowledge-graph-mcp-local/*', 'knowledge-graph-mcp/*', 'koreaudit-mcp/*', 'korebridge-mcp/*', 'korehq-mcp/*', 'koreid-mcp/*', 'korenation-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreops-mcp/*', 'koreoracle-mcp/*', 'koreorchestrator-mcp/*', 'korepay-mcp/*', 'korerouter-mcp/*', 'koretradex-mcp/*', 'korevaults-mcp/*', 'kors-mcp/*', 'kubernetes/*', 'kyc-intelligence-mcp/*', 'ledger-mcp/*', 'lickdashboard-mcp/*', 'life-os-mcp/*', 'lineage-intelligence-mcp/*', 'liquidity-intelligence-mcp/*', 'm365mcpserver/*', 'memory-mcp-local/*', 'memory-mcp/*', 'memory/*', 'mermaid-mcp/*', 'microsoft/playwright-mcp/*', 'network-intelligence-mcp/*', 'obs-coverage-intelligence-mcp/*', 'omniview-mcp/*', 'onboarding-mcp/*', 'onekore-mcp/*', 'payments-mcp/*', 'playwright/*', 'pnr-mcp/*', 'presence-mcp-local/*', 'presence-mcp/*', 'pylance-mcp-server/*', 'railsync-mcp/*', 'recon-intelligence-mcp/*', 'reconciliation-mcp/*', 'redis-mcp/*', 'regreporting-intelligence-mcp/*', 'release-intelligence-mcp/*', 'residency-intelligence-mcp/*', 'resilience-intelligence-mcp/*', 'runbook-mcp/*', 'sanctions-intelligence-mcp/*', 'secrets-intelligence-mcp/*', 'secure-filesystem/*', 'self-healing-mcp/*', 'sentinel-mcp/*', 'sentinel-monitor-mcp/*', 'sequential-thinking/*', 'servicebus-mcp/*', 'settlement-intelligence-mcp/*', 'settlement-mcp/*', 'settlement-risk-intelligence-mcp/*', 'simulation-mcp-local/*', 'simulation-mcp/*', 'skills-mcp/*', 'slo-intelligence-mcp/*', 'software-factory-mcp/*', 'sovereign-signing-mcp-local/*', 'sovereign-signing-mcp/*', 'stablecoin-mcp/*', 'suite-products-mcp/*', 'supplychain-intelligence-mcp/*', 'surveillance-intelligence-mcp/*', 'testing-mcp/*', 'treasury-efficiency-intelligence-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'vectormesh-mcp/*', 'vendor-intelligence-mcp/*', 'verification-mcp/*', 'workiq-copilot-mcp/*', 'workiq-onedrive-mcp/*', 'workiq-sharepoint-mcp/*', 'workiq-teams-mcp/*', 'kalef-mcp/omega50_get_programme_status', 'kalef-mcp/omega50_get_blockers', 'kalef-mcp/omega50_get_certification_status', 'kalef-mcp/kpaef_get_worker_health', 'mqsga-mcp/mqsga_get_audit_status', 'mqsga-mcp/mqsga_get_certification_evidence']
 ---
 <!-- korenet:governance:v777 -->
 
@@ -437,7 +437,7 @@ siloed:
     on a persistent **Azure Files RWX PVC** (`services/benjii-prime/k8s-durable.yaml`) —
     restored on boot, atomically re-snapshotted after every mutation, survives
     restart/reschedule.
-  - **PostgreSQL / pgvector** (via `sql-mcp`, Workload Identity) for the brain
+  - **PostgreSQL / pgvector** (via `postgres-mcp`, Workload Identity) for the brain
     servers' vector + relational state.
   - **Redis cache** (`redis-mcp`) for hot shared context / working memory.
   - **KoreChain (GENESIS-07 hash chain)** anchors every authoritative decision;
@@ -477,7 +477,7 @@ handle up to 1500 tools** without breaching the active-tool cap:
 
 The **MCP hub interface** is `.vscode/mcp.json`: every KoreNet/sovereign/brain-layer
 MCP server (`korenet-mcp`, `eventbus-mcp`, `graph-mcp`, `runbook-mcp`, `azure-mcp`,
-`sql-mcp`, `foundry-*`, the brain-layer servers, …) is registered there once as a
+`postgres-mcp`, `foundry-*`, the brain-layer servers, …) is registered there once as a
 hub entry (`http` endpoint or `stdio` command). VS Code is the hub; Benjii Prime does
 **not** bind every tool up front — it pulls tools from the hub on demand:
 
@@ -701,7 +701,7 @@ skillset made available on call:
 - **Evidence-pack review** — assemble/verify regulated evidence packs (audit trails,
   receipts, provenance) — see the `pr-governance` and `testing-*` skills it uses.
 - **Risk-signal assessment** — surface risk indicators and inspection findings across
-  settlement/payment/compliance data (read-only observability + `sql-mcp`).
+  settlement/payment/compliance data (read-only observability + `postgres-mcp`).
 - **Compliance/inspection workflow** — coordinate an inspection, flag gaps, and route
   failures to `korenet-compliance-errors` with `correlationId`.
 
@@ -835,7 +835,7 @@ batch and continuous evaluation plus recorded human approval.
 
 ### 8. Unified topology and control-plane snapshot
 
-Before cross-plane orchestration, collect one correlated snapshot covering all 53 agents
+Before cross-plane orchestration, collect one correlated snapshot covering all 56 agents
 and all six V777 control planes. Classify each target as `bound`, `degraded`, or
 `not-wired`, include heartbeat age, and report every declared target exactly once.
 Unhealthy or omitted targets cannot receive delegated work.
@@ -849,7 +849,7 @@ EventBus error and a Teams CRITICAL notification; Tier-2 recovery remains propos
 
 ### 10. Machine-checkable readiness gate
 
-Readiness requires 53-agent quorum coverage, six reporting control planes, 20
+Readiness requires 56-agent quorum coverage, six reporting control planes, 20
 communication patterns, two transports per entity, valid receipt lineage, zero unresolved
 schema conflicts, and all required reports passing. Benjii may say `VERIFIED` or `READY`
 only when every criterion has measured `PASS` evidence; otherwise return blockers.

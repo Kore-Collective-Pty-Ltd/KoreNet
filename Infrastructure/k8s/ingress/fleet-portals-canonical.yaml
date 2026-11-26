@@ -27,7 +27,6 @@ spec:
         - portal.korenet.cloud
         - verify.korenet.cloud
         - admin.korenet.cloud
-        - adminportal.korenet.cloud
         - superadmin.korenet.cloud
         - unify.korenet.cloud
         - exchange.korenet.cloud
@@ -55,30 +54,6 @@ spec:
                 port:
                   number: 8080
     - host: admin.korenet.cloud
-      http:
-        paths:
-          - path: /auth
-            pathType: Prefix
-            backend:
-              service:
-                name: admin-portal
-                port:
-                  number: 8080
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: admin-portal
-                port:
-                  number: 8080
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-admin-portal
-                port:
-                  number: 80
-    - host: adminportal.korenet.cloud
       http:
         paths:
           - path: /auth

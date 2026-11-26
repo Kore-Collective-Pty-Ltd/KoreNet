@@ -1,4 +1,3 @@
-{{- if .Values.node.enabled }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -24,4 +23,3 @@ spec:
       port: {{ .Values.service.zmqPort }}
       targetPort: zmq
       protocol: TCP
-{{- end }}

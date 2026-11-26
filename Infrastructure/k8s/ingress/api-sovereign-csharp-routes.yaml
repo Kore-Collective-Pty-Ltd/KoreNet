@@ -308,13 +308,6 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
-          - path: /api/v1/LifeBridge
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-infrastructure-fastapi
-                port:
-                  number: 8000
           - path: /api/Payment
             pathType: Prefix
             backend:

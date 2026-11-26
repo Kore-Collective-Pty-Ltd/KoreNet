@@ -320,9 +320,10 @@ class _CompatConnection:
 
     def cursor(self, *args, **kwargs):
         factory = kwargs.pop("cursor_factory", None)
-        dict_rows = factory is not None and "dict" in getattr(
-            factory, "__name__", str(factory)
-        ).lower()
+        dict_rows = (
+            factory is not None
+            and "dict" in getattr(factory, "__name__", str(factory)).lower()
+        )
         if args or kwargs:  # named/server-side cursors have no pyodbc analogue
             raise RuntimeError("named/server-side cursors are not supported on pyodbc")
         return _CompatCursor(self._conn.cursor(), dict_rows=dict_rows)
@@ -373,8 +374,9 @@ class _CompatConnection:
     def autocommit(self, value):
         self._conn.autocommit = value
 
-    def set_session(self, readonly: bool | None = None, autocommit: bool | None = None,
-                    **legacy):
+    def set_session(
+        self, readonly: bool | None = None, autocommit: bool | None = None, **legacy
+    ):
         """psycopg2 ``set_session`` analogue. ``readonly`` is advisory: the
         ported scripts are read-only by construction, and SQL Server has no
         session-wide read-only mode; the flag is recorded for audit only."""
@@ -384,9 +386,18 @@ class _CompatConnection:
 
     def set_isolation_level(self, level):
         """pyodbc has no per-connection isolation API; map common levels."""
-        mapping = {0: None, 1: "READ UNCOMMITTED", 2: "READ COMMITTED",
-                   3: "REPEATABLE READ", 4: "SERIALIZABLE"}
-        stmt = mapping.get(level, "READ COMMITTED") if isinstance(level, int) else str(level)
+        mapping = {
+            0: None,
+            1: "READ UNCOMMITTED",
+            2: "READ COMMITTED",
+            3: "REPEATABLE READ",
+            4: "SERIALIZABLE",
+        }
+        stmt = (
+            mapping.get(level, "READ COMMITTED")
+            if isinstance(level, int)
+            else str(level)
+        )
         if stmt:
             self._conn.cursor().execute(
                 f"SET TRANSACTION ISOLATION LEVEL {stmt}"
@@ -413,7 +424,8 @@ def _decode_timestamptz(value):
     """Decode a raw SQL_SS_TIMESTAMPOFFSET struct for pyodbc builds that
     cannot bind ODBC type -155 (breaks SELECTs over datetimeoffset columns)."""
     import struct
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone
+
     if value is None:
         return None
     if isinstance(value, str):
@@ -426,24 +438,36 @@ def _decode_timestamptz(value):
         "<h5HI2h", bytes(value[:20])
     )
     tz = timezone(timedelta(hours=tzh, minutes=tzm))
-    return datetime(year, month, day, hour, minute, second,
-                    fraction // 1000, tzinfo=tz)
+    return datetime(year, month, day, hour, minute, second, fraction // 1000, tzinfo=tz)
 
 
-def connect(connstr: str | None = None, autocommit: bool = False, timeout: int = 30,
-            database: str | None = None, **legacy_kwargs):
+def connect(
+    connstr: str | None = None,
+    autocommit: bool = False,
+    timeout: int = 30,
+    database: str | None = None,
+    **legacy_kwargs,
+):
     """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
 
-    ``legacy_kwargs`` swallows psycopg-era connect kwargs that are meaningless
+    ``legacy_kwargs`` swallows legacy-driver connect kwargs that are meaningless
     on ODBC (sslmode, connect_timeout, options, keepalives...). Host/dbname/
     user-style kwargs are NOT accepted — callers must pass a connstring.
     """
     import pyodbc
 
     timeout = int(legacy_kwargs.pop("connect_timeout", timeout) or timeout)
-    dropped = {"sslmode", "options", "keepalives", "keepalives_idle",
-               "keepalives_interval", "keepalives_count", "application_name",
-               "client_encoding", "connect_timeout"}
+    dropped = {
+        "sslmode",
+        "options",
+        "keepalives",
+        "keepalives_idle",
+        "keepalives_interval",
+        "keepalives_count",
+        "application_name",
+        "client_encoding",
+        "connect_timeout",
+    }
     leftover = {k: v for k, v in legacy_kwargs.items() if k not in dropped}
     if leftover:
         raise RuntimeError(
@@ -483,14 +507,31 @@ class _SqlErrors:
     def __getattr__(self, name):
         import pyodbc
 
-        if name in ("IntegrityError", "UniqueViolation", "CheckViolation",
-                    "ForeignKeyViolation", "NotNullViolation"):
+        if name in (
+            "IntegrityError",
+            "UniqueViolation",
+            "CheckViolation",
+            "ForeignKeyViolation",
+            "NotNullViolation",
+        ):
             return pyodbc.IntegrityError
-        if name in ("ProgrammingError", "RaiseException", "UndefinedTable",
-                    "UndefinedColumn", "SyntaxError"):
+        if name in (
+            "ProgrammingError",
+            "RaiseException",
+            "UndefinedTable",
+            "UndefinedColumn",
+            "SyntaxError",
+        ):
             return pyodbc.ProgrammingError
-        if name in ("OperationalError", "InterfaceError", "InternalError",
-                    "DataError", "DatabaseError", "Error", "Warning"):
+        if name in (
+            "OperationalError",
+            "InterfaceError",
+            "InternalError",
+            "DataError",
+            "DatabaseError",
+            "Error",
+            "Warning",
+        ):
             return getattr(pyodbc, name, pyodbc.Error)
         return getattr(pyodbc, name, pyodbc.Error)
 

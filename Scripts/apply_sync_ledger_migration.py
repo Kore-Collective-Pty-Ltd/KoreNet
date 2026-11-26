@@ -1,18 +1,9 @@
 #!/usr/bin/env python3
-"""Apply the sync-ledger gate DDL to the consolidated KoreNetProd Azure SQL DB.
-
-PostgreSQL is retired. The canonical T-SQL now lives in
-``korenet_infrastructure.persistence.sync_ledger_schema``
-(``SYNC_LEDGER_FULL_DDL`` / ``SYNC_LEDGER_UPGRADE`` /
-``TRANSACTIONS_UETR_SEARCH_ALTER``) — the historical
-``db/migrations/20260525_sync_ledger_gates.sql`` file is PostgreSQL DDL and is
-only executed when its contents are actually T-SQL.
-"""
+"""Apply db/migrations/20260525_sync_ledger_gates.sql to korenet_persistence."""
 from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,40 +13,27 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E402
     CITIBANK_PACS008_SERVICE,
+    SYNC_LEDGER_DDL,
     SYNC_LEDGER_FULL_DDL,
     SYNC_LEDGER_UPGRADE,
     SYNC_LEDGER_MIGRATION_ID,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    pyodbc_connect,
-    resolve_sql_connection_string,
+    normalize_pg_dsn,
     seed_service_sync_gates_sql,
-    sync_ledger_database_name,
 )
 
 MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260525_sync_ledger_gates.sql"
 VAULT = os.environ.get("KORENET_KEYVAULT_NAME", "koreconfigsa")
 
-# PostgreSQL-only markers — if the legacy .sql file still carries these it
-# must not be executed against Azure SQL; fall back to the inline T-SQL.
-_PG_MARKERS = re.compile(
-    r"(?i)(CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS|CREATE\s+INDEX\s+IF\s+NOT\s+EXISTS|"
-    r"BIGSERIAL|SERIAL\b|ON\s+CONFLICT|::|\bDO\s+\$\$|to_jsonb|TIMESTAMPTZ|\bNOW\(\))"
-)
 
-
-def _file_is_tsql(text: str) -> bool:
-    """True when the legacy migration file no longer carries PostgreSQL DDL."""
-    return bool(text.strip()) and not _PG_MARKERS.search(text)
-
-
-def _load_sql_connection_string() -> str:
-    existing = resolve_sql_connection_string().strip()
+def _load_pg_connection_string() -> str:
+    existing = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if existing:
         return existing
     for name in (
-        "sql-connection-string",
-        "KORENET-SQL-CONNECTION-STRING",
-        "ADO-SQL-CONNECTION-STRING",
+        "pg-connection-string",
+        "KORENET-PG-CONNECTION-STRING",
+        "ADO-PG-CONNECTION-STRING",
     ):
         proc = subprocess.run(
             [
@@ -79,48 +57,33 @@ def _load_sql_connection_string() -> str:
         if proc.returncode == 0 and proc.stdout.strip():
             return proc.stdout.strip()
     raise RuntimeError(
-        "Set KORENET_SQL_CONNECTION_STRING (or SQL_CONNECTION_STRING / "
-        "ConnectionStrings__*) or ensure az keyvault access to koreconfigsa"
+        "Set KORENET_PG_CONNECTION_STRING or ensure az keyvault access to koreconfigsa"
     )
 
 
 def apply(use_file: bool = True, seed_citibank: bool = True) -> dict:
-    conn_str = _load_sql_connection_string()
+    import psycopg2
 
-    db = sync_ledger_database_name()
-    conn = pyodbc_connect(conn_str, database=db)
+    conn_str = _load_pg_connection_string()
+    os.environ["KORENET_PG_CONNECTION_STRING"] = conn_str
+    from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
+
+    db = os.environ.get("KORENET_DB_PERSISTENCE") or None
+    conn = psycopg2_connect(conn_str, database=db)
 
     conn.autocommit = False
     cur = conn.cursor()
-    source = "sync_ledger_schema.py"
     try:
-        file_sql = ""
         if use_file and MIGRATION_SQL.is_file():
-            file_sql = MIGRATION_SQL.read_text(encoding="utf-8")
-        if file_sql and _file_is_tsql(file_sql):
-            source = str(MIGRATION_SQL)
-            cur.execute(file_sql)
-            if seed_citibank:
-                for sql, args in seed_service_sync_gates_sql(CITIBANK_PACS008_SERVICE):
-                    cur.execute(sql, args)
+            cur.execute(MIGRATION_SQL.read_text(encoding="utf-8"))
         else:
-            # Canonical path (and fallback when the .sql file is still
-            # PostgreSQL): the canonical T-SQL constants.
-            if file_sql:
-                source = "sync_ledger_schema.py (legacy .sql file is PostgreSQL; skipped)"
             cur.execute(SYNC_LEDGER_FULL_DDL)
             cur.execute(SYNC_LEDGER_UPGRADE)
             cur.execute(TRANSACTIONS_UETR_SEARCH_ALTER)
             cur.execute(
-                """IF NOT EXISTS (SELECT 1 FROM persistence_schema_migrations
-                                  WHERE migration_id = ?)
-                   INSERT INTO persistence_schema_migrations (migration_id, description)
-                   VALUES (?, ?)""",
-                (
-                    SYNC_LEDGER_MIGRATION_ID,
-                    SYNC_LEDGER_MIGRATION_ID,
-                    "Applied via apply_sync_ledger_migration.py",
-                ),
+                """INSERT INTO persistence_schema_migrations (migration_id, description)
+                   VALUES (%s, %s) ON CONFLICT (migration_id) DO NOTHING""",
+                (SYNC_LEDGER_MIGRATION_ID, "Applied via apply_sync_ledger_migration.py"),
             )
             if seed_citibank:
                 for sql, args in seed_service_sync_gates_sql(CITIBANK_PACS008_SERVICE):
@@ -136,8 +99,7 @@ def apply(use_file: bool = True, seed_citibank: bool = True) -> dict:
     return {
         "migrationId": SYNC_LEDGER_MIGRATION_ID,
         "applied": True,
-        "source": source,
-        "database": db,
+        "source": str(MIGRATION_SQL) if use_file else "sync_ledger_schema.py",
         "seededService": CITIBANK_PACS008_SERVICE if seed_citibank else None,
     }
 

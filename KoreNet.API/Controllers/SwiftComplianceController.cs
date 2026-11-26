@@ -248,7 +248,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("ops-metrics")]
-    public IActionResult Metrics() => Ok(new { service = "SwiftCompliance", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "SwiftCompliance");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>

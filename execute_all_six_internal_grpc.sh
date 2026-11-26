@@ -44,17 +44,17 @@ transfers=(
 for i in "${!transfers[@]}"; do
     IFS=':' read -r name amount currency <<< "${transfers[$i]}"
     num=$((i+1))
-
+    
     echo "────────────────────────────────────────────────────────────────────────────────────────────"
     echo "Transfer $num/6: $name"
     echo "Amount: $amount $currency"
     echo "────────────────────────────────────────────────────────────────────────────────────────────"
-
+    
     script="/tmp/grpc_execute_${name}.sh"
-
+    
     echo "Executing: $script"
     kubectl exec -n korenet korenet-toolbox -- sh "$script" 2>&1 | head -50
-
+    
     echo ""
     echo "✅ Transfer $num/6 executed"
     echo ""
@@ -63,3 +63,4 @@ done
 echo "================================================================================================"
 echo "✅ ALL 6 TRANSFERS EXECUTED VIA INTERNAL FABRIC gRPC"
 echo "================================================================================================"
+

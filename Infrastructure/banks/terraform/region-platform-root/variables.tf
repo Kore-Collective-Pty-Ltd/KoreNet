@@ -24,7 +24,7 @@ variable "subnet_prefixes" {
   description = "Regional subnet CIDRs."
   type = object({
     aks          = list(string)
-    sql_pe       = list(string)
+    pg_delegated = list(string)
     kv_pe        = list(string)
     acr_pe       = list(string)
   })
@@ -61,17 +61,20 @@ variable "key_vault" {
   default = {}
 }
 
-variable "sqlserver" {
-  description = "Azure SQL logical server + KoreNetProd database configuration."
+variable "postgresql" {
+  description = "PostgreSQL flexible server configuration."
   type = object({
-    sku_name                      = optional(string, "GP_Gen5_2")
-    max_size_gb                   = optional(number, 512)
-    collation                     = optional(string, "SQL_Latin1_General_CP1_CI_AS")
+    version                       = optional(string, "16")
+    sku_name                      = optional(string, "GP_Standard_D2s_v3")
+    storage_mb                    = optional(number, 65536)
+    storage_tier                  = optional(string, "P10")
     backup_retention_days         = optional(number, 35)
     geo_redundant_backup_enabled  = optional(bool, true)
-    zone_redundant                = optional(bool, true)
+    high_availability_mode        = optional(string, "ZoneRedundant")
     administrator_login           = optional(string, "korenetadmin")
     public_network_access_enabled = optional(bool, false)
+    zone                          = optional(string, "1")
+    standby_zone                  = optional(string, "2")
   })
   default = {}
 }

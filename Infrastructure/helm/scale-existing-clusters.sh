@@ -60,17 +60,17 @@ scale_cluster() {
 
     local target_nodes=$3
 
-
+    
 
     log "Scaling cluster $cluster_name to $target_nodes nodes..."
 
-
+    
 
     local current_nodes
 
     current_nodes=$(az aks show --resource-group "$rg_name" --name "$cluster_name" --query "agentPoolProfiles[0].count" -o tsv 2>/dev/null || echo "0")
 
-
+    
 
     if [ "$current_nodes" = "$target_nodes" ]; then
 
@@ -80,21 +80,21 @@ scale_cluster() {
 
     fi
 
-
+    
 
     log "Current nodes: $current_nodes, target: $target_nodes"
 
-
+    
 
     if az aks scale --resource-group "$rg_name" --name "$cluster_name" --node-count "$target_nodes" --nodepool-name nodepool1; then
 
         success "Successfully scaled $cluster_name to $target_nodes nodes"
 
-
+        
 
         az aks get-credentials --resource-group "$rg_name" --name "$cluster_name" --context "$cluster_name" --overwrite-existing
 
-
+        
 
         return 0
 
@@ -118,15 +118,15 @@ deploy_koredoctor_to_cluster() {
 
     local namespace="korenet"
 
-
+    
 
     log "Deploying KoreDoctor to $cluster_name..."
 
-
+    
 
     kubectl create namespace "$namespace" --context "$cluster_name" --dry-run=client -o yaml | kubectl apply --context "$cluster_name" -f -
 
-
+    
 
     cat <<EOF | kubectl apply --context "$cluster_name" -f -
 
@@ -254,11 +254,11 @@ spec:
 
 EOF
 
-
+    
 
     kubectl wait --for=condition=available --timeout=300s deployment/koredoctor-$region -n "$namespace" --context "$cluster_name"
 
-
+    
 
     success "KoreDoctor deployed to $cluster_name"
 
@@ -276,19 +276,19 @@ deploy_umbrella_to_cluster() {
 
     local namespace="korenet"
 
-
+    
 
     log "Deploying umbrella chart to $cluster_name..."
 
-
+    
 
     cd /home/ubuntu/repos/KoreNet/Infrastructure/helm/korenet-umbrella
 
-
+    
 
     helm dependency update
 
-
+    
 
     helm upgrade --install korenet-umbrella . \
 
@@ -320,7 +320,7 @@ deploy_umbrella_to_cluster() {
 
         --timeout 20m
 
-
+    
 
     success "Umbrella chart deployed to $cluster_name"
 
@@ -332,11 +332,11 @@ main() {
 
     log "Scaling existing AKS clusters and deploying KoreNet..."
 
-
+    
 
     log "=== Scaling existing clusters ==="
 
-
+    
 
     if scale_cluster "korenetprod" "akskoreneet-australiaeast" 19; then
 
@@ -346,7 +346,7 @@ main() {
 
     fi
 
-
+    
 
     if scale_cluster "korenetprod" "akskoreneet-southafrica" 19; then
 
@@ -356,7 +356,7 @@ main() {
 
     fi
 
-
+    
 
     if scale_cluster "korenetprod" "akskoreneet-westus" 19; then
 
@@ -366,13 +366,13 @@ main() {
 
     fi
 
-
+    
 
     log "=== Summary ==="
 
     az aks list --query "[].{name:name,location:location,resourceGroup:resourceGroup,nodeCount:agentPoolProfiles[0].count}" -o table
 
-
+    
 
     success "Existing clusters scaled and deployed!"
 
@@ -381,3 +381,4 @@ main() {
 
 
 main "$@"
+

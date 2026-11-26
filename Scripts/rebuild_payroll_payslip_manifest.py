@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
 import re
@@ -13,13 +14,6 @@ REPO = Path(__file__).resolve().parents[1]
 CRM_PORTAL = REPO / "services" / "crm-portal"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
-
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      sql_errors as _sql_errors)  # noqa: E402
 
 
 def _load_dotenv() -> None:
@@ -39,18 +33,16 @@ def _load_dotenv() -> None:
 
 def _database_url() -> str:
     for key in (
-        "CRM_SQL_CONNECTION_STRING",
-        "KORENET_CRM_CONNECTION",
-        "KORENET_CRM_SQL_CONNECTION_STRING",
-        "KORENET_CRM_CONNECTION_STRING",
+        "CRM_DATABASE_URL",
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "DATABASE_URL",
+        "KORENET_CRM_DATABASE_URL",
+        "POSTGRES_URL",
     ):
         val = os.environ.get(key, "").strip()
         if val:
             return val
-    try:
-        return _sql_connstr()
-    except RuntimeError as exc:
-        raise SystemExit(str(exc))
+    raise SystemExit("Set CRM_DATABASE_URL or DATABASE_URL.")
 
 
 def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> str:
@@ -64,24 +56,21 @@ def _employee_pdf_basename(full_name: str, employee_id: str, used: set[str]) -> 
     return base
 
 
-def _build_profile(conn, employee_id: str) -> dict | None:
-    cur = conn.dict_cursor()
-    cur.execute(
-        "SELECT * FROM crm_payroll_employees WHERE employee_id = ?", (employee_id,)
+async def _build_profile(conn, employee_id: str) -> dict | None:
+    emp = await conn.fetchrow(
+        "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
     )
-    emp = cur.fetchone()
     if not emp:
         return None
     emp_dict = dict(emp)
-    cur.execute(
+    ben_rows = await conn.fetch(
         """SELECT eb.*, bs.name, bs.category, bs.value_type,
                   COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
            FROM crm_employee_benefits eb
            JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
-           WHERE eb.employee_id = ? AND eb.status = 'ACTIVE'""",
-        (employee_id,),
+           WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'""",
+        employee_id,
     )
-    ben_rows = cur.fetchall()
     salary = float(emp_dict.get("salary_usd") or 0)
     benefits = [dict(r) for r in ben_rows]
     for r in benefits:
@@ -92,8 +81,9 @@ def _build_profile(conn, employee_id: str) -> dict | None:
     return {"employee": emp_dict, "benefits": benefits}
 
 
-def _run(period: str, output_dir: Path) -> dict:
+async def _run(period: str, output_dir: Path) -> dict:
     _load_dotenv()
+    import asyncpg
     from kore_collective_payslip import build_payslip_context, sync_bundled_payslip_template
     from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
@@ -113,57 +103,56 @@ def _run(period: str, output_dir: Path) -> dict:
             "KORENET_PAYROLL_EMPLOYER_OF_RECORD", "KORE COLLECTIVE (PTY) LTD"
         ),
     }
-    conn = _sql_connect(_database_url())
+    pool = await asyncpg.create_pool(_database_url(), min_size=1, max_size=4)
     used: set[str] = set()
     generated = []
     errors = []
     try:
-        cur = conn.dict_cursor()
-        cur.execute(
-            """SELECT employee_id, full_name FROM crm_payroll_employees
-               WHERE status='ACTIVE' ORDER BY employee_id"""
-        )
-        rows = cur.fetchall()
-        for row in rows:
-            eid = row["employee_id"]
-            stem = _employee_pdf_basename(row["full_name"], eid, used)
-            pdf_path = output_dir / f"{stem}.pdf"
-            if not pdf_path.is_file():
-                errors.append(
-                    {"employee_id": eid, "error": f"missing_pdf:{stem}.pdf"}
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                """SELECT employee_id, full_name FROM crm_payroll_employees
+                   WHERE status='ACTIVE' ORDER BY employee_id"""
+            )
+            for row in rows:
+                eid = row["employee_id"]
+                stem = _employee_pdf_basename(row["full_name"], eid, used)
+                pdf_path = output_dir / f"{stem}.pdf"
+                if not pdf_path.is_file():
+                    errors.append(
+                        {"employee_id": eid, "error": f"missing_pdf:{stem}.pdf"}
+                    )
+                    continue
+                profile = await _build_profile(conn, eid)
+                if not profile:
+                    errors.append({"employee_id": eid, "error": "not_found"})
+                    continue
+                statutory_rows, stat_summary = compute_payslip_statutory_deductions(
+                    profile, funding_vault=funding
                 )
-                continue
-            profile = _build_profile(conn, eid)
-            if not profile:
-                errors.append({"employee_id": eid, "error": "not_found"})
-                continue
-            statutory_rows, stat_summary = compute_payslip_statutory_deductions(
-                profile, funding_vault=funding
-            )
-            pay_run = {
-                "period_label": period,
-                "statutory_deductions": statutory_rows,
-                "compliance_summary": stat_summary,
-                "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
-            }
-            ctx = build_payslip_context(
-                profile,
-                funding=funding,
-                pay_run=pay_run,
-                statutory_deductions=statutory_rows,
-            )
-            generated.append(
-                {
-                    "employee_id": eid,
-                    "full_name": row["full_name"],
-                    "gross": ctx["gross_total"],
-                    "deductions": ctx["total_deductions"],
-                    "net_pay": ctx["net_pay"],
-                    "files": {"pdf": str(pdf_path)},
+                pay_run = {
+                    "period_label": period,
+                    "statutory_deductions": statutory_rows,
+                    "compliance_summary": stat_summary,
+                    "tax_jurisdiction": stat_summary.get("tax_jurisdiction"),
                 }
-            )
+                ctx = build_payslip_context(
+                    profile,
+                    funding=funding,
+                    pay_run=pay_run,
+                    statutory_deductions=statutory_rows,
+                )
+                generated.append(
+                    {
+                        "employee_id": eid,
+                        "full_name": row["full_name"],
+                        "gross": ctx["gross_total"],
+                        "deductions": ctx["total_deductions"],
+                        "net_pay": ctx["net_pay"],
+                        "files": {"pdf": str(pdf_path)},
+                    }
+                )
     finally:
-        conn.close()
+        await pool.close()
 
     summary = {
         "period_label": period,
@@ -188,7 +177,7 @@ def main() -> int:
     output_dir = Path(args.output_dir or f"artifacts/payroll_payslips/{args.period}")
     if not output_dir.is_absolute():
         output_dir = REPO / output_dir
-    summary = _run(args.period, output_dir)
+    summary = asyncio.run(_run(args.period, output_dir))
     print(
         json.dumps(
             {

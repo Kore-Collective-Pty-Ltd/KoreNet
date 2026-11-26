@@ -1,9 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using ALIE.Module.Data;
 using ALIE.Module.Models;
 using Common.Fabric.Audit;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace ALIE.Module.Services;
@@ -12,12 +13,12 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
 {
     private readonly ILogger<LiquidityTelemetryService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private readonly IDbContextFactory<AlieDbContext> _dbFactory;
+    private readonly IDbContextFactory<FabricDbContext> _dbFactory;
 
     public LiquidityTelemetryService(
         ILogger<LiquidityTelemetryService> logger,
         IAuditTrail auditTrail,
-        IDbContextFactory<AlieDbContext> dbFactory)
+        IDbContextFactory<FabricDbContext> dbFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -32,7 +33,7 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
         // Deduplication is enforced by the unique index on DeduplicationKey.
-        var exists = await db.Signals
+        var exists = await db.AlieSignals
             .AnyAsync(s => s.DeduplicationKey == signedSignal.DeduplicationKey, ct);
         if (exists)
         {
@@ -40,7 +41,7 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
             return;
         }
 
-        db.Signals.Add(new LiquiditySignalEntity
+        db.AlieSignals.Add(new LiquiditySignalEntity
         {
             SignalId = signedSignal.SignalId,
             AssetId = signedSignal.AssetId,
@@ -48,7 +49,7 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
             Source = signedSignal.Source,
             Timestamp = signedSignal.Timestamp,
             DeduplicationKey = signedSignal.DeduplicationKey,
-            Document = JsonSerializer.Serialize(signedSignal, AlieDbContext.DocumentJson)
+            Document = JsonSerializer.Serialize(signedSignal, AlieJson.DocumentJson)
         });
 
         try
@@ -90,7 +91,7 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
-        var query = db.Signals.AsNoTracking().Where(s => s.AssetId == assetId);
+        var query = db.AlieSignals.AsNoTracking().Where(s => s.AssetId == assetId);
 
         if (type.HasValue)
             query = query.Where(s => s.Type == type.Value);
@@ -110,7 +111,7 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
-        var rows = await db.Signals.AsNoTracking()
+        var rows = await db.AlieSignals.AsNoTracking()
             .Where(s => s.AssetId == assetId)
             .ToListAsync(ct);
 
@@ -124,12 +125,12 @@ public sealed class LiquidityTelemetryService : ILiquidityTelemetryService
     public async Task<LiquiditySignal?> GetSignalByIdAsync(string signalId, CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var row = await db.Signals.AsNoTracking().FirstOrDefaultAsync(s => s.SignalId == signalId, ct);
+        var row = await db.AlieSignals.AsNoTracking().FirstOrDefaultAsync(s => s.SignalId == signalId, ct);
         return row is null ? null : Deserialize(row);
     }
 
     private static LiquiditySignal Deserialize(LiquiditySignalEntity entity)
-        => JsonSerializer.Deserialize<LiquiditySignal>(entity.Document, AlieDbContext.DocumentJson)
+        => JsonSerializer.Deserialize<LiquiditySignal>(entity.Document, AlieJson.DocumentJson)
            ?? new LiquiditySignal { SignalId = entity.SignalId, AssetId = entity.AssetId };
 
     private static LiquiditySignal NormalizeSignal(LiquiditySignal signal)

@@ -62,7 +62,7 @@ spec:
           objectName: liq-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
         - |
           objectName: teams-webhook-url
@@ -77,8 +77,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: liq-lick-key
           key: LIQ_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
         - objectName: teams-webhook-url
           key: TEAMS_WEBHOOK_URL
 ---

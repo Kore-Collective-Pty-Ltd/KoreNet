@@ -21,8 +21,8 @@ POST /ledger/outbox/flush           deliver pending events (idempotent)
 from __future__ import annotations
 
 import logging
-from uuid import uuid4
 from typing import Any, Dict, List, Optional
+from uuid import uuid4
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 
@@ -31,6 +31,7 @@ from . import ledger_live as ll
 from . import ledger_recon as lr
 from . import ledger_truth as lt
 from . import nostro, source_factory
+from . import truth_mesh as tm
 from .ledger_store_mssql import reader_from_env, writer_from_env
 from .security import FleetAuthError, FleetSecurity
 
@@ -40,19 +41,59 @@ router = APIRouter(tags=["Ledger Live Bridge"])
 
 REGISTRY = ll.SourceRegistry.load()
 OUTBOX = ev_mod.LedgerOutbox()
-STORE = ll.LedgerEventStore(writer=writer_from_env(), reader=reader_from_env(OUTBOX.report_infrastructure_error))
+STORE = ll.LedgerEventStore(
+    writer=writer_from_env(), reader=reader_from_env(OUTBOX.report_infrastructure_error)
+)
 SECURITY = FleetSecurity("payment-confirmation-fabric", "PCF")
 _DECISIONS: Dict[str, lt.LedgerTruthDecision] = {}
+DISCREPANCIES = tm.DiscrepancyRegister(writer=tm.writer_from_env())
+
+
+def _escalate(discrepancies: List[tm.Discrepancy], correlation_id: str) -> List[str]:
+    """Record and escalate each new discrepancy once; fail closed if durable write is unverified."""
+    raised = []
+    for d in discrepancies:
+        try:
+            new = DISCREPANCIES.record(d)
+        except Exception:
+            OUTBOX.report_infrastructure_error(
+                "PCF_LEDGER_DISCREPANCY_PERSIST_FAILED", correlation_id
+            )
+            raise HTTPException(
+                503,
+                {
+                    "error": "PCF_LEDGER_DISCREPANCY_PERSIST_FAILED",
+                    "correlationId": correlation_id,
+                    "message": "Discrepancy persistence could not be verified; reconcile before retry",
+                },
+            ) from None
+        if new:
+            OUTBOX.enqueue(
+                tm.ESCALATION_EVENT,
+                {"discrepancy": d.as_dict()},
+                idempotency_key=d.discrepancy_id,
+                correlation_id=correlation_id,
+            )
+            raised.append(d.discrepancy_id)
+    return raised
 
 
 def verified_principal(request: Request) -> str:
     try:
         claims = SECURITY.verify_request(request)
     except FleetAuthError as exc:
-        raise HTTPException(exc.http_status, {"error": exc.code, "message": exc.message})
+        raise HTTPException(
+            exc.http_status, {"error": exc.code, "message": exc.message}
+        )
     if not claims.get("verified"):
         if not SECURITY.jwt_public_key:
-            raise HTTPException(503, {"error": "JWT_KEY_NOT_PROVISIONED", "message": "ledger ingest fails closed without a verification key"})
+            raise HTTPException(
+                503,
+                {
+                    "error": "JWT_KEY_NOT_PROVISIONED",
+                    "message": "ledger ingest fails closed without a verification key",
+                },
+            )
         claims = SECURITY.jwt.verify(_bearer(request))  # raises → mapped below
     return str(claims.get("azp") or claims.get("sub"))
 
@@ -66,11 +107,19 @@ def _principal_dep(request: Request) -> str:
     try:
         return verified_principal(request)
     except FleetAuthError as exc:
-        raise HTTPException(exc.http_status, {"error": exc.code, "message": exc.message})
+        raise HTTPException(
+            exc.http_status, {"error": exc.code, "message": exc.message}
+        )
 
 
 def _subject(e: ll.LedgerEvent) -> Optional[str]:
-    for k in ("uetr", "payment_id", "correlation_id", "instruction_id", "external_reference"):
+    for k in (
+        "uetr",
+        "payment_id",
+        "correlation_id",
+        "instruction_id",
+        "external_reference",
+    ):
         v = getattr(e, k)
         if v:
             return f"{k}:{v}"
@@ -93,23 +142,55 @@ def _related(subject_key: str) -> List[ll.LedgerEvent]:
     return list(out.values())
 
 
-def _publish_decision(subject_key: str, decision: lt.LedgerTruthDecision, supersession: List[str]) -> List[str]:
+def _publish_decision(
+    subject_key: str, decision: lt.LedgerTruthDecision, supersession: List[str]
+) -> List[str]:
     emitted = []
     prev = _DECISIONS.get(subject_key)
     _DECISIONS[subject_key] = decision
     corr = subject_key.split(":", 1)[1]
     body = {"subject": subject_key, "decision": decision.as_dict()}
     if prev is None or prev.authoritative_state != decision.authoritative_state:
-        name = ev_mod.LIFECYCLE_EVENT.get(decision.current_state) or ev_mod.LIFECYCLE_EVENT.get(decision.authoritative_state)
+        name = ev_mod.LIFECYCLE_EVENT.get(
+            decision.current_state
+        ) or ev_mod.LIFECYCLE_EVENT.get(decision.authoritative_state)
         if name:
-            emitted.append(OUTBOX.enqueue(name, body, idempotency_key=f"{subject_key}|{decision.authoritative_state}|{decision.current_state}", correlation_id=corr))
+            emitted.append(
+                OUTBOX.enqueue(
+                    name,
+                    body,
+                    idempotency_key=f"{subject_key}|{decision.authoritative_state}|{decision.current_state}",
+                    correlation_id=corr,
+                )
+            )
     if prev is None or prev.authority_level != decision.authority_level:
-        emitted.append(OUTBOX.enqueue("ledger.authority.changed", body, idempotency_key=f"{subject_key}|{decision.authority_level}", correlation_id=corr))
+        emitted.append(
+            OUTBOX.enqueue(
+                "ledger.authority.changed",
+                body,
+                idempotency_key=f"{subject_key}|{decision.authority_level}",
+                correlation_id=corr,
+            )
+        )
     if prev is None or prev.finality_state != decision.finality_state:
-        emitted.append(OUTBOX.enqueue("ledger.finality.changed", body, idempotency_key=f"{subject_key}|{decision.finality_state.value}", correlation_id=corr))
+        emitted.append(
+            OUTBOX.enqueue(
+                "ledger.finality.changed",
+                body,
+                idempotency_key=f"{subject_key}|{decision.finality_state.value}",
+                correlation_id=corr,
+            )
+        )
     if decision.conflicts:
         sig = ",".join(sorted(i for c in decision.conflicts for i in c.event_ids))
-        emitted.append(OUTBOX.enqueue("ledger.source.conflict", body, idempotency_key=f"{subject_key}|{sig}", correlation_id=corr))
+        emitted.append(
+            OUTBOX.enqueue(
+                "ledger.source.conflict",
+                body,
+                idempotency_key=f"{subject_key}|{sig}",
+                correlation_id=corr,
+            )
+        )
     return [e for e in emitted if e]
 
 
@@ -120,71 +201,174 @@ def _ingest(events: List[ll.LedgerEvent]) -> Dict[str, Any]:
             r = STORE.ingest(e)
         except Exception:
             correlation_id = e.correlation_id or str(uuid4())
-            OUTBOX.report_infrastructure_error("PCF_LEDGER_INGEST_FAILED", correlation_id)
-            raise HTTPException(503, {"error": "PCF_LEDGER_INGEST_FAILED", "correlationId": correlation_id,
-                                      "message": "Ledger evidence persistence could not be verified; reconcile before retry"}) from None
-        item = {"ledgerEventId": e.ledger_event_id, "accepted": r.accepted, "duplicate": r.duplicate,
-                "authority": ll.AuthorityLevel(e.source_authority_level).name,
-                "claimedAuthority": ll.AuthorityLevel(e.claimed_authority_level).name,
-                "authorityBasis": e.authority_basis}
+            OUTBOX.report_infrastructure_error(
+                "PCF_LEDGER_INGEST_FAILED", correlation_id
+            )
+            raise HTTPException(
+                503,
+                {
+                    "error": "PCF_LEDGER_INGEST_FAILED",
+                    "correlationId": correlation_id,
+                    "message": "Ledger evidence persistence could not be verified; reconcile before retry",
+                },
+            ) from None
+        item = {
+            "ledgerEventId": e.ledger_event_id,
+            "accepted": r.accepted,
+            "duplicate": r.duplicate,
+            "authority": ll.AuthorityLevel(e.source_authority_level).name,
+            "claimedAuthority": ll.AuthorityLevel(e.claimed_authority_level).name,
+            "authorityBasis": e.authority_basis,
+        }
         results.append(item)
         if not r.accepted:
             continue
         corr = e.uetr or e.correlation_id or e.payment_id
-        OUTBOX.enqueue("ledger.entry.detected", {"event": e.to_dict()}, idempotency_key=e.ledger_event_id, correlation_id=corr)
-        if e.event_type == ll.LedgerEventType.ENTRY_POSTED.value and e.source_authority_level >= ll.AuthorityLevel.BANK_LEDGER_OBSERVATION:
-            OUTBOX.enqueue("ledger.transaction.posted", {"event": e.to_dict()}, idempotency_key=e.ledger_event_id, correlation_id=corr)
+        OUTBOX.enqueue(
+            "ledger.entry.detected",
+            {"event": e.to_dict()},
+            idempotency_key=e.ledger_event_id,
+            correlation_id=corr,
+        )
+        if (
+            e.event_type == ll.LedgerEventType.ENTRY_POSTED.value
+            and e.source_authority_level >= ll.AuthorityLevel.BANK_LEDGER_OBSERVATION
+        ):
+            OUTBOX.enqueue(
+                "ledger.transaction.posted",
+                {"event": e.to_dict()},
+                idempotency_key=e.ledger_event_id,
+                correlation_id=corr,
+            )
         if r.balance_delta:
-            OUTBOX.enqueue("ledger.balance.changed", r.balance_delta, idempotency_key=e.ledger_event_id, correlation_id=corr)
+            OUTBOX.enqueue(
+                "ledger.balance.changed",
+                r.balance_delta,
+                idempotency_key=e.ledger_event_id,
+                correlation_id=corr,
+            )
         sk = _subject(e)
         if sk:
             subjects[sk] = True
             if r.supersession_conflict:
                 supersession.setdefault(sk, []).append(r.supersession_conflict)
-    decisions = {}
+    decisions, raised = {}, []
     for sk in subjects:
-        d = lt.decide(_related(sk), {"key": sk}, supersession_conflicts=supersession.get(sk, []))
+        d = lt.decide(
+            _related(sk), {"key": sk}, supersession_conflicts=supersession.get(sk, [])
+        )
         decisions[sk] = d.as_dict()
         _publish_decision(sk, d, supersession.get(sk, []))
-    return {"results": results, "decisions": decisions, "persistence": STORE.persistence}
+        if d.conflicts:
+            raised += _escalate(
+                [
+                    x
+                    for x in tm.from_decision(d, sk)
+                    if x.kind is tm.DiscrepancyKind.CONTRADICTION
+                ],
+                sk.split(":", 1)[1],
+            )
+    return {
+        "results": results,
+        "decisions": decisions,
+        "persistence": STORE.persistence,
+        "discrepanciesRaised": raised,
+    }
 
 
 def _build(body: Dict[str, Any], principal: str) -> List[ll.LedgerEvent]:
     kind = str(body.get("kind") or "").lower()
     payload = body.get("payload") or {}
-    ctx = {k: body[k] for k in ("institution_id", "tenant_id", "kore_id", "source_node", "source_agent", "source_jurisdiction", "payment_id", "correlation_id", "settlement_id") if body.get(k)}
+    ctx = {
+        k: body[k]
+        for k in (
+            "institution_id",
+            "tenant_id",
+            "kore_id",
+            "source_node",
+            "source_agent",
+            "source_jurisdiction",
+            "payment_id",
+            "correlation_id",
+            "settlement_id",
+        )
+        if body.get(k)
+    }
     raw_ref = body.get("rawPayloadReference")
     if kind == "pacs002":
-        return [ll.from_pacs002(payload, source_id=principal, registry=REGISTRY, raw_payload_reference=raw_ref, **ctx)]
+        return [
+            ll.from_pacs002(
+                payload,
+                source_id=principal,
+                registry=REGISTRY,
+                raw_payload_reference=raw_ref,
+                **ctx,
+            )
+        ]
     if kind in ("camt.052", "camt.053", "camt.054"):
         entries = payload if isinstance(payload, list) else [payload]
-        return [ll.from_camt_entry(en, message=kind, source_id=principal, registry=REGISTRY, raw_payload_reference=raw_ref, **ctx) for en in entries]
+        return [
+            ll.from_camt_entry(
+                en,
+                message=kind,
+                source_id=principal,
+                registry=REGISTRY,
+                raw_payload_reference=raw_ref,
+                **ctx,
+            )
+            for en in entries
+        ]
     if kind == "balance":
-        return [ll.from_balance_poll(payload, source_id=principal, registry=REGISTRY, raw_payload_reference=raw_ref, **ctx)]
+        return [
+            ll.from_balance_poll(
+                payload,
+                source_id=principal,
+                registry=REGISTRY,
+                raw_payload_reference=raw_ref,
+                **ctx,
+            )
+        ]
     if kind == "generic":
         evt = ll.EvidenceType(body["evidenceType"])
         if evt in ll.INTERNAL_ONLY_TYPES:
-            raise HTTPException(422, f"{evt.value} cannot be ingested — minted only by reconciliation")
-        attrs = {k: v for k, v in (body.get("attributes") or {}).items() if k in {f for f in ll.LedgerEvent.__dataclass_fields__}}
+            raise HTTPException(
+                422, f"{evt.value} cannot be ingested — minted only by reconciliation"
+            )
+        attrs = {
+            k: v
+            for k, v in (body.get("attributes") or {}).items()
+            if k in {f for f in ll.LedgerEvent.__dataclass_fields__}
+        }
         attrs.update(ctx)
-        return [ll.build_event(
-            evidence_type=evt,
-            event_type=ll.LedgerEventType(body["eventType"]),
-            payload=payload,
-            source_system=str(body.get("sourceSystem") or principal),
-            source_id=principal,
-            registry=REGISTRY,
-            claimed_authority=ll.AuthorityLevel[body["claimedAuthority"]] if body.get("claimedAuthority") else None,
-            ledger_type=ll.LedgerType(body.get("ledgerType", "BANK_CORE")),
-            raw_payload_reference=raw_ref,
-            signature=body.get("signature"),
-            **attrs,
-        )]
-    raise HTTPException(422, "kind must be one of pacs002, camt.052, camt.053, camt.054, balance, generic")
+        return [
+            ll.build_event(
+                evidence_type=evt,
+                event_type=ll.LedgerEventType(body["eventType"]),
+                payload=payload,
+                source_system=str(body.get("sourceSystem") or principal),
+                source_id=principal,
+                registry=REGISTRY,
+                claimed_authority=(
+                    ll.AuthorityLevel[body["claimedAuthority"]]
+                    if body.get("claimedAuthority")
+                    else None
+                ),
+                ledger_type=ll.LedgerType(body.get("ledgerType", "BANK_CORE")),
+                raw_payload_reference=raw_ref,
+                signature=body.get("signature"),
+                **attrs,
+            )
+        ]
+    raise HTTPException(
+        422,
+        "kind must be one of pacs002, camt.052, camt.053, camt.054, balance, generic",
+    )
 
 
 @router.post("/ledger/events")
-def ingest_events(body: Dict[str, Any] = Body(...), principal: str = Depends(_principal_dep)):
+def ingest_events(
+    body: Dict[str, Any] = Body(...), principal: str = Depends(_principal_dep)
+):
     try:
         events = _build(body, principal)
     except (ValueError, KeyError) as exc:
@@ -193,10 +377,15 @@ def ingest_events(body: Dict[str, Any] = Body(...), principal: str = Depends(_pr
 
 
 @router.post("/ledger/statements/swift")
-def ingest_swift(body: Dict[str, Any] = Body(...), principal: str = Depends(_principal_dep)):
+def ingest_swift(
+    body: Dict[str, Any] = Body(...), principal: str = Depends(_principal_dep)
+):
     try:
         events = ll.from_swift_statement(
-            str(body["text"]), str(body["mtType"]), source_id=principal, registry=REGISTRY,
+            str(body["text"]),
+            str(body["mtType"]),
+            source_id=principal,
+            registry=REGISTRY,
             **{k: body[k] for k in ("institution_id", "tenant_id") if body.get(k)},
         )
     except (ValueError, KeyError) as exc:
@@ -205,10 +394,20 @@ def ingest_swift(body: Dict[str, Any] = Body(...), principal: str = Depends(_pri
 
 
 @router.get("/ledger/events")
-def list_events(uetr: Optional[str] = None, paymentId: Optional[str] = None, correlationId: Optional[str] = None,
-                instructionId: Optional[str] = None, externalReference: Optional[str] = None):
-    evs = STORE.related(uetr=uetr, payment_id=paymentId, correlation_id=correlationId,
-                        instruction_id=instructionId, external_reference=externalReference)
+def list_events(
+    uetr: Optional[str] = None,
+    paymentId: Optional[str] = None,
+    correlationId: Optional[str] = None,
+    instructionId: Optional[str] = None,
+    externalReference: Optional[str] = None,
+):
+    evs = STORE.related(
+        uetr=uetr,
+        payment_id=paymentId,
+        correlation_id=correlationId,
+        instruction_id=instructionId,
+        external_reference=externalReference,
+    )
     return {"count": len(evs), "events": [e.to_dict() for e in evs]}
 
 
@@ -221,8 +420,20 @@ def event_lineage(event_id: str):
 
 
 @router.get("/ledger/truth")
-def ledger_truth(uetr: Optional[str] = None, paymentId: Optional[str] = None, correlationId: Optional[str] = None):
-    key = (f"uetr:{uetr}" if uetr else f"payment_id:{paymentId}" if paymentId else f"correlation_id:{correlationId}" if correlationId else None)
+def ledger_truth(
+    uetr: Optional[str] = None,
+    paymentId: Optional[str] = None,
+    correlationId: Optional[str] = None,
+):
+    key = (
+        f"uetr:{uetr}"
+        if uetr
+        else (
+            f"payment_id:{paymentId}"
+            if paymentId
+            else f"correlation_id:{correlationId}" if correlationId else None
+        )
+    )
     if not key:
         raise HTTPException(422, "uetr, paymentId or correlationId required")
     return lt.decide(_related(key), {"key": key}).as_dict()
@@ -256,40 +467,118 @@ def reconcile(body: Dict[str, Any] = Body(...)):
                 actual.append(lr.ReconItem.from_ledger_event(e))
     except (ValueError, KeyError, ArithmeticError) as exc:
         raise HTTPException(422, f"invalid reconciliation input: {exc}") from exc
-    run = lr.ReconciliationEngine(lr.ReconPolicy.from_mapping(body.get("policy"))).run(expected, actual, body.get("manualMatches", []))
-    minted = lr.reconciled_events(run, {e.item_id: e for e in expected}, {a.item_id: a for a in actual}, REGISTRY)
+    run = lr.ReconciliationEngine(lr.ReconPolicy.from_mapping(body.get("policy"))).run(
+        expected, actual, body.get("manualMatches", [])
+    )
+    minted = lr.reconciled_events(
+        run, {e.item_id: e for e in expected}, {a.item_id: a for a in actual}, REGISTRY
+    )
     ingest = _ingest(minted) if minted else {"results": [], "decisions": {}}
     s = run.summary()
-    OUTBOX.enqueue("ledger.reconciliation.completed" if run.status == "COMPLETED" else "ledger.reconciliation.failed",
-                   {k: v for k, v in s.items() if k != "results"}, idempotency_key=run.run_id, correlation_id=run.run_id)
+    OUTBOX.enqueue(
+        (
+            "ledger.reconciliation.completed"
+            if run.status == "COMPLETED"
+            else "ledger.reconciliation.failed"
+        ),
+        {k: v for k, v in s.items() if k != "results"},
+        idempotency_key=run.run_id,
+        correlation_id=run.run_id,
+    )
     for r in run.matched:
-        OUTBOX.enqueue("ledger.payment.matched", r.as_dict(), idempotency_key=f"{run.run_id}|{','.join(r.expected_ids)}", correlation_id=run.run_id)
+        OUTBOX.enqueue(
+            "ledger.payment.matched",
+            r.as_dict(),
+            idempotency_key=f"{run.run_id}|{','.join(r.expected_ids)}",
+            correlation_id=run.run_id,
+        )
     for r in run.unmatched:
-        OUTBOX.enqueue("ledger.payment.unmatched", r.as_dict(), idempotency_key=f"{run.run_id}|{','.join(r.expected_ids + r.actual_ids)}", correlation_id=run.run_id)
+        OUTBOX.enqueue(
+            "ledger.payment.unmatched",
+            r.as_dict(),
+            idempotency_key=f"{run.run_id}|{','.join(r.expected_ids + r.actual_ids)}",
+            correlation_id=run.run_id,
+        )
     s["reconciledFinalEventsMinted"] = len(minted)
     s["decisions"] = ingest["decisions"]
+    found = tm.assess(run)
+    s["discrepancies"] = [d.as_dict() for d in found]
+    s["discrepanciesRaised"] = _escalate(found, run.run_id) + ingest.get(
+        "discrepanciesRaised", []
+    )
     return s
+
+
+@router.get("/ledger/discrepancies")
+def list_discrepancies(status: Optional[str] = None):
+    return {
+        "persistence": DISCREPANCIES.persistence,
+        "discrepancies": DISCREPANCIES.list(status=status),
+    }
+
+
+@router.post("/ledger/discrepancies/{discrepancy_id}/resolve")
+def resolve_discrepancy(
+    discrepancy_id: str,
+    body: Dict[str, Any] = Body(...),
+    principal: str = Depends(_principal_dep),
+):
+    try:
+        res = DISCREPANCIES.resolve(
+            discrepancy_id,
+            actor=principal,
+            reason=str(body.get("reason") or ""),
+            evidence_reference=str(body.get("evidenceReference") or ""),
+        )
+    except KeyError:
+        raise HTTPException(404, "unknown discrepancy") from None
+    except tm.ResolutionRejected as exc:
+        raise HTTPException(409, str(exc)) from None
+    return res.as_dict()
 
 
 @router.post("/nostro/positions/reconcile")
 def nostro_position(body: Dict[str, Any] = Body(...)):
     try:
         e = body["expected"]
-        exp = nostro.position_from_entries(e["accountId"], e["currency"], "KORENET_EXPECTED", e.get("opening", "0"),
-                                           e.get("entries", []), reserved=e.get("reserved", "0"))
+        exp = nostro.position_from_entries(
+            e["accountId"],
+            e["currency"],
+            "KORENET_EXPECTED",
+            e.get("opening", "0"),
+            e.get("entries", []),
+            reserved=e.get("reserved", "0"),
+        )
         rep = None
         if body.get("reported"):
             r = body["reported"]
-            rep = nostro.position_from_entries(r["accountId"], r["currency"], "BANK_REPORTED", r.get("opening", "0"),
-                                               r.get("entries", []), closing=r.get("closing"), intraday=r.get("intraday"),
-                                               available=r.get("available"), authority_level=int(r.get("authorityLevel", 0)))
+            rep = nostro.position_from_entries(
+                r["accountId"],
+                r["currency"],
+                "BANK_REPORTED",
+                r.get("opening", "0"),
+                r.get("entries", []),
+                closing=r.get("closing"),
+                intraday=r.get("intraday"),
+                available=r.get("available"),
+                authority_level=int(r.get("authorityLevel", 0)),
+            )
     except (KeyError, ValueError, ArithmeticError) as exc:
         raise HTTPException(422, f"invalid nostro input: {exc}") from exc
-    out = nostro.reconcile_position(exp, rep, body.get("materiality", "0.01"),
-                                    unmatched_expected=int(body.get("unmatchedExpected", 0)),
-                                    unmatched_reported=int(body.get("unmatchedReported", 0)))
+    out = nostro.reconcile_position(
+        exp,
+        rep,
+        body.get("materiality", "0.01"),
+        unmatched_expected=int(body.get("unmatchedExpected", 0)),
+        unmatched_reported=int(body.get("unmatchedReported", 0)),
+    )
     if out["break"]:
-        OUTBOX.enqueue("ledger.nostro.break", out, idempotency_key=f"{exp.account_id}|{out['difference']}|{body.get('asOf', '')}", correlation_id=exp.account_id)
+        OUTBOX.enqueue(
+            "ledger.nostro.break",
+            out,
+            idempotency_key=f"{exp.account_id}|{out['difference']}|{body.get('asOf', '')}",
+            correlation_id=exp.account_id,
+        )
     return out
 
 
@@ -300,7 +589,11 @@ def ledger_sources():
 
 @router.get("/ledger/topics")
 def ledger_topics():
-    return {"events": list(ev_mod.LEDGER_LIVE_EVENTS), "topics": ev_mod.LEDGER_TOPICS, "outbox": OUTBOX.stats()}
+    return {
+        "events": list(ev_mod.LEDGER_LIVE_EVENTS),
+        "topics": ev_mod.LEDGER_TOPICS,
+        "outbox": OUTBOX.stats(),
+    }
 
 
 @router.post("/ledger/outbox/flush")
@@ -311,7 +604,14 @@ def flush_outbox(principal: str = Depends(_principal_dep)):
 def health() -> Dict[str, Any]:
     return {
         "store": STORE.stats(),
-        "sources": {"registered": REGISTRY.summary()["registeredSources"], "configHash": REGISTRY.config_hash},
+        "sources": {
+            "registered": REGISTRY.summary()["registeredSources"],
+            "configHash": REGISTRY.config_hash,
+        },
         "outbox": OUTBOX.stats(),
-        "ingestAuth": "VERIFIED_JWT_REQUIRED" if SECURITY.jwt_public_key else "DISABLED_FAIL_CLOSED",
+        "ingestAuth": (
+            "VERIFIED_JWT_REQUIRED"
+            if SECURITY.jwt_public_key
+            else "DISABLED_FAIL_CLOSED"
+        ),
     }

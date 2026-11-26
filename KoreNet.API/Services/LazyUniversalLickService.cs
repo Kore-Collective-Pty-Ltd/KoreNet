@@ -38,13 +38,6 @@ public sealed class LazyUniversalLickService : IUniversalLickService
         CancellationToken ct = default) =>
         Inner.ValidateMultiSignatureAsync(signatures, threshold, ct);
 
-    public Task<MultiSigValidationResult> ValidateEscrowReleaseSignaturesAsync(
-        string escrowId,
-        List<LickSignature> signatures,
-        int threshold,
-        CancellationToken ct = default) =>
-        Inner.ValidateEscrowReleaseSignaturesAsync(escrowId, signatures, threshold, ct);
-
     public Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(
         string escrowId,
         string operation,

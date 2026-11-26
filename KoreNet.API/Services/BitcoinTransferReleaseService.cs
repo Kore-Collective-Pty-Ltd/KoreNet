@@ -17,8 +17,8 @@ namespace KoreNet.API.Services
     public interface IBitcoinTransferReleaseService
     {
         Task<BitcoinTransferReleaseResult> ExecuteT0TransferWithReleaseWorkflowAsync(
-            string toAddress, 
-            double amountBTC, 
+            string toAddress,
+            double amountBTC,
             string fromVaultId = null);
     }
 
@@ -51,8 +51,8 @@ namespace KoreNet.API.Services
         }
 
         public async Task<BitcoinTransferReleaseResult> ExecuteT0TransferWithReleaseWorkflowAsync(
-            string toAddress, 
-            double amountBTC, 
+            string toAddress,
+            double amountBTC,
             string fromVaultId = null)
         {
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -367,7 +367,7 @@ namespace KoreNet.API.Services
         private async Task<string> GenerateSWIFTMT103WithACKAsync(BitcoinTransferReleaseResult result)
         {
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            
+
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");
             mt103.AppendLine("{2:I103SOHAROMBAXXX}");
@@ -539,9 +539,9 @@ namespace KoreNet.API.Services
         private async Task ExecuteLedgerSyncAsync(BitcoinTransferReleaseResult result)
         {
             _logger.LogInformation("Executing ledger sync for transfer: {TransferId}", result.TransferId);
-            
+
             await SyncWithMasterVaultAsync(result);
-            
+
             result.ReleaseWorkflow.LedgerSyncCompleted = true;
             result.ReleaseWorkflow.LedgerSyncTime = DateTime.UtcNow;
         }
@@ -549,7 +549,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteULLBroadcastAsync(BitcoinTransferReleaseResult result)
         {
             _logger.LogInformation("Executing ULL broadcast for transfer: {TransferId}", result.TransferId);
-            
+
             var ullPayload = new
             {
                 TransferId = result.TransferId,
@@ -564,7 +564,7 @@ namespace KoreNet.API.Services
             };
 
             await _auditTrail.LogAsync("ULLBroadcast", ullPayload);
-            
+
             result.ReleaseWorkflow.ULLBroadcastCompleted = true;
             result.ReleaseWorkflow.ULLBroadcastTime = DateTime.UtcNow;
         }
@@ -572,7 +572,7 @@ namespace KoreNet.API.Services
         private async Task ExecuteBALKCBroadcastAsync(BitcoinTransferReleaseResult result)
         {
             _logger.LogInformation("Executing BALKC broadcast for transfer: {TransferId}", result.TransferId);
-            
+
             var balkcPayload = new
             {
                 TransferId = result.TransferId,
@@ -584,7 +584,7 @@ namespace KoreNet.API.Services
             };
 
             await _auditTrail.LogAsync("BALKCBroadcast", balkcPayload);
-            
+
             result.ReleaseWorkflow.BALKCBroadcastCompleted = true;
             result.ReleaseWorkflow.BALKCBroadcastTime = DateTime.UtcNow;
         }
@@ -592,9 +592,9 @@ namespace KoreNet.API.Services
         private async Task ExecuteVaultSyncAsync(BitcoinTransferReleaseResult result)
         {
             _logger.LogInformation("Executing vault sync for transfer: {TransferId}", result.TransferId);
-            
+
             await SyncWithMasterVaultAsync(result);
-            
+
             result.ReleaseWorkflow.VaultSyncCompleted = true;
             result.ReleaseWorkflow.VaultSyncTime = DateTime.UtcNow;
         }
@@ -676,7 +676,7 @@ namespace KoreNet.API.Services
 
         private async Task<double?> GetVaultBalanceFromDatabaseAsync(string vaultId)
         {
-            var connectionString = _configuration.GetConnectionString("FabricDb") 
+            var connectionString = _configuration.GetConnectionString("FabricDb")
                 ?? _configuration["ConnectionStrings:FabricDb"]
                 ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
@@ -696,14 +696,14 @@ namespace KoreNet.API.Services
                 command.AddParam("@vaultId", vaultId);
 
                 var result = await command.ExecuteScalarAsync();
-                
+
                 if (result != null && result != DBNull.Value)
                 {
                     var balance = Convert.ToDouble(result);
                     _logger.LogInformation("Retrieved vault balance from database: {VaultId} = {Balance} BTC", vaultId, balance);
                     return balance;
                 }
-                
+
                 _logger.LogError("Vault not found in database: {VaultId}; treating balance as undetermined (fail closed)", vaultId);
                 return null;
             }
@@ -741,13 +741,13 @@ namespace KoreNet.API.Services
         public bool AddressValidation { get; set; }
         public string ComplianceStatus { get; set; }
         public bool SufficientBalance { get; set; }
-        
-        public bool AllChecksPassed => 
-            VaultStatus == "ACTIVE" && 
-            AddressValidation && 
-            ComplianceStatus == "PASSED" && 
+
+        public bool AllChecksPassed =>
+            VaultStatus == "ACTIVE" &&
+            AddressValidation &&
+            ComplianceStatus == "PASSED" &&
             SufficientBalance;
-            
+
         public string GetFailureReasons()
         {
             var reasons = new List<string>();

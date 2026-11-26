@@ -1,131 +1,132 @@
-
-
-                        SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
-
-Message Type:           MT103
-Transaction Reference:  FNB-DIXON-20B-1757833502
-Bank Operation Code:    CRED
-Instruction Code:       /ACK/REQUEST ACKNOWLEDGMENT
-
-Value Date/Currency/Amount:
-250914ZAR20,000,000,000.00
-
-Ordering Customer (50K):
-FNB GLOBAL ACCOUNT
-ACCOUNT: 63172234460
-FIRST NATIONAL BANK
-JOHANNESBURG, SOUTH AFRICA
-
-Sender's Correspondent (53A):
-FIRNZAJJXXX
-FIRST NATIONAL BANK
-JOHANNESBURG, SOUTH AFRICA
-
-Beneficiary Customer (59):
-Dixon Attorneys
-ACCOUNT: 6304 2640 359
-First National Bank – Hatfield
-BRANCH CODE: 250 655
-HATFIELD, SOUTH AFRICA
-
-Remittance Information (70):
-KORENET T+0 FORCE CREDIT TRANSFER
-14092502/01140001-840c-0a1b-03e8-00010dafce09
-REFERENCE: BLC-001
-SETTLEMENT MODE: T+0 IMMEDIATE
-PRIORITY: URGENT
-
-Regulatory Reporting (77B):
-/ORDERRES/ZA/SARB COMPLIANCE
-/BENEFRES/ZA/FIC VERIFICATION
-
-Details of Charges (71A):
-SHA
-
-Sender's Reference (20):
-FNB-DIXON-20B-1757833502
-
-UETR (121):
-122d1a82-f22c-4cad-b1ec-f02fa469a631
-
-                              TRANSACTION CONFIRMATION
-
-Status:                 EXECUTED
-Settlement Mode:        T+0 (IMMEDIATE)
-Execution Time:         2025-09-14 07:05:02 UTC
-Compliance Status:      APPROVED
-AML Screening:          PASSED
-Sanctions Check:        CLEARED
-
-Authorized Signatories:
-- General Benjii
-- BW Maiden
-- settlement.executor@korenet.vip
-
-Digital Signature:      4CBC1EFBE2424EDA
-Blockchain Anchor:      B50E47D2B49C48559F2F7B0811E1021C
-
-
-
-
-                           DIGITALLY NOTARIZED RELEASE NOTES
-                              FIRST NATIONAL BANK
-
-Document Type:          Fund Release Confirmation
-Transaction ID:         FNB-DIXON-20B-1757833502
-KoreID:                14092502/01140001-840c-0a1b-03e8-00010dafce09
-Date of Issue:         2025-09-14
-Time of Issue:         07:05:02 UTC
-
-TRANSACTION DETAILS:
-Source Account:         63172234460
-Beneficiary:           Dixon Attorneys
-Beneficiary Account:   6304 2640 359
-Bank:                  First National Bank – Hatfield
-Branch Code:           250 655
-SWIFT Code:            FIRNZAJJ
-Amount:                ZAR 20,000,000,000.00
-Reference:             BLC-001
-
-RELEASE CONFIRMATION:
-Vault Release Status:   COMPLETED
-Core Banking Sign-off:  CONFIRMED
-Settlement Status:      T+0 IMMEDIATE SETTLEMENT
-Compliance Verification: APPROVED
-Fund Transfer Status:   EXECUTED
-
-DIGITAL SIGNATURES:
-BW Maiden Governor:     [DIGITALLY SIGNED] 3AF88D6B71E84C72
-Kore Society Sovereign DAO Cooperative: [DIGITALLY SIGNED] F2F8E44D35CD4B16
-General Benjii:         [DIGITALLY SIGNED] 47FDCABD11554979
-Notary Public:          [DIGITALLY SIGNED] FB57B9753FF947B2
-
-CERTIFICATION:
-This document certifies the successful execution of the above-mentioned
-fund transfer from FNB account 63172234460 to Dixon Attorneys
-account 6304 2640 359 in the amount of ZAR 20,000,000,000.00.
-
-The transfer was executed using KoreNet's T+0 force credit mechanism with
-full compliance verification and regulatory approval.
-
-Digital Notarization:   B5C0ACA2521E4D65A8E51955DD1ACB37
-Blockchain Timestamp:   2025-09-14T07:05:02.698599
-Verification Code:      7FB3BB3E
-
-                    FIRST NATIONAL BANK - INSTITUTIONAL BANKING
-                           CONFIDENTIAL DOCUMENT
-
-
-                           SUPPORTING DOCUMENTATION
-
-Transaction Trace:      Available via KoreNet Sentinel
-Deep Ledger Analysis:   Level 3, 4, 5 traces generated
-Compliance Documentation: AML/KYC verification complete
-Regulatory Approval:    SARB and FIC compliance confirmed
-
-Generated Files:
-- fnb_dixon_mt103_confirmation_20250914_070502.txt
-- fnb_dixon_release_notes_20250914_070502.txt
-
-Total Documentation Package: 2 files + consolidated report
-Generation Time: 2025-09-14 07:05:02 UTC
+
+
+                        SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
+
+Message Type:           MT103
+Transaction Reference:  FNB-DIXON-20B-1757833502
+Bank Operation Code:    CRED
+Instruction Code:       /ACK/REQUEST ACKNOWLEDGMENT
+
+Value Date/Currency/Amount:
+250914ZAR20,000,000,000.00
+
+Ordering Customer (50K):
+FNB GLOBAL ACCOUNT
+ACCOUNT: 63172234460
+FIRST NATIONAL BANK
+JOHANNESBURG, SOUTH AFRICA
+
+Sender's Correspondent (53A):
+FIRNZAJJXXX
+FIRST NATIONAL BANK
+JOHANNESBURG, SOUTH AFRICA
+
+Beneficiary Customer (59):
+Dixon Attorneys
+ACCOUNT: 6304 2640 359
+First National Bank – Hatfield
+BRANCH CODE: 250 655
+HATFIELD, SOUTH AFRICA
+
+Remittance Information (70):
+KORENET T+0 FORCE CREDIT TRANSFER
+14092502/01140001-840c-0a1b-03e8-00010dafce09
+REFERENCE: BLC-001
+SETTLEMENT MODE: T+0 IMMEDIATE
+PRIORITY: URGENT
+
+Regulatory Reporting (77B):
+/ORDERRES/ZA/SARB COMPLIANCE
+/BENEFRES/ZA/FIC VERIFICATION
+
+Details of Charges (71A):
+SHA
+
+Sender's Reference (20):
+FNB-DIXON-20B-1757833502
+
+UETR (121):
+122d1a82-f22c-4cad-b1ec-f02fa469a631
+
+                              TRANSACTION CONFIRMATION
+
+Status:                 EXECUTED
+Settlement Mode:        T+0 (IMMEDIATE)
+Execution Time:         2025-09-14 07:05:02 UTC
+Compliance Status:      APPROVED
+AML Screening:          PASSED
+Sanctions Check:        CLEARED
+
+Authorized Signatories:
+- General Benjii
+- BW Maiden
+- settlement.executor@korenet.vip
+
+Digital Signature:      4CBC1EFBE2424EDA
+Blockchain Anchor:      B50E47D2B49C48559F2F7B0811E1021C
+
+
+
+
+                           DIGITALLY NOTARIZED RELEASE NOTES
+                              FIRST NATIONAL BANK
+
+Document Type:          Fund Release Confirmation
+Transaction ID:         FNB-DIXON-20B-1757833502
+KoreID:                14092502/01140001-840c-0a1b-03e8-00010dafce09
+Date of Issue:         2025-09-14
+Time of Issue:         07:05:02 UTC
+
+TRANSACTION DETAILS:
+Source Account:         63172234460
+Beneficiary:           Dixon Attorneys
+Beneficiary Account:   6304 2640 359
+Bank:                  First National Bank – Hatfield
+Branch Code:           250 655
+SWIFT Code:            FIRNZAJJ
+Amount:                ZAR 20,000,000,000.00
+Reference:             BLC-001
+
+RELEASE CONFIRMATION:
+Vault Release Status:   COMPLETED
+Core Banking Sign-off:  CONFIRMED
+Settlement Status:      T+0 IMMEDIATE SETTLEMENT
+Compliance Verification: APPROVED
+Fund Transfer Status:   EXECUTED
+
+DIGITAL SIGNATURES:
+BW Maiden Governor:     [DIGITALLY SIGNED] 3AF88D6B71E84C72
+Kore Society Sovereign DAO Cooperative: [DIGITALLY SIGNED] F2F8E44D35CD4B16
+General Benjii:         [DIGITALLY SIGNED] 47FDCABD11554979
+Notary Public:          [DIGITALLY SIGNED] FB57B9753FF947B2
+
+CERTIFICATION:
+This document certifies the successful execution of the above-mentioned
+fund transfer from FNB account 63172234460 to Dixon Attorneys
+account 6304 2640 359 in the amount of ZAR 20,000,000,000.00.
+
+The transfer was executed using KoreNet's T+0 force credit mechanism with
+full compliance verification and regulatory approval.
+
+Digital Notarization:   B5C0ACA2521E4D65A8E51955DD1ACB37
+Blockchain Timestamp:   2025-09-14T07:05:02.698599
+Verification Code:      7FB3BB3E
+
+                    FIRST NATIONAL BANK - INSTITUTIONAL BANKING
+                           CONFIDENTIAL DOCUMENT
+
+
+                           SUPPORTING DOCUMENTATION
+
+Transaction Trace:      Available via KoreNet Sentinel
+Deep Ledger Analysis:   Level 3, 4, 5 traces generated
+Compliance Documentation: AML/KYC verification complete
+Regulatory Approval:    SARB and FIC compliance confirmed
+
+Generated Files:
+- fnb_dixon_mt103_confirmation_20250914_070502.txt
+- fnb_dixon_release_notes_20250914_070502.txt
+
+Total Documentation Package: 2 files + consolidated report
+Generation Time: 2025-09-14 07:05:02 UTC
+

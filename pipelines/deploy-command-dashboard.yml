@@ -1,0 +1,129 @@
+# Azure DevOps Pipeline - Build and deploy the KoreNet command dashboard (OneKore portal)
+#
+# ADO pipeline name: command-dashboard-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Service connection: azure   Environment: korenet-production
+#
+# The live Deployment carries env (M365 sign-in, session and fleet settings) that is
+# not in services/command-dashboard/k8s.yaml, so this pipeline never re-applies that
+# manifest. It merges services/command-dashboard/k8s.portal-wiring.patch.yaml (env merged
+# by name) and sets the image, then rolls back automatically if the rollout fails.
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing tag only)
+    type: boolean
+    default: false
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: clusterTarget
+    displayName: Target AKS cluster
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  imageRepo: command-dashboard
+  azureServiceConnection: azure
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Test
+    displayName: Portal tests
+    jobs:
+      - job: PortalTests
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: services/command-dashboard .github/agents config docs/compliance
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+          - script: |
+              set -euo pipefail
+              python -m pip install -q -r services/command-dashboard/requirements.txt pytest
+              cd services/command-dashboard && python -m pytest -q -p no:cacheprovider
+            displayName: pytest services/command-dashboard
+
+  - stage: Deploy
+    displayName: Build and roll out command dashboard
+    dependsOn: Test
+    jobs:
+      - deployment: RolloutCommandDashboard
+        environment: korenet-production
+        timeoutInMinutes: 90
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+                  sparseCheckoutDirectories: services/command-dashboard
+
+                - task: AzureCLI@2
+                  displayName: ACR build command-dashboard
+                  condition: eq('${{ parameters.skipBuild }}', 'false')
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      az acr build --registry "$(registryName)" --image "$(imageRepo):${TAG}" \
+                        --file services/command-dashboard/Dockerfile services/command-dashboard
+
+                - task: AzureCLI@2
+                  displayName: Patch wiring and roll out
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
+                      az aks get-credentials -g "$(resourceGroup)" -n "${{ parameters.clusterTarget }}" --overwrite-existing
+                      # akskoreneet is AAD-enabled; hosted agents ship without kubelogin.
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      kubelogin convert-kubeconfig -l azurecli
+                      PREVIOUS="$(kubectl get deployment/command-dashboard -n default -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
+                      echo "Previous revision: ${PREVIOUS}"
+                      kubectl patch deployment/command-dashboard -n default --type strategic \
+                        --patch-file services/command-dashboard/k8s.portal-wiring.patch.yaml
+                      kubectl set image deployment/command-dashboard "command-dashboard=${IMAGE}" -n default
+                      if ! kubectl rollout status deployment/command-dashboard -n default --timeout=1800s; then
+                        echo "##vso[task.logissue type=error]Rollout failed; rolling back to revision ${PREVIOUS}"
+                        kubectl rollout undo deployment/command-dashboard -n default --to-revision="${PREVIOUS}"
+                        kubectl rollout status deployment/command-dashboard -n default --timeout=1800s
+                        exit 1
+                      fi
+
+                - task: AzureCLI@2
+                  displayName: Verify portal health through the Service
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      kubectl run cd-health-$(Build.BuildId) -n default --rm -i --restart=Never --image=curlimages/curl:8.10.1 \
+                        -- -sf http://command-dashboard.default.svc.cluster.local:8080/health

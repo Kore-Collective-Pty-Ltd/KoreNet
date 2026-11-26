@@ -12,24 +12,24 @@ class TestSettings:
         settings = Settings()
         assert settings.service_name == "essl"
         assert settings.environment == "development"
-        assert settings.sql_host == "localhost"
-        assert settings.sql_port == 1433
-        assert settings.sql_db == "essl"
+        assert settings.postgres_host == "localhost"
+        assert settings.postgres_port == 5432
+        assert settings.postgres_db == "essl"
         assert settings.neo4j_uri == "bolt://localhost:7687"
         assert settings.redis_host == "localhost"
         assert settings.redis_port == 6379
 
-    def test_sql_dsn(self) -> None:
+    def test_postgres_dsn(self) -> None:
         settings = Settings()
-        dsn = settings.sql_dsn
-        assert "mssql+aioodbc" in dsn
+        dsn = settings.postgres_dsn
+        assert "postgresql+asyncpg" in dsn
         assert "localhost" in dsn
-        assert "1433" in dsn
+        assert "5432" in dsn
 
-    def test_sql_dsn_sync(self) -> None:
+    def test_postgres_dsn_sync(self) -> None:
         settings = Settings()
-        dsn = settings.sql_dsn_sync
-        assert "mssql+pyodbc" in dsn
+        dsn = settings.postgres_dsn_sync
+        assert "postgresql://" in dsn
         assert "localhost" in dsn
 
     def test_is_production(self) -> None:

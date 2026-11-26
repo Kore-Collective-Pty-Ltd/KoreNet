@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Production Blockchain Transfer Execution via KoreNet Validator Infrastructure
 Uses native validator endpoints instead of external APIs for real blockchain transactions

@@ -29,24 +29,24 @@ import json
 import os
 import sys
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Dict, List, Optional
+from pathlib import Path
 
 # PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.pagesizes import letter, A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import inch
     from reportlab.platypus import (
-        PageBreak,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        PageBreak,
     )
 
     REPORTLAB_AVAILABLE = True

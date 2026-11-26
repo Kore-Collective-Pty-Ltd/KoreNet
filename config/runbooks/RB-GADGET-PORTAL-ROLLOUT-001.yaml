@@ -1,0 +1,101 @@
+runbookId: RB-GADGET-PORTAL-ROLLOUT-001
+version: "1.0.0"
+status: CANDIDATE
+title: Fixed-target Gadget global audit web application cutover
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GADGET-PORTAL-ROLLOUT-001"
+
+contract:
+  registered: false
+  executable: false
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  executionIntentRequired: true
+  scope: default-gadget-portal-image-and-existing-http-ingress-only
+
+target:
+  namespace: default
+  deployment: gadget-portal
+  container: gadget-portal
+  ingress: inspectorgadget
+  service: gadget-portal
+  host: gadget.korenet.cloud
+  approvedImage: korenetsacr.azurecr.io/gadget-portal@sha256:7e703fa08b94437067ba63c7898fd0f0f3f831fe3beb977ffd509b20a8d9ef26
+
+requiredParameters:
+  - image
+  - expectedCurrentImage
+  - expectedDeploymentUid
+  - expectedDeploymentSpecSha256
+  - expectedIngressUid
+  - expectedIngressSnapshotSha256
+  - expectedProductFabricSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ROLLOUT_GADGET_PORTAL_AND_HTTP_INGRESS
+  movesMoney: false
+  setsCustomerVisible: true
+
+fingerprints:
+  algorithm: SHA-256
+  encoding: UTF-8
+  jsonSerialization: "sort_keys=True,separators=(',',':'),ensure_ascii=True"
+  deployment: entire spec
+  ingress: object containing spec, metadata.annotations and metadata.labels
+  productFabric: exact served UTF-8 source bytes, not JSON-normalized
+
+verification:
+  - exact target UIDs and signed baseline fingerprints
+  - compare-and-swap tests for UID, resourceVersion and complete spec
+  - fail closed for GitOps or Helm ownership and duplicate root host owners
+  - existing service selector and HTTP port match the portal deployment
+  - OmegaPrime durable MSSQL and Service Bus configuration verified
+  - Agent OS durable memory, durable registry, configured signing and Service Bus verified
+  - both backend /readyz endpoints confirm actual production readiness and broker delivery
+  - real EventBus and Teams delivery receipts before any rollout mutation
+  - all deployment replicas ready, updated and available
+  - preserve TLS references, ingress headers, non-root routes and the backend API
+  - root serves the audit HTML and operator sign-in JavaScript bundle without redirects
+  - product fabric bytes match the approved source hash
+  - anonymous access to evidence routes returns 401 or 403
+  - rollback only over original or exactly owned proposed resource state
+  - ambiguous patch failures trigger read-back and owned-state recovery
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_gadget_portal_rollout_001.py
+
+prerequisites:
+  - owner-reviewed registration package and approved executor dispatcher deployment
+  - existing executor permissions verified without changing RBAC
+  - explicit operator execution phrase and fresh signed approval envelope
+  - passing server-side PNR preflight and clear kill switch
+  - infrastructure error topic has capacity and required notification channels work
+  - persistent Agent OS configuration repaired through its own approved workflow
+  - original and candidate image digests available for rollback
+  - chart HTTP owner reconciliation included in the reviewed release
+  - operator performs an authorized audit session acceptance check after rollout
+  - executor captures structured output and routes failures to EventBus and Teams
+
+forbiddenMutations:
+  - backendApiDeployment
+  - grpcIngress
+  - otherIngresses
+  - dns
+  - tlsSecret
+  - secrets
+  - rbac
+  - argoApplication
+  - runbookGates
+  - stagingResources
+  - scheduledJobs
+  - financialState

@@ -82,15 +82,16 @@ describe('FabricDb governed orchestration', () => {
   });
 
   test('missing history is not readiness', async () => {
-    query.mockResolvedValue({ rows: [] });
-    query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [{ database: 'KoreNetProd',
-        server: 'korenet-sql-san-prod', isolation_level: 3, tls: true }] })
-      .mockResolvedValueOnce({ rows: [{ history: null, freeze_schema_present: false, freeze_receipt_table_present: false }] });
+    const normalQuery = query.getMockImplementation()!;
+    query.mockImplementation(async (sql: string, parameters?: unknown[]) =>
+      sql.includes('OBJECT_ID') ? { rows: [{ history: null,
+        freeze_schema_present: false, freeze_receipt_table_present: false }] }
+        : normalQuery(sql, parameters));
     const result = await dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies);
     expect(result.exitCode).toBe(1);
     expect(JSON.parse(result.stdoutTail).missingMigrationIds).toEqual(['First', 'Second']);
     expect(reportFailure).toHaveBeenCalledWith(expect.objectContaining({ correlationId, tenantId }));
+    expect(query.mock.calls.some(([sql]) => sql.includes('STRING_SPLIT'))).toBe(false);
   });
 
   test('identity failure rolls back and redacts driver errors', async () => {

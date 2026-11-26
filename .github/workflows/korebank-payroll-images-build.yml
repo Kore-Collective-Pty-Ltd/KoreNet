@@ -16,6 +16,14 @@ on:
         description: Optional UUID; generated for direct human dispatch when omitted
         required: false
         type: string
+      imageScope:
+        description: Build the payroll release or only the dedicated banking portal
+        required: true
+        default: payroll
+        type: choice
+        options:
+          - payroll
+          - banking
 
 permissions:
   contents: read
@@ -42,6 +50,10 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
 
       - name: Validate source SHA and caller boundary
@@ -51,6 +63,7 @@ jobs:
           CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
           DISPATCH_ACTOR: ${{ github.actor }}
           DISPATCH_ACTOR_TYPE: ${{ github.event.sender.type }}
+          IMAGE_SCOPE: ${{ inputs.imageScope || 'payroll' }}
         run: |
           set -euo pipefail
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
@@ -61,6 +74,7 @@ jobs:
             INVOCATION_MODE="GOVERNED_AUTOMATION"
           fi
           [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${IMAGE_SCOPE}" = "payroll" || "${IMAGE_SCOPE}" = "banking" ]]
           if [ -n "${REQUESTED_CORRELATION_ID}" ]; then
             CORRELATION_ID="${REQUESTED_CORRELATION_ID}"
           else
@@ -79,6 +93,7 @@ jobs:
             echo "INVOCATION_MODE=${INVOCATION_MODE}"
             echo "DISPATCH_ACTOR=${DISPATCH_ACTOR}"
             echo "DISPATCH_ACTOR_TYPE=${DISPATCH_ACTOR_TYPE}"
+            echo "IMAGE_SCOPE=${IMAGE_SCOPE}"
           } >> "${GITHUB_ENV}"
 
       - name: Verify exact build inputs
@@ -94,6 +109,9 @@ jobs:
             KMA.Module/Dockerfile
             UMA.Module/Dockerfile
           )
+          if [ "${IMAGE_SCOPE}" = "banking" ]; then
+            required_inputs=(services/banking-portal/Dockerfile)
+          fi
           for path in "${required_inputs[@]}"; do
             test -f "${path}"
           done
@@ -113,6 +131,10 @@ jobs:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         run: |
           set -euo pipefail
+          if [ "${IMAGE_SCOPE}" = "banking" ]; then
+            az acr build --registry "${ACR_NAME}" --image "korebank-portal:${SOURCE_SHA}" --file services/banking-portal/Dockerfile services/banking-portal
+            exit 0
+          fi
           az acr build --registry "${ACR_NAME}" --image "korenet/kcm1-frontend:${SOURCE_SHA}" --file frontend/Dockerfile --build-arg PORTAL_VARIANT=kcm1 frontend
           az acr build --registry "${ACR_NAME}" --image "banking-portal:${SOURCE_SHA}" --file services/banking-portal/Dockerfile services/banking-portal
           az acr build --registry "${ACR_NAME}" --image "compliance-dashboard:${SOURCE_SHA}" --file services/compliance-dashboard/Dockerfile services/compliance-dashboard
@@ -132,6 +154,10 @@ jobs:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         run: |
           set -euo pipefail
+          if [ "${IMAGE_SCOPE}" = "banking" ]; then
+            KOREBANK_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "korebank-portal:${SOURCE_SHA}" --query digest -o tsv)"
+            [[ "${KOREBANK_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          else
           KCM1_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "korenet/kcm1-frontend:${SOURCE_SHA}" --query digest -o tsv)"
           KOREBANK_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "banking-portal:${SOURCE_SHA}" --query digest -o tsv)"
           COMPLIANCE_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "compliance-dashboard:${SOURCE_SHA}" --query digest -o tsv)"
@@ -142,6 +168,7 @@ jobs:
           for digest in "${KCM1_DIGEST}" "${KOREBANK_DIGEST}" "${COMPLIANCE_DIGEST}" "${TREASURY_DIGEST}" "${KMA_DIGEST}" "${SETTLEMENTS_DIGEST}" "${UMA_DIGEST}"; do
             [[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]
           done
+          fi
           RECEIPT_PATH="${RUNNER_TEMP}/korebank-payroll-images-build-receipt.json"
           export KCM1_DIGEST KOREBANK_DIGEST COMPLIANCE_DIGEST TREASURY_DIGEST KMA_DIGEST SETTLEMENTS_DIGEST UMA_DIGEST RECEIPT_PATH
           python - <<'PY'
@@ -158,12 +185,15 @@ jobs:
               "causationId": os.environ["CORRELATION_ID"],
               "timestampUtc": datetime.now(timezone.utc).isoformat(),
               "sourceSha": os.environ["SOURCE_SHA"],
+              "imageScope": os.environ["IMAGE_SCOPE"],
               "invocationMode": os.environ["INVOCATION_MODE"],
               "dispatchActor": os.environ["DISPATCH_ACTOR"],
               "dispatchActorType": os.environ["DISPATCH_ACTOR_TYPE"],
               "movesMoney": False,
               "deploymentPerformed": False,
-              "images": {
+                "images": {
+                  "korebank": f"{registry}/korebank-portal@{os.environ['KOREBANK_DIGEST']}",
+                } if os.environ["IMAGE_SCOPE"] == "banking" else {
                   "kcm1": f"{registry}/korenet/kcm1-frontend@{os.environ['KCM1_DIGEST']}",
                   "korebank": f"{registry}/banking-portal@{os.environ['KOREBANK_DIGEST']}",
                   "compliance": f"{registry}/compliance-dashboard@{os.environ['COMPLIANCE_DIGEST']}",

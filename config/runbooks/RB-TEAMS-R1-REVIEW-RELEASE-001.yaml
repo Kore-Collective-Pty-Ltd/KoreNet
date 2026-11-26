@@ -25,7 +25,7 @@ contract:
 
 candidateTargets:
   cluster: akskoreneet
-  database: KoreNetProd
+  database: korenet_fabric
   service:
     namespace: default
     deployment: teams-integration
@@ -47,8 +47,8 @@ candidateTargets:
 databaseEvidence:
   observationDate: "2026-09-14"
   correlationId: 401297d2-85bc-4446-b27b-7c302ef7f921
-  source: authenticated-sqlserver-read-only-query
-  currentDatabase: KoreNetProd
+  source: authenticated-postgres-read-only-query
+  currentDatabase: korenet_fabric
   tlsActive: true
   baseApprovalTablePresent: true
   baseCaseTablePresent: true
@@ -61,7 +61,7 @@ databaseEvidence:
   duplicateDecisionGroups: 0
   applicationConnectionMatchesDatabase: VERIFIED_HOST_AND_DATABASE
   applicationConnectionKey: korenet-secrets/ConnectionStrings__FabricDb
-  applicationConnectionHost: korenet-sql-san-prod.database.windows.net
+  applicationConnectionHost: korenetprog.postgres.database.azure.com
   applicationConnectionSslMode: Require
   applicationConnectionSslModeMeetsPolicy: false
   applicationConnectionCredentialIsExposedAdmin: true
@@ -74,8 +74,8 @@ databaseEvidence:
   oauthObservationDate: "2026-09-15"
 
 migrations:
-  - Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql
-baseSchemaPrerequisite: Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql
+  - Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql
+baseSchemaPrerequisite: Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql
 
 implementation:
   executionPath: in-process-teams-r1-review-release
@@ -90,7 +90,7 @@ runtimePrerequisites:
   prerequisiteManifestsApplied: false
   migrationCredentialEnvironment: TEAMS_RELEASE_MIGRATION_DATABASE_URL
   applicationCredentialEnvironment: TEAMS_RELEASE_APPLICATION_DATABASE_URL
-  credentialFormat: mssql URL with explicit approved host and database, without query options
+  credentialFormat: PostgreSQL URL with explicit approved host and database, without query options
   credentialTls: rejectUnauthorized=true
   backupEvidencePath: /mnt/teams-review-release/backup.json
   backupMaximumAgeSeconds: 86400
@@ -145,7 +145,7 @@ executionIntent:
 
 sequence:
   - recheck PNR, kill switch, envelope, source, digests, identities and backup evidence
-  - validate DB_NAME() and verified TLS against the approved connection target
+  - validate current_database and verified TLS against the approved connection target
   - validate base schema and uniqueness preconditions without reading approval contents
   - execute only the reviewed checksum-pinned additive migration in a bounded transaction
   - verify tables, indexes and application-role permissions

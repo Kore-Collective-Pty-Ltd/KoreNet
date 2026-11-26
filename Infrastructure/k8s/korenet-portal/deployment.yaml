@@ -53,40 +53,6 @@ spec:
                   name: korenet-portal-operators
                   key: PHILIP_PASSWORD
                   optional: true
-            # M365 (Entra) sign-in for /signin — M365_* names so the AKS
-            # Workload Identity webhook can never shadow them with a managed
-            # identity client-id (that has no app registration / redirect
-            # URIs and fails AADSTS650051 at login.microsoftonline.com).
-            # optional: portal still boots if korenet-secrets is absent in
-            # this namespace — the M365 button just stays hidden.
-            - name: M365_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MICROSOFTGRAPH_TENANT_ID
-                  optional: true
-            - name: M365_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MICROSOFTGRAPH_CLIENT_ID
-                  optional: true
-            - name: M365_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MICROSOFTGRAPH_CLIENT_SECRET
-                  optional: true
-            # UPN -> tenant_id map for the tenant-audience M365 sign-in
-            # (JSON {"upn": "tenant_id"}). Optional: fleet-domain staff UPNs
-            # always resolve to the tenant of the host they signed in on;
-            # this map covers explicit non-fleet or pinned assignments.
-            - name: KORENET_PORTAL_M365_TENANT_MAP
-              valueFrom:
-                configMapKeyRef:
-                  name: korenet-portal-m365
-                  key: tenant-map.json
-                  optional: true
             - name: KORENET_TENANT_INTAKE_DATA_DIR
               value: /var/lib/korenet-portal
             - name: KORENET_TENANT_INTAKE_CREDENTIAL_KEY

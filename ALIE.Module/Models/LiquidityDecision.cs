@@ -1,3 +1,5 @@
+using Fabric.Data.Data.Models;
+
 namespace ALIE.Module.Models;
 
 public sealed record LiquidityDecision
@@ -39,15 +41,4 @@ public enum DecisionType
     ActivateFallbackRouting
 }
 
-public enum DecisionStatus
-{
-    Proposed,
-    PolicyPending,
-    RiskPending,
-    Approved,
-    Executing,
-    Executed,
-    RolledBack,
-    Rejected,
-    Failed
-}
+// DecisionStatus moved to Fabric.Data.Data.Models alongside the persistence entities.

@@ -46,8 +46,9 @@ spec:
             # Entra group objectId -> required approver group name (env keys can
             # carry the GUID, not the spaced group name). The delegated token's
             # `groups` claim carries object ids; RecordDecisionAsync needs the name.
-            # REPLACE_WITH_*: set to the real Entra group object ids before apply.
-            - name: Teams__ApprovalBridge__GroupObjectIds__REPLACE_WITH_TREASURY_GROUP_OBJECT_ID
+            # Object ids of the Entra security groups "Treasury Exec Approvers"
+            # and "Compliance Exec Approvers" in tenant c44685be-….
+            - name: Teams__ApprovalBridge__GroupObjectIds__5b6d99f2-64a9-42d9-9497-000c4323a331
               value: Treasury Exec Approvers
-            - name: Teams__ApprovalBridge__GroupObjectIds__REPLACE_WITH_COMPLIANCE_GROUP_OBJECT_ID
+            - name: Teams__ApprovalBridge__GroupObjectIds__2d629736-92ef-44af-be61-aaa9749f28f3
               value: Compliance Exec Approvers

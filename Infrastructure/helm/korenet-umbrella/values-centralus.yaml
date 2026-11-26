@@ -52,7 +52,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "sql-latest"
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -67,7 +67,7 @@ mesh:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "sql-latest"
+    tag: "77.7.7"
   env:
     - name: MESH_ENABLED
       value: "true"
@@ -98,7 +98,7 @@ resources:
       cpu: "2"
       memory: "4Gi"
 
-  azureSql:
+  postgresql:
     requests:
       cpu: "500m"
       memory: "1Gi"

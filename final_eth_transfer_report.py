@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Final comprehensive ETH transfer report and attempt using direct credentials
 Summarizes all KoreNet ETH transfer service investigation results

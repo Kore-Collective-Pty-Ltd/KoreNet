@@ -60,7 +60,7 @@ namespace RailSync.Module.Entities
         public string? MatchedFieldsJson { get; set; }
 
         /// <summary>Field values that matched (JSON object)</summary>
-        [Column("matched_values_json", TypeName = "nvarchar(max)")]
+        [Column("matched_values_json", TypeName = "jsonb")]
         public string? MatchedValuesJson { get; set; }
 
         /// <summary>Whether this link was created manually</summary>
@@ -121,7 +121,7 @@ namespace RailSync.Module.Entities
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

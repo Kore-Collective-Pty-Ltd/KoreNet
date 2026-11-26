@@ -14,10 +14,10 @@ treasury:
 
 # Disable ALL resource-intensive services temporarily
 # In-cluster services disabled - using Azure managed services
-# Azure SQL: korenet-sql-san-prod.database.windows.net
-# Azure Redis Cache: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+# Azure PostgreSQL: korenetprog.postgres.database.azure.com
+# Azure Redis Cache: korenet-redis.redis.cache.windows.net
 # Azure Service Bus: korenet-servicebus.servicebus.windows.net
-azureSql:
+postgresql:
   enabled: false
 redis:
   enabled: false

@@ -1,0 +1,134 @@
+{
+  "lick_authentications": {
+    "standard": {
+      "variant": "LICK-STANDARD",
+      "signature": "47ee316e7b3d07cf2ff1fc38bffbaf89210a493bd45b36601692f465a8bbacf1",
+      "timestamp": "1767357299226",
+      "status": "AUTHENTICATED"
+    },
+    "any": {
+      "variant": "LICK-ANY",
+      "signature": "083f5ffde8037280ddae636980d0f5791174a41d573d8916f13d07e0f40ff283",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "uv": {
+      "variant": "LICK-UV",
+      "signature": "1edfdcb7d502d3677641f3a2457b562c78c11b2b5291ef089b6233102248e8cd",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "omni_view": {
+      "variant": "LICK-OMNIVIEW",
+      "signature": "9ff500b2ccc70db9a50c100e04b238054f01ab340a5280fbdf9950aaa35edefa",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "omega_celestial": {
+      "variant": "LICK-OMEGA-CELESTIAL",
+      "signature": "995c531c79196a3f9887f4b6bfa9fa9be58321691481d92faa1ae544aea614e3",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "omega_ultra_sovereign_universal": {
+      "variant": "LICK-OMEGA-ULTRA-SOVEREIGN-UNIVERSAL",
+      "signature": "26851e64c6e3d8e2643661267e0035514f6e2f4e76842ae812449a6b70538538",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "omega_celestial_sovereign_quantum": {
+      "variant": "LICK-OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
+      "signature": "944fb745562b3807ef473041661152b068cb17166bfc03f16caf94a107ee95be",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "omega_ultra_prime_infinity": {
+      "variant": "LICK-OMEGA-ULTRA-PRIME-INFINITY+++",
+      "signature": "67f3cc884440c66587c16f5eda64de84882412cb9c6d1602fd5a096bc1cc08f6",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "primeval_grandmaster": {
+      "variant": "LICK-PRIMEVAL-GRANDMASTER",
+      "signature": "d286fbca0c1c8da26f5861326ba4c4377f669b515d2b2ff964454fcd86a834d2",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "totality_imax_global_audit": {
+      "variant": "LICK-TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO",
+      "signature": "6612286913b410fa2210c7546bbe63932db5cb525636e2b97a2ba1215bab5d21",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "universal": {
+      "variant": "LICK-UNIVERSAL",
+      "signature": "736bb2e4034ca9fcad3c974dc13ca0ec1ea620b7fef5751ba09b4f2c78439755",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "sovereign": {
+      "variant": "LICK-SOVEREIGN",
+      "signature": "975811bf37a74975ba9672351c819dfccb4df3d8d261cb3fc9494cdcf4cc88b9",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "novision": {
+      "variant": "LICK-NOVISION",
+      "signature": "ff44e3f65944cb5dd99f9983bc0651ca32bf54f09cd0a9f9ce2fa8b751509c36",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    }
+  },
+  "uv_authentications": {
+    "uv_standard": {
+      "variant": "UV-STANDARD",
+      "signature": "f487a43ddef2141619c1d9e77bdd88079cde2f1449acb0f4149e0ed2a3c22969",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "uv_universal": {
+      "variant": "UV-UNIVERSAL",
+      "signature": "93968fb7c316c66d61d4994ca400d8aa031dab7888fbf4788d31fd13ff012db0",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "uv_visibility": {
+      "variant": "UV-VISIBILITY",
+      "signature": "f68d52c073e1d5b7202a11ed824ba67630ab29f23be17f0b240bcdc8a4c22c88",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "uv_omnivision": {
+      "variant": "UV-OMNIVISION",
+      "signature": "257e9ad0911f6ac066a56f830dde99894ca10dafda158377584a4a2b4f1e7c8e",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "uv_celestial": {
+      "variant": "UV-CELESTIAL",
+      "signature": "981e4a9230375551b50a33059c94d29d7e76d0b04505bb82ccfce2cf1d1bee4b",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    },
+    "uv_sovereign": {
+      "variant": "UV-SOVEREIGN",
+      "signature": "1df198d40325a17a5fdf78cb8dafe466857b656ded6566191e0207e9ae85661f",
+      "timestamp": "1767357299227",
+      "status": "AUTHENTICATED"
+    }
+  },
+  "override_auth": {
+    "auth_id": "OVR-AUTH-2E60C00A",
+    "auth_signature": "ccc8fe78294e6fd6a79287c581aab206f87faef55733706b697ce0780d3fde96",
+    "auth_timestamp": "1767357299227",
+    "auth_level": "SUPERADMIN",
+    "auto_approval": true,
+    "status": "GRANTED"
+  },
+  "override_ack": {
+    "ack_id": "OVR-ACK-4994AAE5",
+    "ack_signature": "ad8631398a5d55bb928a6798e9a9c5fe3800f530fa0c63e5399fcd2286b5eef5",
+    "ack_timestamp": "1767357299227",
+    "status": "ACKNOWLEDGED"
+  }
+}

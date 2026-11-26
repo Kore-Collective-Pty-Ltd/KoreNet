@@ -244,7 +244,6 @@ namespace Common.Fabric.Security
             return path.StartsWithSegments("/api/v1/admin") ||
                    path.StartsWithSegments("/api/v1/usermanagement") ||
                    path.StartsWithSegments("/api/v1/approvals") ||
-                   path.StartsWithSegments("/api/approval") ||
                    path.StartsWithSegments("/api/dashboard");
         }
 

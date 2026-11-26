@@ -28,18 +28,8 @@ CRITICAL_INGRESS_ANNOTATIONS = (
 # reading only mcp-ingresses.yaml silently checks 18 of 70 ingresses.
 DEFAULT_MANIFEST_GLOB = "deploy/k8s/*.yaml"
 
-# Ingresses carrying this annotation value are declared ahead of their gated
-# tenant/edge onboarding runbook (e.g. RB-LLOYDS-TENANT-DEPLOY-001). They are
-# reported as pending, not drifted. If a pending ingress exists live, its
-# critical annotations are still verified -- the marker only suppresses the
-# MISSING_IN_CLUSTER finding.
-DEPLOY_STATE_ANNOTATION = "korenet.cloud/deploy-state"
-PENDING_ONBOARDING = "pending-onboarding"
 
-
-def load_manifest_docs(
-    paths: list[Path], default_ns: str
-) -> dict[tuple[str, str, str], dict]:
+def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, str, str], dict]:
     """Index every document in the given manifests by (kind, namespace, name)."""
     indexed: dict[tuple[str, str, str], dict] = {}
     for path in paths:
@@ -56,10 +46,7 @@ def load_manifest_docs(
         try:
             docs = list(yaml.safe_load_all(text))
         except yaml.YAMLError as exc:
-            print(
-                f"  WARN unparseable YAML, skipped: {path} ({str(exc)[:80]})",
-                file=sys.stderr,
-            )
+            print(f"  WARN unparseable YAML, skipped: {path} ({str(exc)[:80]})", file=sys.stderr)
             continue
         for doc in docs:
             if not isinstance(doc, dict) or "kind" not in doc:
@@ -82,30 +69,21 @@ def fetch_live(kind: str) -> dict[tuple[str, str], dict]:
             f"kubectl get {kind} failed: {result.stderr.decode('utf-8', 'replace').strip()[:200]}"
         )
     payload = json.loads(result.stdout.decode("utf-8", "replace"))
-    return {
-        (i["metadata"]["namespace"], i["metadata"]["name"]): i
-        for i in payload.get("items", [])
-    }
+    return {(i["metadata"]["namespace"], i["metadata"]["name"]): i for i in payload.get("items", [])}
 
 
-def compare_ingresses(
-    desired: dict, live: dict[tuple[str, str], dict]
-) -> tuple[list[dict], list[str]]:
+def compare_ingresses(desired: dict, live: dict[tuple[str, str], dict]) -> list[dict]:
     findings = []
-    pending = []
     for (kind, namespace, name), doc in sorted(desired.items()):
         if kind != "Ingress":
             continue
         ref = f"{namespace}/{name}"
         want = (doc.get("metadata") or {}).get("annotations") or {}
+        if want.get("korenet.cloud/pending-deployment") == "true":
+            continue
         actual = live.get((namespace, name))
         if actual is None:
-            if want.get(DEPLOY_STATE_ANNOTATION) == PENDING_ONBOARDING:
-                pending.append(ref)
-            else:
-                findings.append(
-                    {"resource": ref, "issue": "MISSING_IN_CLUSTER", "detail": ""}
-                )
+            findings.append({"resource": ref, "issue": "MISSING_IN_CLUSTER", "detail": ""})
             continue
         have = (actual["metadata"].get("annotations")) or {}
         for key in CRITICAL_INGRESS_ANNOTATIONS:
@@ -123,7 +101,7 @@ def compare_ingresses(
                         "detail": f"{key.split('/')[-1]}: git={want[key]!r} live={have[key]!r}",
                     }
                 )
-    return findings, pending
+    return findings
 
 
 def main() -> int:
@@ -137,11 +115,7 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="emit findings as JSON")
     args = parser.parse_args()
 
-    paths = (
-        [Path(p) for p in args.manifest]
-        if args.manifest
-        else sorted(Path().glob(DEFAULT_MANIFEST_GLOB))
-    )
+    paths = [Path(p) for p in args.manifest] if args.manifest else sorted(Path().glob(DEFAULT_MANIFEST_GLOB))
     desired = load_manifest_docs(paths, args.namespace)
     if not desired:
         print("no manifest documents loaded", file=sys.stderr)
@@ -153,30 +127,15 @@ def main() -> int:
         print(f"ERROR {exc}", file=sys.stderr)
         return 2
 
-    findings, pending = compare_ingresses(desired, live)
+    findings = compare_ingresses(desired, live)
     declared = sum(1 for k in desired if k[0] == "Ingress")
 
     if args.json:
-        print(
-            json.dumps(
-                {
-                    "namespace": args.namespace,
-                    "checked": declared,
-                    "pending_onboarding": pending,
-                    "findings": findings,
-                },
-                indent=2,
-            )
-        )
+        print(json.dumps({"namespace": args.namespace, "checked": declared, "findings": findings}, indent=2))
     else:
         print(f"  default ns  : {args.namespace} (used only when a manifest omits one)")
         print(f"  manifests   : {len(paths)} file(s) scanned")
         print(f"  ingresses   : {declared} declared in git")
-        print(
-            f"  pending     : {len(pending)} declared-ahead onboarding (awaiting gated runbook)"
-        )
-        for ref in pending:
-            print(f"    PENDING_ONBOARDING    {ref}")
         print(f"  drift found : {len(findings)}")
         for f in findings:
             print(f"    {f['issue']:<20} {f['resource']:<44} {f['detail']}")

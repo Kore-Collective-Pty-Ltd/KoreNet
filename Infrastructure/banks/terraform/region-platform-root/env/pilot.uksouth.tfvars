@@ -5,7 +5,7 @@ vnet_address_space = ["10.51.0.0/16"]
 
 subnet_prefixes = {
   aks          = ["10.51.0.0/22"]
-  sql_pe = ["10.51.4.0/26"]
+  pg_delegated = ["10.51.4.0/26"]
   kv_pe        = ["10.51.5.0/28"]
   acr_pe       = ["10.51.5.16/28"]
 }
@@ -32,12 +32,19 @@ key_vault = {
   public_network_access_enabled = false
 }
 
-sqlserver = {
-  sku_name                      = "GP_Gen5_2"
-  max_size_gb                   = 512
+postgresql = {
+  version                       = "16"
+  # Sponsorship sub uksouth Total Regional vCPUs cap (10) forces us to drop
+  # PG from GP_Standard_D4s_v3 + ZoneRedundant standby (8 vCPU) down to
+  # GP_Standard_D2s_v3 + HA Disabled (2 vCPU) so the AKS cluster has room.
+  # Storage and backup posture unchanged. Flip back to D4s_v3 + ZoneRedundant
+  # once the regional vCPU cap is lifted.
+  sku_name                      = "GP_Standard_D2s_v3"
+  storage_mb                    = 131072
+  storage_tier                  = "P15"
   backup_retention_days         = 35
   geo_redundant_backup_enabled  = true
-  zone_redundant                = true
+  high_availability_mode        = "Disabled"
   administrator_login           = "korenetadmin"
   public_network_access_enabled = false
 }

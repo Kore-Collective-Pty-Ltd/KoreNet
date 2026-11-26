@@ -91,8 +91,15 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricDb
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             # Redis (Azure Cache for Redis). koreops fail-closes if it targets an
             # in-cluster Redis (redis-service/redis-master/:6379 are forbidden), so
             # these MUST point at managed Azure Redis. koreconfigsa/REDIS_CONNECTION_STRING
@@ -138,16 +145,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: ConnectionStrings__KoreNetDb
+                  key: postgres-connection-string
+            - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

@@ -10,9 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.0" />
 <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.*" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.19.1" />
   </ItemGroup>
 
@@ -21,7 +22,6 @@
     <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <ProjectReference Include="../CoreBanking.Connectors.Module/CoreBanking.Connectors.Module.csproj" />
     <ProjectReference Include="../MessagingRail.Adapters.Module/MessagingRail.Adapters.Module.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

@@ -39,12 +39,12 @@ public class KoreOracleIntegrationService : IKoreOracleIntegrationService
         try
         {
             using var channel = GrpcChannel.ForAddress(_koreOracleEndpoint);
-
+            
             var riskScore = CalculateRiskScore(request);
             var riskLevel = DetermineRiskLevel(riskScore);
-
+            
             var sanctionsHits = await PerformSanctionsScreening(request, ct);
-
+            
             var response = new OracleEnrichmentResponse
             {
                 RiskScore = riskScore,
@@ -89,15 +89,15 @@ public class KoreOracleIntegrationService : IKoreOracleIntegrationService
     private decimal CalculateRiskScore(OracleEnrichmentRequest request)
     {
         decimal score = 0;
-
+        
         if (request.Amount > 1000000) score += 30;
         else if (request.Amount > 100000) score += 20;
         else if (request.Amount > 10000) score += 10;
-
+        
         if (request.Currency == "BTC" || request.Currency == "USDT") score += 15;
-
+        
         score += 5;
-
+        
         return Math.Min(score, 100);
     }
 
@@ -162,11 +162,11 @@ public class KoreNationIntegrationService : IKoreNationIntegrationService
         try
         {
             using var channel = GrpcChannel.ForAddress(_koreNationEndpoint);
-
+            
             var isValid = !string.IsNullOrEmpty(request.KoreId) && request.KoreId.Length >= 10;
-
+            
             _logger.LogInformation("KoreNation: Citizenship validation result: {IsValid}", isValid);
-
+            
             return isValid;
         }
         catch (Exception ex)
@@ -220,9 +220,9 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
             var uetr = GenerateUETR();
             var trn = GenerateTRN();
             var paymentRef = GeneratePaymentReference();
-
+            
             var apiEndpoint = _configuration["KoreNow:ApiEndpoint"] ?? "https://api.korenet.cloud/api/v1/settlement/execute";
-
+            
             var payload = new
             {
                 correlation_id = request.CorrelationId,
@@ -240,15 +240,15 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
                 payment_reference = paymentRef,
                 settlement_mode = "T0_REALTIME"
             };
-
+            
             try
             {
                 var response = await _httpClient.PostAsJsonAsync(apiEndpoint, payload, ct);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("KoreNow: T+0 payment executed successfully with UETR={UETR}, TRN={TRN}", uetr, trn);
-
+                    
                     return new KoreNowPaymentResponse
                     {
                         PaymentReference = paymentRef,
@@ -266,7 +266,7 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
             {
                 _logger.LogWarning(httpEx, "KoreNow: API unavailable, using local T+0 processing");
             }
-
+            
             var localResponse = new KoreNowPaymentResponse
             {
                 PaymentReference = paymentRef,
@@ -298,18 +298,18 @@ public class KoreNowIntegrationService : IKoreNowIntegrationService
             return false;
         }
     }
-
+    
     private string GenerateUETR()
     {
         var guid = Guid.NewGuid();
         return guid.ToString("D");
     }
-
+    
     private string GenerateTRN()
     {
         return $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}";
     }
-
+    
     private string GeneratePaymentReference()
     {
         return $"REF-{DateTime.UtcNow:yyyyMMddHHmmss}";
@@ -340,7 +340,7 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
         try
         {
             var koreIdIsValid = _koreIdService.ValidateKoreId(request.KoreId);
-
+            
             if (!koreIdIsValid)
             {
                 return new GlobalPassportValidationResponse
@@ -352,7 +352,7 @@ public class GlobalPassportValidationService : IGlobalPassportValidationService
             }
 
             var passportId = $"PASSPORT-{request.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
+            
             var response = new GlobalPassportValidationResponse
             {
                 IsValid = true,
@@ -460,7 +460,6 @@ public class EscrowSmartContractService : IEscrowSmartContractService
     private readonly IProductionBlockchainGateway _blockchainGateway;
     private readonly IProductionBlockchainService _blockchainService;
     private readonly IKoreChainClient _koreChainClient;
-    private readonly IKoreChainEscrowContractClient _escrowContractClient;
     private readonly IConfiguration _configuration;
 
     public EscrowSmartContractService(
@@ -468,14 +467,12 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         IProductionBlockchainGateway blockchainGateway,
         IProductionBlockchainService blockchainService,
         IKoreChainClient koreChainClient,
-        IKoreChainEscrowContractClient escrowContractClient,
         IConfiguration configuration)
     {
         _logger = logger;
         _blockchainGateway = blockchainGateway;
         _blockchainService = blockchainService;
         _koreChainClient = koreChainClient;
-        _escrowContractClient = escrowContractClient;
         _configuration = configuration;
     }
 
@@ -497,83 +494,40 @@ public class EscrowSmartContractService : IEscrowSmartContractService
                     ErrorMessage = "An authoritative escrow contract address must be configured."
                 };
             }
-
+            
             // Use KoreChain for anchoring instead of Ethereum RPC
             // This avoids eth_estimateGas calls that fail when Ethereum nodes are unavailable
             var useKoreChain = _configuration.GetValue<bool>("Escrow:UseKoreChainAnchoring", true);
             var envUseKoreChain = Environment.GetEnvironmentVariable("ESCROW_USE_KORECHAIN");
             if (!string.IsNullOrEmpty(envUseKoreChain) && envUseKoreChain.Equals("true", StringComparison.OrdinalIgnoreCase))
                 useKoreChain = true;
-
+            
             _logger.LogInformation("Escrow: UseKoreChainAnchoring={UseKoreChain}", useKoreChain);
-
+            
             string transactionHash;
-            string contractEscrowId = null;
-            string blockchain = request.Blockchain;
-
+            
             if (useKoreChain)
             {
-                // Real on-chain escrow lock: OmniversalEscrow.createEscrow on KoreChain,
-                // verified via mined receipt + EscrowCreated event + getEscrow read-back.
+                // Use KoreChain HTTP client for anchoring - avoids Ethereum RPC eth_estimateGas errors
                 if (string.IsNullOrWhiteSpace(request.CorrelationId) || string.IsNullOrWhiteSpace(request.KoreId))
                     return new EscrowLockResponse { Status = "INVALID_REFERENCE", ErrorMessage = "CorrelationId and KoreId are required." };
-
-                // The KoreChain lock contract is distinct from the per-chain payout escrow
-                // address — fiat-denominated locks use the KoreChain escrow (OmniversalEscrow ABI).
-                var koreChainEscrowAddress = _configuration["Blockchain:korechain:EscrowContractAddress"];
-                if (string.IsNullOrWhiteSpace(koreChainEscrowAddress))
-                    return new EscrowLockResponse
-                    {
-                        Status = "CONTRACT_NOT_CONFIGURED",
-                        Blockchain = "KORECHAIN",
-                        ErrorMessage = "KoreChain escrow contract address must be configured (Blockchain:korechain:EscrowContractAddress)."
-                    };
-
-                var lockResult = await _escrowContractClient.CreateFiatEscrowLockAsync(
-                    request.KoreId,
-                    request.BeneficiaryId,
-                    request.Amount,
-                    request.Currency,
-                    koreChainEscrowAddress,
-                    ct);
-
-                if (!lockResult.Success)
-                {
-                    _logger.LogError("Escrow: KoreChain lock FAILED for {KoreId}: {Error}", request.KoreId, lockResult.ErrorMessage);
-                    return new EscrowLockResponse
-                    {
-                        Status = "ESCROW_LOCK_FAILED",
-                        ContractAddress = koreChainEscrowAddress,
-                        Blockchain = "KORECHAIN",
-                        ErrorMessage = lockResult.ErrorMessage
-                    };
-                }
-
-                transactionHash = lockResult.TransactionHash;
-                contractEscrowId = lockResult.EscrowId;
-                blockchain = "KORECHAIN";
-
-                // Anchor the verified lock artifacts to KoreChain tamper-lock as auxiliary evidence
+                var uetr = request.CorrelationId;
+                var pid = request.KoreId;
+                var koreId = request.KoreId;
+                
                 var artifacts = new List<(string Type, string Uri, string Hash)>
                 {
-                    ("escrow_lock_tx", $"korechain://tx/{transactionHash}", GenerateArtifactHash(transactionHash)),
-                    ("escrow_id", $"korechain://escrow/{contractEscrowId}", GenerateArtifactHash(contractEscrowId)),
+                    ("escrow_lock", $"escrow://{request.Blockchain}/{escrowAddress}", GenerateArtifactHash($"lock-{escrowAddress}")),
                     ("amount", $"amount://{request.Amount}/{request.Currency}", GenerateArtifactHash($"{request.Amount}-{request.Currency}")),
                     ("beneficiary", $"beneficiary://{request.BeneficiaryId}", GenerateArtifactHash(request.BeneficiaryId ?? "unknown"))
                 };
-
-                try
-                {
-                    var anchorRequest = new AnchorRequest(request.CorrelationId, request.KoreId, request.KoreId, artifacts);
-                    var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
-                    _logger.LogInformation("Escrow: lock anchored - AnchorTx={TxId}, AnchorHash={AnchorHash}",
-                        anchorResult.TxId, anchorResult.AnchorHash);
-                }
-                catch (Exception anchorEx)
-                {
-                    // Lock is already proven on-chain; anchor failure degrades evidence only.
-                    _logger.LogWarning(anchorEx, "Escrow: tamper-lock anchoring failed for verified lock {Tx}", transactionHash);
-                }
+                
+                var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
+                var anchorResult = await _koreChainClient.AnchorTamperLockAsync(anchorRequest, ct);
+                
+                transactionHash = anchorResult.TxId;
+                _logger.LogInformation("Escrow: KoreChain anchoring successful - TxId={TxId}, AnchorHash={AnchorHash}, Network={Network}",
+                    anchorResult.TxId, anchorResult.AnchorHash, anchorResult.Network);
             }
             else
             {
@@ -586,10 +540,10 @@ public class EscrowSmartContractService : IEscrowSmartContractService
                     FromAddress = _configuration[$"Blockchain:{request.Blockchain}:WalletAddress"],
                     ToAddress = escrowAddress
                 };
-
+                
                 var transferResult = await _blockchainGateway.ExecuteTransferAsync(transferRequest, ct);
                 transactionHash = transferResult.TransactionHash;
-
+                
                 if (transferResult.Status != "CONFIRMED")
                 {
                     return new EscrowLockResponse
@@ -602,22 +556,20 @@ public class EscrowSmartContractService : IEscrowSmartContractService
                     };
                 }
             }
-
+            
             var response = new EscrowLockResponse
             {
-                Status = useKoreChain ? "LOCKED" : "TRANSFER_CONFIRMED",
-                ContractAddress = useKoreChain ? _configuration["Blockchain:korechain:EscrowContractAddress"] : escrowAddress,
+                Status = useKoreChain ? "ANCHORED_ONLY" : "TRANSFER_CONFIRMED",
+                ContractAddress = escrowAddress,
                 TransactionHash = transactionHash,
-                Blockchain = blockchain,
-                EscrowId = contractEscrowId,
-                LockTimestamp = useKoreChain ? DateTime.UtcNow : null,
+                Blockchain = useKoreChain ? "KORECHAIN" : request.Blockchain,
                 ErrorMessage = useKoreChain
-                    ? null
+                    ? "Metadata anchoring does not prove funds are locked or an escrow contract is deployed."
                     : "A confirmed transfer does not attest escrow contract lock state."
             };
 
-            _logger.LogInformation("Escrow: Funds {Status} at contract {Contract}, tx {Tx}, escrowId {EscrowId}",
-                response.Status, response.ContractAddress, transactionHash, contractEscrowId);
+            _logger.LogInformation("Escrow: Funds {Status} at contract {Contract}, tx {Tx}",
+                response.Status, escrowAddress, transactionHash);
 
             return response;
         }
@@ -631,7 +583,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
             };
         }
     }
-
+    
     private static string GenerateArtifactHash(string input)
     {
         using var sha256 = System.Security.Cryptography.SHA256.Create();
@@ -647,7 +599,7 @@ public class EscrowSmartContractService : IEscrowSmartContractService
         try
         {
             var beneficiaryAddress = _configuration[$"Blockchain:{request.Blockchain}:BeneficiaryAddress"];
-
+            
             var transferRequest = new BlockchainTransferRequest
             {
                 Blockchain = request.Blockchain,
@@ -656,9 +608,9 @@ public class EscrowSmartContractService : IEscrowSmartContractService
                 FromAddress = request.ContractAddress,
                 ToAddress = beneficiaryAddress
             };
-
+            
             var transferResult = await _blockchainGateway.ExecuteTransferAsync(transferRequest, ct);
-
+            
             var response = new EscrowReleaseResponse
             {
                 Status = transferResult.Status == "CONFIRMED" ? "RELEASED" : "FAILED",
@@ -745,49 +697,49 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
         try
         {
             BlockchainTransactionResult result;
-
+            
             switch (request.Blockchain.ToUpper())
             {
                 case "TRON":
                     result = await _blockchainService.CreateTronUsdtTransactionAsync(
-                        request.ToAddress,
-                        (double)request.Amount,
+                        request.ToAddress, 
+                        (double)request.Amount, 
                         request.FromAddress,
                         _configuration["Blockchain:Tron:PrivateKey"]);
                     break;
-
+                    
                 case "ETHEREUM":
                     if (request.Currency.ToUpper() == "USDT")
                     {
                         result = await _blockchainService.CreateDirectUsdtErc20TransferAsync(
-                            (double)request.Amount,
+                            (double)request.Amount, 
                             request.ToAddress);
                     }
                     else
                     {
                         result = await _blockchainService.CreateEthereumTransferAsync(
-                            (double)request.Amount,
+                            (double)request.Amount, 
                             request.ToAddress);
                     }
                     break;
-
+                    
                 case "BITCOIN":
                 case "BTC":
                     result = await _blockchainService.CreateOvexBitcoinTransferAsync(
-                        "BTC",
-                        (double)request.Amount,
+                        "BTC", 
+                        (double)request.Amount, 
                         request.ToAddress);
                     break;
-
+                    
                 case "POLYGON":
                 case "BSC":
                 case "BINANCE":
                     result = await _blockchainService.CreateOvexErc20TransferAsync(
-                        request.Currency,
-                        (double)request.Amount,
+                        request.Currency, 
+                        (double)request.Amount, 
                         request.ToAddress);
                     break;
-
+                    
                 default:
                     _logger.LogWarning("Blockchain: Unsupported blockchain {Blockchain}, using generic transfer", request.Blockchain);
                     result = new BlockchainTransactionResult
@@ -798,7 +750,7 @@ public class ProductionBlockchainGateway : IProductionBlockchainGateway
                     };
                     break;
             }
-
+            
             var response = new BlockchainTransferResponse
             {
                 Status = result.Success ? "CONFIRMED" : "FAILED",
@@ -982,9 +934,9 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
 
         try
         {
-
+            
             var apiEndpoint = _configuration["Treasury:ApiEndpoint"] ?? "https://api.korenet.cloud/api/v1/treasury/reserve";
-
+            
             var payload = new
             {
                 correlation_id = request.CorrelationId,
@@ -997,15 +949,15 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
                 purpose = "PAYMENT_EXECUTION",
                 hold_type = "ESCROW_PENDING"
             };
-
+            
             try
             {
                 var response = await _httpClient.PostAsJsonAsync(apiEndpoint, payload, ct);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Treasury: Funds reserved successfully via API, ReservationId={ReservationId}", reservationId);
-
+                    
                     return new TreasuryReservationResponse
                     {
                         Status = "RESERVED",
@@ -1021,7 +973,7 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
             {
                 _logger.LogWarning(httpEx, "Treasury: API unavailable, using local reservation tracking");
             }
-
+            
             var localResponse = new TreasuryReservationResponse
             {
                 Status = "RESERVED",
@@ -1091,10 +1043,10 @@ public class ReportPackGenerationService : IReportPackGenerationService
         {
             var fileName = $"KIP-Report-Pack-{request.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}.pdf";
             var filePath = $"/var/korenet/reports/{fileName}";
-
+            
             var scriptPath = _configuration["KIP:ReportGenerationScriptPath"] ?? "/opt/korenet/scripts/generate_kip_reports.py";
             var pythonPath = _configuration["KIP:PythonPath"] ?? "python3";
-
+            
             var processStartInfo = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = pythonPath,
@@ -1104,14 +1056,14 @@ public class ReportPackGenerationService : IReportPackGenerationService
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
-
+            
             using var process = System.Diagnostics.Process.Start(processStartInfo);
             if (process != null)
             {
                 var output = await process.StandardOutput.ReadToEndAsync();
                 var error = await process.StandardError.ReadToEndAsync();
                 await process.WaitForExitAsync(ct);
-
+                
                 if (process.ExitCode == 0)
                 {
                     _logger.LogInformation("ReportPack: KIP report pack generated successfully at {Path}", filePath);
@@ -1121,7 +1073,7 @@ public class ReportPackGenerationService : IReportPackGenerationService
                     _logger.LogWarning("ReportPack: Script exited with code {ExitCode}, Error: {Error}", process.ExitCode, error);
                 }
             }
-
+            
             var response = new KIPReportPackResponse
             {
                 DownloadUrl = $"https://api.korenet.cloud/api/reports/download/{fileName}",

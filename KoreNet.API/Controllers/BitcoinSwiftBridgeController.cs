@@ -300,7 +300,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
     {
 
-        var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+        var uetr = Guid.NewGuid().ToString("D");
 
         try
 

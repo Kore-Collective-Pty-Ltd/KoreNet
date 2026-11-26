@@ -21,7 +21,6 @@ public class RailsService : IRailsService, IDisposable
     private readonly HttpClient _httpClient;
     private readonly string _fabricApiEndpoint;
     private readonly string _koreChainEndpoint;
-    private readonly string _railExecEndpoint;
     private readonly GrpcChannel? _grpcChannel;
 
     public RailsService(ILogger<RailsService> logger, IAuditTrail auditTrail, IStructuredLogger structuredLogger,
@@ -31,11 +30,6 @@ public class RailsService : IRailsService, IDisposable
         _configuration = configuration; _httpClient = httpClientFactory.CreateClient("RailsService");
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
         _koreChainEndpoint = configuration["KoreChain:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/korechain";
-        // Real rail-execution surface: korenet-infrastructure-fastapi's
-        // RailDispatcher (POST /api/v1/rails/{rtgs|pasa|swift}, camelCase
-        // SwiftPaymentRequest contract). korechain-api only exposes anchor/
-        // audit routes — it has no payment-exec surface.
-        _railExecEndpoint = configuration["RailExec:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("RAIL_EXEC_API_ENDPOINT") ?? "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1";
         var grpcEndpoint = configuration["FabricData:GrpcEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_GRPC_ENDPOINT") ?? "https://fabric.korenet.cloud:443";
         _grpcChannel = TryCreateGrpcChannel(grpcEndpoint, logger);
     }
@@ -65,11 +59,11 @@ public class RailsService : IRailsService, IDisposable
         _logger.LogInformation("Rails: RTGS payment {Amount} {Currency} {SrcBic}->{DstBic}", request.Amount, request.Currency, request.SourceBankBic, request.DestinationBankBic);
         var paymentId = GenerateKoreId("RTGS");
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
-        var execPayload = new { uetr, sourceBankBic = request.SourceBankBic, destinationBankBic = request.DestinationBankBic, sourceAccountId = request.SourceAccountId, destinationAccountId = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, lickSignature = request.LickSignature };
-        var execResponse = await PostRailExecAsync("/rails/rtgs", execPayload, ct);
+        var execPayload = new { operation = "rtgs_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, uetr, lick_signature = request.LickSignature };
+        var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/rtgs", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = (execResult?.GetValueOrDefault("transaction_hash") ?? execResult?.GetValueOrDefault("paymentId") ?? execResult?.GetValueOrDefault("bankAck"))?.ToString();
+        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString();
         var status = execResult?.GetValueOrDefault("status")?.ToString() ?? "Pending";
         var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "RTGS", source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, uetr, status, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
@@ -82,11 +76,11 @@ public class RailsService : IRailsService, IDisposable
         _logger.LogInformation("Rails: PASA payment {Amount} {Currency} stream={Stream}", request.Amount, request.Currency, request.PaymentStream);
         var paymentId = GenerateKoreId("PASA");
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
-        var execPayload = new { uetr, sourceBankBic = request.SourceBankBic, destinationBankBic = request.DestinationBankBic, sourceAccountId = request.SourceAccountId, destinationAccountId = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, paymentStream = request.PaymentStream, lickSignature = request.LickSignature };
-        var execResponse = await PostRailExecAsync("/rails/pasa", execPayload, ct);
+        var execPayload = new { operation = "pasa_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, payment_stream = request.PaymentStream, uetr, lick_signature = request.LickSignature };
+        var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/pasa", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = (execResult?.GetValueOrDefault("transaction_hash") ?? execResult?.GetValueOrDefault("paymentId") ?? execResult?.GetValueOrDefault("bankAck"))?.ToString();
+        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString();
         var status = execResult?.GetValueOrDefault("status")?.ToString() ?? "Pending";
         var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "PASA", source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, currency = request.Currency, reference = request.Reference, payment_stream = request.PaymentStream, uetr, status, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
@@ -99,11 +93,11 @@ public class RailsService : IRailsService, IDisposable
         _logger.LogInformation("Rails: SWIFT {MessageType} payment {Amount} {Currency} {SrcBic}->{DstBic}", request.MessageType, request.Amount, request.Currency, request.SourceBankBic, request.DestinationBankBic);
         var paymentId = GenerateKoreId("SWF");
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
-        var execPayload = new { uetr, sourceBankBic = request.SourceBankBic, destinationBankBic = request.DestinationBankBic, sourceAccountId = request.SourceAccountId, destinationAccountId = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, messageType = request.MessageType, intermediaryBic = request.IntermediaryBic, lickSignature = request.LickSignature };
-        var execResponse = await PostRailExecAsync("/rails/swift", execPayload, ct);
+        var execPayload = new { operation = "swift_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, message_type = request.MessageType, intermediary_bic = request.IntermediaryBic, uetr, lick_signature = request.LickSignature };
+        var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/swift", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        var txHash = (execResult?.GetValueOrDefault("transaction_hash") ?? execResult?.GetValueOrDefault("paymentId") ?? execResult?.GetValueOrDefault("bankAck"))?.ToString();
+        var txHash = execResult?.GetValueOrDefault("transaction_hash")?.ToString();
         var status = execResult?.GetValueOrDefault("status")?.ToString() ?? "Pending";
         var persistPayload = new { entity_type = "rail_payment", entity_id = paymentId, data = new { payment_id = paymentId, rail_type = "SWIFT", message_type = request.MessageType, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, currency = request.Currency, reference = request.Reference, intermediary_bic = request.IntermediaryBic, uetr, status, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O") } };
         await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
@@ -218,38 +212,6 @@ public class RailsService : IRailsService, IDisposable
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
-
-    /// <summary>
-    /// POST to the rail-exec surface (korenet-infrastructure-fastapi). That
-    /// service authenticates via inbound LICK HMAC headers
-    /// (x-lick-sig / x-lick-ts over canonical_body + "\n" + unix_ts), which
-    /// grants the ops permission set incl. payment:create.
-    /// </summary>
-    private async Task<HttpResponseMessage> PostRailExecAsync(string path, object payload, CancellationToken ct)
-    {
-        var bodyJson = System.Text.Json.JsonSerializer.Serialize(payload);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"{_railExecEndpoint}{path}")
-        {
-            Content = new StringContent(bodyJson, Encoding.UTF8, "application/json")
-        };
-        var lickKey = Environment.GetEnvironmentVariable("LICK__HmacKey")
-            ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY")
-            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-            ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY");
-        if (!string.IsNullOrEmpty(lickKey))
-        {
-            byte[] keyBytes;
-            try { keyBytes = Convert.FromBase64String(lickKey); }
-            catch (FormatException) { keyBytes = Encoding.UTF8.GetBytes(lickKey); }
-            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-            var canonical = Common.Fabric.Security.LickHmac.Canonicalize(bodyJson);
-            var sig = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, ts, keyBytes);
-            request.Headers.TryAddWithoutValidation("x-lick-sig", sig);
-            request.Headers.TryAddWithoutValidation("x-lick-ts", ts);
-            request.Headers.TryAddWithoutValidation("x-lick-variant", "LICK-SOVEREIGN");
-        }
-        return await _httpClient.SendAsync(request, ct);
-    }
     private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     public void Dispose() => _grpcChannel?.Dispose();
 }

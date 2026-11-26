@@ -1,0 +1,28 @@
+{
+  "country": "SZ",
+  "banks": {
+    "CENTRAL_BANK_ESWATINI": {
+      "bank_name": "Central Bank of Eswatini",
+      "swift_code": "SWAZSZMB",
+      "accounts": 2,
+      "vaults": 1,
+      "documents": 7
+    },
+    "STANDARD_BANK_ESWATINI": {
+      "bank_name": "Standard Bank Eswatini Limited",
+      "swift_code": "SBICSZMX",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    },
+    "SBS_ESWATINI": {
+      "bank_name": "SBS Bank Eswatini",
+      "swift_code": "SBSWSZMB",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    }
+  },
+  "zip": "SZ_Bank_Edge_Docs_20261030_104002.zip",
+  "total_documents": 17
+}

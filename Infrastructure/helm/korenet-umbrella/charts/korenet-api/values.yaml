@@ -9,16 +9,13 @@ zeroTrust:
 # (AADSTS7000232), never reaching WorkloadIdentityCredential.
 workloadIdentity:
   enabled: true
-  # Must equal the azure.workload.identity/client-id annotated on the pod's
-  # ServiceAccount (korenet-deploy -> f0970959-...) — the federated identity.
-  clientId: f0970959-e173-4e07-b8df-b48e2bf21460
+  clientId: ba42ea46-b325-423a-81c2-86312933808a
 # Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
 # secret missing, tracker returns NOT_CONFIGURED — no simulated ACSC.
 swiftGpi:
   enabled: true
   secretName: korenet-secrets
   apiKeySecretKey: swift-gpi-api-key
-  apiSecretSecretKey: swift-gpi-api-secret
   optional: true
 vectorZuluCredentials:
   enabled: true
@@ -50,14 +47,6 @@ image:
   digest: sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4
   type: ClusterIP
 imagePullSecrets: []
-# Stage B dual-serve gate for GET /api/v1/vaults — owner sign-off required to enable
-omegaFinal:
-  dualServe: true
-  # Stage C dual-write — fleet convergence on OmegaFinal (owner instruction)
-  dualWrite: true
-  # Stage D demote — omegafinal.vault_pair authoritative. Flipped only by
-  # RB-OMEGAFINAL-VAULT-DEMOTE-001 after all gates pass (gitops flip).
-  vaultAuthoritative: false
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -89,10 +78,6 @@ ingress:
     annotations: {}
     paths:
       - path: /api/v1/treasury
-        pathType: Prefix
-      - path: /api/treasury
-        pathType: Prefix
-      - path: /api/ops
         pathType: Prefix
       - path: /api/v1/treasury/reservations/prepare
         pathType: Exact
@@ -277,11 +262,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: GENESIS_WEBHOOK_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: GENESIS_WEBHOOK_SECRET
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: KORENET_FASTAPI_UPSTREAM
@@ -368,23 +348,6 @@ env:
     value: 'true'
   - name: Orchestration__Blockchain__RecordAllOperations
     value: 'true'
-  - name: Blockchain__ethereum__EscrowContractAddress
-    value: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"   # KoreEscrow (ITT variant) on KoreChain
-  - name: Blockchain__korechain__EscrowContractAddress
-    value: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"   # OmniversalEscrow (global variant) — canonical escrow vault on KoreChain
-  - name: Blockchain__korechain__BeneficiaryAddress
-    value: "0xAe8c8B9010f9937F1EEcf0270453092b7d4c76B0"   # settlement beneficiary pool (validator-1 account)
-  - name: Blockchain__korechain__ArbiterAddress
-    value: "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"   # escrow arbiter (deployer/admin)
-  - name: KoreChain__EvmRpcEndpoint
-    value: http://korechain-rpc.korechain-mainnet.svc:8545   # canonical KoreChain mainnet EVM RPC (chainId 7777)
-  - name: KoreChain__ChainId
-    value: "7777"
-  - name: KoreChain__SignerKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: korechain-deployer-key
   - name: Notifications__EnableThreeTierFailover
     value: 'true'
   - name: Monitoring__Prometheus__Enabled
@@ -428,11 +391,6 @@ env:
     value: flash-20250830-230121
   - name: GrpcServices__FabricData
     value: http://fabric-data.default.svc.cluster.local:50051
-  # FabricGateway client self-calls must stay in-cluster — the public ingress
-  # (api.korenet.cloud) is externally gated and the internal calls carry a
-  # service JWT minted by FabricGatewayServiceAuthHandler.
-  - name: FabricGateway__BaseUrl
-    value: http://korenet-api.default.svc.cluster.local
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
@@ -646,7 +604,23 @@ env:
   - name: VISIBILITY_API_ENDPOINT
     value: https://api.korenet.cloud/visibility-metrics
   - name: COMPLIANCE_API_ENDPOINT
-    value: https://api.korenet.cloud/api/v1/compliance
+    value: http://localhost:8080/api/v1/compliance
+  - name: FABRIC_DATA_ENDPOINT
+    value: http://localhost:8080/api/v1/fabric
+  - name: BANKING_API_ENDPOINT
+    value: http://localhost:8080/api/v1/ullbank
+  - name: CBDC_API_ENDPOINT
+    value: http://localhost:8080/api/v1/cbdc
+  - name: RestrictionImport__SarbEndpoint
+    value: http://localhost:8080
+  - name: RestrictionImport__OfacEndpoint
+    value: http://localhost:8080
+  - name: RestrictionImport__EcbEndpoint
+    value: http://localhost:8080
+  - name: RestrictionImport__FedEndpoint
+    value: http://localhost:8080
+  - name: RestrictionImport__BankEndpoint
+    value: http://localhost:8080
   - name: FNB_ISO20022_LIVE
     value: 'true'
   - name: FnbApi__Iso20022Live
@@ -696,14 +670,12 @@ env:
     value: /v1/payments/cross-border/iso20022/pain001
   - name: FnbApi__Iso20022StatusPath
     value: /v1/payments/cross-border/iso20022/status/{uetr}
-  # H2H armed 2026-10-10: rail goes through the KoreNet edge gateway
-  # (StandardBankApi__EdgeBaseUrl -> standardbank.edge.korenet.cloud,
-  # bank-issued TLS + api-token in bank-sbzazajj), not an unverified public hostname.
-  # Owner-directed delivery of RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001.
+  # H2H remains disabled until the bank-supplied API + OAuth hosts resolve,
+  # transport admission is configured, and the H2H rail is explicitly armed.
   - name: STANDARD_BANK_ISO20022_LIVE
-    value: 'true'
+    value: 'false'
   - name: StandardBankApi__Iso20022Live
-    value: 'true'
+    value: 'false'
   - name: StandardBankApi__EdgeBaseUrl
     value: https://standardbank.edge.korenet.cloud
   - name: StandardBankApi__Iso20022Scope
@@ -792,11 +764,9 @@ env:
   - name: FABRIC_GRPC_URL
     value: http://fabric-data.default.svc.cluster.local:8080
   - name: KORECHAIN_ENDPOINT
-    value: http://korechain-api.korenet.svc:8080
+    value: http://korechain-api.korenet.svc:80
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:8080/api
-  - name: KoreChain__ApiEndpoint
-    value: http://korenet-akskoreneet-korenet-api.korenet.svc:80/api/v1/korechain
+    value: http://korechain-api.korenet.svc:80
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
@@ -841,7 +811,7 @@ fnbBankCredentials:
   fallbackClientIdKey: bank-fnb-client-id
   fallbackClientSecretKey: bank-fnb-client-secret
   trustedTopology:
-    enabled: true
+    enabled: false
     reference: ''
 standardBankCredentials:
   enabled: true
@@ -859,25 +829,14 @@ standardBankCredentials:
   h2hClientSecretKey: STANDARD-BANK-H2H-CLIENT-SECRET
   h2hApiKeyKey: STANDARD-BANK-H2H-API-KEY
   h2hBaseUrlKey: STANDARD-BANK-H2H-API-BASE-URL
-  # PingFederate open-banking surface discovered 2026-10-08 (/.well-known/openid-configuration
-  # returns 200): token endpoint /as/token.oauth2. Cloudflare Access on that endpoint enforces
-  # mTLS with a bank-trusted CA — KoreNet self-signed edge CA is rejected — so H2H transport
-  # stays blocked until Standard Bank issues or admits a client certificate.
-  h2hAuthUrl: 'https://openbanking.standardbank.co.za/as/token.oauth2'
+  h2hAuthUrl: ''
   trustedTopology:
-    enabled: true
+    enabled: false
     reference: ''
   fallbackSecretName: korenet-secrets
   fallbackClientIdKey: bank-standardbank-client-id
   fallbackClientSecretKey: bank-standardbank-client-secret
   fallbackApiKeyKey: bank-standardbank-api-key
-
-# Capitec is an SA rail of the same class as FNB/Standard Bank — the API
-# resolves CapitecApi__* env the same way, so the block is parallel.
-capitecBankCredentials:
-  trustedTopology:
-    enabled: true
-    reference: ''
 
 # One bank-issued/allowlisted identity shared by bank topology headers. Do not
 # populate this from the self-generated AS400001 artifact.
@@ -944,14 +903,6 @@ sentinel:
   enabled: true
   useEmptyDir: true
   storageSize: 1Gi
-# Durable PNR GO-LIVE latch — PNR_GOLIVE_STATE_PATH. Must be RWX: both API
-# replicas share the armed/kill-switch snapshot; file replace is atomic.
-pnrGoLiveState:
-  enabled: true
-  mountPath: /var/lib/korenet/pnr
-  storageClass: azurefile-csi-premium
-  accessMode: ReadWriteMany
-  size: 1Gi
 metrics:
   enabled: true
   path: /metrics
@@ -1267,4 +1218,8 @@ emergencyPayrollPairing:
 regionalEdgeRouting:
   enabled: false
 clientMtls:
+  enabled: false
+
+# Guard defaults restored — templates reference these keys; disabled by default.
+pnrGoLiveState:
   enabled: false

@@ -1,6 +1,6 @@
 ﻿# Topology Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `7ed257a1-7f6d-4c1d-a0c4-860a188c6331`
 **Folder**: `topology-agent`
 **Generated from**: `infra/agent-registry/agents.yaml`

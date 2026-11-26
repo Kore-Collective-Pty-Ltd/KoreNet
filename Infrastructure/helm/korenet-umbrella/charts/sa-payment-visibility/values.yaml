@@ -53,15 +53,13 @@ podAnnotations:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 15
   timeoutSeconds: 5
   failureThreshold: 3
 env:
-  # Required by the SQL Server (SQL-port) image; it crashes on start without it.
-  # KORENET_SQL_CONNECTION_STRING is provided by the deployment template.
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -260,21 +258,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
 envFromSecrets:
 - secretName: sa-visibility-secrets
   keys:
   - name: SAPaymentVisibility__DatabaseConnectionString
-    key: sql-connection-string
+    key: pg-connection-string
   - name: SAPaymentVisibility__ServiceBusConnectionString
     key: sb-connection-string
   - name: SAPaymentVisibility__BlobStorageConnectionString

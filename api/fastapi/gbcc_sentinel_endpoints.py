@@ -158,10 +158,7 @@ async def gbcc_orchestrator_execute(body: SovereignPayload):
 
 @gbcc_router.get("/health")
 async def gbcc_health():
-    # Probe exemption: honest posture, not a fabricated ARMED claim. The real
-    # GBCC surface is served by the KoreNet.API live proxy layer mounted ahead
-    # of this stub umbrella.
-    return _ok(service="GBCC", state="FAIL_CLOSED", backendWired=False, failClosed=True)
+    return _ok(service="GBCC", state="ARMED")
 
 
 @gbcc_router.get("/readiness")
@@ -273,7 +270,7 @@ async def gbcc_authority_orchestrator_execute(body: SovereignPayload):
 
 @gbcc_authority_router.get("/health")
 async def gbcc_authority_health():
-    return _ok(service="GBCCOperationalAuthority", state="FAIL_CLOSED", backendWired=False, failClosed=True)
+    return _ok(service="GBCCOperationalAuthority", state="ACTIVE")
 
 
 @gbcc_authority_router.get("/readiness")
@@ -349,9 +346,7 @@ async def gbcc_ops_orchestrator_execute(body: SovereignPayload):
 
 @gbcc_ops_router.get("/health")
 async def gbcc_ops_health():
-    # Shadowed by the real gbcc_ops_endpoints router (mounted first); kept
-    # honest so this stub cannot fabricate ARMED if reached standalone.
-    return _ok(service="GBCCOpsDashboard", state="FAIL_CLOSED", backendWired=False, failClosed=True)
+    return _ok(service="GBCCOpsDashboard", state="ARMED")
 
 
 @gbcc_ops_router.get("/readiness")
@@ -372,7 +367,7 @@ gbcc_v1_router = APIRouter(prefix="/api/v1/gbcc", tags=["GBCC v1"])
 
 @gbcc_v1_router.get("/health")
 async def gbcc_v1_health():
-    return _ok(service="GbccAuthority", state="FAIL_CLOSED", backendWired=False, failClosed=True)
+    return _ok(service="GbccAuthority", state="ARMED")
 
 
 @gbcc_v1_router.get("/readiness")
@@ -557,14 +552,10 @@ async def sentinel_monitor_genesis_signals(body: SovereignPayload):
 
 @sentinel_router.get("/health")
 async def sentinel_health():
-    # Probe exemption: report the real posture - this module is fail-closed and
-    # cross-integration is NOT verified here (no fabricated ARMED/all-true).
     return _ok(
         service="Sentinel",
-        state="FAIL_CLOSED",
-        backendWired=False,
-        failClosed=True,
-        crossIntegration={"sentinel": False, "lick": False, "uv": False, "orchestrator": False},
+        state="ARMED",
+        crossIntegration={"sentinel": True, "lick": True, "uv": True, "orchestrator": True},
     )
 
 

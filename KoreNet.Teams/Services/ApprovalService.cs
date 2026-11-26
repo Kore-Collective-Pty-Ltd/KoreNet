@@ -75,7 +75,9 @@ public sealed class ApprovalService : IApprovalService
         var identityHash = ComputeActionHash(caseId, actionName, correlationId);
         var actionHash = review is null ? identityHash : R1ActivationBinding.ComputeActionHash(caseId, correlationId, review);
         await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
-        await TeamsSqlLock.AcquireAsync(_database.Database, $"teams:approval:{identityHash}", cancellationToken);
+        await _database.Database.ExecuteSqlInterpolatedAsync(
+            $"EXEC sp_getapplock @Resource = {identityHash}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'",
+            cancellationToken);
         var query = _database.Approvals.AsNoTracking();
         var existing = review is null
             ? await query.SingleOrDefaultAsync(approval => approval.ActionHash == actionHash, cancellationToken)
@@ -342,8 +344,10 @@ public sealed class ApprovalService : IApprovalService
     private async Task<TeamsApprovalEntity> LockApprovalAsync(Guid approvalId, CancellationToken cancellationToken)
     {
         _database.ChangeTracker.Clear();
-        return await _database.Approvals.FromSqlInterpolated($"SELECT * FROM teams.teams_approval WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE id = {approvalId}")
-            .SingleOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Approval not found");
+        var approvals = _database.Database.IsSqlServer()
+            ? _database.Approvals.FromSqlInterpolated($"SELECT * FROM teams.teams_approval WITH (UPDLOCK) WHERE id = {approvalId}")
+            : _database.Approvals.FromSqlInterpolated($"SELECT * FROM teams.teams_approval WHERE id = {approvalId} FOR UPDATE");
+        return await approvals.SingleOrDefaultAsync(cancellationToken) ?? throw new InvalidOperationException("Approval not found");
     }
 
     private async Task<TeamsApprovalDto> TransitionAsync(Guid approvalId, int status, string? actorId,

@@ -6,6 +6,7 @@ built image. Registration proved nothing. This asserts both halves.
 
     python Scripts/check_runbook_handlers_present.py
 """
+
 from __future__ import annotations
 
 import re
@@ -14,8 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
-REGISTRY = ROOT / "Tools" / "runbook-executor" / "src" / "scriptRunbookRegistry.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 
 # Known handlers that resolve in the repo but are not copied into the image, so the
 # runbook is registered and unrunnable. Verified against the running image.
@@ -30,7 +31,7 @@ DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
 # presence against the running image before any handler is spawned, so an entry here
 # is refused with a stated reason rather than failing as an opaque python exit code
 # after the confirmation phrase and PNR preflight have already been satisfied.
-KNOWN_NOT_IN_IMAGE: set[str] = set()
+KNOWN_NOT_IN_IMAGE: set = set()
 
 # path.join(REPO_ROOT, 'Scripts', 'handler.py') -> Scripts/handler.py
 JOIN = re.compile(
@@ -78,23 +79,35 @@ def main() -> int:
         print(f"ERROR: {DOCKERFILE.relative_to(ROOT)} not found")
         return 1
 
-    handlers = sorted(referenced_handlers(INDEX.read_text(encoding="utf-8", errors="replace")))
-    if REGISTRY.exists():
-        # Generated runbookId -> script table used by the generic dispatcher.
-        reg_text = REGISTRY.read_text(encoding="utf-8", errors="replace")
-        handlers = sorted(set(handlers) | set(re.findall(r"'((?:Scripts|runbooks)/[^']+\.py)'", reg_text)))
+    handlers = sorted(
+        referenced_handlers(INDEX.read_text(encoding="utf-8", errors="replace"))
+    )
     sources = copied_sources(DOCKERFILE.read_text(encoding="utf-8", errors="replace"))
+    if PAYLOAD_MANIFEST.exists():
+        for line in PAYLOAD_MANIFEST.read_text(
+            encoding="utf-8", errors="replace"
+        ).splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            dst = line.split("|")[-1].strip().replace("\\", "/")
+            if dst:
+                sources.append(dst)
 
     missing_repo = [h for h in handlers if not (ROOT / h).exists()]
-    not_in_image = {h for h in handlers if (ROOT / h).exists() and not covered_by_image(h, sources)}
+    not_in_image = {
+        h for h in handlers if (ROOT / h).exists() and not covered_by_image(h, sources)
+    }
 
     new_offenders = sorted(not_in_image - KNOWN_NOT_IN_IMAGE)
     resolved = sorted(KNOWN_NOT_IN_IMAGE - not_in_image)
 
     print(f"executable runbook handlers referenced : {len(handlers)}")
     print(f"  absent from the repository           : {len(missing_repo)}")
-    print(f"  not copied into the image            : {len(not_in_image)} "
-          f"({len(KNOWN_NOT_IN_IMAGE)} known, {len(new_offenders)} new)")
+    print(
+        f"  not copied into the image            : {len(not_in_image)} "
+        f"({len(KNOWN_NOT_IN_IMAGE)} known, {len(new_offenders)} new)"
+    )
 
     for h in missing_repo:
         print(f"\n  ABSENT FROM REPO   {h}")
@@ -116,7 +129,9 @@ def main() -> int:
         return 1
 
     if not_in_image:
-        print(f"\nNo new offenders. {len(not_in_image)} known entries still await a decision:")
+        print(
+            f"\nNo new offenders. {len(not_in_image)} known entries still await a decision:"
+        )
         for h in sorted(not_in_image):
             print(f"      {h}")
         return 0

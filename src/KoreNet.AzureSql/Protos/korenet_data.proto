@@ -48,6 +48,41 @@ service KoreNetDataService {
   rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
 }
 
+// The Omega 20/20 production certification boundary (certification schema).
+//
+// Certification status is derived from evidence by the engine, never assigned.
+// There is no RPC that sets a capability to CERTIFIED_PRODUCTION: the only path
+// is RecordOmegaDecision with an authorised signer, and the store rejects a
+// signer that equals the implementer.
+service OmegaCertificationService {
+  // Registry: discover/register a certifiable capability profile.
+  rpc RegisterOmegaCapability(RegisterOmegaCapabilityRequest) returns (OmegaCapabilityResponse);
+  rpc GetOmegaCapability(GetOmegaCapabilityRequest) returns (OmegaCapabilityResponse);
+
+  // The 20/20 matrix row set for the dashboard feed.
+  rpc GetOmegaMatrix(OmegaMatrixRequest) returns (OmegaMatrixResponse);
+
+  // Evidence + assessment intake from build/test/scan/deploy systems.
+  rpc SubmitOmegaEvidence(SubmitOmegaEvidenceRequest) returns (StatusResponse);
+  rpc RecordOmegaAssessment(RecordOmegaAssessmentRequest) returns (StatusResponse);
+
+  // Run the certification engine over a capability.
+  rpc EvaluateOmegaCapability(EvaluateOmegaRequest) returns (OmegaEvaluationResponse);
+
+  // Capability self-verification probe intake: commits the probe's digest as
+  // TEST_RESULT evidence, writes the C01/C09 assessments, and re-derives
+  // status through the engine in one call (directive section 7 intake).
+  rpc SubmitOmegaProbe(SubmitOmegaProbeRequest) returns (OmegaEvaluationResponse);
+
+  // The authorised certification decision (Gate 8). Seals and persists.
+  rpc RecordOmegaDecision(RecordOmegaDecisionRequest) returns (OmegaDecisionResponse);
+  rpc GetOmegaSeal(GetOmegaSealRequest) returns (OmegaSealResponse);
+
+  // Continuous certification: drift intake and the remediation queue.
+  rpc ReportOmegaDrift(ReportOmegaDriftRequest) returns (StatusResponse);
+  rpc ListOmegaWorkItems(ListOmegaWorkItemsRequest) returns (OmegaWorkItemListResponse);
+}
+
 // ---------- bank statements ----------
 
 message BankStatement {
@@ -339,4 +374,318 @@ message HealthCheckResponse {
   string version = 2;
   string timestamp = 3;
   map<string, string> dependencies = 4;
+}
+
+// ---------- omega certification ----------
+
+message RegisterOmegaCapabilityRequest {
+  string capability_id = 1;
+  string name = 2;
+  string scope = 3;                // OMEGA | ABIF | SERVICE
+  string certification_scope = 4;
+  string version = 5;
+  string implementation_owner = 6;
+  string implemented_by = 7;
+  string source_repositories = 8;  // JSON array
+  string service_dependencies = 9;
+  string infrastructure_dependencies = 10;
+  string api_contracts = 11;
+  string event_contracts = 12;
+  string database_dependencies = 13;
+  string security_requirements = 14;
+  string operational_requirements = 15;
+  string required_test_suites = 16;
+  string required_audit_controls = 17;
+  string correlation_id = 18;
+}
+
+message GetOmegaCapabilityRequest { string capability_id = 1; }
+
+message OmegaCapabilityResponse {
+  string capability_id = 1;
+  string name = 2;
+  string scope = 3;
+  string certification_scope = 4;
+  string version = 5;
+  string implementation_owner = 6;
+  string current_status = 7;
+  string quality_score = 8;
+  int32 dimensions_passing = 9;
+  int32 gates_passing = 10;
+  string last_evaluated_at = 11;
+  string next_evaluation_due = 12;
+  repeated OmegaAssessmentRow assessments = 13;
+  repeated OmegaGateRow gates = 14;
+  string message = 15;
+}
+
+message OmegaAssessmentRow {
+  string dimension = 1;
+  string outcome = 2;
+  string evidence_root_sha256 = 3;
+  string evaluated_at = 4;
+  string detail = 5;
+}
+
+message OmegaGateRow {
+  string gate = 1;
+  string outcome = 2;
+  string evidence_root_sha256 = 3;
+  string evaluated_at = 4;
+  string detail = 5;
+}
+
+message OmegaMatrixRequest { string scope = 1; }
+
+message OmegaMatrixRow {
+  string capability_id = 1;
+  string name = 2;
+  string version = 3;
+  string current_status = 4;
+  string quality_score = 5;
+  int32 dimensions_passing = 6;
+  int32 gates_passing = 7;
+  int32 open_critical_drift = 8;
+  int32 open_work_items = 9;
+  string last_evaluated_at = 10;
+  string latest_audit_verdict = 11;  // MQSGA: ASSURED|QUALIFIED|DISCLAIMED|ADVERSE
+  int32 open_audit_blockers = 12;
+}
+
+message OmegaMatrixResponse {
+  repeated OmegaMatrixRow rows = 1;
+  int32 certified_count = 2;
+  int32 total_count = 3;
+  string quality_score = 4;   // mean quality across rows
+}
+
+message SubmitOmegaEvidenceRequest {
+  string capability_id = 1;
+  string evidence_type = 2;      // SOURCE_CODE, BUILD, TEST_RESULT, ...
+  string dimension = 3;          // C01..C16 or empty
+  string provenance = 4;         // EXTERNAL_BANK, EXTERNAL_PROVIDER, INTERNAL_GENERATED, DERIVED
+  string sha256 = 5;
+  int64 artefact_pk = 6;
+  string uri = 7;
+  string scope = 8;
+  string producer = 9;
+  string retention_policy = 10;
+  string issued_at = 11;
+  string expires_at = 12;
+  string detail = 13;
+  string correlation_id = 14;
+}
+
+message RecordOmegaAssessmentRequest {
+  string capability_id = 1;
+  string dimension = 2;
+  string outcome = 3;            // PASS | FAIL | BLOCKED | NOT_EVALUATED
+  string evidence_root_sha256 = 4;
+  string evaluated_by = 5;
+  string detail = 6;
+  string correlation_id = 7;
+}
+
+message EvaluateOmegaRequest {
+  string capability_id = 1;
+  string evaluated_by = 2;
+  string correlation_id = 3;
+}
+
+// A capability self-verification probe (KoreNet.OmegaEngine
+// IOmegaCapabilityService.ProbeAsync) submitted as certification evidence.
+// The digest is the sha256 the probe committed to its own inputs — the
+// registry stores it; it does not re-verify the probe's domain invariants.
+message SubmitOmegaProbeRequest {
+  string capability_id = 1;
+  bool operational = 2;
+  map<string, string> data_points = 3;
+  repeated string findings = 4;
+  string evidence_digest = 5;   // 64-hex sha256 committed by the probe
+  string producer = 6;
+  string issued_at = 7;
+  string correlation_id = 8;
+}
+
+message OmegaEvaluationResponse {
+  string capability_id = 1;
+  string derived_status = 2;
+  string previous_status = 3;
+  string reason = 4;
+  string evidence_root_sha256 = 5;
+  string quality_score = 6;
+  int32 dimensions_passing = 7;
+  int32 gates_passing = 8;
+  repeated OmegaGateRow gates = 9;
+  repeated string failed_requirements = 10;
+}
+
+message RecordOmegaDecisionRequest {
+  string capability_id = 1;
+  string decision = 2;           // CERTIFIED | REJECTED | SUSPENDED | REVOKED
+  string decided_by = 3;
+  string detail = 4;
+  string reassessment_due = 5;
+  string anchor_reference = 6;   // e.g. GB07:<block-hash>
+  string correlation_id = 7;
+}
+
+message OmegaDecisionResponse {
+  bool success = 1;
+  string message = 2;
+  int64 record_pk = 3;
+  int64 seal_pk = 4;
+}
+
+message GetOmegaSealRequest { string capability_id = 1; }
+
+message OmegaSealResponse {
+  int64 seal_pk = 1;
+  string payload = 2;
+  string payload_sha256 = 3;
+  string signature = 4;
+  string algorithm = 5;
+  string signer = 6;
+  string anchor_reference = 7;
+  string issued_at = 8;
+  string expires_at = 9;
+  string message = 10;
+}
+
+message ReportOmegaDriftRequest {
+  string capability_id = 1;
+  string signal_type = 2;        // SOURCE_CHANGE, DEPLOYMENT_CHANGE, ...
+  string severity = 3;           // CRITICAL | HIGH | MEDIUM | LOW
+  string source = 4;
+  string detail = 5;
+  string correlation_id = 6;
+}
+
+message ListOmegaWorkItemsRequest {
+  string capability_id = 1;
+  string status = 2;
+}
+
+message OmegaWorkItem {
+  int64 work_item_pk = 1;
+  string capability_id = 2;
+  string failure_ref = 3;
+  string component = 4;
+  string root_cause = 5;
+  string status = 6;
+  string assignee = 7;
+  string created_at = 8;
+}
+
+message OmegaWorkItemListResponse {
+  repeated OmegaWorkItem items = 1;
+}
+
+// ---------- mqsga: independent audit (directive section 11) ----------
+//
+// The Master Quantum Sovereign Global Audit boundary. MQSGA reaches its own
+// conclusion over the recorded evidence — it does not re-run the certification
+// engine's verdict. Independence is structural: an engagement cannot be opened
+// by the implementer, an attestation cannot be signed by the implementer, and
+// the C16 dimension can only be written by the conclusion path of this service.
+service MqsgaAuditService {
+  rpc OpenMqsgaEngagement(OpenMqsgaEngagementRequest) returns (MqsgaEngagementResponse);
+  rpc SubmitMqsgaReview(SubmitMqsgaReviewRequest) returns (StatusResponse);
+  rpc RecordMqsgaFinding(RecordMqsgaFindingRequest) returns (MqsgaFindingResponse);
+  rpc ResolveMqsgaFinding(ResolveMqsgaFindingRequest) returns (StatusResponse);
+  rpc ConcludeMqsgaEngagement(ConcludeMqsgaEngagementRequest) returns (MqsgaAttestationResponse);
+  rpc GetMqsgaAttestation(GetMqsgaAttestationRequest) returns (MqsgaAttestationResponse);
+  rpc ListMqsgaFindings(ListMqsgaFindingsRequest) returns (MqsgaFindingListResponse);
+}
+
+message OpenMqsgaEngagementRequest {
+  string capability_id = 1;
+  string auditor = 2;            // MQSGA identity — never the implementer
+  string scope = 3;              // e.g. FULL_2026, RECERTIFICATION, DRIFT_REVIEW
+  string detail = 4;
+  string correlation_id = 5;
+}
+
+message MqsgaEngagementResponse {
+  int64 engagement_pk = 1;
+  string engagement_id = 2;
+  string status = 3;
+  string message = 4;
+}
+
+message SubmitMqsgaReviewRequest {
+  string engagement_id = 1;
+  int64 evidence_pk = 2;
+  string outcome = 3;            // VERIFIED | REJECTED | INSUFFICIENT
+  string reviewer_sha256 = 4;
+  string detail = 5;
+  string correlation_id = 6;
+}
+
+message RecordMqsgaFindingRequest {
+  string engagement_id = 1;
+  string subject_ref = 2;        // C01..C16, G1..G8 or FREE
+  string severity = 3;           // BLOCKER | HIGH | MEDIUM | LOW | OBSERVATION
+  string title = 4;
+  string detail = 5;
+  string correlation_id = 6;
+}
+
+message MqsgaFindingResponse {
+  int64 finding_pk = 1;
+  string message = 2;
+}
+
+message ResolveMqsgaFindingRequest {
+  int64 finding_pk = 1;
+  string status = 2;             // REMEDIATED | WAIVED | ACKNOWLEDGED | OPEN
+  string resolution = 3;
+  string resolved_by = 4;
+  string correlation_id = 5;
+}
+
+message ConcludeMqsgaEngagementRequest {
+  string engagement_id = 1;
+  string expires_at = 2;         // reassessment horizon; empty = none
+  string anchor_reference = 3;   // e.g. GB07:<block-hash>
+  string correlation_id = 4;
+}
+
+message GetMqsgaAttestationRequest { string capability_id = 1; }
+
+message MqsgaAttestationResponse {
+  int64 attestation_pk = 1;
+  string engagement_id = 2;
+  string verdict = 3;
+  string package = 4;
+  string package_sha256 = 5;
+  string signature = 6;
+  string algorithm = 7;
+  string auditor = 8;
+  string anchor_reference = 9;
+  string issued_at = 10;
+  string expires_at = 11;
+  bool c16_recorded = 12;
+  string message = 13;
+}
+
+message ListMqsgaFindingsRequest {
+  string capability_id = 1;
+  string status = 2;
+}
+
+message MqsgaFindingRow {
+  int64 finding_pk = 1;
+  string engagement_id = 2;
+  string capability_id = 3;
+  string subject_ref = 4;
+  string severity = 5;
+  string status = 6;
+  string title = 7;
+  string raised_by = 8;
+  string raised_at = 9;
+}
+
+message MqsgaFindingListResponse {
+  repeated MqsgaFindingRow items = 1;
 }

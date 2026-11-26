@@ -56,6 +56,14 @@ spec:
               value: {{ required "approvalBridge.audience is required" .Values.approvalBridge.audience | quote }}
             - name: Teams__ApprovalBridge__Scope
               value: {{ required "approvalBridge.scope is required" .Values.approvalBridge.scope | quote }}
+            {{- with .Values.approvalBridge.apexDecisionEndpoint }}
+            - name: Teams__ApprovalBridge__ApexDecisionEndpoint
+              value: {{ . | quote }}
+            {{- end }}
+            {{- range $objectId, $group := .Values.approvalBridge.groupObjectIds }}
+            - name: {{ printf "Teams__ApprovalBridge__GroupObjectIds__%s" $objectId | quote }}
+              value: {{ $group | quote }}
+            {{- end }}
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
@@ -94,11 +102,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
-            - name: Azure__Storage__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: Azure__Storage__ConnectionString
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -118,16 +121,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

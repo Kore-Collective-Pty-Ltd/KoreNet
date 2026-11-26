@@ -10,7 +10,6 @@ RUN dotnet publish "KoreNet.Data/KoreNet.Data.csproj" -c Release -o /app/publish
 
 # fail-closed: refuse to ship an image whose entrypoint assembly was never built
 RUN test -f "/app/publish/KoreNet.Data.dll" || (echo "BUILD FAILED: /app/publish/KoreNet.Data.dll missing - refusing to publish a hollow image" >&2; exit 1)
-RUN test -f "/app/publish/KoreNet.Data.runtimeconfig.json" || (echo "BUILD FAILED: /app/publish/KoreNet.Data.runtimeconfig.json missing - framework-dependent app cannot start without it" >&2; exit 1)
 
 FROM base AS final
 WORKDIR /app

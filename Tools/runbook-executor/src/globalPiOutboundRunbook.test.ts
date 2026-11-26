@@ -146,8 +146,8 @@ describe('executeGlobalPiOutbound', () => {
     const body = JSON.parse(String(captured.init?.body)) as Record<string, unknown>;
     expect(body['instructionId']).toBe(SPEC.instructionId);
     expect(body['uetr']).toBe(SPEC.uetr);
-    // The bank API contract requires a JSON number, not a quoted string.
-    expect(body['amount']).toBe(7777777.77);
+    expect(typeof body['amount']).toBe('string');
+    expect(body['amount']).toBe(SPEC.amount);
     expect(body['senderAccountSecretRef']).toBe('koreconfigsa/jpm-treasury-usd-001-account');
     expect(String(captured.init?.headers && (captured.init.headers as Record<string, string>)['x-idempotency-key']))
       .toBe(SPEC.uetr);

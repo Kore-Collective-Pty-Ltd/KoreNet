@@ -57,3 +57,4 @@ EOF
 echo "Waiting for toolbox pod..."
 sleep 5
 kubectl get pod korenet-toolbox 2>/dev/null || echo "Toolbox pod not ready"
+

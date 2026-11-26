@@ -3,6 +3,11 @@
 
 replicaCount: 1
 
+## StatefulSet node — set node.enabled=false for watcher-only mode
+## (the real node runs as the standalone korebtc-node helm release).
+node:
+  enabled: true
+
 image:
   repository: korenetsacr.azurecr.io/korebtc-node
   tag: "77.7.7"
@@ -99,37 +104,23 @@ readinessProbe:
   timeoutSeconds: 30
   failureThreshold: 3
 
-## Federation watcher — enforces finality.pegInMinConfirmations from the
-## fork spec (mounted via fork-spec ConfigMap). Fail-closed: never attests
-## below spec depth; emits evidence records per peg-in. Read-only on the node.
-watcher:
-  enabled: false
-  replicas: 1
-  image:
-    repository: korenetsacr.azurecr.io/korebtc-watcher
-    tag: "77.7.7"
-    pullPolicy: IfNotPresent
-  pollSeconds: 30
-  httpPort: 8008
-  ## Override RPC host when node is deployed outside this chart
-  rpcHost: ""
-  ## Federation deposit address to watch; empty = watch all received txs
-  federationAddress: ""
-  resources:
-    requests:
-      cpu: "100m"
-      memory: "128Mi"
-    limits:
-      cpu: "500m"
-      memory: "512Mi"
-
-## Set false to deploy watcher-only against an externally managed node
-node:
-  enabled: true
-
 ## Namespace override (defaults to release namespace)
 namespaceOverride: "korebtc"
 
 ## Bitcoin.conf ConfigMap — set enabled: true to mount bitcoin.conf from this chart
 config:
   enabled: false
+
+# Guard defaults restored — templates reference these keys; disabled by default.
+watcher:
+  enabled: false
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "77.7.7"
+    pullPolicy: Always
+  rpcHost: ""
+  httpPort: 8080
+  replicas: 1
+  pollSeconds: 30
+  federationAddress: ""
+  resources: {}

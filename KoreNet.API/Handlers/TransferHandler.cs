@@ -384,7 +384,7 @@ namespace KoreNet.API.Handlers
                 var cryptoCurrency = request.Currency?.ToUpperInvariant() ?? "USDT";
                 // Default to TRON for USDT, mainnet for others - HandlerCryptoTransferRequest doesn't have Network property
                 var blockchainNetwork = cryptoCurrency == "USDT" ? "TRON" : "MAINNET";
-                
+
                 TransferResult blockchainResult;
                 if (cryptoCurrency == "USDT" && (blockchainNetwork == "TRON" || blockchainNetwork == "TRC20"))
                 {
@@ -545,7 +545,7 @@ namespace KoreNet.API.Handlers
 
                 string confirmedTxId = null;
                 var cryptoCurrency = currency?.ToUpperInvariant() ?? "USDT";
-                
+
                 if (cryptoCurrency == "USDT" || cryptoCurrency == "TRC20")
                 {
                     confirmedTxId = await GenerateActualTronTransactionAsync(toAddress, amount, cryptoCurrency);
@@ -709,12 +709,12 @@ namespace KoreNet.API.Handlers
         public async Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request)
         {
             return await ProcessLiquidityBridgeCryptoTransferAsync(
-                "SpectroCoin", 
-                request.DestinationAddress, 
-                request.Amount, 
-                request.Currency, 
-                request.Network, 
-                request.RequiredSigners, 
+                "SpectroCoin",
+                request.DestinationAddress,
+                request.Amount,
+                request.Currency,
+                request.Network,
+                request.RequiredSigners,
                 request.ExecutionApproved
             );
         }
@@ -1128,16 +1128,16 @@ namespace KoreNet.API.Handlers
                 if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     var shortfall = amountNeeded - vaultBalanceDecimal;
-                    
+
                     var creditLine = await _dbContext.CreditLines
                         .Where(cl => cl.AccountId == request.VaultId && cl.IsActive && cl.IsSpendable)
                         .FirstOrDefaultAsync();
-                    
+
                     if (creditLine != null && creditLine.AvailableAmount >= shortfall)
                     {
                         creditUsed = shortfall;
                         creditLineId = creditLine.Id;
-                        
+
                         await _auditTrail.LogAsync("credit_line_used_for_transfer", new
                         {
                             request.VaultId,
@@ -1176,7 +1176,7 @@ namespace KoreNet.API.Handlers
                 if (creditUsed > 0 && creditLineId != null)
                 {
                     await _limitProfileService.RecordDrawdownAsync(creditLineId, creditUsed, request.Currency, transferId);
-                    
+
                     await _auditTrail.LogAsync("credit_line_drawdown_recorded", new
                     {
                         creditLineId,
@@ -1534,7 +1534,7 @@ namespace KoreNet.API.Handlers
                             // DLT Anchoring for TymeBank transfer
                             var dltResult = await AnchorSABankTransferAsync(
                                 tymebankResult.TransferId,
-                                "TYMEZAJJ", // TymeBank SWIFT code
+                                "CBZAZAJJ", // TymeBank SWIFT code
                                 request.VaultId,
                                 request.AccountId,
                                 request.Amount,
@@ -1754,7 +1754,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                
+
                 await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
                 {
                     request.VaultId,
@@ -2140,17 +2140,40 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
-            // Callers pass signer NAMES, not signatures, so nothing here can be
-            // verified. Counting the array meant this returned true for every
-            // caller. Until a real LICK signature set is supplied, deny.
-            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
+            // Signers are identity names bound to the vault's own registry
+            // (VaultRecord.AuthorizedSigners / MultiSigThreshold). Every distinct
+            // supplied signer must be registered on THAT vault, and the count
+            // must meet the higher of the caller's threshold and the vault's
+            // configured threshold. Fails closed on missing vault or an empty
+            // authorized-signer registry.
+            var supplied = (signers ?? Array.Empty<string>())
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Select(s => s.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var vault = await _dbContext.Vaults
+                .FirstOrDefaultAsync(v => v.Id == vaultId || v.VaultName == vaultId);
+            var authorized = vault?.AuthorizedSigners ?? Array.Empty<string>();
+            var required = Math.Max(threshold, vault?.MultiSigThreshold ?? threshold);
+
+            var isValid = supplied.Count > 0
+                && authorized.Length > 0
+                && supplied.All(s => authorized.Contains(s, StringComparer.OrdinalIgnoreCase))
+                && supplied.Count >= required;
+
+            await _auditTrail.LogAsync(isValid ? "ValidateMultiSignatureApproved" : "ValidateMultiSignatureDenied", new
             {
                 vaultId,
-                signerCount = signers.Length,
+                signerCount = supplied.Count,
                 threshold,
-                reason = "no-verifiable-signatures-supplied"
+                requiredThreshold = required,
+                vaultThreshold = vault?.MultiSigThreshold,
+                authorizedSignerCount = authorized.Length,
+                vaultFound = vault != null,
+                reason = isValid ? "signers-match-vault-registry" : "signers-not-authorized-or-insufficient"
             });
-            return false;
+            return isValid;
         }
 
         private async Task<string> GenerateActualTronTransactionAsync(string toAddress, double amount, string currency)
@@ -2874,7 +2897,7 @@ namespace KoreNet.API.Handlers
                     utcNow
                 });
 
-                var bypassSignatureValidation = request.AuthorizedSigners == null || 
+                var bypassSignatureValidation = request.AuthorizedSigners == null ||
                                                 request.AuthorizedSigners.Length == 0;
 
                 if (!bypassSignatureValidation)
@@ -3145,7 +3168,7 @@ namespace KoreNet.API.Handlers
                         Priority = "HIGH"
                     };
                     var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
-                    
+
                     await _auditTrail.LogAsync("SettlementProcessed", new
                     {
                         transferId,

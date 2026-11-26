@@ -14,6 +14,11 @@ jobs:
       KOREID_TEST_CONTAINER: ''
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
@@ -28,15 +33,15 @@ jobs:
           set -euo pipefail
           docker compose version
           docker compose -f KoreID.Module.Tests/compose.verify.yaml config --quiet
-      - name: Start isolated SQL Server
+      - name: Start isolated PostgreSQL
         shell: bash
         run: |
           set -euo pipefail
           container="koreid-verification-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           echo "KOREID_TEST_CONTAINER=${container}" >> "$GITHUB_ENV"
-          docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$container" up --wait --wait-timeout 180
-          port="$(docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$container" port sqlserver 1433 | cut -d: -f2)"
-          echo "KOREID_LOCAL_TEST_PORT=${port}" >> "$GITHUB_ENV"
+          docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$container" up --wait --wait-timeout 90
+          port="$(docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$container" port postgres 5432 | cut -d: -f2)"
+          echo "KOREID_LOCAL_TEST_PG=Host=127.0.0.1;Port=${port};Database=koreid_isolated_test;Username=postgres;SSL Mode=Disable" >> "$GITHUB_ENV"
       - name: Restore and verify foundation
         shell: bash
         run: |
@@ -45,7 +50,7 @@ jobs:
           dotnet test KoreID.Module.Tests/KoreID.Module.Tests.csproj --no-restore \
             --configuration Release --verbosity minimal -tl:off -m:1 \
             --logger 'trx;LogFileName=koreid-foundation.trx' --results-directory TestResults/KoreID
-      - name: Require all tests including SQL Server store
+      - name: Require all tests including PostgreSQL
         shell: bash
         run: |
           set -euo pipefail
@@ -58,7 +63,7 @@ jobs:
           assert int(counters.attrib['total']) > 0
           assert counters.attrib['total'] == counters.attrib['passed'] == counters.attrib['executed']
           results = root.findall('trx:Results/trx:UnitTestResult', ns)
-          assert any('DurableStoreUsesSqlClientUnderSqlServerProvider' in item.attrib['testName']
+          assert any('PostgresPersistsIsolatesRevokesAndRollsBackAtomically' in item.attrib['testName']
                      and item.attrib['outcome'] == 'Passed' for item in results)
           PY
       - name: Upload verification evidence
@@ -79,29 +84,28 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run typecheck
           ./node_modules/.bin/jest --runInBand --runTestsByPath src/approvalEnvelope.test.ts src/pnrPreflight.test.ts
-      - name: Install SQL Server ODBC driver
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
-          curl -fsSL "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list" | sudo tee /etc/apt/sources.list.d/mssql-release.list >/dev/null
-          sudo apt-get update
-          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 mssql-tools18 unixodbc
-          pip install pyodbc pytest
       - name: Verify real migration and snapshot runtime
         shell: bash
         run: |
           set -euo pipefail
-          container_id="$(docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$KOREID_TEST_CONTAINER" ps -q sqlserver)"
+          container_id="$(docker compose -f KoreID.Module.Tests/compose.verify.yaml -p "$KOREID_TEST_CONTAINER" ps -q postgres)"
           test -n "$container_id"
-          SQLCMD="docker exec $container_id /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P Kore1d-T3st!Passw0rd -l 5 -C"
-          $SQLCMD -Q "CREATE DATABASE koreid_migration_test; ALTER DATABASE koreid_migration_test SET ALLOW_SNAPSHOT_ISOLATION ON; ALTER DATABASE koreid_migration_test SET READ_COMMITTED_SNAPSHOT ON;"
-          $SQLCMD -Q "CREATE DATABASE koreid_runtime_test; ALTER DATABASE koreid_runtime_test SET ALLOW_SNAPSHOT_ISOLATION ON; ALTER DATABASE koreid_runtime_test SET READ_COMMITTED_SNAPSHOT ON;"
-          mkdir -p TestResults/KoreID
-          export KOREID_MIGRATION_LOCAL_TEST_DSN="Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,${KOREID_LOCAL_TEST_PORT};Database=koreid_migration_test;UID=sa;PWD=Kore1d-T3st!Passw0rd;Encrypt=yes;TrustServerCertificate=yes"
-          export KOREID_RUNTIME_LOCAL_TEST_DSN="Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,${KOREID_LOCAL_TEST_PORT};Database=koreid_runtime_test;UID=sa;PWD=Kore1d-T3st!Passw0rd;Encrypt=yes;TrustServerCertificate=yes"
-          python -m pytest tests/scripts/test_koreid_foundation_migration.py tests/scripts/test_koreid_foundation_runtime.py \
-            --noconftest -o addopts= -p no:cacheprovider -q --junitxml=TestResults/KoreID/runtime.xml
+          docker exec "$container_id" apk add --no-cache python3 py3-psycopg2 py3-pytest
+          docker exec "$container_id" mkdir -p /tmp/review/Scripts/migrations /tmp/review/tests/scripts /tmp/review/Fabric.Data/Migrations /tmp/review/results
+          for name in koreid_foundation_migration.py koreid_foundation_runtime.py; do
+            docker cp "Scripts/migrations/$name" "$container_id:/tmp/review/Scripts/migrations/$name"
+            docker cp "tests/scripts/test_$name" "$container_id:/tmp/review/tests/scripts/test_$name"
+          done
+          for name in 20260910000100_KoreIdDurableEntanglements.sql 20260910000200_KoreIdEntanglementOutbox.sql; do
+            docker cp "Fabric.Data/Migrations/$name" "$container_id:/tmp/review/Fabric.Data/Migrations/$name"
+          done
+          docker exec "$container_id" createdb -U postgres koreid_migration_test
+          docker exec "$container_id" createdb -U postgres koreid_runtime_test
+          docker exec \
+            --env 'KOREID_MIGRATION_LOCAL_TEST_DSN=host=127.0.0.1 dbname=koreid_migration_test user=postgres sslmode=disable' \
+            --env 'KOREID_RUNTIME_LOCAL_TEST_DSN=host=127.0.0.1 dbname=koreid_runtime_test user=postgres sslmode=disable' \
+            "$container_id" python3 -m pytest /tmp/review/tests/scripts --noconftest -o addopts= -p no:cacheprovider -q --junitxml=/tmp/review/results/runtime.xml
+          docker cp "$container_id:/tmp/review/results/runtime.xml" TestResults/KoreID/runtime.xml
           python - <<'PY'
           import xml.etree.ElementTree as ET
           root = ET.parse('TestResults/KoreID/runtime.xml').getroot()
@@ -110,7 +114,7 @@ jobs:
           assert not root.findall('.//failure') and not root.findall('.//error')
           names = {case.attrib['name'] for case in cases}
           assert 'test_real_snapshot_retains_exported_database_view' in names
-          assert 'test_real_sqlserver_schema_receipt_and_ddl_rollback' in names
+          assert 'test_real_postgres_schema_receipt_and_ddl_rollback' in names
           PY
       - name: Upload combined verification evidence
         if: always()

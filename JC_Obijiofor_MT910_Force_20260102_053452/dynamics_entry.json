@@ -1,0 +1,27 @@
+{
+  "entity": "msdyn_payment",
+  "operation": "UPDATE",
+  "timestamp": "2026-01-02T05:34:52.696526Z",
+  "record_id": "DYN-D4C09983",
+  "kore_id": "KORE-TXN-30122516/1497AC76",
+  "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+  "fields": {
+    "msdyn_paymentstatus": "RELEASED",
+    "msdyn_beneficiaryname": "JC Obijiofor",
+    "msdyn_beneficiaryaccount": "63065703960",
+    "msdyn_amount": 50000.0,
+    "msdyn_currency": "ZAR",
+    "msdyn_valuedate": "2025-12-30",
+    "msdyn_releasenote": "Released to beneficiary ledger",
+    "msdyn_releasedate": "2026-01-02T05:34:52.696566Z",
+    "msdyn_releasedby": "Ops Team - MT910 Force",
+    "msdyn_postingstatus": "BENEFICIARY_LEDGER_CREDITED",
+    "msdyn_visibilitystatus": "SPENDABLE"
+  },
+  "audit": {
+    "created_by": "KORENET_MT910_FORCE",
+    "created_on": "2026-01-02T05:34:52.696587Z",
+    "modified_by": "KORENET_MT910_FORCE",
+    "modified_on": "2026-01-02T05:34:52.696620Z"
+  }
+}

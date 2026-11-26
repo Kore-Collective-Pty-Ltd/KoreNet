@@ -8,7 +8,6 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.3" />
@@ -30,8 +29,8 @@
       <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
       <PackageReference Include="Azure.Messaging.EventHubs" Version="5.11.5" />
       <PackageReference Include="Microsoft.ApplicationInsights" Version="2.22.0" />
+      <PackageReference Include="Npgsql" Version="10.0.0" />
       <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
             <PackageReference Include="Polly" Version="8.2.0" />
             <PackageReference Include="Polly.Extensions" Version="8.2.0" />
       <PackageReference Include="OpenTelemetry" Version="1.15.3" />
@@ -41,6 +40,7 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
+        <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
         </ItemGroup>
   <ItemGroup>
     <!-- Genesis adapter is implemented on a separate branch; excluded here until it lands. -->
@@ -54,17 +54,11 @@
         <PackageReference Include="Grpc.Net.Client" Version="2.71.0" />
         <PackageReference Include="Grpc.Net.ClientFactory" Version="2.71.0" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
-    <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
+    <PackageReference Include="Grpc.Tools" Version="2.85.0" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
-    <!-- korefabric.proto types come from the Fabric.Data project reference (GrpcServices=Both);
-         duplicating generation here produced CS0436 conflicts on every Fabric.Data.Protos type. -->
+    
     <Protobuf Include="ALIE/alie-spec/proto/alie.v1.proto" GrpcServices="Both" />
-    <!-- KoreNetDataService client stubs for the azure-sql data boundary
-         (korenet-azuresql-host). Client-only: UniversalSettlementService calls the
-         gRPC contract first with REST fallback; server implementation stays in
-         src/KoreNet.AzureSql. No assembly reference => no EF/SqlClient drag-in. -->
-    <Protobuf Include="../src/KoreNet.AzureSql/Protos/korenet_data.proto" GrpcServices="Client" />
     <!-- The PEP reads this at runtime; without it in the output the policy denies everything. -->
     <Content Include="ALIE/alie-spec/pep/opa/data.static.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

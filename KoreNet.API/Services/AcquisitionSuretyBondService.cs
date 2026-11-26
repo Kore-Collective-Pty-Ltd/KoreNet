@@ -107,11 +107,11 @@ namespace KoreNet.API.Services
                 {
                     lloydsInsurance = await _lloydsInsuranceService.CreateInsurancePolicyAsync(
                         bondId, request.BondAmount, "acquisition_surety_bond", request.Currency, request.PayoutMultiplier);
-                    
+
                     lloydsInsurance.PolicyDraft = await _lloydsInsuranceService.GeneratePolicyDraftAsync(
                         lloydsInsurance, request.BeneficiaryName, request.CounterpartyName);
 
-                    _logger.LogInformation("Lloyd's insurance policy created with {PayoutMultiplier}x coverage: {PolicyId}", 
+                    _logger.LogInformation("Lloyd's insurance policy created with {PayoutMultiplier}x coverage: {PolicyId}",
                         request.PayoutMultiplier, lloydsInsurance.PolicyId);
                 }
 
@@ -390,7 +390,7 @@ namespace KoreNet.API.Services
                     _logger.LogWarning(ex, "KoreChain notarization failed for claim on bond {BondId} - claim proceeds unnotarized", request.BondId);
                 }
 
-                var claimAmount = request.ClaimType == "purchase_agreement_executed" 
+                var claimAmount = request.ClaimType == "purchase_agreement_executed"
                     ? bond.BondAmount * bond.PayoutMultiplier  // 200% payout
                     : bond.BondAmount;  // Fallback payout
 
@@ -497,7 +497,7 @@ namespace KoreNet.API.Services
                 var claimData = $"{bondId}:{attorneyEmail}:{DateTime.UtcNow:yyyy-MM-dd}";
                 var isValid = await _lickKeyService.ValidateLickSignatureAsync(claimData, lickSignature, attorney.LickKeyId);
 
-                _logger.LogInformation("Attorney access validation for {AttorneyEmail} on bond {BondId}: {IsValid}", 
+                _logger.LogInformation("Attorney access validation for {AttorneyEmail} on bond {BondId}: {IsValid}",
                     attorneyEmail, bondId, isValid);
 
                 return isValid;
@@ -636,7 +636,7 @@ namespace KoreNet.API.Services
                     return true;
                 }
 
-                _logger.LogInformation("Performing AML/KYC screening for bond {BondId} recipient {RecipientInfo}", 
+                _logger.LogInformation("Performing AML/KYC screening for bond {BondId} recipient {RecipientInfo}",
                     bondId, recipientInfo);
 
                 // No external screening provider is wired here - record the request
@@ -910,23 +910,23 @@ namespace KoreNet.API.Services
         {
             var allBonds = await GetAllBondsAsync();
             var results = allBonds.AsEnumerable();
-            
+
             if (!string.IsNullOrEmpty(bondId))
             {
                 results = results.Where(b => b.BondId.Contains(bondId, StringComparison.OrdinalIgnoreCase));
             }
-            
+
             if (!string.IsNullOrEmpty(beneficiaryName))
             {
                 results = results.Where(b => b.BeneficiaryName.Contains(beneficiaryName, StringComparison.OrdinalIgnoreCase) ||
                                             b.CounterpartyName.Contains(beneficiaryName, StringComparison.OrdinalIgnoreCase));
             }
-            
+
             if (!string.IsNullOrEmpty(status))
             {
                 results = results.Where(b => b.Status.Equals(status, StringComparison.OrdinalIgnoreCase));
             }
-            
+
             return results.ToList();
         }
 
@@ -953,7 +953,7 @@ namespace KoreNet.API.Services
                 var cessionId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
                 bond.BeneficiaryName = request.ToBeneficiary;
                 await SaveBondAsync(bond);
-                
+
                 await _auditTrail.LogAsync("bond_ceded", new
                 {
                     bondId = request.BondId,

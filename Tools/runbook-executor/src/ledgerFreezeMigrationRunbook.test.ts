@@ -223,7 +223,8 @@ test('real signature verification consumes once under locks and replay never rea
 
 test('index validates without consumption and dispatches after gates but before generic authorization', () => {
   const source = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
-  expect(source).toContain('ledgerFreezeOuterApprovalOptions(runbookId),');
+  expect(source).toContain('?? ledgerFreezeOuterApprovalOptions(runbookId)');
+  expect(ledgerFreezeOuterApprovalOptions(LEDGER_FREEZE_MIGRATION_ID)).toEqual({ consumeNonce: false });
   const dispatch = source.indexOf('await executeLedgerFreezeMigrationRunbook(');
   expect(dispatch).toBeGreaterThan(source.indexOf('if (registration?.disabledForExecution)'));
   const genericAuthorization = source.indexOf('Runbook execution AUTHORIZED:');

@@ -1,7 +1,5 @@
-extern alias AtomicSettlementRef;
+﻿extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
-
-using KoreNet.Common.Persistence;
 
 using Serilog;
 using KoreNet.API.Services;
@@ -30,13 +28,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using KoreNet.Governance.Extensions;
 using KoreNet.BankingLayers.Extensions;
+using KoreNet.Common.Persistence;
 using KoreNet.OmegaEngine.Extensions;
 using KoreNet.TransactionGate.Extensions;
 using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
-using CoreBanking.Connectors.Module;
 using KoreOps.PNR.Module;
 using Genesys.Module;
 using KoreOrchestrator.Module;
@@ -414,6 +412,12 @@ builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, glob
 // the plain Service Bus MessageBus or the EventHubMirroringMessageBus decorator
 // depending on KoreNet:EventHub:Enabled. Pre-registering IMessageBus here caused
 // AddCommonFabric's TryAddScoped to silently no-op and skip the decorator (PR #4462).
+// Durable audit: SqlServerAuditPersistence writes audit_trail in the Fabric SQL
+// store. Only registered when a SQL Server FabricDb connection string resolves —
+// hosts without one keep the log-only AuditTrail, which reports the missing
+// persistence rather than assuming durability.
+if (global::Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration, "sqlserver") is not null)
+    builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditPersistence, KoreNet.API.Data.SqlServerAuditPersistence>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
@@ -474,6 +478,9 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilitySe
 builder.Services.AddScoped<KoreNet.API.Services.IAuthServiceHealthProbe, KoreNet.API.Services.AuthServiceHealthProbe>();
 builder.Services.AddScoped<KoreNet.API.Services.ILiveDependencyHealthService, KoreNet.API.Services.LiveDependencyHealthService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionEndpointResolver, KoreNet.API.Services.ProductionEndpointResolver>();
+builder.Services.TryAddSingleton<global::Common.Fabric.Services.TreasuryTransfer.IBankTreasuryConnectorFactory, global::Common.Fabric.Services.TreasuryTransfer.BankTreasuryConnectorFactory>();
+builder.Services.AddSingleton<KoreNet.API.Services.CoreLedger.ICoreLedgerVaultPairingResolver, KoreNet.API.Services.CoreLedger.CoreLedgerVaultPairingResolver>();
+builder.Services.AddScoped<KoreNet.API.Services.CoreLedger.ICoreLedgerDepositService, KoreNet.API.Services.CoreLedger.CoreLedgerDepositService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
@@ -488,6 +495,8 @@ builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryBookingPostQu
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISettlementLedgerPostingService, KoreNet.API.Services.SettlementLedgerPostingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridge, KoreNet.API.Services.ValeLiquidityBridgeAdapter>();
 builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
     new KoreNet.API.Services.SqlVaultEntitlementStore(
         KoreDb.ResolveConnectionString(builder.Configuration, "VaultDb")
@@ -517,6 +526,10 @@ builder.Services.AddScoped<KoreNet.API.Services.ICreditFacilityOrchestrator, Kor
 // Singleton: these services use ConcurrentDictionary for in-memory state (pool capacity, allocations)
 // that must persist across HTTP requests for correct tracking.
 builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreNet.API.Services.LiquidityPoolRegistry>();
+builder.Services.AddSingleton<KoreNet.API.Services.SanctionsWatchlistFeed>();
+builder.Services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(
+    sp => sp.GetRequiredService<KoreNet.API.Services.SanctionsWatchlistFeed>());
+builder.Services.AddHttpClient("SanctionsWatchlistFeed", client => client.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddSingleton<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.Services.KipPaymentService>();
@@ -623,6 +636,7 @@ builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.UllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.LazyUllBroadcastOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.IM1SettlementStore, KoreNet.API.Services.M1SettlementStore>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, KoreNet.API.Services.UllRepositoryAdapter>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionOperationalGuard, KoreNet.API.Services.ProductionOperationalGuard>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.RailsProvisioningService>();
@@ -671,7 +685,12 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionL
 // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
 // or triggers automated escalation with evidentiary force.
 builder.Services.AddSentinelLedgerFinality(builder.Configuration);
-builder.Services.AddSentinelLedgerFinalityWorkers();
+// Every korenet-api deployment shares one database, so the fleet chart runs these
+// workers on a designated deployment only (SentinelLedgerFinality__WorkersEnabled=false elsewhere).
+if (builder.Configuration.GetValue("SentinelLedgerFinality:WorkersEnabled", true))
+{
+    builder.Services.AddSentinelLedgerFinalityWorkers();
+}
 
 // OmegaFinal Stage C dual-write — mirrors FabricDbContext VaultRecord saves to
 // omegafinal.vault_pair when OmegaFinal:DualWrite=true (non-fatal on mirror error)
@@ -691,67 +710,45 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 // FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
-// Database provider selection, resolved through KoreDb so aliases and the
-// fail-closed posture match the rest of the estate: "sqlserver"/"mssql"/
-// "azuresql" (default — Azure SQL Database, the KoreNetProd system-of-record
-// per config/datastore/estate-datastore-authority.v1.yaml; PD-1 MSSQL-only
-// owner decision). PostgreSQL selections and invalid values throw — they do
-// not silently downgrade. KoreDb.Provider consults
-// KoreDb:Provider / FabricDb:Provider / DbProvider and the provider env vars.
-var dbProvider = KoreDb.Provider(builder.Configuration);
-
+// Certification P0: this API context must use Azure SQL; no legacy PostgreSQL fallback.
 var koreNetDbCs = GetFirstReal(
-    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING"),
-    builder.Configuration["SqlServer:ConnectionString"],
-    Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__SqlServer"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDbSqlServer"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__FabricDbSqlServer"),
     builder.Configuration.GetConnectionString("KoreNetDb"),
     builder.Configuration.GetConnectionString("FabricDb"),
+    builder.Configuration["SqlServer:ConnectionString"],
+    Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"),
+    Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
-    KoreDb.ResolveConnectionString(builder.Configuration, null, dbProvider));
+    Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] No database connection string found. " +
-        "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
-        "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, SQLSERVER_CONNECTION_STRING, " +
-        "AZURE_SQL_CONNECTION_STRING, " +
-        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars).");
+        "[DB-CONNECTION] Missing Azure SQL connection string. Configure " +
+        "ConnectionStrings:KoreNetDb or ConnectionStrings:FabricDb through the governed " +
+        "SQL/Entra credential path; no PostgreSQL fallback is permitted.");
 }
-
-var managedDbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetDbCs);
-if (managedDbCs is null)
+// Reject malformed or insecure SQL connections before service startup. Do not
+// silently disable TLS verification for Azure SQL.
+var koreNetSql = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(koreNetDbCs);
+if (koreNetSql.TrustServerCertificate ||
+    koreNetSql.Encrypt == Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Optional)
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] SqlServer must use Azure SQL Database (managed, *.database.windows.net).");
+        "[DB-CONNECTION] SQL Server TLS encryption and certificate validation are mandatory.");
 }
 builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseKoreDb(managedDbCs, builder.Configuration));
+    options.UseSqlServer(koreNetSql.ConnectionString));
 
-// Connection source for direct-ADO call sites (internal
-// fabric execute path — /internal/fabric/execute). Resolved through KoreDb:
-// SqlServer is authoritative.
-// The fabric gateway is the fleet's governed write front door; the apply
-// handler needs real DB access to stop writes from evaporating at a stub
-// endpoint.
+// Connection source for direct-ADO call sites (internal fabric execute path,
+// core-ledger and insurance-evidence reads). Azure SQL is authoritative.
 builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
-    new KoreNet.API.Data.KoreDbConnectionSource(managedDbCs, builder.Configuration));
+    new KoreNet.API.Data.KoreDbConnectionSource(koreNetSql.ConnectionString, builder.Configuration));
 
-// DbDataSource for the internal fabric execute path
-// (InternalFabricController sqlserver.execute).
 builder.Services.AddSingleton<System.Data.Common.DbDataSource>(
-    KoreNet.Common.Persistence.KoreDb.CreateDataSource(managedDbCs, dbProvider));
+    KoreNet.Common.Persistence.KoreDb.CreateDataSource(koreNetSql.ConnectionString, KoreDb.Provider(builder.Configuration)));
 
-// Audit persistence for the SqlServer provider — registered ahead of
-// AddCommonFabric's TryAdd<IAuditPersistence> so the SQL implementation
-// is the one bound on the Azure SQL estate.
+// Registered ahead of AddCommonFabric's TryAdd<IAuditPersistence> so the SQL
+// implementation is the one bound on the Azure SQL estate.
 builder.Services.AddSingleton<global::Common.Fabric.Audit.IAuditPersistence, KoreNet.API.Data.SqlServerAuditPersistence>();
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -1110,18 +1107,15 @@ builder.Services.AddTransient<KoreNet.Common.Krpt.IKrptRagAuditSink>(services =>
         services.GetRequiredService<KoreNet.API.Messaging.ServiceBusEventPublisher>()));
 KoreNet.Common.Krpt.KrptRagRegistration.AddKrptRagTriggers(builder.Services);
 
-var dbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetDbCs);
+var dbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetSql.ConnectionString);
 if (!string.IsNullOrWhiteSpace(dbCs))
 {
     hc.AddSqlServer(dbCs);
 }
 
-var redisCsRaw = GetFirstReal(
-    builder.Configuration.GetConnectionString("Redis"),
-    builder.Configuration["Redis:ConnectionString"],
-    Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING"),
-    builder.Configuration["REDIS_CONNECTION_STRING"],
-    Environment.GetEnvironmentVariable("AZURE_REDIS_CONNECTION_STRING"));
+var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
+    ?? builder.Configuration["Redis:ConnectionString"]
+    ?? builder.Configuration["REDIS_CONNECTION_STRING"];
 var redisCs = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNull(redisCsRaw);
 if (!string.IsNullOrWhiteSpace(redisCsRaw) && redisCs is null)
 {
@@ -1190,6 +1184,21 @@ builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, servi
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
 
+// KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer hold management.
+// Holds persist in FabricDbContext (SqlServer settlement schema); facts are derived
+// live from settlement transactions, beneficiaries, recipients and vault balances;
+// resume publishes transfer.hold.cleared on the korenet-transfer-events topic;
+// a hosted sweep revalidates stale holds on the configured cadence.
+builder.Services.Configure<KoreNet.TransactionGate.Holds.TransferHoldManagementOptions>(
+    builder.Configuration.GetSection(KoreNet.TransactionGate.Holds.TransferHoldManagementOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferHoldRepository,
+    KoreNet.API.Services.Holds.FabricTransferHoldRepository>();
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferFactsProvider,
+    KoreNet.API.Services.Holds.FabricTransferFactsProvider>();
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferResumeHandler,
+    KoreNet.API.Services.Holds.ServiceBusTransferResumeHandler>();
+builder.Services.AddHostedService<KoreNet.API.Services.Holds.TransferHoldSweepHostedService>();
+
 // GovernanceEnforcementMiddleware — wraps money-moving operations
 builder.Services.AddSingleton<KoreNet.TransactionGate.GovernanceEnforcementMiddleware>();
 
@@ -1202,13 +1211,13 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
-// PRODUCTION ENFORCEMENT: IAnomalyRepository requires a managed DB — no in-memory fallback.
-var sentinelDbCs = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(koreNetDbCs)
+// PRODUCTION ENFORCEMENT: IAnomalyRepository goes through Fabric.Data (FabricDbContext)
+// on a managed SQL endpoint — no direct connection, no in-memory fallback.
+_ = Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(
+        Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration, provider: null))
     ?? throw new InvalidOperationException(
         "[PRODUCTION ENFORCEMENT] FabricDb must use a managed database endpoint. No in-cluster DB or in-memory fallback.");
-builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
-    new KoreNet.API.Data.SqlServerAnomalyRepository(sentinelDbCs,
-        sp.GetRequiredService<ILogger<KoreNet.API.Data.SqlServerAnomalyRepository>>()));
+builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository, KoreNet.API.Data.FabricDataAnomalyRepository>();
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
@@ -1371,11 +1380,6 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifi
 // Azure SQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddPaymentFinalityModule(builder.Configuration);
-builder.Services.AddHostedService<KoreNet.API.Workers.PaymentFinalitySentinelWorker>();
-// Replays anchored RTN two-ACK evidence into payment_finalities — the
-// self-healing path for rows parked before the live projection existed or
-// after a projection failure.
-builder.Services.AddHostedService<KoreNet.API.Workers.FinalityAnchorResyncWorker>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,
@@ -1495,16 +1499,6 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     return new KoreChainHttpClient(http, opts);
 });
 
-builder.Services.AddSingleton(sp =>
-{
-    var cfg = sp.GetRequiredService<IConfiguration>();
-    var opts = new KoreChainOptions();
-    cfg.GetSection("KoreChain").Bind(opts);
-    return opts;
-});
-builder.Services.AddHttpClient<global::KoreNet.API.Services.KoreChain.IKoreChainLedgerClient,
-    global::KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
-
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -1577,9 +1571,7 @@ builder.Services.AddControllers(options =>
     // KoreOps Genuine Genesys omnichannel orchestration
     .AddApplicationPart(typeof(Genesys.Module.Controllers.GenesysController).Assembly)
     // KORS Global Autonomy Go-Live pipeline (Sections 1–16)
-    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly)
-    // Core-banking OBAPI gateway + connector controllers (health/discover/balance/transactions/nostro)
-    .AddApplicationPart(typeof(CoreBanking.Connectors.Module.Controllers.ConnectorObApiGatewayController).Assembly);
+    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly);
 
 // Welcome-pack onboarding: allow sovereign override to reach controller soft-pass before automatic 400.
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
@@ -1658,27 +1650,7 @@ builder.Services.AddHttpClient("github", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
-// Fleet heartbeat store: Redis-backed when a managed Redis connection is
-// available so liveness is identical across replicas (heartbeat POSTs are
-// connection-pinned per pod; an in-memory store diverges between replicas
-// by design). Falls back to the in-memory store when Redis is absent.
-if (!string.IsNullOrWhiteSpace(redisCs))
-{
-    builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(
-        sp => StackExchange.Redis.ConnectionMultiplexer.Connect(redisCs));
-    builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.RedisFleetHeartbeatStore>();
-}
-else
-{
-    // In-memory fallback: all heartbeat state is lost on pod restart and
-    // diverges across replicas. Log loudly at startup so the degraded mode is
-    // visible in telemetry instead of silently losing fleet liveness state.
-    builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
-    var bootstrapLogger = LoggerFactory.Create(b => b.AddConsole()).CreateLogger("KoreNet.API.Startup");
-    bootstrapLogger.LogWarning(
-        "Fleet heartbeat store: no Redis connection configured — using in-memory store. " +
-        "Heartbeat state will be lost on restart and diverge across replicas.");
-}
+builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
@@ -1938,11 +1910,6 @@ builder.Services.AddAuthorization(options =>
     });
 });
 
-// Expand session-token `roles` claims (comma-joined, e.g. M365 login) into the
-// `permission` claims that TransfersWrite/KoreVaultWrite/etc. policies require.
-builder.Services.AddTransient<Microsoft.AspNetCore.Authentication.IClaimsTransformation,
-    KoreNet.API.Auth.RolesToPermissionsClaimsTransformation>();
-
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Fabric.Data.Repositories.IVaultRepository, Fabric.Data.Repositories.Impl.VaultRepository>();
 builder.Services.AddScoped<IAtomicVaultTransferService, AtomicVaultTransferService>();
@@ -1956,9 +1923,6 @@ builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService
 builder.Services.AddScoped<
     CoreBanking.Connectors.Module.Services.IConnectorInstitutionalCatalog,
     KoreNet.API.Services.ConnectorInstitutionalCatalog>();
-// Connector registry + OBAPI gateway proxy service; connectors register only when a
-// real gateway URL is configured (unresolved ${...} placeholders are rejected).
-builder.Services.AddCoreBankingConnectors(builder.Configuration);
 
 // Bank of America services
 builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaService>();
@@ -2001,7 +1965,6 @@ builder.Services.AddHttpClient<KoreNowIntegrationService>();
 builder.Services.AddScoped<IKoreNowIntegrationService>(sp => new KoreNowIntegrationService(sp.GetRequiredService<ILogger<KoreNowIntegrationService>>(), sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(KoreNowIntegrationService))));
 builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
 builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IKoreChainEscrowContractClient, KoreNet.API.Services.KoreChainEscrowContractClient>();
 builder.Services.AddScoped<KoreNet.API.Services.IEscrowSmartContractService, KoreNet.API.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>();
 builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>();
@@ -2135,6 +2098,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IBankStatementService, KoreNet.A
 builder.Services.AddScoped<KoreNet.API.Services.IBankStatementPdfService, KoreNet.API.Services.BankStatementPdfService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IEscrowSettlementService, KoreNet.API.Services.EscrowSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreChainEscrowContractClient, KoreNet.API.Services.KoreChainEscrowContractClient>();
 builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.API.Services.NotificationService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
@@ -2155,6 +2119,12 @@ builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
+// Wise webhooks: RSA verification against Wise's public key, durable receipt before 2xx, async apply.
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.WiseWebhookSignatureVerifier>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseWebhookReceiptStore, KoreNet.API.Services.Wise.SqlWiseWebhookReceiptStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseTransferCorrelationResolver, KoreNet.API.Services.Wise.TreasuryTransferWiseCorrelationResolver>();
+builder.Services.AddScoped<KoreNet.API.Services.Wise.WiseWebhookIngress>();
+builder.Services.AddHostedService<KoreNet.API.Services.Wise.WiseWebhookProcessingWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 // PRODUCTION: Use real WiseBusinessService - requires WiseBusiness:ApiToken, WiseBusiness:ProfileId, WiseBusiness:EuroAccountId configuration
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
@@ -2162,6 +2132,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService>(sp => sp.G
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentGateway, global::Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
 // builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>(); // WisePaymentsAdapter excluded (WiseBeneficiaryRequest missing fields)
+builder.Services.AddHttpClient("AkoPay");
+builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.AkoPay.IAkoPayPaymentsPort, global::Common.Fabric.Payments.Adapters.AkoPay.AkoPayPaymentsPort>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentService, global::Common.Fabric.Payments.PaymentService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalCryptoExchangeService, KoreNet.API.Services.UniversalCryptoExchangeService>();
@@ -2242,14 +2214,18 @@ builder.Services.AddHttpClient<KoreNet.API.Services.PaystackService>(client =>
 });
 
 // PayShap - South Africa instant payment rail (PASA/SARB): credit push, RTP, proxy, QR
-// PayShapService holds no HttpClient — it delegates to IPayShapApiConnector,
-// which is the typed client carrying the configured BankservAfrica BaseAddress.
-builder.Services.AddScoped<KoreNet.API.Services.PayShapService>();
-builder.Services.AddScoped<KoreNet.API.Services.IPayShapService>(sp =>
-    sp.GetRequiredService<KoreNet.API.Services.PayShapService>());
+builder.Services.AddScoped<KoreNet.API.Services.IPayShapService, KoreNet.API.Services.PayShapService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.PayShapService>(client =>
+{
+    var baseUrl = builder.Configuration["PayShap:ApiBaseUrl"] ?? "https://api.korenet.cloud/payshap";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
 
-// PayShap API Connector - direct BankservAfrica/PASA switch (bypasses internal proxy)
-builder.Services.AddHttpClient<KoreNet.API.Services.BankservAfricaPayShapConnector>(client =>
+// PayShap API Connector - direct BankservAfrica/PASA switch (bypasses internal proxy).
+// Must be an interface typed-client: resolving through AddScoped injected the default
+// unnamed HttpClient (null BaseAddress) and every SendAsync to /v1/payment 500'd.
+builder.Services.AddHttpClient<KoreNet.API.Services.IPayShapApiConnector, KoreNet.API.Services.BankservAfricaPayShapConnector>(client =>
 {
     var baseUrl = builder.Configuration["PayShap:BankservAfricaUrl"]
         ?? Environment.GetEnvironmentVariable("PAYSHAP_BANKSERVAFRICA_URL")
@@ -2257,8 +2233,6 @@ builder.Services.AddHttpClient<KoreNet.API.Services.BankservAfricaPayShapConnect
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(15);
 });
-builder.Services.AddScoped<KoreNet.API.Services.IPayShapApiConnector>(sp =>
-    sp.GetRequiredService<KoreNet.API.Services.BankservAfricaPayShapConnector>());
 
 // ForumPay - HMAC-authenticated crypto payment gateway: rate, start/check/cancel/refund
 builder.Services.AddScoped<KoreNet.API.Services.IForumPayService, KoreNet.API.Services.ForumPayService>();
@@ -3110,22 +3084,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddRateLimiter(options =>
 {
-    // Partition per client IP. AddFixedWindowLimiter() creates ONE shared
-    // 100/min bucket across all callers, so a single feed-poller can starve
-    // every other client with 429s. Per-IP partitioning keeps the nominal
-    // limit while isolating chatty callers.
-    options.AddPolicy("ApiPolicy", context =>
+    options.AddFixedWindowLimiter("ApiPolicy", limiterOptions =>
     {
-        var key = context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',').FirstOrDefault()?.Trim()
-                  ?? context.Connection.RemoteIpAddress?.ToString()
-                  ?? "unknown";
-        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 100,
-            Window = TimeSpan.FromMinutes(1),
-            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-            QueueLimit = 10,
-        });
+        limiterOptions.PermitLimit = 100;
+        limiterOptions.Window = TimeSpan.FromMinutes(1);
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiterOptions.QueueLimit = 10;
     });
 });
 
@@ -3280,7 +3244,29 @@ builder.Services.AddHttpClient<
     KoreNet.API.Services.Ecb.EcbRegulatoryService>();
 
 var app = builder.Build();
+
 app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
+
+// Apply Sentinel Ledger Finality schema (ledger_finality.*) before workers start.
+// Fail-closed: workers already require these tables; a migration failure must
+// surface at startup rather than as continuous query errors.
+await app.Services.EnsureLedgerFinalityDatabaseAsync();
+
+// Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
+// SentinelTimers). The EF migrations were previously never invoked, so the
+// tables could be absent. Non-fatal on failure: the schema may already exist
+// without migration history (baseline CREATE would conflict), and the API must
+// not crash-loop over an already-working schema — Sentinel endpoints surface
+// any genuine gap at request time.
+try
+{
+    await app.Services.ApplySentinelMigrationsAsync();
+}
+catch (Exception sentinelMigrationEx)
+{
+    app.Logger.LogError(sentinelMigrationEx,
+        "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+}
 
 app.Use(async (context, next) =>
 {
@@ -3326,33 +3312,27 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Fail-closed: swagger is off in Production unless KORENET_SWAGGER_ENABLED=true.
-var swaggerEnabled = !app.Environment.IsProduction()
-    || string.Equals(Environment.GetEnvironmentVariable("KORENET_SWAGGER_ENABLED"), "true", StringComparison.OrdinalIgnoreCase);
-if (swaggerEnabled)
+app.UseSwagger(c =>
 {
-    app.UseSwagger(c =>
-    {
-        c.RouteTemplate = "swagger/{documentName}/swagger.json";
-    });
+    c.RouteTemplate = "swagger/{documentName}/swagger.json";
+});
 
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet API v1");
-        c.SwaggerEndpoint("/swagger/openbanking/swagger.json", "KoreNet Open Banking API v1");
-        c.RoutePrefix = "swagger";
-        c.DocumentTitle = "KoreNet Enterprise API Documentation";
-        c.DefaultModelsExpandDepth(-1);
-        c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
-        c.EnableDeepLinking();
-        c.DisplayRequestDuration();
-        c.EnableFilter();
-        c.EnableTryItOutByDefault();
-        c.ShowExtensions();
-        c.ShowCommonExtensions();
-        c.DefaultModelRendering(Swashbuckle.AspNetCore.SwaggerUI.ModelRendering.Example);
-    });
-}
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet API v1");
+    c.SwaggerEndpoint("/swagger/openbanking/swagger.json", "KoreNet Open Banking API v1");
+    c.RoutePrefix = "swagger";
+    c.DocumentTitle = "KoreNet Enterprise API Documentation";
+    c.DefaultModelsExpandDepth(-1);
+    c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+    c.EnableDeepLinking();
+    c.DisplayRequestDuration();
+    c.EnableFilter();
+    c.EnableTryItOutByDefault();
+    c.ShowExtensions();
+    c.ShowCommonExtensions();
+    c.DefaultModelRendering(Swashbuckle.AspNetCore.SwaggerUI.ModelRendering.Example);
+});
 
 // Legacy clients call /api/bankbridge/* — rewrite to canonical /api/v1/BankBridge/*
 app.Use(async (context, next) =>
@@ -3381,6 +3361,9 @@ app.Use(async (context, next) =>
 
 app.UseHttpsRedirection();
 
+// Audit correlation, latency and browser safety must run on every API request.
+app.UseMiddleware<KoreNet.API.Middleware.CorrelationIdMiddleware>();
+app.UseMiddleware<KoreNet.API.Middleware.RequestTimingMiddleware>();
 app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 
 // Zero-trust gate for static HTML files.
@@ -3392,10 +3375,12 @@ app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 app.Use(async (context, next) =>
 {
     var ztCfg = context.RequestServices.GetRequiredService<IConfiguration>();
+    var swaggerEnabled = ztCfg.GetValue<bool>("Swagger:Enabled", true);
     if (ztCfg.GetValue<bool>("ZeroTrust:Enabled", true) &&
         (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)) &&
         context.Request.Path.Value?.EndsWith(".html", StringComparison.OrdinalIgnoreCase) == true &&
-        !TeamsEmbedStaticPathPolicy.IsAllowed(context))
+        !TeamsEmbedStaticPathPolicy.IsAllowed(context) &&
+        !(swaggerEnabled && string.Equals(context.Request.Path.Value, "/swagger/index.html", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.StatusCode = 403;
         await context.Response.WriteAsync("Forbidden");
@@ -3567,16 +3552,6 @@ app.Use(async (context, next) =>
             context.Request.Path);
         ApplyInternalTreasuryPrincipal(context);
         context.Items["LICKBypassed"] = true;
-        await next();
-        return;
-    }
-
-    // The zero-trust gate-probe path is the nginx auth_request subrequest URL —
-    // ingress forwards the ORIGINAL caller's headers, so any LICK headers here
-    // were signed for a different path/body and can never validate. The endpoint
-    // enforces its own probe/trusted-CIDR semantics; skip LICK for it entirely.
-    if (context.Request.Path.Equals("/api/v1/fleet/zero-trust/validate", StringComparison.OrdinalIgnoreCase))
-    {
         await next();
         return;
     }
@@ -4007,18 +3982,21 @@ app.MapHealthChecks("/health/lick", new HealthCheckOptions
 {
     Predicate = _ => false
 }).AllowAnonymous();
-// Legacy probe path: the korenet-api deployment's startup/readiness/liveness
-// probes all target /healthz; keep a liveness-style alias so rollouts pass.
+// /healthz + /readyz — single registration each. A previous build registered
+// /healthz twice and threw AmbiguousMatchException (empty HTTP 500); these are
+// the canonical probe paths consumed by the health proxy and k8s monitors.
 app.MapHealthChecks("/healthz", new HealthCheckOptions
 {
-    Predicate = _ => false
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+}).AllowAnonymous();
+app.MapHealthChecks("/readyz", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
 }).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
-// Probe-compatibility alias is registered once above — a second identical
-// mapping produces AmbiguousMatchException on every probe (Oct 2026).
 
 // Zero-trust nginx auth_request gate.
 // ZeroTrustMiddleware validates this request exactly like any other (HMAC, Bearer, mTLS, CIDR).

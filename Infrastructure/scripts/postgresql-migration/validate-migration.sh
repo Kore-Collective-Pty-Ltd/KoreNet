@@ -1,4 +1,3 @@
-# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/bin/bash
 # KoreNet PostgreSQL Migration Validation Script
 # Validates data integrity after migration to Azure PostgreSQL Flexible Server
@@ -55,7 +54,7 @@ run_sql() {
 validate_tables() {
     echo "## Table Validation" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # Expected tables from KoreNet Fabric.Data
     EXPECTED_TABLES=(
         "Vaults"
@@ -99,13 +98,13 @@ validate_tables() {
         "TreasuryRecipientStatusTypes"
         "TreasuryRecipientTypes"
     )
-    
+
     echo "| Table | Status |" >> "$REPORT_FILE"
     echo "|-------|--------|" >> "$REPORT_FILE"
-    
+
     PASS_COUNT=0
     FAIL_COUNT=0
-    
+
     for table in "${EXPECTED_TABLES[@]}"; do
         EXISTS=$(run_sql "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = '$table');")
         if [ "$EXISTS" == "t" ]; then
@@ -116,11 +115,11 @@ validate_tables() {
             ((FAIL_COUNT++))
         fi
     done
-    
+
     echo "" >> "$REPORT_FILE"
     echo "**Tables Found:** $PASS_COUNT / ${#EXPECTED_TABLES[@]}" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     if [ $FAIL_COUNT -eq 0 ]; then
         echo -e "${GREEN}Table validation: PASSED${NC}"
         return 0
@@ -134,20 +133,20 @@ validate_tables() {
 validate_indexes() {
     echo "## Index Validation" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     INDEX_COUNT=$(run_sql "SELECT count(*) FROM pg_indexes WHERE schemaname = 'public';")
-    
+
     echo "**Total Indexes:** $INDEX_COUNT" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # List all indexes
     echo "| Table | Index Name | Type |" >> "$REPORT_FILE"
     echo "|-------|------------|------|" >> "$REPORT_FILE"
-    
+
     PGPASSWORD="$TARGET_PASSWORD" psql -h "$TARGET_HOST" -p "$TARGET_PORT" -U "$TARGET_USER" -d "$TARGET_DB" -t -c "
-        SELECT tablename || '|' || indexname || '|' || 
+        SELECT tablename || '|' || indexname || '|' ||
                CASE WHEN indexdef LIKE '%UNIQUE%' THEN 'UNIQUE' ELSE 'INDEX' END
-        FROM pg_indexes 
+        FROM pg_indexes
         WHERE schemaname = 'public'
         ORDER BY tablename, indexname;
     " 2>/dev/null | while read line; do
@@ -155,7 +154,7 @@ validate_indexes() {
             echo "| $(echo $line | tr '|' ' | ') |" >> "$REPORT_FILE"
         fi
     done
-    
+
     echo "" >> "$REPORT_FILE"
     echo -e "${GREEN}Index validation: COMPLETED${NC}"
 }
@@ -164,33 +163,33 @@ validate_indexes() {
 validate_foreign_keys() {
     echo "## Foreign Key Validation" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     FK_COUNT=$(run_sql "
-        SELECT count(*) 
-        FROM information_schema.table_constraints 
+        SELECT count(*)
+        FROM information_schema.table_constraints
         WHERE constraint_type = 'FOREIGN KEY' AND table_schema = 'public';
     ")
-    
+
     echo "**Total Foreign Keys:** $FK_COUNT" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # Check for orphaned records
     echo "### Orphan Record Check" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # Check CardVaultPairings -> Vaults
     ORPHANS=$(run_sql "
-        SELECT count(*) FROM \"CardVaultPairings\" cvp 
-        LEFT JOIN \"Vaults\" v ON cvp.\"VaultId\" = v.\"Id\" 
+        SELECT count(*) FROM \"CardVaultPairings\" cvp
+        LEFT JOIN \"Vaults\" v ON cvp.\"VaultId\" = v.\"Id\"
         WHERE v.\"Id\" IS NULL;
     " 2>/dev/null || echo "0")
-    
+
     if [ "$ORPHANS" == "0" ]; then
         echo "- CardVaultPairings -> Vaults: PASS (no orphans)" >> "$REPORT_FILE"
     else
         echo "- CardVaultPairings -> Vaults: **FAIL** ($ORPHANS orphans)" >> "$REPORT_FILE"
     fi
-    
+
     echo "" >> "$REPORT_FILE"
     echo -e "${GREEN}Foreign key validation: COMPLETED${NC}"
 }
@@ -199,10 +198,10 @@ validate_foreign_keys() {
 validate_sequences() {
     echo "## Sequence Validation" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     echo "| Sequence | Current Value |" >> "$REPORT_FILE"
     echo "|----------|---------------|" >> "$REPORT_FILE"
-    
+
     PGPASSWORD="$TARGET_PASSWORD" psql -h "$TARGET_HOST" -p "$TARGET_PORT" -U "$TARGET_USER" -d "$TARGET_DB" -t -c "
         SELECT sequencename || '|' || last_value
         FROM pg_sequences
@@ -212,7 +211,7 @@ validate_sequences() {
             echo "| $(echo $line | tr '|' ' | ') |" >> "$REPORT_FILE"
         fi
     done
-    
+
     echo "" >> "$REPORT_FILE"
     echo -e "${GREEN}Sequence validation: COMPLETED${NC}"
 }
@@ -221,35 +220,35 @@ validate_sequences() {
 validate_data_types() {
     echo "## Data Type Validation" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # Check for PostgreSQL-specific types
     echo "### PostgreSQL-Specific Types" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # Check for text[] arrays
     ARRAY_COLS=$(run_sql "
-        SELECT count(*) 
-        FROM information_schema.columns 
+        SELECT count(*)
+        FROM information_schema.columns
         WHERE table_schema = 'public' AND data_type = 'ARRAY';
     ")
     echo "- Array columns: $ARRAY_COLS" >> "$REPORT_FILE"
-    
+
     # Check for UUID columns
     UUID_COLS=$(run_sql "
-        SELECT count(*) 
-        FROM information_schema.columns 
+        SELECT count(*)
+        FROM information_schema.columns
         WHERE table_schema = 'public' AND data_type = 'uuid';
     ")
     echo "- UUID columns: $UUID_COLS" >> "$REPORT_FILE"
-    
+
     # Check for numeric precision
     NUMERIC_COLS=$(run_sql "
-        SELECT count(*) 
-        FROM information_schema.columns 
+        SELECT count(*)
+        FROM information_schema.columns
         WHERE table_schema = 'public' AND data_type = 'numeric';
     ")
     echo "- Numeric columns: $NUMERIC_COLS" >> "$REPORT_FILE"
-    
+
     echo "" >> "$REPORT_FILE"
     echo -e "${GREEN}Data type validation: COMPLETED${NC}"
 }
@@ -258,14 +257,14 @@ validate_data_types() {
 validate_performance() {
     echo "## Performance Validation" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # Check table statistics
     echo "### Table Statistics" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     echo "| Table | Row Count | Dead Tuples | Last Vacuum |" >> "$REPORT_FILE"
     echo "|-------|-----------|-------------|-------------|" >> "$REPORT_FILE"
-    
+
     PGPASSWORD="$TARGET_PASSWORD" psql -h "$TARGET_HOST" -p "$TARGET_PORT" -U "$TARGET_USER" -d "$TARGET_DB" -t -c "
         SELECT relname || '|' || n_live_tup || '|' || n_dead_tup || '|' || COALESCE(last_vacuum::text, 'Never')
         FROM pg_stat_user_tables
@@ -277,16 +276,16 @@ validate_performance() {
             echo "| $(echo $line | tr '|' ' | ') |" >> "$REPORT_FILE"
         fi
     done
-    
+
     echo "" >> "$REPORT_FILE"
-    
+
     # Check index usage
     echo "### Index Usage Statistics" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     echo "| Index | Scans | Tuples Read |" >> "$REPORT_FILE"
     echo "|-------|-------|-------------|" >> "$REPORT_FILE"
-    
+
     PGPASSWORD="$TARGET_PASSWORD" psql -h "$TARGET_HOST" -p "$TARGET_PORT" -U "$TARGET_USER" -d "$TARGET_DB" -t -c "
         SELECT indexrelname || '|' || idx_scan || '|' || idx_tup_read
         FROM pg_stat_user_indexes
@@ -298,7 +297,7 @@ validate_performance() {
             echo "| $(echo $line | tr '|' ' | ') |" >> "$REPORT_FILE"
         fi
     done
-    
+
     echo "" >> "$REPORT_FILE"
     echo -e "${GREEN}Performance validation: COMPLETED${NC}"
 }
@@ -307,23 +306,23 @@ validate_performance() {
 validate_connectivity() {
     echo "## Connectivity Validation" >> "$REPORT_FILE"
     echo "" >> "$REPORT_FILE"
-    
+
     # Test basic query
     START_TIME=$(date +%s%N)
     run_sql "SELECT 1;" > /dev/null
     END_TIME=$(date +%s%N)
     LATENCY=$(( (END_TIME - START_TIME) / 1000000 ))
-    
+
     echo "- Basic query latency: ${LATENCY}ms" >> "$REPORT_FILE"
-    
+
     # Test complex query
     START_TIME=$(date +%s%N)
     run_sql "SELECT count(*) FROM \"Vaults\";" > /dev/null 2>&1 || true
     END_TIME=$(date +%s%N)
     LATENCY=$(( (END_TIME - START_TIME) / 1000000 ))
-    
+
     echo "- Count query latency: ${LATENCY}ms" >> "$REPORT_FILE"
-    
+
     echo "" >> "$REPORT_FILE"
     echo -e "${GREEN}Connectivity validation: COMPLETED${NC}"
 }
@@ -348,9 +347,9 @@ generate_summary() {
 main() {
     echo -e "${GREEN}=== KoreNet PostgreSQL Migration Validation ===${NC}"
     echo ""
-    
+
     init_report
-    
+
     validate_tables
     validate_indexes
     validate_foreign_keys
@@ -358,9 +357,9 @@ main() {
     validate_data_types
     validate_performance
     validate_connectivity
-    
+
     generate_summary
-    
+
     echo ""
     echo -e "${GREEN}Validation report saved to: $REPORT_FILE${NC}"
 }

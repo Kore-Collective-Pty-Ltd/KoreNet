@@ -113,7 +113,7 @@ namespace RailSync.Module.Entities
         public string? Description { get; set; }
 
         /// <summary>Evidence bundle - artifact IDs, statement lines, message refs (JSON)</summary>
-        [Column("evidence_bundle_json", TypeName = "nvarchar(max)")]
+        [Column("evidence_bundle_json", TypeName = "jsonb")]
         public string? EvidenceBundleJson { get; set; }
 
         /// <summary>Expected amount</summary>
@@ -193,7 +193,7 @@ namespace RailSync.Module.Entities
         public string? EscalationHistoryJson { get; set; }
 
         /// <summary>Audit trail of all status changes (JSON array)</summary>
-        [Column("audit_trail_json", TypeName = "nvarchar(max)")]
+        [Column("audit_trail_json", TypeName = "jsonb")]
         public string? AuditTrailJson { get; set; }
 
         /// <summary>Correlation ID for tracing</summary>
@@ -201,7 +201,7 @@ namespace RailSync.Module.Entities
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

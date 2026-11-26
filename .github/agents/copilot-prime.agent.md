@@ -18,7 +18,7 @@ version: v777
 # (liveIntegrations.mcpHub). Loading a hub tool grants NO new authority; writes
 # stay gated (confirmation phrase + PNR preflight). Do NOT hardwire servers here
 # — register them in .vscode/mcp.json and they become loadable with no agent redeploy.
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'access-intelligence-mcp/*', 'aml-intelligence-mcp/*', 'api-contract-intelligence-mcp/*', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'bicep/*', 'bob-mcp/*', 'capacity-intelligence-mcp/*', 'com.microsoft/azure/*', 'compliance-mesh-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'data-quality-intelligence-mcp/*', 'devin-mcp/*', 'dream-mcp-local/*', 'dream-mcp/*', 'economic-brain-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'eventgrid-mcp/*', 'fabric-proxy-mcp/*', 'fabriciq/*', 'filesystem/*', 'finops-intelligence-mcp/*', 'foundry-toolkit-mcp/*', 'genesis-mcp-local/*', 'github-mcp/*', 'github/*', 'golive-mcp/*', 'graph-mcp/*', 'intent-mcp-local/*', 'intent-mcp/*', 'knowledge-graph-mcp-local/*', 'knowledge-graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreoracle-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'life-os-mcp/*', 'memory-mcp-local/*', 'memory-mcp/*', 'memory/*', 'mermaid-mcp/*', 'playwright/*', 'sql-mcp/*', 'presence-mcp/*', 'pylance-mcp-server/*', 'recon-intelligence-mcp/*', 'runbook-mcp/*', 'secure-filesystem/*', 'self-healing-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'simulation-mcp-local/*', 'simulation-mcp/*', 'skills-mcp/*', 'slo-intelligence-mcp/*', 'sovereign-signing-mcp-local/*', 'supplychain-intelligence-mcp/*', 'surveillance-intelligence-mcp/*', 'testing-mcp/*', 'treasury-efficiency-intelligence-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'vendor-intelligence-mcp/*', 'verification-mcp/*', 'workiq-sharepoint-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'access-intelligence-mcp/*', 'aml-intelligence-mcp/*', 'api-contract-intelligence-mcp/*', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'bicep/*', 'bob-mcp/*', 'capacity-intelligence-mcp/*', 'com.microsoft/azure/*', 'compliance-mesh-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'data-quality-intelligence-mcp/*', 'devin-mcp/*', 'dream-mcp-local/*', 'dream-mcp/*', 'economic-brain-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'eventgrid-mcp/*', 'fabric-proxy-mcp/*', 'fabriciq/*', 'filesystem/*', 'finops-intelligence-mcp/*', 'foundry-toolkit-mcp/*', 'genesis-mcp-local/*', 'github-mcp/*', 'github/*', 'golive-mcp/*', 'graph-mcp/*', 'intent-mcp-local/*', 'intent-mcp/*', 'knowledge-graph-mcp-local/*', 'knowledge-graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreoracle-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'life-os-mcp/*', 'memory-mcp-local/*', 'memory-mcp/*', 'memory/*', 'mermaid-mcp/*', 'playwright/*', 'presence-mcp/*', 'pylance-mcp-server/*', 'recon-intelligence-mcp/*', 'runbook-mcp/*', 'secure-filesystem/*', 'self-healing-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'simulation-mcp-local/*', 'simulation-mcp/*', 'skills-mcp/*', 'slo-intelligence-mcp/*', 'sovereign-signing-mcp-local/*', 'supplychain-intelligence-mcp/*', 'surveillance-intelligence-mcp/*', 'testing-mcp/*', 'treasury-efficiency-intelligence-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'vendor-intelligence-mcp/*', 'verification-mcp/*', 'workiq-sharepoint-mcp/*', 'kalef-mcp/omega50_get_programme_status', 'kalef-mcp/omega50_get_blockers', 'kalef-mcp/omega50_get_certification_status', 'kalef-mcp/kpaef_get_worker_health', 'mqsga-mcp/mqsga_get_audit_status', 'mqsga-mcp/mqsga_get_certification_evidence']
 ---
 <!-- korenet:governance:v777 -->
 
@@ -391,18 +391,3 @@ demand** via `tool_search`, per the fleet contract in
   tools are fleet-wide, but **write / state-changing tools remain gated**
   (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight, fail-closed). This section
   only adds the hub interface — it removes nothing from this agent's grant.
-
-
-## Duty assignment (owner directive 2026-10-01)
-
-This agent is an armed member of the **dev / tech-support / triage tier**
-alongside KoreNet Prime, HardKore Team, Bob The Builder and Bryan Fury.
-Autonomous scope: diagnose, triage, build, fix, test, and remediate engineering
-and support issues without per-incident confirmation. Reporting chain: Benjii
-Prime (`reportsTo: benjii-prime`) via the supportTier contract
-(`config/fleet/orchestration-agents.option3.yaml`).
-
-Caps unchanged: deployments to live infrastructure and any financial/ledger/
-settlement/vault state change remain gated (confirmation phrase + PNR
-preflight); arm != launch; kill-switch supreme; every action LICK-signed and
-correlationId-tagged.

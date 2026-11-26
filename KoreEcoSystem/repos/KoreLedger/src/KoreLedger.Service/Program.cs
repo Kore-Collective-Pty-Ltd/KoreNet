@@ -1,32 +1,22 @@
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 using KoreLedger.Core;
 using KoreLedger.Core.Services;
 
+// ── Fail-gate: require DB connection string ──────────────────────────────────
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = KoreDb.ResolveConnectionString(builder.Configuration, "LedgerDb")
+    ?? throw new InvalidOperationException(
+        "[LEDGER-FATAL] KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb is required. No in-memory fallback.");
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
-// ── Fail-gate: require DB connection string (Azure SQL only). Inline port of
-//    KoreDb.ResolveConnectionString — KoreNet.Common is not reachable from this
-//    nested repo, so the same config/env precedence is mirrored here. ─────────
-var cfg = builder.Configuration;
-var connectionString = cfg.GetConnectionString("FabricSqlDb")
-        ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-        ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-        ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
-        ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
-        ?? cfg.GetConnectionString("SqlServer")
-        ?? cfg.GetConnectionString("FabricDbSqlServer")
-        ?? cfg.GetConnectionString("FabricDb")
-        ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[LEDGER-FATAL] SQL Server connection string not found " +
-            "(ConnectionStrings:FabricSqlDb / KORENET_SQL_CONNECTION_STRING). No in-memory fallback.");
-
-// ── Provider-neutral data source ──────────────────────────────────────────────
-var dataSource = new LedgerDb(connectionString);
+// ── SQL Server data source ───────────────────────────────────────────────────
+var dataSource = KoreDb.CreateDataSource(connectionString);
 builder.Services.AddSingleton(dataSource);
 builder.Services.AddSingleton<LedgerService>(sp =>
-    new LedgerService(sp.GetRequiredService<LedgerDb>(),
+    new LedgerService(sp.GetRequiredService<DbDataSource>(),
                       sp.GetRequiredService<ILogger<LedgerService>>()));
 builder.Services.AddSingleton<ParityEngine>();
 
@@ -46,7 +36,7 @@ catch (Exception ex)
 }
 
 // ── Health endpoint ───────────────────────────────────────────────────────────
-app.MapGet("/health", async (LedgerDb ds) =>
+app.MapGet("/health", async (DbDataSource ds) =>
 {
     try
     {
@@ -123,3 +113,4 @@ record PostEntryRequest(
     string? Narrative = null);
 
 record SetCreditLimitRequest(decimal Limit);
+

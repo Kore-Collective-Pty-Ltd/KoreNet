@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/elite-bank
   pullPolicy: Always
-  tag: "77.7.7-lick"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -284,23 +284,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: ELITE_WHITELISTED_IPS
-    value: "127.0.0.1,10.0.0.1,10.244.0.0"
-  - name: ELITE_INTERNAL_TOKEN
-    valueFrom:
-      secretKeyRef:
-        name: elite-bank-secrets
-        key: ELITE_INTERNAL_TOKEN
 livenessProbe: {}
 readinessProbe:
   httpGet:

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
@@ -37,6 +37,7 @@ namespace KoreNet.API.Controllers
         private readonly IHubContext<UnifiedChatHub> _hubContext;
         private readonly IEscrowSettlementService _escrowSettlementService;
         private readonly IRtnFinalityProjectionService _rtnFinalityProjection;
+        private readonly ISettlementLedgerPostingService _ledgerPostings;
 
         public SettlementCallbacksController(
             ILogger<SettlementCallbacksController> logger,
@@ -46,7 +47,8 @@ namespace KoreNet.API.Controllers
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
             IEscrowSettlementService escrowSettlementService,
-            IRtnFinalityProjectionService rtnFinalityProjection)
+            IRtnFinalityProjectionService rtnFinalityProjection,
+            ISettlementLedgerPostingService ledgerPostings)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -56,6 +58,7 @@ namespace KoreNet.API.Controllers
             _hubContext = hubContext;
             _escrowSettlementService = escrowSettlementService;
             _rtnFinalityProjection = rtnFinalityProjection;
+            _ledgerPostings = ledgerPostings;
         }
         /// <summary>
         /// Logic Apps Callback.
@@ -259,7 +262,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SettlementCallbacks", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this);
 
         /// <summary>
         /// Rail Termination Node evidence callback — the destination bank agent
@@ -323,6 +326,7 @@ namespace KoreNet.API.Controllers
             //     settlement via ConfirmBeneficiaryCreditAsync.
             var earlyAckRelease = (KoreNet.API.Models.EarlyAckReleaseResult?)null;
             var finalityProjection = (RtnFinalityProjectionResult?)null;
+            string? ledgerPostingError = null;
             if (rtnClass == "POSTING_ACCEPTED" || rtnClass == "EARLY_ACK")
             {
                 var bankId = request.BankId ?? request.BankCode;
@@ -330,6 +334,23 @@ namespace KoreNet.API.Controllers
                     transfer.TransferId, request.KoreId, request.Uetr,
                     request.NodeId, request.ProviderReference, request.UpstreamDigest,
                     bankId: bankId);
+
+                // ledger_finality.transactions INITIATED -> ACKNOWLEDGED. Fail-soft:
+                // the anchor above is bank truth; a projection failure must never
+                // bounce the evidence.
+                try
+                {
+                    await _ledgerPostings.RecordPostingAcceptanceAsync(
+                        transfer, request.KoreId, request.Uetr,
+                        request.NodeId, bankId);
+                }
+                catch (Exception lpEx)
+                {
+                    ledgerPostingError = lpEx.Message;
+                    _logger.LogError(lpEx,
+                        "Ledger finality ACKNOWLEDGED transition failed for transfer {TransferId}; anchor already recorded",
+                        transfer.TransferId);
+                }
 
                 // Project the anchored ACK into payment_finalities. Fail-soft:
                 // the ACK is bank truth and is already anchored — a projection
@@ -399,6 +420,42 @@ namespace KoreNet.API.Controllers
                             "RTN finality projection failed for transfer {TransferId} uetr {Uetr}; anchor already recorded",
                             transfer.TransferId, request.Uetr);
                     }
+
+                    // DEFECT-20261027 fix — settlement legs on bank CREDIT_EVIDENCE:
+                    // close the in-transit nostro position and mark the nostro leg
+                    // SETTLED. Fail-soft (the anchor is bank truth) but the failure
+                    // is surfaced in the response so ops sees the posting gap.
+                    try
+                    {
+                        await _ledgerPostings.PostSettlementLegsAsync(
+                            transfer, request.KoreId, request.Uetr,
+                            request.ProviderReference, request.UpstreamDigest);
+                    }
+                    catch (Exception lpEx)
+                    {
+                        ledgerPostingError = lpEx.Message;
+                        _logger.LogCritical(lpEx,
+                            "Settlement legs failed for transfer {TransferId} uetr {Uetr} after CREDIT_EVIDENCE; anchor recorded, posting requires remediation",
+                            transfer.TransferId, request.Uetr);
+                    }
+                }
+                else if (rtnClass == "REJECTION")
+                {
+                    // DEFECT-20261027 fix — reversal on bank rejection: restore the
+                    // vault and close the nostro leg REVERSED. Fail-soft as above.
+                    try
+                    {
+                        await _ledgerPostings.PostReversalLegsAsync(
+                            transfer, request.ErrorMessage ?? "bank rejection observed at RTN",
+                            rejected: true);
+                    }
+                    catch (Exception lpEx)
+                    {
+                        ledgerPostingError = lpEx.Message;
+                        _logger.LogCritical(lpEx,
+                            "Reversal legs failed for transfer {TransferId} after REJECTION; funding requires manual reconciliation",
+                            transfer.TransferId);
+                    }
                 }
             }
 
@@ -410,6 +467,7 @@ namespace KoreNet.API.Controllers
                 request.InstructionId, request.EndToEndId, request.Uetr,
                 request.Amount, request.Currency,
                 request.ProviderReference, request.UpstreamDigest,
+                ledgerPostingError,
                 finality = finalityProjection is null ? (object?)null : new
                 {
                     finalityProjection.KoreId,
@@ -438,6 +496,7 @@ namespace KoreNet.API.Controllers
                 rtnClass,
                 status = transfer.Status,
                 correlationId,
+                ledgerPostingError,
                 escrowRelease = earlyAckRelease is null ? (object?)null : new
                 {
                     released = earlyAckRelease.Released,

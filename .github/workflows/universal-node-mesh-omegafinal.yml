@@ -57,9 +57,14 @@ permissions:
 
 jobs:
   validate:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -80,17 +85,15 @@ jobs:
   build-candidates:
     if: github.event_name == 'workflow_dispatch' && inputs.action != 'validate'
     needs: validate
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
-
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Verify candidate-build gate
         if: inputs.action == 'build-candidates'
         env:
@@ -123,7 +126,12 @@ jobs:
             KoreBridge.Module \
             KoreNet.Common \
             src/KoreNet.Messaging \
-            Fabric.Data/Protos \
+            Fabric.Data \
+            RailSync.Contracts \
+            Directory.Build.props \
+            Directory.Build.targets \
+            Directory.Packages.props \
+            global.json \
             Infrastructure/docker/Dockerfile.universal-core \
             Infrastructure/docker/Dockerfile.universal-node \
             Infrastructure/blockchain/Dockerfile.universal-validator \

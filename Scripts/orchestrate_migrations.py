@@ -313,7 +313,9 @@ class MigrationOrchestrator:
         start = time.time()
         conn = None
         try:
-            conn = connect(conn_string)
+            # A string without a database would otherwise open the connector
+            # default (KoreNetProd) instead of the database the guard checked.
+            conn = connect(conn_string, database=expected_physical_database(target))
             conn.autocommit = False
             cur = conn.cursor()
             try:
@@ -332,8 +334,7 @@ class MigrationOrchestrator:
                     cur.execute(stmt)
                 if self.rollback_revision:
                     cur.execute(
-                        f"DELETE FROM {self.HISTORY_TABLE} "
-                        "WHERE migration_id = ?",
+                        f"DELETE FROM {self.HISTORY_TABLE} " "WHERE migration_id = ?",
                         (revision,),
                     )
                 else:
@@ -369,18 +370,22 @@ class MigrationOrchestrator:
         return info
 
     def _ensure_history_table(self, cur) -> None:
-        cur.execute(f"""
+        cur.execute(
+            f"""
             IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'{self.HISTORY_SCHEMA}')
                 EXEC(N'CREATE SCHEMA {self.HISTORY_SCHEMA}')
-            """)
-        cur.execute(f"""
+            """
+        )
+        cur.execute(
+            f"""
             IF OBJECT_ID(N'{self.HISTORY_TABLE}', 'U') IS NULL
             CREATE TABLE {self.HISTORY_TABLE} (
                 migration_id    NVARCHAR(150) NOT NULL PRIMARY KEY,
                 product_version NVARCHAR(64)  NOT NULL,
                 applied_at      DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()
             )
-            """)
+            """
+        )
         # Databases whose history table predates the VARCHAR(64) widening still
         # have a 32-char column, which is narrower than PRODUCT_VERSION and
         # makes every insert fail. The OBJECT_ID guard cannot fix that, so the

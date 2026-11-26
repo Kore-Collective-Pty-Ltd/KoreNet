@@ -20,7 +20,6 @@ DOCS_PORTAL = "https://docs.korenet.cloud"
 ALLOWED_ROOTS = {
     "artifacts": "06-Kore-Corpus/Artifacts",
     "evidence": "06-Kore-Corpus/Evidence",
-    "deliverables": "06-Kore-Corpus/Deliverables",
 }
 SIMPLE_UPLOAD_MAX = 4 * 1024 * 1024
 UPLOAD_CHUNK_SIZE = 8 * 1024 * 1024
@@ -44,13 +43,9 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-EXCLUDED_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv"}
-EXCLUDED_SUFFIXES = {".tmp", ".part", ".lock", ".pyc"}
-
-
 def tracked_generated_paths(root: Path) -> list[PurePosixPath]:
     result = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "-z", "--", *ALLOWED_ROOTS],
+        ["git", "-C", str(root), "ls-files", "-z", "--", "artifacts", "evidence"],
         check=True,
         capture_output=True,
     )
@@ -59,26 +54,6 @@ def tracked_generated_paths(root: Path) -> list[PurePosixPath]:
         for value in result.stdout.split(b"\0")
         if value
     )
-
-
-def all_generated_paths(root: Path) -> list[PurePosixPath]:
-    """Every file under the allowed roots, tracked or not (build outputs included)."""
-    resolved_root = root.resolve()
-    paths: list[PurePosixPath] = []
-    for tree in ALLOWED_ROOTS:
-        base = resolved_root / tree
-        if not base.is_dir():
-            continue
-        for path in sorted(base.rglob("*")):
-            if not path.is_file():
-                continue
-            rel = path.relative_to(resolved_root)
-            if any(part in EXCLUDED_DIRS for part in rel.parts):
-                continue
-            if path.suffix.lower() in EXCLUDED_SUFFIXES or path.name.startswith("."):
-                continue
-            paths.append(PurePosixPath(*rel.parts))
-    return paths
 
 
 def tracked_blob_bytes(root: Path, paths: Iterable[PurePosixPath]) -> int:
@@ -92,7 +67,8 @@ def tracked_blob_bytes(root: Path, paths: Iterable[PurePosixPath]) -> int:
             "-rl",
             "HEAD",
             "--",
-            *ALLOWED_ROOTS,
+            "artifacts",
+            "evidence",
         ],
         check=True,
         capture_output=True,
@@ -282,11 +258,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--generated-only", action="store_true", required=True)
-    parser.add_argument(
-        "--include-untracked",
-        action="store_true",
-        help="upload every file under the allowed roots, not only git-tracked ones",
-    )
     parser.add_argument("--receipt")
     parser.add_argument(
         "--root", default=str(Path(__file__).resolve().parent.parent)
@@ -294,19 +265,10 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
-    tracked_paths = (
-        all_generated_paths(root)
-        if args.include_untracked
-        else tracked_generated_paths(root)
-    )
+    tracked_paths = tracked_generated_paths(root)
     for relative_path in tracked_paths:
         destination_for(relative_path)
-    if args.include_untracked:
-        total_bytes = sum(
-            (root / Path(*p.parts)).stat().st_size for p in tracked_paths
-        )
-    else:
-        total_bytes = tracked_blob_bytes(root, tracked_paths)
+    total_bytes = tracked_blob_bytes(root, tracked_paths)
     correlation_id = str(uuid.uuid4())
     summary = {
         "eventType": "docs.sharepoint.migration.plan",
@@ -314,7 +276,6 @@ def main() -> int:
         "files": len(tracked_paths),
         "bytes": total_bytes,
         "sourceTrees": sorted(ALLOWED_ROOTS),
-        "includeUntracked": bool(args.include_untracked),
         "dryRun": args.dry_run,
     }
     print(json.dumps(summary, sort_keys=True))

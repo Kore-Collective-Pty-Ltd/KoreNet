@@ -32,7 +32,7 @@ export function signGraphEnvelope(envelope: unknown, secret: string | undefined,
   const compact = secret.replace(/\s/g, '');
   const base64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
   const key = compact.length > 0 && base64.test(compact) ? Buffer.from(compact, 'base64') : Buffer.from(secret, 'utf8');
-  if (key.length === 0) throw new Error('Graph LICK signing key is empty');
+  if (key.length < 32) throw new Error('Graph LICK signing key must contain at least 32 bytes');
   const body = canonicalizeEnvelope(envelope);
   return {
     body,

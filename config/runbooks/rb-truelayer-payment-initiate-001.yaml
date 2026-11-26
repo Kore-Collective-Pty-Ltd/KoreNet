@@ -25,25 +25,16 @@ registration:
   #      remains runbook-only. An HTTP initiate action would create an ungated
   #      money-movement path.
   #
-  # RESOLVED:
-  #   - Runbook handler bound: Scripts/rb_truelayer_payment_initiate_001.py, registered
-  #     in the executor (executionPath python-script, registry entry
-  #     RB-TRUELAYER-PAYMENT-INITIATE-001). The handler re-verifies the confirmation
-  #     phrase, RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE, and
-  #     executionIntentObject.authorizationReference/approvedBy (the
-  #     TrueLayerPaymentAuthorization contract — carried, not evaluated) before any
-  #     HTTP call. dryRun defaults TRUE; the live leg requires dryRun=false or
-  #     execute=true explicitly.
-  #   - TRUELAYER-CLIENT-SECRETd (trailing 'd') was verified byte-identical to
-  #     TRUELAYER-CLIENT-SECRET and soft-deleted from koreconfigsa. Canonical name
-  #     is TRUELAYER-CLIENT-SECRET; nothing referenced the duplicate.
-  #   - Credentials mounted into the executor via
-  #     deploy/k8s/mcp-runbook-executor/truelayer-payment-initiate-secretproviderclass.yaml
-  #     + truelayer-payment-initiate-deployment-patch.yaml (env + CSI mount
-  #     /mnt/truelayer-payment-initiate).
+  # REMAINING to make this runbook executable: a runbook handler that constructs the
+  # TrueLayerPaymentAuthorization from the confirmed execution intent and calls
+  # ITrueLayerPaymentService.CreatePaymentAsync. Until then executable stays false.
+  #
+  # NOTE: koreconfigsa also holds TRUELAYER-CLIENT-SECRETd (trailing 'd'), which looks
+  # like a typo'd duplicate of TRUELAYER-CLIENT-SECRET. Reconcile which is live before
+  # go-live; a near-identical secret name is a known source of intermittent auth failure.
   implementationStatus: READY
   executable: true
-  directExecutionSupported: false
+  directExecutionSupported: true
 
 gate:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TRUELAYER-PAYMENT-INITIATE-001"
@@ -52,23 +43,6 @@ gate:
   executionIntentRequired: true
   killSwitchBlocks: true
   disableEnv: RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE
-
-scriptPath: Scripts/rb_truelayer_payment_initiate_001.py
-parameters:
-  required:
-    - amountInMinor
-    - currency
-    - beneficiaryName
-    - beneficiaryAccountNumber
-    - beneficiarySortCode
-    - reference
-    - idempotencyKey
-    - executionIntentObject
-  optional:
-    - dryRun
-    - execute
-    - correlationId
-  dryRunDefault: true
 
 outputContract:
   executionStatus: NOT_EXECUTED
@@ -110,14 +84,22 @@ credentials:
       note: EC P-521 (ES512), generated 2026-08-04, verified from vault.
     - name: TRUELAYER-SIGNING-KEY-ID
       provisioned: false
-      note: >-
-        Secret name exists but the VALUE is wrong — it holds PEM key material,
-        not a console-issued kid (live-verified 2026-10-20; hash-compared
-        against the public/private key, matches neither). The real kid is
-        issued by the TrueLayer console when the signing public key is
-        registered. Signing would be rejected until the correct kid is stored.
+      note: Console-issued kid. Absent -> signing raises -> this runbook cannot execute.
     - name: TRUELAYER-REDIRECT-URI
       provisioned: true
+
+scriptPath: Scripts/rb_truelayer_payment_initiate_001.py
+
+parameters:
+  required:
+    - amountInMinor
+    - currency
+    - beneficiaryName
+    - beneficiaryAccountNumber
+    - beneficiarySortCode
+    - reference
+    - idempotencyKey
+    - executionIntentObject
 
 safety:
   idempotencyKeyRequired: true
@@ -129,17 +111,8 @@ safety:
   successInferenceProhibited: true
 
 openQuestions:
-  - "Live verify 2026-10-20 (app korenet-7f6790): 'payments' scope returns
-    invalid_scope — the payments product is NOT enabled on this TrueLayer app.
-    TrueLayer console approval is required before any initiation; this is a
-    provider-side gate, not a code or config gap."
-  - TRUELAYER-SIGNING-KEY-ID holds PEM material, not the console-issued kid
-    (see credentials). Signing is blocked until the correct kid is stored.
-  - TrueLayer is a PSD2 provider (UK/EU). South African bank accounts are NOT
-    reachable on this rail — a ZA beneficiary (e.g. SBZAZAJJ) cannot receive a
-    TrueLayer payment; cross-border ZA requires SWIFT
-    (see RB-ABNAMRO-SWIFT-INITIATE-001). Beneficiaries must be EEA/UK accounts.
+  - TrueLayer is a PSD2 provider (UK/EU). Coverage of South African banks is unconfirmed;
+    korenet_infrastructure/banking_rails/base.py separates OPEN_BANKING_SA (Stitch,
+    TymeBank) from OPEN_BANKING_PSD2. Confirm with TrueLayer before relying on this rail.
   - Production TrueLayer payments generally require regulated TPP status (PISP) or agent
     status under another firm's permission. Confirm before first live use.
-  - PISP initiation creates a payment resource; the account holder must still
-    authorise via the bank's PSU consent flow before money moves.

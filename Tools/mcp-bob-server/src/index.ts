@@ -178,7 +178,7 @@ const hubBackings: Record<string, { type: 'MCP_HUB' | 'OPENAPI'; server: string;
   'pipeline.queryfleet': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['queryFleet'], access: 'READ' },
   'pipeline.getagentstatus': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['getAgentStatus'], access: 'READ' },
   'pipeline.routetoagent': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['routeToAgent'], access: 'GATED_WRITE' },
-  'pipeline.fabric-proxy-mcp': { type: 'MCP_HUB', server: 'fabric-proxy-mcp', tools: ['fabric_query', 'fabric_execute', 'fabric_confirmRoute', 'fabric_sqlExecute'], access: 'MIXED' },
+  'pipeline.fabric-proxy-mcp': { type: 'MCP_HUB', server: 'fabric-proxy-mcp', tools: ['fabric_query', 'fabric_execute', 'fabric_confirmRoute', 'fabric_postgresExecute'], access: 'MIXED' },
   'pipeline.runbook-executor': { type: 'MCP_HUB', server: 'runbook-mcp', tools: ['runbooks_listRegistered', 'runbooks_execute'], access: 'MIXED' },
   'pipeline.eventbus': { type: 'MCP_HUB', server: 'eventbus-mcp', tools: ['eventbus_peek', 'eventbus_receive', 'eventbus_complete', 'eventbus_abandon', 'eventbus_deadletter', 'eventbus_publish'], access: 'MIXED' },
   'pipeline.receipt-audit-correlation-tracking-tools': { type: 'MCP_HUB', server: 'verification-mcp', tools: ['verify_getReceipt', 'verify_run'], access: 'READ' },

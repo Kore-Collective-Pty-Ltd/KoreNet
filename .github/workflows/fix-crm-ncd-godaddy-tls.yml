@@ -33,6 +33,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: azure/login@v2
         with:
@@ -90,7 +95,7 @@ jobs:
           fi
           issuer="$(openssl x509 -in tls.crt -noout -issuer)"
           echo "Leaf issuer: $issuer"
-          echo "$issuer" | grep -qi 'Go Daddy' || { echo "ERROR: not a GoDaddy cert"; exit 1; }
+          echo "$issuer" | grep -Eqi 'Go ?Daddy' || { echo "ERROR: not a GoDaddy cert"; exit 1; }
           echo "$issuer" | grep -qi 'Kore Collective' && { echo "ERROR: private CA cert"; exit 1; }
           cert_mod="$(openssl x509 -in tls.crt -noout -modulus | openssl md5 | awk '{print $2}')"
           key_mod="$(openssl rsa -in tls.key -noout -modulus | openssl md5 | awk '{print $2}')"
@@ -136,6 +141,6 @@ jobs:
             issuer="$(echo | openssl s_client -connect "${h}.korenet.cloud:443" -servername "${h}.korenet.cloud" 2>/dev/null \
               | openssl x509 -noout -issuer 2>/dev/null || true)"
             echo "$issuer"
-            echo "$issuer" | grep -qi 'Go Daddy' || { echo "FAIL: ${h} not GoDaddy"; exit 1; }
+            echo "$issuer" | grep -Eqi 'Go ?Daddy' || { echo "FAIL: ${h} not GoDaddy"; exit 1; }
           done
           echo "All hosts present GoDaddy chain — browser ERR_CERT_AUTHORITY_INVALID should be resolved."

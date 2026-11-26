@@ -57,9 +57,3 @@ rollback:
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_omegafinal_product_fabric_deploy_001.py
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

@@ -6,8 +6,8 @@ using Sentinel.Module.Services;
 using Sentinel.Module.Services.Parsers;
 using Sentinel.Module.Workers;
 using KoreNet.Common.Extensions;
-using KoreNet.Common.Persistence;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure Kestrel for HTTP/2 (gRPC)
@@ -57,18 +57,17 @@ builder.Services.AddApplicationInsightsTelemetry();
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
-// Add DbContext - Always use Azure PostgreSQL
+// Add DbContext - Always use Azure SQL
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb.");
+    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or KORENET_SQL_CONNECTION_STRING.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
+    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
     {
-        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
-        sqlOptions.EnableRetryOnFailure(3);
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
+        npgsqlOptions.EnableRetryOnFailure(3);
     }));
 
 // Register services

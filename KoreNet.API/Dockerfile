@@ -55,20 +55,12 @@ RUN find /src -mindepth 2 -name "appsettings.json" ! -path "*/KoreNet.API/*" -de
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
-ARG SOURCE_SHA
-LABEL org.opencontainers.image.revision="${SOURCE_SHA}"
-ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY --from=build /src/assets/branding/korenation_branding_full_transparent.png /app/wwwroot/branding/omega_full.png
 COPY --from=build /src/config /app/config
 RUN rm -rf /app/MSTeamsNotification.Module && mkdir -p /app/MSTeamsNotification.Module
 COPY --from=build /src/MSTeamsNotification.Module/TeamsAgentManifests/ /app/MSTeamsNotification.Module/TeamsAgentManifests/
-# Writable artifact dirs — services generate PDFs/packs under AppContext.BaseDirectory,
-# which is root-owned after COPY; pre-create them owned by the runtime uid.
-RUN mkdir -p /app/escrow_packs /app/payment_confirmations /app/bond_certificates \
-    /app/nostro_documents /app/docs /app/guides /app/playbooks /app/portal \
-    /app/registries /app/krpt && chown -R 10001:0 /app
 # Drop to non-root user before process starts
 USER 10001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \

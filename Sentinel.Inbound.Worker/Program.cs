@@ -2,38 +2,68 @@ using Microsoft.EntityFrameworkCore;
 using Sentinel.Inbound.Module.Data;
 using Sentinel.Inbound.Module.Extensions;
 using Sentinel.Inbound.Worker;
-using KoreNet.Common.Persistence;
 
+using KoreNet.Common.Persistence;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddApplicationInsightsTelemetryWorkerService();
 
 builder.Services.AddSentinelInboundServices(builder.Configuration);
 
-// Try multiple connection string sources
-var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
-    ?? builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? builder.Configuration["ConnectionString"]
-    ?? builder.Configuration["SqlConnectionString"];
-
-connectionString ??= KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb");
-if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] Database connection string is required for Sentinel Inbound Worker (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb for SQL Server).");
+var sqlConnectionString = KoreDb.ResolveConnectionString(builder.Configuration, "SentinelInboundDb")
+    ?? throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required for Sentinel Inbound Worker.");
 
 builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
+{
+    options.UseKoreDb(sqlConnectionString, builder.Configuration, "SentinelInboundDb", sqlserver: npgsqlOptions =>
     {
-        sqlOptions.EnableRetryOnFailure(
+        npgsqlOptions.EnableRetryOnFailure(
             maxRetryCount: 5,
             maxRetryDelay: TimeSpan.FromSeconds(30),
             errorNumbersToAdd: null);
-        sqlOptions.CommandTimeout(60);
-    }));
+        npgsqlOptions.CommandTimeout(60);
+    });
+
+    // The Npgsql store-type annotations remapped by KoreDb's
+    // PgLegacyTypeMapModelCustomizer make EF report PendingModelChangesWarning;
+    // SqlServerBaseline is the authoritative schema, so suppress the noise.
+    options.ConfigureWarnings(w => w.Ignore(
+        Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+});
 
 builder.Services.AddHostedService<SentinelInboundWorker>();
 builder.Services.AddHostedService<SlaMonitorWorker>();
 builder.Services.AddHostedService<NarrativeMonitorWorker>();
 
 var host = builder.Build();
+
+// Apply EF Core migrations at startup so the sentinel_inbound_* tables exist.
+// Mirrors Watchdog.Module: try MigrateAsync (via the module ensure, which
+// baselines pre-SqlServer migrations first), fall back to EnsureCreatedAsync,
+// and never let a schema failure kill the worker — runtime queries will surface it.
+using (var scope = host.Services.CreateScope())
+{
+    var sp = scope.ServiceProvider;
+    var logger = sp.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("Sentinel.Inbound.DbMigrate");
+    try
+    {
+        await sp.EnsureSentinelInboundDatabaseAsync();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Sentinel Inbound MigrateAsync failed; attempting EnsureCreatedAsync fallback.");
+        try
+        {
+            var dbContext = sp.GetRequiredService<SentinelInboundDbContext>();
+            await dbContext.Database.EnsureCreatedAsync();
+        }
+        catch (Exception createEx)
+        {
+            logger.LogError(createEx, "Sentinel Inbound database ensure failed; workers will error until schema exists.");
+        }
+    }
+}
+
 host.Run();
 // Trigger deployment workflow - 2026-01-08T22:48:46Z

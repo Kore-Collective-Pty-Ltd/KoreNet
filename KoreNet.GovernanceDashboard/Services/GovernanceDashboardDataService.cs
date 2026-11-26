@@ -1,12 +1,11 @@
 using Microsoft.Extensions.Logging;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
 
 namespace KoreNet.GovernanceDashboard.Services;
 
 /// <summary>
 /// Data service for the governance dashboard.
-/// Reads from PostgreSQL governance_audit_records for real-time decision stream,
+/// Reads from SQL Server fabric.governance_audit_records for real-time decision stream,
 /// statistics, and system health indicators.
 /// </summary>
 public sealed class GovernanceDashboardDataService
@@ -28,22 +27,19 @@ public sealed class GovernanceDashboardDataService
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
-            {
-                return records;
-            }
 
             const string sql = """
                 SELECT evaluation_id, transaction_id, correlation_id, operation_type,
                        decision, allowed, reason_code, severity, currency, amount,
                        evaluation_duration_ms, is_revalidation, evaluated_at_utc
-                FROM governance_audit_records
+                FROM fabric.governance_audit_records
                 ORDER BY evaluated_at_utc DESC
-                LIMIT @Count
+                OFFSET 0 ROWS FETCH NEXT @Count ROWS ONLY
                 """;
 
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            cmd.AddParam("@Count", count);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.AddParam("Count", count);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
@@ -82,20 +78,17 @@ public sealed class GovernanceDashboardDataService
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
-            {
-                return stats;
-            }
 
             const string sql = """
                 SELECT decision, COUNT(*) as count,
                        AVG(evaluation_duration_ms) as avg_duration
-                FROM governance_audit_records
+                FROM fabric.governance_audit_records
                 WHERE evaluated_at_utc > DATEADD(hour, -24, SYSUTCDATETIME())
                 GROUP BY decision
                 """;
 
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -125,42 +118,41 @@ public sealed class GovernanceDashboardDataService
         {
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
-            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
-            {
-                health.IsHealthy = false;
-                return health;
-            }
 
             // Check for recent KillSwitch triggers
             const string killSwitchSql = """
-                SELECT COUNT(*) FROM governance_audit_records
+                SELECT COUNT(*) FROM fabric.governance_audit_records
                 WHERE decision = 5 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var ksCmd = conn.Command(KoreDb.Sql(killSwitchSql, null, null));
+            await using var ksCmd = conn.CreateCommand();
+            ksCmd.CommandText = killSwitchSql;
             health.RecentKillSwitchCount = (long)(await ksCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Check for recent rejects
             const string rejectSql = """
-                SELECT COUNT(*) FROM governance_audit_records
+                SELECT COUNT(*) FROM fabric.governance_audit_records
                 WHERE decision = 3 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var rjCmd = conn.Command(KoreDb.Sql(rejectSql, null, null));
+            await using var rjCmd = conn.CreateCommand();
+            rjCmd.CommandText = rejectSql;
             health.RecentRejectCount = (long)(await rjCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Check for recent escalations
             const string escalateSql = """
-                SELECT COUNT(*) FROM governance_audit_records
+                SELECT COUNT(*) FROM fabric.governance_audit_records
                 WHERE decision = 4 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var esCmd = conn.Command(KoreDb.Sql(escalateSql, null, null));
+            await using var esCmd = conn.CreateCommand();
+            esCmd.CommandText = escalateSql;
             health.RecentEscalationCount = (long)(await esCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Average governance latency (last hour)
             const string latencySql = """
-                SELECT AVG(evaluation_duration_ms) FROM governance_audit_records
+                SELECT AVG(evaluation_duration_ms) FROM fabric.governance_audit_records
                 WHERE evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var latCmd = conn.Command(KoreDb.Sql(latencySql, null, null));
+            await using var latCmd = conn.CreateCommand();
+            latCmd.CommandText = latencySql;
             var latResult = await latCmd.ExecuteScalarAsync(ct);
             health.AverageLatencyMs = latResult is DBNull or null ? 0 : Convert.ToDouble(latResult);
 

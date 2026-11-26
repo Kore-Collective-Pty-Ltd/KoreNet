@@ -48,7 +48,7 @@ KoreCardOrchestrator.Module/Data/DbCardOrchestrationService.cs::TopUpCardAsync#0
 KoreCardOrchestrator.Module/Services/PairedCardProductionOrchestrator.cs::ExecuteCardLoadAsync#0
 KoreCardOrchestrator.Module/Services/PairedCardProductionOrchestrator.cs::ExecutePairingOperationsAsync#0
 KoreNation.Genesis.Module/Services/EfSatoshiSettlementStore.cs::UpsertAsync#0
-KoreNet.API/Controllers/CoreLedgerDepositController.cs::CreateDeposit#0
+KoreNet.API/Services/CoreLedger/CoreLedgerDepositService.cs::CreateAsync#0
 KoreNet.API/Controllers/GfoForcedOperationsController.cs::ForcedKipResync#0
 KoreNet.API/Controllers/GfoForcedOperationsController.cs::ForcedSettle#0
 KoreNet.API/Controllers/GuardController.cs::BlockTransaction#0

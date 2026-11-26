@@ -41,14 +41,14 @@ jobs:
   test:
     name: Test Suite
     needs: governance-gate
-    # ubuntu-latest-labeled runners in this estate are self-hosted machines
-    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
-    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
-    # .github/runner-posture-exemptions.yml.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
 
       - uses: actions/setup-python@v5
@@ -71,7 +71,7 @@ jobs:
           # declared in no requirements file. The self-hosted runners had them
           # installed ambiently, so collection only broke once CI moved to clean
           # ephemeral hosted runners.
-          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl
+          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1
 
       - name: Run tests
         shell: bash
@@ -88,7 +88,7 @@ jobs:
           # fatal. Exit status is appended because it distinguishes a run that
           # finished with failures (1) from one killed by the timeout (124).
           set +e
-          timeout 75m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
@@ -107,24 +107,25 @@ jobs:
   build:
     name: Build Container Image
     needs: test
-    # ubuntu-latest-labeled runners in this estate are self-hosted machines
-    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
-    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
-    # .github/runner-posture-exemptions.yml.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     outputs:
       image_tag: ${{ steps.tag.outputs.tag }}
 
     steps:
-      - name: Free disk space
+      # az acr build tars the whole (~9 GB) context; the stock runner runs out of disk.
+      - name: Free runner disk
+        shell: bash
         run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
 
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Compute image tag
         id: tag
@@ -163,15 +164,16 @@ jobs:
     # deploy on every push to main always failed. Gate it so push-to-main just
     # builds + pushes the image; use workflow_dispatch to exercise this path.
     if: github.event_name == 'workflow_dispatch'
-    # ubuntu-latest-labeled runners in this estate are self-hosted machines
-    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
-    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
-    # .github/runner-posture-exemptions.yml.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'staging' }}
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Azure Login
         uses: azure/login@v2
@@ -186,7 +188,7 @@ jobs:
           template: deploy/korenet-api/azure-deploy.json
           parameters: >-
             containerImage=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
-            sqlAdminPassword=${{ secrets.SQL_ADMIN_PASSWORD }}
+            pgAdminPassword=${{ secrets.PG_ADMIN_PASSWORD }}
             jwtSecret=${{ secrets.KORENET_JWT_SECRET }}
             adminPassword=${{ secrets.KORENET_ADMIN_PASSWORD }}
             fxApiKey=${{ secrets.KORENET_FX_API_KEY }}

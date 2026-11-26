@@ -9,98 +9,98 @@ sovereign_fiat:
     central_bank: "Federal Reserve"
     swift_code: FEDWUS33
     settlement_rails: ["FEDWIRE", "ACH", "RTP", "SWIFT"]
-    
+
   - currency: EUR
     name: "Euro"
     country: EU
     central_bank: "European Central Bank"
     swift_code: ECBFDEFF
     settlement_rails: ["TARGET2", "SEPA", "SWIFT"]
-    
+
   - currency: GBP
     name: "British Pound Sterling"
     country: GB
     central_bank: "Bank of England"
     swift_code: BKENGB2L
     settlement_rails: ["CHAPS", "BACS", "FPS", "SWIFT"]
-    
+
   - currency: JPY
     name: "Japanese Yen"
     country: JP
     central_bank: "Bank of Japan"
     swift_code: BOJPJPJT
     settlement_rails: ["BOJ-NET", "ZENGIN", "SWIFT"]
-    
+
   - currency: CNY
     name: "Chinese Yuan"
     country: CN
     central_bank: "People's Bank of China"
     swift_code: PBOCCNBJ
     settlement_rails: ["CIPS", "CNAPS", "SWIFT"]
-    
+
   - currency: CHF
     name: "Swiss Franc"
     country: CH
     central_bank: "Swiss National Bank"
     swift_code: SNBZCHZZ
     settlement_rails: ["SIC", "SWIFT"]
-    
+
   - currency: CAD
     name: "Canadian Dollar"
     country: CA
     central_bank: "Bank of Canada"
     swift_code: BOFCCAT2
     settlement_rails: ["LVTS", "ACSS", "SWIFT"]
-    
+
   - currency: AUD
     name: "Australian Dollar"
     country: AU
     central_bank: "Reserve Bank of Australia"
     swift_code: RBAAGB2L
     settlement_rails: ["RITS", "NPP", "SWIFT"]
-    
+
   - currency: ZAR
     name: "South African Rand"
     country: ZA
     central_bank: "South African Reserve Bank"
     swift_code: SARBZAJJ
     settlement_rails: ["SAMOS", "RTC", "SWIFT"]
-    
+
   - currency: INR
     name: "Indian Rupee"
     country: IN
     central_bank: "Reserve Bank of India"
     swift_code: RBININBB
     settlement_rails: ["RTGS", "NEFT", "IMPS", "UPI", "SWIFT"]
-    
+
   - currency: BRL
     name: "Brazilian Real"
     country: BR
     central_bank: "Central Bank of Brazil"
     swift_code: BCBRBRRJ
     settlement_rails: ["STR", "PIX", "SWIFT"]
-    
+
   - currency: RUB
     name: "Russian Ruble"
     country: RU
     central_bank: "Central Bank of Russia"
     swift_code: CBRURUMM
     settlement_rails: ["BESP", "SWIFT"]
-    
+
   - currency: KRW
     name: "South Korean Won"
     country: KR
     central_bank: "Bank of Korea"
     swift_code: KOEXKRSE
     settlement_rails: ["BOK-Wire+", "SWIFT"]
-    
+
   - currency: MXN
     name: "Mexican Peso"
     country: MX
     central_bank: "Bank of Mexico"
     swift_code: BDMXMXMM
     settlement_rails: ["SPEI", "SWIFT"]
-    
+
   - currency: SGD
     name: "Singapore Dollar"
     country: SG
@@ -115,63 +115,63 @@ cbdcs:
     central_bank: "Federal Reserve"
     status: "pilot"
     protocol: "DLT"
-    
+
   - name: "Digital Euro"
     currency: EUR
     country: EU
     central_bank: "European Central Bank"
     status: "development"
     protocol: "DLT"
-    
+
   - name: "e-CNY (Digital Yuan)"
     currency: CNY
     country: CN
     central_bank: "People's Bank of China"
     status: "production"
     protocol: "centralized"
-    
+
   - name: "Digital Pound"
     currency: GBP
     country: GB
     central_bank: "Bank of England"
     status: "consultation"
     protocol: "DLT"
-    
+
   - name: "Digital Yen"
     currency: JPY
     country: JP
     central_bank: "Bank of Japan"
     status: "pilot"
     protocol: "DLT"
-    
+
   - name: "e-Rupee"
     currency: INR
     country: IN
     central_bank: "Reserve Bank of India"
     status: "pilot"
     protocol: "DLT"
-    
+
   - name: "Sand Dollar"
     currency: BSD
     country: BS
     central_bank: "Central Bank of The Bahamas"
     status: "production"
     protocol: "blockchain"
-    
+
   - name: "DCash"
     currency: XCD
     country: ECCU
     central_bank: "Eastern Caribbean Central Bank"
     status: "production"
     protocol: "blockchain"
-    
+
   - name: "eNaira"
     currency: NGN
     country: NG
     central_bank: "Central Bank of Nigeria"
     status: "production"
     protocol: "blockchain"
-    
+
   - name: "JAM-DEX"
     currency: JMD
     country: JM
@@ -185,19 +185,19 @@ vale_bridge_banks:
     country: US
     role: "liquidity_provider"
     currencies: ["USD", "EUR", "GBP", "JPY", "CHF"]
-    
+
   - name: "Capitec Bank"
     swift_code: CABLZAJJ
     country: ZA
     role: "liquidity_provider"
     currencies: ["ZAR", "USD", "EUR"]
-    
+
   - name: "JP Morgan Chase"
     swift_code: CHASUS33
     country: US
     role: "liquidity_provider"
     currencies: ["USD", "EUR", "GBP", "JPY", "CAD", "AUD"]
-    
+
   - name: "Bank of China"
     swift_code: BKCHCNBJ
     country: CN
@@ -208,12 +208,12 @@ ledger_transitions:
   on_ledger:
     - type: "fiat_to_crypto"
       supported_fiats: ["USD", "EUR", "GBP", "JPY", "CNY", "CHF", "CAD", "AUD", "ZAR", "INR", "BRL", "RUB", "KRW", "MXN", "SGD"]
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
       settlement_time: "T+0"
-      
+
   off_ledger:
     - type: "crypto_to_fiat"
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
       supported_fiats: ["USD", "EUR", "GBP", "JPY", "CNY", "CHF", "CAD", "AUD", "ZAR", "INR", "BRL", "RUB", "KRW", "MXN", "SGD"]
       settlement_time: "T+0"
 
@@ -222,40 +222,40 @@ fiat_ramps:
     - name: "KoreNet_Vale_Bridge"
       type: "proprietary"
       supported_fiats: "all_sovereign_fiat"
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
       fees: "0.1%"
-      
+
     - name: "SWIFT_Gateway"
       type: "traditional"
       supported_fiats: "all_sovereign_fiat"
       settlement_rails: ["MT103", "MT202", "pacs.008"]
-      
+
     - name: "ISO20022_Gateway"
       type: "modern"
       supported_fiats: "all_sovereign_fiat"
       message_types: ["pacs.008", "pacs.009", "pain.001"]
-      
+
     - name: "CBDC_Gateway"
       type: "digital_currency"
       supported_cbdcs: "all_cbdcs"
-      supported_cryptos: "all_109_mainnets"
+      supported_cryptos: "all_110_mainnets"
 
 liquidity_pools:
   - name: "USD_Omniversal_Pool"
     base_currency: USD
-    supported_chains: "all_109_mainnets"
+    supported_chains: "all_110_mainnets"
     total_liquidity: "10000000000"  # $10B
     rebalance_threshold: "0.2"
-    
+
   - name: "EUR_Omniversal_Pool"
     base_currency: EUR
-    supported_chains: "all_109_mainnets"
+    supported_chains: "all_110_mainnets"
     total_liquidity: "5000000000"  # €5B
     rebalance_threshold: "0.2"
-    
+
   - name: "Multi_Fiat_Pool"
     base_currencies: ["GBP", "JPY", "CNY", "CHF", "CAD", "AUD", "ZAR"]
-    supported_chains: "all_109_mainnets"
+    supported_chains: "all_110_mainnets"
     total_liquidity: "3000000000"  # $3B equivalent
     rebalance_threshold: "0.25"
 
@@ -263,19 +263,19 @@ universal_integration:
   universal_bridge:
     endpoint: "http://omniversal-bridge:8082"
     protocol: "grpc"
-    
+
   universal_oracle:
     endpoint: "http://universal-oracle:8084"
     protocol: "http"
-    
+
   universal_router:
     endpoint: "http://universal-router:8087"
     protocol: "grpc"
-    
+
   universal_ledger:
     endpoint: "http://universal-ledger:8088"
     protocol: "grpc"
-    
+
   universal_validator:
     endpoint: "http://universal-validator:8332"
     protocol: "rpc"
@@ -296,23 +296,23 @@ performance:
   worker_threads: 64
   cache_ttl: 300
   settlement_timeout: 300
-  
+
 state:
   redis:
     host: "korenet-redis.redis.cache.windows.net"
     port: 6380
     db: 3
-    
+
   postgresql:
     host: "korenet-sql-san-prod.database.windows.net"
     port: 1433
     database: "vale_liquidity"
-    
+
 monitoring:
   metrics_port: 9094
   health_check_interval: 30
   alert_on_failure: true
-  
+
 compliance:
   fatf_travel_rule: true
   kyc_verification: true
@@ -320,36 +320,36 @@ compliance:
   sanctions_check: true
   transaction_monitoring: true
   regulatory_reporting: true
-  
+
 settlement_rails:
   swift:
     enabled: true
     message_types: ["MT103", "MT202", "MT199"]
-    
+
   iso20022:
     enabled: true
     message_types: ["pacs.008", "pacs.009", "pain.001", "camt.056"]
-    
+
   fedwire:
     enabled: true
     country: US
-    
+
   sepa:
     enabled: true
     country: EU
-    
+
   chaps:
     enabled: true
     country: GB
-    
+
   rtgs:
     enabled: true
     countries: ["IN", "ZA", "AU"]
-    
+
   rtp:
     enabled: true
     countries: ["US", "SG"]
-    
+
   pix:
     enabled: true
     country: BR

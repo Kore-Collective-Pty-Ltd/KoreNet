@@ -14,7 +14,7 @@ HMAC secret `JWT-SECRET-KEY` in Key Vault `koreconfigsa`. The control-plane Conf
 **Non-negotiables enforced in every design below:** Benjii Prime is the orchestrator; discovery via
 `queryFleet`; delegation via `routeToAgent`; `getAgentStatus` **before** `routeToAgent`; `correlationId`
 on every request/response and `causationId` when caused; all failures publish an error event
-(fail-closed); reads via `sql-mcp` only; writes via `fabric-proxy-mcp` only, LICK-signed;
+(fail-closed); reads via `postgres-mcp` only; writes via `fabric-proxy-mcp` only, LICK-signed;
 event-driven flows; JWT on all APIs/MCP/Graph; LICK (HMAC-SHA256) on all state changes; Graph for
 outbound Teams; Teams bot endpoint inbound; EventBus (Service Bus) is the backbone; Event Grid for
 domain events; Event Hub for telemetry; GitHub Actions on self-hosted runners; VectorMesh unified
@@ -904,7 +904,7 @@ Each item lists the 17 required fields compactly. "Emits/Consumes" reference `Ev
 - Risks: permanent exemption drift → hard expiry + alert.
 
 **47. MCP client SDK (postgres + fabric)** — *Status: IMPL* (`src/infrastructure/mcpClients.ts`)
-- Why: typed, correlated clients — reads via sql-mcp, writes via fabric-proxy-mcp only.
+- Why: typed, correlated clients — reads via postgres-mcp, writes via fabric-proxy-mcp only.
 - Business impact: enforces the read/write boundary.
 - Technical objective: `McpReadPort`/`FabricWritePort` impls with JWT + correlation headers.
 - Gap solved: direct DB access.
@@ -989,7 +989,7 @@ Each item lists the 17 required fields compactly. "Emits/Consumes" reference `Ev
 └──────────────────────────────────────────────────────────────────────┘
         │ reads (SELECT)             │ writes (signed)         │ outbound
         ▼                            ▼                         ▼
-   sql-mcp                 fabric-proxy-mcp          Microsoft Graph
+   postgres-mcp                 fabric-proxy-mcp          Microsoft Graph
         │                            │                         │
         ▼                            ▼                         ▼
    PostgreSQL (RO)          Fabric write plane           Teams channels
@@ -1539,7 +1539,7 @@ export class HumanOverrideService {
   fail-closed on every governance gate (auth/seal/authority/policy/staleness/idempotency).
 - **Contract**: envelope ↔ schema registry parity (`EventTypes` all have Zod schemas); MCP request/
   response shapes; Graph card shape; command schemas.
-- **Integration**: real Service Bus emulator, sql-mcp, fabric-proxy-mcp, Graph (test tenant), KV.
+- **Integration**: real Service Bus emulator, postgres-mcp, fabric-proxy-mcp, Graph (test tenant), KV.
 - **E2E**: HTTP command → router → route → agent (sim) → completed; approval flow via Graph card.
 - **Replay/resilience**: DLQ replay idempotency; retry/backoff; breaker trip/reset.
 - **Chaos/fault injection**: `FleetSimulationHarness` fault modes drive routing/failover/breaker;

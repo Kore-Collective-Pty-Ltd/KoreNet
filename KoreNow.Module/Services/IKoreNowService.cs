@@ -53,9 +53,7 @@ public interface IKoreNowService
 public record InstantPaymentRequest(string FromWalletId, string ToWalletId, decimal Amount, string Currency, string? Reference = null, string? Memo = null);
 public record RealTimeTransferRequest(string FromWalletId, string ToAccount, string ToBankCode, decimal Amount, string Currency, string BeneficiaryName, string? Reference = null);
 public record PaymentResult(bool Success, string? PaymentId, string? TransactionRef, decimal? Fee, DateTime Timestamp, string? ErrorMessage);
-public record PaymentStatus(string PaymentId, string Status, decimal? Amount, string? Currency, DateTime? InitiatedAt, DateTime? CompletedAt, string? FailureReason,
-    string? SettlementFinal = null, string? BankReceived = null, string? BankAccepted = null,
-    System.Text.Json.JsonElement? Evidence = null, string? CorrelationId = null);
+public record PaymentStatus(string PaymentId, string Status, decimal Amount, string Currency, DateTime InitiatedAt, DateTime? CompletedAt, string? FailureReason);
 public record PaymentInfo(string PaymentId, string FromWalletId, string ToWalletId, decimal Amount, string Currency, string Status, DateTime Timestamp);
 
 // Settlement Types
