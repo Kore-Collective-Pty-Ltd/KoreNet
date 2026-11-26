@@ -29,12 +29,17 @@ public static class FabricCryptoRelayEndpoints
     {
         // Cast to Delegate so the returned IResult is written to the response; the RequestDelegate
         // overload discards it and every call would return an empty 200.
-        app.MapPost("/api/bitcoin/send", (Delegate)SendBitcoinAsync);
-        app.MapPost("/api/ethereum/send", (Delegate)SendEthereumAsync);
-        app.MapPost("/api/stablecoin/usdt/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDT")));
-        app.MapPost("/api/stablecoin/usdc/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDC")));
-        app.MapGet("/api/blockchain/withdrawal-status/{txId}", GetWithdrawalStatusAsync);
-        app.MapGet("/api/blockchain/readiness", (Delegate)GetRelayReadinessAsync);
+        // State-changing relay endpoints require an authenticated KoreNet JWT.
+        // Explicit RequireAuthorization keeps them protected even when no
+        // deny-by-default authorization FallbackPolicy is configured.
+        app.MapPost("/api/bitcoin/send", (Delegate)SendBitcoinAsync).RequireAuthorization();
+        app.MapPost("/api/ethereum/send", (Delegate)SendEthereumAsync).RequireAuthorization();
+        app.MapPost("/api/stablecoin/usdt/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDT"))).RequireAuthorization();
+        app.MapPost("/api/stablecoin/usdc/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDC"))).RequireAuthorization();
+        app.MapGet("/api/blockchain/withdrawal-status/{txId}", (Delegate)GetWithdrawalStatusAsync).RequireAuthorization();
+        // Read-only readiness probe consumed by cluster health checks
+        // (KoreNet.API CryptoWithdrawalReadinessService sends no credentials).
+        app.MapGet("/api/blockchain/readiness", (Delegate)GetRelayReadinessAsync).AllowAnonymous();
         return app;
     }
 
