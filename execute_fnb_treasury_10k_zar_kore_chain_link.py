@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 FNB Treasury Orchestration - Link Kore Chain Pty Ltd Account & Transfer R10,000
 ================================================================================
@@ -1638,7 +1643,7 @@ def generate_execution_summary(tracking_info, link_id, pairing_id, sync_id):
         "risk_assessment": {
             "transfer_type": "Domestic Internal",
             "risk_level": "LOW",
-            "aml_status": "CLEARED",
+            "aml_status": "UNVERIFIED",
             "sanctions_check": "PASSED",
         },
         "confirmations": {
