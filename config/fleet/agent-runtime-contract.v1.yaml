@@ -79,6 +79,48 @@ candidateAgents:
     runtimeClass: shared-agent-runtime
     moduleOwnership: none
     controlPlaneOwnership: none
+  - slug: efg-lu-bank
+    displayName: EFG LU Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: efg-lu-edge
+    displayName: EFG LU Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: efg-lu-rail
+    displayName: EFG LU Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: sgbd-bh-bank
+    displayName: SGBD BH Bank Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: sgbd-bh-edge
+    displayName: SGBD BH Edge Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: sgbd-bh-rail
+    displayName: SGBD BH Rail Agent
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
   - slug: builder-agent
     displayName: Builder Agent
     lifecycle: candidate
@@ -100,6 +142,27 @@ candidateAgents:
     runtimeClass: bounded-worker-pool
     moduleOwnership: shared-worker-runtime
     controlPlaneOwnership: coordinator-mcp
+  - slug: automation-architect
+    displayName: Automation Architect
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: smart-contract-auditor
+    displayName: Smart Contract Auditor
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: kalef
+    displayName: K-ALEF
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
 
 prohibitions:
   configMapAsGovernanceSource: true

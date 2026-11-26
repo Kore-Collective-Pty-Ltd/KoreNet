@@ -3,6 +3,11 @@
 
 replicaCount: 1
 
+## StatefulSet node — set node.enabled=false for watcher-only mode
+## (the real node runs as the standalone korebtc-node helm release).
+node:
+  enabled: true
+
 image:
   repository: korenetsacr.azurecr.io/korebtc-node
   tag: "77.7.7"
@@ -34,12 +39,10 @@ federation:
   threshold: 2
   totalKeys: 3
   ## K8s secret name that contains KOREBTC_FEDERATION_PUBKEYS (newline-separated hex pubkeys)
-  pubkeysSecret: "korebtc-federation"
+  pubkeysSecret: "kbtcnode-federation"
   pubkeysKey: "KOREBTC_FEDERATION_PUBKEYS"
   ## Set to "true" to skip live signing round (cold-start mode only)
   skipChallenge: "false"
-  ## Init-container image for federation-check.py (needs python3 stdlib only)
-  checkImage: "python:3.12-slim"
 
 ## Ports: signet RPC=38332, signet P2P=38333
 ## mainnet RPC=8332, mainnet P2P=8333
@@ -108,17 +111,16 @@ namespaceOverride: "korebtc"
 config:
   enabled: false
 
-## KoreBTC finality watcher — enabled by the umbrella (values-prod watcher-only mode).
-## Defaults keep the watcher on the same korebtc-node image when the umbrella
-## does not supply watcher.image explicitly.
+# Guard defaults restored — templates reference these keys; disabled by default.
 watcher:
   enabled: false
-  replicas: 1
   image:
-    repository: korenetsacr.azurecr.io/korebtc-node
+    repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
   rpcHost: ""
+  httpPort: 8080
+  replicas: 1
   pollSeconds: 30
-  httpPort: 8008
   federationAddress: ""
+  resources: {}

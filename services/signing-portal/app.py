@@ -47,15 +47,15 @@ _shared = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _shared not in sys.path:
     sys.path.insert(0, _shared)
 
-from korenet_auth import register_auth  # noqa: E402
-
+import signing_mcp  # noqa: E402
 from signing_store import (  # noqa: E402
     EnvelopeStore,
     StoreError,
     payload_digest,
     signature_digest,
 )
-import signing_mcp  # noqa: E402
+
+from korenet_auth import register_auth  # noqa: E402
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -86,9 +86,9 @@ except Exception:
 try:
     from korenet_observability import KoreObservability  # noqa: E402
 
-    KoreObservability(
-        service_name="signing-portal", service_version="7.7.7"
-    ).init_app(app)
+    KoreObservability(service_name="signing-portal", service_version="7.7.7").init_app(
+        app
+    )
 except Exception:
     pass
 
@@ -133,9 +133,7 @@ def _is_signer_pending(env: dict, email: str) -> bool:
     )
 
 
-def _build_signature(
-    *, envelope: dict, user: dict, method: str, value: str
-) -> dict:
+def _build_signature(*, envelope: dict, user: dict, method: str, value: str) -> dict:
     """Build the attestation record for a signing event."""
     ts = _now_iso()
     sig = {
@@ -292,7 +290,10 @@ _BASE = """
 
 def _page(title: str, body: str, **ctx) -> str:
     return render_template_string(
-        _BASE, title=title, user=_current_user(), body=render_template_string(body, **ctx)
+        _BASE,
+        title=title,
+        user=_current_user(),
+        body=render_template_string(body, **ctx),
     )
 
 
@@ -525,10 +526,27 @@ _NEW_ENVELOPE_BODY = """
 
 
 @app.route("/health")
-@app.route("/health/ready")
 @app.route("/health/live")
 def health():
     return jsonify({"status": "ok", "service": "signing-portal"}), 200
+
+
+@app.route("/health/ready")
+def health_ready():
+    try:
+        STORE.list_envelopes()
+    except (StoreError, OSError, ValueError) as exc:
+        return (
+            jsonify(
+                {
+                    "status": "not-ready",
+                    "service": "signing-portal",
+                    "reason": str(exc)[:200],
+                }
+            ),
+            503,
+        )
+    return jsonify({"status": "ready", "service": "signing-portal"}), 200
 
 
 @app.route("/")
@@ -561,7 +579,9 @@ def new_envelope():
     message = request.form.get("message", "")
     payload = request.form.get("payload", "")
     signer_emails = [
-        e.strip() for e in (request.form.get("signers", "") or "").split(",") if e.strip()
+        e.strip()
+        for e in (request.form.get("signers", "") or "").split(",")
+        if e.strip()
     ]
     signers = [{"email": e} for e in signer_emails]
 
@@ -652,7 +672,10 @@ def sign_envelope(envelope_id: str):
     # Fail closed: what the signer saw must be what is signed.
     client_hash = request.form.get("payload_sha256", "")
     if client_hash and client_hash != env.get("payloadSha256"):
-        flash("Payload changed since you loaded this page — reload and review before signing.", "err")
+        flash(
+            "Payload changed since you loaded this page — reload and review before signing.",
+            "err",
+        )
         return redirect(url_for("envelope_detail", envelope_id=envelope_id))
 
     signature = _build_signature(envelope=env, user=user, method=method, value=value)
@@ -759,12 +782,16 @@ def api_verify_stamp(envelope_id: str):
         abort(404)
     signer_email = request.form.get("signer", "")
     sig = next(
-        (s.get("signature") for s in env.get("signers", []) if s["email"] == signer_email),
+        (
+            s.get("signature")
+            for s in env.get("signers", [])
+            if s["email"] == signer_email
+        ),
         None,
     )
     if not sig:
         return jsonify({"verified": False, "reason": "no signature for signer"}), 404
-    stamp = (sig.get("sovereignStamp") or {})
+    stamp = sig.get("sovereignStamp") or {}
     result = signing_mcp.client().verify_signature(
         payload_sha256=env["payloadSha256"],
         signature=stamp.get("signature", sig["signatureDigest"]),

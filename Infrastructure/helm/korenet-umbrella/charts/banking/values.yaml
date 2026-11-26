@@ -3,7 +3,7 @@ bankingPortal:
   # BFF routes (/api/banking/*) on korenet-api. In-cluster URL avoids ingress TLS hairpin.
   apiUrl: "http://korenet-api.default.svc.cluster.local:8080"
   canonicalHost: "banking.korenet.cloud"
-  authorizedEmails: "@korenet.cloud"
+  authorizedEmails: "@korenet.cloud,@korenet.vip"
   publicApiUrl: "https://bank-api.korenet.cloud"
   # Sovereign Banking.Module (REST/gRPC) — health + future delegated transfers via BFF.
   bankingModuleUrl: "http://banking-module.default.svc.cluster.local"

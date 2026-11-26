@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { hashApprovalParameters } from './approvalEnvelope';
@@ -61,7 +62,42 @@ const signedIntentFlags = {
   changesPermissions: z.literal(false),
   changesSecrets: z.literal(false),
 };
-const targetName = z.enum(Object.keys(targets) as [keyof typeof targets, ...(keyof typeof targets)[]]);
+type TargetName = keyof typeof targets;
+// Public target keys published in config/runbooks/RB-SA-IMAGE-RESTORE-WAVE-001.yaml.
+const publicTargetAliases: Readonly<Record<string, TargetName>> = {
+  lickcli: 'sa-lickcli',
+  'cryptohostservice-module': 'sa-cryptohostservice-module',
+  'microsoftfabric-integration': 'sa-microsoftfabric-integration',
+};
+const targetName = z.string().transform((value, context): TargetName => {
+  const resolved = publicTargetAliases[value] ?? value;
+  if (!Object.prototype.hasOwnProperty.call(targets, resolved)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'unknown target' });
+    return z.NEVER;
+  }
+  return resolved as TargetName;
+});
+const executorCluster = 'akskoreneet';
+const executorNamespace = 'korenet-copilot';
+// Local/operator runs use the named kubeconfig context. Inside the executor pod
+// there is no kubeconfig: only the executor's own cluster is reachable via its
+// in-cluster service account; any other cluster fails closed before kubectl.
+export function executorClusterConnectionArgs(
+  kubeContext: string,
+  environment: NodeJS.ProcessEnv = process.env,
+  readNamespace: () => string = () => readFileSync('/var/run/secrets/kubernetes.io/serviceaccount/namespace', 'utf8'),
+): string[] {
+  if (!environment['KUBERNETES_SERVICE_HOST'] && !environment['KUBERNETES_SERVICE_PORT']) return ['--context', kubeContext];
+  let podNamespace = '';
+  try { podNamespace = readNamespace().trim(); } catch { podNamespace = ''; }
+  if (!environment['KUBERNETES_SERVICE_HOST'] || !environment['KUBERNETES_SERVICE_PORT'] || podNamespace !== executorNamespace) {
+    throw new Error('Invalid executor pod environment');
+  }
+  if (kubeContext !== executorCluster) {
+    throw new Error(`KUBE_CONTEXT_UNAVAILABLE: ${kubeContext} is not reachable from the executor pod; run from an operator context with ${kubeContext} credentials`);
+  }
+  return ['--kubeconfig=/dev/null'];
+}
 const repairEntry = z.object({
   target: targetName,
   container: name,
@@ -104,6 +140,11 @@ const schema = z.object({
     z.object({
       runbookId: z.literal(SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID),
       requestedAction: z.literal('RESTORE_SA_CRYPTOHOST_IMAGEPULLSECRET_REFERENCE'),
+      ...signedIntentFlags,
+    }).strict(),
+    z.object({
+      runbookId: z.literal(OMEGA_ENGINE_IMAGE_ROLLOUT_RUNBOOK_ID),
+      requestedAction: z.literal('ROLLOUT_OMEGA_ENGINE_IMAGE'),
       ...signedIntentFlags,
     }).strict(),
   ]),
@@ -187,6 +228,11 @@ export function dispatchClusterWorkloadRepairRunbook(
       expectedSpecSha256: plan.expectedSpecSha256,
     }];
   }
+  if (runbookId === SA_CRYPTOHOST_IMAGEPULLSECRET_RUNBOOK_ID && units.some((unit) =>
+    unit.image || unit.serviceAccount || Object.keys(unit.secretEnvironment).length || Object.keys(unit.configMapVolumes).length ||
+    !isDeepStrictEqual(unit.imagePullSecrets, ['korenetsacr-secret']))) {
+    return failed('Pull-secret repair is reference-only');
+  }
   if (config.signedBaselineRequired &&
       (!plan.tenantId ||
         units.some((unit) => !unit.expectedDeploymentUid || !unit.expectedResourceVersion || !unit.expectedSpecSha256))) {
@@ -201,8 +247,14 @@ export function dispatchClusterWorkloadRepairRunbook(
     if (!unit.image && !unit.serviceAccount && !unit.imagePullSecrets && !Object.keys(unit.secretEnvironment).length && !Object.keys(unit.configMapVolumes).length) {
       return failed('Empty repair plan');
     }
+    let connection: string[];
+    try {
+      connection = executorClusterConnectionArgs(context);
+    } catch (error) {
+      return failed(error instanceof Error ? error.message : 'Invalid executor pod environment');
+    }
     const run = (args: string[], timeout = 60_000): string => {
-      const result = spawnSync('kubectl', ['--context', context, '-n', namespace, ...args], {
+      const result = spawnSync('kubectl', [...connection, '-n', namespace, ...args], {
         encoding: 'utf8', timeout, maxBuffer: 4 * 1024 * 1024,
         env: { ...process.env, KORENET_CORRELATION_ID: correlationId, KORENET_RUNBOOK_ID: runbookId },
       });
@@ -217,6 +269,14 @@ export function dispatchClusterWorkloadRepairRunbook(
     const keys = (kind: string, resource: string): string[] => run([
       'get', kind, resource, '-o', 'go-template={{range $key, $value := .data}}{{$key}}{{"\n"}}{{end}}',
     ]).split(/\r?\n/).filter(Boolean);
+    // Server-side Table output returns metadata + TYPE/DATA columns only, so
+    // registry credentials in .data are never fetched. The API server enforces
+    // the matching .dockerconfigjson/.dockercfg key for these Secret types.
+    const isRegistrySecret = (resource: string): boolean => {
+      const [secretName, secretType, dataCount] = run(['get', 'secret', resource, '--no-headers']).trim().split(/\s+/);
+      return secretName === resource && Number(dataCount) > 0 &&
+        (secretType === 'kubernetes.io/dockerconfigjson' || secretType === 'kubernetes.io/dockercfg');
+    };
     const patch = (current: Deployment, template: Template, dryRun = false): void => {
       run(['patch', 'deployment', deployment, '--type=json', '--patch', JSON.stringify([
         { op: 'test', path: '/metadata/resourceVersion', value: current.metadata.resourceVersion },
@@ -266,7 +326,7 @@ export function dispatchClusterWorkloadRepairRunbook(
       }
       if (unit.imagePullSecrets) {
         for (const resource of unit.imagePullSecrets) {
-          if (!keys('secret', resource).some((key) => key === '.dockerconfigjson' || key === '.dockercfg')) throw new Error('Registry Secret key missing');
+          if (!isRegistrySecret(resource)) throw new Error('Registry Secret key missing');
         }
         proposed.spec.imagePullSecrets = unit.imagePullSecrets.map((resource) => ({ name: resource }));
       }
