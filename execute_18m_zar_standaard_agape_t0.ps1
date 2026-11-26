@@ -158,6 +158,10 @@ try {
     $exitCode = $LASTEXITCODE
 
     if ($exitCode -eq 0) {
+        # W23-NONPY truthNote: this banner and the checklist below reflect only
+        # the Python wrapper's exit code — they are not independent settlement
+        # evidence. Verify bank-side confirmation (MT910/camt.054/gpi) before
+        # treating any SETTLED/COMPLETED claim as real.
         Write-Host ""
         Write-Host "================================================================" -ForegroundColor Green
         Write-Host "  18M ZAR AGAPE T+0 SETTLEMENT COMPLETED SUCCESSFULLY" -ForegroundColor Green
