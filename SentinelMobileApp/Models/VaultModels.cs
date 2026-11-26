@@ -108,20 +108,20 @@ public class ActivityLogEntry
 public class KrptTrigger
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    
-    [Required] 
+
+    [Required]
     public string Type { get; set; } = string.Empty;
-    
-    [Required] 
+
+    [Required]
     public string ActionRequired { get; set; } = string.Empty;
-    
-    [Required] 
-    public byte[] Signature { get; set; } = new byte[] { 0x01, 0x02, 0x03 };
-    
+
+    [Required]
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
+
     public Guid SignerId { get; set; }
-    
+
     public JsonElement Payload { get; set; }
-    
+
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 }
 

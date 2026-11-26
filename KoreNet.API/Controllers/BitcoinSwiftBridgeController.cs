@@ -114,7 +114,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
 
-            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
+            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"]
 
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
@@ -190,7 +190,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             var response = await _httpClient.PostAsync(
 
-                $"{iso20022ServiceUrl}/api/ISO20022Bridge/process-bridge-transfer", 
+                $"{iso20022ServiceUrl}/api/ISO20022Bridge/process-bridge-transfer",
 
                 content);
 
@@ -300,7 +300,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
     {
 
-        var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+        var uetr = Guid.NewGuid().ToString("D");
 
         try
 
@@ -316,7 +316,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
 
-            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
+            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"]
 
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
@@ -350,7 +350,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             var response = await _httpClient.PostAsync(
 
-                $"{iso20022ServiceUrl}/api/ISO20022Bridge/generate-pacs008", 
+                $"{iso20022ServiceUrl}/api/ISO20022Bridge/generate-pacs008",
 
                 content);
 
@@ -466,7 +466,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
 
-            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
+            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"]
 
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
@@ -496,7 +496,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             var response = await _httpClient.PostAsync(
 
-                $"{iso20022ServiceUrl}/api/ISO20022Bridge/validate-bridge", 
+                $"{iso20022ServiceUrl}/api/ISO20022Bridge/validate-bridge",
 
                 content);
 
@@ -590,7 +590,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
 
-            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
+            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"]
 
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
@@ -672,7 +672,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             // PRODUCTION ENFORCEMENT: ISO20022Service URL must be explicitly configured
 
-            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"] 
+            var iso20022ServiceUrl = _configuration["ISO20022Service:Url"]
 
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ISO20022Service:Url must be configured."); // Production: operation guard
 
@@ -686,7 +686,7 @@ public class BitcoinSwiftBridgeController : ControllerBase
 
             var response = await _httpClient.PostAsync(
 
-                $"{iso20022ServiceUrl}/api/ISO20022Bridge/reconcile-transfer", 
+                $"{iso20022ServiceUrl}/api/ISO20022Bridge/reconcile-transfer",
 
                 content);
 
@@ -863,4 +863,3 @@ public class ReconciliationRequest
 
 
 }
-

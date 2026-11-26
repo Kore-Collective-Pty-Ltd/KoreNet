@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.1.0",
-  "description": "Discover the KoreNet fleet and inspect server-reported provenance.",
+  "version": "0.2.0",
+  "description": "Read-only KoreNet fleet discovery and status with server-reported provenance.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "KoreNet Sovereign Intelligence",
-        "shortDescription": "KoreNet fleet discovery",
-        "longDescription": "Connects to the KoreNet Sovereign MCP endpoint for fleet discovery and provenance.",
+        "shortDescription": "KoreNet fleet discovery (read-only)",
+        "longDescription": "Read-only KoreNet fleet discovery, service status and evidence lookups through the Entra-authenticated, policy-filtered KoreNet MCP edge. It cannot move money, settle, write ledgers or vaults, or send bank instructions.",
         "category": "Productivity",
         "defaultPrompt": "Call korenet.discover and show the fleet catalogue and provenance block."
       }

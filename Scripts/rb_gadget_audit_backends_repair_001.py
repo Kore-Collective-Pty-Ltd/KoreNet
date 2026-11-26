@@ -9,6 +9,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -412,7 +413,12 @@ def admission_preview(current, desired):
                 and actual[name].get("httpGet", {}).get("scheme") == "HTTP"
             ):
                 actual[name]["httpGet"].pop("scheme")
-    if normalized != desired["spec"]:
+    wanted_spec = copy.deepcopy(desired["spec"])
+    for wanted_container in wanted_spec["template"]["spec"]["containers"]:
+        for wanted_env in wanted_container.get("env", []):
+            if wanted_env.get("value") == "" and "valueFrom" not in wanted_env:
+                wanted_env.pop("value", None)
+    if normalized != wanted_spec:
         raise BackendRepairError(
             "Admission changed more than approved Kubernetes defaults"
         )
@@ -448,10 +454,22 @@ def verify_deployment(expected):
             "Target changed concurrently during backend verification"
         )
     ready(current)
-    with urllib.request.urlopen(
-        f"http://{name}.default.svc.cluster.local/readyz", timeout=20
-    ) as response:
-        value = json.load(response)
+    value = None
+    last_error = None
+    for _ in range(12):
+        try:
+            with urllib.request.urlopen(
+                f"http://{name}.default.svc.cluster.local/readyz", timeout=20
+            ) as response:
+                value = json.load(response)
+            break
+        except Exception as probe_error:
+            last_error = probe_error
+            time.sleep(10)
+    if value is None:
+        raise BackendRepairError(
+            f"Backend readiness endpoint unreachable after retries: {type(last_error).__name__}"
+        )
     if value.get("service") != name or value.get("ready") is not True:
         raise BackendRepairError("Backend did not establish real production readiness")
 
@@ -621,7 +639,7 @@ def validate(parameters, root):
             refs = {
                 "KORENET_SQL_CONNECTION_STRING": (
                     "korenet-sql-connection",
-                    "ConnectionStrings__FabricSqlDb-Odbc",
+                    "KORENET_SQL_CONNECTION_STRING_ODBC",
                 ),
                 "KORENET_SQL_EXPECTED_DATABASE": (
                     "korenet-sql-connection",

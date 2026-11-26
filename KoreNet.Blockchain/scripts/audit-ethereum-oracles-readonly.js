@@ -76,9 +76,13 @@ async function main() {
   read("m1-token-binding", token, v => check("m1-token-binding", v.toLowerCase() === manifest.m1Token.toLowerCase(), "token="+v));
   read("oracle-unpaused", paused, v => check("oracle-unpaused", v === false, "paused="+v));
   read("reporter-role", reporterAllowed, v => check("reporter-role", v === true, "reporter="+manifest.reporter+" hasRole="+v));
-  const counts = [["vaultCount", vaultCount], ["totalVaults", totalVaults]].filter(([, r]) => r.status === "fulfilled");
+  const countReads = [["vaultCount", vaultCount], ["totalVaults", totalVaults]];
+  for (const [getter, r] of countReads) {
+    if (r.status === "rejected") check("vault-count-read-"+getter, false, errorText(r.reason));
+  }
+  const counts = countReads.filter(([, r]) => r.status === "fulfilled");
   if (counts.length === 0) {
-    check("vault-reports-nonzero", false, "vaultCount: "+errorText(vaultCount.reason)+"; totalVaults: "+errorText(totalVaults.reason));
+    check("vault-reports-nonzero", false, "no vault count getter returned a value");
   } else {
     const [getter, r] = counts[0];
     check("vault-reports-nonzero", r.value > 0n, getter+"="+r.value);

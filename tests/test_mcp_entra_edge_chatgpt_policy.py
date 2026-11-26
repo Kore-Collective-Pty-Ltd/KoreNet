@@ -1,0 +1,370 @@
+"""ChatGPT tool policy enforced by services/mcp-entra-edge (fail-closed)."""
+
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+import httpx
+import jwt
+import pytest
+import yaml
+from fastapi.testclient import TestClient
+
+SERVICE = Path(__file__).resolve().parents[1] / "services" / "mcp-entra-edge"
+POLICY_FILE = SERVICE / "chatgpt-tool-policy.v1.yaml"
+GATEWAY_SRC = (
+    Path(__file__).resolve().parents[1]
+    / "Tools"
+    / "mcp-sovereign-gateway-server"
+    / "src"
+    / "index.ts"
+)
+sys.path.insert(0, str(SERVICE))
+
+import chatgpt_policy  # noqa: E402
+
+TENANT = "00000000-0000-0000-0000-000000000001"
+CORR = "6f1c7c1e-2b7a-4a43-9d5c-2c9f7a1b0e11"
+
+
+def _load_app(monkeypatch, policy_path=POLICY_FILE, stub_auth=True):
+    monkeypatch.setenv("ENTRA_TENANT_ID", TENANT)
+    monkeypatch.setenv("ENTRA_CLIENT_ID", "00000000-0000-0000-0000-000000000002")
+    monkeypatch.setenv("MCP_UPSTREAM", "https://upstream.invalid/mcp")
+    monkeypatch.setenv("MCP_UPSTREAM_TOKEN", "test-upstream-token")
+    monkeypatch.setenv("CHATGPT_TOOL_POLICY_PATH", str(policy_path))
+    spec = importlib.util.spec_from_file_location(
+        "mcp_entra_edge_app", SERVICE / "app.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if stub_auth:
+        module.verify_token = lambda token: {
+            "oid": "user",
+            "tid": TENANT,
+            "azp": "chatgpt",
+        }
+    return module
+
+
+class FakeUpstream:
+    def __init__(self, body=None, content_type="application/json"):
+        self.calls = []
+        self.body = (
+            body if body is not None else {"jsonrpc": "2.0", "id": 1, "result": {}}
+        )
+        self.content_type = content_type
+
+    async def __call__(self, method, body, headers):
+        self.calls.append({"method": method, "body": body, "headers": headers})
+        content = (
+            self.body
+            if isinstance(self.body, bytes)
+            else json.dumps(self.body).encode()
+        )
+        return httpx.Response(
+            200, content=content, headers={"content-type": self.content_type}
+        )
+
+
+@pytest.fixture
+def edge(monkeypatch):
+    module = _load_app(monkeypatch)
+    upstream = FakeUpstream()
+    module.forward = upstream
+    return module, upstream, TestClient(module.app)
+
+
+AUTH = {"authorization": "Bearer x.y.z", "content-type": "application/json"}
+
+
+def _call(name, args=None, msg_id=7):
+    return {
+        "jsonrpc": "2.0",
+        "id": msg_id,
+        "method": "tools/call",
+        "params": {"name": name, "arguments": args or {}},
+    }
+
+
+# --- policy file ---------------------------------------------------------
+
+
+def test_policy_file_loads_and_only_read_tier_is_exposed():
+    policy = chatgpt_policy.load_policy(POLICY_FILE)
+    assert policy.exposed_tiers == {"READ"}
+    for tool in ("korenet.mcp_invoke", "korenet.mcp_call", "korenet.mcp_tools"):
+        assert policy.tier_of(tool) == "UNBOUNDED_PROXY"
+    assert policy.tier_of("benjii.ask") == "WORKFLOW_INITIATION"
+    assert policy.tier_of("global_benjii.ask") == "FEDERATION_QUERY"
+    assert policy.tier_of("agents.memory_search") == "MEMORY_READ"
+
+
+def test_every_gateway_tool_is_classified():
+    """A tool added to the gateway must be classified before ChatGPT can use it."""
+    source = GATEWAY_SRC.read_text(encoding="utf-8")
+    declared = set(re.findall(r"(?:tool\(|name:\s*)'([a-z_]+\.[a-z_]+)'", source))
+    assert declared, "no tool names found in gateway source"
+    policy = chatgpt_policy.load_policy(POLICY_FILE)
+    unclassified = sorted(declared - set(policy.tools))
+    assert not unclassified, f"classify these in {POLICY_FILE.name}: {unclassified}"
+
+
+def test_no_write_or_financial_tool_is_exposed():
+    policy = chatgpt_policy.load_policy(POLICY_FILE)
+    verbs = {
+        "pay",
+        "transfer",
+        "settle",
+        "execute",
+        "instruct",
+        "arm",
+        "write",
+        "submit",
+    }
+    verbs |= {
+        "release",
+        "send",
+        "initiate",
+        "approve",
+        "create",
+        "update",
+        "delete",
+        "call",
+    }
+    exposed = [t for t in policy.tools if policy.is_exposed(t)]
+    assert exposed
+    assert not [t for t in exposed if verbs & set(t.split(".", 1)[1].split("_"))]
+
+
+def _write(tmp_path, mutate):
+    raw = yaml.safe_load(POLICY_FILE.read_text(encoding="utf-8"))
+    mutate(raw)
+    path = tmp_path / "policy.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda r: r.update(schema="other/v1"),
+        lambda r: r.update(mode="PERMISSIVE"),
+        lambda r: r.update(allowedMethods=["*"]),
+        lambda r: r.update(allowedMethods=["initialize"]),
+        lambda r: r["tiers"]["UNBOUNDED_PROXY"].update(exposed=True),
+        lambda r: r["tiers"]["FINANCIAL_EXECUTION"].update(prohibited=False),
+        lambda r: r["tiers"].pop("FINANCIAL_EXECUTION"),
+        lambda r: r["tiers"]["READ"].pop("exposed"),
+        lambda r: r["tools"].update({"korenet.discover": "NO_SUCH_TIER"}),
+        lambda r: r.update(tools={}),
+        lambda r: r["tools"].update({"korenet.discover": ["READ"]}),
+        lambda r: r["tools"].update({"korenet.discover": {"tier": "READ"}}),
+    ],
+)
+def test_invalid_policy_is_rejected(tmp_path, mutate):
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(_write(tmp_path, mutate))
+
+
+def test_missing_policy_is_rejected(tmp_path):
+    with pytest.raises(chatgpt_policy.PolicyError):
+        chatgpt_policy.load_policy(tmp_path / "absent.yaml")
+
+
+# --- edge enforcement ----------------------------------------------------
+
+
+def test_missing_policy_fails_closed_with_503(monkeypatch, tmp_path):
+    module = _load_app(monkeypatch, tmp_path / "absent.yaml")
+    upstream = FakeUpstream()
+    module.forward = upstream
+    client = TestClient(module.app)
+    resp = client.post("/mcp", headers=AUTH, json=_call("korenet.discover"))
+    assert resp.status_code == 503
+    assert resp.json()["status"] == "FAIL_CLOSED"
+    assert client.get("/readyz").status_code == 503
+    assert client.get("/health").json()["policyLoaded"] is False
+    assert upstream.calls == []
+
+
+def test_readyz_reports_policy_version(edge):
+    _, _, client = edge
+    assert client.get("/readyz").json() == {"status": "ready", "policyVersion": "1.0.0"}
+
+
+def test_unauthenticated_request_is_rejected(edge):
+    _, upstream, client = edge
+    resp = client.post("/mcp", json=_call("korenet.discover"))
+    assert resp.status_code == 401
+    assert upstream.calls == []
+
+
+def test_read_tool_is_forwarded_with_correlation_id(edge):
+    _, upstream, client = edge
+    resp = client.post(
+        "/mcp",
+        headers={**AUTH, "x-correlation-id": CORR},
+        json=_call("korenet.system_status"),
+    )
+    assert resp.status_code == 200
+    assert resp.headers["x-correlation-id"] == CORR
+    sent = upstream.calls[0]
+    assert sent["headers"]["Authorization"] == "Bearer test-upstream-token"
+    assert sent["headers"]["X-Correlation-Id"] == CORR
+    assert json.loads(sent["body"])["params"]["arguments"]["correlationId"] == CORR
+
+
+@pytest.mark.parametrize(
+    "tool,tier",
+    [
+        ("korenet.mcp_invoke", "UNBOUNDED_PROXY"),
+        ("korenet.mcp_call", "UNBOUNDED_PROXY"),
+        ("korenet.mcp_tools", "UNBOUNDED_PROXY"),
+        ("benjii.ask", "WORKFLOW_INITIATION"),
+        ("global_benjii.ask", "FEDERATION_QUERY"),
+        ("agents.memory_search", "MEMORY_READ"),
+        ("bank.recent_transactions", "READ_SENSITIVE"),
+        ("treasury.initiate_payment", None),
+    ],
+)
+def test_non_exposed_tools_are_denied_before_upstream(edge, tool, tier):
+    _, upstream, client = edge
+    resp = client.post("/mcp", headers=AUTH, json=_call(tool))
+    assert resp.status_code == 200
+    error = resp.json()["error"]
+    assert error["data"]["status"] == "DENIED_BY_POLICY"
+    assert error["data"]["tool"] == tool
+    assert error["data"]["tier"] == (tier or "UNCLASSIFIED")
+    assert resp.json()["id"] == 7
+    assert upstream.calls == []
+
+
+@pytest.mark.parametrize(
+    "method", ["resources/read", "sampling/createMessage", "admin/reload"]
+)
+def test_methods_outside_allow_list_are_denied(edge, method):
+    _, upstream, client = edge
+    resp = client.post(
+        "/mcp", headers=AUTH, json={"jsonrpc": "2.0", "id": 3, "method": method}
+    )
+    assert resp.json()["error"]["data"]["reason"] == "method not allowed"
+    assert upstream.calls == []
+
+
+def test_batch_with_one_denied_call_forwards_nothing(edge):
+    _, upstream, client = edge
+    batch = [_call("korenet.discover", msg_id=1), _call("korenet.mcp_call", msg_id=2)]
+    resp = client.post("/mcp", headers=AUTH, json=batch)
+    assert resp.json()["error"]["data"]["tool"] == "korenet.mcp_call"
+    assert upstream.calls == []
+
+
+def test_get_event_stream_is_not_offered(edge):
+    _, upstream, client = edge
+    resp = client.get("/mcp", headers={**AUTH, "accept": "text/event-stream"})
+    assert resp.status_code == 405
+    assert resp.headers["allow"] == "POST, DELETE"
+    assert upstream.calls == []
+
+
+def test_malformed_json_is_rejected(edge):
+    _, upstream, client = edge
+    resp = client.post("/mcp", headers=AUTH, content=b"{not json")
+    assert resp.status_code == 400
+    assert upstream.calls == []
+
+
+TOOLS_LIST = {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+        "tools": [
+            {"name": "korenet.discover", "description": "d"},
+            {"name": "korenet.mcp_call", "description": "proxy"},
+            {"name": "benjii.ask", "description": "ask"},
+            {"name": "brand.new_tool", "description": "unclassified"},
+        ]
+    },
+}
+
+
+def test_tools_list_is_filtered_to_exposed_tools(edge):
+    module, upstream, client = edge
+    upstream.body = TOOLS_LIST
+    resp = client.post(
+        "/mcp", headers=AUTH, json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+    )
+    tools = resp.json()["result"]["tools"]
+    assert [t["name"] for t in tools] == ["korenet.discover"]
+    assert tools[0]["annotations"]["readOnlyHint"] is True
+
+
+def test_tools_list_over_sse_is_filtered(edge):
+    _, upstream, client = edge
+    upstream.body = (
+        "event: message\ndata: " + json.dumps(TOOLS_LIST) + "\n\n"
+    ).encode()
+    upstream.content_type = "text/event-stream"
+    resp = client.post(
+        "/mcp", headers=AUTH, json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+    )
+    data_line = next(l for l in resp.text.split("\n") if l.startswith("data:"))
+    names = [t["name"] for t in json.loads(data_line[5:])["result"]["tools"]]
+    assert names == ["korenet.discover"]
+
+
+def test_upstream_errors_pass_through_unchanged(edge):
+    _, upstream, client = edge
+    upstream.body = {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {"code": -32000, "message": "gateway down"},
+    }
+    resp = client.post("/mcp", headers=AUTH, json=_call("korenet.discover"))
+    assert resp.json()["error"]["message"] == "gateway down"
+
+
+# --- token validation ----------------------------------------------------
+
+
+def _signed(module, **claims):
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    class _Jwks:
+        def get_signing_key_from_jwt(self, token):
+            return type("SigningKey", (), {"key": key.public_key()})()
+
+    module.jwks = _Jwks()
+    base = {
+        "iss": module.ISSUER,
+        "aud": f"api://{module.CLIENT_ID}",
+        "tid": TENANT,
+        "exp": 4102444800,
+        "scp": "user_impersonation",
+    }
+    return jwt.encode({**base, **claims}, key, algorithm="RS256")
+
+
+def test_delegated_connector_token_is_accepted(monkeypatch):
+    module = _load_app(monkeypatch, stub_auth=False)
+    assert module.verify_token(_signed(module))["tid"] == TENANT
+
+
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"scp": ""},
+        {"scp": "openid profile"},
+        {"aud": "00000000-0000-0000-0000-00000000000f"},
+        {"tid": "00000000-0000-0000-0000-00000000000e"},
+    ],
+)
+def test_id_tokens_and_foreign_tokens_are_rejected(monkeypatch, claims):
+    module = _load_app(monkeypatch, stub_auth=False)
+    with pytest.raises(jwt.PyJWTError):
+        module.verify_token(_signed(module, **claims))

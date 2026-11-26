@@ -11,7 +11,6 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Utilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -429,10 +428,17 @@ namespace KoreNet.API.Services
         protected virtual async Task SeedVaultBalanceIfAbsentAsync(string vaultId, CancellationToken ct)
         {
             var rowsAffected = await _context.Database.ExecuteSqlInterpolatedAsync(
-                $@"INSERT INTO ""VaultBalances"" (""VaultId"", ""Currency"", ""AvailableBalance"", ""ReservedBalance"", ""UpdatedAt"")
-                   SELECT ""Id"", ""Currency"", GREATEST(CAST(""Balance"" AS numeric(18,2)), 0), 0, NOW()
-                   FROM ""Vaults"" WHERE ""Id"" = {vaultId}
-                   ON CONFLICT (""VaultId"") DO NOTHING",
+                // SqlServer model schema is `fabric` (FabricDbContext
+                // HasDefaultSchema) — unqualified names would resolve to dbo.
+                $@"MERGE [fabric].[VaultBalances] WITH (HOLDLOCK) AS t
+                   USING (SELECT [Id], [Currency],
+                             CASE WHEN CAST([Balance] AS decimal(18,2)) > 0
+                                  THEN CAST([Balance] AS decimal(18,2)) ELSE 0 END AS Avail
+                          FROM [fabric].[Vaults] WHERE [Id] = {vaultId}) AS s
+                   ON t.[VaultId] = s.[Id]
+                   WHEN NOT MATCHED THEN
+                       INSERT ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
+                       VALUES (s.[Id], s.[Currency], s.Avail, 0, SYSUTCDATETIME());",
                 ct);
 
             if (rowsAffected == 0)
@@ -459,14 +465,20 @@ namespace KoreNet.API.Services
 
         /// <summary>
         /// Acquires a pessimistic row lock on the VaultBalance row for <paramref name="vaultId"/>.
-        /// In production this executes SELECT … FOR UPDATE.
-        /// Overridden in test doubles to use a plain EF query (no lock).
+        /// In production this executes SELECT … FOR UPDATE on PostgreSQL, or the
+        /// equivalent SELECT … WITH (UPDLOCK, HOLDLOCK) on SQL Server — an update
+        /// lock held for the remainder of the surrounding transaction, which the
+        /// callers always supply. Overridden in test doubles to use a plain EF
+        /// query (no lock).
         /// </summary>
         protected virtual async Task<VaultBalance?> LockVaultBalanceAsync(
             string vaultId, CancellationToken ct)
         {
             return (await _context.VaultBalances
-                .FromSqlRaw(@"SELECT * FROM ""VaultBalances"" WHERE ""VaultId"" = {0} FOR UPDATE",
+                .FromSqlRaw(_context.Database.IsSqlServer()
+                    // SqlServer model schema is `fabric` — unqualified names resolve to dbo.
+                    ? @"SELECT * FROM [fabric].[VaultBalances] WITH (UPDLOCK, HOLDLOCK) WHERE [VaultId] = {0}"
+                    : @"SELECT * FROM ""VaultBalances"" WHERE ""VaultId"" = {0} FOR UPDATE",
                     vaultId)
                 .ToListAsync(ct))
                 .FirstOrDefault();
@@ -474,14 +486,19 @@ namespace KoreNet.API.Services
 
         /// <summary>
         /// Acquires a pessimistic row lock on the TreasuryReservation row for <paramref name="reservationId"/>.
-        /// In production this executes SELECT … FOR UPDATE.
+        /// In production this executes SELECT … FOR UPDATE on PostgreSQL, or the
+        /// equivalent SELECT … WITH (UPDLOCK, HOLDLOCK) on SQL Server — an update
+        /// lock held for the remainder of the surrounding transaction.
         /// Overridden in test doubles to use a plain EF query (no lock).
         /// </summary>
         protected virtual async Task<TreasuryReservation?> LockReservationAsync(
             string reservationId, CancellationToken ct)
         {
             return (await _context.TreasuryReservations
-                .FromSqlRaw(@"SELECT * FROM ""TreasuryReservations"" WHERE ""ReservationId"" = {0} FOR UPDATE",
+                .FromSqlRaw(_context.Database.IsSqlServer()
+                    // SqlServer model schema is `fabric` — unqualified names resolve to dbo.
+                    ? @"SELECT * FROM [fabric].[TreasuryReservations] WITH (UPDLOCK, HOLDLOCK) WHERE [ReservationId] = {0}"
+                    : @"SELECT * FROM ""TreasuryReservations"" WHERE ""ReservationId"" = {0} FOR UPDATE",
                     reservationId)
                 .ToListAsync(ct))
                 .FirstOrDefault();
@@ -553,7 +570,7 @@ namespace KoreNet.API.Services
         }
 
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is PostgresException pg && pg.SqlState == "23505";
+            => ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 };
 
         // ── LEGACY-COMPAT OVERLOADS ───────────────────────────────────────────────
 
