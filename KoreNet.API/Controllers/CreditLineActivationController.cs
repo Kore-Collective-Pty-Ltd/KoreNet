@@ -272,7 +272,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("activate-all-internal")]
 
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
 
         public async Task<IActionResult> ActivateAllCreditLinesInternal()
 
