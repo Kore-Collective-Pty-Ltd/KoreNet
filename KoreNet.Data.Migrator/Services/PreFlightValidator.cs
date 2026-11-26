@@ -1,16 +1,16 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreNet.Data.Migrator.Services;
 
 public class PreFlightValidator
 {
-    private readonly string _pgCs;
+    private readonly string _sqlCs;
     private readonly ILogger<PreFlightValidator> _logger;
 
-    public PreFlightValidator(string pgCs, ILogger<PreFlightValidator> logger)
+    public PreFlightValidator(string sqlCs, ILogger<PreFlightValidator> logger)
     {
-        _pgCs = pgCs;
+        _sqlCs = sqlCs;
         _logger = logger;
     }
 
@@ -18,10 +18,10 @@ public class PreFlightValidator
     {
         var result = new PreFlightResult();
 
-        result.PostgresAccessible = await CheckPostgresAsync(ct);
-        if (!result.PostgresAccessible)
+        result.SqlServerAccessible = await CheckDatabaseAsync(ct);
+        if (!result.SqlServerAccessible)
         {
-            result.Error = "PostgreSQL is not accessible.";
+            result.Error = "SQL Server is not accessible.";
             _logger.LogError(result.Error);
             return result;
         }
@@ -36,30 +36,30 @@ public class PreFlightValidator
 
         await TakeSchemaSnapshot(result, ct);
 
-        result.Passed = result.PostgresAccessible
+        result.Passed = result.SqlServerAccessible
             && result.NoActiveMigrationJob
-            && result.PostgresTableCount > 0;
+            && result.SqlServerTableCount > 0;
 
         _logger.LogInformation("Pre-flight validation {Status}: {TableCount} tables, {TotalRows} total rows",
-            result.Passed ? "PASSED" : "FAILED", result.PostgresTableCount, result.PostgresTotalRows);
+            result.Passed ? "PASSED" : "FAILED", result.SqlServerTableCount, result.SqlServerTotalRows);
 
         return result;
     }
 
-    private async Task<bool> CheckPostgresAsync(CancellationToken ct)
+    private async Task<bool> CheckDatabaseAsync(CancellationToken ct)
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_pgCs);
+            await using var conn = new SqlConnection(_sqlCs);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand("SELECT 1", conn);
+            await using var cmd = new SqlCommand("SELECT 1", conn);
             await cmd.ExecuteScalarAsync(ct);
-            _logger.LogInformation("PostgreSQL connection: OK");
+            _logger.LogInformation("SQL Server connection: OK");
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "PostgreSQL connection failed");
+            _logger.LogError(ex, "SQL Server connection failed");
             return false;
         }
     }
@@ -68,15 +68,20 @@ public class PreFlightValidator
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_pgCs);
+            await using var conn = new SqlConnection(_sqlCs);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(
-                "SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype = 'advisory' "
-                + "AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) "
-                + "AND (classid = 777777 OR (classid = 0 AND objid = 777777 AND objsubid = 1)))", conn);
-            if (await cmd.ExecuteScalarAsync(ct) is true)
+            // Equivalent of the PostgreSQL advisory-lock check: an active
+            // migration holds an exclusive application lock on this resource.
+            await using var cmd = new SqlCommand(@"
+                SELECT COUNT(*)
+                FROM sys.dm_tran_locks
+                WHERE resource_type = 'APPLICATION'
+                  AND request_mode = 'Exclusive'
+                  AND resource_description = 'KoreNetMigration'", conn);
+            var active = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct)) > 0;
+            if (active)
             {
-                _logger.LogWarning("Active migration advisory lock detected");
+                _logger.LogWarning("Active migration application lock detected");
                 return false;
             }
 
@@ -92,38 +97,38 @@ public class PreFlightValidator
 
     private async Task TakeSchemaSnapshot(PreFlightResult result, CancellationToken ct)
     {
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = new SqlConnection(_sqlCs);
         await conn.OpenAsync(ct);
-        await using var transaction = await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
-        await using var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", conn, transaction);
-        await readOnly.ExecuteNonQueryAsync(ct);
+        await using var transaction = (SqlTransaction)await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
 
-        await using var cmd = new NpgsqlCommand(@"
-            SELECT table_schema, table_name
-            FROM information_schema.tables t
-            WHERE table_type = 'BASE TABLE'
-              AND table_schema NOT IN ('pg_catalog', 'information_schema')
-            ORDER BY table_schema, table_name", conn, transaction);
+        await using var cmd = new SqlCommand(@"
+            SELECT TABLE_SCHEMA, TABLE_NAME
+            FROM INFORMATION_SCHEMA.TABLES
+            WHERE TABLE_TYPE = 'BASE TABLE'
+              AND TABLE_SCHEMA NOT IN ('sys', 'INFORMATION_SCHEMA')
+            ORDER BY TABLE_SCHEMA, TABLE_NAME", conn, transaction);
 
         var tables = new List<(string Schema, string Table)>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
             tables.Add((reader.GetString(0), reader.GetString(1)));
         await reader.CloseAsync();
-        using var identifiers = new NpgsqlCommandBuilder();
         foreach (var (schema, table) in tables)
         {
-            var tableName = identifiers.QuoteIdentifier(schema) + "." + identifiers.QuoteIdentifier(table);
-            await using var count = new NpgsqlCommand($"SELECT COUNT(*) FROM {tableName}", conn, transaction);
+            var tableName = QuoteIdentifier(schema) + "." + QuoteIdentifier(table);
+            await using var count = new SqlCommand($"SELECT COUNT(*) FROM {tableName}", conn, transaction);
             count.CommandTimeout = 600;
             var rowCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
             result.TableRowCounts[tableName] = rowCount;
-            result.PostgresTotalRows = checked(result.PostgresTotalRows + rowCount);
+            result.SqlServerTotalRows = checked(result.SqlServerTotalRows + rowCount);
         }
         await transaction.RollbackAsync(ct);
 
-        result.PostgresTableCount = result.TableRowCounts.Count;
-        _logger.LogInformation("PostgreSQL snapshot: {Count} tables, {Rows} exact total rows",
-            result.PostgresTableCount, result.PostgresTotalRows);
+        result.SqlServerTableCount = result.TableRowCounts.Count;
+        _logger.LogInformation("SQL Server snapshot: {Count} tables, {Rows} exact total rows",
+            result.SqlServerTableCount, result.SqlServerTotalRows);
     }
+
+    internal static string QuoteIdentifier(string identifier) =>
+        "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]";
 }

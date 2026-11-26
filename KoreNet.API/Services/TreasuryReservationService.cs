@@ -11,8 +11,6 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Utilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Microsoft.Data.SqlClient;
-
 namespace KoreNet.API.Services
 {
     /// <summary>
@@ -29,11 +27,9 @@ namespace KoreNet.API.Services
     public class TreasuryReservationService : ITreasuryReservationService
     {
         private static readonly TimeSpan DefaultTtl = TimeSpan.FromMinutes(15);
-
         private readonly FabricDbContext _context;
         private readonly IAuditTrail     _auditTrail;
         private readonly ILogger<TreasuryReservationService> _logger;
-
         public TreasuryReservationService(
             FabricDbContext context,
             IAuditTrail     auditTrail,
@@ -43,25 +39,19 @@ namespace KoreNet.API.Services
             _auditTrail = auditTrail;
             _logger     = logger;
         }
-
         // ── PREPARE ──────────────────────────────────────────────────────────────
-
         public async Task<PrepareReservationResult> PrepareReservationAsync(
             PrepareReservationCommand cmd,
             CancellationToken ct = default)
         {
             ValidateCommand(cmd);
-
             var requestHash = ComputeRequestHash(cmd.VaultId, cmd.Currency, cmd.Amount, cmd.IdempotencyKey);
-
             // ── Fast idempotency check (outside TX – avoids unnecessary locking) ──
             var existing = await _context.TreasuryReservations
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r => r.IdempotencyKey == cmd.IdempotencyKey, ct);
-
             if (existing != null)
                 return HandleExistingReservation(existing, requestHash, cmd.CorrelationId);
-
             // ── Single ACID transaction with pessimistic row lock ──────────────────
             var strategy = _context.Database.CreateExecutionStrategy();
             return await strategy.ExecuteAsync(async () =>
@@ -73,14 +63,11 @@ namespace KoreNet.API.Services
                     var ttl       = cmd.Ttl ?? DefaultTtl;
                     var now       = DateTime.UtcNow;
                     var expiresAt = now + ttl;
-
                     // Seed VaultBalance row from VaultRecord if it doesn't exist yet.
                     // ON CONFLICT DO NOTHING is safe to run inside the transaction.
                     await SeedVaultBalanceIfAbsentAsync(cmd.VaultId, ct);
-
                     // Pessimistic lock — serialises concurrent prepares for the same vault.
                     var balance = await LockVaultBalanceAsync(cmd.VaultId, ct);
-
                     if (balance == null)
                     {
                         _logger.LogWarning(
@@ -90,7 +77,6 @@ namespace KoreNet.API.Services
                             "VAULT_NOT_FOUND",
                             $"No balance record for vault '{cmd.VaultId}'. The vault must exist before reservation.");
                     }
-
                     if (!string.Equals(balance.Currency, cmd.Currency, StringComparison.OrdinalIgnoreCase))
                     {
                         _logger.LogWarning(
@@ -100,7 +86,6 @@ namespace KoreNet.API.Services
                             "CURRENCY_MISMATCH",
                             $"Vault currency is '{balance.Currency}'; request currency is '{cmd.Currency}'.");
                     }
-
                     if (balance.AvailableBalance < cmd.Amount)
                     {
                         _logger.LogWarning(
@@ -110,12 +95,10 @@ namespace KoreNet.API.Services
                             balance.AvailableBalance, cmd.Amount,
                             $"Insufficient funds. Available: {balance.AvailableBalance} {balance.Currency}, Required: {cmd.Amount} {cmd.Currency}.");
                     }
-
                     // Atomically update split balances
                     balance.AvailableBalance -= cmd.Amount;
                     balance.ReservedBalance  += cmd.Amount;
                     balance.UpdatedAt         = now;
-
                     var reservationId = Guid.NewGuid().ToString();
                     var reservation   = new TreasuryReservation
                     {
@@ -134,16 +117,13 @@ namespace KoreNet.API.Services
                         Purpose        = cmd.Purpose ?? string.Empty,
                         InitiatedBy    = cmd.InitiatedBy,
                     };
-
                     _context.TreasuryReservations.Add(reservation);
                     await _context.SaveChangesAsync(ct);
                     await tx.CommitAsync(ct);
-
                     _logger.LogInformation(
                         "PREPARE_SUCCESS reservationId={ReservationId} vaultId={VaultId} amount={Amount} currency={Currency} expiresAt={ExpiresAt} correlationId={CorrelationId}",
                         reservationId, LogSanitizer.MaskVaultId(cmd.VaultId),
                         cmd.Amount, cmd.Currency, expiresAt, cmd.CorrelationId);
-
                     await _auditTrail.LogAsync("ReservationPrepared", new
                     {
                         reservationId,
@@ -154,21 +134,17 @@ namespace KoreNet.API.Services
                         expiresAt,
                         correlationId  = cmd.CorrelationId,
                     });
-
                     return new PrepareReservationResult(reservation, WasAlreadyReserved: false);
                 }
                 catch (DbUpdateException dbEx) when (IsUniqueViolation(dbEx))
                 {
                     await tx.RollbackAsync(ct);
-
                     // Two concurrent requests raced on the same idempotency key — resolve idempotently.
                     var race = await _context.TreasuryReservations
                         .AsNoTracking()
                         .FirstOrDefaultAsync(r => r.IdempotencyKey == cmd.IdempotencyKey, ct);
-
                     if (race != null)
                         return HandleExistingReservation(race, requestHash, cmd.CorrelationId);
-
                     // Race winner was deleted before we could read it — very unlikely; surface as 409.
                     throw new ReservationConflictException(
                         "IDEMPOTENCY_RACE_CONFLICT",
@@ -181,9 +157,7 @@ namespace KoreNet.API.Services
                 }
             });
         }
-
         // ── COMMIT ───────────────────────────────────────────────────────────────
-
         public async Task<TreasuryReservation> CommitReservationAsync(
             string reservationId,
             string correlationId,
@@ -199,7 +173,6 @@ namespace KoreNet.API.Services
                 {
                     // Pessimistic lock on the reservation row — prevents double-commit races.
                     var reservation = await LockReservationAsync(reservationId, ct);
-
                     if (reservation == null)
                     {
                         _logger.LogWarning(
@@ -207,7 +180,6 @@ namespace KoreNet.API.Services
                             reservationId, correlationId);
                         throw new ReservationNotFoundException(reservationId);
                     }
-
                     // Idempotent success — already committed by an earlier call.
                     if (reservation.Status == ReservationStatus.Committed)
                     {
@@ -217,7 +189,6 @@ namespace KoreNet.API.Services
                         await tx.CommitAsync(ct);
                         return reservation;
                     }
-
                     if (reservation.Status != ReservationStatus.Reserved)
                     {
                         _logger.LogWarning(
@@ -227,45 +198,36 @@ namespace KoreNet.API.Services
                             "INVALID_STATE_FOR_COMMIT", reservationId, reservation.Status,
                             $"Cannot commit reservation '{reservationId}' in state '{reservation.Status}'.");
                     }
-
                     var now = DateTime.UtcNow;
                     if (now > reservation.ExpiresAt)
                     {
                         _logger.LogWarning(
                             "COMMIT_EXPIRED reservationId={ReservationId} expiresAt={ExpiresAt} correlationId={CorrelationId} reasonCode=RESERVATION_EXPIRED",
                             reservationId, reservation.ExpiresAt, correlationId);
-
                         // Expire in the same transaction so funds are restored atomically.
                         await ExpireReservationCoreAsync(reservation, ct);
                         await _context.SaveChangesAsync(ct);
                         await tx.CommitAsync(ct);
                         committed = true;
-
                         throw new ReservationExpiredException(reservationId, reservation.ExpiresAt);
                     }
-
                     // Lock balance row — reduce reserved_balance (funds have been committed / debited externally).
                     var balance = await LockVaultBalanceAsync(reservation.VaultId, ct);
-
                     if (balance != null)
                     {
                         balance.ReservedBalance -= reservation.Amount;
                         balance.UpdatedAt        = now;
                     }
-
                     reservation.Status      = ReservationStatus.Committed;
                     reservation.CommittedAt = now;
                     reservation.CompletedAt = now;
-
                     await _context.SaveChangesAsync(ct);
                     await tx.CommitAsync(ct);
                     committed = true;
-
                     _logger.LogInformation(
                         "COMMIT_SUCCESS reservationId={ReservationId} vaultId={VaultId} amount={Amount} correlationId={CorrelationId}",
                         reservationId, LogSanitizer.MaskVaultId(reservation.VaultId),
                         reservation.Amount, correlationId);
-
                     await _auditTrail.LogAsync("ReservationCommitted", new
                     {
                         reservationId,
@@ -274,7 +236,6 @@ namespace KoreNet.API.Services
                         currency      = reservation.Currency,
                         correlationId,
                     });
-
                     return reservation;
                 }
                 catch
@@ -285,9 +246,7 @@ namespace KoreNet.API.Services
                 }
             });
         }
-
         // ── RELEASE ──────────────────────────────────────────────────────────────
-
         public async Task<TreasuryReservation> ReleaseReservationAsync(
             string reservationId,
             string correlationId,
@@ -302,10 +261,8 @@ namespace KoreNet.API.Services
                 try
                 {
                     var reservation = await LockReservationAsync(reservationId, ct);
-
                     if (reservation == null)
                         throw new ReservationNotFoundException(reservationId);
-
                     // Idempotent — already terminal state.
                     if (reservation.Status is ReservationStatus.Released or ReservationStatus.Expired)
                     {
@@ -315,7 +272,6 @@ namespace KoreNet.API.Services
                         await tx.CommitAsync(ct);
                         return reservation;
                     }
-
                     if (reservation.Status != ReservationStatus.Reserved)
                     {
                         _logger.LogWarning(
@@ -325,23 +281,18 @@ namespace KoreNet.API.Services
                             "INVALID_STATE_FOR_RELEASE", reservationId, reservation.Status,
                             $"Cannot release reservation '{reservationId}' in state '{reservation.Status}'.");
                     }
-
                     await RestoreBalanceCoreAsync(reservation, ct);
-
                     var now = DateTime.UtcNow;
                     reservation.Status      = ReservationStatus.Released;
                     reservation.ReleasedAt  = now;
                     reservation.CompletedAt = now;
-
                     await _context.SaveChangesAsync(ct);
                     await tx.CommitAsync(ct);
                     committed = true;
-
                     _logger.LogInformation(
                         "RELEASE_SUCCESS reservationId={ReservationId} vaultId={VaultId} amount={Amount} correlationId={CorrelationId}",
                         reservationId, LogSanitizer.MaskVaultId(reservation.VaultId),
                         reservation.Amount, correlationId);
-
                     await _auditTrail.LogAsync("ReservationReleased", new
                     {
                         reservationId,
@@ -350,7 +301,6 @@ namespace KoreNet.API.Services
                         currency      = reservation.Currency,
                         correlationId,
                     });
-
                     return reservation;
                 }
                 catch
@@ -361,9 +311,7 @@ namespace KoreNet.API.Services
                 }
             });
         }
-
         // ── GET ──────────────────────────────────────────────────────────────────
-
         public async Task<TreasuryReservation?> GetReservationAsync(
             string reservationId,
             CancellationToken ct = default)
@@ -372,22 +320,17 @@ namespace KoreNet.API.Services
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r => r.ReservationId == reservationId, ct);
         }
-
         // ── TTL EXPIRY SWEEP ─────────────────────────────────────────────────────
-
         public async Task<int> ExpireStaleReservationsAsync(CancellationToken ct = default)
         {
             var now = DateTime.UtcNow;
-
             // Read candidates without a lock; re-lock each individually below.
             var candidates = await _context.TreasuryReservations
                 .AsNoTracking()
                 .Where(r => r.Status == ReservationStatus.Reserved && r.ExpiresAt <= now)
                 .Select(r => r.ReservationId)
                 .ToListAsync(ct);
-
             if (candidates.Count == 0) return 0;
-
             var strategy = _context.Database.CreateExecutionStrategy();
             return await strategy.ExecuteAsync(async () =>
             {
@@ -399,23 +342,18 @@ namespace KoreNet.API.Services
                     foreach (var rid in candidates)
                     {
                         var reservation = await LockReservationAsync(rid, ct);
-
                         // Skip if another thread already advanced the status.
                         if (reservation == null
                             || reservation.Status != ReservationStatus.Reserved
                             || reservation.ExpiresAt > now)
                             continue;
-
                         await ExpireReservationCoreAsync(reservation, ct);
                         expired++;
                     }
-
                     await _context.SaveChangesAsync(ct);
                     await tx.CommitAsync(ct);
-
                     if (expired > 0)
                         _logger.LogInformation("EXPIRY_SWEEP_COMPLETE expired={Count} at={Now}", expired, now);
-
                     return expired;
                 }
                 catch
@@ -425,9 +363,7 @@ namespace KoreNet.API.Services
                 }
             });
         }
-
         // ── INTERNAL HELPERS ──────────────────────────────────────────────────────
-
         /// <summary>
         /// Seeds a VaultBalance row from the Vaults table if one does not yet exist.
         /// Uses INSERT … ON CONFLICT DO NOTHING so concurrent prepares are safe.
@@ -436,13 +372,18 @@ namespace KoreNet.API.Services
         protected virtual async Task SeedVaultBalanceIfAbsentAsync(string vaultId, CancellationToken ct)
         {
             var rowsAffected = await _context.Database.ExecuteSqlInterpolatedAsync(
-                $@"INSERT INTO [VaultBalances] ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
-                   SELECT v.[Id], v.[Currency], CASE WHEN CAST(v.[Balance] AS decimal(18,2)) > 0 THEN CAST(v.[Balance] AS decimal(18,2)) ELSE 0 END, 0, SYSUTCDATETIME()
-                   FROM [Vaults] v
-                   WHERE v.[Id] = {vaultId}
-                     AND NOT EXISTS (SELECT 1 FROM [VaultBalances] vb WHERE vb.[VaultId] = {vaultId})",
+                // SqlServer model schema is `fabric` (FabricDbContext
+                // HasDefaultSchema) — unqualified names would resolve to dbo.
+                $@"MERGE [fabric].[VaultBalances] WITH (HOLDLOCK) AS t
+                   USING (SELECT [Id], [Currency],
+                             CASE WHEN CAST([Balance] AS decimal(18,2)) > 0
+                                  THEN CAST([Balance] AS decimal(18,2)) ELSE 0 END AS Avail
+                          FROM [fabric].[Vaults] WHERE [Id] = {vaultId}) AS s
+                   ON t.[VaultId] = s.[Id]
+                   WHEN NOT MATCHED THEN
+                       INSERT ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
+                       VALUES (s.[Id], s.[Currency], s.Avail, 0, SYSUTCDATETIME());",
                 ct);
-
             if (rowsAffected == 0)
             {
                 // Either the VaultBalances row already existed (normal) or the Vaults row is
@@ -450,7 +391,6 @@ namespace KoreNet.API.Services
                 var balanceExists = await _context.VaultBalances
                     .AsNoTracking()
                     .AnyAsync(b => b.VaultId == vaultId, ct);
-
                 if (!balanceExists)
                 {
                     // The vault has no row in the Vaults table — the migration seed or a
@@ -464,44 +404,51 @@ namespace KoreNet.API.Services
                 }
             }
         }
-
         /// <summary>
         /// Acquires a pessimistic row lock on the VaultBalance row for <paramref name="vaultId"/>.
-        /// In production this executes SELECT … FOR UPDATE.
-        /// Overridden in test doubles to use a plain EF query (no lock).
+        /// In production this executes SELECT … FOR UPDATE on PostgreSQL, or the
+        /// equivalent SELECT … WITH (UPDLOCK, HOLDLOCK) on SQL Server — an update
+        /// lock held for the remainder of the surrounding transaction, which the
+        /// callers always supply. Overridden in test doubles to use a plain EF
+        /// query (no lock).
         /// </summary>
         protected virtual async Task<VaultBalance?> LockVaultBalanceAsync(
             string vaultId, CancellationToken ct)
         {
             return (await _context.VaultBalances
-                .FromSqlRaw(@"SELECT * FROM [VaultBalances] WITH (UPDLOCK, HOLDLOCK) WHERE [VaultId] = {0}",
+                .FromSqlRaw(_context.Database.IsSqlServer()
+                    // SqlServer model schema is `fabric` — unqualified names resolve to dbo.
+                    ? @"SELECT * FROM [fabric].[VaultBalances] WITH (UPDLOCK, HOLDLOCK) WHERE [VaultId] = {0}"
+                    : @"SELECT * FROM ""VaultBalances"" WHERE ""VaultId"" = {0} FOR UPDATE",
                     vaultId)
                 .ToListAsync(ct))
                 .FirstOrDefault();
         }
-
         /// <summary>
         /// Acquires a pessimistic row lock on the TreasuryReservation row for <paramref name="reservationId"/>.
-        /// In production this executes SELECT … FOR UPDATE.
+        /// In production this executes SELECT … FOR UPDATE on PostgreSQL, or the
+        /// equivalent SELECT … WITH (UPDLOCK, HOLDLOCK) on SQL Server — an update
+        /// lock held for the remainder of the surrounding transaction.
         /// Overridden in test doubles to use a plain EF query (no lock).
         /// </summary>
         protected virtual async Task<TreasuryReservation?> LockReservationAsync(
             string reservationId, CancellationToken ct)
         {
             return (await _context.TreasuryReservations
-                .FromSqlRaw(@"SELECT * FROM [TreasuryReservations] WITH (UPDLOCK, HOLDLOCK) WHERE [ReservationId] = {0}",
+                .FromSqlRaw(_context.Database.IsSqlServer()
+                    // SqlServer model schema is `fabric` — unqualified names resolve to dbo.
+                    ? @"SELECT * FROM [fabric].[TreasuryReservations] WITH (UPDLOCK, HOLDLOCK) WHERE [ReservationId] = {0}"
+                    : @"SELECT * FROM ""TreasuryReservations"" WHERE ""ReservationId"" = {0} FOR UPDATE",
                     reservationId)
                 .ToListAsync(ct))
                 .FirstOrDefault();
         }
-
         private async Task ExpireReservationCoreAsync(TreasuryReservation reservation, CancellationToken ct)
         {
             await RestoreBalanceCoreAsync(reservation, ct);
             reservation.Status     = ReservationStatus.Expired;
             reservation.ReleasedAt = DateTime.UtcNow;
         }
-
         private async Task RestoreBalanceCoreAsync(TreasuryReservation reservation, CancellationToken ct)
         {
             var balance = await LockVaultBalanceAsync(reservation.VaultId, ct);
@@ -518,7 +465,6 @@ namespace KoreNet.API.Services
                     reservation.ReservationId, LogSanitizer.MaskVaultId(reservation.VaultId));
             }
         }
-
         private PrepareReservationResult HandleExistingReservation(
             TreasuryReservation existing, string incomingHash, string? correlationId)
         {
@@ -531,13 +477,11 @@ namespace KoreNet.API.Services
                     "IDEMPOTENCY_HASH_MISMATCH",
                     $"A reservation for idempotency key '{existing.IdempotencyKey}' already exists with a different payload.");
             }
-
             _logger.LogInformation(
                 "PREPARE_IDEMPOTENT reservationId={ReservationId} correlationId={CorrelationId}",
                 existing.ReservationId, correlationId);
             return new PrepareReservationResult(existing, WasAlreadyReserved: true);
         }
-
         private static void ValidateCommand(PrepareReservationCommand cmd)
         {
             if (cmd.Amount <= 0)
@@ -549,7 +493,6 @@ namespace KoreNet.API.Services
             if (string.IsNullOrWhiteSpace(cmd.IdempotencyKey))
                 throw new ReservationValidationException("MISSING_IDEMPOTENCY_KEY", "IdempotencyKey is required.");
         }
-
         /// <summary>
         /// SHA-256 of the canonical payload string. Deterministic: same inputs → same hash.
         /// </summary>
@@ -559,12 +502,9 @@ namespace KoreNet.API.Services
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(raw));
             return Convert.ToHexString(bytes).ToLowerInvariant();
         }
-
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is SqlException sql && (sql.Number == 2601 || sql.Number == 2627);
-
+            => ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 };
         // ── LEGACY-COMPAT OVERLOADS ───────────────────────────────────────────────
-
         public async Task<TreasuryReservation> CreateReservationAsync(
             string vaultId, decimal amount, string currency,
             string purpose, string reference, string metadata, string initiatedBy)
@@ -583,13 +523,10 @@ namespace KoreNet.API.Services
             var result = await PrepareReservationAsync(cmd);
             return result.Reservation;
         }
-
         public async Task<TreasuryReservation?> GetReservationAsync(string reservationId)
             => await GetReservationAsync(reservationId, CancellationToken.None);
-
         public async Task<TreasuryReservation> CommitReservationAsync(string reservationId)
             => await CommitReservationAsync(reservationId, $"legacy-commit-{reservationId}");
-
         public async Task<TreasuryReservation> RollbackReservationAsync(string reservationId)
             => await ReleaseReservationAsync(reservationId, $"legacy-rollback-{reservationId}");
     }

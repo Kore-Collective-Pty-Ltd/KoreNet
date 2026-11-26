@@ -9,7 +9,6 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<RailsController> _logger;
-
         public RailsController(IRailsProvisioningService railsService, IRailsSyncService syncService, ILogger<RailsController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -46,7 +44,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> ProvisionRail([FromBody] RailProvisionRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-
             var caps = request.Capabilities ?? new RailCapabilitiesConfig();
             var rail = await _railsService.ProvisionRailAsync(
                 request.TenantId, request.RailType, request.RailName ?? string.Empty,
@@ -54,7 +51,6 @@ namespace KoreNet.API.Controllers
                 caps.RealTimeSync, caps.BackfillSync, caps.Reconciliation,
                 caps.DriftDetection, caps.Replay, caps.Idempotency
             );
-
             return Ok(new RailProvisionResponse
             {
                 Success = true,
@@ -78,7 +74,6 @@ namespace KoreNet.API.Controllers
         {
             var rail = await _railsService.GetRailAsync(railId);
             if (rail == null) return NotFound(new { message = $"Rail {railId} not found" });
-
             return Ok(new RailDetailDto
             {
                 RailId = rail.RailId,
@@ -166,7 +161,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SyncRail([FromBody] RailSyncRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-
             var result = await _syncService.ExecuteSyncAsync(request.RailId, request.SyncType, request.Force);
             return Ok(new RailSyncResponse
             {
@@ -240,7 +234,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Rails", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Rails");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -330,6 +324,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

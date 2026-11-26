@@ -1,3 +1,5 @@
+using KoreNet.Common.Persistence;
+
 namespace KoreSwiftNet.Module.Services;
 
 public sealed record SwiftNetReadinessState(
@@ -66,15 +68,7 @@ public static class SwiftNetReadiness
 
     public static string? ResolvePersistenceConnectionString(IConfiguration configuration)
     {
-        return FirstConfigured(
-            configuration.GetConnectionString("FabricSqlDb"),
-            configuration["KORENET_SQL_CONNECTION_STRING"],
-            configuration["AZURE_SQL_CONNECTION_STRING"],
-            configuration["FABRIC_SQL_CONNECTION_STRING"],
-            configuration["SQLSERVER_CONNECTION_STRING"],
-            configuration.GetConnectionString("SqlServer"),
-            configuration.GetConnectionString("FabricDbSqlServer"),
-            configuration.GetConnectionString("FabricDb"));
+        return KoreDb.ResolveConnectionString(configuration, "SwiftNetPersistenceDb");
     }
 
     private static bool ReadBooleanSetting(

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Fabric.Data.Gates;
 
 namespace Fabric.Data.Repositories.Impl
 {
@@ -56,6 +57,7 @@ namespace Fabric.Data.Repositories.Impl
         public async Task MarkReconciledAsync(string nostroAccountId, string bankStatementReference, DateTime reconciledAtUtc)
         {
             NostroAccountIntegrity.ValidateReconciliationFlag(true, bankStatementReference);
+            await AutonomyLatch.RequireAutonomyAsync(_context, "nostro_mark_reconciled");
 
             var account = await _context.NostroAccounts.FirstOrDefaultAsync(n => n.NostroAccountId == nostroAccountId);
             if (account == null)

@@ -60,7 +60,7 @@ public class CallableVault : VaultAccount
     public string BondId { get; set; } = string.Empty;
     public CallableInsuranceBond? InsuranceBond { get; set; }
     public List<string> AuthorizedCallers { get; set; } = new();
-    
+
     public new string Owner { get; set; } = string.Empty;
     public string Currency { get; set; } = "USD";
     public string Status { get; set; } = "active";
@@ -193,7 +193,7 @@ public class VaultPairingRequest
     public Guid VaultId { get; set; }
     public string BarclaysAccountId { get; set; } = string.Empty;
     public string WalletAddress { get; set; } = string.Empty;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_VAULT_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public List<string> WhitelistedRoutes { get; set; } = new();
 }
 
@@ -284,9 +284,9 @@ public class BondCallRequest
 {
     public Guid BondId { get; set; }
     public string BondType { get; set; } = string.Empty;
-    public byte[] BeneficiarySignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_BENEFICIARY_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] BeneficiarySignature { get; set; } = Array.Empty<byte>();
     public Guid BeneficiaryId { get; set; }
-    public byte[] GuarantorSignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_GUARANTOR_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] GuarantorSignature { get; set; } = Array.Empty<byte>();
     public Guid GuarantorId { get; set; }
     public string CallReason { get; set; } = string.Empty;
 }
@@ -315,33 +315,33 @@ public class PaymentResponse
 {
     [JsonPropertyName("payment_id")]
     public long PaymentIdNumber { get; set; }
-    
+
     public string PaymentId => PaymentIdNumber.ToString();
-    
+
     [JsonPropertyName("pay_address")]
     public string PayAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("pay_amount")]
     public decimal PayAmount { get; set; }
-    
+
     [JsonPropertyName("pay_currency")]
     public string PayCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("order_id")]
     public string OrderId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("payment_status")]
     public string PaymentStatus { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("price_amount")]
     public decimal PriceAmount { get; set; }
-    
+
     [JsonPropertyName("price_currency")]
     public string PriceCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("created_at")]
     public DateTime CreatedAt { get; set; }
-    
+
     [JsonPropertyName("updated_at")]
     public DateTime UpdatedAt { get; set; }
 }
@@ -350,18 +350,18 @@ public class PaymentStatusResponse
 {
     [JsonPropertyName("payment_id")]
     public long PaymentIdNumber { get; set; }
-    
+
     public string PaymentId => PaymentIdNumber.ToString();
-    
+
     [JsonPropertyName("payment_status")]
     public string PaymentStatus { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("pay_amount")]
     public decimal PayAmount { get; set; }
-    
+
     [JsonPropertyName("pay_currency")]
     public string PayCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("created_at")]
     public DateTime CreatedAt { get; set; }
 }
@@ -412,6 +412,18 @@ public class BlockchainTransactionStatus
     public bool IsSimulated { get; set; } = false;
     public decimal NetworkFee { get; set; } = 0m;
     public long Timestamp { get; set; }
+}
+
+public class BlockchainTransferOutcome
+{
+    public string TransactionHash { get; set; } = string.Empty;
+    public string Status { get; set; } = "simulated";
+    public bool IsSimulated { get; set; } = true;
+    public string Currency { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string ToAddress { get; set; } = string.Empty;
+    public string Network { get; set; } = string.Empty;
+    public long BlockNumber { get; set; }
 }
 
 public class TRC20TransferRequest
@@ -697,19 +709,19 @@ public class PaymentWebhookData
 {
     [JsonPropertyName("payment_id")]
     public long PaymentId { get; set; }
-    
+
     [JsonPropertyName("payment_status")]
     public string PaymentStatus { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("pay_amount")]
     public decimal PayAmount { get; set; }
-    
+
     [JsonPropertyName("pay_currency")]
     public string PayCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("outcome_amount")]
     public decimal OutcomeAmount { get; set; }
-    
+
     [JsonPropertyName("outcome_currency")]
     public string OutcomeCurrency { get; set; } = string.Empty;
 }
@@ -725,31 +737,31 @@ public class OvexTransferResponse
 {
     [JsonPropertyName("transfer_id")]
     public string TransferId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("vault_id")]
     public string VaultId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("wallet_address")]
     public string WalletAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("network_fee")]
     public decimal NetworkFee { get; set; }
-    
+
     [JsonPropertyName("processing_fee")]
     public decimal ProcessingFee { get; set; }
-    
+
     [JsonPropertyName("estimated_arrival")]
     public string EstimatedArrival { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("created_at")]
     public long CreatedAt { get; set; }
 }
@@ -758,13 +770,13 @@ public class OvexExchangeRatesResponse
 {
     [JsonPropertyName("timestamp")]
     public long Timestamp { get; set; }
-    
+
     [JsonPropertyName("rates")]
     public Dictionary<string, decimal> Rates { get; set; } = new();
-    
+
     [JsonPropertyName("source")]
     public string Source { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("last_updated")]
     public string LastUpdated { get; set; } = string.Empty;
 }
@@ -773,22 +785,22 @@ public class OvexConversionResponse
 {
     [JsonPropertyName("conversion_id")]
     public string ConversionId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("input_amount")]
     public decimal InputAmount { get; set; }
-    
+
     [JsonPropertyName("input_currency")]
     public string InputCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("output_amount")]
     public decimal OutputAmount { get; set; }
-    
+
     [JsonPropertyName("output_currency")]
     public string OutputCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("exchange_rate")]
     public decimal ExchangeRate { get; set; }
 }
@@ -823,7 +835,7 @@ public class SepaVaultPairingRequest
     public string Currency { get; set; } = "GBP";
     public string PaymentFormat { get; set; } = "sepa";
     public bool ApprovedExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_SEPA_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public string KoreID { get; set; } = string.Empty;
 }
 
@@ -849,7 +861,7 @@ public class VaultToBankWithdrawalRequest
     public string Currency { get; set; } = "ZAR";
     public string PaymentFormat { get; set; } = "eft";
     public bool ApprovedExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public string Reference { get; set; } = string.Empty;
     public string Priority { get; set; } = "NORMAL";
     public bool BypassApproval { get; set; } = false;
@@ -885,7 +897,7 @@ public class SouthAfricanBankTransferRequest
     public string Currency { get; set; } = "ZAR";
     public string PaymentFormat { get; set; } = "eft";
     public bool ForceExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
 }
 
 public class FNBTransferRequest : SouthAfricanBankTransferRequest
@@ -933,7 +945,7 @@ public class ABNAMROTransferRequest
     public string PaymentFormat { get; set; } = "sepa";
     public string Purpose { get; set; } = "approved maintenance";
     public bool ForceExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public string KoreID { get; set; } = string.Empty;
 }
 
@@ -979,7 +991,7 @@ public class PaymentApprovalRequest
     public string ApproverSignature { get; set; } = string.Empty;
     public bool Approved { get; set; }
     public string KoreID { get; set; } = string.Empty;
-    public byte[] LICKSignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_LICK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] LICKSignature { get; set; } = Array.Empty<byte>();
     public string SignerId { get; set; } = string.Empty;
     public string ApprovalNotes { get; set; } = string.Empty;
     public decimal Amount { get; set; }

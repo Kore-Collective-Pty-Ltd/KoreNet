@@ -1,26 +1,17 @@
-using Common.Fabric.Configuration;
+using KoreNet.Common.Persistence;
 
 namespace KoreOps.Module.Services;
 
 public static class KoreOpsPostgres
 {
     /// <summary>
-    /// Resolves the managed Azure SQL connection string for KoreOps read-only
-    /// lookup-schema probes (was: managed Azure PostgreSQL on korenetprog).
-    /// Targets the consolidated fabric.* schema on Azure SQL Database.
+    /// Resolves the SQL Server (Azure SQL) connection string for KoreOps lookups.
+    /// Fails closed when no managed SQL connection string is configured.
     /// </summary>
     public static string Resolve(IConfiguration configuration)
     {
-        var raw =
-            configuration.GetConnectionString("FabricSqlDb") ??
-            configuration.GetConnectionString("KoreNetSqlDb") ??
-            configuration.GetConnectionString("SqlServer") ??
-            configuration["KORENET_SQL_CONNECTION_STRING"] ??
-            configuration["FABRIC_SQL_CONNECTION_STRING"];
-        if (string.IsNullOrWhiteSpace(raw))
-            throw new InvalidOperationException("KoreOps requires a managed Azure SQL connection string.");
-
-        return SqlManagedServicePolicy.ValidateOrNull(raw)
-            ?? throw new InvalidOperationException("KoreOps requires a named database on Azure SQL Database (*.database.windows.net).");
+        return KoreDb.ResolveConnectionString(configuration, "KoreOpsDb")
+            ?? throw new InvalidOperationException(
+                "KoreOps requires a SQL Server connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb).");
     }
 }

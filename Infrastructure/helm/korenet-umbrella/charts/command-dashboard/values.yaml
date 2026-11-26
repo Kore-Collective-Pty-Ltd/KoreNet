@@ -4,7 +4,7 @@ image:
   # It previously pinned korenet-api, so ArgoCD selfHeal kept replacing the UI with the API's
   # JSON banner on command-dashboard.korenet.cloud.
   repository: korenetsacr.azurecr.io/command-dashboard
-  tag: "77.7.8"
+  tag: "77.7.10"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -57,6 +57,18 @@ env:
         key: UNIVERSAL_LICK_HMAC_KEY
   - name: OMEGA_PORTAL_URL
     value: http://omegaomega-korenet-portal.default.svc:80
+  - name: KOREAPPROVALS_URL
+    value: http://korenet-approvals.default.svc:8080
+  - name: KOREAPPROVALS_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+  - name: KOREAPPROVALS_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: ASPNETCORE_ENVIRONMENT

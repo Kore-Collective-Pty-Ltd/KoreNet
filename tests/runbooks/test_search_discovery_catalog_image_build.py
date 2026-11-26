@@ -74,6 +74,15 @@ def test_executor_registers_and_packages_search_image_build():
     assert "Scripts/rb_search_discovery_catalog_image_build_001.py" in index
     assert "pnrPreflightRequired: true" in index
     assert "approvalEnvelopeRequired: true" in index
-    assert "Scripts/rb_search_discovery_catalog_image_build_001.py" in dockerfile
-    assert "Scripts/rb_search_discovery_catalog_rollout_001.py" in dockerfile
-    assert "./Scripts/" in dockerfile
+    manifest = (
+        (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for script in (
+        "Scripts/rb_search_discovery_catalog_image_build_001.py",
+        "Scripts/rb_search_discovery_catalog_rollout_001.py",
+    ):
+        assert f"{script}|{script}" in manifest

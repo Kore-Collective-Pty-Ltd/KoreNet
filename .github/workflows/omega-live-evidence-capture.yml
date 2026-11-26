@@ -1,0 +1,58 @@
+name: Omega read-only live evidence capture
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/omega-live-evidence-capture.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Capture live evaluator evidence (non-certifying)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Scripts
+            config
+            KoreNet.OmegaEngine
+            docs/omegafinal
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Capture read-only public snapshot and provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+          binding = yaml.safe_load(Path("config/supernodes/omega-capability-bindings.v1.yaml").read_text())
+          assert binding["host"]["endpoint"] == "https://omega-portal.korenet.cloud"
+          assert binding["evidenceSnapshot"] == "config/supernodes/omega-endstate-evidence.v1.json"
+          PY
+          # Do not publish stale snapshots if the capture fails.
+          rm config/supernodes/omega-endstate-evidence.v1.json
+          python Scripts/build_omega_capability_certification.py --capture
+          python Scripts/build_omega_capability_certification.py --check
+          mkdir -p "$RUNNER_TEMP/omega-evidence"
+          cp config/supernodes/omega-endstate-evidence.v1.json "$RUNNER_TEMP/omega-evidence/"
+          cp config/supernodes/omega-capability-certification.v1.json "$RUNNER_TEMP/omega-evidence/"
+          cp docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md "$RUNNER_TEMP/omega-evidence/"
+          cd "$RUNNER_TEMP/omega-evidence"
+          printf 'checkout=%s\nrun_id=%s\nrun_attempt=%s\nclassification=PUBLIC_READBACK_NOT_INDEPENDENT_CERTIFICATION\n' "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > provenance.txt
+          sha256sum *.json *.md provenance.txt > SHA256SUMS.txt
+      - name: Retain evidence without modifying repository or production
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-public-readback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/omega-evidence
+          if-no-files-found: error
+          retention-days: 30

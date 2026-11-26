@@ -159,7 +159,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => _operationalGuard.Metrics("V1Compatibility");
+        public async Task<IActionResult> Metrics(CancellationToken cancellationToken) => await _operationalGuard.MetricsAsync("V1Compatibility", cancellationToken);
         /// <summary>
         /// Lick Authenticate.
         /// </summary>

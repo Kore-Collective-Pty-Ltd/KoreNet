@@ -8,7 +8,11 @@ CONTROLLER = ROOT / "KoreNet.API" / "Controllers" / "GodmodeOrchestratorControll
 def test_unimplemented_godmode_routes_fail_closed_without_business_claims() -> None:
     source = CONTROLLER.read_text(encoding="utf-8")
 
-    assert source.count("return await ProviderUnavailableAsync(") == 14
+    assert source.count("return await ProviderUnavailableAsync(") == 16
+    for operation in ("kip.resync", "ull.broadcast.settlement"):
+        assert (
+            f'return await ProviderUnavailableAsync("{operation}", request);' in source
+        )
     assert "Status503ServiceUnavailable" in source
     assert 'error = "provider_unavailable"' in source
 

@@ -1,25 +1,30 @@
 using System.Text.Json;
 using Common.Fabric.Messaging;
-using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Configuration;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreID.Module.Services;
 
-/// <summary>
-/// Azure SQL-backed KoreID entanglement store. Parity port of
-/// PostgresKoreIdEntanglementStore: same koreid.* tables, same guard triggers
-/// (already provisioned in KoreNetProd), same audit+outbox semantics.
-/// </summary>
 public sealed partial class SqlKoreIdEntanglementStore : IKoreIdEntanglementStore
 {
+    private readonly IConfiguration _configuration;
+    private readonly string _provider;
     private readonly string _connectionString;
     private readonly Guid _tenantId;
     private readonly string _senderKoreId;
 
     public SqlKoreIdEntanglementStore(IConfiguration configuration)
     {
-        _connectionString = KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
+        _configuration = configuration;
+        _provider = KoreDb.Provider(configuration);
+        _connectionString = configuration.GetConnectionString("KoreId")
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
             ?? throw new InvalidOperationException("KoreID durable storage requires a configured database.");
+        if (string.IsNullOrWhiteSpace(_connectionString))
+            throw new InvalidOperationException("KoreID durable storage requires a configured database.");
         var tenant = configuration["KoreId:TenantId"] ?? configuration["AZURE_TENANT_ID"];
         if (!Guid.TryParse(tenant, out _tenantId) || _tenantId == Guid.Empty)
             throw new InvalidOperationException("KoreID durable storage requires a valid tenant ID.");
@@ -30,13 +35,15 @@ public sealed partial class SqlKoreIdEntanglementStore : IKoreIdEntanglementStor
 
     public async Task CreateAsync(KoreIdEntanglementRecord record, CancellationToken ct = default)
     {
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        await using var command = connection.Command("""
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = KoreDb.Sql("""
             INSERT INTO koreid.entanglements (tenant_id, pairing_id, record)
             VALUES (@tenant, @pairing, @record)
-            """, transaction);
+            """, _provider);
         BindRecord(command, record);
         await command.ExecuteNonQueryAsync(ct);
         await AppendAuditAsync(connection, transaction, record, "KoreIdEntanglement.Created", ct);
@@ -45,33 +52,46 @@ public sealed partial class SqlKoreIdEntanglementStore : IKoreIdEntanglementStor
 
     public async Task CheckReadyAsync(CancellationToken ct = default)
     {
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
-        await using var command = connection.Command("""
-            SELECT
-              (SELECT COUNT(*) FROM sys.tables t
-                 JOIN sys.schemas s ON t.schema_id = s.schema_id
-                WHERE s.name = 'koreid'
-                  AND t.name IN ('entanglements','entanglement_audit','entanglement_outbox'))
-            +
-              (SELECT COUNT(*) FROM sys.triggers tr
-                 JOIN sys.tables t ON tr.parent_id = t.object_id
-                 JOIN sys.schemas s ON t.schema_id = s.schema_id
-                WHERE s.name = 'koreid' AND tr.is_disabled = 0
-                  AND tr.name IN ('koreid_entanglement_mutation_guard','koreid_entanglement_audit_guard'))
-            """, null);
-        if (Convert.ToInt32(await command.ExecuteScalarAsync(ct)) != 5)
-            throw new InvalidOperationException("KoreID durable relationship storage is not ready.");
+        await using var command = connection.CreateCommand();
+        if (KoreDb.IsSqlServer(_provider))
+        {
+            command.CommandText = """
+                SELECT CASE WHEN
+                    EXISTS (SELECT 1 FROM sys.triggers WHERE parent_id = OBJECT_ID('koreid.entanglements')
+                        AND name = 'koreid_entanglement_mutation_guard' AND is_disabled = 0)
+                    AND EXISTS (SELECT 1 FROM sys.triggers WHERE parent_id = OBJECT_ID('koreid.entanglement_audit')
+                        AND name = 'koreid_entanglement_audit_guard' AND is_disabled = 0)
+                    AND HAS_PERMS_BY_NAME('koreid.entanglements', 'OBJECT', 'SELECT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglements', 'OBJECT', 'INSERT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglements', 'OBJECT', 'UPDATE') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_audit', 'OBJECT', 'INSERT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_audit', 'OBJECT', 'SELECT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_outbox', 'OBJECT', 'SELECT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_outbox', 'OBJECT', 'INSERT') = 1
+                    AND HAS_PERMS_BY_NAME('koreid.entanglement_outbox', 'OBJECT', 'UPDATE') = 1
+                THEN 1 ELSE 0 END
+                """;
+            if (Convert.ToInt32(await command.ExecuteScalarAsync(ct)) != 1)
+                throw new InvalidOperationException("KoreID durable relationship storage is not ready.");
+        }
+        else
+        {
+            throw new InvalidOperationException(
+                $"Unsupported persistence provider '{_provider}'; Azure SQL (sqlserver) is required.");
+        }
     }
 
     public async Task<KoreIdEntanglementRecord?> GetAsync(string pairingId, CancellationToken ct = default)
     {
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
-        await using var command = connection.Command("""
-            SELECT record FROM koreid.entanglements
+        await using var command = connection.CreateCommand();
+        command.CommandText = KoreDb.Sql("""
+            SELECT CAST(record AS nvarchar(max)) FROM koreid.entanglements
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """, null);
+            """, _provider);
         BindIdentity(command, pairingId);
         var json = await command.ExecuteScalarAsync(ct) as string;
         return json is null ? null : Deserialize(json);
@@ -81,13 +101,18 @@ public sealed partial class SqlKoreIdEntanglementStore : IKoreIdEntanglementStor
         string pairingId, string reason, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("reason is required", nameof(reason));
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        await using var command = connection.Command("""
-            SELECT record FROM koreid.entanglements WITH (UPDLOCK)
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = KoreDb.IsSqlServer(_provider)
+            ? """
+            SELECT CAST(record AS nvarchar(max)) FROM koreid.entanglements WITH (UPDLOCK)
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """, transaction);
+            """
+            : throw new InvalidOperationException(
+                $"Unsupported persistence provider '{_provider}'; Azure SQL (sqlserver) is required.");
         BindIdentity(command, pairingId);
         var json = await command.ExecuteScalarAsync(ct) as string;
         if (json is null) return (null, false);
@@ -99,10 +124,10 @@ public sealed partial class SqlKoreIdEntanglementStore : IKoreIdEntanglementStor
             RevokedAtUtc = DateTimeOffset.UtcNow,
             RevokedReason = reason,
         };
-        command.CommandText = """
+        command.CommandText = KoreDb.Sql("""
             UPDATE koreid.entanglements SET record = @record
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
+            """, _provider);
         command.AddParam("record", JsonSerializer.Serialize(revoked));
         await command.ExecuteNonQueryAsync(ct);
         await AppendAuditAsync(connection, transaction, revoked, "KoreIdEntanglement.Revoked", ct);
@@ -110,31 +135,31 @@ public sealed partial class SqlKoreIdEntanglementStore : IKoreIdEntanglementStor
         return (revoked, true);
     }
 
-    private void BindIdentity(System.Data.Common.DbCommand command, string pairingId)
+    private void BindIdentity(DbCommand command, string pairingId)
     {
         command.AddParam("tenant", _tenantId);
         command.AddParam("pairing", pairingId);
     }
 
-    private void BindRecord(System.Data.Common.DbCommand command, KoreIdEntanglementRecord record)
+    private void BindRecord(DbCommand command, KoreIdEntanglementRecord record)
     {
         BindIdentity(command, record.PairingId);
         command.AddParam("record", JsonSerializer.Serialize(record));
     }
 
-    private async Task AppendAuditAsync(System.Data.Common.DbConnection connection,
-        System.Data.Common.DbTransaction transaction,
+    private async Task AppendAuditAsync(DbConnection connection, DbTransaction transaction,
         KoreIdEntanglementRecord record, string eventType, CancellationToken ct)
     {
-        var occurredUtc = (record.RevokedAtUtc ?? record.CreatedAtUtc).UtcDateTime;
-        await using var command = connection.Command("""
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = KoreDb.Sql("""
             INSERT INTO koreid.entanglement_audit
                 (tenant_id, pairing_id, event_type, occurred_at_utc, evidence)
             VALUES (@tenant, @pairing, @event, @occurred, @evidence)
-            """, transaction);
+            """, _provider);
         BindIdentity(command, record.PairingId);
         command.AddParam("event", eventType);
-        command.AddParam("occurred", occurredUtc);
+        command.AddParam("occurred", record.RevokedAtUtc ?? record.CreatedAtUtc);
         var envelope = KoreIdEventEnvelope<object>.Create(_senderKoreId, eventType, record.PairingId, new
         {
             tenantId = _tenantId,
@@ -149,12 +174,12 @@ public sealed partial class SqlKoreIdEntanglementStore : IKoreIdEntanglementStor
         };
         command.AddParam("evidence", JsonSerializer.Serialize(envelope));
         await command.ExecuteNonQueryAsync(ct);
-        command.CommandText = """
+        command.AddParam("eventId", envelope.KoreId);
+        command.CommandText = KoreDb.Sql("""
             INSERT INTO koreid.entanglement_outbox
                 (tenant_id, pairing_id, event_type, event_id, created_at_utc)
             VALUES (@tenant, @pairing, @event, @eventId, @occurred)
-            """;
-        command.AddParam("eventId", envelope.KoreId);
+            """, _provider);
         await command.ExecuteNonQueryAsync(ct);
     }
 

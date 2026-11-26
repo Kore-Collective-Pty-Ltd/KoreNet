@@ -21,9 +21,13 @@ type Dependencies = {
 export function createExecutorReadiness(dependencies: Dependencies): () => Promise<ReadinessResult> {
   const budgetMs = dependencies.budgetMs ?? 750;
   const cacheMs = dependencies.cacheMs ?? 5_000;
-  if (!Number.isFinite(budgetMs) || budgetMs <= 0 || budgetMs >= 1_000
+  // The budget is a per-probe ceiling, not an SLO: cross-region persistence
+  // dependencies legitimately sit above 1s RTT (observed ~0.7-1.1s from the
+  // executor cluster to korenet-sql-san-prod). 60s keeps the bound honest
+  // without wedging pods on a marginal deadline.
+  if (!Number.isFinite(budgetMs) || budgetMs <= 0 || budgetMs > 60_000
     || !Number.isFinite(cacheMs) || cacheMs < 0) {
-    throw new Error('Readiness requires a positive sub-second deadline and nonnegative cache lifetime');
+    throw new Error('Readiness requires a positive deadline bounded at 60s and nonnegative cache lifetime');
   }
   const now = dependencies.now ?? Date.now;
   let active: Promise<ReadinessResult> | undefined;
