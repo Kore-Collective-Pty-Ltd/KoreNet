@@ -7,10 +7,15 @@
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
-  "source": "live kubectl inventory 2026-11-24 (W6 desk-manifests) — 1 bank-* namespace on aks-korenet-banks-uaenorth with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. The bank has no USETTL member-bank-roots member — admitted as a live desk (membership remains owner decision). W4 inventory labelled this namespace 'Emirates Islamic'; live Deployment name and env confirm Emirates NBD (EBILAEAD), not Emirates Islamic — recorded as observed",
+  "source": "live kubectl inventory 2026-11-24 (W6 desk-manifests) — 1 bank-* namespace on aks-korenet-banks-uaenorth with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. The bank has no USETTL member-bank-roots member — admitted as a live desk (membership remains owner decision). W4 inventory labelled this namespace 'Emirates Islamic'; live Deployment name and env confirm Emirates NBD (EBILAEAD), not Emirates Islamic — recorded as observed; RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
   "edgeNamespaces": [],
   "edgeAbsentNamespaces": [
-   "bank-ebilaead"
+   "bank-adcbaeaa",
+   "bank-bsotomru",
+   "bank-cbauaeaa",
+   "bank-cbomomru",
+   "bank-ebilaead",
+   "bank-nbadomas"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
   "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"
