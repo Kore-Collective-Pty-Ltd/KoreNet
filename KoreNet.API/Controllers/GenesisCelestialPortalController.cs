@@ -22,6 +22,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/portal")]
+    [Authorize(Policy = "MachineOrUser")]
     public partial class GenesisCelestialPortalController : ControllerBase
     {
         private const int PARALLEL_CONCURRENCY = 30;
@@ -52,7 +53,6 @@ namespace KoreNet.API.Controllers
         /// Called by: portal-health-check CronJob (*/2 * * * *)
         /// </summary>
         [HttpPost("health/aggregate")]
-        [AllowAnonymous]
         public async Task<IActionResult> AggregatePortalHealth(
             [FromBody] PortalHealthAggregationRequest? request,
             CancellationToken ct = default)
@@ -112,7 +112,6 @@ namespace KoreNet.API.Controllers
         /// Called by: dashboard-sync CronJob (*/5 * * * *)
         /// </summary>
         [HttpPost("dashboard/sync")]
-        [AllowAnonymous]
         public async Task<IActionResult> SynchronizeDashboards(
             [FromBody] DashboardSyncApiRequest? request,
             CancellationToken ct = default)
@@ -179,7 +178,6 @@ namespace KoreNet.API.Controllers
         /// Called by: portal-correlation CronJob (*/3 * * * *)
         /// </summary>
         [HttpPost("correlation/propagate")]
-        [AllowAnonymous]
         public async Task<IActionResult> PropagatePortalCorrelation(
             [FromBody] PortalCorrelationRequest? request,
             CancellationToken ct = default)
@@ -247,7 +245,6 @@ namespace KoreNet.API.Controllers
         /// Called by: module-integration CronJob (*/10 * * * *)
         /// </summary>
         [HttpPost("module/integrate")]
-        [AllowAnonymous]
         public async Task<IActionResult> IntegrateModules(
             [FromBody] ModuleIntegrationApiRequest? request,
             CancellationToken ct = default)
@@ -322,7 +319,6 @@ namespace KoreNet.API.Controllers
         /// Called by: unified-status CronJob (*/1 * * * *)
         /// </summary>
         [HttpGet("status/unified")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetUnifiedStatus(CancellationToken ct = default)
         {
             var koreId = Request.Headers["X-KoreID"].FirstOrDefault() ?? $"UNIFIED-STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}";
@@ -405,7 +401,6 @@ namespace KoreNet.API.Controllers
         /// Integrate all portals with parallel 20 concurrency
         /// </summary>
         [HttpPost("integrate/all")]
-        [AllowAnonymous]
         public async Task<IActionResult> IntegrateAllPortals(
             [FromBody] PortalIntegrationApiRequest? request,
             CancellationToken ct = default)
@@ -479,7 +474,6 @@ namespace KoreNet.API.Controllers
         /// Integrate all websites with parallel 20 concurrency
         /// </summary>
         [HttpPost("website/integrate")]
-        [AllowAnonymous]
         public async Task<IActionResult> IntegrateWebsites(
             [FromBody] WebsiteIntegrationApiRequest? request,
             CancellationToken ct = default)
@@ -553,7 +547,6 @@ namespace KoreNet.API.Controllers
         /// Orchestrate all portal CronJobs with parallel 20 concurrency
         /// </summary>
         [HttpPost("cronjob/orchestrate")]
-        [AllowAnonymous]
         public async Task<IActionResult> OrchestratePortalCronJobs(
             [FromBody] CronJobOrchestrationApiRequest? request,
             CancellationToken ct = default)
@@ -620,7 +613,6 @@ namespace KoreNet.API.Controllers
         /// Execute full genesis celestial quantum state orchestration
         /// </summary>
         [HttpPost("genesis/execute")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteGenesisCelestialQuantumState(
             [FromBody] GenesisExecutionRequest? request,
             CancellationToken ct = default)

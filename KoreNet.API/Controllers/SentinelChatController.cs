@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/sentinel-chat")]
-    [Authorize]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelChatController : ControllerBase
     {
         private readonly ISentinelChatService _chatService;
