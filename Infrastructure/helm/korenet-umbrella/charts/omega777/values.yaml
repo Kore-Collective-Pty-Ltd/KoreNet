@@ -1,0 +1,124 @@
+# OMEGA777 sovereign-monetary orchestration (korenet-omega777/ Python service).
+# Disabled by default: enabling adopts the workload into the umbrella release.
+# The standalone deploy/k8s-omega777.yaml targets the `default` namespace —
+# retire or namespace-align it before enabling here to avoid a duplicate
+# omega777.korenet.cloud ingress.
+enabled: false
+
+nameOverride: ''
+fullnameOverride: ''
+
+image:
+  repository: korenetsacr.azurecr.io/omega777-api
+  pullPolicy: Always
+  tag: "7.7.7"
+
+# ServiceAccount used by the API and bots (matches deploy/k8s-omega777.yaml).
+serviceAccount:
+  name: korenet-api
+
+# Empty = release namespace. Set explicitly only when adopting the standalone
+# deploy/k8s-omega777.yaml workload (which targets `default`).
+namespace: ''
+
+api:
+  enabled: true
+  replicas: 2
+  port: 8777
+  env:
+    - name: OMEGA_MAX_SLIPPAGE_BPS
+      value: "50"
+    - name: OMEGA_MAX_ORDER_USD
+      value: "10000000"
+    - name: OMEGA_NAV_STALENESS_S
+      value: "30"
+    - name: OMEGA_ARB_MIN_SPREAD_BPS
+      value: "10"
+    - name: KORE_ORACLE_ENDPOINT
+      value: http://korenet-akskoreneet-koreoracle.korenet.svc.cluster.local:8080
+    - name: OMEGA_RESERVE_FEED_INTERVAL_S
+      value: "15"
+    - name: OMEGA_RESERVE_FIAT_USD
+      value: "15000000"
+    - name: OMEGA_RESERVE_BTC_QTY
+      value: "0"
+    - name: OMEGA_RESERVE_GOLD_OZ
+      value: "0"
+    - name: OMEGA_RESERVE_BOND_USD
+      value: "0"
+    - name: OMEGA_CIRCULATING_SUPPLY
+      value: "15000000"
+    - name: SOVEREIGN_STACK_MODE
+      value: "ETERNAL_GODMODE"
+    - name: OMEGA777_ENABLED
+      value: "true"
+    - name: OMEGA_ULTRA_ENABLED
+      value: "true"
+    - name: SUPREME_SATOSHI_ENABLED
+      value: "true"
+    - name: ETERNAL_LIFE_ENABLED
+      value: "true"
+    - name: LIFE_BRIDGE_INTEGRATION_MODE
+      value: "live"
+    - name: LIFE_BRIDGE_URL
+      value: "https://api.korenet.cloud/api/v1/LifeBridge"
+    - name: KORENET_API_BASE
+      value: "https://api.korenet.cloud"
+    - name: PNR_PREFLIGHT_URL
+      value: "https://pnr.korenet.cloud"
+  # Secret-backed env appended after the plain env list.
+  secretEnv:
+    - name: KORENET_JWT_SECRET
+      secretName: korenet-secrets
+      key: jwt-secret-key
+    - name: KORE_LICK_HMAC_KEY
+      secretName: korenet-secrets
+      key: UNIVERSAL_LICK_HMAC_KEY
+    - name: LICK_HMAC_KEY
+      secretName: korenet-secrets
+      key: UNIVERSAL_LICK_HMAC_KEY
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: omega777.korenet.cloud
+  tls:
+    enabled: true
+    secretName: omega777-tls
+
+# Trading bots — each runs `python -m omega777.bots.<name>` from the same image.
+bots:
+  arbitrage:
+    enabled: true
+    replicas: 1
+    module: omega777.bots.arbitrage_bot
+    intervalSeconds: 5
+    extraEnv:
+      - name: OMEGA_ARB_MIN_SPREAD_BPS
+        value: "10"
+  liquidity:
+    enabled: true
+    replicas: 1
+    module: omega777.bots.liquidity_bot
+    intervalSeconds: 10
+  routing:
+    enabled: true
+    replicas: 1
+    module: omega777.bots.routing_bot
+    intervalSeconds: 15
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+containerSecurityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
