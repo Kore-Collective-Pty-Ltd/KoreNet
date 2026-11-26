@@ -14,6 +14,9 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/webhooks")]
+    // Buffers the body before model binding so the unsigned Benjii callback
+    // endpoints can verify HMAC over the raw request body.
+    [EnableRequestBodyBuffering]
     public class StripeWebhookController : ControllerBase
     {
         private readonly IStripeWebhookService _stripeWebhookService;
@@ -146,6 +149,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("stripehook/test")]
         public async Task<IActionResult> TestWebhook([FromBody] JsonElement testPayload)
         {
+            // TODO(owner): unsigned test webhook endpoint — accepts arbitrary
+            // anonymous POSTs (echo only, no side effects). Restrict or remove
+            // in production, or gate behind the same Benjii signature scheme.
             try
             {
                 _logger.LogInformation("Test webhook endpoint called");
@@ -187,6 +193,49 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
+        /// Shared-secret HMAC verification for the unsigned Benjii callback
+        /// endpoints (no provider-documented scheme — see
+        /// docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md). When a secret is
+        /// configured the X-Webhook-Signature / X-Webhook-Timestamp headers are
+        /// mandatory and verified over the raw body; when NO secret is
+        /// configured the request proceeds (legacy behaviour) with a warning —
+        /// TODO(owner): configure Benjii:WebhookSecret / BENJII_WEBHOOK_SECRET
+        /// to fail closed.
+        /// </summary>
+        private async Task<IActionResult?> VerifyBenjiiWebhookSignatureAsync(string endpoint)
+        {
+            var secret = _configuration[$"Benjii:{endpoint}:WebhookSecret"]
+                      ?? _configuration["Benjii:WebhookSecret"]
+                      ?? Environment.GetEnvironmentVariable($"BENJII_{endpoint.ToUpperInvariant()}_WEBHOOK_SECRET")
+                      ?? Environment.GetEnvironmentVariable("BENJII_WEBHOOK_SECRET");
+
+            var (outcome, _) = await WebhookSignatureVerifier.VerifyAsync(Request, secret);
+            switch (outcome)
+            {
+                case WebhookSignatureVerifier.VerifyOutcome.Valid:
+                case WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured:
+                    if (outcome == WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured)
+                    {
+                        // TODO(owner): unsigned webhook — no Benjii webhook secret configured.
+                        _logger.LogWarning(
+                            "Benjii {Endpoint} webhook accepted WITHOUT signature verification: no Benjii:WebhookSecret / BENJII_WEBHOOK_SECRET configured",
+                            endpoint);
+                    }
+                    return null;
+                case WebhookSignatureVerifier.VerifyOutcome.MissingSignature:
+                case WebhookSignatureVerifier.VerifyOutcome.MissingTimestamp:
+                    _logger.LogWarning("Benjii {Endpoint} webhook rejected: missing signature/timestamp headers", endpoint);
+                    return Unauthorized(new { error = "missing_signature" });
+                case WebhookSignatureVerifier.VerifyOutcome.BadTimestamp:
+                case WebhookSignatureVerifier.VerifyOutcome.StaleTimestamp:
+                    _logger.LogWarning("Benjii {Endpoint} webhook rejected: invalid/stale timestamp", endpoint);
+                    return Unauthorized(new { error = "invalid_timestamp" });
+                default:
+                    _logger.LogWarning("Benjii {Endpoint} webhook rejected: signature mismatch", endpoint);
+                    return Unauthorized(new { error = "invalid_signature" });
+            }
+        }
+        /// <summary>
         /// Handle Benjii Ledger Webhook.
         /// </summary>
         /// <param name="payload">The payload parameter.</param>
@@ -198,6 +247,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("benjii-ledger")]
         public async Task<IActionResult> HandleBenjiiLedgerWebhook([FromBody] BenjiiLedgerWebhookRequest payload)
         {
+            var authResult = await VerifyBenjiiWebhookSignatureAsync("Ledger");
+            if (authResult != null) return authResult;
+
             try
             {
                 _logger.LogInformation("Processing Benjii ledger webhook for vault: {VaultName} with status: {Status}",
@@ -234,6 +286,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("benjii-bank")]
         public async Task<IActionResult> HandleBenjiiBankWebhook([FromBody] BenjiiBankWebhookRequest payload)
         {
+            var authResult = await VerifyBenjiiWebhookSignatureAsync("Bank");
+            if (authResult != null) return authResult;
+
             try
             {
                 _logger.LogInformation("Processing Benjii bank webhook for vault: {VaultName} with bank ID issued: {BankIdIssued}",
@@ -270,6 +325,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("benjii-signature")]
         public async Task<IActionResult> HandleBenjiiSignatureWebhook([FromBody] BenjiiSignatureWebhookRequest payload)
         {
+            var authResult = await VerifyBenjiiWebhookSignatureAsync("Signature");
+            if (authResult != null) return authResult;
+
             try
             {
                 _logger.LogInformation("Processing Benjii signature webhook for vault: {VaultName} with signature confirmed: {SignatureConfirmed}",
