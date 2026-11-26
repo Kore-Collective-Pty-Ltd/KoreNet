@@ -71,7 +71,8 @@ jobs:
           test -f BlockchainMonitor.Module/BlockchainMonitor.Module.csproj
           test -f BlockchainMonitor.Module/packages.lock.json
           test -f Infrastructure/helm/korenet-umbrella/charts/blockchainmonitor/Chart.yaml
-          grep -Fq 'RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001' Tools/runbook-executor/src/index.ts
+          grep -Fq "'RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001': 'Scripts/rb_blockchainmonitor_image_build_001.py'" Tools/runbook-executor/src/scriptRunbookRegistry.ts
+          test -f Scripts/rb_blockchainmonitor_image_build_001.py
 
       - uses: actions/setup-dotnet@v4
         with:

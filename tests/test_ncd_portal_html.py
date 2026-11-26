@@ -217,35 +217,37 @@ def test_registry_failures_are_unavailable_not_verified_zero(filename):
     with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
         source = handle.read()
     functions = []
-    for name in (
-        "readRegistryResponse",
-        "setRegistryKpiAvailability",
-        "loadRegistry",
-        "updateKPIsOnly",
-    ):
+    names = ["readRegistryResponse", "setRegistryKpiAvailability", "loadRegistry"]
+    if filename == "app.py":
+        names += ["notionalByCurrency", "formatNotional", "updateRegistryKPIs"]
+    else:
+        names.append("updateKPIsOnly")
+    for name in names:
         match = re.search(
             r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S
         )
-        if match:
-            functions.append(match.group())
+        assert match, name
+        functions.append(match.group())
     scenario = """
 const assert = require('node:assert/strict');
 const nodes = {};
 for (const id of ['kpi-total','kpi-notional','reg-badge','registry-content','registry-search','kpi-nostro','kpi-vostro']) {
-    nodes[id] = {textContent:'previous value',innerHTML:'',value:'',classList:{add(){},remove(){}}};
+    nodes[id] = {textContent:'previous value',innerHTML:'',value:'',appendChild(){},classList:{add(){},remove(){}}};
 }
-const document = {getElementById:id=>nodes[id]};
+const document = {getElementById:id=>nodes[id],createElement:()=>({textContent:''})};
 const window = {_showArchive:false};
 let _registryData = [], _registryFiltered = [];
+let registryRequestId = 0, _registryLoaded = false;
+const _showArchive = false;
 const escHtml = value => String(value);
 const renderRegistry = () => {};
 const applyRegistryView = () => {};
 const _getCurrencySymbol = () => '$';
 const matchesSearch = () => true;
 let registryResponse;
-const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:false,json:async()=>({reachable:false})};
+const fetch = async url => url.split('?')[0] === '/api/instruments' ? registryResponse : {ok:false,json:async()=>({reachable:false})};
 (async()=>{
-    for (const refresh of [loadRegistry,updateKPIsOnly]) {
+    for (const refresh of REFRESH_FUNCTIONS) {
         for (const response of [
             {ok:false,status:503,statusText:'Unavailable',json:async()=>({})},
             {ok:true,json:async()=>({})},
@@ -265,6 +267,10 @@ const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:f
     }
 })().catch(error=>{console.error(error);process.exitCode=1;});
 """
+    refresh = (
+        "[loadRegistry]" if filename == "app.py" else "[loadRegistry,updateKPIsOnly]"
+    )
+    scenario = scenario.replace("REFRESH_FUNCTIONS", refresh)
     result = subprocess.run(
         [node, "-e", "\n".join(functions) + "\n" + scenario],
         capture_output=True,
@@ -878,7 +884,13 @@ def test_repair_visible_in_register_and_edit_dialog(ncd_app, locked):
         pytest.skip("node binary unavailable")
     script = _script_body(_rendered_html(ncd_app))
     functions = []
-    for name in ("escHtml", "_regOnclick", "renderRegistry", "_editIdRow"):
+    for name in (
+        "escHtml",
+        "_regOnclick",
+        "detailButton",
+        "renderRegistry",
+        "_editIdRow",
+    ):
         match = re.search(r"function " + name + r"\([^\n]*\) \{.*?\n\}", script, re.S)
         assert match, name
         functions.append(match.group(0))
@@ -887,6 +899,7 @@ def test_repair_visible_in_register_and_edit_dialog(ncd_app, locked):
 const assert = require('node:assert/strict');
 const wrap = {innerHTML:''};
 const document = {getElementById:()=>wrap};
+let instrumentDetailRows = [];
 const _registryData = [];
 const _instrTypeLabels = {}, _instrBadge = {};
 const packAgeSeconds = () => 0;

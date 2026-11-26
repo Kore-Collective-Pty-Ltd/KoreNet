@@ -2,9 +2,11 @@ version: 1.0.0
 manifestVersion: 80.0.0
 counts:
   productionFleet: 56
-  stubManifests: 0
+  stubManifests: 1
   githubCopilotAgents: 56
-stubManifests: []
+stubManifests:
+- slug: koreops-comms
+  reason: service app (staticTab portal bridge), not a declarative agent; excluded from production DA health accounting
 agents:
 - slug: admiral-togo
   tier: production
@@ -138,8 +140,8 @@ agents:
   gtCode: GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B
   foundryUrl: https://build.nvidia.com/korenet/captain-balto
   credentials:
-    lickHmacKeyRef: agents/kore_agent_captain_balto/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_captain_balto/azure-client-id
+    lickHmacKeyRef: agents/captain-balto/lick-hmac-key
+    azureClientIdRef: agents/captain-balto/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
@@ -201,8 +203,8 @@ agents:
   gtCode: GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9
   foundryUrl: https://build.nvidia.com/korenet/eternal-dragon-kingdom
   credentials:
-    lickHmacKeyRef: agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_eternal_dragon_kingdom/azure-client-id
+    lickHmacKeyRef: agents/eternal-dragon-kingdom/lick-hmac-key
+    azureClientIdRef: agents/eternal-dragon-kingdom/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
@@ -601,8 +603,8 @@ agents:
   gtCode: GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5
   foundryUrl: https://build.nvidia.com/korenet/livinci-codex
   credentials:
-    lickHmacKeyRef: agents/kore_agent_livinci/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_livinci/azure-client-id
+    lickHmacKeyRef: agents/livinci-codex/lick-hmac-key
+    azureClientIdRef: agents/livinci-codex/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
@@ -765,8 +767,8 @@ agents:
   gtCode: GT-L0-THE-COMMANDER-20260509-1F4D7E8A
   foundryUrl: https://build.nvidia.com/korenet/the-commander
   credentials:
-    lickHmacKeyRef: agents/kore_agent_the_commander/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_the_commander/azure-client-id
+    lickHmacKeyRef: agents/the-commander/lick-hmac-key
+    azureClientIdRef: agents/the-commander/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
@@ -1122,7 +1124,9 @@ agents:
     azureBotService: true
 - slug: omegafinal-certification-authority
   tier: production
-  botId: b3b69f02-e2e9-4f2a-b713-198e915bdbda
+  botId: 96817616-dfc5-444c-b12b-40c4e2ccbd42
+  # botId is the published Teams app id (catalog externalId); teamsBotRegistrationId is the real Azure Bot registration
+  teamsBotRegistrationId: 02a0c0b3-8aea-45f5-89bb-b9772f7b73b3
   displayName: OMEGAFINAL Certification Authority
   accentColor: '#4A148C'
   errorTopics:
@@ -1144,7 +1148,9 @@ agents:
   entraProvisionedAt: null
 - slug: omegafinal-librarian
   tier: production
-  botId: 28e6001e-86d6-4967-9a04-fc99e29802dd
+  botId: c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063
+  # botId is the published Teams app id (catalog externalId); teamsBotRegistrationId is the real Azure Bot registration
+  teamsBotRegistrationId: 93b223a1-6659-408c-9c10-9db78becf780
   displayName: OMEGAFINAL Librarian
   accentColor: '#37474F'
   errorTopics:
@@ -1165,7 +1171,9 @@ agents:
   entraProvisionedAt: null
 - slug: omegafinal-training-director
   tier: production
-  botId: 8e2d2b41-2ed0-4fcd-aebb-7b3dcc2d90fb
+  botId: c6e7beab-471b-4b6f-b45f-4026b1521d57
+  # botId is the published Teams app id (catalog externalId); teamsBotRegistrationId is the real Azure Bot registration
+  teamsBotRegistrationId: f58289ce-8c10-4ef6-9fe6-531d4df8d89e
   displayName: OMEGAFINAL Training Director
   accentColor: '#00695C'
   errorTopics:
