@@ -61,6 +61,17 @@ jobs:
             --repo-root "${GITHUB_WORKSPACE}" \
             --stage-root "${RUNNER_TEMP}/executor-context"
 
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa1575a91b10443f5285cc69366 # v1.3.1
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
       - name: Azure login (OIDC)
         uses: azure/login@v2
         env:
