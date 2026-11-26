@@ -94,7 +94,7 @@ stages:
     gate: healthGate
     reversible: true
   S04_deployLedgerLive:
-    action: "roll payment-confirmation-fabric with ledger-live surface; verify /readyz"
+    action: "roll payment-confirmation-ledger-bridge with ledger-live surface; verify /readyz"
     gate: healthGate
     reversible: true
   S05_deployArena:
