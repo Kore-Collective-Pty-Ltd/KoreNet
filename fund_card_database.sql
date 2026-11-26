@@ -1,4 +1,10 @@
 
+-- W23-NONPY truthNote: this script unconditionally credits "Cards"."Balance" /
+-- "AvailableBalance" by 5,000,000 ZAR and inserts a card transaction. That is
+-- a money-state mutation requiring explicit owner authorisation before any
+-- re-run. The inserted transaction's SettlementStatus is PENDING (was
+-- 'SETTLED') because no settlement evidence is produced by this script.
+
 UPDATE "Cards"
 SET 
     "PrimaryFundingSourceId" = '550e8400-e29b-41d4-a716-446655440000',
@@ -40,7 +46,7 @@ INSERT INTO "CardTransactions" (
     'ZAR',
     'COMPLETED',
     'T0_IMMEDIATE',
-    'SETTLED',
+    'PENDING',
     NOW(),
     NOW()
 );
