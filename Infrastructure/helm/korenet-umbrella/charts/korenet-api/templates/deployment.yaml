@@ -86,6 +86,10 @@ spec:
             {{- toYaml (list $item) | nindent 12 }}
             {{- end }}
             {{- end }}
+            {{- if (.Values.paymentTruth | default dict).enabled }}
+            - name: KORENET_PAYMENT_TRUTH_STORE_DIR
+              value: /var/lib/payment-truth
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -714,6 +718,10 @@ spec:
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
+            {{- if (.Values.paymentTruth | default dict).enabled }}
+            - name: payment-truth-store
+              mountPath: /var/lib/payment-truth
+            {{- end }}
             {{- if (.Values.sentinel | default dict).enabled }}
             - name: sentinel-apk-storage
               mountPath: /app/wwwroot/mobile
@@ -782,6 +790,11 @@ spec:
           persistentVolumeClaim:
             claimName: {{ include "korenet-api.fullname" . }}-sentinel-apk
           {{- end }}
+        {{- end }}
+        {{- if (.Values.paymentTruth | default dict).enabled }}
+        - name: payment-truth-store
+          persistentVolumeClaim:
+            claimName: {{ include "korenet-api.fullname" . }}-payment-truth
         {{- end }}
         {{- if (.Values.clientMtls | default dict).enabled }}
         - name: korenet-client-mtls

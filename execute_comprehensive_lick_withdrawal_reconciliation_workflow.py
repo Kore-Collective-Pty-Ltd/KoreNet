@@ -284,7 +284,7 @@ def fetch_lick_hmac_key(credential):
     try:
         if not credential:
             print("⚠️ No Azure credential available, using fallback HMAC key")
-            return "KoreNet-LICK-HMAC-Production-Key-2024"
+            raise RuntimeError("LICK HMAC key unavailable from env/Key Vault (W26 — no hardcoded fallback)")
 
         vault_url = "https://koreconfigsa.vault.azure.net/"
         client = SecretClient(vault_url=vault_url, credential=credential)
@@ -301,11 +301,11 @@ def fetch_lick_hmac_key(credential):
                 continue
 
         print("⚠️ Using fallback LICK HMAC key")
-        return "KoreNet-LICK-HMAC-Production-Key-2024"
+        raise RuntimeError("LICK HMAC key unavailable from env/Key Vault (W26 — no hardcoded fallback)")
 
     except Exception as e:
         print(f"❌ Azure Key Vault access failed: {e}")
-        return "KoreNet-LICK-HMAC-Production-Key-2024"
+        raise RuntimeError("LICK HMAC key unavailable from env/Key Vault (W26 — no hardcoded fallback)")
 
 
 def generate_production_jwt_token():

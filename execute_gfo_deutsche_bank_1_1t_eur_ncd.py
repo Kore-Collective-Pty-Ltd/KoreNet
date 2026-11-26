@@ -358,7 +358,7 @@ def generate_hash(data: Any) -> str:
 
 
 def generate_lick_signature(
-    body: str, timestamp: str, secret: str = "KORE-LICK-PRODUCTION-KEY"
+    body: str, timestamp: str, secret: str = os.environ["KORE_LICK_HMAC_KEY"]
 ) -> str:
     message = (body + timestamp).encode()
     signature = hmac.new(

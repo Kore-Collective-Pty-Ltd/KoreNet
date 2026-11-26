@@ -144,7 +144,23 @@
   },
   "ubs": {
     "tenantVaultId": "ubs",
-    "accounts": {}
+    "accounts": {
+      "2300123456701": {
+        "vaultId": "ubs-ACC-2300123456701",
+        "accountName": "UBS Group AG Treasury 2300123456701",
+        "accountType": "TREASURY"
+      },
+      "230012345670101": {
+        "vaultId": "ubs-ACC-230012345670101",
+        "accountName": "UBS Group AG Settlement 230012345670101",
+        "accountType": "NOSTRO"
+      },
+      "230012345670102": {
+        "vaultId": "ubs-ACC-230012345670102",
+        "accountName": "UBS Group AG Operating 230012345670102",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "standardbank": {
     "tenantVaultId": "SBZAZAJJ-TENANT",
@@ -315,7 +331,28 @@
   },
   "investec": {
     "tenantVaultId": "IVESZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "50023258486": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-50023258486",
+        "accountName": "Investec Bank Limited Custody 50023258486",
+        "accountType": "OPERATING"
+      },
+      "5002325848601": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-5002325848601",
+        "accountName": "Investec Bank Limited Settlement 5002325848601",
+        "accountType": "NOSTRO"
+      },
+      "5002325848602": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-5002325848602",
+        "accountName": "Investec Bank Limited Operating 5002325848602",
+        "accountType": "OPERATING"
+      },
+      "5002325848603": {
+        "vaultId": "IVESZAJJ-TENANT-ACC-5002325848603",
+        "accountName": "Investec Bank Limited Operating 5002325848603",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "ithala": {
     "tenantVaultId": "ITHLZAJJ-TENANT",
@@ -358,7 +395,28 @@
   },
   "nedbank": {
     "tenantVaultId": "NEDSZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "19870727451": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-19870727451",
+        "accountName": "Nedbank Limited Custody 19870727451",
+        "accountType": "OPERATING"
+      },
+      "1987072745101": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-1987072745101",
+        "accountName": "Nedbank Limited Settlement 1987072745101",
+        "accountType": "NOSTRO"
+      },
+      "1987072745102": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-1987072745102",
+        "accountName": "Nedbank Limited Operating 1987072745102",
+        "accountType": "OPERATING"
+      },
+      "1987072745103": {
+        "vaultId": "NEDSZAJJ-TENANT-ACC-1987072745103",
+        "accountName": "Nedbank Limited Operating 1987072745103",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "postbank": {
     "tenantVaultId": "POSCZAJJ-TENANT",
@@ -366,7 +424,28 @@
   },
   "rmb": {
     "tenantVaultId": "FIRNZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "62890547123": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-62890547123",
+        "accountName": "Rand Merchant Bank Custody 62890547123",
+        "accountType": "OPERATING"
+      },
+      "6289054712301": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-6289054712301",
+        "accountName": "Rand Merchant Bank Settlement 6289054712301",
+        "accountType": "NOSTRO"
+      },
+      "6289054712302": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-6289054712302",
+        "accountName": "Rand Merchant Bank Operating 6289054712302",
+        "accountType": "OPERATING"
+      },
+      "6289054712303": {
+        "vaultId": "FIRNZAJJ-TENANT-ACC-6289054712303",
+        "accountName": "Rand Merchant Bank Operating 6289054712303",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "sarb": {
     "tenantVaultId": "SARBZAJP-TENANT",
@@ -464,7 +543,23 @@
   },
   "citibank": {
     "tenantVaultId": "CITIUS33-TENANT",
-    "accounts": {}
+    "accounts": {
+      "10958274": {
+        "vaultId": "CITIUS33-TENANT-ACC-10958274",
+        "accountName": "Citibank, N.A. Sovereign_Treasury 10958274",
+        "accountType": "OPERATING"
+      },
+      "1095827401": {
+        "vaultId": "CITIUS33-TENANT-ACC-1095827401",
+        "accountName": "Citibank, N.A. Treasury_Operational 1095827401",
+        "accountType": "OPERATING"
+      },
+      "1095827402": {
+        "vaultId": "CITIUS33-TENANT-ACC-1095827402",
+        "accountName": "Citibank, N.A. Settlement 1095827402",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "bank-of-america": {
     "tenantVaultId": "BOFAUS3N-TENANT",
@@ -488,11 +583,43 @@
   },
   "bny-mellon": {
     "tenantVaultId": "IRVTUS3N-TENANT",
-    "accounts": {}
+    "accounts": {
+      "8900123456": {
+        "vaultId": "IRVTUS3N-TENANT-ACC-8900123456",
+        "accountName": "BNY Mellon Treasury 8900123456",
+        "accountType": "TREASURY"
+      },
+      "890012345601": {
+        "vaultId": "IRVTUS3N-TENANT-ACC-890012345601",
+        "accountName": "BNY Mellon Settlement 890012345601",
+        "accountType": "NOSTRO"
+      },
+      "890012345602": {
+        "vaultId": "IRVTUS3N-TENANT-ACC-890012345602",
+        "accountName": "BNY Mellon Operating 890012345602",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "truist": {
     "tenantVaultId": "TRUSUS33-TENANT",
-    "accounts": {}
+    "accounts": {
+      "8800123456": {
+        "vaultId": "TRUSUS33-TENANT-ACC-8800123456",
+        "accountName": "Truist Financial Treasury 8800123456",
+        "accountType": "TREASURY"
+      },
+      "880012345601": {
+        "vaultId": "TRUSUS33-TENANT-ACC-880012345601",
+        "accountName": "Truist Financial Settlement 880012345601",
+        "accountType": "NOSTRO"
+      },
+      "880012345602": {
+        "vaultId": "TRUSUS33-TENANT-ACC-880012345602",
+        "accountName": "Truist Financial Operating 880012345602",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "us-bancorp": {
     "tenantVaultId": "USBKUS44-TENANT",
@@ -538,7 +665,23 @@
   },
   "ing": {
     "tenantVaultId": "INGBNL2A-TENANT",
-    "accounts": {}
+    "accounts": {
+      "876543210987": {
+        "vaultId": "INGBNL2A-TENANT-ACC-876543210987",
+        "accountName": "ING Bank N.V. Treasury 876543210987",
+        "accountType": "TREASURY"
+      },
+      "87654321098701": {
+        "vaultId": "INGBNL2A-TENANT-ACC-87654321098701",
+        "accountName": "ING Bank N.V. Settlement 87654321098701",
+        "accountType": "NOSTRO"
+      },
+      "87654321098702": {
+        "vaultId": "INGBNL2A-TENANT-ACC-87654321098702",
+        "accountName": "ING Bank N.V. Operating 87654321098702",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "lgt": {
     "tenantVaultId": "LGTBLI22-TENANT",
@@ -546,15 +689,63 @@
   },
   "lloyds-uk": {
     "tenantVaultId": "LOYDGB2L-TENANT",
-    "accounts": {}
+    "accounts": {
+      "309634689012": {
+        "vaultId": "LOYDGB2L-TENANT-ACC-309634689012",
+        "accountName": "Lloyds Bank PLC Treasury 309634689012",
+        "accountType": "TREASURY"
+      },
+      "30963468901201": {
+        "vaultId": "LOYDGB2L-TENANT-ACC-30963468901201",
+        "accountName": "Lloyds Bank PLC Settlement 30963468901201",
+        "accountType": "NOSTRO"
+      },
+      "30963468901202": {
+        "vaultId": "LOYDGB2L-TENANT-ACC-30963468901202",
+        "accountName": "Lloyds Bank PLC Operating 30963468901202",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "rabobank": {
     "tenantVaultId": "RABONL2U-TENANT",
-    "accounts": {}
+    "accounts": {
+      "315286624": {
+        "vaultId": "RABONL2U-TENANT-ACC-315286624",
+        "accountName": "Cooperatieve Rabobank U.A. Treasury 315286624",
+        "accountType": "TREASURY"
+      },
+      "31528662401": {
+        "vaultId": "RABONL2U-TENANT-ACC-31528662401",
+        "accountName": "Cooperatieve Rabobank U.A. Settlement 31528662401",
+        "accountType": "NOSTRO"
+      },
+      "31528662402": {
+        "vaultId": "RABONL2U-TENANT-ACC-31528662402",
+        "accountName": "Cooperatieve Rabobank U.A. Operating 31528662402",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "zurich-cantonal-bank": {
     "tenantVaultId": "ZKBKCHZZ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "700012345678": {
+        "vaultId": "ZKBKCHZZ-TENANT-ACC-700012345678",
+        "accountName": "Zuercher Kantonalbank Treasury 700012345678",
+        "accountType": "TREASURY"
+      },
+      "70001234567801": {
+        "vaultId": "ZKBKCHZZ-TENANT-ACC-70001234567801",
+        "accountName": "Zuercher Kantonalbank Settlement 70001234567801",
+        "accountType": "NOSTRO"
+      },
+      "70001234567802": {
+        "vaultId": "ZKBKCHZZ-TENANT-ACC-70001234567802",
+        "accountName": "Zuercher Kantonalbank Operating 70001234567802",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "bni": {
     "tenantVaultId": "BNINIDJA-TENANT",
@@ -575,6 +766,16 @@
         "vaultId": "REVONL22-TENANT-ACC-NL38REVO8461355980",
         "accountName": "Luke Maiden",
         "accountType": "CUSTOMER"
+      }
+    }
+  },
+  "standard-bank-eswatini": {
+    "tenantVaultId": "SBICSZMX-TENANT",
+    "accounts": {
+      "9110006589602": {
+        "vaultId": "SBICSZMX-TENANT-ACC-9110006589602",
+        "accountName": "Standard Bank Eswatini Limited Operating 9110006589602",
+        "accountType": "OPERATING"
       }
     }
   }

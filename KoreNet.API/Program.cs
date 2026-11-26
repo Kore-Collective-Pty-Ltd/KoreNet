@@ -1,4 +1,4 @@
-﻿extern alias AtomicSettlementRef;
+extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
 using Serilog;
 using KoreNet.API.Services;
@@ -449,6 +449,7 @@ builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementLedgerPostingService, KoreNet.API.Services.SettlementLedgerPostingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridge, KoreNet.API.Services.ValeLiquidityBridgeAdapter>();
+builder.Services.AddScoped<KoreNet.API.Services.IParallelBatchExecutionService, KoreNet.API.Services.ParallelBatchExecutionService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
     new KoreNet.API.Services.SqlVaultEntitlementStore(
         KoreDb.ResolveConnectionString(builder.Configuration, "VaultDb")
@@ -1964,6 +1965,10 @@ builder.Services.AddScoped<FX.Module.Services.IFXService, FX.Module.Services.FXS
 builder.Services.AddScoped<OnOffRamp.Module.Services.IOnOffRampService, OnOffRamp.Module.Services.OnOffRampService>();
 builder.Services.AddScoped<GlobalMesh.Module.Services.IGlobalMeshService, GlobalMesh.Module.Services.GlobalMeshService>();
 builder.Services.AddScoped<Quest.Module.Services.IQuestService, Quest.Module.Services.QuestService>();
+builder.Services.AddScoped<KoreNet.API.Services.IPaymentChannelService, KoreNet.API.Services.PaymentChannelService>();
+builder.Services.AddScoped<KoreVaultDAO.Module.Services.IWeb3FinancialVaultService, KoreVaultDAO.Module.Services.Web3FinancialVaultService>();
+builder.Services.AddScoped<LICK.Module.Services.IDynamicLiquidityPoolService, LICK.Module.Services.DynamicLiquidityPoolService>();
+builder.Services.AddScoped<PayLocksX.Module.Services.IPayLocksXService, PayLocksX.Module.Services.PayLocksXService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();
