@@ -329,10 +329,7 @@ PAYMENT_PURPOSE = "R4,000,000 ZAR Payment to NOMBULELO (TANDEKA) FNB Account"
 def generate_proper_jwt_token():
     """Generate JWT token using production secret key"""
     try:
-        secret_key = os.getenv(
-            "KORENET_JWT_SECRET",
-            "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
-        )
+        secret_key = os.environ["KORENET_JWT_SECRET"]
         issuer = os.getenv("KORENET_JWT_ISSUER", "korenet.cloud")
         audience = os.getenv("KORENET_JWT_AUDIENCE", "api.korenet.cloud")
 

@@ -108,6 +108,9 @@ namespace KoreNet.API.Controllers
         [HttpPost("wise/test")]
         public async Task<IActionResult> TestWebhook([FromBody] JsonElement testPayload)
         {
+            // TODO(owner): unsigned test webhook endpoint — accepts arbitrary
+            // anonymous POSTs (echo only, no side effects). Restrict or remove
+            // in production.
             try
             {
                 _logger.LogInformation("Test Wise webhook endpoint called");

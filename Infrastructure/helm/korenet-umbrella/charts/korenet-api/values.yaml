@@ -909,6 +909,14 @@ persistence:
   storageClass: managed-premium
   accessMode: ReadWriteOnce
   size: 10Gi
+# Durable SettlementTruth payment-truth guard store (evidence register,
+# internal-outcome decision ledger, dedupe/atomicity guards). Mounted at
+# /var/lib/payment-truth and exported as KORENET_PAYMENT_TRUTH_STORE_DIR.
+# Required in Production — PaymentTruthStores fails closed without it.
+paymentTruth:
+  enabled: true
+  storageClass: managed-premium
+  storageSize: 1Gi
 sentinel:
   enabled: true
   useEmptyDir: true
