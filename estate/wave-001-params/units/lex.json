@@ -2,7 +2,7 @@
   "name": "lex",
   "kind": "fleet-agent",
   "registerPath": ".github/agents/lex.agent.md",
-  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/teams-integration",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/teams-integration",
   "hasK8s": true,
   "manifestSha256": "0449b3f4bf3985895891515747f4679d5dd70404ffa7ebc429250ace75ef5615",
   "imageRef": [

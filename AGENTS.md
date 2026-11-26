@@ -178,6 +178,10 @@ hardcoded in manifests, code, or env values.
 | SGBD BH Bank Agent | `.github/agents/sgbd-bh-bank.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | SGBD BH Edge Agent | `.github/agents/sgbd-bh-edge.agent.md` | Read-only Singapore Gulf Bank B.S.C. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | SGBD BH Rail Agent | `.github/agents/sgbd-bh-rail.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| EFG LU Bank Agent | `.github/agents/efg-lu-bank.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| EFG LU Edge Agent | `.github/agents/efg-lu-edge.agent.md` | Read-only EFG Bank (Luxembourg) S.A. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| EFG LU Rail Agent | `.github/agents/efg-lu-rail.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| K-ALEF | `.github/agents/kalef.agent.md` | Evaluation and routing — memory governance, improvement pipelines, model routing, champion–challenger experiments; never executes financial actions or self-expands permissions |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
@@ -410,6 +414,7 @@ Today granted to:
 - KoreMesh — service discovery (subscribes to operational channels).
 - Autonomous Operator — self-healing operator; manages Teams webhook subscriptions for the real-time error / notification flow.
 - OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — shared production runtime (owner directive); subscribe to their certification, library and training channels.
+- K-ALEF — MCP federation evaluator; subscribes to the operational channels it scores and routes (owner directive, 2026-11-17).
 
 Any agent can call `msgraph_postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
@@ -430,6 +435,7 @@ events to do their job. Today these are:
 - KoreNet Fleet Intel — operational SITREP.
 - Autonomous Operator — continuous monitoring / self-healing; consumes error + notification events to drive remediation.
 - OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — consume certification, library and training events (owner directive).
+- K-ALEF — consumes MCP federation and feedback events it evaluates and routes (owner directive, 2026-11-17).
 
 Any other agent that needs the read side must add the relevant `eventbus.*`
 tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the
@@ -606,17 +612,23 @@ in a separate PR.
 
 ---
 
-## PostgreSQL MCP Tools
+## Azure SQL / Fabric Data MCP Tools
 
-The `postgres.*` READ tools expose the KoreNet PostgreSQL persistence layer (via `KoreNet.Persistence.Postgres`)
-over MCP. All queries are **read-only** — no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
-Authentication uses Workload Identity (`KORENET_PG_CONNECTION_STRING` sourced from Key Vault — never embedded in manifests).
+PostgreSQL is retired (owner directive, epic #7978). Azure SQL (KoreNetProd) is
+the only persistence target, and `Fabric.Data` is the only sanctioned accessor
+of the fabric DB. The retired `postgres-mcp` server has been replaced by the
+Azure SQL MCP (`Tools/mcp-sql-server`) and the `fabric-proxy-mcp` surface
+(`https://mcp-fabric-proxy.korenet.cloud/mcp`). All queries are **read-only** —
+no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
+Authentication uses Workload Identity (`KORENET_SQL_CONNECTION_STRING` sourced
+from Key Vault — never embedded in manifests).
 
-### Authorized PostgreSQL Consumer Agents
+### Authorized Azure SQL / Fabric Data Consumer Agents
 
-The `postgres-mcp` READ tools are visible to ALL fleet agents via the Quantum
-Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
-consumers needing schema or data context for SITREP, audit, or code generation:
+The Azure SQL / fabric-data READ tools are visible to ALL fleet agents via the
+Quantum Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology).
+Primary consumers needing schema or data context for SITREP, audit, or code
+generation:
 
 - Sovereign Cloud
 - Copilot Prime

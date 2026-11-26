@@ -5,6 +5,10 @@ description: KoreNet Omega Ultra Production Platform - Military Sovereign Omnive
 version: 7.7.7
 appVersion: 7.7.7
 dependencies:
+- name: usettl-control-plane
+  version: 7.7.7
+  repository: file://./charts/usettl-control-plane
+  condition: usettl-control-plane.enabled
 - name: common-fabric
   version: 7.7.7
   repository: file://./charts/common-fabric
@@ -1213,6 +1217,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/omega-engine
   condition: omega-engine.enabled
+- name: omega777
+  version: 7.7.7
+  repository: file://./charts/omega777
+  condition: omega777.enabled
 - name: network-token-service
   version: 7.7.7
   repository: file://./charts/network-token-service
@@ -1541,27 +1549,7 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/ksscp-functions
   condition: ksscp-functions.enabled
-- name: ksscp-sidecar
-  version: 7.7.7
-  repository: file://./charts/ksscp-sidecar
-  condition: ksscp-sidecar.enabled
-- name: native-chain-node
-  version: 1.0.0
-  repository: file://./charts/native-chain-node
-  condition: native-chain-node.enabled
-- name: escrow-mirror-sync
-  version: 1.0.0
-  repository: file://./charts/escrow-mirror-sync
-  condition: escrow-mirror-sync.enabled
-- name: ethereum-beacon
-  version: 8.2.3
-  repository: file://./charts/ethereum-beacon
-  condition: ethereum-beacon.enabled
 - name: sars-efiling
   version: 1.0.0
   repository: file://./charts/sars-efiling
   condition: sars-efiling.enabled
-- name: whitepapers
-  version: 7.7.7
-  repository: file://./charts/whitepapers
-  condition: whitepapers.enabled

@@ -1561,14 +1561,14 @@ public class CardPortalBFFController : ControllerBase
             var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
             var requestBody = new
             {
-                name = request.VaultName,
-                owner_bic = userEmail,
+                email = userEmail,
+                vaultName = request.VaultName,
                 currency = request.Currency ?? "USD",
-                initial_balance = 0.0
+                vaultType = request.VaultType ?? "personal"
             };
 
             var response = await apiClient.PostAsync(
-                "/api/v1/vault-manager/create",
+                "/api/vaults",
                 new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
             );
 
@@ -1971,12 +1971,14 @@ public class CardPortalBFFController : ControllerBase
     {
         try
         {
+            var userEmail = GetEmailFromClaims();
+
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var response = await koreNetClient.GetAsync("/api/v1/vault-manager/list");
+            var response = await koreNetClient.GetAsync($"/vault/get-vaults?email={userEmail}");
 
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogError($"Vault manager API error: {response.StatusCode}");
+                _logger.LogError($"Quantum API error: {response.StatusCode}");
 
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
@@ -1992,61 +1994,13 @@ public class CardPortalBFFController : ControllerBase
             }
 
             var content = await response.Content.ReadAsStringAsync();
-            return Ok(NormalizeVaultList(content));
+            return Content(content, "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching user vaults");
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
-    }
-
-    private static string? VaultString(JsonElement v, params string[] names)
-    {
-        foreach (var name in names)
-            if (v.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String)
-                return p.GetString();
-        return null;
-    }
-
-    private static double VaultNumber(JsonElement v, params string[] names)
-    {
-        foreach (var name in names)
-            if (v.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Number
-                && p.TryGetDouble(out var d))
-                return d;
-        return 0;
-    }
-
-    // The vault-manager API returns snake_case under a { vaults: [...] } envelope;
-    // the vaults page renders a bare array of camelCase vault objects.
-    private static object[] NormalizeVaultList(string content)
-    {
-        using var doc = JsonDocument.Parse(content);
-        var root = doc.RootElement;
-        JsonElement items = root;
-        if (root.ValueKind == JsonValueKind.Object)
-        {
-            if (!root.TryGetProperty("vaults", out items) &&
-                !root.TryGetProperty("items", out items))
-            {
-                items = root;
-            }
-        }
-        if (items.ValueKind != JsonValueKind.Array)
-        {
-            return Array.Empty<object>();
-        }
-        return items.EnumerateArray().Select(v => (object)new
-        {
-            vaultId = VaultString(v, "vaultId", "vault_id", "id"),
-            vaultName = VaultString(v, "vaultName", "vault_name", "name"),
-            currency = VaultString(v, "currency") ?? "ZAR",
-            balance = VaultNumber(v, "balance"),
-            status = VaultString(v, "status") ?? "ACTIVE",
-            vaultType = VaultString(v, "vaultType", "vault_type"),
-            createdAt = VaultString(v, "createdAt", "created_at"),
-        }).ToArray();
     }
 
     /// <summary>
@@ -7013,6 +6967,269 @@ public class CardPortalBFFController : ControllerBase
             return StatusCode(500, new { error = "Internal server error", message = ex.Message });
         }
     }
+    #region KCM2 Unified Card Oversight (read-only — korenet.card-state.v1)
+
+    // KCM2 is the independent oversight/reconciliation surface for cards.
+    // These endpoints are strictly GET-only: KCM2 must never create or mutate
+    // authoritative balances, lifecycle state or funding. All reads relay the
+    // shared Cards API (KoreCardAPI) — the single card control authority —
+    // and every payload is stripped of PAN/CVV/PIN/key material before it
+    // leaves this BFF.
+
+    private static readonly HashSet<string> SensitiveCardFields = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "pan", "fullPan", "cardNumber", "fullCardNumber", "primaryAccountNumber",
+        "cvv", "cvv2", "cvc", "cvc2", "securityCode", "dcvv", "dynamicCvv",
+        "pin", "pinBlock", "encryptedPin",
+        "privateKey", "secretKey", "accessToken", "signingKey"
+    };
+
+    private static void StripSensitiveCardFields(JsonElement element, Utf8JsonWriter writer)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                writer.WriteStartObject();
+                foreach (var property in element.EnumerateObject())
+                {
+                    if (SensitiveCardFields.Contains(property.Name))
+                    {
+                        continue;
+                    }
+                    writer.WritePropertyName(property.Name);
+                    StripSensitiveCardFields(property.Value, writer);
+                }
+                writer.WriteEndObject();
+                break;
+            case JsonValueKind.Array:
+                writer.WriteStartArray();
+                foreach (var item in element.EnumerateArray())
+                {
+                    StripSensitiveCardFields(item, writer);
+                }
+                writer.WriteEndArray();
+                break;
+            default:
+                element.WriteTo(writer);
+                break;
+        }
+    }
+
+    private async Task<IActionResult> RelaySanitizedCardReadAsync(
+        string upstreamPath,
+        string source,
+        string errorCode,
+        CancellationToken cancellationToken)
+    {
+        var correlationId = GetCorrelationId();
+        try
+        {
+            var client = CreateAuthenticatedClient("KoreCardAPI");
+            using var response = await client.GetAsync(upstreamPath, cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = errorCode,
+                    source,
+                    correlationId,
+                    details = string.IsNullOrWhiteSpace(body) ? response.ReasonPhrase : body
+                });
+            }
+
+            using var document = JsonDocument.Parse(body);
+            await using var stream = new MemoryStream();
+            await using (var writer = new Utf8JsonWriter(stream))
+            {
+                StripSensitiveCardFields(document.RootElement, writer);
+            }
+            return new ContentResult
+            {
+                StatusCode = (int)response.StatusCode,
+                Content = Encoding.UTF8.GetString(stream.ToArray()),
+                ContentType = "application/json"
+            };
+        }
+        catch (JsonException)
+        {
+            return UpstreamUnavailable(source, errorCode);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogError(ex, "Card oversight upstream read failed; source={Source} correlationId={CorrelationId}", source, correlationId);
+            return UpstreamUnavailable(source, errorCode);
+        }
+    }
+
+    /// <summary>
+    /// KCM2 oversight: masked card registry read from the shared Cards API.
+    /// Scoped to an owner email (defaults to the caller's claim identity).
+    /// </summary>
+    [HttpGet("bff/cards/oversight/registry")]
+    [Authorize]
+    public async Task<IActionResult> GetCardsOversightRegistry(
+        [FromQuery] string? ownerEmail = null,
+        CancellationToken cancellationToken = default)
+    {
+        var scope = string.IsNullOrWhiteSpace(ownerEmail) ? GetEmailFromClaims() : ownerEmail;
+        if (string.IsNullOrWhiteSpace(scope))
+        {
+            return Unauthorized(new { error = "User email not found in token" });
+        }
+        return await RelaySanitizedCardReadAsync(
+            $"/v1/cards?email={Uri.EscapeDataString(scope)}",
+            "KoreCardAPI",
+            "CARD_REGISTRY_UNAVAILABLE",
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// KCM2 oversight: card detail read (masked) by cardId.
+    /// </summary>
+    [HttpGet("bff/cards/oversight/registry/{cardId}")]
+    [Authorize]
+    public async Task<IActionResult> GetCardsOversightCard(string cardId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(cardId))
+        {
+            return BadRequest(new { error = "cardId is required" });
+        }
+        return await RelaySanitizedCardReadAsync(
+            $"/v1/cards/{Uri.EscapeDataString(cardId)}",
+            "KoreCardAPI",
+            "CARD_DETAIL_UNAVAILABLE",
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// KCM2 oversight: approval/audit history from the shared Cards API.
+    /// </summary>
+    [HttpGet("bff/cards/oversight/audit")]
+    [Authorize]
+    public async Task<IActionResult> GetCardsOversightAudit(
+        [FromQuery] string? entityType = null,
+        [FromQuery] string? entityId = null,
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50,
+        CancellationToken cancellationToken = default)
+    {
+        var path = $"/v1/cards/audit/logs?page={page}&pageSize={Math.Clamp(pageSize, 1, 200)}";
+        if (!string.IsNullOrWhiteSpace(entityType)) path += $"&entityType={Uri.EscapeDataString(entityType)}";
+        if (!string.IsNullOrWhiteSpace(entityId)) path += $"&entityId={Uri.EscapeDataString(entityId)}";
+        if (startDate.HasValue) path += $"&startDate={Uri.EscapeDataString(startDate.Value.ToString("O"))}";
+        return await RelaySanitizedCardReadAsync(path, "KoreCardAPI", "CARD_AUDIT_UNAVAILABLE", cancellationToken);
+    }
+
+    /// <summary>
+    /// KCM2 oversight: processor/fraud status from the shared Cards API.
+    /// </summary>
+    [HttpGet("bff/cards/oversight/fraud")]
+    [Authorize]
+    public async Task<IActionResult> GetCardsOversightFraud(
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null,
+        CancellationToken cancellationToken = default)
+    {
+        var path = "/v1/cards/reports/fraud";
+        var query = new List<string>();
+        if (startDate.HasValue) query.Add($"startDate={Uri.EscapeDataString(startDate.Value.ToString("O"))}");
+        if (endDate.HasValue) query.Add($"endDate={Uri.EscapeDataString(endDate.Value.ToString("O"))}");
+        if (query.Count > 0) path += "?" + string.Join("&", query);
+        return await RelaySanitizedCardReadAsync(path, "KoreCardAPI", "CARD_FRAUD_STATUS_UNAVAILABLE", cancellationToken);
+    }
+
+    /// <summary>
+    /// KCM2 oversight: disputes/exceptions from the shared Cards API.
+    /// </summary>
+    [HttpGet("bff/cards/oversight/disputes")]
+    [Authorize]
+    public async Task<IActionResult> GetCardsOversightDisputes(
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null,
+        CancellationToken cancellationToken = default)
+    {
+        var path = "/v1/cards/reports/disputes";
+        var query = new List<string>();
+        if (startDate.HasValue) query.Add($"startDate={Uri.EscapeDataString(startDate.Value.ToString("O"))}");
+        if (endDate.HasValue) query.Add($"endDate={Uri.EscapeDataString(endDate.Value.ToString("O"))}");
+        if (query.Count > 0) path += "?" + string.Join("&", query);
+        return await RelaySanitizedCardReadAsync(path, "KoreCardAPI", "CARD_DISPUTES_UNAVAILABLE", cancellationToken);
+    }
+
+    /// <summary>
+    /// KCM2 oversight: daily settlement report for vault/ledger reconciliation.
+    /// </summary>
+    [HttpGet("bff/cards/oversight/settlement-report")]
+    [Authorize]
+    public async Task<IActionResult> GetCardsOversightSettlementReport(
+        [FromQuery] string? date = null,
+        CancellationToken cancellationToken = default)
+    {
+        var path = "/v1/cards/settlement/reports/daily";
+        if (!string.IsNullOrWhiteSpace(date)) path += $"?date={Uri.EscapeDataString(date)}";
+        return await RelaySanitizedCardReadAsync(path, "KoreCardAPI", "CARD_SETTLEMENT_REPORT_UNAVAILABLE", cancellationToken);
+    }
+
+    /// <summary>
+    /// KCM2 oversight: transaction feed (masked) for clearing/settlement review.
+    /// </summary>
+    [HttpGet("bff/cards/oversight/transactions")]
+    [Authorize]
+    public async Task<IActionResult> GetCardsOversightTransactions(
+        [FromQuery] string? cardId = null,
+        [FromQuery] string? status = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new List<string> { $"page={page}", $"pageSize={Math.Clamp(pageSize, 1, 200)}" };
+        if (!string.IsNullOrWhiteSpace(cardId)) query.Add($"cardId={Uri.EscapeDataString(cardId)}");
+        if (!string.IsNullOrWhiteSpace(status)) query.Add($"status={Uri.EscapeDataString(status)}");
+        return await RelaySanitizedCardReadAsync(
+            "/v1/cards/transactions?" + string.Join("&", query),
+            "KoreCardAPI",
+            "CARD_TRANSACTIONS_UNAVAILABLE",
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// KCM2 oversight: contract binding + authority declaration for the panel.
+    /// States which upstream is authoritative and the current evidence model
+    /// version — VERIFIED/PENDING/FAILED surfaces remain evidence-driven.
+    /// </summary>
+    [HttpGet("bff/cards/oversight/summary")]
+    [Authorize]
+    public IActionResult GetCardsOversightSummary()
+    {
+        var correlationId = GetCorrelationId();
+        return Ok(new
+        {
+            contract = "korenet.card-state.v1",
+            role = "OVERSIGHT_AND_RECONCILIATION",
+            controlAuthority = _configuration["CardControlAuthority"] ?? "https://card.korenet.cloud",
+            cardsApi = "KoreCardAPI",
+            surfaces = new
+            {
+                registry = "/api/bff/cards/oversight/registry",
+                audit = "/api/bff/cards/oversight/audit",
+                fraud = "/api/bff/cards/oversight/fraud",
+                disputes = "/api/bff/cards/oversight/disputes",
+                settlementReport = "/api/bff/cards/oversight/settlement-report",
+                transactions = "/api/bff/cards/oversight/transactions"
+            },
+            constraints = new[]
+            {
+                "read-only: KCM2 cannot create or mutate authoritative balances",
+                "no card lifecycle commands on this surface",
+                "PAN/CVV/PIN stripped at this BFF; last4/token references only"
+            },
+            correlationId
+        });
+    }
+
+    #endregion
 }
 
 public record FreezeRequest(bool Freeze, string? Reason);

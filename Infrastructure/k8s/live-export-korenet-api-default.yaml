@@ -2567,6 +2567,20 @@ spec:
               number: 8080
         path: /api/v1/ledger
         pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/sanc
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/aml
+        pathType: Prefix
   - host: openbanking.korenet.cloud
     http:
       paths:

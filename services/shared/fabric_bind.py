@@ -22,8 +22,11 @@ the mutation. Mirror (best-effort) writes return a structured error dict.
 
 from __future__ import annotations
 
+import http.cookiejar
 import json
 import os
+import ssl
+import threading
 import urllib.error
 import urllib.request
 import uuid
@@ -34,6 +37,11 @@ _MCP_PROTOCOL_VERSION = "2024-11-05"
 
 class FabricBindingError(RuntimeError):
     """Raised when a REQUIRED Fabric write cannot be routed through the proxy."""
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 class FabricBinding:
@@ -50,6 +58,9 @@ class FabricBinding:
         self.timeout = timeout
         self.source = source
         self._session_id: Optional[str] = None
+        self._protocol_version: Optional[str] = None
+        self._opener: Optional[urllib.request.OpenerDirector] = None
+        self._session_lock = threading.Lock()
 
     @property
     def configured(self) -> bool:
@@ -66,6 +77,8 @@ class FabricBinding:
         }
         if self._session_id:
             h["Mcp-Session-Id"] = self._session_id
+        if self._protocol_version:
+            h["MCP-Protocol-Version"] = self._protocol_version
         return h
 
     def _raw_post(self, message: Dict[str, Any], correlation_id: str):
@@ -73,7 +86,8 @@ class FabricBinding:
         req = urllib.request.Request(
             self.url, data=body, method="POST", headers=self._headers(correlation_id)
         )
-        return urllib.request.urlopen(req, timeout=self.timeout)
+        assert self._opener is not None
+        return self._opener.open(req, timeout=self.timeout)
 
     @staticmethod
     def _parse_body(resp) -> Optional[Dict[str, Any]]:
@@ -100,9 +114,27 @@ class FabricBinding:
     def _open_session(self, correlation_id: str) -> None:
         """initialize -> capture Mcp-Session-Id -> notifications/initialized."""
         self._session_id = None
+        self._protocol_version = None
+        cert = os.getenv("FABRIC_PROXY_CLIENT_CERT_FILE")
+        key = os.getenv("FABRIC_PROXY_CLIENT_KEY_FILE")
+        # Preserve the ingress affinity cookie throughout the MCP session.
+        handlers: list[urllib.request.BaseHandler] = [
+            _NoRedirect(),
+            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
+        ]
+        if cert or key:
+            if not cert or not key or not self.url.startswith("https://"):
+                raise FabricBindingError("Fabric proxy mTLS requires HTTPS and both client credential files")
+            try:
+                context = ssl.create_default_context()
+                context.load_cert_chain(cert, key)
+            except (OSError, ValueError) as exc:
+                raise FabricBindingError("Fabric proxy client certificate or key could not be loaded") from exc
+            handlers.append(urllib.request.HTTPSHandler(context=context))
+        self._opener = urllib.request.build_opener(*handlers)
         init = {
             "jsonrpc": "2.0",
-            "id": correlation_id,
+            "id": str(uuid.uuid4()),
             "method": "initialize",
             "params": {
                 "protocolVersion": _MCP_PROTOCOL_VERSION,
@@ -113,21 +145,22 @@ class FabricBinding:
         try:
             with self._raw_post(init, correlation_id) as resp:
                 sid = resp.headers.get("Mcp-Session-Id")
-                self._parse_body(resp)  # drain the initialize result
-        except (urllib.error.URLError, OSError, TimeoutError) as exc:
-            raise FabricBindingError(f"fabric-proxy unreachable: {exc}") from exc
-        if not sid:
-            raise FabricBindingError("fabric-proxy did not issue an MCP session id")
-        self._session_id = sid
-        # Best-effort initialized notification (no response expected).
-        try:
+                envelope = self._parse_body(resp)
+            result = envelope.get("result") if isinstance(envelope, dict) else None
+            version = result.get("protocolVersion") if isinstance(result, dict) else None
+            if not sid or not isinstance(version, str) or not version:
+                raise FabricBindingError("fabric-proxy returned an incomplete MCP initialize response")
+            self._session_id = sid
+            self._protocol_version = version
             with self._raw_post(
                 {"jsonrpc": "2.0", "method": "notifications/initialized"},
                 correlation_id,
             ):
                 pass
-        except (urllib.error.URLError, OSError, TimeoutError):
-            pass  # notification failure is non-fatal for the handshake
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            self._session_id = None
+            self._protocol_version = None
+            raise FabricBindingError(f"fabric-proxy MCP handshake failed: {exc}") from exc
 
     def _rpc(
         self, tool: str, arguments: Dict[str, Any], correlation_id: str
@@ -144,7 +177,7 @@ class FabricBinding:
 
         call = {
             "jsonrpc": "2.0",
-            "id": correlation_id,
+            "id": str(uuid.uuid4()),
             "method": "tools/call",
             "params": {"name": tool, "arguments": arguments},
         }
@@ -165,8 +198,8 @@ class FabricBinding:
                 raise FabricBindingError(
                     f"fabric-proxy HTTP {exc.code}: {exc.reason}"
                 ) from exc
-            except (urllib.error.URLError, OSError, TimeoutError) as exc:
-                raise FabricBindingError(f"fabric-proxy unreachable: {exc}") from exc
+            except (urllib.error.URLError, OSError, ValueError) as exc:
+                raise FabricBindingError(f"fabric-proxy MCP call failed: {exc}") from exc
 
         if not isinstance(envelope, dict):
             raise FabricBindingError("fabric-proxy returned no JSON-RPC envelope")
@@ -196,15 +229,22 @@ class FabricBinding:
         blocked by a Fabric-plane hiccup.
         """
         cid = correlation_id or str(uuid.uuid4())
+        try:
+            proxy_cid = str(uuid.UUID(cid))
+        except ValueError:
+            # Prime also generates COR-... IDs. Keep the original trace header
+            # and supply a stable UUID to the proxy's tool schema.
+            proxy_cid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"urn:korenet:correlation:{cid}"))
         args = {
             "operation": operation,
             "entityId": entity,
             "payload": payload,
             "agentId": self.source,
-            "correlationId": cid,
+            "correlationId": proxy_cid,
         }
         try:
-            result = self._rpc("fabric.execute", args, cid)
+            with self._session_lock:
+                result = self._rpc("fabric.execute", args, cid)
             return {"ok": True, "correlationId": cid, "result": result}
         except FabricBindingError as exc:
             if required:

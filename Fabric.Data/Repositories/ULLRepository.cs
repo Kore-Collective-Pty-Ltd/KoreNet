@@ -55,7 +55,7 @@ namespace Fabric.Data.Repositories
                 timestamp = res.Timestamp,
                 artifacts
             });
-            return new TamperLockCert(koreId, uetr, pid, res.AnchorHash, res.Network, res.TxId, res.Timestamp, signatures, certJson);
+            return new TamperLockCert(koreId, uetr, pid, res.AnchorHash, res.Network, res.TxId, res.Timestamp, signatures, certJson, res.AnchorType, res.ExternallyAnchored, res.Durable);
         }
 
         public Task BroadcastAsync(string koreId, string uetr, string pid, string txHash, CancellationToken ct = default)
