@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Wilko Enterprises 1M ZAR Standard Bank Comprehensive KIP Resync
 """
@@ -416,7 +422,7 @@ def submit_to_production_rail(self, payload):
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
                 "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"WILKO-ENTERPRISES-KIP-{timestamp}",
-                "compliance_level": "COMPREHENSIVE_9_SECTION",
+                "compliance_level": "UNVERIFIED",
             },
             "section_1_transaction_core": {
                 "transaction_id": payment_result.get("transaction_id", None),
@@ -461,18 +467,18 @@ def submit_to_production_rail(self, payload):
             },
             "section_4_compliance_approvals": {
                 "aml_screening_result": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "screening_id": f"AML-WILKO-{timestamp}",
-                    "risk_score": "LOW",
-                    "sanctions_check": "PASSED",
+                    "risk_score": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
                 },
                 "kyc_verification": {
-                    "beneficiary_kyc_status": "VERIFIED",
+                    "beneficiary_kyc_status": "UNVERIFIED",
                     "kyc_reference": f"KYC-WILKO-ACCOUNTING-{timestamp}",
-                    "verification_level": "STANDARD_DUE_DILIGENCE",
+                    "verification_level": "UNVERIFIED",
                 },
                 "auto_approval_compliance": {
-                    "auto_approval_status": "APPROVED",
+                    "auto_approval_status": "UNVERIFIED",
                     "authorization_level": "bryan@korenet.cloud",
                     "approval_timestamp": payment_result["executed_at"],
                     "approval_method": "AUTOMATED_SYSTEM",
@@ -481,7 +487,7 @@ def submit_to_production_rail(self, payload):
                     {
                         "authority": "SARB",
                         "approval_reference": f"SARB-APPROVAL-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     }
                 ],
                 "authorized_signatories": [

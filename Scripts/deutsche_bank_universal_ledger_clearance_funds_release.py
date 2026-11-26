@@ -36,6 +36,14 @@ EXECUTION TASKS:
 
 NO MOCKS OR SIMULATIONS - Production mode only
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- termination print asserted funds "fully posted and
+# spendable"; the condition is local bookkeeping only (recorded
+# spendability_status values are UNCHANGED). Relabelled honestly.
+# truthNote: asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import hmac
@@ -712,7 +720,7 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
 
         if termination["condition_met"]:
             print("  TERMINATION CONDITION MET")
-            print("  All funds are fully posted and spendable")
+            print("  Local termination condition met - posted/spendable states NOT_EVIDENCED externally")
         else:
             print("  TERMINATION CONDITION NOT MET — nothing was dispatched by this script")
 

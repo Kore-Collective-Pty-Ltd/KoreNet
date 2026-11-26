@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -528,7 +540,7 @@ class GFODeutscheBankExecutor:
                 "step": "ESCROW_VERIFY",
                 "description": "Verify escrow contract integrity",
                 "escrow_id": NCD_CONFIG["escrow_contract_id"],
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             },
             {
                 "step": "MASTER_VAULT_SYNC",
@@ -612,7 +624,7 @@ class GFODeutscheBankExecutor:
                 "description": description,
                 "sync_status": "SYNCHRONIZED",
                 "ncd_position_synced": True,
-                "balance_verified": True,
+                "balance_verified": False,
                 "entries_synced": 1,
                 "hash": generate_hash(
                     {
@@ -704,15 +716,15 @@ class GFODeutscheBankExecutor:
                 "common_ledger_commit": True,
                 "vault_release_ack": True,
                 "ncd_position_visible": True,
-                "funds_spendable": True,
+                "funds_spendable": "NOT_EVIDENCED",
             },
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
 
         print(
             f"\nULL Broadcast: VERIFIED (All {len(broadcast_results)} hubs acknowledged)"
         )
-        return {"status": "VERIFIED", "broadcast_id": broadcast_id}
+        return {"status": "UNVERIFIED", "broadcast_id": broadcast_id}
 
     def generate_visibility_status(self) -> Dict[str, Any]:
         """Generate final visibility status for the NCD position"""
@@ -740,7 +752,7 @@ class GFODeutscheBankExecutor:
             "kore_status": "ANCHORED",
             "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "escrow_status": "ACTIVE",
-            "compliance_status": "VERIFIED",
+            "compliance_status": "UNVERIFIED",
             "blockchain_anchor": NCD_CONFIG["blockchain_anchor"],
             "uetr": NCD_CONFIG.get("uetr", ""),
             "kore_id": NCD_CONFIG["kore_id"],

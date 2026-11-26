@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -523,7 +529,7 @@ def execute_luke_eur_transfer(jwt_token):
                     "emergency_type": "MEDICAL",
                     "verification": {
                         "amount_verified": LUKE_TRANSFER["amount"] > 0,
-                        "status_verified": True,
+                        "status_verified": False,
                         "real_transfer": True,
                         "azure_jwt": True,
                     },
@@ -664,7 +670,7 @@ def execute_lara_usd_transfer(jwt_token):
                     "emergency_type": "LEGAL",
                     "verification": {
                         "amount_verified": LARA_TRANSFER["amount"] > 0,
-                        "status_verified": True,
+                        "status_verified": False,
                         "real_transfer": True,
                         "azure_jwt": True,
                     },

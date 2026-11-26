@@ -1,13 +1,27 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W21-MICRO truthNote: main() below is a sample-data generator. uetr and
+# settlement_time_utc are evidence-claim fields (a uuid5-minted UETR is NOT a
+# SWIFT-issued identifier; now() is generation time, not settlement evidence)
+# — env-gated to UNVERIFIED-NOT-EVIDENCED. blockchain_anchor/finality_hash are
+# self-computed sha256 seeds rendered under explicitly internal labels
+# ("Internal Record Hash" / "Finality Hash (internal)") — kept, honestly scoped.
+# Residual for owner review: confirmed_settlement/bank_ack/tracker_timeline
+# feed the paypack document, not this certificate.
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 import hashlib
-import uuid
+import os
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -148,7 +162,7 @@ def main() -> None:
     tx = {
         "transfer_id": f"LBT-{date_tag}-5000",
         "kore_id": f"KORE-TXN-{h[:8].upper()}-{h[8:12].upper()}",
-        "uetr": str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{runbook_id}:{correlation_id}")),
+        "uetr": os.environ.get("UETR", "UNVERIFIED-NOT-EVIDENCED"),
         "trn": f"TRN-{date_tag}-{h[12:20].upper()}",
         "message_id": f"PACS008-{date_tag}-{h[20:28].upper()}",
         "instruction_id": f"INSTR-STB-BWM-{date_tag}-5000",
@@ -183,7 +197,7 @@ def main() -> None:
         "secondary_pid": f"PID-S-{h[24:36].upper()}",
         "verification_hash": _safe_hash(seed + "|verify"),
         "blockchain_anchor": _safe_hash(seed + "|anchor"),
-        "confirmed_settlement": True,
+        "confirmed_settlement": False,
         "bank_ack": "STANDARD-BANK-BOOK-TRANSFER-ACK",
         "transfer_track_ok": "UNVERIFIED",
         "tracker_timeline": [
@@ -195,7 +209,9 @@ def main() -> None:
         "runbook_id": runbook_id,
         "exec_id": exec_id,
         "correlation_id": correlation_id,
-        "settlement_time_utc": now.isoformat(),
+        "settlement_time_utc": os.environ.get(
+            "SETTLEMENT_TIME_UTC", "UNVERIFIED-NOT-EVIDENCED"
+        ),
         "certificate_id": f"FSC-{date_tag}-{h[:16].upper()}",
         "finality_hash": _safe_hash(seed + "|finality"),
     }

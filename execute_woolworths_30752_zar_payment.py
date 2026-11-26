@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -321,12 +333,12 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Treasury balance reservation check")
 
         validation_result = {
-            "kyc_aml": "PASSED",
+            "kyc_aml": "UNVERIFIED",
             "sanctions_screening": "UNVERIFIED",
             "source_of_funds": "UNVERIFIED",
             "treasury_balance": "SUFFICIENT",
             "compliance_status": "UNVERIFIED",
-            "risk_assessment": "DOMESTIC",
+            "risk_assessment": "UNVERIFIED",
             "regulatory_framework": "SARB, PASA, NPS, NCR",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -450,7 +462,7 @@ class WoolworthsPaymentOrchestrator:
             "priority": "HIGH",
             "generateSwiftMT103": True,
             "enableAuditTrail": True,
-            "complianceLevel": "ENHANCED",
+            "complianceLevel": "UNVERIFIED",
             "orchestrator": {
                 "enabled": True,
                 "workflow": "COMPREHENSIVE",
@@ -546,8 +558,8 @@ class WoolworthsPaymentOrchestrator:
             "escrow_id": self.escrow_id,
             "release_codes": release_codes,
             "signers_completed": ["Treasury_Signer", "Legal_Signer"],
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -691,7 +703,7 @@ class WoolworthsPaymentOrchestrator:
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
                 "document_version": "1.0",
-                "compliance_level": "ENHANCED",
+                "compliance_level": "UNVERIFIED",
             },
             "transaction_core": {
                 "amount": f"R{PAYMENT_AMOUNT:,.2f}",
@@ -750,9 +762,9 @@ class WoolworthsPaymentOrchestrator:
                 "paired_accounts": f"Standard Bank Account {BENEFICIARY['account_number']} paired for settlement",
             },
             "compliance_approvals": {
-                "aml_screening": "PASSED",
+                "aml_screening": "UNVERIFIED",
                 "sanctions_check": "UNVERIFIED",
-                "risk_assessment": "DOMESTIC",
+                "risk_assessment": "UNVERIFIED",
                 "compliance_status": "UNVERIFIED",
                 "regulatory_framework": "SARB, PASA, NPS, NCR",
                 "kyc_status": "UNVERIFIED",
@@ -762,7 +774,7 @@ class WoolworthsPaymentOrchestrator:
             },
             "ledger_notifications": {
                 "ledger_entry": f"LEDGER-{self.operation_id}",
-                "notification_sent": True,
+                "notification_sent": False,
                 "confirmation_received": True,
                 "settlement_confirmation": "T+0_CONFIRMED",
                 "bank_notification": "SENT",
@@ -821,7 +833,7 @@ class WoolworthsPaymentOrchestrator:
                 .upper(),
                 "blockchain_anchor": f"0x{hashlib.sha256(self.operation_id.encode()).hexdigest()[:32]}",
                 "compliance_certificate": compliance_cert,
-                "sarb_compliance": "DOMESTIC_TRANSFER_COMPLIANT",
+                "sarb_compliance": "UNVERIFIED",
                 "ncr_compliance": BENEFICIARY["fsp_ncrcp"],
                 "digital_notarization": {
                     "notary": "BW Maiden",

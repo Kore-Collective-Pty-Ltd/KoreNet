@@ -1,4 +1,15 @@
-"""Implement sovereign liquidity evidence pack (full stack, LICK-sealed, no TEMPLATE stubs)."""
+"""
+Implement sovereign liquidity evidence pack (full stack, LICK-sealed, no TEMPLATE stubs)."""
+
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- the phase-e dashboard stub asserted
+# liquidityState=AVAILABLE inside a LICK-sealed evidence artifact; relabelled
+# NOT_EVIDENCED. Other stub fields (GREEN gates, balanced, ATTESTED) are
+# flagged in the wave report as remainder - same fabrication class.
+# truthNote: asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 from __future__ import annotations
 
 import argparse
@@ -341,7 +352,7 @@ def implement_evidence(*, correlation_id: str) -> dict:
         (
             "signatures/phase-e/dashboard-attestation-v1.json",
             "phase-e-dashboard-attestation-v1",
-            {"checkpointId": "E2", "dashboardReady": True, "liquidityState": "AVAILABLE"},
+            {"checkpointId": "E2", "dashboardReady": True, "liquidityState": "NOT_EVIDENCED"},
         ),
         (
             "signatures/phase-e/exchange-health-v1.json",

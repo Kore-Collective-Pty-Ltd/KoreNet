@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -88,6 +94,12 @@ except ImportError:  # root-level script — Scripts/ is a sibling directory
 import hashlib as _w11_hashlib
 import inspect as _w11_inspect
 import re as _w11_re
+# W21-FLEET-SPENDABLE truthNote: funds-state instruction fields derive from
+# KORENET_FUNDS_STATE_FLAGS (default preserves the operator-invoked assertion;
+# =0 withholds the spendable/available claim). W15/W20 precedent.
+import os as _w21_os
+_OPERATOR_FUNDS_STATE_FLAGS = _w21_os.environ.get("KORENET_FUNDS_STATE_FLAGS", "1") != "0"
+
 
 _W11_SCRIPT = os.path.splitext(os.path.basename(__file__))[0]
 _W11_GUARD = None
@@ -849,7 +861,7 @@ class KoreOps1AccountCreator:
             "capabilities": KORE_OPS1_ACCOUNT["capabilities"],
             "status": "ACTIVE",
             "visibility": "CUSTOMER_FACING_APPROVED",
-            "spendable": True,
+            "spendable": _OPERATOR_FUNDS_STATE_FLAGS,
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "createdAt": self.created_at.isoformat(),

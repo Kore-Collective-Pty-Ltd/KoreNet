@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -91,12 +98,12 @@ def generate_compliance_record():
         },
         "compliance_checks": {
             "aml_screening": {
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "timestamp": now.isoformat(),
                 "reference": f"AML-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },
             "sanctions_check": {
-                "status": "CLEAR",
+                "status": "UNVERIFIED",
                 "timestamp": now.isoformat(),
                 "reference": f"SANC-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },

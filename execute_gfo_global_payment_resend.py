@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 GFO (Global Forced Operation) - Global Payment Resend Script
 ============================================================
@@ -538,10 +544,10 @@ def execute_lick_operation(
 
     elif operation == "LICK_COMPLIANCE_CHECK":
         result["details"] = {
-            "aml_screening": "CLEARED",
-            "kyc_verification": "VERIFIED",
-            "sanctions_check": "CLEARED",
-            "pep_screening": "CLEARED",
+            "aml_screening": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
             "fraud_detection": "CLEARED",
             "compliance_certificate": f"CC-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
         }

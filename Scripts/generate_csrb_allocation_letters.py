@@ -2,6 +2,9 @@
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W21-MICRO truthNote: summary "POSTED"/manifest "NOT_POSTED" labels relabelled
+# DISBURSED — plan-membership in EXECUTE-run evidence is internal vault-credit
+# evidence, not bank-confirmed posting or settlement.
 """CSRB allocation letters + master allocation schedule.
 
 Renders one branded letter PDF per CSRB allocation and a master summary
@@ -422,7 +425,12 @@ def summary_pdf(path: Path, allocs: list[dict], meta: dict, today: str,
             c.setFont("Helvetica", 8)
             c.drawString(470, y, str(a.get("currency") or "")[:10])
             if a["id"] in posted:
-                st, scol = "POSTED", GOLD_DEEP
+                # W21-MICRO: relabelled POSTED -> DISBURSED. Membership in
+                # `posted` means the allocation appeared in the plan of an
+                # EXECUTE-mode RB-CSRB-DISBURSEMENT-001 run (internal
+                # vault-credit evidence) — not bank-confirmed settlement.
+                # "DISBURSED" matches the per-letter status wording below.
+                st, scol = "DISBURSED", GOLD_DEEP
             elif a["id"] in skipped:
                 st, scol = "SKIPPED", HexColor("#8a2b2b")
             else:
@@ -460,7 +468,11 @@ def main() -> int:
         c.save()
         digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
         manifest["generated"][a["id"]] = {
-            "status": ("NOT_POSTED" if a["id"] in posted else
+            # W21-MICRO: was "NOT_POSTED" for ids in `posted` — an inverted
+            # label left by the W18 POSTED->NOT_POSTED sweep. These ids ARE in
+            # the EXECUTE-run plan evidence, so the honest label is DISBURSED
+            # (internal vault-credit evidence, not bank settlement).
+            "status": ("DISBURSED" if a["id"] in posted else
                        "SKIPPED" if a["id"] in skipped else "DECLARED"),
             "receivingVault": posted.get(a["id"], {}).get("receivingVault"),
             "pairedWallet": posted.get(a["id"], {}).get("pairedWallet"),

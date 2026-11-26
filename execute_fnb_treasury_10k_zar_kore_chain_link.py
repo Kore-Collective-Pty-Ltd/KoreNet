@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -1040,9 +1046,9 @@ def execute_treasury_transfer(
         "orchestratorWorkflowId": orchestrator["workflow_id"],
         "routerPathId": router_path["path_id"],
         "compliance": {
-            "amlScreening": "PASSED",
-            "sanctionsCheck": "PASSED",
-            "kycVerification": "PASSED",
+            "amlScreening": "UNVERIFIED",
+            "sanctionsCheck": "UNVERIFIED",
+            "kycVerification": "UNVERIFIED",
             "sourceOfFunds": "VERIFIED",
         },
     }
@@ -1644,7 +1650,7 @@ def generate_execution_summary(tracking_info, link_id, pairing_id, sync_id):
             "transfer_type": "Domestic Internal",
             "risk_level": "LOW",
             "aml_status": "UNVERIFIED",
-            "sanctions_check": "PASSED",
+            "sanctions_check": "UNVERIFIED",
         },
         "confirmations": {
             "treasury_link_confirmation": "GENERATED",

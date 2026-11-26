@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
@@ -255,7 +261,7 @@ class ABSASoftLockVisibilityAudit:
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
             "broadcast_targets": ULL_BROADCAST_TARGETS,
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "lick_variants_applied": LICK_VARIANTS,
             "status": "ENFORCED"
         }
@@ -272,9 +278,9 @@ class ABSASoftLockVisibilityAudit:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "celestial_apex_enabled": True,
-            "quantum_verified": True
+            "quantum_verified": False
         }
         self.omnivision_reports.append(report)
         return report
@@ -304,7 +310,7 @@ class ABSASoftLockVisibilityAudit:
             "encryption_level": "POST_QUANTUM_RESISTANT",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED"
+            "status": "UNVERIFIED"
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -381,7 +387,7 @@ class ABSASoftLockVisibilityAudit:
                 "swift": account['swift_code'],
                 "scan_id": f"SCAN-{account['account_number']}-{uuid.uuid4().hex[:8].upper()}",
                 "scan_timestamp": datetime.now(timezone.utc).isoformat(),
-                "soft_lock_detected": True,  # Assuming soft lock is present
+                "soft_lock_detected": False,  # Assuming soft lock is present
                 "soft_lock_type": "VISIBILITY_RESTRICTION",
                 "soft_lock_details": {
                     "restriction_type": "BANK_IMPOSED_VISIBILITY_BLANKET",

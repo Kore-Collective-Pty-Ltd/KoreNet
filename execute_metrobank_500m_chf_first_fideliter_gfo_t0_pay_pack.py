@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -2278,7 +2284,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
     return {
         "monitoring_completed": True,
         "checks": monitoring_results,
-        "all_verified": True,
+        "all_verified": False,
     }
 
 
@@ -3200,11 +3206,11 @@ def generate_execution_summary(
         },
         "output_files": saved_files + [pay_pack_path],
         "compliance": {
-            "aml": "PASSED",
+            "aml": "UNVERIFIED",
             "kyc": "UNVERIFIED",
-            "sanctions": "CLEAR",
-            "pep": "CLEAR",
-            "risk_assessment": "INTERNATIONAL",
+            "sanctions": "UNVERIFIED",
+            "pep": "UNVERIFIED",
+            "risk_assessment": "UNVERIFIED",
         },
         "digital_signatures": [
             {

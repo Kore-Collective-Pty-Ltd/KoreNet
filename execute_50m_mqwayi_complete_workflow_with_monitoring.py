@@ -3,6 +3,12 @@
 Complete Workflow Execution for 50M ZAR Mqwayi Holdings Payment with Post-Settlement Monitoring
 Executes: MT199 Nudge → Release Workflow → KIP Resync → Escrow Settlement → Universal LICK → ULL Broadcast → Post-Settlement Monitoring
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import hashlib
 import hmac
@@ -594,7 +600,7 @@ def execute_post_settlement_monitoring(payment_data, lick_key):
             "confirmation_time": datetime.now(timezone.utc).isoformat(),
             "credit_amount": payment_instruction["amount"],
             "credit_currency": payment_instruction["currency"],
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
         },
         {
             "check_type": "ESCROW_SETTLEMENT_STATUS",
