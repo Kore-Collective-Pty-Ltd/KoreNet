@@ -6,6 +6,8 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
+using System.Text;
 using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
@@ -190,6 +192,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Processing bond call for {BondId}, amount: {Amount}", bondId, request.Amount);
 
                 // Map BondPortalCallRequest to Models.BondCallRequest
@@ -238,6 +243,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Processing insurance claim for {BondId}, amount: {Amount}", bondId, request.ClaimAmount);
 
                 request.BondId = bondId;
@@ -279,6 +287,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Processing drawdown for {BondId}, amount: {Amount}", bondId, request.Amount);
 
                 request.BondId = bondId;
@@ -320,6 +331,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Processing bond cede for {BondId} to {NewBeneficiary}", bondId, request.NewBeneficiary);
 
                 request.BondId = bondId;
@@ -360,6 +374,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Verifying bond {BondId}", bondId);
 
                 var result = await _bondManagementService.VerifyBondAsync(bondId);
@@ -394,6 +411,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Tokenizing bond {BondId}", bondId);
 
                 request.BondId = bondId;
@@ -435,6 +455,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Processing trade for bond {BondId}, type: {TradeType}", bondId, request.TradeType);
 
                 request.BondId = bondId;
@@ -477,6 +500,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Processing bond return for {BondId}", bondId);
 
                 request.BondId = bondId;
@@ -583,6 +609,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Processing cash out for bond {BondId}, amount: {Amount}", bondId, request.TokenAmount);
 
                 request.BondId = bondId;
@@ -623,6 +652,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Creating KoreChain/KoreConX acquisition bond");
 
                 var bondRequest = new AcquisitionBondRequest
@@ -685,9 +717,128 @@ namespace KoreNet.API.Controllers
 
         private string GenerateClientAccessToken(string clientId)
         {
-            var tokenData = $"{clientId}:{DateTime.UtcNow.Ticks}";
-            var tokenBytes = System.Text.Encoding.UTF8.GetBytes(tokenData);
-            return Convert.ToBase64String(tokenBytes);
+            // Signed portal session token: base64url(payload).base64url(hmac-sha256)
+            // where payload = "clientId|expiryUnixSeconds". External portal users
+            // present this via X-Portal-Session or Authorization: Bearer.
+            var expiresAt = DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds();
+            var payload = $"{clientId}|{expiresAt}";
+            var payloadBytes = Encoding.UTF8.GetBytes(payload);
+            var signature = SignSessionPayload(payloadBytes);
+            return Base64UrlEncode(payloadBytes) + "." + Base64UrlEncode(signature);
+        }
+
+        private string GetSessionSigningKey()
+        {
+            return _configuration["BondPortal:SessionKey"]
+                ?? Environment.GetEnvironmentVariable("BOND_PORTAL_SESSION_KEY")
+                ?? _configuration["Lick:HmacKey"]
+                ?? _configuration["LICK__HmacKey"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+                ?? string.Empty;
+        }
+
+        private byte[] SignSessionPayload(byte[] payloadBytes)
+        {
+            var key = GetSessionSigningKey();
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
+            return hmac.ComputeHash(payloadBytes);
+        }
+
+        /// <summary>
+        /// Validates the portal session token on money-moving/mutating endpoints.
+        /// Returns null when the session is valid; otherwise an IActionResult to return.
+        /// </summary>
+        private ActionResult? ValidatePortalSession()
+        {
+            var key = GetSessionSigningKey();
+            if (string.IsNullOrEmpty(key))
+            {
+                _logger.LogError("[BOND_PORTAL_SESSION_MISCONFIGURED] BondPortal:SessionKey / BOND_PORTAL_SESSION_KEY and LICK HMAC key are not configured.");
+                return StatusCode(503, new { error = "[BOND_PORTAL_SESSION_MISCONFIGURED] Portal session service is not configured." });
+            }
+
+            var token = Request.Headers["X-Portal-Session"].FirstOrDefault();
+            if (string.IsNullOrEmpty(token))
+            {
+                var authHeader = Request.Headers.Authorization.ToString();
+                const string bearerPrefix = "Bearer ";
+                if (authHeader.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    token = authHeader[bearerPrefix.Length..].Trim();
+                }
+            }
+
+            if (string.IsNullOrEmpty(token))
+            {
+                return Unauthorized(new { success = false, error = "Portal session token required" });
+            }
+
+            var parts = token.Split('.');
+            if (parts.Length != 2)
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            byte[] payloadBytes;
+            byte[] providedSignature;
+            try
+            {
+                payloadBytes = Base64UrlDecode(parts[0]);
+                providedSignature = Base64UrlDecode(parts[1]);
+            }
+            catch (FormatException)
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            var expectedSignature = SignSessionPayload(payloadBytes);
+            if (providedSignature.Length != expectedSignature.Length ||
+                !CryptographicOperations.FixedTimeEquals(providedSignature, expectedSignature))
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            string payload;
+            try
+            {
+                payload = Encoding.UTF8.GetString(payloadBytes);
+            }
+            catch
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            var segments = payload.Split('|');
+            if (segments.Length != 2 || !long.TryParse(segments[1], out var expiryUnix))
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() > expiryUnix)
+            {
+                return Unauthorized(new { success = false, error = "Portal session expired" });
+            }
+
+            return null;
+        }
+
+        private static string Base64UrlEncode(byte[] data)
+        {
+            return Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
+
+        private static byte[] Base64UrlDecode(string data)
+        {
+            var base64 = data.Replace('-', '+').Replace('_', '/');
+            switch (base64.Length % 4)
+            {
+                case 2: base64 += "=="; break;
+                case 3: base64 += "="; break;
+                case 0: break;
+                default: throw new FormatException("Invalid base64url length");
+            }
+            return Convert.FromBase64String(base64);
         }
         /// <summary>
         /// Health.
