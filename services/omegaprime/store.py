@@ -899,8 +899,8 @@ class MssqlStore:
 
     def _q(self, sql: str, *params: Any) -> List[Dict[str, Any]]:
         with self._lock:
-            cur = self._conn.cursor()
             try:
+                cur = self._conn.cursor()
                 cur.execute(sql, params)
                 cols = [c[0] for c in cur.description] if cur.description else []
                 rows = cur.fetchall()
@@ -919,8 +919,8 @@ class MssqlStore:
 
     def _x(self, sql: str, *params: Any) -> int:
         with self._lock:
-            cur = self._conn.cursor()
             try:
+                cur = self._conn.cursor()
                 cur.execute(sql, params)
             except Exception:
                 dbmod.reset_connection()
