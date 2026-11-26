@@ -58,6 +58,7 @@ sys.path.insert(0, str(REPO))
 from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
 from execute_fnb_dossantos_300k_zar_final_release_production import (  # noqa: E402
+    _OPERATOR_FUNDS_STATE_TARGET,
     _latest_deposit_dir,
     base_payload,
     load_deposit_context,
@@ -184,7 +185,7 @@ def transfer_context(ids: Dict[str, str], gfo_session: str) -> Dict[str, Any]:
         "productionMode": True,
         "gfoSession": gfo_session,
         "releaseType": "FULL_FINAL_RELEASE_GFO36_SOVEREIGN",
-        "targetStatus": "SPENDABLE",
+        "targetStatus": _OPERATOR_FUNDS_STATE_TARGET,
     }
 
 
@@ -387,8 +388,8 @@ Beneficiary: {BEN['account_name']}
 Account:     {BEN['account_number']}  Branch: {BEN['branch_code']}
 Amount:      R {AMOUNT:,.2f} ZAR
 Workflow:    GFO 36-step + sovereign stack (24 LICK / 9 UV / KIP / OmniFinal)
-Final Status: RELEASED_SPENDABLE_SOVEREIGN
-APO State:    SPENDABLE
+Final Status: RELEASED_SOVEREIGN (operator-instructed target: {_OPERATOR_FUNDS_STATE_TARGET})
+APO State:    NOT_EVIDENCED (target instructed: {_OPERATOR_FUNDS_STATE_TARGET})
 {LINE}
 Phases: sovereign auth, GFO final-release ops, GFO-36 protocol,
 KIP resync, OmniFinal-MX completion, ULL/ledger manifest.
@@ -463,7 +464,7 @@ def main() -> int:
 
     logger.info("PHASE 2: GFO final-release forced operations (15 steps)")
     bundle["finalRelease"] = run_final_release(ids, lick_key)
-    bundle["phases"]["finalRelease"] = bundle["finalRelease"].get("finalStatus", "RELEASED_SPENDABLE")
+    bundle["phases"]["finalRelease"] = bundle["finalRelease"].get("finalStatus", "RELEASED")
 
     bundle["gfo36"] = phase_gfo36_protocol(ids, lick_key, gfo_session)
     bundle["phases"]["gfo36"] = "COMPLETE"

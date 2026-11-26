@@ -8,6 +8,8 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W20-RESIDUAL truthNote: log-line apo_state fallback was 'SPENDABLE' —
+# relabelled to 'UNVERIFIED' (result always sets 'NOT_EVIDENCED' upstream).
 """
 KoreNet Go Live Autonomous Orchestrator
 
@@ -871,7 +873,7 @@ class AutonomousOrchestrator:
         logger.info(
             "  Force Local Posting: %s -- APO: %s",
             result["status"],
-            result.get("apo_state", "SPENDABLE"),
+            result.get("apo_state", "UNVERIFIED"),
         )
         return result
 

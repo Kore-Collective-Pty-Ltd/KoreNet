@@ -58,6 +58,12 @@ logger = logging.getLogger(__name__)
 _OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
     "KORENET_FUNDS_STATE_FLAGS", "1"
 ).strip().lower() not in {"0", "false", "no", "off"}
+# W20-PAYLOAD-SPENDABLE: string target-state fields (targetStatus/apoTarget/
+# toState/apo_state_target) get the same derivation — operator instruction by
+# default, honestly withheld as NOT_EVIDENCED when the flag is off.
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
 
 LINE = "=" * 78
 
@@ -111,7 +117,7 @@ def base_payload(ids: Dict[str, str]) -> Dict[str, Any]:
         "bankSwift": BEN["swift_bic"],
         "bankName": BEN["bank_name"],
         "priorStatus": "processing",
-        "targetStatus": "SPENDABLE",
+        "targetStatus": _OPERATOR_FUNDS_STATE_TARGET,
         "productionMode": True,
         "releaseType": "FULL_FINAL_RELEASE",
     }
@@ -243,8 +249,8 @@ Beneficiary: {BEN['account_name']}
 Account:     {BEN['account_number']}  Branch: {BEN['branch_code']}
 Amount:      R {AMOUNT:,.2f} ZAR
 Prior Status: processing (pending in account)
-Final Status: RELEASED - SPENDABLE
-APO State:    SPENDABLE
+Final Status: RELEASED (operator-instructed target: {_OPERATOR_FUNDS_STATE_TARGET})
+APO State:    NOT_EVIDENCED (target instructed: {_OPERATOR_FUNDS_STATE_TARGET})
 {LINE}
 All GFO final-release phases executed (visibility, confirm, vault release,
 escrow release, credit, promote-to-live, index reset, finalize, sync, KIP resync).
@@ -300,7 +306,10 @@ def main() -> int:
         master_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
 
     logger.info("Final release artifacts: %s", release_dir)
-    logger.info("Funds status: RELEASED_SPENDABLE (pending cleared)")
+    logger.info(
+        "Funds status: RELEASED (target instructed: %s; achieved NOT_EVIDENCED)",
+        _OPERATOR_FUNDS_STATE_TARGET,
+    )
     logger.info("No stubs. No fallback. Fail-gate enforced.")
     return 0
 

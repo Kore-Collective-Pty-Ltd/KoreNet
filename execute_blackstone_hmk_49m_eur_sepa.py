@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -987,7 +992,7 @@ class BlackstoneHMK49MSEPAWorkflow:
             "credit_confirmation": {
                 "confirmation_id": f"CREDIT-{uuid.uuid4().hex[:8].upper()}",
                 "status": "UNCONFIRMED",
-                "beneficiary_notified": True,
+                "beneficiary_notified": False,
                 "timestamp": timestamp.isoformat(),
             },
             "digital_signatures": {

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 
 import hashlib
 import hmac
@@ -546,8 +551,8 @@ FORCE CREDIT AUTHORIZED - IMMEDIATE SETTLEMENT REQUIRED
                     "vault_operation_status": "COMPLETED",
                 },
                 "compliance_approvals": {
-                    "aml_status": "CLEARED",
-                    "kyc_status": "VERIFIED",
+                    "aml_status": "UNVERIFIED",
+                    "kyc_status": "UNVERIFIED",
                     "sanctions_screening": "PASSED",
                     "compliance_certificate": f"COMP-CERT-{self.kore_id}",
                     "regulatory_framework": "BANK_OF_GHANA_EMERGENCY_RELIEF",
@@ -686,7 +691,7 @@ FORCE CREDIT AUTHORIZED - IMMEDIATE SETTLEMENT REQUIRED
                 "complianceStatus": "EMERGENCY_COMPLIANT",
                 "riskAssessment": "EMERGENCY_OVERRIDE",
                 "settlementFinality": "NOT_EVIDENCED",
-                "amlStatus": "EMERGENCY_CLEARED",
+                "amlStatus": "UNVERIFIED",
                 "sanctionsCheck": "EMERGENCY_PASSED",
             },
             "digitalSignatures": [

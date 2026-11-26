@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -1369,7 +1374,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 "level": 2,
                 "event": "Compliance Check Completed",
                 "timestamp": (TIMESTAMP + timedelta(seconds=1)).isoformat(),
-                "aml_status": "PASSED",
+                "aml_status": "UNVERIFIED",
                 "kyc_status": "UNVERIFIED",
                 "sanctions_status": "UNVERIFIED",
                 "risk_score": 15,
@@ -1410,7 +1415,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 "confirmation_id": f"CONF-{uuid.uuid4().hex[:8].upper()}",
                 "funds_status": "NOT_EVIDENCED",
                 "apo_status": "NOT_EVIDENCED",
-                "beneficiary_notified": True,
+                "beneficiary_notified": False,
                 "documentation_generated": True,
             },
         },
