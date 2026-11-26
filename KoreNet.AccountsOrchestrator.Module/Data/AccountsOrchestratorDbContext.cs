@@ -4,7 +4,7 @@ namespace KoreNet.AccountsOrchestrator.Module.Data;
 
 /// <summary>
 /// DbContext for AccountsOrchestrator module - manages BankCase persistence.
-/// Uses Azure PostgreSQL with JSONB for complex nested objects.
+/// Uses Azure SQL with JSONB for complex nested objects.
 /// </summary>
 public class AccountsOrchestratorDbContext : DbContext
 {

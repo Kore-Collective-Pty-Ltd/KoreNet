@@ -7,7 +7,7 @@ A lifecycle stage is `PASS` only when the registry or an OBSERVED
 cluster placement carries the evidence the factory names for it.
 Topology edges are desired state, not observed connectivity.
 
-**Nodes:** 33. **Active (all onboarding stages passed):** 0. **By current stage:** CLASSIFICATION 19, NOT_STARTED 1, REGISTRATION 13.
+**Nodes:** 33. **Active (all onboarding stages passed):** 0. **By current stage:** CLASSIFICATION 19, NOT_STARTED 2, REGISTRATION 12.
 
 ## Lifecycle (Part IV onboarding stages)
 
