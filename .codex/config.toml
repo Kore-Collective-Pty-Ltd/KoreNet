@@ -1,0 +1,341 @@
+[mcp_servers.access-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-access-intelligence/mcp"
+
+[mcp_servers.aml-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-aml-intelligence/mcp"
+
+[mcp_servers.api-contract-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-api-contract-intelligence/mcp"
+
+[mcp_servers.atomic-settlement-mcp]
+url = "http://127.0.0.1:8787/mcp-atomic-settlement/mcp"
+
+[mcp_servers.bank-mcp]
+url = "http://127.0.0.1:8787/mcp-bank/mcp"
+
+[mcp_servers.blockchainmonitor-mcp]
+url = "http://127.0.0.1:8787/mcp-blockchainmonitor/mcp"
+
+[mcp_servers.capacity-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-capacity-intelligence/mcp"
+
+[mcp_servers.carbon-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-carbon-intelligence/mcp"
+
+[mcp_servers.churn-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-churn-intelligence/mcp"
+
+[mcp_servers.collective-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-collective-intelligence/mcp"
+
+[mcp_servers.compliance-mcp]
+url = "http://127.0.0.1:8787/mcp-compliance/mcp"
+
+[mcp_servers.compliance-mesh-mcp]
+url = "http://127.0.0.1:8787/mcp-compliance-mesh/mcp"
+
+[mcp_servers.config-drift-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-config-drift-intelligence/mcp"
+
+[mcp_servers.control-plane-mcp]
+url = "http://127.0.0.1:8787/mcp-control-plane/mcp"
+
+[mcp_servers.coordinator-mcp]
+url = "http://127.0.0.1:8787/mcp-coordinator/mcp"
+
+[mcp_servers.corebanking-mcp]
+url = "http://127.0.0.1:8787/mcp-corebanking/mcp"
+
+[mcp_servers.corridor-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-corridor-intelligence/mcp"
+
+[mcp_servers.counterparty-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-counterparty-intelligence/mcp"
+
+[mcp_servers.data-quality-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-data-quality-intelligence/mcp"
+
+[mcp_servers.devin-mcp]
+url = "http://127.0.0.1:8787/mcp-devin/mcp"
+
+[mcp_servers.dr-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-dr-intelligence/mcp"
+
+[mcp_servers.dream-mcp]
+url = "http://127.0.0.1:8787/mcp-dream/mcp"
+
+[mcp_servers.economic-brain-mcp]
+url = "http://127.0.0.1:8787/mcp-economic-brain/mcp"
+
+[mcp_servers.enterprise-kg-mcp]
+url = "http://127.0.0.1:8787/mcp-enterprise-kg/mcp"
+
+[mcp_servers.enterprise-operations-mcp]
+url = "http://127.0.0.1:8787/mcp-enterprise-operations/mcp"
+
+[mcp_servers.escrow-smart-contracts-mcp]
+url = "http://127.0.0.1:8787/mcp-escrow-smart-contracts/mcp"
+
+[mcp_servers.eventbus-mcp]
+url = "http://127.0.0.1:8787/mcp-eventbus/mcp"
+
+[mcp_servers.eventgrid-mcp]
+url = "http://127.0.0.1:8787/mcp-eventgrid/mcp"
+
+[mcp_servers.fabric-proxy-mcp]
+url = "http://127.0.0.1:8787/mcp-fabric-proxy/mcp"
+
+[mcp_servers.finops-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-finops-intelligence/mcp"
+
+[mcp_servers.flashloan-mcp]
+url = "http://127.0.0.1:8787/mcp-flashloan/mcp"
+
+[mcp_servers.forex-mcp]
+url = "http://127.0.0.1:8787/mcp-forex/mcp"
+
+[mcp_servers.foundry-toolkit-mcp]
+url = "http://127.0.0.1:8787/mcp-foundry-toolkit/mcp"
+
+[mcp_servers.fraud-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-fraud-intelligence/mcp"
+
+[mcp_servers.fundstracker-mcp]
+url = "http://127.0.0.1:8787/mcp-fundstracker/mcp"
+
+[mcp_servers.gbcc-mcp]
+url = "http://127.0.0.1:8787/mcp-gbcc/mcp"
+
+[mcp_servers.genesis-mcp]
+url = "http://127.0.0.1:8787/mcp-genesis/mcp"
+
+[mcp_servers.github-mcp]
+url = "http://127.0.0.1:8787/mcp-github/mcp"
+
+[mcp_servers.golive-mcp]
+url = "http://127.0.0.1:8787/mcp-golive/mcp"
+
+[mcp_servers.governance-mcp]
+url = "http://127.0.0.1:8787/mcp-governance/mcp"
+
+[mcp_servers.graph-mcp]
+url = "http://127.0.0.1:8787/mcp-graph/mcp"
+
+[mcp_servers.incident-pattern-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-incident-pattern-intelligence/mcp"
+
+[mcp_servers.intent-mcp]
+url = "http://127.0.0.1:8787/mcp-intent/mcp"
+
+[mcp_servers.knowledge-graph-mcp]
+url = "http://127.0.0.1:8787/mcp-knowledge-graph/mcp"
+
+[mcp_servers.koreaudit-mcp]
+url = "http://127.0.0.1:8787/mcp-koreaudit/mcp"
+
+[mcp_servers.korebridge-mcp]
+url = "http://127.0.0.1:8787/mcp-korebridge/mcp"
+
+[mcp_servers.korehq-mcp]
+url = "http://127.0.0.1:8787/mcp-korehq/mcp"
+
+[mcp_servers.koreid-mcp]
+url = "http://127.0.0.1:8787/mcp-koreid/mcp"
+
+[mcp_servers.korenation-mcp]
+url = "http://127.0.0.1:8787/mcp-korenation/mcp"
+
+[mcp_servers.korenet-bob-mcp]
+url = "http://127.0.0.1:8787/mcp-bob/mcp"
+
+[mcp_servers.korenet-fleet-topology-mcp]
+url = "http://127.0.0.1:8787/mcp-korenet/mcp"
+
+[mcp_servers.korenet-mcp]
+url = "http://127.0.0.1:8787/mcp-korenet/mcp"
+
+[mcp_servers.korenet-treasury-ops-mcp]
+url = "http://127.0.0.1:8787/mcp-treasury-ops/mcp"
+
+[mcp_servers.koreops-mcp]
+url = "http://127.0.0.1:8787/mcp-koreops/mcp"
+
+[mcp_servers.koreoracle-mcp]
+url = "http://127.0.0.1:8787/mcp-koreoracle/mcp"
+
+[mcp_servers.koreorchestrator-mcp]
+url = "http://127.0.0.1:8787/mcp-koreorchestrator/mcp"
+
+[mcp_servers.korepay-mcp]
+url = "http://127.0.0.1:8787/mcp-korepay/mcp"
+
+[mcp_servers.korerouter-mcp]
+url = "http://127.0.0.1:8787/mcp-korerouter/mcp"
+
+[mcp_servers.koretradex-mcp]
+url = "http://127.0.0.1:8787/mcp-koretradex/mcp"
+
+[mcp_servers.korevaults-mcp]
+url = "http://127.0.0.1:8787/mcp-korevaults/mcp"
+
+[mcp_servers.kors-mcp]
+url = "http://127.0.0.1:8787/mcp-kors/mcp"
+
+[mcp_servers.kyc-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-kyc-intelligence/mcp"
+
+[mcp_servers.ledger-mcp]
+url = "http://127.0.0.1:8787/mcp-ledger/mcp"
+
+[mcp_servers.lickdashboard-mcp]
+url = "http://127.0.0.1:8787/mcp-lickdashboard/mcp"
+
+[mcp_servers.life-os-mcp]
+url = "http://127.0.0.1:8787/mcp-life-os/mcp"
+
+[mcp_servers.lineage-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-lineage-intelligence/mcp"
+
+[mcp_servers.liquidity-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-liquidity-intelligence/mcp"
+
+[mcp_servers.logicapps-mcp]
+url = "http://127.0.0.1:8787/mcp-logicapps/mcp"
+
+[mcp_servers.memory-mcp]
+url = "http://127.0.0.1:8787/mcp-memory/mcp"
+
+[mcp_servers.network-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-network-intelligence/mcp"
+
+[mcp_servers.obs-coverage-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-obs-coverage-intelligence/mcp"
+
+[mcp_servers.omniview-mcp]
+url = "http://127.0.0.1:8787/mcp-omniview/mcp"
+
+[mcp_servers.onboarding-mcp]
+url = "http://127.0.0.1:8787/mcp-onboarding/mcp"
+
+[mcp_servers.onekore-mcp]
+url = "http://127.0.0.1:8787/mcp-onekore/mcp"
+
+[mcp_servers.payments-mcp]
+url = "http://127.0.0.1:8787/mcp-payments/mcp"
+
+[mcp_servers.pnr-mcp]
+url = "http://127.0.0.1:8787/mcp-pnr/mcp"
+
+[mcp_servers.presence-mcp]
+url = "http://127.0.0.1:8787/mcp-presence/mcp"
+
+[mcp_servers.railsync-mcp]
+url = "http://127.0.0.1:8787/mcp-railsync/mcp"
+
+[mcp_servers.recon-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-recon-intelligence/mcp"
+
+[mcp_servers.reconciliation-mcp]
+url = "http://127.0.0.1:8787/mcp-reconciliation/mcp"
+
+[mcp_servers.redis-mcp]
+url = "http://127.0.0.1:8787/mcp-redis/mcp"
+
+[mcp_servers.regreporting-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-regreporting-intelligence/mcp"
+
+[mcp_servers.release-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-release-intelligence/mcp"
+
+[mcp_servers.residency-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-residency-intelligence/mcp"
+
+[mcp_servers.resilience-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-resilience-intelligence/mcp"
+
+[mcp_servers.runbook-mcp]
+url = "http://127.0.0.1:8787/mcp-runbook-executor/mcp"
+
+[mcp_servers.sanctions-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-sanctions-intelligence/mcp"
+
+[mcp_servers.secrets-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-secrets-intelligence/mcp"
+
+[mcp_servers.self-healing-mcp]
+url = "http://127.0.0.1:8787/mcp-self-healing/mcp"
+
+[mcp_servers.sentinel-mcp]
+url = "http://127.0.0.1:8787/mcp-sentinel/mcp"
+
+[mcp_servers.sentinel-monitor-mcp]
+url = "http://127.0.0.1:8787/mcp-sentinel-monitor/mcp"
+
+[mcp_servers.servicebus-mcp]
+url = "http://127.0.0.1:8787/mcp-servicebus/mcp"
+
+[mcp_servers.settlement-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-settlement-intelligence/mcp"
+
+[mcp_servers.settlement-mcp]
+url = "http://127.0.0.1:8787/mcp-settlement/mcp"
+
+[mcp_servers.settlement-risk-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-settlement-risk-intelligence/mcp"
+
+[mcp_servers.simulation-mcp]
+url = "http://127.0.0.1:8787/mcp-simulation/mcp"
+
+[mcp_servers.slo-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-slo-intelligence/mcp"
+
+[mcp_servers.software-factory-mcp]
+url = "http://127.0.0.1:8787/mcp-software-factory/mcp"
+
+[mcp_servers.sovereign-signing-mcp]
+url = "http://127.0.0.1:8787/mcp-sovereign-signing/mcp"
+
+[mcp_servers.sql-crm-mcp]
+url = "http://127.0.0.1:8787/mcp-sql-crm/mcp"
+
+[mcp_servers.sql-mcp]
+url = "http://127.0.0.1:8787/mcp-sql/mcp"
+
+[mcp_servers.stablecoin-mcp]
+url = "http://127.0.0.1:8787/mcp-stablecoin/mcp"
+
+[mcp_servers.suite-products-mcp]
+url = "http://127.0.0.1:8787/mcp-suite-products/mcp"
+
+[mcp_servers.supplychain-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-supplychain-intelligence/mcp"
+
+[mcp_servers.surveillance-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-surveillance-intelligence/mcp"
+
+[mcp_servers.treasury-efficiency-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-treasury-efficiency-intelligence/mcp"
+
+[mcp_servers.treasury-os-mcp]
+url = "http://127.0.0.1:8787/mcp-treasury-os/mcp"
+
+[mcp_servers.ull-mcp]
+url = "http://127.0.0.1:8787/mcp-ull/mcp"
+
+[mcp_servers.vectormesh-mcp]
+url = "http://127.0.0.1:8787/mcp-vectormesh/mcp"
+
+[mcp_servers.vendor-intelligence-mcp]
+url = "http://127.0.0.1:8787/mcp-vendor-intelligence/mcp"
+
+[mcp_servers.workiq-copilot-mcp]
+url = "http://127.0.0.1:8787/mcp-workiq-copilot/mcp"
+
+[mcp_servers.workiq-onedrive-mcp]
+url = "http://127.0.0.1:8787/mcp-workiq-onedrive/mcp"
+
+[mcp_servers.workiq-sharepoint-mcp]
+url = "http://127.0.0.1:8787/mcp-workiq-sharepoint/mcp"
+
+[mcp_servers.workiq-teams-mcp]
+url = "http://127.0.0.1:8787/mcp-workiq-teams/mcp"

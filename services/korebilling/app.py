@@ -25,6 +25,22 @@ from typing import Any, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose/mark-paid transitions are internal outcomes that advance workflow —
+# each is now preceded by a durable InternalOutcomeDecision. These services
+# NEVER hold settlement evidence: every payment-adjacent response carries
+# canonicalEvidenceClass=None (an internal state claim is not rail settlement,
+# destination posting, or beneficiary credit).
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from domain import (  # noqa: E402
     BillingDomainError,
     CreditNote,
@@ -55,6 +71,41 @@ _publisher = EventPublisher()
 _subs = Repository(_store, _publisher, Subscription.rehydrate)
 _invoices = Repository(_store, _publisher, Invoice.rehydrate)
 _credits = Repository(_store, _publisher, CreditNote.rehydrate)
+
+# Durable internal-outcome decisions (KOREBILLING_DECISION_LOG_PATH; in-memory
+# only when unset/unavailable). Internal opinions — never settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREBILLING_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korebilling",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -338,6 +389,17 @@ def propose_charge(
     snap = _mutate_invoice(
         invoice_id, "propose_charge", _cid(x_correlation_id), runbook_id=CHARGE_RUNBOOK
     )
+    _record_decision(
+        scope=f"korebilling:invoice:{invoice_id}",
+        decision="accept_for_purpose",
+        rule_id="billing.propose-charge",
+        evidence_ref=CHARGE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before charging",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         CHARGE_RUNBOOK,
         "Invoice collection is not executed here — confirm the runbook to charge.",
@@ -349,12 +411,30 @@ def propose_charge(
 def mark_paid(
     invoice_id: str, req: PaidReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_invoice(
+    snap = _mutate_invoice(
         invoice_id,
         "mark_paid",
         _cid(x_correlation_id),
         payment_reference=req.payment_reference,
     )
+    # Caller-supplied payment_reference is an internal state claim only —
+    # this service never sees settlement evidence, so the honest label is
+    # null. The durable decision records what was accepted for internal
+    # bookkeeping (accept_for_purpose citing the reference), not a
+    # beneficiary-credit verdict.
+    _record_decision(
+        scope=f"korebilling:invoice:{invoice_id}",
+        decision="accept_for_purpose",
+        rule_id="billing.mark-paid",
+        evidence_ref=req.payment_reference or "unspecified",
+        next_action="reconcile against settlement evidence via korerecon",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "paid status is an internal claim against caller-supplied reference — "
+        "not verified settlement or beneficiary credit evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/invoices/{invoice_id}/void")
@@ -435,6 +515,17 @@ def propose_refund(
         "propose_refund",
         _cid(x_correlation_id),
         runbook_id=REFUND_RUNBOOK,
+    )
+    _record_decision(
+        scope=f"korebilling:credit-note:{credit_note_id}",
+        decision="accept_for_purpose",
+        rule_id="billing.propose-refund",
+        evidence_ref=REFUND_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before payout",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
     )
     snap["gatedExecution"] = _gate(
         REFUND_RUNBOOK,

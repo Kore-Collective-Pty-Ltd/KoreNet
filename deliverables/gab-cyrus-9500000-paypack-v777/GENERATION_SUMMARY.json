@@ -1,0 +1,24 @@
+{
+  "generator": "PAYPACK777_v7.7.7_LOCKED",
+  "meta": {
+    "purpose": "USD 9,500,000 to Cyrus Technology (Pty) Ltd via GAB ACEUDO H2H + Universal Settlement \u2014 RB-GAB-CYRUS-USD-9500000-001",
+    "state": "SETTLED_INTERNAL = universal-ledger settlement committed. NOT beneficiary bank credit. GAB ledger credit requires GAB-verified external receipt. BankCreditConfirmed=false.",
+    "generated_by": "deliverables/bank-onboarding/2026-11-08/generate_gab_cyrus_paypack_v777.py"
+  },
+  "generated_at": "2026-11-08T18:15:34.337871",
+  "output_directory": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\gab-cyrus-9500000-paypack-v777",
+  "results": [
+    {
+      "payment": "USD 9.5M - Cyrus Technology (GAB H2H)",
+      "transfer_id": "KORE-GAB-CYRUS-USD-9500000",
+      "uetr": "KORE-INT-UETR-60550234-202611071823336415",
+      "kore_id": "KORE-GAB-CYRUS-USD-9500000",
+      "trn": "KORE-CYRUS-USD-9500000-20261102-01",
+      "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\gab-cyrus-9500000-paypack-v777/PAY_PACK_v777_KORE-GAB-CYRUS-USD-9500000.pdf",
+      "mt103": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\gab-cyrus-9500000-paypack-v777/MT103_KORE-GAB-CYRUS-USD-9500000.txt",
+      "mt950": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\gab-cyrus-9500000-paypack-v777/MT950_KORE-GAB-CYRUS-USD-9500000.txt",
+      "pacs008": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\gab-cyrus-9500000-paypack-v777/PACS008_KORE-GAB-CYRUS-USD-9500000.xml",
+      "status": "GENERATED"
+    }
+  ]
+}

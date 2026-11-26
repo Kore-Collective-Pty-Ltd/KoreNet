@@ -30,6 +30,206 @@ from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+
+# ---------------------------------------------------------------------------
+# W11-VAULT-PAIR — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every
+# state-changing POST below is claimed on (payment_id, instruction_hash)
+# BEFORE dispatch and finished acknowledged|rejected|indeterminate AFTER.
+# payment_id derives from (script, endpoint, call-site, stable-instruction
+# digest); volatile fields (timestamps, uuids, nonces, signatures,
+# idempotency/trace ids, per-run kore_id/vaultId/pairingId/transactionId/data
+# hashes) are stripped so a retry of the SAME economic instruction dedupes
+# while distinct legs get distinct ids. Duplicate -> fail closed (no
+# dispatch); indeterminate -> reconcile, never auto-resubmit. HTTP 2xx is
+# transport acknowledgement only — never settlement evidence.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|vault_?id|pairing_?id|hash|anchor)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+_W11_UUID_VALUE = _w11_re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+_W11_EPOCH_VALUE = _w11_re.compile(r"(?<=-)\d{9,}(?=\D|$)")
+_W11_VOLATILE_NAME = _w11_re.compile(
+    r"(?i)(uetr|\btrn\b|message|session|release|settlement|pid|token|anchor|"
+    r"nonce|tracking|instruct|escrow|cert|verif|remit|correlat|batch|"
+    r"workflow|reference|idempot|timestamp|date|run_?id|transfer_?id|payment)"
+)
+
+
+def _w11_extra_values():
+    out = []
+    for _n, _v in list(globals().items()):
+        if (
+            isinstance(_v, str)
+            and len(_v) >= 8
+            and _W11_VOLATILE_NAME.search(_n)
+        ):
+            out.append(_v)
+    return out
+
+
+def _w11_scrub_str(s):
+    s = _W11_UUID_VALUE.sub("<VOL-UUID>", str(s))
+    s = _W11_EPOCH_VALUE.sub("<VOL-TS>", s)
+    for _v in _w11_extra_values():
+        if _v and _v in s:
+            s = s.replace(_v, "<VOL>")
+    return s
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    if isinstance(obj, str):
+        return _w11_scrub_str(obj)
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": _w11_scrub_str(s[:2000])}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {
+            "u": _w11_scrub_str(str(endpoint).split("?")[0]),
+            "b": _w11_stable(_w11_parse_body(body)),
+        },
+        sort_keys=True,
+        default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{_w11_scrub_str(str(endpoint).split('?')[0])}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = (
+        _post_fn
+        or (_session.post if _session is not None else requests.post)
+    )
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": _w11_scrub_str(s.split("?")[0]),
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+        )
+    elif 400 <= _code < 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
+    else:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+        )
+    return _resp
+
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_SECRET = os.getenv("JWT_SECRET")
@@ -69,6 +269,8 @@ class Card5456ABSARepair:
         self.new_pairing_id = None
         self.card_load_transaction_id = None
         self.blockchain_anchor_hash = None
+        # W11 honesty flag — only set True after every leg dispatched OK.
+        self.repair_completed = False
 
     def log_operation(self, operation: str, status: str, details: dict = None):
         """Log operation to console and internal log"""
@@ -139,7 +341,7 @@ class Card5456ABSARepair:
                     "authorizedBy": ["BW Maiden", "General Benjii"],
                 }
 
-                response = requests.post(
+                response = _w11_post(
                     f"{API_BASE_URL}/api/BankRegistration/dissolve-pairing",
                     json=payload,
                     headers=headers,
@@ -175,7 +377,7 @@ class Card5456ABSARepair:
                 "authorizedBy": ["BW Maiden", "General Benjii"],
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/Card/dissolve-card-vault-link",
                 json=payload,
                 headers=headers,
@@ -247,7 +449,7 @@ class Card5456ABSARepair:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/Vault/create-sovereign-vault",
                 json=payload,
                 headers=headers,
@@ -318,7 +520,7 @@ class Card5456ABSARepair:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/Card/pair-card-vault",
                 json=payload,
                 headers=headers,
@@ -386,7 +588,7 @@ class Card5456ABSARepair:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/Card/load-card",
                 json=payload,
                 headers=headers,
@@ -455,7 +657,7 @@ class Card5456ABSARepair:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/Card/register-pan-issuer",
                 json=payload,
                 headers=headers,
@@ -506,7 +708,7 @@ class Card5456ABSARepair:
                 "authorizedSigners": ["BW Maiden", "General Benjii"],
             }
 
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/Vault/sync-master-vault",
                 json=payload,
                 headers=headers,
@@ -549,7 +751,7 @@ class Card5456ABSARepair:
                     "broadcastType": "CARD_VAULT_PAIRING_UPDATE",
                 }
 
-                response = requests.post(
+                response = _w11_post(
                     f"{API_BASE_URL}/api/Vault/broadcast",
                     json=payload,
                     headers=headers,
@@ -606,7 +808,7 @@ class Card5456ABSARepair:
         }
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/Blockchain/anchor",
                 json=payload,
                 headers=headers,
@@ -664,7 +866,18 @@ class Card5456ABSARepair:
                     "ledger_sync": True,
                     "balance_sync": True,
                 },
-                "repair_completed": True,
+                # W11 de-fabrication: reflects whether execute_repair()
+                # actually reached the end — never asserted unconditionally.
+                "repair_completed": self.repair_completed,
+                "canonicalEvidenceClass": "DISPATCH_ACK_ONLY",
+                "truthNote": (
+                    "HTTP 2xx records are transport-level acknowledgements "
+                    "of the guarded dispatch legs only; vault/pairing/"
+                    "card-load effects and any settlement must be confirmed "
+                    "from bank/rail evidence before being treated as "
+                    "completed"
+                ),
+                "dispatchPerformed": self.repair_completed,
             },
             "operations_log": self.operations_log,
         }
@@ -707,6 +920,9 @@ class Card5456ABSARepair:
 
             self.anchor_to_blockchain()
 
+            # W11 honesty: all legs returned transport-ack; mark completed
+            # only now (report is written after this point on both paths).
+            self.repair_completed = True
             report_file = self.save_report()
 
             print(f"\n{'='*60}")

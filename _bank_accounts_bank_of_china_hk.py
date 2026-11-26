@@ -32,7 +32,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "BOCHK-TREASURY-USD-RESERVE",
@@ -50,7 +50,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "BOCHK-TREASURY-CNY-RESERVE",
@@ -68,7 +68,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -89,7 +89,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 

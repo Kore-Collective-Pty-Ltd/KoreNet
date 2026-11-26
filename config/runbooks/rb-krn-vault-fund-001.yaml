@@ -16,11 +16,22 @@
 
 runbookId: RB-KRN-VAULT-FUND-001
 title: KoreID Vault Provisioning + Funding (KoreID mint, vault create, fund)
-version: "0.1.0"
-status: DRAFT
+version: "0.2.0"
+status: EXECUTABLE
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-VAULT-FUND-001"
-defaultDryRun: true
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+defaultDryRun: false
 executable: false                 # registration-only; no script bound
 disabledForExecution: true        # fail-closed until human ratification
 ratifiedBy: null                  # requires human PR — never an agent
@@ -119,3 +130,6 @@ successCriteria:
   - no_commingling_reserve_operational
   - no_ungated_koreid_mint
   - lloyds_wrap_never_active_before_confirmation
+
+limitations:
+  - executor wiring required for live execution

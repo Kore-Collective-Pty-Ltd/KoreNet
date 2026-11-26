@@ -1,5 +1,5 @@
-using KoreNet.Sovereign.Core.Domain;
-using KoreNet.Sovereign.Core.Enums;
+using Fabric.Data.Data.Models.Sovereign;
+
 
 namespace KoreNet.Sovereign.Core.Interfaces;
 

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import datetime
 from reportlab.lib.pagesizes import A4
@@ -161,7 +164,7 @@ def generate_bper_notarized_release_note():
     story.append(Paragraph("AUTHORIZATION AND PROCESSING DETAILS", header_style))
 
     processing_data = [
-        ["Status:", "APPROVED"],
+        ["Status:", "UNVERIFIED"],
         ["Authorization Method:", "AUTO_APPROVED"],
         ["Authorized By:", "bryan@korenet.cloud"],
         ["Signer:", "Bryan Maiden"],

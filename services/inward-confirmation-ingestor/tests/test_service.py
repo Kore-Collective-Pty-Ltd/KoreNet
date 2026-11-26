@@ -358,6 +358,15 @@ def test_capture_telemetry_excludes_bank_details(
                 "channel": stored.channel,
                 "entryCount": str(len(stored.entries)),
             })
+        # Canonical payment_truth evidence-class label (additive telemetry
+        # field — never upgrades: MT910 posting, bank-api statement posting,
+        # SWIFT network acks transport).
+        expected["evidenceClass"] = {
+            AckSource.MT910: "destination_posting",
+            AckSource.BANK_API: "destination_posting",
+            AckSource.MT012: "transport_ack",
+            AckSource.MT019: "transport_ack",
+        }[source]
         assert signing_payloads[-1] == expected
         if signed:
             expected["lickSignature"] = "offline-signature"

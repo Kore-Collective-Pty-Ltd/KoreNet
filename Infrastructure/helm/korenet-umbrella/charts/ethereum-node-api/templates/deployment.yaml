@@ -41,7 +41,12 @@ spec:
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_TENANT_ID" true "ConnectionStrings__FabricDb" true "ConnectionStrings__KoreNetDb" true "ConnectionStrings__Redis" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "HMAC_KEY" true "JWT__SecretKey" true "KORENET_SQL_CONNECTION_STRING" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
@@ -79,7 +84,7 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-sql-connection
+                  name: korenet-postgres-conn
                   key: ConnectionStrings__FabricDb
             - name: HMAC_KEY
               valueFrom:
@@ -96,7 +101,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
-            {{- if .Values.workloadIdentity.enabled }}
+            {{- if (.Values.workloadIdentity | default dict).enabled }}
             # Workload identity: DefaultAzureCredential must not see a client secret.
             {{- else }}
             - name: AZURE_CLIENT_SECRET
@@ -120,7 +125,7 @@ spec:
             - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
+                  name: korenet-postgres-conn
                   key: sql-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:

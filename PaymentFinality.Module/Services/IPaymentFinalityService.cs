@@ -1,4 +1,5 @@
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -216,7 +217,7 @@ namespace PaymentFinality.Module.Services
         /// <summary>
         /// Escalates a payment that has not settled within SLA.
         /// </summary>
-        Task<SentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default);
+        Task<FinalitySentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default);
     }
 
     /// <summary>
@@ -258,7 +259,7 @@ namespace PaymentFinality.Module.Services
         /// <summary>
         /// Escalates a payment that has not been posted within SLA.
         /// </summary>
-        Task<SentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default);
+        Task<FinalitySentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Freezes customer-facing status for a payment.

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KIP Pay Pack PDF v7.7.7 — Sender-Branded (Standard Bank)
 =========================================================
@@ -120,12 +123,12 @@ RELEASE_WORKFLOW_STEPS = [
 
 # Monitoring checks
 MONITORING_CHECKS = [
-    ("settlement_status", "VERIFIED"),
-    ("vault_status", "VERIFIED"),
-    ("ull_broadcast_status", "VERIFIED"),
-    ("escrow_status", "VERIFIED"),
-    ("ledger_progression", "VERIFIED"),
-    ("compliance_verification", "VERIFIED"),
+    ("settlement_status", "UNVERIFIED"),
+    ("vault_status", "UNVERIFIED"),
+    ("ull_broadcast_status", "UNVERIFIED"),
+    ("escrow_status", "UNVERIFIED"),
+    ("ledger_progression", "UNVERIFIED"),
+    ("compliance_verification", "UNVERIFIED"),
 ]
 
 # Standard Bank colors
@@ -294,7 +297,7 @@ def generate_kip_pay_pack_pdf(output_dir):
         f"Sender           : {SOURCE_ACCOUNT['holder']}  ({SOURCE_ACCOUNT['number']})",
         f"Beneficiary      : {BENEFICIARY['name']}  ({BENEFICIARY['account']})",
         f"Settlement Type  : T+0 (Real-Time Gross Settlement)",
-        f"Status           : COMPLETED",
+        f"Status           : NOT_EVIDENCED",
         f"Executed At      : {EXECUTION_TIMESTAMP}",
         f"Transaction ID   : {TXN_ID}",
     ]
@@ -306,7 +309,7 @@ def generate_kip_pay_pack_pdf(output_dir):
     qr_data = (
         f"UETR:{UETR}|TXN:{TXN_ID}|KORE:{KORE_ID}|"
         f"AMT:{AMOUNT_FORMATTED}|BNF:{BENEFICIARY['name']}|"
-        f"SET:{SETTLEMENT_ID}|STS:COMPLETED|DT:{EXECUTION_DATE}"
+        f"SET:{SETTLEMENT_ID}|STS:NOT_EVIDENCED|DT:{EXECUTION_DATE}"
     )
     qr_path = generate_qr_code_image(qr_data)
     if qr_path:
@@ -352,7 +355,7 @@ def generate_kip_pay_pack_pdf(output_dir):
     write_line(f"  Transaction ID     : {TXN_ID}")
     write_line(f"  KoreID             : {KORE_ID}")
     write_line(f"  UETR               : {UETR}")
-    write_line(f"  UETR Immutable     : YES (ISO 20022 compliant)")
+    write_line(f"  UETR Immutable     : UNVERIFIED (ISO 20022 compliant)")
     write_line(f"  TEN                : {TEN}")
     write_line(f"  TEN Immutable      : YES")
     write_line(f"  TRN                : {TRN}")
@@ -388,7 +391,7 @@ def generate_kip_pay_pack_pdf(output_dir):
     write_line(f"  Settlement Type    : {SETTLEMENT_TYPE} (Real-Time Gross Settlement)")
     write_line(f"  Value Date         : {EXECUTION_DATE}")
     write_line(f"  Execution Time     : {EXECUTION_TIME} UTC")
-    write_line(f"  Status             : COMPLETED")
+    write_line(f"  Status             : NOT_EVIDENCED")
 
     # ---- ESCROW ----
     write_section_header("ESCROW CONTRACT")
@@ -397,7 +400,7 @@ def generate_kip_pay_pack_pdf(output_dir):
     write_line(f"  Required Signers   : 2")
     write_line(f"  Authorized Signers : bryan-maiden, general-benjii,")
     write_line(f"                       settlement.executor@korenet.vip")
-    write_line(f"  Status             : RELEASED")
+    write_line(f"  Status             : RELEASE_UNCONFIRMED")
     write_line(f"  Release ID         : {RELEASE_ID}")
     write_line(f"  Blockchain Anchor  : {BLOCKCHAIN_ANCHOR_CREATE[:32]}...")
     write_line(f"    (Creation)         {BLOCKCHAIN_ANCHOR_CREATE[32:]}")
@@ -410,13 +413,13 @@ def generate_kip_pay_pack_pdf(output_dir):
     write_line(f"  Settlement Type    : {SETTLEMENT_TYPE}")
     write_line(f"  MT103 Reference    : {TRN}")
     write_line(f"  PACS.008 Reference : {TRN}")
-    write_line(f"  Status             : COMPLETED")
+    write_line(f"  Status             : NOT_EVIDENCED")
     write_line(f"  Timestamp          : 2026-04-12T08:06:58.353473Z")
 
     # ---- RELEASE WORKFLOW ----
     write_section_header("RELEASE WORKFLOW (7 STEPS)")
     for i, (step_id, step_name, step_ts) in enumerate(RELEASE_WORKFLOW_STEPS, 1):
-        write_line(f"  Step {i}/7  [{step_id:<20s}] COMPLETED  {step_ts[:19]}Z")
+        write_line(f"  Step {i}/7  [{step_id:<20s}] NOT_EVIDENCED  {step_ts[:19]}Z")
         write_line(f"            {step_name}", indent=10)
 
     # ---- ULL BROADCAST ----
@@ -424,7 +427,7 @@ def generate_kip_pay_pack_pdf(output_dir):
     write_line(f"  Broadcast ID       : {ULL_BROADCAST_ID}")
     write_line(f"  Recipients         : {len(ULL_RECIPIENTS)}")
     write_line(f"  Failed Recipients  : 0")
-    write_line(f"  Status             : COMPLETED")
+    write_line(f"  Status             : NOT_EVIDENCED")
     write_line(f"  ULL Anchor Hash    : {ULL_ANCHOR_HASH[:32]}...")
     write_line(f"                       {ULL_ANCHOR_HASH[32:]}")
     write_line(f"  Recipients List:")
@@ -446,10 +449,10 @@ def generate_kip_pay_pack_pdf(output_dir):
 
     # ---- COMPLIANCE ----
     write_section_header("COMPLIANCE & AML")
-    write_line(f"  AML Status         : CLEARED")
-    write_line(f"  KYC Status         : VERIFIED")
+    write_line(f"  AML Status         : UNVERIFIED")
+    write_line(f"  KYC Status         : UNVERIFIED")
     write_line(f"  Sanctions Screening: CLEAR")
-    write_line(f"  SARB Compliance    : COMPLIANT")
+    write_line(f"  SARB Compliance    : UNVERIFIED")
     write_line(f"  Compliance Cert    : CC-{EXECUTION_DATE.replace('-','')}-{hashlib.md5(TXN_ID.encode()).hexdigest()[:12]}")
 
     # ---- BANK-ISSUED DOCUMENTS ----

@@ -23,3 +23,7 @@ deploy/korenet-api/.patch-context
 .acr/**
 .build-*
 .buildctx-*/
+
+# Git worktrees — full repo copies added after this file was authored
+.wt-*
+.wt-*/**
