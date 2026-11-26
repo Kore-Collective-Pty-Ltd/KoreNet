@@ -575,7 +575,7 @@ class RailDispatcher:
         # registered above are skipped.
         _AGENT_NODE_BIC_SLUG = {
             # Southern Africa (ZA + neighbours)
-            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "LOYDZA2X": "discovery",
+            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
             "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
             "LISAZAJJ": "mercantile", "SARBZAJP": "sarb", "SASFZAJJ": "sasfin",
             "UBANZAJJ": "ubank",
