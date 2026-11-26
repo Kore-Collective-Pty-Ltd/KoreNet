@@ -394,7 +394,73 @@
   },
   "hsbc-uk": {
     "tenantVaultId": "HBUKGB4B-TENANT",
-    "accounts": {}
+    "accounts": {
+      "403516823456": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823456",
+        "accountName": "Bryan Wayne Maiden - Treasury Account",
+        "accountType": "Treasury"
+      },
+      "403516823470": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823470",
+        "accountName": "Bryan Wayne Maiden - Correspondent Account",
+        "accountType": "Correspondent"
+      },
+      "403516823471": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823471",
+        "accountName": "Bryan Wayne Maiden - Operational Account",
+        "accountType": "Operational"
+      },
+      "403516823472": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823472",
+        "accountName": "Bryan Wayne Maiden - Suspense Account",
+        "accountType": "Suspense"
+      },
+      "403516823473": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823473",
+        "accountName": "Bryan Wayne Maiden - Posting Account",
+        "accountType": "Posting"
+      },
+      "403516823474": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823474",
+        "accountName": "Bryan Wayne Maiden - Settlement Account",
+        "accountType": "Settlement"
+      },
+      "403516823475": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823475",
+        "accountName": "Bryan Wayne Maiden - Nostro Account",
+        "accountType": "Nostro"
+      },
+      "403516823480": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823480",
+        "accountName": "Kore Collective Pty Ltd - Correspondent Account",
+        "accountType": "Correspondent"
+      },
+      "403516823481": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823481",
+        "accountName": "Kore Collective Pty Ltd - Operational Account",
+        "accountType": "Operational"
+      },
+      "403516823482": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823482",
+        "accountName": "Kore Collective Pty Ltd - Suspense Account",
+        "accountType": "Suspense"
+      },
+      "403516823483": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823483",
+        "accountName": "Kore Collective Pty Ltd - Posting Account",
+        "accountType": "Posting"
+      },
+      "403516823484": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823484",
+        "accountName": "Kore Collective Pty Ltd - Settlement Account",
+        "accountType": "Settlement"
+      },
+      "403516823485": {
+        "vaultId": "HBUKGB4B-TENANT-ACC-403516823485",
+        "accountName": "Kore Collective Pty Ltd - Nostro Account",
+        "accountType": "Nostro"
+      }
+    }
   },
   "citibank": {
     "tenantVaultId": "CITIUS33-TENANT",
