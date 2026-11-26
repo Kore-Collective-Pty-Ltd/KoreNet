@@ -106,7 +106,7 @@ public sealed class ShadowModeTests
                 It.IsAny<TransactionRelayRequest>(),
                 It.IsAny<TransactionRelayResponse>(),
                 It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("postgres unavailable"));
+            .ThrowsAsync(new InvalidOperationException("sql unavailable"));
 
         var persistenceFailure = await service.RelayTransactionAsync(request with
         {
@@ -122,7 +122,7 @@ public sealed class ShadowModeTests
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
         var credential = new Mock<TokenCredential>();
-        var connectionFactory = new EntraPostgresConnectionFactory(
+        var connectionFactory = new EntraSqlConnectionFactory(
             configuration, credential.Object);
         var healthCheck = new DatabaseHealthCheck(connectionFactory);
 
@@ -133,25 +133,25 @@ public sealed class ShadowModeTests
     }
 
     [Fact]
-    public async Task DatabaseReadinessRejectsNonAzurePostgresHostBeforeCredentialUse()
+    public async Task DatabaseReadinessRejectsNonAzureSqlHostBeforeCredentialUse()
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["DB_HOST"] = "sql-korenet-edge-fnb.database.windows.net",
+                ["DB_HOST"] = "edge-db.legacy-provider.example.com",
                 ["DB_NAME"] = "edge_ledger_fnb",
                 ["DB_USERNAME"] = "edge-fnb-observer"
             })
             .Build();
         var credential = new Mock<TokenCredential>();
-        var connectionFactory = new EntraPostgresConnectionFactory(
+        var connectionFactory = new EntraSqlConnectionFactory(
             configuration, credential.Object);
         var healthCheck = new DatabaseHealthCheck(connectionFactory);
 
         var result = await healthCheck.CheckHealthAsync(new HealthCheckContext());
 
         Assert.Equal(HealthStatus.Unhealthy, result.Status);
-        Assert.Contains("Azure Database for PostgreSQL", result.Description);
+        Assert.Contains("Azure SQL", result.Description);
         credential.VerifyNoOtherCalls();
     }
 }

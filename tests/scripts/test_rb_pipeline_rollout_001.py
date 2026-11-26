@@ -193,11 +193,24 @@ def test_executor_registration_is_executable_and_packaged() -> None:
         encoding="utf-8"
     )
     assert "RB-PIPELINE-ROLLOUT-001" in index
-    registration = re.search(r"runbookId: 'RB-PIPELINE-ROLLOUT-001',.*?\n  },", index, re.S).group()
-    assert "parseBooleanEnv('RUNBOOK_DISABLE_PIPELINE_ROLLOUT_001', true)" in registration
+    registration = re.search(
+        r"runbookId: 'RB-PIPELINE-ROLLOUT-001',.*?\n  },", index, re.S
+    ).group()
+    assert (
+        "parseBooleanEnv('RUNBOOK_DISABLE_PIPELINE_ROLLOUT_001', true)" in registration
+    )
     assert "eligibleOnlyAfterArming: true" in registration
     assert "executionIntentRequired: true" in registration
     assert "rb_pipeline_rollout_001.py" in index
-    assert "rb_pipeline_rollout_001.py" in dockerfile
-    assert "services/korepipeline/k8s.yaml" in dockerfile
-    assert "services/korepipeline/ingress.yaml" in dockerfile
+    payload_manifest = (
+        (REPO / "Tools/runbook-executor/runtime-payload-manifest.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+    assert "COPY payload-context/ /context/" in dockerfile
+    for path in (
+        "Scripts/rb_pipeline_rollout_001.py",
+        "services/korepipeline/k8s.yaml",
+        "services/korepipeline/ingress.yaml",
+    ):
+        assert f"{path}|{path}" in payload_manifest

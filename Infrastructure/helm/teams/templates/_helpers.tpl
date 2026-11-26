@@ -15,6 +15,5 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{- define "teams.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "teams.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+app: {{ include "teams.fullname" . }}
 {{- end }}

@@ -21,12 +21,18 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
 
 RUNBOOK_ID = "RB-RUNBOOK-EXECUTOR-GRAPH-IDENTITY-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -81,8 +87,13 @@ def executable(name: str) -> str:
 
 
 def run(command: list[str], timeout: int = 180) -> subprocess.CompletedProcess[str]:
+    binary = executable(command[0])
+    if command[0] == "az":
+        from executor_azure_auth import ensure_cli_signed_in
+
+        ensure_cli_signed_in(binary)
     return subprocess.run(
-        [executable(command[0]), *command[1:]],
+        [binary, *command[1:]],
         capture_output=True,
         text=True,
         timeout=timeout,
@@ -99,15 +110,22 @@ def require(result: subprocess.CompletedProcess[str], operation: str) -> str:
 
 def az_json(arguments: list[str], allow_not_found: bool = False) -> Any:
     result = run(["az", *arguments, "-o", "json"])
-    if allow_not_found and result.returncode != 0 and "not found" in (
-        result.stderr or result.stdout
-    ).lower():
+    if (
+        allow_not_found
+        and result.returncode != 0
+        and "not found" in (result.stderr or result.stdout).lower()
+    ):
         return None
     output = require(result, f"az {' '.join(arguments[:3])}")
     return json.loads(output) if output.strip() else None
 
 
 def graph_token() -> str:
+    from executor_azure_auth import workload_identity_graph_token
+
+    workload_token = workload_identity_graph_token()
+    if workload_token:
+        return workload_token
     result = run(
         [
             "az",
@@ -140,7 +158,9 @@ def graph_json(method: str, path: str, body: object | None = None) -> Any:
         with urllib.request.urlopen(request, timeout=120) as response:
             payload = response.read()
     except urllib.error.HTTPError as error:
-        raise RunbookError(f"Graph {method} {path} returned HTTP {error.code}") from error
+        raise RunbookError(
+            f"Graph {method} {path} returned HTTP {error.code}"
+        ) from error
     except urllib.error.URLError as error:
         raise RunbookError(f"Graph {method} {path} is unreachable") from error
     return json.loads(payload) if payload else None
@@ -165,7 +185,19 @@ def require_pnr() -> None:
 
 
 def identity() -> dict[str, Any] | None:
-    result = run(["az", "identity", "show", "-g", RESOURCE_GROUP, "-n", IDENTITY_NAME, "-o", "json"])
+    result = run(
+        [
+            "az",
+            "identity",
+            "show",
+            "-g",
+            RESOURCE_GROUP,
+            "-n",
+            IDENTITY_NAME,
+            "-o",
+            "json",
+        ]
+    )
     if result.returncode != 0:
         return None
     return json.loads(result.stdout)
@@ -201,17 +233,32 @@ def assignments(principal_id: str) -> list[dict[str, Any]]:
 def deployment_env() -> str | None:
     deployment = json.loads(
         require(
-            run(["kubectl", "-n", NAMESPACE, "get", "deployment", DEPLOYMENT, "-o", "json"]),
+            run(
+                [
+                    "kubectl",
+                    "-n",
+                    NAMESPACE,
+                    "get",
+                    "deployment",
+                    DEPLOYMENT,
+                    "-o",
+                    "json",
+                ]
+            ),
             "read executor deployment",
         )
     )
     containers = deployment["spec"]["template"]["spec"]["containers"]
     container = next(item for item in containers if item["name"] == CONTAINER)
-    item = next((item for item in container.get("env", []) if item["name"] == ENV_NAME), None)
+    item = next(
+        (item for item in container.get("env", []) if item["name"] == ENV_NAME), None
+    )
     return item.get("value") if item else None
 
 
-def verify(identity_record: dict[str, Any], issuer: str, graph_sp_id: str) -> dict[str, Any]:
+def verify(
+    identity_record: dict[str, Any], issuer: str, graph_sp_id: str
+) -> dict[str, Any]:
     client_id = identity_record.get("clientId")
     principal_id = identity_record.get("principalId")
     if not client_id or not principal_id:
@@ -233,12 +280,20 @@ def verify(identity_record: dict[str, Any], issuer: str, graph_sp_id: str) -> di
         ):
             raise RunbookError(f"Microsoft Graph role assignment missing: {value}")
     if deployment_env() != client_id:
-        raise RunbookError("Executor deployment is not wired to the dedicated Graph identity")
-    return {"clientId": client_id, "principalId": principal_id, "roles": sorted(GRAPH_ROLES)}
+        raise RunbookError(
+            "Executor deployment is not wired to the dedicated Graph identity"
+        )
+    return {
+        "clientId": client_id,
+        "principalId": principal_id,
+        "roles": sorted(GRAPH_ROLES),
+    }
 
 
 def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
-    issuer = az_json(["aks", "show", "-g", RESOURCE_GROUP, "-n", AKS_CLUSTER])["oidcIssuerProfile"]["issuerUrl"]
+    issuer = az_json(["aks", "show", "-g", RESOURCE_GROUP, "-n", AKS_CLUSTER])[
+        "oidcIssuerProfile"
+    ]["issuerUrl"]
     graph_sp = az_json(["ad", "sp", "show", "--id", GRAPH_APP_ID])
     existing_identity = identity()
     plan = {
@@ -248,7 +303,11 @@ def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
         "executorDeployment": f"{NAMESPACE}/{DEPLOYMENT}",
     }
     if not apply:
-        return {"status": "DRY_RUN_VALIDATED", "plan": plan, "existing": existing_identity is not None}
+        return {
+            "status": "DRY_RUN_VALIDATED",
+            "plan": plan,
+            "existing": existing_identity is not None,
+        }
 
     require_pnr()
     created_identity = False
@@ -302,12 +361,20 @@ def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
         principal_id = identity_record["principalId"]
         current = assignments(principal_id)
         for value, role_id in GRAPH_ROLES.items():
-            if any(item.get("resourceId") == graph_sp["id"] and item.get("appRoleId") == role_id for item in current):
+            if any(
+                item.get("resourceId") == graph_sp["id"]
+                and item.get("appRoleId") == role_id
+                for item in current
+            ):
                 continue
             response = graph_json(
                 "POST",
                 f"servicePrincipals/{principal_id}/appRoleAssignments",
-                {"principalId": principal_id, "resourceId": graph_sp["id"], "appRoleId": role_id},
+                {
+                    "principalId": principal_id,
+                    "resourceId": graph_sp["id"],
+                    "appRoleId": role_id,
+                },
             )
             if not response or not response.get("id"):
                 raise RunbookError(f"Graph role assignment returned no ID: {value}")
@@ -326,24 +393,77 @@ def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
             ),
             "wire dedicated Graph identity",
         )
-        require(run(["kubectl", "-n", NAMESPACE, "rollout", "status", f"deployment/{DEPLOYMENT}", "--timeout=300s"], 330), "executor rollout")
+        require(
+            run(
+                [
+                    "kubectl",
+                    "-n",
+                    NAMESPACE,
+                    "rollout",
+                    "status",
+                    f"deployment/{DEPLOYMENT}",
+                    "--timeout=300s",
+                ],
+                330,
+            ),
+            "executor rollout",
+        )
         evidence = verify(identity_record, issuer, graph_sp["id"])
         return {"status": "COMPLETED_LOCAL", "plan": plan, "evidence": evidence}
     except Exception as error:
         if previous_env:
-            run(["kubectl", "-n", NAMESPACE, "set", "env", f"deployment/{DEPLOYMENT}", f"{ENV_NAME}={previous_env}"])
+            run(
+                [
+                    "kubectl",
+                    "-n",
+                    NAMESPACE,
+                    "set",
+                    "env",
+                    f"deployment/{DEPLOYMENT}",
+                    f"{ENV_NAME}={previous_env}",
+                ]
+            )
         else:
-            run(["kubectl", "-n", NAMESPACE, "set", "env", f"deployment/{DEPLOYMENT}", f"{ENV_NAME}-"])
+            run(
+                [
+                    "kubectl",
+                    "-n",
+                    NAMESPACE,
+                    "set",
+                    "env",
+                    f"deployment/{DEPLOYMENT}",
+                    f"{ENV_NAME}-",
+                ]
+            )
         for assignment_id in reversed(added_assignments):
             try:
-                graph_json("DELETE", f"servicePrincipals/{identity_record['principalId']}/appRoleAssignments/{assignment_id}")
+                graph_json(
+                    "DELETE",
+                    f"servicePrincipals/{identity_record['principalId']}/appRoleAssignments/{assignment_id}",
+                )
             except Exception:
                 pass
         if created_fic and not created_identity:
-            run(["az", "identity", "federated-credential", "delete", "-g", RESOURCE_GROUP, "--identity-name", IDENTITY_NAME, "-n", FIC_NAME, "--yes"])
+            run(
+                [
+                    "az",
+                    "identity",
+                    "federated-credential",
+                    "delete",
+                    "-g",
+                    RESOURCE_GROUP,
+                    "--identity-name",
+                    IDENTITY_NAME,
+                    "-n",
+                    FIC_NAME,
+                    "--yes",
+                ]
+            )
         if created_identity:
             run(["az", "identity", "delete", "-g", RESOURCE_GROUP, "-n", IDENTITY_NAME])
-        raise RunbookError(f"Graph identity repair failed and rollback was attempted: {error}") from error
+        raise RunbookError(
+            f"Graph identity repair failed and rollback was attempted: {error}"
+        ) from error
 
 
 def main() -> int:

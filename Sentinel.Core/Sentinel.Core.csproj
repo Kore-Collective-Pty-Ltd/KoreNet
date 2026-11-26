@@ -47,4 +47,8 @@
     <Compile Remove="Migrations/**" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
+
 </Project>

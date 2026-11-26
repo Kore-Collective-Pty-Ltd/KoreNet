@@ -23,6 +23,7 @@ requiredParameters:
 optionalParameters:
   - execute
   - timeoutSeconds
+  - imageScope
 
 executionIntent:
   runbookId: RB-KOREBANK-PAYROLL-IMAGES-BUILD-001
@@ -32,6 +33,11 @@ executionIntent:
 
 scope:
   workflow: .github/workflows/korebank-payroll-images-build.yml
+  imageScope:
+    default: payroll
+    allowed: [payroll, banking]
+    bankingRepository: korebank-portal
+    intentMustMatch: true
   repositories:
     kcm1: korenet/kcm1-frontend
     korebank: banking-portal
@@ -43,7 +49,7 @@ scope:
 
 verification:
   - sourceShaIsReviewedMainAncestor
-  - exactlySevenApprovedRepositories
+  - exactApprovedRepositoriesForRequestedScope
   - immutableDigestForEveryImage
   - receiptMatchesCorrelationAndSource
   - deploymentPerformedFalse

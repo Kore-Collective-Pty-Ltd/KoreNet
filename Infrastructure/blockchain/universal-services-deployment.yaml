@@ -21,6 +21,7 @@ data:
         - avalanche
         - arbitrum
         - korechain
+        - amitis
       api:
         port: 8080
         host: 0.0.0.0
