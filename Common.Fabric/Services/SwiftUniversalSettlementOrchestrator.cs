@@ -1441,7 +1441,10 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var client = _httpClientFactory.CreateClient();
         var visibilityEndpoint = "https://api.korenet.cloud";
         
-        var payload = new { koreId, settlementId, visibilityState = "AVAILABLE", apoState = "SPENDABLE" };
+        // W23-NONPY truthNote: escrow release / rail settlement is not
+        // beneficiary-credit evidence, so the visibility payload must not
+        // assert SPENDABLE. UNCONFIRMED is the fail-safe APO state here.
+        var payload = new { koreId, settlementId, visibilityState = "AVAILABLE", apoState = "UNCONFIRMED" };
         var response = await client.PostAsJsonAsync($"{visibilityEndpoint}/api/v1/visibility/update", payload, ct);
         
         await _auditTrail.LogAsync("VisibilityUpdated", new { koreId, settlementId, state = "AVAILABLE" });
