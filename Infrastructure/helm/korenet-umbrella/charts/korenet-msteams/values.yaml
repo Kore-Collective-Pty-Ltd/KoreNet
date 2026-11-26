@@ -64,6 +64,10 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
+approvalBridge:
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  oauthConnectionName: TeamsApprovalBridge
+  endpoint: https://teams.korenet.cloud/api/teams/approval-bridge/invoke
 env:
   - name: BotFramework__MicrosoftAppId
     valueFrom:

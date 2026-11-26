@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// PayShap Integration Controller — Version 7.7.7
 /// Full production PayShap instant payment rail integration (PASA/SARB, South Africa).
@@ -24,14 +22,12 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class PayShapController : ControllerBase
 {
-
     private readonly ILogger<PayShapController> _logger;
 private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly IPayShapService _payShap;
     private readonly IKoreIdService _koreIdService;
-
     public PayShapController(
         ILogger<PayShapController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -170,7 +166,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "PayShap", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PayShap");
     [HttpPost("lick/authenticate")]
     public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);
@@ -187,7 +183,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 public class PayShapQrRequest
 {
     public string BeneficiaryAccount { get; set; } = string.Empty;

@@ -50,17 +50,56 @@ DETECTOR = "architecture"
 WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "CronJob", "Job"}
 
 # Directories whose YAML is a rendered snapshot or an example, not an owner.
-NON_OWNING_PARTS = {"examples", "example", "samples", "sample", "docs", "tests", "test"}
+NON_OWNING_PARTS = {
+    "examples",
+    "example",
+    "samples",
+    "sample",
+    "docs",
+    "tests",
+    "test",
+    "rendered",
+    "staging",
+}
 
 _ASSEMBLY_NAME = re.compile(r"<AssemblyName>\s*([^<\s]+)\s*</AssemblyName>")
 _TEMPLATED = re.compile(r"\{\{|\$\{|\$\(")
 
 # Identities too generic to mean anything as a name — sharing them is not drift.
 GENERIC_IDENTITIES = {
-    "app", "api", "web", "server", "client", "common", "core", "shared", "lib",
-    "src", "test", "tests", "tool", "tools", "utils", "main", "root", "chart",
-    "service", "services", "frontend", "backend", "portal", "worker", "sdk",
-    "types", "config", "scripts", "temp", "tmp", "demo", "sample", "examples",
+    "app",
+    "api",
+    "web",
+    "server",
+    "client",
+    "common",
+    "core",
+    "shared",
+    "lib",
+    "src",
+    "test",
+    "tests",
+    "tool",
+    "tools",
+    "utils",
+    "main",
+    "root",
+    "chart",
+    "service",
+    "services",
+    "frontend",
+    "backend",
+    "portal",
+    "worker",
+    "sdk",
+    "types",
+    "config",
+    "scripts",
+    "temp",
+    "tmp",
+    "demo",
+    "sample",
+    "examples",
 }
 
 
@@ -85,7 +124,9 @@ def _identities(root: Path, report: DriftReport) -> list[tuple[str, str, str]]:
     """``(identity, kind, relative directory)`` for every declaration found."""
     out: list[tuple[str, str, str]] = []
 
-    for path in iter_files(root, report=report, names=("Chart.yaml", "package.json"), suffixes=(".csproj",)):
+    for path in iter_files(
+        root, report=report, names=("Chart.yaml", "package.json"), suffixes=(".csproj",)
+    ):
         rel = relpath(path, root)
         if is_self_excluded(rel):
             continue
@@ -125,6 +166,9 @@ def _workload_owners(root: Path, report: DriftReport) -> dict[str, set[str]]:
             continue
         parts = set(Path(rel).parts)
         if parts & NON_OWNING_PARTS:
+            continue
+        # A strategic-merge / kustomize patch amends a workload; it does not own one.
+        if "patch" in path.name.lower():
             continue
         text = read_text(path, report, rel)
         if text is None or "kind:" not in text:
@@ -168,7 +212,9 @@ def scan(root: Path) -> DriftReport:
         for directory in directories[1:]:
             kinds = sorted({k for d, k in places if d == directory})
             report.add(
-                "DUPLICATE_COMPONENT_IDENTITY", directory, identity,
+                "DUPLICATE_COMPONENT_IDENTITY",
+                directory,
+                identity,
                 detail=f"also declared at {directories[0]} (as {'/'.join(kinds)})",
             )
 
@@ -178,7 +224,9 @@ def scan(root: Path) -> DriftReport:
         ordered = sorted(owners)
         for owner in ordered[1:]:
             report.add(
-                "WORKLOAD_MULTIPLE_OWNERS", owner, name,
+                "WORKLOAD_MULTIPLE_OWNERS",
+                owner,
+                name,
                 detail=f"also owned by {ordered[0]}",
             )
 
@@ -194,12 +242,17 @@ def scan(root: Path) -> DriftReport:
             if directory not in dockerised:
                 continue
             if any(
-                re.search(r"(?<![a-z0-9_.-])" + re.escape(reference) + r"(?![a-z0-9_-])", corpus)
+                re.search(
+                    r"(?<![a-z0-9_.-])" + re.escape(reference) + r"(?![a-z0-9_-])",
+                    corpus,
+                )
                 for reference in (identity, directory.lower())
             ):
                 continue
             report.add(
-                "COMPONENT_LOST_CI_REFERENCE", directory, identity,
+                "COMPONENT_LOST_CI_REFERENCE",
+                directory,
+                identity,
                 detail="ships a Dockerfile but no workflow or pipeline references it",
             )
 

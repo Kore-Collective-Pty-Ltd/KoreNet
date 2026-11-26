@@ -35,8 +35,6 @@ HARDCODED_CREDENTIAL_LITERAL|_repair_orchestrator_data.py|postgres-url-password#
 HARDCODED_CREDENTIAL_LITERAL|apply_vault_array_migration.py|postgres-url-password#0
 HARDCODED_CREDENTIAL_LITERAL|bryan_maiden_onboarding_success.json|jwt#0
 HARDCODED_CREDENTIAL_LITERAL|bryan_maiden_onboarding_success.json|jwt#1
-HARDCODED_CREDENTIAL_LITERAL|build-stage-edge/korenet_infrastructure/korenet_mtls_config.py|pem-private-key#0
-HARDCODED_CREDENTIAL_LITERAL|build-stage-edge/korenet_infrastructure/korenet_mtls_config.py|pem-private-key#1
 HARDCODED_CREDENTIAL_LITERAL|card-pairing-automation.ps1|jwt#0
 HARDCODED_CREDENTIAL_LITERAL|certificates/aiman-jwt-tokens.json|jwt#0
 HARDCODED_CREDENTIAL_LITERAL|certificates/aiman-jwt-tokens.json|jwt#1
@@ -120,11 +118,16 @@ PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/exchang
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korebridge/values.yaml|KoreChain__ApiKeySecretName#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korebridge/values.yaml|Redis__ConnectionString#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korechain-listener/values.yaml|TOKENS#0
-PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/deployment.yaml|ConnectionStrings__OmegaFinalSql#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korevault-master/values.yaml|DISASTER_RECOVERY_RPO#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/korevault-master/values.yaml|DISASTER_RECOVERY_RTO#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/lick/values.yaml|LICK_AZURE_KEY_VAULT_SECRET#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/licksovereign/values.yaml|LICK_AZURE_KEY_VAULT_SECRET#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/wise/values.yaml|EVENTBUS_CONNECTION_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/wise/values.yaml|FABRIC_GATEWAY_CREDENTIAL_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/wise/values.yaml|KORENET_JWT_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/wise/values.yaml|LICK_HMAC_KEY_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/charts/wise/values.yaml|WISE_API_TOKEN_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|SECRETS_PROVIDER#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values.yaml|SECRETS_PROVIDER#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/abnamro-api.yaml|AbnAmroCredentials__ManagedIdentityClientId#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/ecb-regulatory-api.yaml|EcbCredentials__ManagedIdentityClientId#0
@@ -211,3 +214,8 @@ PLAINTEXT_SECRET_IN_MANIFEST|kip/vaults-deployment.yaml|VAULT_DEV_ROOT_TOKEN_ID#
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RPO#0
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RTO#0
 PLAINTEXT_SECRET_IN_MANIFEST|services/korekyc-register-sync/k8s.yaml|KOREBANK_KYC_REGISTER_SECRET#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|EVENTBUS_CONNECTION_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|FABRIC_GATEWAY_CREDENTIAL_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|KORENET_JWT_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|LICK_HMAC_KEY_SECRET_REF#0
+PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values-adopt.yaml|WISE_API_TOKEN_SECRET_REF#0

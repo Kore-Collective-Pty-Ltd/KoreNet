@@ -10,7 +10,6 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SentinelChatController> _logger;
-
         public SentinelChatController(ISentinelChatService chatService, ILogger<SentinelChatController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -45,13 +43,11 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> StartConversation([FromBody] SentinelChatStartRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-
             var userId = HttpContext.User.Identity?.Name ?? "anonymous";
             var conversation = await _chatService.StartConversationAsync(
                 request.TenantId, userId, request.Persona, request.Subject,
                 JsonSerializer.Serialize(new { tenantId = request.TenantId, userId })
             );
-
             return Ok(new SentinelChatStartResponse
             {
                 Success = true,
@@ -74,13 +70,11 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> SendMessage([FromBody] SentinelChatSendRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-
             var senderId = HttpContext.User.Identity?.Name ?? "anonymous";
             var message = await _chatService.SendMessageAsync(
                 request.ConversationId, senderId, "user", request.Content,
                 JsonSerializer.Serialize(request.Attachments ?? Array.Empty<string>())
             );
-
             return Ok(new SentinelChatSendResponse
             {
                 Success = true,
@@ -105,7 +99,6 @@ namespace KoreNet.API.Controllers
             var conversation = await _chatService.EscalateConversationAsync(
                 conversationId, request.EscalateTo, request.Reason, escalatedBy
             );
-
             return Ok(new { success = true, conversationId = conversation.ConversationId, escalatedTo = conversation.EscalatedTo, isEscalated = conversation.IsEscalated });
         }
         /// <summary>
@@ -122,7 +115,6 @@ namespace KoreNet.API.Controllers
         {
             var conversation = await _chatService.GetConversationAsync(conversationId);
             if (conversation == null) return NotFound(new { message = $"Conversation {conversationId} not found" });
-
             var messages = await _chatService.GetMessagesAsync(conversationId);
             return Ok(new SentinelChatHistoryResponse
             {
@@ -226,7 +218,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SentinelChat", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "SentinelChat");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -316,6 +308,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

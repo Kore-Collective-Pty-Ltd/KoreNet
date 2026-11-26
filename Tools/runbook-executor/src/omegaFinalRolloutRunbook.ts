@@ -8,8 +8,22 @@ export const MCP_GITHUB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-GITHUB-ROLLOUT-001';
 export const MCP_BOB_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-BOB-ROLLOUT-001';
+export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-SETTLEMENT-ROLLOUT-001';
+export const WATCHDOG_ROLLOUT_RUNBOOK_ID =
+  'RB-WATCHDOG-ROLLOUT-001';
+export const MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-CONTROL-PLANE-ROLLOUT-001';
+export const MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-TREASURY-OPS-ROLLOUT-001';
+export const WISE_PORTAL_ROLLOUT_RUNBOOK_ID =
+  'RB-WISE-PORTAL-ROLLOUT-001';
 export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
   'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
+export const KORENET_API_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-API-ROLLOUT-001';
+export const KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -35,6 +49,7 @@ type RolloutDefinition = {
   deployment: string;
   container: string;
   context?: string;
+  podSelector?: string;
   verifyPodImages?: boolean;
   imagePattern: RegExp;
   verificationUrl: string;
@@ -133,6 +148,114 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       return payload['status'] === 'ready' && payload['githubAppAuthenticated'] === true
         ? null
         : 'mcp-github readiness must report status=ready and githubAppAuthenticated=true';
+    },
+  },
+  [MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_SETTLEMENT',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-settlement',
+    container: 'mcp-settlement',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/settlement@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-settlement.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-settlement-server'
+        ? null
+        : 'mcp-settlement readiness must report status=ready and service=mcp-settlement-server';
+    },
+  },
+  [WATCHDOG_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: WATCHDOG_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_WATCHDOG',
+    namespace: 'default',
+    deployment: 'watchdog',
+    container: 'watchdog',
+    imagePattern: /^korenetsacr\.azurecr\.io\/watchdog@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'http://watchdog.default.svc.cluster.local/health',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'healthy' && payload['module'] === 'Watchdog'
+        ? null
+        : 'watchdog health must report status=healthy and module=Watchdog';
+    },
+  },
+  [MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_CONTROL_PLANE',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-control-plane',
+    container: 'mcp-control-plane',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/control-plane-server@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-control-plane.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-control-plane-server'
+        ? null
+        : 'mcp-control-plane readiness must report status=ready and service=mcp-control-plane-server';
+    },
+  },
+  [MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_TREASURY_OPS',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-treasury-ops',
+    container: 'mcp-treasury-ops',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/treasury-ops@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://mcp-treasury-ops.korenet-copilot.svc.cluster.local:8080/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'mcp-treasury-ops-server'
+        ? null
+        : 'mcp-treasury-ops readiness must report status=ready and service=mcp-treasury-ops-server';
+    },
+  },
+  [WISE_PORTAL_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_WISE_PORTAL',
+    namespace: 'default',
+    deployment: 'wise',
+    container: 'wise',
+    verifyPodImages: true,
+    imagePattern: /^korenetsacr\.azurecr\.io\/wise-portal@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://wise.korenet.cloud/health/ready',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'wise-portal'
+        ? null
+        : 'wise portal readiness must report status=ready and service=wise-portal';
+    },
+  },
+  [KORENET_API_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_API_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_API',
+    namespace: 'default',
+    deployment: 'korenet-api',
+    container: 'korenet-api',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'http://korenet-api.default.svc.cluster.local:8080/health/ready',
+    verify: (body) =>
+      body.trim() === 'Healthy'
+        ? null
+        : 'korenet-api readiness must return Healthy',
+  },
+  [KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_AKSKORNEET_WISE',
+    namespace: 'korenet',
+    deployment: 'korenet-akskoreneet-wise',
+    container: 'wise',
+    podSelector: 'app.kubernetes.io/name=wise,app.kubernetes.io/instance=korenet-akskoreneet',
+    imagePattern: /^korenetsacr\.azurecr\.io\/wise-portal@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://wise.korenet.cloud/health/ready',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'wise-portal'
+        ? null
+        : 'wise portal readiness must report status=ready and service=wise-portal';
     },
   },
 };
@@ -270,6 +393,10 @@ function validateParameters(
   return null;
 }
 
+function podSelectorFor(definition: RolloutDefinition): string {
+  return definition.podSelector ?? `app=${definition.deployment}`;
+}
+
 function readCurrentImage(
   definition: RolloutDefinition,
   runner: KubectlRunner,
@@ -360,7 +487,7 @@ export function dispatchOmegaFinalRolloutRunbook(
   const image = parameters['image'] as string;
   const rollbackImage = parameters['rollbackImage'] as string;
   const pods = kubectl([
-    '-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json',
+    '-n', definition.namespace, 'get', 'pods', '-l', podSelectorFor(definition), '-o', 'json',
   ]);
   if (pods.status !== 0) return failed('ready pod query failed', pods.stderr, pods.status ?? 1);
   try {
@@ -423,7 +550,7 @@ export function dispatchOmegaFinalRolloutRunbook(
       throw new Error('target image verification failed');
     }
     if (definition.verifyPodImages) {
-      const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json']);
+      const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', podSelectorFor(definition), '-o', 'json']);
       if (observedPods.status !== 0 || !readyPodAttestsImage(JSON.parse(observedPods.stdout), definition, image)) {
         throw new Error('target digest is not attested by a Ready Bob pod');
       }
@@ -446,7 +573,7 @@ export function dispatchOmegaFinalRolloutRunbook(
           const restored = setImage(definition, kubectl, rollbackImage);
           const settled = waitForRollout(definition, kubectl);
           const observed = readCurrentImage(definition, kubectl);
-          const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json']);
+          const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', podSelectorFor(definition), '-o', 'json']);
           output.push(restored.stdout, restored.stderr, settled.stdout, settled.stderr);
           if (restored.status === 0 && settled.status === 0 && observed.status === 0
             && observed.stdout.trim() === rollbackImage && observedPods.status === 0

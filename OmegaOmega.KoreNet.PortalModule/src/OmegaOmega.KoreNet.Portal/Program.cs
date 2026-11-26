@@ -89,14 +89,24 @@ else
 builder.Services.AddSingleton<IReadOnlyDictionary<string, string>>(_ =>
     builder.Configuration.GetSection("Omega:HealthProbes").Get<Dictionary<string, string>>()
     ?? new Dictionary<string, string>());
+// Event-propagation channel for the integration probe — durable MSSQL when a
+// connection is registered, in-memory otherwise (the probe reports which).
+builder.Services.AddSingleton<KoreNet.OmegaEngine.Cascades.ICascadeStore>(sp =>
+    sp.GetService<System.Data.Common.DbConnection>() is { } conn
+        ? new KoreNet.OmegaEngine.Cascades.SqlCascadeStore(conn)
+        : new KoreNet.OmegaEngine.Cascades.InMemoryCascadeStore());
 var omegaRepoRoot = builder.Configuration["Omega:RepoRoot"] ?? ".";
+var omegaSelfUrl = builder.Configuration["Omega:SelfUrl"] ?? "http://localhost:8080";
 builder.Services.AddSingleton<IEndStateService>(sp => new EndStateService(
     sp.GetRequiredService<IEndStateEvidenceStore>(),
     sp.GetRequiredService<IMqsgaAuditStore>(),
     sp.GetRequiredService<IRemediationActionStore>(),
     sp.GetServices<KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService>(),
     sp.GetRequiredService<IReadOnlyDictionary<string, string>>(),
-    repoRoot: omegaRepoRoot));
+    repoRoot: omegaRepoRoot,
+    cascadeStore: sp.GetRequiredService<KoreNet.OmegaEngine.Cascades.ICascadeStore>(),
+    selfBaseUrl: omegaSelfUrl,
+    publicBaseUrl: builder.Configuration["Omega:PublicUrl"]));
 builder.Services.AddSingleton<IMqsgaService, MqsgaAuditService>();
 
 // §9 identity: Entra JWT bearer when Entra:TenantId + Entra:Audience are
@@ -165,10 +175,27 @@ app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 // registry; convergence merges recorded evidence with the live probe feed —
 // entries without evidence report Discovered, never assumed states.
 app.MapGet("/omega/catalogue", (IEndStateService svc) => Results.Ok(svc.GetCatalogue()));
+
+// Per-capability API surface: invokes the registered IOmegaCapabilityService
+// and returns its real self-verification probe — the endpoint the integration
+// probe measures for apis_functional / workflows_execute.
+app.MapGet("/omega/capabilities/{id}/probe", async (string id, IEnumerable<KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService> caps, CancellationToken ct) =>
+{
+    var cap = caps.FirstOrDefault(c => string.Equals(
+        c.Descriptor.CapabilityId, id, StringComparison.OrdinalIgnoreCase));
+    if (cap is null) return Results.NotFound(new { error = $"unknown capability '{id}'" });
+    var probe = await cap.ProbeAsync(ct);
+    return Results.Ok(probe);
+});
 app.MapGet("/omega/endstate", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetConvergenceAsync(ct)));
 app.MapGet("/omega/endstate/meta", (IEndStateService svc) =>
-    Results.Ok(new { persistenceMode = svc.PersistenceMode, catalogueCount = svc.GetCatalogue().Count }));
+    Results.Ok(new
+    {
+        persistenceMode = svc.PersistenceMode,
+        catalogueCount = svc.GetCatalogue().Count,
+        integration = svc.LastIntegrationSources,
+    }));
 app.MapGet("/omega/remediation", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetRemediationQueueAsync(ct)));
 app.MapGet("/omega/evidence", async (IEndStateService svc, CancellationToken ct) =>

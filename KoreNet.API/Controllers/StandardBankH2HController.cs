@@ -131,11 +131,5 @@ public class StandardBankH2HController : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
-    {
-        success = true,
-        service = "StandardBankH2H",
-        tier = "STANDARD_BANK_H2H_OMEGA_ULTRA",
-        edge = _configuration["StandardBankApi:EdgeBaseUrl"] ?? "https://standardbank.edge.korenet.cloud",
-    });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "StandardBankH2H");
 }

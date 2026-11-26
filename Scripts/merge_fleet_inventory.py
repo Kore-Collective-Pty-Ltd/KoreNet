@@ -26,23 +26,28 @@ def _sha256(value: object) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fleet-dir", type=Path, required=True,
-                    help="output dir from --all-contexts capture")
+    ap.add_argument(
+        "--fleet-dir",
+        type=Path,
+        required=True,
+        help="output dir from --all-contexts capture",
+    )
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
 
     summary_path = args.fleet_dir / "summary.json"
     pass_dirs = sorted(args.fleet_dir.glob("pass-*"))
     if not summary_path.exists() or not pass_dirs:
-        print("fleet dir must contain summary.json and pass-* dirs",
-              file=sys.stderr)
+        print("fleet dir must contain summary.json and pass-* dirs", file=sys.stderr)
         return 2
 
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     pass_dir = pass_dirs[-1]
     unreachable = [
-        c["context"] for p in summary.get("passes", [])
-        for c in p.get("clusters", []) if c.get("status") != "OBSERVED"
+        c["context"]
+        for p in summary.get("passes", [])
+        for c in p.get("clusters", [])
+        if c.get("status") != "OBSERVED"
     ]
 
     workloads, ingresses, nodes, images = [], [], [], set()
@@ -55,8 +60,10 @@ def main() -> int:
             w["context"] = ctx
             # Normalize for captures made before the desiredReplicas fix:
             # absent spec.replicas on Deployment/StatefulSet means 1, not 0.
-            if (w.get("desiredReplicas") is None
-                    and w.get("kind") in ("Deployment", "StatefulSet")):
+            if w.get("desiredReplicas") is None and w.get("kind") in (
+                "Deployment",
+                "StatefulSet",
+            ):
                 w["desiredReplicas"] = 1
             workloads.append(w)
         for i in inv.get("ingresses") or []:
@@ -67,14 +74,21 @@ def main() -> int:
             nodes.append(n)
         images.update(inv.get("images") or [])
 
-    workloads.sort(key=lambda w: (w.get("namespace") or "", w.get("kind") or "",
-                                  w.get("name") or "", w.get("context") or ""))
+    workloads.sort(
+        key=lambda w: (
+            w.get("namespace") or "",
+            w.get("kind") or "",
+            w.get("name") or "",
+            w.get("context") or "",
+        )
+    )
     merged = {
         "schema": "korenet.omegafinal-observed-software-inventory/v1",
-        "capturedAtUtc": max(c.get("capturedAtUtc") or ""
-                             for f in pass_dir.glob("cluster-*.json")
-                             for c in [json.loads(f.read_text(
-                                 encoding="utf-8"))]),
+        "capturedAtUtc": max(
+            c.get("capturedAtUtc") or ""
+            for f in pass_dir.glob("cluster-*.json")
+            for c in [json.loads(f.read_text(encoding="utf-8"))]
+        ),
         "source": {
             "type": "KUBERNETES_API_READ",
             "fleetCorrelationId": summary.get("correlationId"),
@@ -82,18 +96,14 @@ def main() -> int:
             "unreachableContexts": unreachable,
             "readOnly": True,
         },
-        "status": "OBSERVED_LIVE" if not unreachable
-                  else "OBSERVED_LIVE_PARTIAL",
+        "status": "OBSERVED_LIVE" if not unreachable else "OBSERVED_LIVE_PARTIAL",
         "scope": "SOFTWARE_AND_LOGICAL_CLOUD_INFRASTRUCTURE_ONLY",
         "counts": {
             "workloads": len(workloads),
             "images": len(images),
             "ingresses": len(ingresses),
             "cloudNodes": len(nodes),
-            "nodes": len(nodes),  # legacy key kept for older consumers
-            "namespaces": len({w.get("namespace") for w in workloads}),
-            "contextsObserved": len(hashes),
-            "contextsUnreachable": len(unreachable),
+            "namespaces": len({row.get("namespace") for row in workloads + ingresses}),
         },
         "clusterEvidenceHashes": hashes,
         "fleetSummarySha256": _sha256(summary),
@@ -103,16 +113,22 @@ def main() -> int:
         "cloudNodes": nodes,
     }
     merged["payloadSha256"] = _sha256(
-        {k: v for k, v in merged.items() if k != "payloadSha256"})
+        {k: v for k, v in merged.items() if k != "payloadSha256"}
+    )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(merged, indent=1) + "\n",
-                           encoding="utf-8")
-    print(json.dumps({"output": str(args.output),
-                      "status": merged["status"],
-                      "counts": merged["counts"],
-                      "payloadSha256": merged["payloadSha256"]},
-                     sort_keys=True))
+    args.output.write_text(json.dumps(merged, indent=1) + "\n", encoding="utf-8")
+    print(
+        json.dumps(
+            {
+                "output": str(args.output),
+                "status": merged["status"],
+                "counts": merged["counts"],
+                "payloadSha256": merged["payloadSha256"],
+            },
+            sort_keys=True,
+        )
+    )
     return 0
 
 

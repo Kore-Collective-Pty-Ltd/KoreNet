@@ -8,7 +8,6 @@ using global::Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly INostroAccountService _nostroService;
         private readonly IAuditTrail _auditTrail;
-
         public NostroAccountController(INostroAccountService nostroService, IAuditTrail auditTrail,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -47,7 +45,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 request.VaultId = vaultId;
-
                 await _auditTrail.LogAsync("NostroValidationRequested", new
                 {
                     vaultId = vaultId,
@@ -55,9 +52,7 @@ namespace KoreNet.API.Controllers
                     swiftCode = request.SwiftCode,
                     currency = request.Currency
                 });
-
                 var response = await _nostroService.ValidateNostroAccountAsync(request);
-
                 return Ok(new
                 {
                     success = response.IsValid && response.IsCompliant,
@@ -90,7 +85,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 request.VaultId = vaultId;
-
                 await _auditTrail.LogAsync("NostroAssignmentRequested", new
                 {
                     vaultId = vaultId,
@@ -99,9 +93,7 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     initialBalance = request.InitialBalance
                 });
-
                 var response = await _nostroService.AssignNostroAccountAsync(request);
-
                 return Ok(new
                 {
                     success = response.Success,
@@ -142,9 +134,7 @@ namespace KoreNet.API.Controllers
                     vaultId = vaultId,
                     nostroAccountId = nostroAccountId
                 });
-
                 var response = await _nostroService.GetNostroAccountStatusAsync(vaultId, nostroAccountId);
-
                 return Ok(new
                 {
                     success = response.Success,
@@ -202,7 +192,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "NostroAccount", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "NostroAccount");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -292,9 +282,7 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     [ApiController]
     [Route("api/rails/nostro")]
     [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
@@ -302,7 +290,6 @@ namespace KoreNet.API.Controllers
     {
         private readonly INostroAccountService _nostroService;
         private readonly IAuditTrail _auditTrail;
-
         public NostroRailsController(INostroAccountService nostroService, IAuditTrail auditTrail)
         {
             _nostroService = nostroService;
@@ -330,9 +317,7 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     paymentReference = request.PaymentReference
                 });
-
                 var response = await _nostroService.ExecuteNostroFundingDepositAsync(request);
-
                 return Ok(new
                 {
                     success = response.Success,
@@ -360,7 +345,6 @@ namespace KoreNet.API.Controllers
             }
         }
     }
-
     [ApiController]
     [Route("api/institutional/vaults")]
     [Authorize(Policy = KoreNet.API.Authorization.NostroAuthorization.AccessPolicy)]
@@ -368,7 +352,6 @@ namespace KoreNet.API.Controllers
     {
         private readonly INostroAccountService _nostroService;
         private readonly IAuditTrail _auditTrail;
-
         public NostroPaymentAuthorizationController(INostroAccountService nostroService, IAuditTrail auditTrail)
         {
             _nostroService = nostroService;
@@ -390,7 +373,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 request.VaultId = vaultId;
-
                 await _auditTrail.LogAsync("PaymentAuthorizationActivationRequested", new
                 {
                     vaultId = vaultId,
@@ -399,9 +381,7 @@ namespace KoreNet.API.Controllers
                     dailyLimit = request.DailyLimit,
                     transactionLimit = request.TransactionLimit
                 });
-
                 var response = await _nostroService.ActivatePaymentAuthorizationAsync(request);
-
                 return Ok(new
                 {
                     success = response.Success,
@@ -425,6 +405,5 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
 }
 }

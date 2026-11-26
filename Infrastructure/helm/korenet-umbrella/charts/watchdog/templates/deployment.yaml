@@ -99,6 +99,23 @@ spec:
               secretKeyRef:
                 name: korenet-postgres-conn
                 key: ConnectionStrings__FabricDb
+          - name: ConnectionStrings__KoreNetDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+          - name: ConnectionStrings__WatchdogDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+          - name: SentinelLedgerFinality__WorkersEnabled
+            value: "false"
           - name: ConnectionStrings__PostgresConnection
             valueFrom:
               secretKeyRef:

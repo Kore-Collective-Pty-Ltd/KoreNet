@@ -18,20 +18,8 @@ permissions:
 
 jobs:
   persistence:
-    runs-on: [self-hosted, Linux]
-    timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: ncd_outbox_test
-          POSTGRES_HOST_AUTH_METHOD: trust
-        options: >-
-          --publish 127.0.0.1::5432
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,24 +30,81 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install isolated test tooling
+      - name: Install isolated test tooling and Microsoft SQL ODBC driver
         shell: bash
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/ncd-outbox-venv"
-          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pip install pytest psycopg2-binary
-      - name: Verify outbox against PostgreSQL
+          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pip install pytest pyodbc
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl gnupg unixodbc
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+            https://packages.microsoft.com/keys/microsoft.asc \
+            | gpg --dearmor | sudo tee /usr/share/keyrings/microsoft-prod.gpg >/dev/null
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/ubuntu/24.04/prod noble main" \
+            | sudo tee /etc/apt/sources.list.d/mssql-release.list >/dev/null
+          sudo apt-get update -qq
+          sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18
+          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -c 'import pyodbc; assert "ODBC Driver 18 for SQL Server" in pyodbc.drivers()'
+      - name: Start isolated SQL Server 2022 (no external credentials or persistence)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_password="$("$RUNNER_TEMP/ncd-outbox-venv/bin/python" -c "import secrets,string; a=string.ascii_letters+string.digits; print('Aa1!'+''.join(secrets.choice(a) for _ in range(28)))")"
+          echo "::add-mask::$test_password"
+          echo "NCD_CI_SQL_PASSWORD=$test_password" >> "$GITHUB_ENV"
+          docker run --detach --name ncd-ci-sql \
+            --env ACCEPT_EULA=Y --env MSSQL_PID=Developer \
+            --env MSSQL_SA_PASSWORD="$test_password" \
+            --publish 127.0.0.1:1433:1433 \
+            mcr.microsoft.com/mssql/server:2022-latest
+      - name: Verify SQL Server is ready and provision disposable test database
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" - <<'PY'
+          import os
+          import time
+          import pyodbc
+
+          password = os.environ["NCD_CI_SQL_PASSWORD"]
+          dsn = (
+              "Driver={ODBC Driver 18 for SQL Server};"
+              "Server=127.0.0.1,1433;Database=master;UID=sa;"
+              f"PWD={password};Encrypt=yes;TrustServerCertificate=yes;"
+              "Connection Timeout=3"
+          )
+          deadline = time.monotonic() + 120
+          while True:
+              try:
+                  con = pyodbc.connect(dsn, autocommit=True, timeout=3)
+                  break
+              except pyodbc.Error:
+                  if time.monotonic() >= deadline:
+                      raise RuntimeError("Disposable SQL Server did not reach readiness")
+                  time.sleep(3)
+          try:
+              con.execute(
+                  "IF DB_ID(N'ncd_outbox_test') IS NULL "
+                  "CREATE DATABASE ncd_outbox_test"
+              )
+          finally:
+              con.close()
+          print("Disposable SQL Server database created")
+          PY
+      - name: Verify NCD transactional outbox against actual SQL Server
         shell: bash
         env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
           PYTHONPATH: .
         run: |
           set -euo pipefail
-          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
-          test "${endpoint%:*}" = "127.0.0.1"
-          export NCD_OUTBOX_TEST_DSN="host=127.0.0.1 port=${endpoint##*:} dbname=ncd_outbox_test user=postgres connect_timeout=10"
+          export NCD_OUTBOX_TEST_DSN="Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,1433;Database=ncd_outbox_test;UID=sa;PWD=${NCD_CI_SQL_PASSWORD};Encrypt=yes;TrustServerCertificate=yes;Connection Timeout=15"
           "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pytest --noconftest -o addopts= -q tests/test_ncd_event_outbox.py --junitxml=TestResults/ncd-outbox.xml
           "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -c 'import xml.etree.ElementTree as ET; suites=list(ET.parse("TestResults/ncd-outbox.xml").getroot().iter("testsuite")); assert suites and sum(int(s.attrib["tests"]) for s in suites)>0; assert all(int(s.attrib.get(k,"0"))==0 for s in suites for k in ("failures","errors","skipped")), "Integration tests must run without skips"'
+      - name: Destroy disposable SQL Server
+        if: always()
+        shell: bash
+        run: docker rm --force --volumes ncd-ci-sql || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

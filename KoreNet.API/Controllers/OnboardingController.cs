@@ -12,7 +12,6 @@ using global::Common.Fabric.Services;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -30,7 +29,6 @@ namespace KoreNet.API.Controllers
         private readonly IEmailNotificationService _emailService;
         private readonly IRoleAssignmentService _roleAssignmentService;
         private readonly global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService _unifiedAccountService;
-
         public OnboardingController(
             IIdentityHandler identityHandler,
             IEncryptionService encryption,
@@ -72,9 +70,7 @@ namespace KoreNet.API.Controllers
             {
                 var username = await GenerateUsernameAsync(request.PreferredName, request.UserType);
                 var keyPair = GenerateSigningKeyPair();
-
                 var userId = await _identityHandler.CreateUserAsync(username, request.Email);
-
                 var userProfile = new UserProfile
                 {
                     UserId = userId,
@@ -88,7 +84,6 @@ namespace KoreNet.API.Controllers
                     IsActive = false,
                     RequiresApproval = request.UserType == "vip" || request.RequestedVaultAccess.Contains("kcsa")
                 };
-
                 await _auditTrail.LogAsync("UserRegistration", new
                 {
                     username,
@@ -97,7 +92,6 @@ namespace KoreNet.API.Controllers
                     vaultAccess = request.RequestedVaultAccess,
                     requiresApproval = userProfile.RequiresApproval
                 });
-
                 return Ok(new UserRegistrationResponse
                 {
                     Success = true,
@@ -132,7 +126,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var certificate = await GenerateUserCertificateAsync(request.UserId, request.ApprovedVaultAccess);
-
                 await _auditTrail.LogAsync("UserApproval", new
                 {
                     userId = request.UserId,
@@ -140,7 +133,6 @@ namespace KoreNet.API.Controllers
                     vaultAccess = request.ApprovedVaultAccess,
                     certificateId = certificate.CertificateId
                 });
-
                 return Ok(new UserApprovalResponse
                 {
                     Success = true,
@@ -173,9 +165,7 @@ namespace KoreNet.API.Controllers
                 var userId = User.FindFirst("sub")?.Value;
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized();
-
                 var certificate = await GenerateUserCertificateAsync(userId, request.Operations);
-
                 await _auditTrail.LogAsync("CertificateGeneration", new
                 {
                     userId,
@@ -183,7 +173,6 @@ namespace KoreNet.API.Controllers
                     certificateId = certificate.CertificateId,
                     validityMinutes = request.ValidityMinutes
                 });
-
                 return Ok(new CertificateResponse
                 {
                     Success = true,
@@ -216,12 +205,9 @@ namespace KoreNet.API.Controllers
             {
                 var userId = User.FindFirst("sub")?.Value;
                 var username = User.FindFirst("name")?.Value;
-
                 if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(username))
                     return Unauthorized();
-
                 var signature = await GeneratePayloadSignatureAsync(request.Payload, userId, request.Algorithm);
-
                 await _auditTrail.LogAsync("PayloadSigning", new
                 {
                     userId,
@@ -230,7 +216,6 @@ namespace KoreNet.API.Controllers
                     algorithm = request.Algorithm,
                     signatureId = signature.SignatureId
                 });
-
                 return Ok(new SigningResponse
                 {
                     Success = true,
@@ -247,30 +232,24 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private async Task<string> GenerateUsernameAsync(string preferredName, string userType)
         {
             var domain = userType.ToLower() == "vip" ? "@korenet.vip" : "@korenet.cloud";
             var baseUsername = preferredName.ToLower().Replace(" ", ".");
-
             var username = $"{baseUsername}{domain}";
             var counter = 1;
-
             while (await _identityHandler.UsernameExistsAsync(username))
             {
                 username = $"{baseUsername}.{counter}{domain}";
                 counter++;
             }
-
             return username;
         }
-
         private SigningKeyPair GenerateSigningKeyPair()
         {
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
             var privateKey = Convert.ToBase64String(ecdsa.ExportECPrivateKey());
             var publicKey = Convert.ToBase64String(ecdsa.ExportSubjectPublicKeyInfo());
-
             return new SigningKeyPair
             {
                 PrivateKey = privateKey,
@@ -278,12 +257,10 @@ namespace KoreNet.API.Controllers
                 Algorithm = "ECDSA-P256"
             };
         }
-
         private async Task<UserCertificate> GenerateUserCertificateAsync(string userId, string[] operations)
         {
             var certificateId = _koreIdService.GenerateEntityKoreId();
             var validUntil = DateTime.UtcNow.AddMinutes(15);
-
             var certificateData = new
             {
                 certificateId,
@@ -293,10 +270,8 @@ namespace KoreNet.API.Controllers
                 issuer = "korenet.cloud",
                 audience = "api.korenet.cloud"
             };
-
             var certificateJson = System.Text.Json.JsonSerializer.Serialize(certificateData);
             var encryptedCertificate = await _encryption.EncryptAsync(certificateJson);
-
             return new UserCertificate
             {
                 CertificateId = certificateId,
@@ -305,16 +280,13 @@ namespace KoreNet.API.Controllers
                 Operations = operations
             };
         }
-
         private async Task<PayloadSignature> GeneratePayloadSignatureAsync(string payload, string userId, string algorithm)
         {
             var signatureId = _koreIdService.GenerateEntityKoreId();
             var payloadHash = await _encryption.GenerateHashAsync(payload);
-
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
             var signature = ecdsa.SignData(Encoding.UTF8.GetBytes(payloadHash), HashAlgorithmName.SHA256);
             var publicKey = Convert.ToBase64String(ecdsa.ExportSubjectPublicKeyInfo());
-
             return new PayloadSignature
             {
                 SignatureId = signatureId,
@@ -339,7 +311,6 @@ namespace KoreNet.API.Controllers
             {
                 var apiKeyId = _koreIdService.GenerateEntityKoreId();
                 var apiKey = GenerateSecureApiKey();
-
                 var keyData = new
                 {
                     apiKeyId,
@@ -350,9 +321,7 @@ namespace KoreNet.API.Controllers
                     expiresAt = DateTime.UtcNow.AddYears(1),
                     issuer = "korenet.cloud"
                 };
-
                 var encryptedKeyData = await _encryption.EncryptAsync(System.Text.Json.JsonSerializer.Serialize(keyData));
-
                 await _auditTrail.LogAsync("ApiKeyGeneration", new
                 {
                     apiKeyId,
@@ -360,7 +329,6 @@ namespace KoreNet.API.Controllers
                     permissions = request.Permissions,
                     note = "API key generated for user"
                 });
-
                 return Ok(new ApiKeyResponse
                 {
                     Success = true,
@@ -395,7 +363,6 @@ namespace KoreNet.API.Controllers
                 if (request.Email == "elite@korenet.vip" && request.Password == _configuration["EliteUser:PasswordHash"])
                 {
                     var loginToken = GenerateJwtToken(request.Email, "elite", new[] { "read", "write", "vault_access", "transfer", "login", "external_dev", "rail_integration", "card_management", "hsbc_uk_vault" });
-
                     await _auditTrail.LogAsync("UserLogin", new
                     {
                         email = request.Email,
@@ -404,7 +371,6 @@ namespace KoreNet.API.Controllers
                         vaultAccess = "HSBC-UK-ELITE-100B-USD",
                         subdomain = "elite.korenet.cloud"
                     });
-
                     return Ok(new LoginResponse
                     {
                         Success = true,
@@ -427,7 +393,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private string GenerateSecureApiKey()
         {
             using var rng = RandomNumberGenerator.Create();
@@ -435,13 +400,11 @@ namespace KoreNet.API.Controllers
             rng.GetBytes(keyBytes);
             return $"kn_{Convert.ToBase64String(keyBytes).Replace("+", "").Replace("/", "").Replace("=", "")}";
         }
-
         private string GenerateJwtToken(string email, string username, string[] permissions)
         {
             var secretKey = _configuration["JWT:SecretKey"];
             var issuer = _configuration["JWT:Issuer"];
             var audience = _configuration["JWT:Audience"];
-
             var key = Encoding.UTF8.GetBytes(secretKey);
             var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
             {
@@ -458,7 +421,6 @@ namespace KoreNet.API.Controllers
                     new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key),
                     Microsoft.IdentityModel.Tokens.SecurityAlgorithms.HmacSha256Signature)
             };
-
             var tokenHandler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
@@ -480,11 +442,9 @@ namespace KoreNet.API.Controllers
                 var userId = User.FindFirst("sub")?.Value;
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized();
-
                 var vaultId = _koreIdService.GenerateVaultKoreId();
                 var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
                 var suretyBondId = _koreIdService.GenerateEntityKoreId();
-
                 var suretyBond = new SovereignSuretyBond
                 {
                     BondId = suretyBondId,
@@ -497,7 +457,6 @@ namespace KoreNet.API.Controllers
                     NotarisedBy = "KoreNet-Sovereign-Authority",
                     Status = "active"
                 };
-
                 var insurancePolicy = new VaultInsurancePolicy
                 {
                     PolicyId = insurancePolicyId,
@@ -509,7 +468,6 @@ namespace KoreNet.API.Controllers
                     Underwriter = "KoreNet-Insurance-Authority",
                     Status = "active"
                 };
-
                 var callableVault = new CallableVault
                 {
                     VaultId = vaultId,
@@ -523,7 +481,6 @@ namespace KoreNet.API.Controllers
                     CreatedAt = DateTime.UtcNow,
                     IsActive = true
                 };
-
                 await _auditTrail.LogAsync("callable_vault_creation", new
                 {
                     vaultId,
@@ -533,7 +490,6 @@ namespace KoreNet.API.Controllers
                     custodianId = request.CustodianId,
                     amount = request.VaultAmount
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -575,12 +531,9 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Creating bank account owner profile for {Email}", request.Email);
-
                 var userId = _koreIdService.GenerateEntityKoreId();
                 var koreId = _koreIdService.GenerateEntityKoreId();
-
                 var dobEncrypted = await _encryption.EncryptAsync(request.DateOfBirth.ToString("yyyy-MM-dd"));
-
                 var accountLinks = new List<AccountLinkSummary>();
                 var bankAccountDetails = new Dictionary<string, (string Bank, string AccountNumber, string Currency, string Swift, string Jurisdiction)>
                 {
@@ -592,7 +545,6 @@ namespace KoreNet.API.Controllers
                     ["CAPITEC-BIZ-OPS-001"] = ("Capitec Business Bank", "1051983370", "ZAR", "CABLZAJJ", "ZA"),
                     ["CAPITEC-BIZ-OPS-002"] = ("Capitec Business Bank", "1052846291", "ZAR", "CABLZAJJ", "ZA")
                 };
-
                 foreach (var bankKey in request.BankAccountIds)
                 {
                     if (bankAccountDetails.TryGetValue(bankKey.ToUpper(), out var details))
@@ -606,7 +558,6 @@ namespace KoreNet.API.Controllers
                             Role = "AccountOwner",
                             LinkId = linkId
                         });
-
                         await _auditTrail.LogAsync("ACCOUNT_USER_LINK_CREATED", new
                         {
                             linkId,
@@ -616,7 +567,6 @@ namespace KoreNet.API.Controllers
                             role = "AccountOwner",
                             timestamp = DateTime.UtcNow
                         });
-
                         var linkResult = await _unifiedAccountService.LinkBankAccountAsync(new global::Common.Fabric.Services.UnifiedAccount.LinkBankAccountRequest
                         {
                             VaultId       = "KORE-VAULT-" + bankKey.ToUpper(),
@@ -636,7 +586,6 @@ namespace KoreNet.API.Controllers
                         }
                     }
                 }
-
                 var requestedPermissions = new List<string>
                 {
                     "accounts.read",
@@ -648,25 +597,18 @@ namespace KoreNet.API.Controllers
                     "statements.read",
                     "vault.read"
                 };
-
                 var assignedRoles = await _roleAssignmentService.AssignRolesAsync(userId, requestedPermissions);
-
                 var activationTokenId = _koreIdService.GenerateEntityKoreId();
                 var tokenExpiresAt = DateTime.UtcNow.AddHours(24);
-
                 var activationToken = GenerateActivationToken(userId, request.Email, activationTokenId, tokenExpiresAt);
-
                 var activationUrl = $"https://cards.korenet.cloud/activate?token={activationToken}";
-
                 var linkedAccountsSummary = accountLinks.Select(a => $"{a.Bank} - {a.AccountNumber} ({a.Currency})").ToArray();
-
                 await _emailService.SendAccountActivationEmailAsync(
                     request.Email,
                     request.FullName,
                     activationUrl,
                     linkedAccountsSummary
                 );
-
                 await _auditTrail.LogAsync("BANK_ACCOUNT_OWNER_ONBOARDING", new
                 {
                     userId,
@@ -679,7 +621,6 @@ namespace KoreNet.API.Controllers
                     tokenExpiresAt,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new BankAccountOwnerOnboardingResponse
                 {
                     Success = true,
@@ -700,13 +641,11 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private string GenerateActivationToken(string userId, string email, string tokenId, DateTime expiresAt)
         {
             var secretKey = _configuration["JWT:SecretKey"];
             var issuer = _configuration["JWT:Issuer"] ?? "korenet.cloud";
             var audience = _configuration["JWT:Audience"] ?? "api.korenet.cloud";
-
             var key = Encoding.UTF8.GetBytes(secretKey);
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -726,13 +665,11 @@ namespace KoreNet.API.Controllers
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature)
             };
-
             var tokenHandler = new JwtSecurityTokenHandler();
             tokenHandler.MapInboundClaims = false;
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
-
         private string MaskAccountNumber(string accountNumber)
         {
             if (string.IsNullOrEmpty(accountNumber) || accountNumber.Length <= 4)
@@ -784,7 +721,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Onboarding", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Onboarding");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -874,9 +811,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class UserRegistrationRequest
     {
         public string PreferredName { get; set; } = string.Empty;
@@ -884,7 +819,6 @@ namespace KoreNet.API.Controllers
         public string UserType { get; set; } = "standard";
         public string[] RequestedVaultAccess { get; set; } = Array.Empty<string>();
     }
-
     public class UserRegistrationResponse
     {
         public bool Success { get; set; }
@@ -894,13 +828,11 @@ namespace KoreNet.API.Controllers
         public bool RequiresApproval { get; set; }
         public string Message { get; set; } = string.Empty;
     }
-
     public class UserApprovalRequest
     {
         public string UserId { get; set; } = string.Empty;
         public string[] ApprovedVaultAccess { get; set; } = Array.Empty<string>();
     }
-
     public class UserApprovalResponse
     {
         public bool Success { get; set; }
@@ -908,13 +840,11 @@ namespace KoreNet.API.Controllers
         public DateTime ValidUntil { get; set; }
         public string[] VaultAccess { get; set; } = Array.Empty<string>();
     }
-
     public class CertificateRequest
     {
         public string[] Operations { get; set; } = Array.Empty<string>();
         public int ValidityMinutes { get; set; } = 15;
     }
-
     public class CertificateResponse
     {
         public bool Success { get; set; }
@@ -923,13 +853,11 @@ namespace KoreNet.API.Controllers
         public DateTime ValidUntil { get; set; }
         public string[] Operations { get; set; } = Array.Empty<string>();
     }
-
     public class SigningRequest
     {
         public string Payload { get; set; } = string.Empty;
         public string Algorithm { get; set; } = "ECDSA-SHA256";
     }
-
     public class SigningResponse
     {
         public bool Success { get; set; }
@@ -939,7 +867,6 @@ namespace KoreNet.API.Controllers
         public string Algorithm { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
     }
-
     public class UserProfile
     {
         public string UserId { get; set; } = string.Empty;
@@ -953,14 +880,12 @@ namespace KoreNet.API.Controllers
         public bool IsActive { get; set; }
         public bool RequiresApproval { get; set; }
     }
-
     public class SigningKeyPair
     {
         public string PrivateKey { get; set; } = string.Empty;
         public string PublicKey { get; set; } = string.Empty;
         public string Algorithm { get; set; } = string.Empty;
     }
-
     public class UserCertificate
     {
         public string CertificateId { get; set; } = string.Empty;
@@ -968,7 +893,6 @@ namespace KoreNet.API.Controllers
         public DateTime ValidUntil { get; set; }
         public string[] Operations { get; set; } = Array.Empty<string>();
     }
-
     public class PayloadSignature
     {
         public string SignatureId { get; set; } = string.Empty;
@@ -976,13 +900,11 @@ namespace KoreNet.API.Controllers
         public string PublicKey { get; set; } = string.Empty;
         public string Algorithm { get; set; } = string.Empty;
     }
-
     public class ApiKeyRequest
     {
         public string Email { get; set; } = string.Empty;
         public string[] Permissions { get; set; } = Array.Empty<string>();
     }
-
     public class ApiKeyResponse
     {
         public bool Success { get; set; }
@@ -993,13 +915,11 @@ namespace KoreNet.API.Controllers
         public DateTime ExpiresAt { get; set; }
         public string Message { get; set; } = string.Empty;
     }
-
     public class LoginRequest
     {
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
     }
-
     public class LoginResponse
     {
         public bool Success { get; set; }
@@ -1009,13 +929,11 @@ namespace KoreNet.API.Controllers
         public DateTime ExpiresAt { get; set; }
         public string Message { get; set; } = string.Empty;
     }
-
     public class CallableVaultRequest
     {
         public string CustodianId { get; set; } = string.Empty;
         public decimal VaultAmount { get; set; }
     }
-
     public class SovereignSuretyBond
     {
         public string BondId { get; set; } = string.Empty;
@@ -1028,7 +946,6 @@ namespace KoreNet.API.Controllers
         public string NotarisedBy { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
     }
-
     public class VaultInsurancePolicy
     {
         public string PolicyId { get; set; } = string.Empty;
@@ -1040,7 +957,6 @@ namespace KoreNet.API.Controllers
         public string Underwriter { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
     }
-
     public class CallableVault
     {
         public string VaultId { get; set; } = string.Empty;

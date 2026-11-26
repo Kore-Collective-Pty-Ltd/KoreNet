@@ -8,7 +8,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services.Ecosystem;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -20,7 +19,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IEcosystemApexOrchestrationService _ecosystem;
         private readonly ILogger<OneKoreNetController> _logger;
-
         public OneKoreNetController(ILogger<OneKoreNetController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
@@ -51,7 +49,6 @@ namespace KoreNet.API.Controllers
                 category = m.Category,
                 latencyMs = m.LatencyMs
             }).ToArray();
-
             return Ok(new
             {
                 success = true,
@@ -84,7 +81,6 @@ namespace KoreNet.API.Controllers
                     CorrelationId = HttpContext.TraceIdentifier,
                     IncludeOmegaOrchestration = false
                 }, ct);
-
             return Ok(new
             {
                 success = result.Success,
@@ -164,7 +160,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "OneKoreNet", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "OneKoreNet");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -255,6 +251,5 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class FederationJoinRequest { public string NodeId { get; set; } = string.Empty; public string? Role { get; set; } }
 }

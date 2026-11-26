@@ -16,7 +16,8 @@ describe('RB-KORETRADEX-GITOPS-PREPARE-001 integration', () => {
   });
 
   it('packages the dispatcher, shared planner and reviewable spec', () => {
-    expect(dockerfile).toContain('COPY Scripts/rb_koretradex_gitops_prepare_001.py Scripts/prepare_koretradex_gitops.py ./Scripts/');
+    expect(dockerfile).toContain('COPY Scripts/rb_koretradex_gitops_prepare_001.py');
+    expect(dockerfile).toContain('COPY Scripts/prepare_koretradex_gitops.py');
     expect(dockerfile).toContain('COPY config/runbooks/RB-KORETRADEX-GITOPS-PREPARE-001.yaml');
     expect(source).toContain("path.join('Scripts', 'rb_koretradex_gitops_prepare_001.py')");
   });
