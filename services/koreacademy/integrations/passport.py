@@ -52,14 +52,20 @@ _HTTP_TIMEOUT_S = 8
 
 
 def _lick_key() -> bytes:
-    """Resolve the LICK HMAC key, mirroring app.py precedence. Falls back to a
-    non-secret development key so the adapter works with zero required env."""
-    return (
+    """Resolve the LICK HMAC key, mirroring app.py precedence. Fail closed:
+    raises when no LICK key env is configured (W26 — no literal fallback)."""
+    key = (
         os.environ.get("KORENET_LICK_HMAC_KEY")
         or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
         or os.environ.get("KORENET_SIGNING_KEY")
-        or "koreacademy-dev-lick-key"
-    ).encode("utf-8")
+    )
+    if not key:
+        raise RuntimeError(
+            "LICK HMAC key not configured — set KORENET_LICK_HMAC_KEY / "
+            "UNIVERSAL_LICK_HMAC_KEY / KORENET_SIGNING_KEY. No literal "
+            "fallback permitted (W26)."
+        )
+    return key.encode("utf-8")
 
 
 def _passport_url() -> Optional[str]:

@@ -343,7 +343,9 @@ def csharp_canonicalize(json_str):
 
 
 def generate_lick_signature(payload_json_str, variant="universal"):
-    key = LICK_HMAC_KEY or "KoreVault-HMAC-Key-2024-Production"
+    key = LICK_HMAC_KEY
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded LICK fallback)")
     timestamp = get_server_timestamp()
     canonical = csharp_canonicalize(payload_json_str)
     canonical_string = canonical + "\n" + timestamp

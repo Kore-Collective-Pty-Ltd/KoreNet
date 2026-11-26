@@ -306,7 +306,7 @@ def generate_token_using_bearer_format():
     new_payload["iat"] = int(now.timestamp())
 
     jwt_secrets = [
-        "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
+        os.environ["KORENET_JWT_SECRET"],
         os.getenv("JWT_SECRET"),
         "korenet-jwt-secret-2024",
         "production-jwt-secret",
