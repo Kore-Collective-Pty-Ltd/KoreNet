@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -744,7 +745,7 @@ def execute_ledger_operations() -> dict:
             "kore_ledger_entry": kore_ledger_entry["entry_id"],
             "core_ledger_entry": core_ledger_entry["entry_id"],
         },
-        "status": "MERGED",
+        "status": "UNVERIFIED",
         "timestamp": timestamp.isoformat(),
     }
 
@@ -813,7 +814,7 @@ def execute_swift_send() -> dict:
         },
         "receiver": {"swift": BENEFICIARY_SWIFT, "name": BENEFICIARY_BANK},
         "acknowledgment": {
-            "ack_received": True,
+            "ack_received": False,
             "ack_timestamp": timestamp.isoformat(),
             "ack_reference": f"ACK-{UETR[:8]}",
         },

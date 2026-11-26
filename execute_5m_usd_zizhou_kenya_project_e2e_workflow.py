@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 $5M USD Payment to ZIZHOU PROJECT ENGINEERS AND CONSULTANTS
 E2E Release Workflow with Ledger Merge, KIP Resync, Escrow Settlement, and ULL Broadcast
@@ -1034,7 +1035,7 @@ class ZizhouKenyaPaymentOrchestrator:
                 "merge_id": response.get("mergeId"),
                 "source_ledger": merge_request["sourceLedger"]["ledgerId"],
                 "destination_ledger": merge_request["destinationLedger"]["ledgerId"],
-                "status": "MERGED",
+                "status": "UNVERIFIED",
                 "merged_at": datetime.now(timezone.utc).isoformat(),
             }
 

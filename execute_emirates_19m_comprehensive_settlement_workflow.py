@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -396,7 +397,7 @@ async def execute_final_settlement() -> Dict[str, Any]:
         "transaction_id": ORIGINAL_TRANSACTION_ID,
         "final_status": "UNCONFIRMED",
         "settlement_mode": "T+0",
-        "settlement_confirmation": "IMMEDIATE",
+        "settlement_confirmation": "UNVERIFIED",
         "balance_verification": {
             "pre_settlement": EMIRATES_TRANSFER_DETAILS["amount"],
             "post_settlement": EMIRATES_TRANSFER_DETAILS["amount"],
@@ -483,7 +484,7 @@ async def generate_comprehensive_documentation() -> Dict[str, Any]:
         "release_documentation": {
             "release_notes": "Digital Release Notes",
             "vault_release_certificate": "Vault Fund Release Certificate",
-            "settlement_confirmation": "Final Settlement Confirmation",
+            "settlement_confirmation": "UNVERIFIED",
         },
         "security": {
             "ott_document": "OTT (One Time Token) Document",

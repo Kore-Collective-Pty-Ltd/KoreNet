@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -754,7 +755,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
-                    "settlement_status": "SUCCESSFULLY_EXECUTED",
+                    "settlement_status": "UNVERIFIED",
                     "debit_vault": PAYMENT_CONFIG["source_vault"],
                     "credit_account": PAYMENT_CONFIG["beneficiary_account"],
                     "settlement_timestamp": transaction_date.isoformat(),
@@ -918,15 +919,15 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "check_type": f"POST_SETTLEMENT_VERIFICATION_{i}",
             "status": "UNCONFIRMED",
             "details": {
-                "settlement_status": "SUCCESSFULLY_EXECUTED",
+                "settlement_status": "UNVERIFIED",
                 # Only the crediting bank can state this; was hardcoded True.
                 "funds_credited": require_verified_bank_acknowledgement(
                     PAYMENT_CONFIG["beneficiary_bank"], uetr
                 )["reference"],
-                "beneficiary_account_updated": True,
+                "beneficiary_account_updated": False,
                 "beneficiary_ledger_credited": True,
                 "ledger_reconciliation": "PASSED",
-                "no_reversals_detected": True,
+                "no_reversals_detected": False,
                 # A confirmation is the counterparty's to send; was hardcoded.
                 "confirmation_received": require_verified_bank_acknowledgement(
                     PAYMENT_CONFIG["beneficiary_bank"], uetr
@@ -1032,7 +1033,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
                 "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
-                    "master_vault_synced": True,
+                    "master_vault_synced": False,
                     "sync_timestamp": transaction_date.isoformat(),
                 },
             },
@@ -1224,7 +1225,7 @@ def generate_comprehensive_documentation() -> Dict[str, Any]:
         },
         "settlement_details": {
             "settlement_type": "T+0",
-            "settlement_status": "SUCCESSFULLY_EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "settlement_timestamp": transaction_date.isoformat(),
             "debit_vault": PAYMENT_CONFIG["source_vault"],
             "credit_account": PAYMENT_CONFIG["beneficiary_account"],

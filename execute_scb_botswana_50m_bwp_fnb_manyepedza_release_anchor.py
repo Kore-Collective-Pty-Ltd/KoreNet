@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -548,7 +549,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             sync_results.append(
                 {
                     "target": target,
-                    "status": "SYNCHRONIZED",
+                    "status": "UNVERIFIED",
                     "hash": hashlib.sha256(
                         f"{target}-{self.timestamp.isoformat()}".encode()
                     ).hexdigest()[:16],
@@ -560,7 +561,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "operation": "MASTER_VAULT_SYNC",
             "sync_targets": sync_results,
             "total_synced": len(sync_results),
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -594,10 +595,10 @@ class SCBBotswanaGlobalReleaseAnchor:
                 {
                     "target": target,
                     "status": "UNVERIFIED",
-                    "ack_positive": True,
-                    "uetr_alive": True,
-                    "common_ledger_commit": True,
-                    "vault_release_ack": True,
+                    "ack_positive": False,
+                    "uetr_alive": False,
+                    "common_ledger_commit": False,
+                    "vault_release_ack": False,
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -873,7 +874,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "description": description,
                 "core_status": "NOT_POSTED",
                 "kore_status": "ANCHORED",
-                "sync_status": "SYNCHRONIZED",
+                "sync_status": "UNVERIFIED",
                 "entries_synced": 1,
                 "hash": hashlib.sha256(
                     f"{ledger_name}-{self.timestamp.isoformat()}".encode()
@@ -920,7 +921,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "operation": "FINAL_ULL_SYNC",
             "targets": ULL_BROADCAST_TARGETS,
             "total_targets": len(ULL_BROADCAST_TARGETS),
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }

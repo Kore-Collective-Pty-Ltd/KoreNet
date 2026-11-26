@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -661,7 +662,7 @@ def execute_ledger_operations() -> dict:
         "ledger_session_id": ledger_session,
         "operations": {
             "sync": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "ledgers_synced": [
                     "STB_TREASURY_LEDGER",
                     "STB_CORPORATE_LEDGER",
@@ -671,13 +672,13 @@ def execute_ledger_operations() -> dict:
                 "sync_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "merge": {
-                "status": "MERGED",
+                "status": "UNVERIFIED",
                 "merge_strategy": "RECONCILE_AND_CONSOLIDATE",
                 "merged_entries": 4,
                 "merge_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "integrate": {
-                "status": "INTEGRATED",
+                "status": "UNVERIFIED",
                 "integration_points": [
                     "KORENET_CORE",
                     "CORELEDGER",
@@ -700,7 +701,7 @@ def execute_ledger_operations() -> dict:
             },
         },
         "coreledger_sync": {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "coreledger_ref": f"CL-{uuid.uuid4().hex[:12].upper()}",
             "sync_timestamp": datetime.now(timezone.utc).isoformat(),
         },
@@ -715,27 +716,27 @@ def execute_ull_broadcast() -> dict:
         "broadcast_scope": "ALL_HUBS",
         "hubs_broadcasted": {
             "ULL_HUB_1": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_2": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_3": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_4": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_5": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_6": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         },

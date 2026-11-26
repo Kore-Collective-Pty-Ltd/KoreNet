@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -1001,11 +1002,11 @@ def broadcast_to_ull_internal(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
             "acknowledgment": ack_id,
             "timestamp": broadcast_timestamp.isoformat(),
             "apoVisibility": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
                 "spendable": False,
-                "globalVisibility": True,
+                "globalVisibility": False,
             },
         }
 

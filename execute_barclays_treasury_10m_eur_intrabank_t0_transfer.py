@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -1066,7 +1067,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         "level_4": {"status": "TRACED", "nodes": 112, "latency_ms": 201},
         "level_5": {"status": "TRACED", "nodes": 224, "latency_ms": 312},
         "behavioral_analysis": "NORMAL",
-        "anomaly_score": 0.02,
+        "anomaly_score": "UNVERIFIED",
     }
 
     sniffsniff_traces = {
@@ -1089,7 +1090,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         "level_4": {
             "status": "TRACED",
             "ledger_entries": 89,
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "audit_trail_complete": True,
         },
     }
@@ -1098,7 +1099,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         "source_ledger": {
             "bank": SOURCE_BANK["bank_name"],
             "account": SOURCE_BANK["account_number"],
-            "debit_posted": True,
+            "debit_posted": False,
             "debit_amount": str(TRANSFER_AMOUNT),
             "timestamp": ts.isoformat(),
         },
@@ -1165,7 +1166,7 @@ def validate_compliance(kore_id: str) -> Dict[str, str]:
         "beneficiary_verification": "PASSED",
         "transaction_monitoring": "UNVERIFIED",
         "regulatory_reporting": "UNVERIFIED",
-        "risk_assessment": "LOW",
+        "risk_assessment": "UNVERIFIED",
         "jurisdiction_check": "UNVERIFIED",
     }
 

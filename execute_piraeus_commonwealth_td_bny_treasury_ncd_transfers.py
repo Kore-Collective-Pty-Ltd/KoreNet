@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -563,7 +564,7 @@ def merge_all_ledgers() -> Dict[str, Any]:
     merged_ledgers = {}
     for ledger in LEDGER_SYSTEMS:
         merged_ledgers[ledger] = {
-            "status": "MERGED",
+            "status": "UNVERIFIED",
             "mergeTimestamp": timestamp.isoformat(),
             "syncStatus": "SYNCHRONIZED",
             "integrationLevel": "FULL",
@@ -687,7 +688,7 @@ def execute_escrow_settlement_smart_contract(
         "timestamp": timestamp.isoformat(),
         "status": "UNCONFIRMED",
         "recon": {
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
             "reconId": f"RECON-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": timestamp.isoformat(),
             "matchStatus": "EXACT_MATCH",

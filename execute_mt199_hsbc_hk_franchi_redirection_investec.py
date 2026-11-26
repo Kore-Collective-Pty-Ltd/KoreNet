@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -1025,7 +1026,7 @@ class MT199RedirectionOrchestrator:
             "dispatch_id": dispatch_id,
             "status": "DISPATCHED",
             "swift_reference": mt199_msg["metadata"]["mt199_reference"],
-            "ack_status": "ACK_POSITIVE",
+            "ack_status": "UNVERIFIED",
             "gpi_status": "UNVERIFIED",
             "dispatch_timestamp": TIMESTAMP_NOW.isoformat(),
             "connector": "INVESTEC_BANK_CONNECTOR",
@@ -1076,7 +1077,7 @@ class MT199RedirectionOrchestrator:
 
                 if op_name == "FORCED_ACKNOWLEDGE":
                     op_result["ack_details"] = {
-                        "ack_status": "ACK_POSITIVE",
+                        "ack_status": "UNVERIFIED",
                         "swift_ack_reference": f"ACK-{uuid.uuid4().hex[:8].upper()}",
                     }
                 elif op_name == "FORCED_BROADCAST":
@@ -1133,7 +1134,7 @@ class MT199RedirectionOrchestrator:
                             "BANK_SYSTEMS",
                             "LEDGERS",
                         ],
-                        "sync_status": "SYNCED",
+                        "sync_status": "UNVERIFIED",
                     }
                 elif op_name == "FORCED_RESYNC":
                     op_result["resync_details"] = {
@@ -1209,10 +1210,10 @@ class MT199RedirectionOrchestrator:
             ledger_results.append(
                 {
                     "ledger": ledger,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "sync_hash": sync_hash,
                     "core_status": "NOT_POSTED",
-                    "kore_status": "SYNCED",
+                    "kore_status": "UNVERIFIED",
                 }
             )
             logger.info(

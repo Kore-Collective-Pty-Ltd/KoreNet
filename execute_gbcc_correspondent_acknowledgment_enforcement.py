@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -470,7 +471,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
         return {
             "trace_id": trace_id,
             "uetr": transaction.uetr,
-            "transaction_status": "ACSP",  # Accepted Settlement in Process
+            "transaction_status": "UNVERIFIED",  # Accepted Settlement in Process
             "status_reason": "G000",  # Accepted
             "initiating_party": {
                 "bic": transaction.ordering_swift or "KORENETVXXX",

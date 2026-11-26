@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -653,7 +654,7 @@ class CitibankFedwireTransfer:
             "uetr": self.uetr,
             "dispatch_timestamp": self.timestamp.isoformat(),
             "dispatch_channel": "FEDWIRE",
-            "dispatch_status": "DISPATCHED",
+            "dispatch_status": "UNVERIFIED",
             "fedwire_reference": self.imad,
             "audit_log_entry": f"FEDWIRE dispatch initiated for ${self.amount_formatted} USD to {self.beneficiary['account_name']}",
         }

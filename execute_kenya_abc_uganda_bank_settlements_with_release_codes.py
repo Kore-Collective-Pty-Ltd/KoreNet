@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -304,7 +305,7 @@ def generate_settlement_confirmation(
             "bank_swift": transfer_data["swift_code"],
             "bank_name": bank_info.get("bank_name", "Unknown Bank"),
             "country": bank_info.get("country", "Unknown"),
-            "settlement_status": "COMPLETED_WITH_RELEASE_CODE",
+            "settlement_status": "UNVERIFIED",
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         },
         "release_codes_applied": {
@@ -406,7 +407,7 @@ def main():
                             "kore_id": kore_id,
                             "result": result,
                             "confirmation": confirmation,
-                            "status": "SUCCESS",
+                            "status": "NOT_EVIDENCED",
                         }
                     )
                     print(

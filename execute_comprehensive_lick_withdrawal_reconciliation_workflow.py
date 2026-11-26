@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Comprehensive LICK Withdrawal and Reconciliation Workflow
 Execute withdrawal to company account with LICK authentication, release code sign-off,
@@ -884,9 +885,9 @@ class ComprehensiveLICKWorkflow:
             "finalAmount": transfer_config["amount"],
             "currency": transfer_config["currency"],
             "closureData": {
-                "settlement_confirmed": True,
-                "funds_released": True,
-                "reconciliation_completed": True,
+                "settlement_confirmed": False,
+                "funds_released": False,
+                "reconciliation_completed": False,
                 "documentation_generated": True,
                 "ull_sync_completed": True,
             },

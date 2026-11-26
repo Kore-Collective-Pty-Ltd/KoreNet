@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -453,7 +454,7 @@ def execute_release_workflow(transfer):
                 "dissolved_count": 0,
             },
             "master_vault_sync": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "master_vault_id": "KORE-MASTER-VAULT-001",
                 "sync_timestamp": timestamp.isoformat(),
             },
@@ -508,7 +509,7 @@ def execute_settlement_workflow(transfer):
             "orchestration_timestamp": timestamp.isoformat(),
         },
         "ufg_integration": {
-            "status": "INTEGRATED",
+            "status": "UNVERIFIED",
             "ufg_ref": f"UFG-{uuid.uuid4().hex[:8].upper()}",
         },
         "escrow_settlement": {
@@ -517,7 +518,7 @@ def execute_settlement_workflow(transfer):
             "release_timestamp": timestamp.isoformat(),
         },
         "ledger_posting": {
-            "debit_posted": True,
+            "debit_posted": False,
             "credit_posted": True,
             "posting_timestamp": timestamp.isoformat(),
             "ledger_reference": f"LED-{uuid.uuid4().hex[:12].upper()}",
@@ -525,10 +526,10 @@ def execute_settlement_workflow(transfer):
         "final_status": {
             "funds_status": "NOT_EVIDENCED",
             "visibility_status": "VISIBLE",
-            "settlement_status": "COMPLETE",
+            "settlement_status": "UNVERIFIED",
         },
         "final_ull_sync": {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "sync_timestamp": timestamp.isoformat(),
             "sync_hash": generate_signature_hash(f"FINAL-ULL-{transfer['uetr']}"),
         },

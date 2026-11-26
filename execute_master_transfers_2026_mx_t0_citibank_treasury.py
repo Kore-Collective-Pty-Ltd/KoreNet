@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -1214,7 +1215,7 @@ def build_deep_ledger_traces(
                 "posting_status": "PENDING_CREDIT",
                 "gl_reference": f"GL-CR-{identifiers['trn']}",
             },
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "variance": 0.00,
         },
         "level_4_vault_balance_update": {
@@ -1232,7 +1233,7 @@ def build_deep_ledger_traces(
             "timestamp": TIMESTAMP.isoformat(),
             "master_ledger": "KORE_MASTER_LEDGER",
             "sync_targets": ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL"],
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "anchor_hash": release_codes["blockchainAnchorHash"],
         },
     }
@@ -1391,7 +1392,7 @@ def build_compliance_certificate(
         "regulatory_compliance": {
             "fatf_compliant": False,
             "basel_iii_compliant": False,
-            "local_regulations": f"Compliant with {transfer['country']} regulations",
+            "local_regulations": "NOT_ASSESSED",
             "cross_border_reporting": transfer["country"] != "US",
         },
         "certifying_authority": {
@@ -1491,18 +1492,18 @@ def build_post_settlement_monitoring(
         "ledger_progression": {
             "core_ledger_state": LedgerState.UNCONFIRMED.value,
             "kore_ledger_state": LedgerState.UNVERIFIED.value,
-            "progression_ok": True,
+            "progression_ok": False,
         },
         "apo_status": {
             "current_state": APOStatus.NOT_EVIDENCED.value,
             "visibility_interface": f"{transfer['bank']} Online Banking",
-            "is_spendable": True,
+            "is_spendable": False,
         },
         "bank_acknowledgments": {
-            "swift_ack_received": True,
+            "swift_ack_received": False,
             "swift_ack_timestamp": (TIMESTAMP + timedelta(seconds=2)).isoformat(),
-            "fin_ack_received": True,
-            "delivery_notification": True,
+            "fin_ack_received": False,
+            "delivery_notification": False,
         },
         "error_buckets": {
             "compliance_blocked": 0,

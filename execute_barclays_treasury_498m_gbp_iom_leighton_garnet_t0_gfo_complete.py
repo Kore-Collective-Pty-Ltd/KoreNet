@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -861,7 +862,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         "clsl_status": "LOCKED",
         "lcr_status": "COMMITTED",
         "apo_state": "NOT_EVIDENCED",
-        "bank_ack_received": True,
+        "bank_ack_received": False,
         "timestamp": TIMESTAMP_ISO,
         "gpi_tracker": {
             "uetr": UETR,
@@ -1042,7 +1043,7 @@ def sync_ledgers() -> Dict[str, Any]:
     )
     results = []
     for ledger in LEDGER_TYPES:
-        results.append({"ledger_type": ledger, "status": "SYNCHRONIZED"})
+        results.append({"ledger_type": ledger, "status": "UNVERIFIED"})
         print(f"  {ledger}: SYNCHRONIZED")
     return {"sync_id": sync_id, "ledgers": results, "total_synced": len(LEDGER_TYPES)}
 

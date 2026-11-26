@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -619,7 +620,7 @@ def execute_deposit() -> Dict[str, Any]:
         "routing_number": BENEFICIARY_ROUTING,
         "aba_validated": True,
         "fedwire_eligible": True,
-        "status": "ROUTE_CONFIRMED",
+        "status": "UNVERIFIED",
         "selected_at": now_iso,
     }
     logger.info(
@@ -748,7 +749,7 @@ def execute_deposit() -> Dict[str, Any]:
         "currency": PAYMENT_CURRENCY,
         "debit_account": SENDER_ACCOUNT,
         "credit_account": BENEFICIARY_ACCOUNT,
-        "debit_posted": True,
+        "debit_posted": False,
         "credit_posted": True,
         "apo_state": "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED",
         "dynamics_note": "RELEASE_TO_BENEFICIARY_LEDGER",
@@ -913,7 +914,7 @@ def execute_deposit() -> Dict[str, Any]:
             "hop": 3,
             "entity": f"{BENEFICIARY_BANK} (BENEFICIARY_BANK)",
             "action": "RECEIVE",
-            "status": "RECEIVED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "hop": 4,
@@ -951,7 +952,7 @@ def execute_deposit() -> Dict[str, Any]:
         "actual_debit": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         "variance": f"{PAYMENT_CURRENCY} 0.00",
         "debit_status": "RECONCILED",
-        "credit_status": "RECONCILED",
+        "credit_status": "UNVERIFIED",
         "overall_status": "RECONCILED",
     }
 
