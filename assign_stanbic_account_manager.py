@@ -110,7 +110,7 @@ def get_lick_key() -> str:
         return jwt_secret
 
     # Default key for development
-    return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    return os.environ["KORENET_JWT_SECRET"]
 
 
 def get_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:

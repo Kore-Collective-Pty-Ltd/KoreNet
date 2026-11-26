@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
 DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
-DB_USER = os.getenv("KORENET_PG_USER", "bryanadmin")
+DB_USER = os.getenv("KORENET_PG_USER")
 DB_PASS = os.getenv("KORENET_PG_PASS", "")
 DB_PORT = int(os.getenv("KORENET_PG_PORT", "5432"))
 
@@ -1261,6 +1261,9 @@ def seed_vaults():
 if __name__ == "__main__":
     if not DB_PASS:
         logger.error("KORENET_PG_PASS not set. Use: export KORENET_PG_PASS='...'")
+        sys.exit(1)
+    if not DB_USER:
+        logger.error("KORENET_PG_USER not set (W26 — no hardcoded fallback)")
         sys.exit(1)
     ef, py = seed_vaults()
     print(
