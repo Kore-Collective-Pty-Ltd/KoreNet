@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import jwt
 import datetime
 from datetime import timezone
@@ -6,7 +7,7 @@ import sys
 
 
 def generate_jwt_token():
-    secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+    secret = os.environ["KORENET_JWT_SECRET"]
     payload = {
         "sub": "system",
         "iss": "korenet.cloud",

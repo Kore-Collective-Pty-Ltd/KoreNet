@@ -1,10 +1,14 @@
 import asyncio, asyncpg, os
 
-# Use raw DSN from env var, just swap the database part
-_BASE = os.getenv(
-    "KORENET_PG_CONNECTION_STRING",
-    "postgresql://bryanadmin:S%21exy%21%40%2312345@korenetprog.postgres.database.azure.com:5432/postgres"
-)
+# W26 credential scrub: DSN must come from env / Key Vault — no literal fallback.
+_BASE = os.getenv("KORENET_PG_CONNECTION_STRING") or os.getenv(
+    "KORENET_PG_DSN"
+) or os.getenv("KORENET_FABRIC_PG_DSN")
+if not _BASE:
+    raise RuntimeError(
+        "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
+        "env var is required — no hardcoded DSN fallback permitted (W26)."
+    )
 # Strip trailing /dbname and replace
 _DSNS_BASE = _BASE.rsplit("/", 1)[0]  # up to and including @host:port
 DSN = _DSNS_BASE + "/{db}?sslmode=require"

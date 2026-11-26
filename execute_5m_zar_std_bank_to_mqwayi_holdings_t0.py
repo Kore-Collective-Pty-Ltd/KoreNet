@@ -426,7 +426,7 @@ def generate_lick_signature(payload_str: str) -> str:
             hmac_key = secret_value.encode("utf-8")
     except Exception as e:
         print(f"Warning: Could not fetch LICK key from Key Vault: {e}")
-        hmac_key = b"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        hmac_key = os.environ["KORENET_JWT_SECRET"].encode()
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     message = f"{payload_str}\n{timestamp}".encode("utf-8")

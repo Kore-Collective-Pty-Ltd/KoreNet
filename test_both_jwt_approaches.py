@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Test both JWT secret approaches:
-1. Azure Key Vault koreconfigsa secret (KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade)
+1. Azure Key Vault koreconfigsa secret (${KORENET_JWT_SECRET})
 2. korenet-secrets K8S secret (6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f)
 """
 
@@ -174,9 +174,9 @@ def _w12_requests_post():
 
 API_BASE_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 
-JWT_TOKEN_AKV = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJzdWIiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyxibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJpYXQiOjE3MzIwODM1NzgsImV4cCI6MTczNDY3NTU3OH0.Xo3kqJGqPJqLzLxJNWqGEqEqLqLqLqLqLqLqLqLqLqI"
+JWT_TOKEN_AKV = os.environ["KORENET_SUPERADMIN_JWT"]
 
-JWT_TOKEN_K8S = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJzdWIiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyxibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJpYXQiOjE3MzIwODM1NzgsImV4cCI6MTczNDY3NTU3OH0.RuvCpUi24odxLmjtDBY-GsLfqLylw57HBRhL5Wh9obo"
+JWT_TOKEN_K8S = os.environ["KORENET_SUPERADMIN_JWT"]
 
 def test_transfer(jwt_token, approach_name):
     """Test a simple transfer with given JWT token"""

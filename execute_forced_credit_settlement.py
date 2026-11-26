@@ -292,7 +292,7 @@ def _w12_requests_post():
 
 # Configuration - Production API
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_SECRET = os.getenv("LICK_SECRET", "kore-lick-universal-secret-key-2024")
+LICK_SECRET = os.environ["LICK_SECRET"]
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"

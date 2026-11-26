@@ -107,17 +107,40 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("broadcast")]
-        public async Task<IActionResult> GlobalBroadcast([FromBody] GlobalBroadcastRequest request)
+        public async Task<IActionResult> GlobalBroadcast([FromBody] GlobalBroadcastRequest request, CancellationToken ct = default)
         {
-            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
-            return StatusCode(501, new
+            // W26: real dispatch through IGlobalMeshService.BroadcastAsync —
+            // mesh-wide message fan-out via the fabric transport with LICK
+            // signing; delivery counts come from the fabric response.
+            if (string.IsNullOrWhiteSpace(request.Message))
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Global mesh broadcast is not implemented on this surface.",
-                missingDependency = "IGlobalMeshService exposes no broadcast/message-fanout operation (topology, node, routing and sync only)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return BadRequest(new { success = false, error = "message is required", service = "GlobalMesh" });
+            }
+            try
+            {
+                var result = await _meshService.BroadcastAsync(request.Message, request.TargetRegions, ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", broadcastId = result.BroadcastId, error = "Mesh broadcast was not accepted by the fabric endpoint", service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new
+                {
+                    success = true,
+                    broadcastId = result.BroadcastId,
+                    targetNodes = result.TargetNodes,
+                    deliveredNodes = result.DeliveredNodes,
+                    failedNodes = result.FailedNodes,
+                    targetRegions = result.TargetRegions,
+                    broadcastAt = result.BroadcastAt,
+                    service = "GlobalMesh",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GlobalMesh service failure on broadcast");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Global mesh service unavailable", service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Get Routes.
