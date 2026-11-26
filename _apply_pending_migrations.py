@@ -28,13 +28,15 @@ Migrations applied (idempotent, dependency order):
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
-from _sql_env import connect, sql_connection_string  # noqa: E402
+from _sql_env import connect  # noqa: E402
+
 MIGRATIONS_DIR = REPO_ROOT / "Fabric.Data" / "Migrations"
 PRODUCT_VERSION = "10.0.3"
 
@@ -70,6 +72,7 @@ MIGRATION_IDS = [
 STRUCTURAL_BACKFILL = [
     "20260107_AddDashboardSchema",
     "20260115_AddTeamsIntegrationSchema",
+    "20260115_AddTeamsIntegrationSchema.mssql",
     "20260613000001_AddFabricCryptoRelayWithdrawals",
     "20260723021000_AddKoreIdForcedSettlementAttempts",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
@@ -83,16 +86,6 @@ STRUCTURAL_BACKFILL = [
     "CreateStagedTransactionsTable",
     "CreateULLSnapshotsTable",
     "CreateVaultForcedCreditsTable",
-    "20261101000001_AddCrmSchema",
-    "20261101000002_AddQuestAttestationStore",
-    "20261101000003_AddKmaDurableStore",
-    "20261101000004_AddQgmIdentityRegistry",
-    "20261101000005_AddSovereignGovernance",
-    "20261101000006_AddTerritorialGovernance",
-    "20261101000007_AddTreasuryGrantStores",
-    "20261101000008_AddRecognitionStores",
-    "20261101000009_AddIfichStateStores",
-    "20261101000010_AddLiquidityRegistry",
 ]
 
 MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
@@ -107,6 +100,7 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
     "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
+    "20260914_TeamsApprovalDurability.mssql": "adds approval uniqueness constraints, nonce and outbox persistence (Azure SQL twin); requires duplicate and approval lifecycle review",
     "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
     "20260105_AddOpsControlPlaneSchema": "writes rows (2 DML)",
     "20260523000001_AddEntitiesSchema": "writes rows (1 DML); also STALE - indexes credit_lines.kore_id, live column is operation_kore_id",
@@ -123,6 +117,20 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "CreateReAnchorBankAccountPairingsProcedure": "writes rows (2 DML)",
     "CreateReAnchorLedgerTransactionsProcedure": "writes rows (10 DML) - ledger re-anchoring",
     "CreateSettlementTransactionsTable": "STALE - indexes bank_id; live table has bank_swift and no bank_id",
+    "20261101000001_AddCrmSchema": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000002_AddQuestAttestationStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000003_AddKmaDurableStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000004_AddQgmIdentityRegistry": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000005_AddSovereignGovernance": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000006_AddTerritorialGovernance": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000007_AddTreasuryGrantStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000008_AddRecognitionStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000009_AddIfichStateStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000010_AddLiquidityRegistry": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261031_AddM365UniversalApprovalSchema": "STALE - PostgreSQL dialect (JSONB, TIMESTAMPTZ, gen_random_uuid); superseded by the .mssql variant for Azure SQL",
+    "20261031_AddM365UniversalApprovalSchema.mssql": "adds approval request/stage/decision tables with uniqueness constraints; requires duplicate and approval lifecycle review",
+    "20261122_TeamsApprovalOutboxPendingIndexes": "STALE - PostgreSQL dialect; superseded by the .mssql variant for Azure SQL",
+    "20261122_TeamsApprovalOutboxPendingIndexes.mssql": "adds filtered pending indexes on teams.teams_approval_outbox (ONLINE build on a live table); requires owner-approved apply on KoreNetProd",
 }
 
 
@@ -158,7 +166,7 @@ def record_migration(cur, migration_id: str) -> None:
     cur.execute(
         "IF NOT EXISTS (SELECT 1 FROM [__EFMigrationsHistory] "
         "WHERE [MigrationId] = ?) "
-        'INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) '
+        "INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) "
         "VALUES (?, ?)",
         (migration_id, migration_id, PRODUCT_VERSION),
     )
@@ -224,7 +232,11 @@ def _ids_in(ids) -> str:
 def main():
     assert_migration_coverage()
 
-    conn = connect(sql_connection_string("FABRIC_DB_CONN"), autocommit=False)
+    conn_str = os.environ.get("FABRIC_DB_CONN", "").strip()
+    if not conn_str:
+        print("ERROR: FABRIC_DB_CONN not set", file=sys.stderr)
+        sys.exit(1)
+    conn = connect(conn_str, autocommit=False)
     cur = conn.cursor()
 
     cur.execute(_ids_in(MIGRATION_IDS), (",".join(MIGRATION_IDS),))

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .base import BankingRailType, PaymentRequest, PaymentResponse, PaymentStatus
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.BankOfAmerica")
@@ -21,8 +22,10 @@ BOFA_CURRENCY = "USD"
 BOFA_API_BASE = os.environ.get("BOFA_API_BASE", "").strip()
 
 
-class BofaConnector(InternationalConnector):
+class BofaConnector(H2HStatementMixin, InternationalConnector):
     """Bank of America connector with intrabank GL journal support."""
+
+    STATEMENT_ENV_PREFIX = "BOFA"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.FEDWIRE) -> None:
         super().__init__(

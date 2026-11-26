@@ -8,11 +8,11 @@ namespace KoreNet.Topology.Extensions;
 /// </summary>
 public static class TopologyServiceCollectionExtensions
 {
-    public static IServiceCollection AddTopologyDiscovery(this IServiceCollection services, string sqlConnectionString)
+    public static IServiceCollection AddTopologyDiscovery(this IServiceCollection services, string postgresConnectionString)
     {
         services.AddSingleton(sp =>
             new TopologyDiscoveryService(
-                sqlConnectionString,
+                postgresConnectionString,
                 sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<TopologyDiscoveryService>>()));
 
         return services;

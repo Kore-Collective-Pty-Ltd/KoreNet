@@ -10,7 +10,7 @@ data:
         "korenet-secrets": {
           "azure-servicebus-connection-string": "Endpoint=sb://korenet-servicebus.servicebus.windows.net/",
           "redis-connection-string": "korenet-redis.redis.cache.windows.net:6380,ssl=true",
-          "sql-connection-string": "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False"
+          "postgres-connection-string": "postgresql://bryanadmin@korenetprog.postgres.database.azure.com:5432/korenet_fabric?sslmode=require"
         }
       },
       "rwx_storage_class": "azurefile"

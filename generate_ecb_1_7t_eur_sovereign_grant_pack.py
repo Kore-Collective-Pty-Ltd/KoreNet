@@ -58,11 +58,6 @@ from reportlab.lib import colors as rl_colors
 from reportlab.lib.pagesizes import A4 as RL_A4
 from reportlab.lib.pagesizes import landscape as rl_landscape
 from reportlab.lib.units import inch as rl_inch
-
-from korenet_infrastructure.sovereign.kore_signatures import (
-    GOVERNOR_INITIALS,
-    signature_image_for,
-)
 from reportlab.pdfgen import canvas as rl_canvas
 
 # ---------------------------------------------------------------------------
@@ -293,12 +288,6 @@ def add_signatory_block(doc):
         p2 = doc.add_paragraph()
         r2 = p2.add_run(f"Role: {sig['role']}")
         r2.font.size = Pt(9)
-        sig_img = signature_image_for(sig["name"], sig["role"])
-        if sig_img:
-            try:
-                doc.add_picture(sig_img, width=Inches(2.0))
-            except Exception as _e:
-                print(f"  signature image load failed for {sig['name']}: {_e}")
         p3 = doc.add_paragraph()
         r3 = p3.add_run("Signature: ____________________________")
         r3.font.size = Pt(9)
@@ -432,20 +421,6 @@ def _create_branding_overlay_page(page_width, page_height, page_num, total_pages
     c.setFont("Helvetica", 5)
     sigs = " | ".join(s["name"] for s in SIGNATORIES)
     c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
-
-    # Governor initials mark in the footer strip of every page
-    if os.path.isfile(GOVERNOR_INITIALS):
-        _ih = 0.24 * rl_inch
-        _iw = _ih * (800 / 534)  # preserve bw_initials.png aspect ratio
-        c.drawImage(
-            GOVERNOR_INITIALS,
-            w - 0.3 * rl_inch - _iw,
-            0.10 * rl_inch,
-            width=_iw,
-            height=_ih,
-            mask="auto",
-            preserveAspectRatio=True,
-        )
 
     c.save()
     buf.seek(0)
@@ -657,12 +632,7 @@ def generate_cover_letter(output_dir):
     )
     doc.add_paragraph()
     add_body_text(doc, "Yours faithfully,")
-    _gov_sig = signature_image_for("BW Maiden", "Governor")
-    if _gov_sig:
-        try:
-            doc.add_picture(_gov_sig, width=Inches(2.0))
-        except Exception as _e:
-            print(f"  cover-letter signature image load failed: {_e}")
+    doc.add_paragraph()
     doc.add_paragraph()
 
     add_body_text(doc, "BW Maiden", bold=True)

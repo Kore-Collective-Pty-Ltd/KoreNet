@@ -1,0 +1,24 @@
+{
+  "message_type": "MT103",
+  "field_20": "TRN20251230161033CE0DE5",
+  "field_23B": "CRED",
+  "field_32A": {
+    "date": "251230",
+    "currency": "ZAR",
+    "amount": "50,000.00"
+  },
+  "field_50K": {
+    "account": "62792142095",
+    "name": "Kore Collective Pty Ltd - FNB Treasury"
+  },
+  "field_59": {
+    "account": "63065703960",
+    "name": "JC Obijiofor"
+  },
+  "field_70": "Treasury Transfer\nKORE-TXN-30122516/1497AC76",
+  "field_71A": "OUR",
+  "field_72": "/ACK/REQUEST ACKNOWLEDGMENT",
+  "uetr": "20E49879-1561-452A-A213-C0A5D5710BAC",
+  "kore_id": "KORE-TXN-30122516/1497AC76",
+  "status": "SETTLED"
+}

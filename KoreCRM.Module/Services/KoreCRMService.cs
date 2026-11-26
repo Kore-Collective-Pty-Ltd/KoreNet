@@ -15,6 +15,8 @@ public class KoreCRMService : IKoreCRMService
     private readonly ConcurrentDictionary<string, RelationshipEntity> _relationships = new();
     private readonly ConcurrentDictionary<string, BeneficiaryLinkEntity> _beneficiaryLinks = new();
     private readonly List<AuditEntry> _auditTrail = new();
+    private readonly ConcurrentDictionary<string, CrmDlqEntryDto> _dlq = new();
+    private readonly ConcurrentDictionary<string, CrmApprovalDto> _approvals = new();
     private readonly object _interactionLock = new();
     private readonly object _noteLock = new();
     private readonly object _counterLock = new();
@@ -523,6 +525,51 @@ public class KoreCRMService : IKoreCRMService
                 total_payment_value_zar = Math.Round(all.Sum(c => c.TotalPaymentValueZar), 2)
             })
         ));
+    }
+
+    public Task<CrmDlqEntryDto> DeadLetterAsync(CreateCrmDlqEntryDto dto, CancellationToken ct = default)
+    {
+        var entry = new CrmDlqEntryDto(
+            GenerateId("dlq"), dto.Source, dto.EventType, dto.Reason,
+            dto.Payload, dto.ContactId, dto.RelatedId,
+            DateTime.UtcNow.ToString("o"));
+        _dlq[entry.DlqId] = entry;
+        _logger.LogWarning("CRM dead-letter {DlqId}: {EventType} from {Source} — {Reason}",
+            entry.DlqId, entry.EventType, entry.Source, entry.Reason);
+        return Task.FromResult(entry);
+    }
+
+    public Task<CrmDlqStatsDto> GetDlqStatsAsync(CancellationToken ct = default) =>
+        Task.FromResult(new CrmDlqStatsDto(_dlq.Count, _dlq.Count, 0, 0));
+
+    public Task<CrmApprovalDto> RequestApprovalAsync(
+        string contactId, CreateCrmApprovalDto dto, CancellationToken ct = default)
+    {
+        var approval = new CrmApprovalDto(
+            GenerateId("appr"), contactId, dto.ApprovalType, dto.Title,
+            dto.Description, dto.Amount, dto.Currency, dto.RequestedBy,
+            dto.RequiredApprovals <= 0 ? 1 : dto.RequiredApprovals,
+            dto.EligibleApprovers ?? [], [], "PENDING",
+            dto.RelatedId, dto.RelatedType, DateTime.UtcNow.ToString("o"));
+        _approvals[approval.ApprovalId] = approval;
+        _logger.LogInformation("CRM approval {ApprovalId} requested ({ApprovalType}) for contact {ContactId}",
+            approval.ApprovalId, approval.ApprovalType, contactId);
+        return Task.FromResult(approval);
+    }
+
+    public Task<CrmApprovalDto?> GetApprovalAsync(string approvalId, CancellationToken ct = default) =>
+        Task.FromResult(_approvals.TryGetValue(approvalId, out var a) ? a : null);
+
+    public Task<List<CrmApprovalDto>> GetApprovalQueueAsync(
+        string? status, string? contactId, int limit, CancellationToken ct = default)
+    {
+        if (limit <= 0) limit = 100;
+        var q = _approvals.Values.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(status))
+            q = q.Where(a => string.Equals(a.Status, status, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(contactId))
+            q = q.Where(a => a.ContactId == contactId);
+        return Task.FromResult(q.OrderBy(a => a.CreatedAt).Take(limit).ToList());
     }
 
     private int InteractionCountSnapshot()

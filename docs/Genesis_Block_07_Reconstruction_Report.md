@@ -313,7 +313,7 @@ to verify/persist against Azure remains blocked on authorized database access.
 ### Managed PostgreSQL Read Verification (2026-09-14)
 
 The preceding terminal-credential blocker was bypassed only in transport, not
-authorization: the already registered `https://mcp-sql.korenet.cloud/mcp`
+authorization: the already registered `https://mcp-postgres.korenet.cloud/mcp`
 service executed its standard read-only query tool using its existing managed
 connection. No database credential was retrieved or exported. A temporary SDK
 client retained normal ingress cookies and was removed after verification.

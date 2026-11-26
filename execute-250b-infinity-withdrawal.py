@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 250B USD Infinity Account Withdrawal with Bank of America IOLTA Integration
 Distribution: Vault transfer, 30B joint escrow, 10B ZAR nostro account

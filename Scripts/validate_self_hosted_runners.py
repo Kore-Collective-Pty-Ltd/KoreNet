@@ -134,11 +134,8 @@ def _classify(runs_on: Any) -> tuple[bool, list[str], list[str]]:
         return (False, tokens, [t for t in tokens if "${{" in t.lower()])
     if has_self_hosted:
         # Permitted only where declared; `scan` routes this through exemptions.
-        return (
-            False,
-            tokens,
-            [t for t in tokens if t.strip().lower() == SELF_HOSTED_TOKEN],
-        )
+        return (False, tokens,
+                [t for t in tokens if t.strip().lower() == SELF_HOSTED_TOKEN])
     return (bool(hosted), tokens, [])
 
 
@@ -237,7 +234,7 @@ def main() -> int:
         for v in violations:
             print(
                 f"  - {v['file']} :: job '{v['job']}' "
-                f"runs-on={v['runs_on']} deviating/ambiguous={v['deviating_or_ambiguous']}"
+                f"runs-on={v['runs_on']} hosted/ambiguous={v['deviating_or_ambiguous']}"
             )
 
     return 1 if (violations or parse_errors) else 0

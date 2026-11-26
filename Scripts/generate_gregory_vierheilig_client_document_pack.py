@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
 """Generate Gregory Vierheilig client document pack: payslip, paypack PDFs, GPI ack, recon."""
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-
-
-
 from __future__ import annotations
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import argparse
 import hashlib

@@ -99,12 +99,3 @@ environment:
   KORENET_SOVEREIGN_EVIDENCE_DIR: evidence/mtls-credential-rotation
   KEYVAULT_NAME: koreconfigsa
   auditTopic: korenet-vault-errors
-
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true
-  movesMoney: false
-  scriptPath: Scripts/rb_mtls_rotate_001.py

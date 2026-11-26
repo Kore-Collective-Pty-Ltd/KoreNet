@@ -562,10 +562,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT from_currency, to_currency, rate, updated_at
+                    SELECT TOP (@take) from_currency, to_currency, rate, updated_at
                     FROM fx_rates
                     ORDER BY updated_at DESC
-                    LIMIT @take
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 15)).AsList();
@@ -639,10 +638,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
-                    SELECT rate FROM fx_rates
+                    SELECT TOP 1 rate FROM fx_rates
                     WHERE upper(from_currency) = @fromC AND upper(to_currency) = @toC
                     ORDER BY updated_at DESC
-                    LIMIT 1
                     """;
 
                 var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(sql, new { fromC, toC }, commandTimeout: 15);
@@ -780,11 +778,11 @@ namespace KoreNet.API.Controllers
                     await using var sourceConnection = OpenFabricConnection();
                     var authorizedSource = await sourceConnection.QuerySingleAsync<bool>(
                         """
-                        SELECT EXISTS (
+                        SELECT CAST(CASE WHEN EXISTS (
                             SELECT 1 FROM linked_bank_accounts
                             WHERE id = @sourceId AND currency = @currency
                               AND (lower(linked_by) = @originator OR lower(kore_id) = @originator)
-                        )
+                        ) THEN 1 ELSE 0 END AS bit)
                         """,
                         new { sourceId, currency, originator = NormalizeBankingEmail(originator) },
                         commandTimeout: 30);
@@ -862,10 +860,9 @@ namespace KoreNet.API.Controllers
 
             await using var conn = OpenFabricConnection();
             const string sql = """
-                SELECT rate FROM fx_rates
+                SELECT TOP 1 rate FROM fx_rates
                 WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
                 ORDER BY updated_at DESC
-                LIMIT 1
                 """;
             var command = new CommandDefinition(
                 sql,

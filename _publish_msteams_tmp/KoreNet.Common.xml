@@ -1,0 +1,1082 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Common</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants">
+            <summary>
+            Constants for Microsoft Teams integration with KoreNet.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.EventTypes">
+            <summary>
+            Teams event type string constants for serialization.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.Severity">
+            <summary>
+            Severity level string constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.CaseStates">
+            <summary>
+            Case state string constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.PaymentMilestones">
+            <summary>
+            Payment milestone string constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.RbacRoles">
+            <summary>
+            RBAC role string constants mapped from Azure AD groups.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.AadGroups">
+            <summary>
+            Azure AD group names for RBAC mapping.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.ApprovalStatuses">
+            <summary>
+            Approval status string constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.ActionTypes">
+            <summary>
+            Action type string constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.DefaultChannels">
+            <summary>
+            Default channel names.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.Banks">
+            <summary>
+            Bank identifier string constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.CardToken">
+            <summary>
+            Card token configuration constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.ApprovalPolicy">
+            <summary>
+            Approval policy constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.ServiceBusTopics">
+            <summary>
+            Service Bus topic/queue names.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.StorageContainers">
+            <summary>
+            Blob storage container names.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.LickConfig">
+            <summary>
+            LICK signature configuration constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.MessageFormat">
+            <summary>
+            Message formatting constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.ChannelCategories">
+            <summary>
+            Channel category constants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Constants.TeamsConstants.AuditCategories">
+            <summary>
+            Audit action categories.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.PaymentState">
+            <summary>
+            Payment state machine states for KoreNet settlement control.
+            Aligned with KoreNet rails (Fedwire, SWIFT MT, ISO 20022).
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.INITIATED">
+            <summary>Payment has been initiated but not yet submitted to any rail</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.SUBMITTED">
+            <summary>Payment has been submitted to the payment rail</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.EXECUTED_NO_ACK">
+            <summary>Payment executed but no acknowledgment received beyond SLA</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.PENDING_CLEARING">
+            <summary>Payment is pending clearing through the clearing system</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.SETTLED_CONFIRMED">
+            <summary>Settlement confirmed - FROZEN state, no rerun allowed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.SETTLED_POST_CREDIT_PENDING">
+            <summary>Settled but post-credit visibility pending - FROZEN state</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.REJECTED">
+            <summary>Payment was rejected by the rail or beneficiary bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.RETURNED">
+            <summary>Payment was returned after initial acceptance</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentState.FAILED">
+            <summary>Payment failed due to technical or business error</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.VisibilityState">
+            <summary>
+            Visibility state for customer-facing payment status.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.VisibilityState.UNKNOWN">
+            <summary>Visibility status is unknown</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.VisibilityState.NOT_VISIBLE">
+            <summary>Payment is not visible to customer</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.VisibilityState.VISIBLE">
+            <summary>Payment is visible to customer</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.VisibilityState.HELD_POST_CREDIT">
+            <summary>Payment is held post-credit (visible but not available)</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.PaymentRail">
+            <summary>
+            Payment rail types for KoreNet settlement.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.FEDWIRE">
+            <summary>Fedwire Funds Service (US)</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.SWIFT">
+            <summary>SWIFT MT message format</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.ISO20022">
+            <summary>ISO 20022 message format</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.UMA">
+            <summary>Universal Money Address</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.INTERNAL">
+            <summary>Internal KoreNet transfer</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.RTGS">
+            <summary>Real-Time Gross Settlement</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.ACH">
+            <summary>Automated Clearing House</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentRail.SEPA">
+            <summary>SEPA Credit Transfer</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.ClearingSystem">
+            <summary>
+            Clearing system identifiers for settlement confirmation.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ClearingSystem.FDW">
+            <summary>Fedwire Funds Service</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ClearingSystem.SWIFT">
+            <summary>SWIFT network</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ClearingSystem.RTGS">
+            <summary>Real-Time Gross Settlement</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ClearingSystem.ACH">
+            <summary>Automated Clearing House</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ClearingSystem.SEPA">
+            <summary>SEPA Clearing</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ClearingSystem.OTHER">
+            <summary>Other clearing system</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.SettlementStatus">
+            <summary>
+            Settlement confirmation status.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SettlementStatus.PROCESSED">
+            <summary>Settlement is being processed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SettlementStatus.SETTLED">
+            <summary>Settlement has been completed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SettlementStatus.FINAL">
+            <summary>Settlement is final and irrevocable</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SettlementStatus.REJECTED">
+            <summary>Settlement was rejected</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SettlementStatus.PENDING">
+            <summary>Settlement is pending</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.BankRole">
+            <summary>
+            Bank role in the payment chain.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankRole.SENDER_BANK">
+            <summary>Originating/sending bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankRole.CLEARING_SYSTEM">
+            <summary>Clearing system or intermediary</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankRole.BENEFICIARY_BANK">
+            <summary>Receiving/beneficiary bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankRole.CORRESPONDENT_BANK">
+            <summary>Correspondent bank</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.AckStatus">
+            <summary>
+            Bank acknowledgment status.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.AckStatus.ACCEPTED">
+            <summary>Payment accepted for processing</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.AckStatus.PROCESSED">
+            <summary>Payment is being processed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.AckStatus.CREDITED">
+            <summary>Funds credited to beneficiary account</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.AckStatus.REJECTED">
+            <summary>Payment rejected</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.AckStatus.RETURNED">
+            <summary>Payment returned</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.AckStatus.PENDING">
+            <summary>Payment is pending</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.ConfirmationSource">
+            <summary>
+            Source of settlement confirmation or bank acknowledgment.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ConfirmationSource.BANK_API">
+            <summary>Received via bank API integration</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ConfirmationSource.OPS_EMAIL">
+            <summary>Received via ops email processing</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ConfirmationSource.FILE_UPLOAD">
+            <summary>Uploaded via file upload</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ConfirmationSource.WEBHOOK">
+            <summary>Received via webhook callback</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ConfirmationSource.MANUAL_ENTRY">
+            <summary>Manual entry by operations</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.ConfirmationSource.SWIFT_GPI">
+            <summary>SWIFT gpi tracker</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.SentinelTriggerType">
+            <summary>
+            Sentinel trigger types for monitoring.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.POST_CREDIT_VISIBILITY_MONITOR">
+            <summary>Monitor post-credit visibility</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.NO_ACK_SLA">
+            <summary>No acknowledgment received within SLA</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.REJECTED_RERUN_ALLOWED">
+            <summary>Rejected payment eligible for controlled rerun</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.MT950_MONITOR">
+            <summary>MT950 statement monitor</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.CAMT_MONITOR">
+            <summary>CAMT.053 statement monitor</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.SETTLEMENT_TIMEOUT">
+            <summary>Settlement confirmation timeout</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.BENEFICIARY_CREDIT_PENDING">
+            <summary>Beneficiary credit confirmation pending</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.VISIBILITY_MISMATCH">
+            <summary>Visibility mismatch detected</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerType.HOLD_RELEASE_PENDING">
+            <summary>Hold release pending</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.SentinelTriggerStatus">
+            <summary>
+            Sentinel trigger status.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerStatus.ARMED">
+            <summary>Trigger is armed and monitoring</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerStatus.FIRED">
+            <summary>Trigger has fired</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerStatus.RESOLVED">
+            <summary>Trigger has been resolved</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerStatus.CANCELLED">
+            <summary>Trigger was cancelled</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SentinelTriggerStatus.EXPIRED">
+            <summary>Trigger expired without firing</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.SeverityLevel">
+            <summary>
+            Severity levels for triggers and escalations.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SeverityLevel.INFO">
+            <summary>Informational</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SeverityLevel.LOW">
+            <summary>Low severity</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SeverityLevel.MEDIUM">
+            <summary>Medium severity</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SeverityLevel.HIGH">
+            <summary>High severity</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.SeverityLevel.CRITICAL">
+            <summary>Critical severity</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.EscalationLevel">
+            <summary>
+            Ops escalation levels.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationLevel.BRANCH">
+            <summary>Branch level operations</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationLevel.REGIONAL_OPS">
+            <summary>Regional operations center</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationLevel.CENTRAL_OPS">
+            <summary>Central operations center</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationLevel.COMPLIANCE">
+            <summary>Compliance team</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationLevel.EXECUTIVE">
+            <summary>Executive escalation</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.OpsEscalationStatus">
+            <summary>
+            Ops escalation status.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.OpsEscalationStatus.OPEN">
+            <summary>Escalation is open</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.OpsEscalationStatus.ACKED">
+            <summary>Escalation has been acknowledged</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.OpsEscalationStatus.IN_PROGRESS">
+            <summary>Escalation is in progress</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.OpsEscalationStatus.CLOSED">
+            <summary>Escalation has been closed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.OpsEscalationStatus.CANCELLED">
+            <summary>Escalation was cancelled</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.EscalationChannel">
+            <summary>
+            Communication channel for escalations.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationChannel.EMAIL">
+            <summary>Email notification</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationChannel.TICKET">
+            <summary>Ticketing system</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationChannel.PHONE">
+            <summary>Phone call</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationChannel.API">
+            <summary>API callback</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationChannel.SMS">
+            <summary>SMS notification</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.EscalationChannel.CHAT">
+            <summary>Teams notification</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.FreezeReason">
+            <summary>
+            Freeze reason codes for settled transactions.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.FreezeReason.SETTLEMENT_CONFIRMED">
+            <summary>Settlement confirmed - standard freeze</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.FreezeReason.POST_CREDIT_PENDING">
+            <summary>Post-credit pending - visibility freeze</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.FreezeReason.COMPLIANCE_HOLD">
+            <summary>Compliance hold</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.FreezeReason.MANUAL_FREEZE">
+            <summary>Manual freeze by operations</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.FreezeReason.REGULATORY_FREEZE">
+            <summary>Regulatory freeze</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TransitionTriggers">
+            <summary>
+            State transition trigger types.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.SettlementErrorCodes">
+            <summary>
+            Error codes for settlement control operations.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsEventType">
+            <summary>
+            Teams event types for KoreNet integration.
+            Used to categorize events published to Teams channels.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.PaymentLimboDetected">
+            <summary>Payment limbo detected - received/credited but not posted/visible/spendable</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.PaymentStateChanged">
+            <summary>Payment state changed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.CaseCreated">
+            <summary>Case created</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.CaseUpdated">
+            <summary>Case updated</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.CaseResolved">
+            <summary>Case resolved</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.ApprovalRequested">
+            <summary>Approval requested</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.ApprovalCompleted">
+            <summary>Approval completed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.ApprovalRejected">
+            <summary>Approval rejected</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.EscalationInitiated">
+            <summary>Escalation initiated</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.EscalationPackGenerated">
+            <summary>Escalation pack generated</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.TraceRequested">
+            <summary>Trace requested</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.TraceCompleted">
+            <summary>Trace completed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.SentinelExecutionStarted">
+            <summary>Sentinel execution started</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.SentinelExecutionCompleted">
+            <summary>Sentinel execution completed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.SentinelExecutionFailed">
+            <summary>Sentinel execution failed</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.ComplianceHoldApplied">
+            <summary>Compliance hold applied</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.ComplianceHoldReleased">
+            <summary>Compliance hold released</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.KrptTriggerActivated">
+            <summary>KRPT trigger activated</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.BankAckReceived">
+            <summary>Bank acknowledgment received</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.FundsVisible">
+            <summary>Funds now visible</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsEventType.FundsSpendable">
+            <summary>Funds now spendable</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsCaseState">
+            <summary>
+            Teams case states for tracking case lifecycle.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.Open">
+            <summary>Case is open and active</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.AwaitingTrace">
+            <summary>Awaiting trace results</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.AwaitingApproval">
+            <summary>Awaiting approval from Treasury/Compliance</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.Approved">
+            <summary>Approved and ready for execution</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.Executing">
+            <summary>Sentinel execution in progress</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.Resolved">
+            <summary>Case resolved successfully</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.Rejected">
+            <summary>Case rejected</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.Expired">
+            <summary>Case expired without resolution</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsCaseState.Cancelled">
+            <summary>Case cancelled by operator</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.PaymentMilestone">
+            <summary>
+            Payment state milestones for tracking transaction progress.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentMilestone.Executed">
+            <summary>Payment executed/initiated</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentMilestone.Cleared">
+            <summary>Payment cleared by originating bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentMilestone.Received">
+            <summary>Payment received by beneficiary bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentMilestone.Posted">
+            <summary>Payment posted to ledger</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentMilestone.Credited">
+            <summary>Payment credited to account</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentMilestone.Visible">
+            <summary>Payment visible in account</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.PaymentMilestone.Spendable">
+            <summary>Payment spendable by beneficiary</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsSeverity">
+            <summary>
+            Severity levels for Teams notifications.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsSeverity.Info">
+            <summary>Informational message</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsSeverity.Warn">
+            <summary>Warning - requires attention</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsSeverity.Critical">
+            <summary>Critical - immediate action required</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsRbacRole">
+            <summary>
+            Teams RBAC roles mapped from Azure AD groups.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsRbacRole.Operator">
+            <summary>Operator - can create cases, run trace, generate packs, escalate</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsRbacRole.ApproverTreasury">
+            <summary>Treasury Exec Approver - can approve/reject treasury-related actions</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsRbacRole.ApproverCompliance">
+            <summary>Compliance Exec Approver - can approve/reject compliance-related actions</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsRbacRole.SentinelExecutor">
+            <summary>Sentinel Executor - can execute releases after dual approval + LICK verification</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsRbacRole.Admin">
+            <summary>Admin - full access to all Teams integration features</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsRbacRole.Viewer">
+            <summary>Viewer - read-only access to cases and status</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsApprovalStatus">
+            <summary>
+            Teams approval status for tracking approval workflow.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsApprovalStatus.Pending">
+            <summary>Approval pending</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsApprovalStatus.Approved">
+            <summary>Approval granted</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsApprovalStatus.Rejected">
+            <summary>Approval rejected</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsApprovalStatus.Expired">
+            <summary>Approval expired</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsApprovalDecision">
+            <summary>
+            Teams approval decision for individual approver votes.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsApprovalDecision.Approve">
+            <summary>Approve the action</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsApprovalDecision.Reject">
+            <summary>Reject the action</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsActionType">
+            <summary>
+            Teams action types for bot commands and card actions.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsActionType.Trace">
+            <summary>Trace action - generate trace bundle</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsActionType.Escalate">
+            <summary>Escalate action - generate and route escalation pack</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsActionType.Approve">
+            <summary>Approve action - approve a pending request</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsActionType.Reject">
+            <summary>Reject action - reject a pending request</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsActionType.Execute">
+            <summary>Execute action - execute Sentinel release</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsActionType.Release">
+            <summary>Release action - initiate release workflow</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsActionType.Case">
+            <summary>Case action - view case details</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.BankIdentifier">
+            <summary>
+            Bank identifiers for channel routing.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.FNB">
+            <summary>First National Bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.Capitec">
+            <summary>Capitec Bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.ABSA">
+            <summary>ABSA Bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.StandardBank">
+            <summary>Standard Bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.Nedbank">
+            <summary>Nedbank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.Investec">
+            <summary>Investec</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.TymeBank">
+            <summary>TymeBank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.DiscoveryBank">
+            <summary>Discovery Bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.AfricanBank">
+            <summary>African Bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.BidvestBank">
+            <summary>Bidvest Bank</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.BankIdentifier.Other">
+            <summary>Generic/Unknown bank</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TeamsChannelCategory">
+            <summary>
+            Teams channel categories for routing.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsChannelCategory.KoreNetOps">
+            <summary>KoreNet Operations channel</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsChannelCategory.KoreNetTreasury">
+            <summary>KoreNet Treasury channel</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsChannelCategory.KoreNetCompliance">
+            <summary>KoreNet Compliance channel</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsChannelCategory.BankEscalations">
+            <summary>Bank Escalations (generic)</summary>
+        </member>
+        <member name="F:KoreNet.Common.Enums.TeamsChannelCategory.BankSpecificEscalation">
+            <summary>Bank-specific escalation channel</summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.TransactionStatus">
+            <summary>
+            Transaction status states following the APO (Available, Pending, Outstanding) visibility pipeline
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.VaultStatus">
+            <summary>
+            Vault status states
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.RailType">
+            <summary>
+            Rail types for payment processing
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.KoreNetRole">
+            <summary>
+            User roles in the KoreNet ecosystem
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.JurisdictionType">
+            <summary>
+            Jurisdiction types for regulatory compliance
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.ComplianceStatus">
+            <summary>
+            Compliance status for regulatory checks
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Enums.BlockchainNetwork">
+            <summary>
+            Blockchain network types
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Extensions.ErrorEventBusExtensions">
+            <summary>
+            DI extension methods for registering the sovereign error event bus.
+            All errors MUST be logged and shown. When the connection string is available, errors are also sent
+            on the Azure Service Bus event bus. If missing, the bus gracefully degrades to local-only logging.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Extensions.ErrorEventBusExtensions.AddSovereignErrorEventBus(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String,System.String)">
+            <summary>
+            Registers the Azure Service Bus error event bus as a singleton.
+            Connection string sourced from Azure Key Vault via environment variable.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Extensions.ErrorEventBusExtensions.AddSovereignErrorEventBus(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Registers the error event bus with configuration from IConfiguration.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Extensions.ServiceCollectionExtensions">
+            <summary>
+            Extension methods for IServiceCollection — KoreNet.Common sovereign infrastructure.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Extensions.ServiceCollectionExtensions.AddKoreNetCommon(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Adds all KoreNet.Common sovereign services:
+              - Correlation context (scoped per-request)
+              - Sovereign error event bus
+              - KoreChain event bus
+              - Sovereign logger factory
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Extensions.ServiceCollectionExtensions.AddKoreSovereignLogger``1(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Registers a typed sovereign logger for a specific service class.
+            Usage: services.AddKoreSovereignLogger&lt;MyService&gt;("my-service");
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.ICorrelationContext">
+            <summary>
+            Sovereign correlation context — tracks request lineage across all KoreNet modules.
+            Every operation must carry a correlationId for audit traceability.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.CorrelationId">
+            <summary>The primary correlation ID for this request chain.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.TraceId">
+            <summary>OpenTelemetry trace ID, if available.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.SpanId">
+            <summary>OpenTelemetry span ID, if available.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.ServiceName">
+            <summary>The originating service name.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.UserId">
+            <summary>The authenticated user/principal ID.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.KoreId">
+            <summary>The KoreNet KoreID associated with this operation.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.RequestedAt">
+            <summary>ISO 8601 timestamp when this request was initiated.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.Uetr">
+            <summary>The UETR (Unique End-to-End Transaction Reference) if applicable.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.ICorrelationContext.Corridor">
+            <summary>The payment corridor identifier if applicable.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.ICorrelationContextAccessor">
+            <summary>
+            Mutable correlation context for DI scoping.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.CorrelationContext">
+            <summary>
+            Default implementation of the correlation context.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.CorrelationContext.New(System.String)">
+            <summary>Creates a new context with a fresh correlation ID.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.CorrelationContext.From(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>Creates a context from an existing correlation ID (header propagation).</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.CorrelationContextAccessor">
+            <summary>
+            Thread-safe accessor for the current correlation context.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IErrorEventBus">
+            <summary>
+            Interface for the sovereign error event bus.
+            All errors MUST be logged and shown. When configured, errors are also sent on the Azure Service Bus event bus.
+            If the connection string is not available, the implementation gracefully degrades to local-only logging.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IErrorEventBus.PublishErrorAsync(KoreNet.Common.Interfaces.ErrorEvent,System.Threading.CancellationToken)">
+            <summary>
+            Publishes an error event to the Azure Service Bus error topic.
+            This method logs the error, displays it, and sends it on the event bus.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IErrorEventBus.PublishErrorAsync(System.Exception,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Publishes an error from an exception with context.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IErrorEventBus.PublishCriticalErrorAsync(KoreNet.Common.Interfaces.ErrorEvent,System.Threading.CancellationToken)">
+            <summary>
+            Publishes a critical error that requires immediate attention.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.ErrorEvent">
+            <summary>
+            Represents an error event to be published on the Azure Service Bus event bus.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IKoreChainEventBus">
+            <summary>
+            KoreChain / ESC (Escrow Smart Contract) event bus interface.
+            All settlement, payment, and escrow events MUST be published to the chain.
+            This is the sovereign immutable audit trail for all Layer 4 operations.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreChainEventBus.PublishAsync(KoreNet.Common.Interfaces.KoreChainEvent,System.Threading.CancellationToken)">
+            <summary>Publishes a generic KoreChain event.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreChainEventBus.PublishEscrowEventAsync(KoreNet.Common.Interfaces.EscrowChainEvent,System.Threading.CancellationToken)">
+            <summary>Publishes an escrow lifecycle event (ESC protocol).</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreChainEventBus.PublishSettlementEventAsync(KoreNet.Common.Interfaces.SettlementChainEvent,System.Threading.CancellationToken)">
+            <summary>Publishes a settlement state transition event.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreChainEventBus.PublishPaymentEventAsync(KoreNet.Common.Interfaces.PaymentChainEvent,System.Threading.CancellationToken)">
+            <summary>Publishes a payment execution event.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreChainEventBus.PublishVaultEventAsync(KoreNet.Common.Interfaces.VaultChainEvent,System.Threading.CancellationToken)">
+            <summary>Publishes a vault state change event.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreChainEventBus.PublishComplianceEventAsync(KoreNet.Common.Interfaces.ComplianceChainEvent,System.Threading.CancellationToken)">
+            <summary>Publishes a compliance/audit event.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.KoreChainEvent">
+            <summary>Base KoreChain event — all chain events derive from this.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.EscrowChainEvent">
+            <summary>ESC (Escrow Smart Contract) lifecycle event.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.SettlementChainEvent">
+            <summary>Settlement state transition on the KoreChain.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.PaymentChainEvent">
+            <summary>Payment execution event on the KoreChain.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.VaultChainEvent">
+            <summary>Vault state change event on the KoreChain.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.ComplianceChainEvent">
+            <summary>Compliance/regulatory event on the KoreChain.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IKoreHealthProvider">
+            <summary>
+            Health provider interface for all KoreNet modules and services.
+            Every service must implement this to expose standardized health status.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreHealthProvider.GetHealthAsync(System.Threading.CancellationToken)">
+            <summary>Returns the current health status of this service.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreHealthProvider.GetReadinessAsync(System.Threading.CancellationToken)">
+            <summary>Returns readiness status (can this service handle traffic?).</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.KoreHealthStatus">
+            <summary>
+            Standardized health status payload for all KoreNet services.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.ComponentHealth">
+            <summary>Health status for an individual component within a service.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IKoreNetService">
+            <summary>
+            Base interface for all KoreNet services
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IHealthCheckable">
+            <summary>
+            Interface for services that support health checks
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.HealthCheckResult">
+            <summary>
+            Health check result
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IVisibilityService">
+            <summary>
+            Interface for visibility services
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IVaultService">
+            <summary>
+            Interface for vault services
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IRailService">
+            <summary>
+            Interface for rail services
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.IKoreSovereignLogger">
+            <summary>
+            Sovereign structured logger for the KoreNet ecosystem.
+            All production paths MUST use this interface — no Console.WriteLine, no raw ILogger.
+            Every log entry carries correlationId, severity, timestamp, and source.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreSovereignLogger.LogInfo(System.String,System.String,System.Object)">
+            <summary>Logs an informational event with structured fields.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreSovereignLogger.LogWarning(System.String,System.String,System.Object)">
+            <summary>Logs a warning event.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreSovereignLogger.LogErrorAsync(System.String,System.String,System.Exception,System.Object)">
+            <summary>Logs an error event and publishes to the error event bus.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreSovereignLogger.LogCriticalAsync(System.String,System.String,System.Exception,System.Object)">
+            <summary>Logs a critical event requiring immediate attention.</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreSovereignLogger.LogAudit(System.String,System.String,System.String,System.String,System.String,System.Object)">
+            <summary>Logs an immutable audit trail entry (financial/compliance operations).</summary>
+        </member>
+        <member name="M:KoreNet.Common.Interfaces.IKoreSovereignLogger.LogChainEvent(System.String,System.String,System.Object)">
+            <summary>Logs a KoreChain/ESC event publication.</summary>
+        </member>
+        <member name="P:KoreNet.Common.Interfaces.IKoreSovereignLogger.CorrelationId">
+            <summary>Returns the current correlation ID.</summary>
+        </member>
+        <member name="T:KoreNet.Common.Interfaces.KoreAuditEntry">
+            <summary>
+            Audit log entry — immutable record of a financial or compliance operation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.BaseEntity">
+            <summary>
+            Base entity for all KoreNet domain models
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.KoreEntity">
+            <summary>
+            Base entity with KoreID support
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.RailSummary">
+            <summary>
+            Rail summary for dashboard display
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.RailConfiguration">
+            <summary>
+            Rail configuration for payment routing
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.TransactionRecord">
+            <summary>
+            Base transaction record for KoreNet payment processing
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.VisibilityRecord">
+            <summary>
+            Visibility record for the Global Visibility Matrix
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.VaultRecord">
+            <summary>
+            Vault record for KoreNet vault management
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.PairedWallet">
+            <summary>
+            Paired wallet for blockchain integration
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Models.VaultSummary">
+            <summary>
+            Vault summary for dashboard display
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Services.AzureServiceBusErrorEventBus">
+            <summary>
+            Azure Service Bus implementation of the error event bus.
+            All errors are logged and shown (console). When a valid connection string is provided,
+            errors are also sent on the Azure Service Bus event bus.
+            When the connection string is null (graceful degradation mode), errors are only logged locally.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Services.KoreChainServiceBusEventBus">
+            <summary>
+            KoreChain / ESC event bus implementation using Azure Service Bus.
+            All KoreChain events are published to the sovereign Service Bus topics.
+            Falls back to structured local logging when Service Bus is not configured.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Services.KoreSovereignLogger">
+            <summary>
+            Sovereign structured logger for the KoreNet ecosystem.
+            Wraps ILogger with mandatory correlation IDs, structured JSON output,
+            and automatic error bus publishing for errors/criticals.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Common.Services.KoreSovereignLoggerFactory">
+            <summary>
+            Typed factory for creating sovereign loggers within a specific service.
+            </summary>
+        </member>
+    </members>
+</doc>

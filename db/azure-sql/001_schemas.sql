@@ -30,7 +30,6 @@ INSERT INTO @schemas (name) VALUES
     (N'evidence'),        -- immutable evidence artefacts and provenance
     (N'certification'),   -- evidence-derived certification state
     (N'attestation'),     -- signed attestations, LICK anchors
-    (N'koreid_control'),  -- KoreID control-plane state (020_supplementary.sql)
     (N'operations');      -- control plane, runbooks, operational audit
 
 DECLARE @name sysname, @sql nvarchar(max), @created int = 0, @existing int = 0;

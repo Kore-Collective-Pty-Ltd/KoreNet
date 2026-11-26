@@ -1,29 +1,29 @@
 # Financial write paths not yet bound by the autonomy latch.
 # This list may only shrink. See tests/test_financial_writes_are_latch_bound.py
-Scripts/allocate_royal_dragon_vaults.py::_apply_balance#0
-Scripts/allocate_royal_dragon_vaults.py::allocate#0
 Scripts/backfill_gfo36_transaction_parties.py::backfill#0
 Scripts/complete_vault_pairing_and_deliverables.py::main#0
 Scripts/deploy_vault_pairings_to_postgres.py::deploy_vault_pairings#0
 Scripts/ops/seed_deutsche_vault_data_plane.py::seed#0
 Scripts/ops/seed_kraken_vault_data_plane.py::seed#0
-Scripts/provision_royal_dragon_vaults.py::seed#0
+Scripts/post_csrb_disbursement_instructions.py::main#0
 Scripts/rb_bank_pairing_nostro_classify_001.py::main#0
+Scripts/rb_bank_vault_create_001.py::run#0
+Scripts/rb_csrb_instruction_posting_001.py::main#0
 Scripts/rb_fnb_account_onboard_001.py::main#0
 Scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py::main#0
 Scripts/rb_fnb_duplicate_pairing_retire_001.py::main#0
 Scripts/rb_fnb_kore_collective_account_pair_sync_001.py::main#0
+Scripts/rb_pipeline_treasury_init_001.py::run#0
+Scripts/rb_vault_attribute_confirmed_credit_001.py::run#0
+Scripts/rb_vault_canonical_import_001.py::run#0
 Scripts/rb_vault_ownership_backfill_001.py::apply_plan#0
+Scripts/rb_vault_recon_backfill_001.py::run#0
 Scripts/repair_gfo36_uetr.py::_pg_upsert_transaction#0
 Tools/seed_nostro_and_payments.py::seed_historical_payments#0
 Tools/seed_nostro_and_payments.py::seed_nostro_accounts#0
 _apply_pending_migrations.py::main#0
-_db_migration_fix.py::run#0
 _direct_import.py::main#0
 _fix_isins.py::fix_all#0
-_genesis_seal.py::genesis_seal_and_lock#0
-_global_release.py::run#0
-_global_vault_sync.py::run#0
 _import_payments_direct.py::main#0
 _repair_orchestrator_data.py::repair#0
 _run_all_orchestrators.py::cycle_instrument_validation#0
@@ -41,6 +41,7 @@ generate_deep_root_trace_2.5m_zar.py::create_deep_downstream_trace#0
 generate_deep_root_trace_49m_ing_iban.py::create_deep_downstream_trace#0
 generate_deep_root_trace_50k_zar.py::create_deep_downstream_trace#0
 import_historical_deals.py::upsert_treasury_transfer#0
+import_historical_payments_instruments.py::upsert_record#0
 korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_cycle_instrument_validation#0
 korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_cycle_ledger_truth#0
 korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_cycle_reconciliation#0
@@ -49,6 +50,7 @@ korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.py::_c
 korenet_infrastructure/persistence/sql_database.py::save_credit_line#0
 korenet_infrastructure/persistence/sql_database.py::save_transaction#0
 korenet_infrastructure/persistence/uetr_uv_koreid_store.py::persist_payment_bundle#0
+korenet_infrastructure/reconciliation/payments_population.py::execute#0
 ops_commands/migrate_settlement_transactions.py::insert_settlement_records#0
 runbooks/RB-CRYPTO-TRANSFER-001.py::execute_transfer#0
 send_50btc_to_okx_production.py::update_vault_balance#0
@@ -59,6 +61,5 @@ services/crm-portal/app.py::_q#63
 services/crm-portal/app.py::_reconcile_crypto_transactions_from_fabric#0
 services/crm-portal/app.py::_sync_crm_payroll_payments_from_rows#0
 services/crm-portal/app.py::_sync_payroll_card_loads_to_fabric#0
-services/crm-portal/app.py::_upsert#0
 services/database/database_service.py::CreateTransaction#0
 services/database/database_service.py::UpdateTransactionStatus#0

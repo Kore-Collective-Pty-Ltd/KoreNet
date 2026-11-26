@@ -1,6 +1,7 @@
 using ALIE.Module.Hubs;
 using ALIE.Module.Services;
-using ALIE.Module.Data;
+using Fabric.Data;
+using Fabric.Data.Data;
 using Common.Fabric.Messaging;
 using Common.Fabric;
 using Common.Fabric.Security;
@@ -8,7 +9,6 @@ using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,17 +34,15 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddSignalR()
     .AddMessagePackProtocol();
 
-// ALIE persistence (PostgreSQL via EF Core) — durable replacement for the former
-// in-memory ConcurrentDictionary stores (signals, strategies, decisions, actions,
-// reports, subscriptions). A DbContext *factory* is used so the singleton-scoped
-// intelligence services (telemetry/strategy/intervention) can create short-lived
-// contexts without a captive-dependency lifetime mismatch.
-var alieConnectionString = builder.Configuration.GetConnectionString("ALIEDb")
-    ?? Environment.GetEnvironmentVariable("ALIE_DB_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb");
-builder.Services.AddDbContextFactory<AlieDbContext>(options =>
-    options.UseKoreDb(alieConnectionString, builder.Configuration, sqlserver: sqlOptions =>
-        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie")));
+// ALIE persistence — all data access via the Fabric data layer (SQL Server).
+// durable replacement for the former in-memory ConcurrentDictionary stores
+// (signals, strategies, decisions, actions, reports, subscriptions). A DbContext
+// *factory* is registered as well so the singleton-scoped intelligence services
+// (telemetry/strategy/intervention) can create short-lived contexts without a
+// captive-dependency lifetime mismatch; it reuses the DbContextOptions that
+// AddFabricData registers (same FabricDb connection resolution).
+builder.Services.AddFabricData(builder.Configuration);
+builder.Services.AddDbContextFactory<FabricDbContext>();
 
 builder.Services.AddSingleton<ILiquidityTelemetryService, LiquidityTelemetryService>();
 builder.Services.AddScoped<IPredictiveLiquidityService, PredictiveLiquidityService>();
@@ -94,9 +92,9 @@ var app = builder.Build();
 // Ensure the alie schema exists on startup (mirrors the GSSC/Escrow/FX module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AlieDbContext>>();
+    var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<FabricDbContext>>();
     await using var db = await dbFactory.CreateDbContextAsync();
-    await db.Database.EnsureCreatedAsync();
+    await db.Database.MigrateAsync();
 }
 
 app.UseSwagger();
@@ -117,7 +115,7 @@ app.MapGet("/health", () => Results.Ok(new
     state = "omega-celestial-sovereign",
     engine = "Autonomous Liquidity Intelligence Engine"
 }));
-app.MapGet("/health/ready", async (IDbContextFactory<AlieDbContext> dbFactory) =>
+app.MapGet("/health/ready", async (IDbContextFactory<FabricDbContext> dbFactory) =>
 {
     await using var db = await dbFactory.CreateDbContextAsync();
     var dbOk = await db.Database.CanConnectAsync();

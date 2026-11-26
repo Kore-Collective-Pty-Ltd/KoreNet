@@ -12,15 +12,9 @@ Grounded in docs/KORENATION_BIBLE.md.
 """
 
 import os
-import sys
 from datetime import datetime, timezone
 
 from fpdf import FPDF
-
-_REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-if _REPO_ROOT not in sys.path:
-    sys.path.insert(0, _REPO_ROOT)
-from korenet_infrastructure.sovereign.kore_signatures import GOVERNOR_SIGNATURE_WHITE
 
 NAVY = (0, 21, 63)
 GOLD = (196, 164, 105)
@@ -193,11 +187,6 @@ def build():
     p.set_text_color(*WHITE)
     p.cell(0, 7, "Sovereign Principal: declared signatory of the 4-signatory quorum", 0, 1, "C")
     p.cell(0, 7, "Quorum: Bryan Wayne Maiden  -  Governor  -  Kore Society  -  General Benjii", 0, 1, "C")
-    # Governor signature (white ink for dark cover) beneath the quorum declaration
-    _sig = GOVERNOR_SIGNATURE_WHITE
-    if os.path.isfile(_sig):
-        _w = 45
-        p.image(_sig, x=(210 - _w) / 2, y=180, w=_w)
     p.set_xy(0, 244)
     p.set_font("Helvetica", "", 9)
     p.set_text_color(*GOLD)

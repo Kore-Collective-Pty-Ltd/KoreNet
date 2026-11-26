@@ -1,0 +1,111 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.24",
+  "version": "90.0.0",
+  "id": "c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "OMEGAFINAL Librarian",
+    "full": "OMEGAFINAL Librarian - KoreNet Sovereign Fleet"
+  },
+  "description": {
+    "short": "KoreNet fleet agent  -  OMEGAFINAL Librarian",
+    "full": "KoreNet fleet agent OMEGAFINAL Librarian. Integrated with EventBus, Microsoft Graph, Fabric gateway, and the full KoreNet agent fleet."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#37474F",
+  "bots": [
+    {
+      "botId": "93b223a1-6659-408c-9c10-9db78becf780",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "status",
+              "description": "Get agent status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "93b223a1-6659-408c-9c10-9db78becf780",
+    "resource": "api://teams-bot.korenet.cloud/93b223a1-6659-408c-9c10-9db78becf780"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "country": "BH",
+  "total_in_index": 87,
+  "generated": 15,
+  "banks": {
+    "ALUBBHBM": {
+      "bank_name": "Alubaf Arab International Bank B.S.C. (C)",
+      "swift": "ALUBBHBM",
+      "accounts": 3
+    },
+    "BMAGBHBA": {
+      "bank_name": "Central Bank Of Bahrain",
+      "swift": "BMAGBHBA",
+      "accounts": 3
+    },
+    "BMAGBHBM": {
+      "bank_name": "Central Bank Of Bahrain",
+      "swift": "BMAGBHBM",
+      "accounts": 3
+    },
+    "GULFBHBM": {
+      "bank_name": "Gulf International Bank B.S.C.",
+      "swift": "GULFBHBM",
+      "accounts": 3
+    },
+    "NBOBBHBM": {
+      "bank_name": "National Bank Of Bahrain B.S.C",
+      "swift": "NBOBBHBM",
+      "accounts": 3
+    },
+    "NBOKBHBM": {
+      "bank_name": "National Bank Of Kuwait S.A.K.P Bahrain Branch",
+      "swift": "NBOKBHBM",
+      "accounts": 3
+    },
+    "NBPABHBM": {
+      "bank_name": "National Bank Of Pakistan",
+      "swift": "NBPABHBM",
+      "accounts": 3
+    },
+    "SBINBHBM": {
+      "bank_name": "State Bank Of India, Obu",
+      "swift": "SBINBHBM",
+      "accounts": 3
+    },
+    "SNCBBHBM": {
+      "bank_name": "The Saudi National Bank, Bahrain Branch",
+      "swift": "SNCBBHBM",
+      "accounts": 3
+    },
+    "ABCIBHBM": {
+      "bank_name": "Abc Islamic Bank (E.C)",
+      "swift": "ABCIBHBM",
+      "accounts": 3
+    },
+    "AUBBBHBM": {
+      "bank_name": "Ahli United Bank B.S.C.",
+      "swift": "AUBBBHBM",
+      "accounts": 3
+    },
+    "ABBGBHBM": {
+      "bank_name": "Al Baraka Group B.S.C (Closed)",
+      "swift": "ABBGBHBM",
+      "accounts": 3
+    },
+    "ABIBBHBM": {
+      "bank_name": "Al Baraka Islamic Bank B.S.C - Closed",
+      "swift": "ABIBBHBM",
+      "accounts": 3
+    },
+    "ALSABHBM": {
+      "bank_name": "Al Salam Bank B.S.C",
+      "swift": "ALSABHBM",
+      "accounts": 3
+    },
+    "ABLWBHBM": {
+      "bank_name": "Allied Bank Limited, Wholesale Banking Branch",
+      "swift": "ABLWBHBM",
+      "accounts": 3
+    }
+  },
+  "zip": "BH_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 135
+}

@@ -105,7 +105,6 @@ public static class ControlPlaneEventTypes
     public const string OrchestratorStepBoundary = "ORCHESTRATOR_STEP_BOUNDARY";
     public const string OmegaControlPlaneDecision = "OMEGA_CONTROL_PLANE_DECISION";
     public const string ReconciliationRequested = "RECONCILIATION_REQUESTED";
-    public const string ReconciliationRequestRejected = "RECONCILIATION_REQUEST_REJECTED";
 
     // Settlement
     public const string SettlementDispatched = "SETTLEMENT_DISPATCHED";

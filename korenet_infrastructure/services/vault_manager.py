@@ -18,10 +18,16 @@ import os
 import urllib.error
 import urllib.request
 import uuid
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional
+
+from korenet_infrastructure.gates.autonomy_latch import (
+    AutonomyHaltedError,
+    require_autonomy,
+)
 
 logger = logging.getLogger("KoreNet.VaultManager")
 
@@ -209,6 +215,10 @@ class VaultManager:
         self._vaults: Dict[str, Vault] = {}
         self._operations: List[VaultOperation] = []
         self._sync_targets = ["MasterVault", "BALKC", "CoreLedger", "FabricDB"]
+        # Lazily resolved Azure SQL handle (KoreNetProd fabric."Vaults"). None means
+        # unchecked or unavailable; the in-memory store remains the dev fallback.
+        self._sql: Any = None
+        self._sql_checked = False
         # Real KoreChain anchor function (fail-closed by default). Injectable so a
         # caller/test can supply a real anchor client; it is NEVER a local-hash
         # fabrication.
@@ -216,6 +226,55 @@ class VaultManager:
             anchor_fn or _anchor_to_korechain
         )
         logger.info("VaultManager initialized")
+
+    def _sql_db(self) -> Any:
+        """Resolve the fabric Azure SQL handle once, or None if unavailable."""
+        if not self._sql_checked:
+            self._sql_checked = True
+            try:
+                from korenet_infrastructure.persistence.sql_database import (
+                    DB_FABRIC,
+                    KoreNetSqlDatabase,
+                )
+
+                db = KoreNetSqlDatabase(database=DB_FABRIC)
+                self._sql = db if db.is_sql else None
+            except Exception as exc:  # noqa: BLE001 - fall back to memory store
+                logger.warning("VaultManager: Azure SQL unavailable (%s)", exc)
+                self._sql = None
+        return self._sql
+
+    @staticmethod
+    def _row_to_vault(row: Dict[str, Any]) -> "Vault":
+        status = VaultStatus.LOCKED if row.get("IsLocked") else VaultStatus.ACTIVE
+        created = row.get("CreatedAt")
+        return Vault(
+            vault_id=row.get("Id") or "",
+            name=row.get("VaultName") or "",
+            owner_bic=row.get("OwnerId") or "",
+            status=status,
+            balance=float(row.get("Balance") or 0.0),
+            currency=row.get("Currency") or "ZAR",
+            created_at=(
+                created.isoformat()
+                if hasattr(created, "isoformat")
+                else str(created or "")
+            ),
+        )
+
+    def _sql_list_vaults(self) -> List["Vault"]:
+        db = self._sql_db()
+        if db is None:
+            return []
+        with db._connect() as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT [Id], [VaultName], [OwnerId], [Balance], [Currency], "
+                "[IsLocked], [CreatedAt], [LastModified] "
+                "FROM fabric.[Vaults] ORDER BY [CreatedAt]"
+            )
+            columns = [d[0] for d in cur.description]
+            return [self._row_to_vault(dict(zip(columns, r))) for r in cur.fetchall()]
 
     def create_vault(
         self,
@@ -233,6 +292,41 @@ class VaultManager:
             total_received=initial_balance,
             status=VaultStatus.ACTIVE,
         )
+
+        db = self._sql_db()
+        if db is not None:
+            try:
+                with db._connect() as conn:
+                    cur = conn.cursor()
+                    require_autonomy(cur, "vault_manager.create_vault", dialect="mssql")
+                    cur.execute(
+                        "INSERT INTO fabric.[Vaults] "
+                        "([Id], [VaultName], [OwnerId], [Balance], [Currency], "
+                        "[IsLocked], [VaultType], [IsPayLockXVault], [MultiSigThreshold], "
+                        "[WeeklyLimit], [DailyLimit], [PerTxLimit], [OrganizationType], "
+                        "[EnableInfinityFeatures], [EnableDrawdownManagement], "
+                        "[EnableImmediateSettlement], [Custodian], [SecondaryCustodians], "
+                        "[JointOwners], [OwnershipTier], [OwnershipEvidenceRef], "
+                        "[CreatedAt], [LastModified]) "
+                        "VALUES (?, ?, ?, ?, ?, 0, 0, 0, 1, 10000000, 2000000, "
+                        "500000, 0, 0, 0, 0, '', '[]', '[]', 0, '', "
+                        "SYSUTCDATETIME(), SYSUTCDATETIME())",
+                        (
+                            vault.vault_id,
+                            vault.name,
+                            owner_bic,
+                            initial_balance,
+                            currency,
+                        ),
+                    )
+            except AutonomyHaltedError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - memory copy remains
+                logger.error(
+                    "VaultManager: Azure SQL insert failed for %s: %s",
+                    vault.vault_id,
+                    exc,
+                )
         self._vaults[vault.vault_id] = vault
         logger.info(
             "Vault created: %s owner=%s balance=%.2f %s",
@@ -245,11 +339,42 @@ class VaultManager:
 
     def get_vault(self, vault_id: str) -> Optional[Vault]:
         """Get vault by ID."""
-        return self._vaults.get(vault_id)
+        vault = self._vaults.get(vault_id)
+        if vault is not None:
+            return vault
+        db = self._sql_db()
+        if db is not None:
+            try:
+                with db._connect() as conn:
+                    cur = conn.cursor()
+                    cur.execute(
+                        "SELECT [Id], [VaultName], [OwnerId], [Balance], [Currency], "
+                        "[IsLocked], [CreatedAt], [LastModified] "
+                        "FROM fabric.[Vaults] WHERE [Id] = ?",
+                        (vault_id,),
+                    )
+                    row = cur.fetchone()
+                    if row:
+                        columns = [d[0] for d in cur.description]
+                        vault = self._row_to_vault(dict(zip(columns, row)))
+                        # Cache so in-process mutations (pairings, operations)
+                        # attach to one shared object.
+                        self._vaults[vault_id] = vault
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("VaultManager: Azure SQL get failed: %s", exc)
+        return vault
 
     def list_vaults(self, status: Optional[str] = None) -> List[Vault]:
         """List all vaults with optional status filter."""
-        vaults = list(self._vaults.values())
+        vaults_by_id: Dict[str, Vault] = {}
+        try:
+            for vault in self._sql_list_vaults():
+                vaults_by_id[vault.vault_id] = vault
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("VaultManager: Azure SQL list failed: %s", exc)
+        # In-memory entries win so freshly created/unflushed vaults still appear.
+        vaults_by_id.update(self._vaults)
+        vaults = list(vaults_by_id.values())
         if status:
             vaults = [v for v in vaults if v.status.value == status]
         return vaults
@@ -269,7 +394,7 @@ class VaultManager:
         Validates sufficient balance, deducts the amount, and creates
         a blockchain-anchored operation record.
         """
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             raise ValueError(f"Vault not found: {vault_id}")
         if vault.status != VaultStatus.ACTIVE:
@@ -279,22 +404,45 @@ class VaultManager:
                 f"Insufficient balance: {vault.balance} < {amount} {currency}"
             )
 
-        # Anchor to KoreChain FIRST (fail-closed): if the operation cannot be
-        # anchored, the release is refused BEFORE any balance is deducted - no
-        # partial state and no fabricated blockchain anchor.
-        anchor = self._anchor_fn(
-            "RELEASE",
-            {
-                "vault_id": vault_id,
-                "kore_id": kore_id,
-                "uetr": uetr,
-                "amount": amount,
-                "currency": currency,
-            },
-        )
+        # The balance write is latch-bound: the latch is read on the same
+        # cursor/transaction as the UPDATE, before anything is anchored or
+        # deducted, so a halted latch leaves no partial state.
+        db = self._sql_db()
+        with db._connect() if db is not None else nullcontext() as conn:
+            cur = conn.cursor() if conn is not None else None
+            if cur is not None:
+                require_autonomy(cur, "vault_manager.release_funds", dialect="mssql")
 
-        vault.balance -= amount
-        vault.total_released += amount
+            # Anchor to KoreChain FIRST (fail-closed): if the operation cannot be
+            # anchored, the release is refused BEFORE any balance is deducted - no
+            # partial state and no fabricated blockchain anchor.
+            anchor = self._anchor_fn(
+                "RELEASE",
+                {
+                    "vault_id": vault_id,
+                    "kore_id": kore_id,
+                    "uetr": uetr,
+                    "amount": amount,
+                    "currency": currency,
+                },
+            )
+
+            vault.balance -= amount
+            vault.total_released += amount
+
+            if cur is not None:
+                try:
+                    cur.execute(
+                        "UPDATE fabric.[Vaults] SET [Balance] = ?, "
+                        "[LastModified] = SYSUTCDATETIME() WHERE [Id] = ?",
+                        (vault.balance, vault_id),
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    logger.error(
+                        "VaultManager: Azure SQL balance update failed for %s: %s",
+                        vault_id,
+                        exc,
+                    )
 
         operation = VaultOperation(
             operation_type=OperationType.FUND_RELEASE.value,
@@ -330,7 +478,7 @@ class VaultManager:
         account_type: str = "SETTLEMENT",
     ) -> VaultPairing:
         """Add a pairing between a vault and an account."""
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             raise ValueError(f"Vault not found: {vault_id}")
 
@@ -359,7 +507,7 @@ class VaultManager:
 
         Removes temporary account pairings, preserving specified accounts.
         """
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             raise ValueError(f"Vault not found: {vault_id}")
 
@@ -415,7 +563,7 @@ class VaultManager:
         kore_id: str,
     ) -> VaultOperation:
         """Reinstate dissolved pairings for a vault."""
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             raise ValueError(f"Vault not found: {vault_id}")
 
@@ -465,7 +613,7 @@ class VaultManager:
 
         Propagates vault state to MasterVault, BALKC, CoreLedger, FabricDB.
         """
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             raise ValueError(f"Vault not found: {vault_id}")
 
@@ -503,7 +651,7 @@ class VaultManager:
 
     def lock_vault(self, vault_id: str, reason: str = "") -> Optional[Vault]:
         """Lock a vault to prevent operations."""
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             return None
 
@@ -526,7 +674,7 @@ class VaultManager:
 
     def unlock_vault(self, vault_id: str) -> Optional[Vault]:
         """Unlock a locked vault."""
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             return None
         if vault.status == VaultStatus.LOCKED:
@@ -550,7 +698,7 @@ class VaultManager:
         self, vault_id: str, amount: float, currency: str = "ZAR", reference: str = ""
     ) -> Optional[Vault]:
         """Deposit funds into a vault."""
-        vault = self._vaults.get(vault_id)
+        vault = self.get_vault(vault_id)
         if not vault:
             return None
         if vault.status not in (VaultStatus.ACTIVE, VaultStatus.CREATED):
@@ -603,27 +751,24 @@ class VaultManager:
 
     def get_dashboard(self) -> Dict[str, Any]:
         """Get vault manager dashboard data."""
-        total_balance = sum(v.balance for v in self._vaults.values())
-        total_released = sum(v.total_released for v in self._vaults.values())
+        vaults = self.list_vaults()
+        total_balance = sum(v.balance for v in vaults)
+        total_released = sum(v.total_released for v in vaults)
 
         op_counts: Dict[str, int] = {}
         for op in self._operations:
             op_counts[op.operation_type] = op_counts.get(op.operation_type, 0) + 1
 
         return {
-            "total_vaults": len(self._vaults),
-            "active_vaults": sum(
-                1 for v in self._vaults.values() if v.status == VaultStatus.ACTIVE
-            ),
-            "locked_vaults": sum(
-                1 for v in self._vaults.values() if v.status == VaultStatus.LOCKED
-            ),
+            "total_vaults": len(vaults),
+            "active_vaults": sum(1 for v in vaults if v.status == VaultStatus.ACTIVE),
+            "locked_vaults": sum(1 for v in vaults if v.status == VaultStatus.LOCKED),
             "total_balance": round(total_balance, 2),
             "total_released": round(total_released, 2),
             "total_operations": len(self._operations),
             "operations_by_type": op_counts,
             "total_pairings": sum(
-                sum(1 for p in v.pairings if p.is_active) for v in self._vaults.values()
+                sum(1 for p in v.pairings if p.is_active) for v in vaults
             ),
         }
 

@@ -1,0 +1,86 @@
+{
+  "status": "BLOCKED_AUTHENTICATED_PAYROLL_VAULT_READS",
+  "checkedOn": "2026-10-27",
+  "correlationId": "938a3b2c-d85b-46c8-aee7-52eb12439706",
+  "causationId": "7da51067-e9b4-4187-9348-2fd33959b470",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "scope": "Read-only verification of payroll-specific vault bindings and hydration evidence, not category-name inventory searches",
+  "sources": {
+    "fundingMinimums": "config/payments/payroll-funding-minimums.yaml",
+    "payrollPairing": "config/vaults/emergency-payroll-sovereign-vault-pairing.yaml",
+    "runtimeSelectionRoute": "services/crm-portal/app.py",
+    "sourceResolver": "services/crm-portal/payroll_card_vault_policy.py",
+    "attestationHelper": "korenet_infrastructure/sovereign/payroll_funding_attestation.py"
+  },
+  "configuredFundingVaults": [
+    { "currency": "ZAR", "vaultId": "FNB_ZAR_NOMFC_PRIMARY", "hydration": "UNVERIFIED" },
+    { "currency": "USD", "vaultId": "CITIUS33_USD_CORRIDOR", "hydration": "UNVERIFIED" },
+    { "currency": "EUR", "vaultId": "DEUTDEFF_CORRIDOR", "hydration": "UNVERIFIED" },
+    { "currency": "GBP", "vaultId": "LOYDGB2L_CORRIDOR", "hydration": "UNVERIFIED" }
+  ],
+  "configuredEmergencyPairing": {
+    "origin": "FNB_ZAR_NOMFC_PRIMARY",
+    "executionCorridor": "STANDBANK_ZAR_CORRIDOR",
+    "liveSelectionConfirmed": false,
+    "configuredActiveIsNotHydrationEvidence": true
+  },
+  "selectionLimitations": [
+    "CRM exposes a GET funding-account route for treasury-first, card-backed payroll fallback selection. Its live response was unauthorized, so the selected record is unknown.",
+    "Static funding minimums name CITIUS33_USD_CORRIDOR while the pairing file also declares CITIUS33_CORRIDOR. These identifiers have not been proven equivalent.",
+    "No runtime-selected escrow, insurance or card vault binding was retrieved; no substitute identifier was invented.",
+    "The attestation helper can replace missing or insufficient environment amounts with configured minimums; it was not executed and its flags are not independent funding evidence."
+  ],
+  "liveReadAttempts": [
+    { "service": "fundstracker", "path": "/api/institutional/vaults/FNB_ZAR_NOMFC_PRIMARY/nostro/status", "httpCode": 401 },
+    { "service": "fundstracker", "path": "/api/institutional/vaults/STANDBANK_ZAR_CORRIDOR/nostro/status", "httpCode": 401 },
+    { "service": "korevaults", "path": "/api/v1/vaults/FNB_ZAR_NOMFC_PRIMARY/balance", "httpCode": 401 },
+    { "service": "korevaults", "path": "/api/v1/vaults/CITIUS33_USD_CORRIDOR/balance", "httpCode": 401 },
+    { "service": "korevaults", "path": "/api/v1/vaults/DEUTDEFF_CORRIDOR/balance", "httpCode": 401 },
+    { "service": "korevaults", "path": "/api/v1/vaults/LOYDGB2L_CORRIDOR/balance", "httpCode": 401 },
+    { "service": "direct-crm", "method": "GET", "uri": "https://crm.korenet.cloud/api/payroll/funding-account", "httpCode": 401, "observedAtUtc": "2026-10-27T11:03:53.9506309Z", "redirectFollowed": false }
+  ],
+  "routingEvidence": {
+    "context": "akskoreneet",
+    "namespace": "default",
+    "ingress": "crm-portal",
+    "ingressUid": "cdd41dce-5b64-446c-9513-663bec74f21d",
+    "host": "crm.korenet.cloud",
+    "backendService": "crm-portal",
+    "backendPort": 8080
+  },
+  "missingEvidence": [
+    "Authorized read access to the runtime-selected payroll funding vault and its linked escrow, insurance and card records",
+    "Current available balances, holds and source-ledger reconciliation",
+    "Hydration provenance, insurance coverage and card issuer settlement evidence",
+    "Payroll period, runbook/run identifier and exact liabilities by currency for run-level sufficiency"
+  ],
+  "payrollValidatorInvoked": false,
+  "payrollValidatorNotInvokedReason": "Required payrollPeriod and payrollRunbookId have not been supplied; no values fabricated",
+  "unavailableTreatedAsZero": false,
+  "hydrationClaimed": false,
+  "payrollReadyClaimed": false,
+  "financialStateChanged": false,
+  "infrastructureStateChanged": false,
+  "credentialsReadOrChanged": false,
+  "attestationGenerated": false,
+  "notifications": {
+    "eventBus": {
+      "acknowledged": false,
+      "topicsAttempted": ["korenet-vault-errors", "korenet-infrastructure-errors"],
+      "failure": "MCP connection rejected with HTTP 400: No required SSL certificate was sent",
+      "deliveryConfirmed": false,
+      "retried": false
+    },
+    "teams": {
+      "acknowledged": true,
+      "timestampUtc": "2026-10-27T11:05:13.239Z",
+      "correlationId": "938a3b2c-d85b-46c8-aee7-52eb12439706"
+    }
+  },
+  "localDiagnosticLimitations": [
+    "Initial workspace text search timed out; targeted source reads succeeded",
+    "One rg command rejected wildcard directory arguments on Windows; exact path discovery succeeded",
+    "Concurrent shared-terminal output was not used as evidence of the SQL catalog query"
+  ],
+  "conclusion": "This cannot be determined from the available data."
+}

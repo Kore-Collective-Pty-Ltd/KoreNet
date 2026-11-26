@@ -14,8 +14,8 @@ using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Evidence;
 using MLG.AnomalyHunt.Module.Ingestion;
 using MLG.AnomalyHunt.Module.Services;
-using KoreNet.Common.Persistence;
 
+using KoreNet.Common.Persistence;
 namespace MLG.AnomalyHunt.Module
 {
     /// <summary>
@@ -27,7 +27,6 @@ namespace MLG.AnomalyHunt.Module
     {
                 public static async Task<int> Main(string[] args)
                 {
-
                     var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
@@ -94,25 +93,17 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
-            var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
-                ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                ?? KoreDb.ResolveConnectionString(configuration, "FabricSqlDb");
-
-            // Append password from environment variable if not already in connection string
-            var dbPassword = Environment.GetEnvironmentVariable("MLG_DATABASE_PASSWORD");
-            if (!string.IsNullOrEmpty(dbPassword) && connectionString != null && !connectionString.Contains("Password=", StringComparison.OrdinalIgnoreCase))
-            {
-                connectionString = $"{connectionString};Password={dbPassword}";
-            }
+                        var connectionString = KoreDb.ResolveConnectionString(configuration, "MLGAnomalyHunt")
+                            ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded fallback was removed (fail closed).");
 
             if (string.IsNullOrWhiteSpace(connectionString))
-                throw new InvalidOperationException("[DB-CONNECTION] Database connection string is required for MLG AnomalyHunt (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb for SQL Server).");
+                throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required for MLG AnomalyHunt.");
 
             services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
+                options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(3);
-                    sqlOptions.CommandTimeout(60);
+                    npgsqlOptions.EnableRetryOnFailure(3);
+                    npgsqlOptions.CommandTimeout(60);
                 }).ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
             services.AddScoped<CSVStatementAdapter>();

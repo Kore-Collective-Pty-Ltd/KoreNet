@@ -8,16 +8,15 @@
 #
 # Prerequisites (operator, one-time, out-of-band via Bicep + az):
 #   1. A user-assigned managed identity for the Brain layer with:
-#        - Microsoft Entra access on the Azure SQL database (KoreNetProd)
+#        - Postgres AAD login (db access for the pgvector database)
 #        - "Azure Service Bus Data Sender" on the fleet Service Bus namespace
 #      Provisioned by infra/bicep/mcp-brain-identity.bicep; its output
 #      brainClientId is passed to the applier as $MCP_BRAIN_CLIENT_ID.
 #   2. Apply via the fail-closed applier (does NOT accept an empty client-id):
 #        MCP_BRAIN_CLIENT_ID=<guid> deploy/k8s/apply-brain-layer.sh
-#      The applier envsubst-templates this file (client-id, tenant-id, SQL
-#      server/database, Service Bus FQDN) and pipes it to kubectl apply.
-#   3. Apply the DB schema to KoreNetProd (T-SQL):
-#        sqlcmd -S "$SQL_SERVER" -d KoreNetProd -G -i Tools/sovereign-brain-layer.migration.sql
+#      The applier envsubst-templates this file (client-id, tenant-id, PG host/
+#      db/user, Service Bus FQDN) and pipes it to kubectl apply.
+#   3. Apply the DB schema:  psql "$PG" -f Tools/sovereign-brain-layer.migration.sql
 #   4. Build + push images:   korenetsacr.azurecr.io/mcp/<name>:<tag>
 #      (see .github/workflows/build-brain-layer.yml)
 #   5. For the signing server, create secrets:
@@ -56,12 +55,12 @@ metadata:
 data:
   MCP_HTTP_ENABLED: "true"
   HEALTH_PORT: "8080"
-  # Azure SQL via Workload Identity (Entra token fetched at runtime; no
-  # password). Scope is https://database.windows.net/.default inside the
-  # servers' DefaultAzureCredential flow. A secret-provided
-  # SQL_CONNECTION_STRING (mcp-brain-db) overrides server/database when set.
-  SQL_SERVER: "${MCP_BRAIN_SQL_SERVER}"
-  SQL_DATABASE: "${MCP_BRAIN_SQL_DATABASE}"
+  # PostgreSQL via Workload Identity (token fetched at runtime; no password).
+  PGHOST: "${MCP_BRAIN_PGHOST}"
+  PGPORT: "5432"
+  PGDATABASE: "${MCP_BRAIN_PGDATABASE}"
+  PGUSER: "${MCP_BRAIN_PGUSER}"
+  POSTGRES_AAD_SCOPE: "https://ossrdbms-aad.database.windows.net/.default"
   # Service Bus namespace for error routing + event fan-out.
   SERVICE_BUS_NAMESPACE_FQDN: "${MCP_BRAIN_SERVICE_BUS_FQDN}"
 
@@ -121,7 +120,7 @@ spec:
       type: Opaque
       data:
         - objectName: FabricDb-ConnectionString
-          key: SQL_CONNECTION_STRING
+          key: POSTGRES_CONNECTION_STRING
 
 # -----------------------------------------------------------------------------
 # memory  (Knowledge Memory Fabric)
@@ -144,7 +143,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-memory
-          image: "korenetsacr.azurecr.io/mcp/memory@sha256:caeea5118c6136d10d04aba542e08ec2ee9eab75d6a40dedab5b54a2f1f7358e"
+          image: "korenetsacr.azurecr.io/mcp/memory@sha256:74550faeebd22f540355e3ab340a5716d04366c5ae0ccab2d228f9d9336b2ff0"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -187,10 +186,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-memory.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -219,7 +214,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-genesis
-          image: "korenetsacr.azurecr.io/mcp/genesis@sha256:e848dc9f9cec2629311250ef51faa692e5719d8187565f00c67d30c30ce62a99"
+          image: "korenetsacr.azurecr.io/mcp/genesis@sha256:7627e814dbe2d2e60ca881c368673635a7861d57f53ea679fc8661afe9459313"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -257,10 +252,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-genesis.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -289,7 +280,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-economic-brain
-          image: "korenetsacr.azurecr.io/mcp/economic-brain@sha256:eff3626ddc2d400434cd991f78884d5937740f62a49c5e45f96c38cde4ce3ddf"
+          image: "korenetsacr.azurecr.io/mcp/economic-brain@sha256:5c1c881e881c6c8f6d0fa911c92e01f62adc5c2ae357730bacbb64185d8ce86a"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -327,10 +318,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-economic-brain.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -359,7 +346,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-dream
-          image: "korenetsacr.azurecr.io/mcp/dream@sha256:059dc5c080e547a677af0631678cedca8f1e2f976a059a714561ffd5b700e3bb"
+          image: "korenetsacr.azurecr.io/mcp/dream@sha256:333465f7b469b8c380e252f588f3ff9c0464a5a5991e777b72a61034e9366f84"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -397,10 +384,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-dream.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -429,7 +412,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-coordinator
-          image: "korenetsacr.azurecr.io/mcp/coordinator@sha256:7f6b932947b3d3d6057b04b18391373caa7dee33c9176d19aa065d47fae4e892"
+          image: "korenetsacr.azurecr.io/mcp/coordinator@sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -467,10 +450,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-coordinator.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -499,7 +478,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-knowledge-graph
-          image: "korenetsacr.azurecr.io/mcp/knowledge-graph@sha256:1c32f90d341c0022fe441daa3af3feea6722b36a24025d304d2b3976d193c441"
+          image: "korenetsacr.azurecr.io/mcp/knowledge-graph@sha256:949e0fc5b0c2179c67c32cb5ca9853970b3a79d6ee5d862ed0c077836de0af30"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -537,10 +516,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-knowledge-graph.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -569,14 +544,14 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-presence
-          image: "korenetsacr.azurecr.io/mcp/presence@sha256:838818e74a48846ab94d88a27fa66381d2d3f826466f9f3ac83c43f7fac3c58f"
+          image: "korenetsacr.azurecr.io/mcp/presence@sha256:af42f4f661cbdc35e551649d84ff20fe5caed6bd1e4ff1f2f481f13a379376eb"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
-          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, timeoutSeconds: 5, failureThreshold: 3 }
           volumeMounts: [{ name: tmp, mountPath: /tmp }]
       volumes: [{ name: tmp, emptyDir: {} }]
 ---
@@ -607,10 +582,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-presence.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -639,7 +610,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-intent
-          image: "korenetsacr.azurecr.io/mcp/intent@sha256:f6842df207c6025294f41ce4f7cb3b2fcc15acffbdef443ffdd08d355d8082f9"
+          image: "korenetsacr.azurecr.io/mcp/intent@sha256:61778610273ca7e9b5854aac24fd6f40c877ab10588c652dcdb6281854275de0"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -677,10 +648,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-intent.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -765,10 +732,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-sovereign-signing.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -797,7 +760,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-simulation
-          image: "korenetsacr.azurecr.io/mcp/simulation@sha256:9aaf005540ce652cedaf17bc1676a2a64b54134c956fe60f655370a152889f98"
+          image: "korenetsacr.azurecr.io/mcp/simulation@sha256:4da677aa05953ecb600d59ab64dd59866ad9c979542500f4093b9309408b1915"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
@@ -835,10 +798,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-simulation.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -847,18 +806,17 @@ spec:
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-simulation, port: { number: 8080 } } } }] }
 
 # -----------------------------------------------------------------------------
-# vectormesh  (read-only semantic search over the VectorMesh embedding corpus)
+# vectormesh  (read-only semantic search over the VectorMesh pgvector corpus)
 #   Sovereign durable-memory retrieval tier. Read-only: similarity search,
 #   collection discovery/describe, fetch-by-id. NO write surface (ingest is the
-#   compulsory-KoreID cycle's, not this server's). Embeddings are stored as
-#   nvarchar(max) JSON arrays on Azure SQL; distance ranking runs in-process.
-#   NOT unified with mcp-brain-config's SQL defaults: its own
-#   mcp-vectormesh-db secret provides SQL_CONNECTION_STRING targeting the
-#   vectormesh data on Azure SQL, which src/index.ts always prefers over
-#   mcp-brain-config's SQL_SERVER/SQL_DATABASE (those are present but dead for
+#   compulsory-KoreID cycle's, not this server's).
+#   NOT unified with mcp-brain-config's PG (korenet_brain): its own
+#   mcp-vectormesh-db secret provides POSTGRES_CONNECTION_STRING targeting the
+#   separate korenet_fabric DB, which src/index.ts always prefers over
+#   mcp-brain-config's PGHOST/PGDATABASE/PGUSER (those are present but dead for
 #   this deployment -- do not read them as evidence of which DB is really used).
 #   mcp-brain-config is kept here only for SERVICE_BUS_NAMESPACE_FQDN (error
-#   routing); it contributes nothing to this server's SQL connection.
+#   routing); it contributes nothing to this server's PG connection.
 # -----------------------------------------------------------------------------
 ---
 apiVersion: apps/v1
@@ -878,7 +836,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-vectormesh
-          image: "korenetsacr.azurecr.io/mcp/vectormesh@sha256:8ecd0a7b6a406260c8aee5dc520d2f51cf8e48526e2ff5f59d3097be01b92b3f"
+          image: "korenetsacr.azurecr.io/mcp/vectormesh@sha256:1f38cddd9ff8b35dcb8763e8d1a2c26db71fdd9181313b315acf1d14afcf6bab"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
           envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-vectormesh-db } }]
@@ -924,10 +882,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-vectormesh.korenet.cloud], secretName: wildcardcloudcert-fullchain }]

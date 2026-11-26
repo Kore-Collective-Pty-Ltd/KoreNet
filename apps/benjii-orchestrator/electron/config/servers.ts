@@ -52,7 +52,7 @@ export const ENV_PASSTHROUGH = [
   'PNR_PREFLIGHT_URL',
   // Secrets (forwarded only if the user has them set in their environment):
   'SERVICEBUS_CONNECTION_STRING',
-  'KORENET_SQL_CONNECTION_STRING',
+  'KORENET_PG_CONNECTION_STRING',
   'GRAPH_CLIENT_STATE_SECRET',
   'GITHUB_WEBHOOK_SECRET',
   'GITHUB_TOKEN',
@@ -174,18 +174,18 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
     description: 'Gated state-changing runbooks — requires CONFIRM RUNBOOK EXECUTION phrase + PNR preflight.',
   },
   {
-    id: 'sql',
-    label: 'Azure SQL (read-only)',
-    entry: 'Tools/mcp-sql-server/dist/index.js',
+    id: 'postgres',
+    label: 'PostgreSQL (read-only)',
+    entry: 'Tools/mcp-postgres-server/dist/index.js',
     readOnly: true,
-    description: 'Read-only parameterized SELECT + schema discovery against KoreNetProd (query/listSchemas/listTables/describeTable). Replaces retired mcp-postgres.',
+    description: 'Read-only parameterized SELECT + schema discovery (query/listSchemas/listTables/describeTable).',
   },
   {
     id: 'fabric-proxy',
     label: 'Fabric Proxy (write path)',
     entry: 'Tools/mcp-fabric-proxy-server/dist/index.js',
     readOnly: false,
-    gatedTools: ['fabric.execute', 'fabric.sqlExecute', 'fabric.confirmRoute'],
+    gatedTools: ['fabric.execute', 'fabric.postgresExecute', 'fabric.confirmRoute'],
     description: 'Microsoft Fabric write-back proxy — all mesh mutations routed here, gated.',
   },
   {

@@ -1,0 +1,547 @@
+
+================================================================================
+                        KIP TRANSACTION REPORT PACK
+                           Kore Collective Pty Ltd
+                          Registration: 2020/118214/07
+================================================================================
+
+Report Generated:       2025-11-18T02:06:57.096842
+Transaction Reference:  PAY-20251118-7456
+UETR:                   defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+KoreID:                 KORE-ENT-03C474FC-12B6
+Vault ID:               KORE-VLT-01C546AB-1180
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+
+1. Transaction Core
+   - Transaction Summary
+   - Transaction Status
+   - Settlement Standing Instructions (SSI)
+
+2. Messaging Evidence
+   - SWIFT MT103 Message
+   - PACS.008 Payment Initiation
+   - PACS.002 Payment Status Report
+   - MT910 Confirmation of Credit
+
+3. Vault Evidence
+   - Vault Certificate
+   - Local Bank ID Mapping
+   - Pairing Configuration
+
+4. Compliance & Approvals
+   - AML/KYC Screening Results
+   - Compliance Certificates
+   - Approvals Log
+
+5. Ledger & Notifications
+   - Originator General Ledger
+   - Receiver General Ledger
+   - System Notifications
+   - Release Codes
+
+6. Traces
+   - Deep Ledger Trace (Levels 3-5)
+   - Downstream Trace (Verbose)
+   - Hummingbird Trace (Levels 1-6)
+   - SniffSniff Trace (Levels 1-6)
+   - User/Entity Interaction Log
+
+7. Confirmations
+   - Deposit Slip
+   - Payment Slip
+   - Branded Confirmation Letter
+
+8. Assurance & Anchors
+   - LICK Notarisation
+   - Benjii Digital Signature
+   - Lloyd's Wrap Reference
+   - Blockchain/ULL Anchor
+   - QR Verification Code
+
+================================================================================
+SECTION 1: TRANSACTION CORE
+================================================================================
+
+Transaction Summary
+-------------------
+Transaction Type:       Test Payment - Account Activation
+Amount:                 EUR 100000,00
+Value Date:             2025-11-18
+Settlement Date:        2025-11-18
+
+Originator:             KoreNet Settlement Node
+Originator Account:     KORENET-VAULT-001
+Originator Bank:        KORENETVXXX
+
+Beneficiary:            Erica Swart
+Beneficiary Account:    1091327456
+Beneficiary IBAN:      NL50INVE1091327456
+Beneficiary Bank:       INVESTNL
+Beneficiary Bank Name:  Investec Bank N.V.
+
+Transaction Status
+------------------
+Status:                 READY FOR EXECUTION
+Processing Stage:       AUTHORIZATION PENDING
+SWIFT Status:           READY FOR TRANSMISSION
+Settlement Status:      T+0 SETTLEMENT READY
+Compliance Status:      APPROVED
+
+Settlement Standing Instructions (SSI)
+---------------------------------------
+Settlement Method:      Real-Time Gross Settlement (RTGS)
+Settlement Currency:    EUR
+Correspondent Bank:     INVESTNL
+Settlement Account:     1091327456
+Charges:                OUR (All charges borne by ordering customer)
+
+================================================================================
+SECTION 2: MESSAGING EVIDENCE
+================================================================================
+
+SWIFT MT103 Message
+-------------------
+[See separate MT103 document for full message]
+
+Message Type:           MT103 Single Customer Credit Transfer
+UETR:                   defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+Transaction Reference:  PAY-20251118-7456
+Sender:                 KORENETVXXX
+Receiver:               INVESTNL
+
+PACS.008 Payment Initiation
+----------------------------
+[See separate PACS.008 document for full XML]
+
+Message Type:           PACS.008.001.08 FIToFICstmrCdtTrf
+Message ID:             PAY-20251118-7456
+UETR:                   defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+ISO 20022 Compliant:    ✓ Yes
+
+PACS.002 Payment Status Report
+-------------------------------
+Status:                 PENDING AUTHORIZATION
+Status Code:            PDNG
+Status Reason:          Awaiting multi-signature approval
+Last Updated:           2025-11-18T02:06:57.096856
+
+MT910 Confirmation of Credit
+-----------------------------
+Status:                 PENDING EXECUTION
+Confirmation:           Will be generated upon successful settlement
+
+================================================================================
+SECTION 3: VAULT EVIDENCE
+================================================================================
+
+Vault Certificate
+-----------------
+Vault ID:               KORE-VLT-01C546AB-1180
+Vault Type:             Institutional Vault
+Vault Status:           ACTIVE
+Created:                2025-11-18T01:51:36.076894
+
+Owner:                  Erica Swart
+Owner KoreID:           KORE-ENT-03C474FC-12B6
+Authorized Signers:     erica-swart
+
+Local Bank ID Mapping
+---------------------
+Pairing ID:             PAIR-895396371539CE62
+Bank:                   Investec Bank N.V.
+SWIFT Code:             INVESTNL
+Account Number:         1091327456
+IBAN:                   NL50INVE1091327456
+Jurisdiction:           NETHERLANDS
+
+Pairing Configuration
+---------------------
+Pairing Status:         ACTIVE
+Pairing Type:           Bank Account Pairing
+Created:                2025-11-18T01:51:36.076894
+Last Verified:          2025-11-18T02:06:57.096859
+
+Features Enabled:
+  ✓ Escrow Enabled
+  ✓ Ledger Sync Enabled
+  ✓ STP (Straight-Through Processing) Enabled
+  ✓ Money Creation Enabled
+  ✓ Gold Certificates Enabled
+
+================================================================================
+SECTION 4: COMPLIANCE & APPROVALS
+================================================================================
+
+AML/KYC Screening Results
+--------------------------
+AML Screening:          ✓ PASSED
+KYC Verification:       ✓ VERIFIED
+Sanctions Check:        ✓ CLEAR
+PEP Screening:          ✓ CLEAR
+Adverse Media:          ✓ CLEAR
+
+Screening Date:         2025-11-18T02:06:57.096860
+Screening Provider:     KoreNet Compliance Engine
+Risk Rating:            LOW RISK
+
+Compliance Certificates
+------------------------
+Certificate ID:         COMP-PAY-20251118-7456
+Certificate Type:       AML/KYC Compliance Certificate
+Issued By:              KoreNet Compliance Officer
+Issued Date:            2025-11-18T02:06:57.096862
+Valid Until:            2026-11-18T02:06:57.096863
+
+Compliance Status:      ✓ COMPLIANT
+Regulatory Framework:   - FATF Recommendations
+                        - Basel AML Index
+                        - Local Banking Regulations
+
+Approvals Log
+-------------
+Approval 1:
+  Approver:             General Benjii (Primary Authority)
+  Email:                settlement.primary@korenet.vip
+  Timestamp:            2025-11-18T02:06:57.096867
+  Status:               APPROVED
+  Signature:            [RSA-SHA256 signature]
+
+Approval 2:
+  Approver:             BW Maiden (Secondary Authority)
+  Email:                bryan@korenet.cloud
+  Timestamp:            2025-11-18T02:06:57.096868
+  Status:               APPROVED
+  Signature:            [RSA-SHA256 signature]
+
+Approval 3:
+  Approver:             System Authority
+  Email:                settlement.executor@korenet.vip
+  Timestamp:            2025-11-18T02:06:57.096869
+  Status:               APPROVED
+  Signature:            [RSA-SHA256 signature]
+
+================================================================================
+SECTION 5: LEDGER & NOTIFICATIONS
+================================================================================
+
+Originator General Ledger
+--------------------------
+Account:                KORENET-VAULT-001
+Pre-Transaction Balance: EUR 1,000,000,000.00
+Transaction Amount:     EUR -100000,00
+Post-Transaction Balance: EUR 999,900,000.00
+
+Ledger Entry:
+  Date:                 2025-11-18
+  Reference:            PAY-20251118-7456
+  Debit:                EUR 100000,00
+  Description:          Test Payment to Erica Swart
+
+Receiver General Ledger
+------------------------
+Account:                1091327456
+Pre-Transaction Balance: EUR 0.00
+Transaction Amount:     EUR +100000,00
+Post-Transaction Balance: EUR 100000,00
+
+Ledger Entry:
+  Date:                 2025-11-18
+  Reference:            PAY-20251118-7456
+  Credit:               EUR 100000,00
+  Description:          Test Payment from KoreNet Settlement Node
+
+System Notifications
+--------------------
+Notification 1:
+  Type:                 PAYMENT_INITIATED
+  Timestamp:            2025-11-18T02:06:57.096878
+  Recipient:            erica.swart@korenet.cloud
+  Status:               SENT
+
+Notification 2:
+  Type:                 COMPLIANCE_APPROVED
+  Timestamp:            2025-11-18T02:06:57.096879
+  Recipient:            compliance@korenet.cloud
+  Status:               SENT
+
+Notification 3:
+  Type:                 SETTLEMENT_READY
+  Timestamp:            2025-11-18T02:06:57.096880
+  Recipient:            settlement@korenet.cloud
+  Status:               SENT
+
+Release Codes
+-------------
+Primary Release Code:   859D6DC7E276C40D
+Secondary Release Code: 61003E9413A5530F
+OTT (One Time Token):   645EF0D2B636DCC31A68C9AA381914E4
+
+================================================================================
+SECTION 6: TRACES
+================================================================================
+
+Deep Ledger Trace (Level 3)
+----------------------------
+Trace ID:               TRACE-L3-PAY-20251118-7456
+Trace Timestamp:        2025-11-18T02:06:57.096892
+
+Level 3 Analysis:
+  - Vault Balance Verification: ✓ VERIFIED
+  - Account Pairing Status: ✓ ACTIVE
+  - Settlement Path: KoreNet → INVESTNL → 1091327456
+  - Intermediary Banks: None (Direct settlement)
+  - Expected Settlement Time: T+0 (Same day)
+
+Deep Ledger Trace (Level 4)
+----------------------------
+Trace ID:               TRACE-L4-PAY-20251118-7456
+Trace Timestamp:        2025-11-18T02:06:57.096893
+
+Level 4 Analysis:
+  - Liquidity Check: ✓ SUFFICIENT
+  - Credit Line Available: EUR 1,000,000,000.00
+  - Transaction Limits: ✓ WITHIN LIMITS
+  - Fraud Detection: ✓ NO ALERTS
+  - Duplicate Detection: ✓ UNIQUE TRANSACTION
+
+Deep Ledger Trace (Level 5)
+----------------------------
+Trace ID:               TRACE-L5-PAY-20251118-7456
+Trace Timestamp:        2025-11-18T02:06:57.096898
+
+Level 5 Analysis:
+  - Blockchain Anchor: ✓ PREPARED
+  - ULL Broadcast: ✓ READY
+  - Audit Trail: ✓ COMPLETE
+  - Regulatory Reporting: ✓ PREPARED
+  - Archive Status: ✓ READY FOR ARCHIVAL
+
+Downstream Trace (Verbose)
+---------------------------
+Trace ID:               TRACE-DS-PAY-20251118-7456
+Trace Timestamp:        2025-11-18T02:06:57.096899
+
+Downstream Path Analysis:
+  Step 1: KoreNet Vault → KoreNet Settlement Node
+    Status: READY
+    Expected Time: Immediate
+    
+  Step 2: KoreNet Settlement Node → SWIFT Network
+    Status: READY FOR TRANSMISSION
+    Expected Time: < 1 minute
+    
+  Step 3: SWIFT Network → INVESTNL
+    Status: PENDING TRANSMISSION
+    Expected Time: < 5 minutes
+    
+  Step 4: INVESTNL → Account 1091327456
+    Status: PENDING RECEIPT
+    Expected Time: < 10 minutes
+    
+Total Expected Settlement Time: T+0 (< 15 minutes)
+
+Hummingbird Trace (Levels 1-6)
+-------------------------------
+Hummingbird is a behavioral analysis system that monitors transaction patterns.
+
+Level 1 - Transaction Pattern:
+  Pattern Type:         Account Activation Payment
+  Pattern Match:        ✓ NORMAL
+  Behavioral Score:     95/100 (Low Risk)
+
+Level 2 - Entity Behavior:
+  Entity:               Erica Swart
+  Account Age:          New Account
+  Transaction History:  First Transaction
+  Behavioral Score:     90/100 (Normal for new account)
+
+Level 3 - Network Analysis:
+  Network Position:     New Node
+  Connection Strength:  Direct to KoreNet
+  Network Risk:         LOW
+
+Level 4 - Temporal Analysis:
+  Transaction Time:     2025-11-18T02:06:57.096900
+  Time Pattern:         Normal Business Hours
+  Temporal Risk:        LOW
+
+Level 5 - Amount Analysis:
+  Amount:               EUR 100000,00
+  Amount Category:      Test Payment
+  Amount Risk:          LOW
+
+Level 6 - Comprehensive Risk:
+  Overall Risk Score:   92/100 (LOW RISK)
+  Recommendation:       APPROVE
+  Confidence Level:     HIGH
+
+SniffSniff Trace (Levels 1-6)
+------------------------------
+SniffSniff is a deep monitoring system for downstream fund tracking.
+
+Level 1 - Fund Origin:
+  Source Vault:         KORENET-VAULT-001
+  Source Verification:  ✓ VERIFIED
+  Fund Legitimacy:      ✓ CONFIRMED
+
+Level 2 - Fund Path:
+  Path Integrity:       ✓ INTACT
+  Path Security:        ✓ SECURE
+  Path Monitoring:      ✓ ACTIVE
+
+Level 3 - Intermediary Analysis:
+  Intermediaries:       None (Direct settlement)
+  Intermediary Risk:    N/A
+
+Level 4 - Destination Verification:
+  Destination Account:  1091327456
+  Destination Bank:     INVESTNL
+  Destination Status:   ✓ VERIFIED
+
+Level 5 - Fund Tracking:
+  Tracking ID:          defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+  Tracking Status:      ACTIVE
+  Location:             KoreNet Settlement Node
+  Next Hop:             SWIFT Network
+
+Level 6 - End-to-End Monitoring:
+  E2E Tracking:         ✓ ENABLED
+  E2E Reference:        defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+  Monitoring Duration:  72 hours
+  Alert Threshold:      Any deviation from expected path
+
+User/Entity Interaction Log
+----------------------------
+Interaction 1:
+  Timestamp:            2025-11-18T01:51:36.076894
+  Action:               ACCOUNT_CREATED
+  User:                 System
+  Entity:               Erica Swart
+  Details:              Account 1091327456 created
+
+Interaction 2:
+  Timestamp:            2025-11-18T01:51:36.076894
+  Action:               VAULT_PAIRED
+  User:                 System
+  Entity:               Erica Swart
+  Details:              Vault KORE-VLT-01C546AB-1180 paired with account
+
+Interaction 3:
+  Timestamp:            2025-11-18T02:06:57.096902
+  Action:               PAYMENT_INITIATED
+  User:                 System
+  Entity:               Erica Swart
+  Details:              Test payment PAY-20251118-7456 initiated
+
+================================================================================
+SECTION 7: CONFIRMATIONS
+================================================================================
+
+Deposit Slip
+------------
+[Deposit slip would be generated upon successful settlement]
+
+Payment Slip
+------------
+Payment Reference:      PAY-20251118-7456
+Payment Date:           2025-11-18
+Payment Amount:         EUR 100000,00
+
+From:                   KoreNet Settlement Node
+To:                     Erica Swart
+Account:                1091327456
+Bank:                   Investec Bank N.V.
+
+Purpose:                Test Payment - Account Activation
+
+Branded Confirmation Letter
+----------------------------
+[See separate confirmation letter document]
+
+================================================================================
+SECTION 8: ASSURANCE & ANCHORS
+================================================================================
+
+LICK Notarisation
+-----------------
+LICK (Ledger Integrity Check Key) Notarisation provides cryptographic proof
+of transaction authenticity.
+
+LICK ID:                LICK-PAY-20251118-7456
+Notarisation Time:      2025-11-18T02:06:57.096907
+Notary:                 KoreNet LICK Authority
+Signature Algorithm:    Ed25519
+Signature:              [Ed25519 signature would appear here]
+
+Benjii Digital Signature
+-------------------------
+General Benjii provides primary authority digital signature.
+
+Signer:                 General Benjii
+Email:                  settlement.primary@korenet.vip
+Signature Time:         2025-11-18T02:06:57.096908
+Signature Algorithm:    RSA-SHA256
+Signature:              [RSA-SHA256 signature would appear here]
+
+Lloyd's Wrap Reference
+-----------------------
+Lloyd's of London provides insurance wrap for high-value transactions.
+
+Lloyd's Reference:      LLOYDS-PAY-20251118-7456
+Policy Number:          [Would be assigned for insured transactions]
+Coverage Amount:        [Would be specified for insured transactions]
+Status:                 Available upon request
+
+Blockchain/ULL Anchor
+----------------------
+Universal Ledger Layer (ULL) provides blockchain anchoring for immutability.
+
+ULL Anchor ID:          ULL-defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+Blockchain:             KoreChain
+Block Height:           [Would be assigned upon blockchain confirmation]
+Transaction Hash:       645ef0d2b636dcc31a68c9aa381914e40aca0c5005881e564e4dc0e2f27f9a2a
+Anchor Time:            2025-11-18T02:06:57.096911
+Anchor Status:          READY FOR BROADCAST
+
+QR Verification Code
+--------------------
+Scan this QR code to verify transaction authenticity:
+
+QR Data:                korenet://verify/defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+Verification URL:       https://verify.korenet.cloud/defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+
+================================================================================
+DOCUMENT PROTECTION
+================================================================================
+
+This KIP Report Pack is protected against:
+  ✓ Tampering (Cryptographic signatures)
+  ✓ Diversion (Unique UETR tracking)
+  ✓ Trading (Non-transferable transaction reference)
+  ✓ Mirroring (Blockchain anchoring)
+
+All signatures and certificates are verifiable through KoreNet verification
+services at https://verify.korenet.cloud
+
+================================================================================
+END OF KIP TRANSACTION REPORT PACK
+================================================================================
+
+Generated by:           Kore Collective Pty Ltd (2020/118214/07)
+Report Date:            2025-11-18T02:06:57.096912
+Report Version:         1.0
+Document ID:            KIP-PAY-20251118-7456
+
+For questions or verification, contact:
+Email:                  support@korenet.cloud
+Phone:                  +27 11 286 7000 (South Africa)
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+UETR: defda6a8-2e8d-41a7-bc5e-ceb16d8e9ed9
+Transaction Reference: PAY-20251118-7456
+Generated: 2025-11-18T02:06:57.096914
+================================================================================

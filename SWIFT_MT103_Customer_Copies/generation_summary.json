@@ -1,0 +1,338 @@
+{
+  "generated_at": "2026-01-25T04:54:40.111568",
+  "total_transactions": 33,
+  "successful": 33,
+  "failed": 0,
+  "results": [
+    {
+      "entity": "Zelmarie Botha",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Zelmarie_Botha_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Zelmarie_Botha_20260125_045439.pdf",
+      "uetr": "41accfb2-20e1-48d8-bd99-1e8a2690b1a0",
+      "trn": "PAY-20251118-1684",
+      "tracking_code": "V34FGQNB5C1L7F75B4L3",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Kore Collective Pty Ltd",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Kore_Collective_Pty_Ltd_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Kore_Collective_Pty_Ltd_20260125_045439.pdf",
+      "uetr": "0a4b1314-7bdf-407f-ad79-4f3020c557a4",
+      "trn": "PAY-20251118-9940",
+      "tracking_code": "VL4L5CBV8KPL6PCKH1HU",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Kate Lily Maiden",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Kate_Lily_Maiden_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Kate_Lily_Maiden_20260125_045439.pdf",
+      "uetr": "90fa0c23-b1b8-4b39-9b89-c90ba3052dd7",
+      "trn": "PAY-20251118-8133",
+      "tracking_code": "PL9XG6GYAW92V9ZS9BX6",
+      "amount": "EUR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Marjorie Bingham",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Marjorie_Bingham_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Marjorie_Bingham_20260125_045439.pdf",
+      "uetr": "69210e46-b0c8-41ea-884f-73facab778ba",
+      "trn": "PAY-20251118-9716",
+      "tracking_code": "LZ9Z6DCRBIQMU30MPRV8",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Attorneys Trust Account",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Attorneys_Trust_Account_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Attorneys_Trust_Account_20260125_045439.pdf",
+      "uetr": "7b154867-6127-4418-bc03-7a51b19e0554",
+      "trn": "PAY-20251118-0300",
+      "tracking_code": "5FXP7X51BVF0PHQXGPC1",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Luke Anthony Maiden",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Luke_Anthony_Maiden_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Luke_Anthony_Maiden_20260125_045439.pdf",
+      "uetr": "749b2cd1-328b-4544-a2ab-419df32c5849",
+      "trn": "PAY-20251118-8878",
+      "tracking_code": "M7YLIFFG1O1STB5M3D8U",
+      "amount": "EUR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Stephen Senkubuge",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Stephen_Senkubuge_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Stephen_Senkubuge_20260125_045439.pdf",
+      "uetr": "5b86e300-ba04-42bc-b7fb-20df53fe2e60",
+      "trn": "PAY-20251118-2737",
+      "tracking_code": "SKJV8N63TUDCBFL9PKNI",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Promise Ncube",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Promise_Ncube_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Promise_Ncube_20260125_045439.pdf",
+      "uetr": "4bd5bb72-5f79-4e3f-96f5-f6b018a7ed92",
+      "trn": "PAY-20251118-6160",
+      "tracking_code": "TYH5Y2J9IVIWF5VRJGNB",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Lwandisa Princess Majali",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Lwandisa_Princess_Majali_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Lwandisa_Princess_Majali_20260125_045439.pdf",
+      "uetr": "0e7d3b68-b6e1-4141-a774-b4624339c60f",
+      "trn": "PAY-20251118-2799",
+      "tracking_code": "O8BN47FAHQB3EO0U6CC2",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Corne van Tonder",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Corne_van_Tonder_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Corne_van_Tonder_20260125_045439.pdf",
+      "uetr": "156acb8a-4e3f-4c58-a051-1ceeed86d271",
+      "trn": "PAY-20251118-5963",
+      "tracking_code": "5CJT5J2UWJPWBFNSKEA0",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Strategic Five",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Strategic_Five_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Strategic_Five_20260125_045439.pdf",
+      "uetr": "e69214f5-3df9-4ce2-9fa4-034318333329",
+      "trn": "PAY-20251118-3385",
+      "tracking_code": "59T1UJ1EJLRX1XCIUWQM",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Zaheer Sheikh",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Zaheer_Sheikh_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Zaheer_Sheikh_20260125_045439.pdf",
+      "uetr": "555c86bd-ed66-44a8-8531-185307d822f2",
+      "trn": "PAY-20251118-8196",
+      "tracking_code": "RALUB3YHID8XD78RQ5AO",
+      "amount": "GBP 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "David A Ford",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_David_A_Ford_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_David_A_Ford_20260125_045439.pdf",
+      "uetr": "a1892ecf-2221-4402-ab3f-4c5417a31e5b",
+      "trn": "PAY-20251118-0620",
+      "tracking_code": "VZ7Q795RY59K9DE2NDJ8",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Thabiso Mokoena",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Thabiso_Mokoena_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Thabiso_Mokoena_20260125_045439.pdf",
+      "uetr": "49eb9309-2d5f-4794-9f2c-29ea04eaf013",
+      "trn": "PAY-20251118-2300",
+      "tracking_code": "P3D3UV8JN2LPMITISSZ1",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "NOMFC",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_NOMFC_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_NOMFC_20260125_045439.pdf",
+      "uetr": "21b1a987-221a-4120-8758-5acf4a5e2ec1",
+      "trn": "PAY-20251118-7888",
+      "tracking_code": "G49BBA1OW00FQBYF2Z6U",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Cornelius Hlatswayo",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Cornelius_Hlatswayo_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Cornelius_Hlatswayo_20260125_045439.pdf",
+      "uetr": "134350de-c690-4325-8112-32536865abc1",
+      "trn": "PAY-20251118-4873",
+      "tracking_code": "9IDD6HJJVYNOTTX3OTPY",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Ambient",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Ambient_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Ambient_20260125_045439.pdf",
+      "uetr": "4a2bc693-6730-4b98-9b34-f6c1af861bf6",
+      "trn": "PAY-20251118-9834",
+      "tracking_code": "65ADQ7CVTO6U21HKOUCM",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Morrison Connect",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Morrison_Connect_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Morrison_Connect_20260125_045439.pdf",
+      "uetr": "63468a56-fe28-4b4c-945e-384cae2daa47",
+      "trn": "PAY-20251118-6095",
+      "tracking_code": "9AUA37UG17FXVAYQOQJK",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Jonathan Gumbi",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Jonathan_Gumbi_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Jonathan_Gumbi_20260125_045439.pdf",
+      "uetr": "26e46d2a-f8df-43d0-b397-a407d4e3a4f5",
+      "trn": "PAY-20251118-6220",
+      "tracking_code": "D5RQ1GF096T9FQMNQWJJ",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Erica Swart",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Erica_Swart_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Erica_Swart_20260125_045439.pdf",
+      "uetr": "951daa1e-23d1-4e75-8249-d4c149d63345",
+      "trn": "PAY-20251118-7456",
+      "tracking_code": "8NEB3C5SVYDV3IAQJAGT",
+      "amount": "EUR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Christiaan Sklar",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Christiaan_Sklar_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Christiaan_Sklar_20260125_045439.pdf",
+      "uetr": "671ccf47-79c7-45f6-b0fa-023aa3fa92e0",
+      "trn": "PAY-20251118-4939",
+      "tracking_code": "3AZUB1DS9415730FUY1U",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Philip Sklar Snr",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Philip_Sklar_Snr_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Philip_Sklar_Snr_20260125_045439.pdf",
+      "uetr": "32e0e710-6b27-4aa7-a7c1-651eafd30212",
+      "trn": "PAY-20251118-4567",
+      "tracking_code": "OEDNDHFWAFCFI0VMLGEX",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Wyatt Milton",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Wyatt_Milton_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Wyatt_Milton_20260125_045439.pdf",
+      "uetr": "e0776cc8-e4ad-44d4-891b-0a26e0a58967",
+      "trn": "PAY-20251118-2004",
+      "tracking_code": "5MS2RQ9JQYE167U976D2",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Elise Tshilumba",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Elise_Tshilumba_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Elise_Tshilumba_20260125_045439.pdf",
+      "uetr": "2cad0579-793d-4fae-a6eb-978701164582",
+      "trn": "PAY-20251118-8855",
+      "tracking_code": "3NPTHJXBBPVBG24R184R",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Bryan Wayne Maiden",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Bryan_Wayne_Maiden_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Bryan_Wayne_Maiden_20260125_045439.pdf",
+      "uetr": "880461aa-37bd-4597-8091-2924030b4e2e",
+      "trn": "PAY-20251118-8817",
+      "tracking_code": "MGDSCBNYJR01AZDMHK62",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Francis Hendrika van Heerden",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Francis_Hendrika_van_Heerden_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Francis_Hendrika_van_Heerden_20260125_045439.pdf",
+      "uetr": "cfefd26c-055d-45a0-b99f-4d45468a3c05",
+      "trn": "PAY-20251118-3782",
+      "tracking_code": "MBS1O5MCL6BFSK6FHVHH",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Eugene Joubert",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Eugene_Joubert_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Eugene_Joubert_20260125_045439.pdf",
+      "uetr": "06aa5e20-313d-4b1d-807a-ad1fc0b118f1",
+      "trn": "PAY-20251118-5400",
+      "tracking_code": "RNA7LW9CT0OA24LUIM19",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Philip Sklar Jr",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Philip_Sklar_Jr_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Philip_Sklar_Jr_20260125_045439.pdf",
+      "uetr": "bfc18f61-bc3a-41e8-8afd-71cf7d56c4a0",
+      "trn": "PAY-20251118-7792",
+      "tracking_code": "EINPBLU1E1ADAQTWWCAP",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Corne Kotze",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Corne_Kotze_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Corne_Kotze_20260125_045439.pdf",
+      "uetr": "8979ef9f-93b2-4f45-b714-6d536a224f31",
+      "trn": "PAY-20251118-3318",
+      "tracking_code": "F8X1O5HUJKQ08S96BIVF",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Alexander Sklar",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Alexander_Sklar_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Alexander_Sklar_20260125_045439.pdf",
+      "uetr": "c3ccc095-834b-4cb7-8245-aec010581c1f",
+      "trn": "PAY-20251118-8485",
+      "tracking_code": "PZ1N07PT1ET2F5H79SH8",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Philip Smith",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Philip_Smith_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Philip_Smith_20260125_045439.pdf",
+      "uetr": "ee78e99a-e5c9-4016-8de7-11ec9704f94c",
+      "trn": "PAY-20251118-7385",
+      "tracking_code": "GGP8XEPRCOS6P1NSKBY7",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Dr Neo Coangae",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Dr_Neo_Coangae_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Dr_Neo_Coangae_20260125_045439.pdf",
+      "uetr": "ae6d91a7-d0cb-4947-accc-51c21b6ccf96",
+      "trn": "PAY-20251118-9384",
+      "tracking_code": "DIJAJNWK47VUDGF3ZYF7",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    },
+    {
+      "entity": "Jethro Rombwa",
+      "filepath": "/home/ubuntu/repos/KoreNet/SWIFT_MT103_Customer_Copies/SWIFT_MT103_CustomerCopy_Jethro_Rombwa_20260125_045439.pdf",
+      "filename": "SWIFT_MT103_CustomerCopy_Jethro_Rombwa_20260125_045439.pdf",
+      "uetr": "cc2b7c56-2817-4e20-af8b-04c4b19e9f8c",
+      "trn": "PAY-20251118-7156",
+      "tracking_code": "5Q9Q60VBC1WD09MLCS9X",
+      "amount": "ZAR 100000,00",
+      "status": "SUCCESS"
+    }
+  ]
+}

@@ -15,12 +15,12 @@
             <Label Text="From Vault" />
             <Picker ItemsSource="{Binding Vaults}" 
                     ItemDisplayBinding="{Binding Name}"
-                    SelectedItem="{Binding FromVault}" />
+                    SelectedItem="{Binding FromVaultId}" />
 
             <Label Text="To Vault (Optional)" />
             <Picker ItemsSource="{Binding Vaults}" 
                     ItemDisplayBinding="{Binding Name}"
-                    SelectedItem="{Binding ToVault}" />
+                    SelectedItem="{Binding ToVaultId}" />
 
             <Label Text="To Address (Optional)" />
             <Entry Text="{Binding ToAddress}" Placeholder="Enter blockchain address" />

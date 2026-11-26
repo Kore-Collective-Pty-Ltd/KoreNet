@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: mcp-korenet
-          image: "korenetsacr.azurecr.io/mcp/korenet:77.7.8@sha256:fbf4ece459d203249874acd2103533524d6402e81515d82e312bf9c4f1779b98"
+          image: "korenetsacr.azurecr.io/mcp/korenet:77.7.7@sha256:2bf67925eb731ca8366f3b500f058ab4043bae8e5532a972785efa8b43b54fd1"
           imagePullPolicy: Always
 
           ports:

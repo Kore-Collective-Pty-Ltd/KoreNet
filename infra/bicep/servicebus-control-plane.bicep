@@ -58,6 +58,14 @@ var topics = [
   { name: 'sentinel-events',             ttl: decisionLogTtl,  description: 'Sentinel, GBCC, fleet heartbeat, and governance telemetry' }
   { name: 'korenet-graph-events',        ttl: decisionLogTtl,  description: 'Inbound Microsoft Graph Teams and ops mailbox notifications' }
   { name: 'korenet-github-events',       ttl: decisionLogTtl,  description: 'Inbound GitHub webhook deliveries after HMAC verification' }
+  { name: 'korenet-card-applications',  ttl: decisionLogTtl,  description: 'CRM card application lifecycle events' }
+  { name: 'korenet-card-approved',      ttl: decisionLogTtl,  description: 'Approved card application events' }
+  { name: 'korenet-card-issued',        ttl: decisionLogTtl,  description: 'Tokenized card issuance events' }
+  { name: 'korenet-card-activated',     ttl: decisionLogTtl,  description: 'Card activation lifecycle events' }
+  { name: 'korenet-card-transactions',  ttl: decisionLogTtl,  description: 'Card transaction lifecycle events' }
+  { name: 'korenet-card-settlements',   ttl: decisionLogTtl,  description: 'Card settlement lifecycle events' }
+  { name: 'korenet-card-disputes',      ttl: decisionLogTtl,  description: 'Card dispute lifecycle events' }
+  { name: 'korenet-card-errors',        ttl: errorTopicTtl,   description: 'Card issuance and lifecycle error routing' }
 ]
 
 // ── Topic resources ───────────────────────────────────────────

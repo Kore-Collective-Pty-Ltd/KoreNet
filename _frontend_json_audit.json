@@ -2431,7 +2431,7 @@
       "detail": "Error"
     },
     {
-      "host": "mcp-sql.korenet.cloud",
+      "host": "mcp-postgres.korenet.cloud",
       "code": 404,
       "kind": "HTML",
       "detail": "Error"

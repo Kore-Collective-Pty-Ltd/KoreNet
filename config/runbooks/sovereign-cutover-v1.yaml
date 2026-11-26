@@ -69,9 +69,3 @@ signatories:
   - Compliance Authority
 
 scriptPath: Scripts/sovereign_cutover_v1_runbook.py
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

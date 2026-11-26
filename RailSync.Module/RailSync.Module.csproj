@@ -18,10 +18,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3" />
+
+    <PackageReference Include="Npgsql" Version="10.0.0" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
     <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
   </ItemGroup>
@@ -29,7 +31,7 @@
   <ItemGroup>
     <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <ProjectReference Include="../RailSync.Contracts/RailSync.Contracts.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

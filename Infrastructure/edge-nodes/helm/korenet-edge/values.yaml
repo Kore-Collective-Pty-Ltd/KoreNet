@@ -49,6 +49,9 @@ bankServer:
 gateway:
   enabled: true
   replicas: 2
+  # Internal by default. Set to LoadBalancer only in the post-grant phase,
+  # when the bank has granted access and the public surface may go live.
+  serviceType: ClusterIP
   image:
     repository: korenetsacr.azurecr.io/korenet-edge-gateway
     digest: ""
@@ -60,6 +63,30 @@ gateway:
     requests:
       cpu: 50m
       memory: 64Mi
+
+bankAgent:
+  enabled: true
+  replicas: 2
+  image:
+    repository: korenetsacr.azurecr.io/bank-agent-node
+    digest: ""
+    pullPolicy: IfNotPresent
+  ingestorUrl: "http://inward-confirmation-ingestor.default.svc.cluster.local"
+  ingestorSecret: ""
+  ingestorSecretKey: "webhook-secret"
+  serviceBusConnectionSecret: ""
+  serviceBusConnectionSecretKey: "connection-string"
+  serviceBusTopic: "rail-events"
+  universalSettlementUrl: "http://universal-settlement.korenet.svc.cluster.local"
+  pairingManifestSecret: ""
+  pairingManifestSecretKey: "pairing.json"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 96Mi
 
 auth:
   authority: ""

@@ -1,12 +1,12 @@
 # korerecon
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06561 |
+| Module ID | KORE-MOD-06692 |
 | Kind | service-app |
 | Category | reconciliation |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `services/korerecon`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06561` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06692` for the full
 evidence map backing every truth state above.

@@ -8,14 +8,15 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 def onboard_bank_account_owner():
     """
-    Onboard Bryan Maiden as bank account owner for all 4 bank accounts
+    Onboard Bryan Maiden as bank account owner for all 7 bank accounts
     """
     
     onboarding_request = {
         "fullName": "Bryan Maiden",
         "email": "bryan@korecollective.co.za",
         "dateOfBirth": "1975-06-25T00:00:00Z",
-        "bankAccountIds": ["HSBC", "BARCLAYS", "JPMORGAN", "INVESTEC"],
+        "bankAccountIds": ["HSBC", "BARCLAYS", "JPMORGAN", "INVESTEC",
+                           "CAPITEC-BIZ-TREASURY-001", "CAPITEC-BIZ-OPS-001", "CAPITEC-BIZ-OPS-002"],
         "phoneNumber": "+27 11 123 4567",
         "address": "Johannesburg, South Africa"
     }

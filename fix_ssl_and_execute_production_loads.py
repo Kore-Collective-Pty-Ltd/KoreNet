@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Fix SSL certificate issues and execute production card loads with proper authentication
 Uses direct IP access and SSL verification bypass for infrastructure issues

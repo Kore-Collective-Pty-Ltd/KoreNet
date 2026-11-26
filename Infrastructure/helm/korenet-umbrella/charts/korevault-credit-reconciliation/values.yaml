@@ -50,8 +50,8 @@ autoscaling:
   maxReplicas: 20
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-azureSql:
-  enabled: true
+postgresql:
+  enabled: false
 redis:
   enabled: false
 azureServiceBus:
@@ -354,7 +354,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 20
   periodSeconds: 10

@@ -216,30 +216,4 @@ public class SwiftNetController : ControllerBase
         else
             return BadRequest(result);
     }
-
-    /// <summary>
-    /// Transmit a NON-VALUE-BEARING MT199 notice with the caller-supplied body
-    /// (real :20:/:21:/:79:). Used for staged notices such as dissolutions.
-    /// Fail-closed: dedicated SWIFT_NOTICE_OUTBOUND gate + verified timestamped
-    /// LICK authorization + configured channel endpoint; otherwise NOT_SENT /
-    /// REJECTED. Never fabricates a messageId.
-    /// </summary>
-    /// <response code="200">Transmitted (real messageId returned)</response>
-    /// <response code="400">Not sent / rejected / not confirmed (fail-closed)</response>
-    [HttpPost("send-notice")]
-    [AllowAnonymous]
-    [ProducesResponseType(typeof(SwiftNetResponse), 200)]
-    [ProducesResponseType(400)]
-    public async Task<IActionResult> SendNotice([FromBody] SwiftNetNoticeRequest request)
-    {
-        _logger.LogInformation("Received SWIFT notice transmit: ref={Ref} to {Receiver}",
-            request.Reference20, request.ReceiverBic);
-
-        var result = await _swiftNetService.SendNoticeAsync(request);
-
-        if (result.Success)
-            return Ok(result);
-        else
-            return BadRequest(result);
-    }
 }

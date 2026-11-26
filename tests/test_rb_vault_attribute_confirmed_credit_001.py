@@ -2,7 +2,7 @@
 
 This runbook is the only sanctioned way a vault balance becomes non-zero, so the
 tests that matter are the ones proving it refuses. Gates run before any database
-connection, so a case reaching "KORENET_PG_CONNECTION_STRING is required" has
+connection, so a case reaching "KORENET_SQL_CONNECTION_STRING is required" has
 passed validation -- it is not a claim that an attribution succeeded.
 """
 
@@ -17,7 +17,7 @@ ACTION = "ATTRIBUTE_BANK_CONFIRMED_CREDIT_TO_VAULT"
 INTENT = {"runbookId": RB, "requestedAction": ACTION}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "Scripts", "rb_vault_attribute_confirmed_credit_001.py")
-REACHED_DB = "KORENET_PG_CONNECTION_STRING is required"
+REACHED_DB = "KORENET_SQL_CONNECTION_STRING is required"
 
 VALID = {
     "executionIntentObject": INTENT,
@@ -26,7 +26,7 @@ VALID = {
 }
 
 
-def run(params, phrase=PHRASE, runbook_id=RB, pg=""):
+def run(params, phrase=PHRASE, runbook_id=RB, sql=""):
     env = dict(os.environ)
     env.update(
         {
@@ -34,7 +34,7 @@ def run(params, phrase=PHRASE, runbook_id=RB, pg=""):
             "KORENET_CORRELATION_ID": "harness",
             "KORENET_CONFIRMATION_PHRASE": phrase,
             "KORENET_RUNBOOK_PARAMETERS": json.dumps(params),
-            "KORENET_PG_CONNECTION_STRING": pg,
+            "KORENET_SQL_CONNECTION_STRING": sql,
         }
     )
     proc = subprocess.run(
@@ -197,7 +197,7 @@ def test_already_attributed_entry_is_refused():
     """
     source = _source()
     assert (
-        "SELECT vault_id FROM settlement.vault_attributions WHERE statement_entry_id = %s"
+        "SELECT vault_id FROM settlement.vault_attributions WHERE statement_entry_id = ?"
         in source
     )
     assert "if already is not None:" in source

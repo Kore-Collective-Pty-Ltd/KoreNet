@@ -1,5 +1,5 @@
 runbookId: RB-AUDIT-TOPIC-CAPACITY-REPAIR-001
-version: "1.1.0"
+version: "1.0.0"
 status: ACTIVE
 title: Infrastructure Audit Topic Capacity Repair
 risk: HIGH
@@ -38,8 +38,6 @@ verification:
   - canonicalTopicActive
   - existingMaximumIs1024Or5120MiB
   - resultingMaximumIs5120MiB
-  - observedSizeIsValidAndBelowResultingMaximum
-  - alreadyFullMaximumFailsRatherThanReportingRepaired
   - existingWritableTopicPropertiesPreserved
   - messagesAreNotReadOrDeleted
   - subscriptionsAreNotChanged

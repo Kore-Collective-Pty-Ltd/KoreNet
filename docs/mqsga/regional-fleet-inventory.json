@@ -1,0 +1,2313 @@
+{
+  "generatedAt": "2026-10-29T10:13:52.344232+00:00",
+  "pass": 2,
+  "scope": "aks-korenet-banks-* regional bank clusters (non-admin contexts); akskoreneet* already inventoried in pass 1",
+  "regionalClusters": [
+    {
+      "context": "aks-korenet-banks-australiasoutheast",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-anzbau3m",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-ctbaau2s",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-wpacau2s",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 6,
+          "deploymentsDesired": 10,
+          "deploymentsReady": 10,
+          "pods": 16,
+          "podsRunning": 16
+        }
+      ],
+      "services": 6,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-b69b46886-rxbxt",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2607",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 11,
+        "deploymentsDesired": 18,
+        "deploymentsReady": 18,
+        "pods": 25,
+        "podsRunning": 24,
+        "services": 6,
+        "unhealthyPodCount": 1
+      }
+    },
+    {
+      "context": "aks-korenet-banks-canadacentral",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-royccat2",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-tdomcatt",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 6,
+          "deploymentsDesired": 10,
+          "deploymentsReady": 10,
+          "pods": 16,
+          "podsRunning": 16
+        }
+      ],
+      "services": 6,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-b69b46886-t4nn5",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "1776",
+          "age": "6d10h"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 10,
+        "deploymentsDesired": 17,
+        "deploymentsReady": 17,
+        "pods": 24,
+        "podsRunning": 23,
+        "services": 6,
+        "unhealthyPodCount": 1
+      }
+    },
+    {
+      "context": "aks-korenet-banks-eastasia",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-bkchcnbj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-hsbchkhh",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 6,
+          "deploymentsDesired": 10,
+          "deploymentsReady": 10,
+          "pods": 16,
+          "podsRunning": 16
+        }
+      ],
+      "services": 6,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-b69b46886-k79b8",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "384",
+          "age": "33h"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 10,
+        "deploymentsDesired": 17,
+        "deploymentsReady": 17,
+        "pods": 24,
+        "podsRunning": 23,
+        "services": 6,
+        "unhealthyPodCount": 1
+      }
+    },
+    {
+      "context": "aks-korenet-banks-eastus",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-bofaus3n",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-chasus33",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-citius33",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-irvtus3n",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-trusus33",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-wfbius6s",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 6,
+          "deploymentsDesired": 10,
+          "deploymentsReady": 10,
+          "pods": 16,
+          "podsRunning": 16
+        }
+      ],
+      "services": 6,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-b69b46886-7nl9w",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2610",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 14,
+        "deploymentsDesired": 21,
+        "deploymentsReady": 21,
+        "pods": 28,
+        "podsRunning": 27,
+        "services": 6,
+        "unhealthyPodCount": 1
+      }
+    },
+    {
+      "context": "aks-korenet-banks-japanwest",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-botkjpjt",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-mhcbjpjt",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-smbcjpjt",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 6,
+          "deploymentsDesired": 10,
+          "deploymentsReady": 10,
+          "pods": 16,
+          "podsRunning": 16
+        }
+      ],
+      "services": 6,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-b69b46886-rnrcv",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2613",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 11,
+        "deploymentsDesired": 18,
+        "deploymentsReady": 18,
+        "pods": 25,
+        "podsRunning": 24,
+        "services": 6,
+        "unhealthyPodCount": 1
+      }
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-absazajj",
+          "deployments": 4,
+          "deploymentsDesired": 7,
+          "deploymentsReady": 7,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "bank-afrczajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-barcugkx",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-bidbzajj",
+          "deployments": 4,
+          "deploymentsDesired": 7,
+          "deploymentsReady": 7,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "bank-cablzajj",
+          "deployments": 4,
+          "deploymentsDesired": 7,
+          "deploymentsReady": 7,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "bank-cbzazajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-citiugka",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-dfcuugka",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-disczajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-emlmzajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-eqblugka",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-firnzajj",
+          "deployments": 4,
+          "deploymentsDesired": 7,
+          "deploymentsReady": 7,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "bank-gridzajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-ithlzajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-iveszajj",
+          "deployments": 4,
+          "deploymentsDesired": 7,
+          "deploymentsReady": 7,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "bank-lisazajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-nedszajj",
+          "deployments": 4,
+          "deploymentsDesired": 7,
+          "deploymentsReady": 7,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "bank-posczajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-sarbzajp",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-sasfzajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-sbicugkx",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-sbzazajj",
+          "deployments": 4,
+          "deploymentsDesired": 7,
+          "deploymentsReady": 7,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "bank-scblzajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-slibzajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-ubanzajj",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-ugbaugka",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "calico-system",
+          "deployments": 2,
+          "deploymentsDesired": 4,
+          "deploymentsReady": 4,
+          "pods": 48,
+          "podsRunning": 48
+        },
+        {
+          "name": "cert-manager",
+          "deployments": 3,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "default",
+          "deployments": 6,
+          "deploymentsDesired": 8,
+          "deploymentsReady": 8,
+          "pods": 18,
+          "podsRunning": 8
+        },
+        {
+          "name": "gatekeeper-system",
+          "deployments": 2,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "korenet",
+          "deployments": 231,
+          "deploymentsDesired": 479,
+          "deploymentsReady": 402,
+          "pods": 602,
+          "podsRunning": 422
+        },
+        {
+          "name": "kube-system",
+          "deployments": 8,
+          "deploymentsDesired": 15,
+          "deploymentsReady": 15,
+          "pods": 367,
+          "podsRunning": 367
+        },
+        {
+          "name": "tigera-operator",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        }
+      ],
+      "services": 301,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "banking-module-5bd884b97c-pmzbc",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2650",
+          "age": "9d"
+        },
+        {
+          "namespace": "default",
+          "pod": "crm-portal-77d5676b9d-s6dsv",
+          "ready": "0/2",
+          "status": "CrashLoopBackOff",
+          "restarts": "5318",
+          "age": "9d"
+        },
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-86df6b6df8-92hl5",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2646",
+          "age": "9d"
+        },
+        {
+          "namespace": "default",
+          "pod": "korenet-api-5bcdc8c778-kplz2",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2609",
+          "age": "9d"
+        },
+        {
+          "namespace": "default",
+          "pod": "swift-dashboard-8647d665f8-774g5",
+          "ready": "0/2",
+          "status": "CrashLoopBackOff",
+          "restarts": "5311",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-blockchain-bridges-29887810-cgflp",
+          "ready": "0/1",
+          "status": "Error",
+          "restarts": "2",
+          "age": "91s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-genesis-monitor-29887810-7smpn",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "1",
+          "age": "91s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-health-aggregation-29887804-mrzc6",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "5",
+          "age": "7m31s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-military-health-29887810-fzlnr",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "1",
+          "age": "91s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-portal-health-check-29887804-rbfhb",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "5",
+          "age": "7m31s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-priority-integrate-29887810-6rzw6",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "1",
+          "age": "91s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-priority-status-29887804-m8t94",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "5",
+          "age": "6m59s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cqo-unified-status-29887803-rjz8z",
+          "ready": "1/1",
+          "status": "Terminating",
+          "restarts": "6",
+          "age": "7m48s"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "cryptohostservice-module-688455499d-m8ff7",
+          "ready": "0/1",
+          "status": "Error",
+          "restarts": "2652",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "genesis-reconcile-6c5d49cb68-8hjmj",
+          "ready": "0/1",
+          "status": "CreateContainerConfigError",
+          "restarts": "1511",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "globalmesh-dashboard-76f7f759d7-6t9t6",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2633",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "jpm-6cf7d59854-nszlk",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2658",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "jpm-6cf7d59854-qh26k",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2660",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "jpm-6cf7d59854-w8wpd",
+          "ready": "0/1",
+          "status": "Error",
+          "restarts": "2659",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-callback-unifier-78bc997f55-6xrtj",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2647",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-callback-unifier-78bc997f55-cfffz",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2644",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-callback-unifier-78bc997f55-tmnkg",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2658",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-gateway-v2-5d76cb7588-cfqrs",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2648",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-gateway-v2-5d76cb7588-l7tnb",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2650",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-gateway-v2-5d76cb7588-mrbkv",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2651",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-liquidity-turbine-5fd7497668-97twx",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2651",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-liquidity-turbine-5fd7497668-jw8hn",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2646",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-liquidity-turbine-5fd7497668-pvbd5",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2650",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-regulator-hologram-7d6cb9d6d5-77zvz",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2656",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-regulator-hologram-7d6cb9d6d5-rrpjw",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2658",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-regulator-hologram-7d6cb9d6d5-xccpn",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2651",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-visibility-godmode-6f8b76f68c-k2tlf",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2654",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-visibility-godmode-6f8b76f68c-klxdr",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2645",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kore-jpm-visibility-godmode-6f8b76f68c-r5zq5",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2652",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "koreiso20022-848cd9b889-dbx9p",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2651",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-api-d7c48c875-8cxbx",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2286",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-accounts-orchestrator-b96687b9d-7cnxf",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2650",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-atomic-settlement-service-654b8b5976-8mqgs",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2639",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-auth-57b5c94c67-kcpb9",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2646",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-compliance-sa-5656fc8c69-h2xvt",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2629",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-compliance-sa-5656fc8c69-zvs5k",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2625",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-controlcenter-frontend-5cd949db87-6f4l7",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2640",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-crypto-7df4579c9d-lzp4r",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2647",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-cryptohost-687ddf9d68-n4g9n",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2670",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-cryptohostservice-754f77f5ff-pp5zb",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2643",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-dead-man-switch-657d75747c-84r92",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2641",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-dead-man-switch-657d75747c-jnbtl",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2638",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-deployment-orchestrator-6977db6494-bvhzz",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2633",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-financialdataproviders-78cc75bf44-fhzw6",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2649",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-gbcc-transactionflow-68dcbcfcc-cbw8d",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2641",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-jpm-genesis-598ddcc7f5-xnrhc",
+          "ready": "0/1",
+          "status": "ContainerCreating",
+          "restarts": "0",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-koreai-integration-65c8d49d6f-fc8b2",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2642",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-korebridge-76b556c6cb-xz4hz",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2648",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-korechain-listener-6c49f6445d-7xrgw",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2647",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-koremesh-698f9599c5-5ctp9",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2641",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-korenet-api-client-7c95c4c454-2lc77",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2640",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-korenet-msteams-86b9846699-b4phg",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2572",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-korenext-56d8f6c4bf-kt2hz",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2631",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-koreorchestrator-8f9759cbb-hthvp",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2669",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-korevault-ledger-66bc58b4cb-j6d5g",
+          "ready": "0/1",
+          "status": "ContainerCreating",
+          "restarts": "0",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-lick-cd9488777-cnwtp",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2650",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-liquiditycard-5879d9c76-9qjpz",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2641",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-messagingrail-adapters-59f5944768-b2vdf",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2627",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-microsoftfabric-integration-669cb4fbb4-lgv88",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2991",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-one-korenet-55dc956975-s9qlm",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2631",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-paymentdiagnostics-6b59f94fbf-49h94",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2642",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-prometheus-74ffccc5cf-f8wpg",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2650",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-quantumhandshake-597fc9fb57-dqzk8",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2641",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-satellitemesh-5f76c7bf8c-vjrcm",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2638",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-sentinel-forceclear-engine-7b94884bbb-6gzzc",
+          "ready": "0/1",
+          "status": "Error",
+          "restarts": "2633",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-sentinel-forceclear-service-86c8d55756-ks7pj",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2640",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-sentinel-sa-596df87f67-75f45",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2635",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-sentinel-sa-596df87f67-tt9cv",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2625",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-sentinel-worker-846f5d74dd-vsrhj",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2638",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-smartcontracts-7f66564776-nksz2",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2648",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-sovereign-core-78c8d9576c-mfrs2",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2657",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-sovereign-core-78c8d9576c-plwtn",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2654",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-teams-approval-integration-5c47b6d844-wt876",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2640",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-topology-b4768db6c-7vvf9",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2636",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-transaction-gate-cbc7769fc-2dx6t",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2623",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-watchdog-8657fb88b5-bxjs9",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2640",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "korenet-umbrella-workflow-job-66dd6f9cdf-qdvxx",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2649",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "kors-golive-947bffc85-f982b",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2647",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "lickcli-b5589887b-cdslj",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2640",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "licksovereign-79ddbc966d-qkh5t",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2642",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "licksovereign-79ddbc966d-qwj8j",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2645",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "omniview-bfd8bdb65-84qkt",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2645",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "omniview-bfd8bdb65-kc79n",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2656",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "pay-recon-d65bbdbb-m6kgd",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2645",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "pay-recon-d65bbdbb-rbpf2",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2657",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "sentinel-krpt-api-5cf6dc7584-bsc2c",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2639",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "sentinel-krpt-api-5cf6dc7584-xzn5v",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2626",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 300,
+        "deploymentsDesired": 581,
+        "deploymentsReady": 504,
+        "pods": 1110,
+        "podsRunning": 920,
+        "services": 301,
+        "unhealthyPodCount": 92
+      }
+    },
+    {
+      "context": "aks-korenet-banks-southeastasia",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-bnorphmm",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-mbtcphmm",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 6,
+          "deploymentsDesired": 10,
+          "deploymentsReady": 10,
+          "pods": 16,
+          "podsRunning": 16
+        }
+      ],
+      "services": 6,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-b69b46886-88wgt",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2614",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 10,
+        "deploymentsDesired": 17,
+        "deploymentsReady": 17,
+        "pods": 24,
+        "podsRunning": 23,
+        "services": 6,
+        "unhealthyPodCount": 1
+      }
+    },
+    {
+      "context": "aks-korenet-banks-uaenorth",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-ebilaead",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "korenet",
+          "deployments": 2,
+          "deploymentsDesired": 5,
+          "deploymentsReady": 5,
+          "pods": 6,
+          "podsRunning": 5
+        },
+        {
+          "name": "kube-system",
+          "deployments": 6,
+          "deploymentsDesired": 10,
+          "deploymentsReady": 10,
+          "pods": 16,
+          "podsRunning": 16
+        }
+      ],
+      "services": 6,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-b69b46886-thbfr",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2616",
+          "age": "9d"
+        },
+        {
+          "namespace": "korenet",
+          "pod": "bank-node-6748d7468d-v8rsq",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2809",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 10,
+        "deploymentsDesired": 18,
+        "deploymentsReady": 18,
+        "pods": 26,
+        "podsRunning": 24,
+        "services": 6,
+        "unhealthyPodCount": 2
+      }
+    },
+    {
+      "context": "aks-korenet-banks-ukwest",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-barcgb22",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-hbukgb4b",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-loydgb2l",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "calico-system",
+          "deployments": 2,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 4,
+          "podsRunning": 4
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "gatekeeper-system",
+          "deployments": 2,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 8,
+          "deploymentsDesired": 12,
+          "deploymentsReady": 12,
+          "pods": 24,
+          "podsRunning": 24
+        },
+        {
+          "name": "tigera-operator",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        }
+      ],
+      "services": 10,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-7cd97b5857-r7hvx",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2640",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 18,
+        "deploymentsDesired": 26,
+        "deploymentsReady": 26,
+        "pods": 41,
+        "podsRunning": 40,
+        "services": 10,
+        "unhealthyPodCount": 1
+      }
+    },
+    {
+      "context": "aks-korenet-banks-westeurope",
+      "reachable": true,
+      "namespaces": [
+        {
+          "name": "bank-abnanl2a",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-deutdeff",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-ingbnl2a",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-rabonl2u",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-ubswchzh",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "bank-zkbkchzz",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        },
+        {
+          "name": "calico-system",
+          "deployments": 2,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 7,
+          "podsRunning": 7
+        },
+        {
+          "name": "default",
+          "deployments": 1,
+          "deploymentsDesired": 2,
+          "deploymentsReady": 2,
+          "pods": 3,
+          "podsRunning": 2
+        },
+        {
+          "name": "gatekeeper-system",
+          "deployments": 2,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "korenet",
+          "deployments": 1,
+          "deploymentsDesired": 3,
+          "deploymentsReady": 3,
+          "pods": 3,
+          "podsRunning": 3
+        },
+        {
+          "name": "kube-system",
+          "deployments": 8,
+          "deploymentsDesired": 12,
+          "deploymentsReady": 12,
+          "pods": 44,
+          "podsRunning": 44
+        },
+        {
+          "name": "tigera-operator",
+          "deployments": 1,
+          "deploymentsDesired": 1,
+          "deploymentsReady": 1,
+          "pods": 1,
+          "podsRunning": 1
+        }
+      ],
+      "services": 10,
+      "unhealthyPods": [
+        {
+          "namespace": "default",
+          "pod": "inward-confirmation-ingestor-7cd97b5857-h7jkp",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": "2642",
+          "age": "9d"
+        }
+      ],
+      "notes": [],
+      "totals": {
+        "deployments": 21,
+        "deploymentsDesired": 30,
+        "deploymentsReady": 30,
+        "pods": 67,
+        "podsRunning": 66,
+        "services": 10,
+        "unhealthyPodCount": 1
+      }
+    }
+  ],
+  "aksInventory": [
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-bhssd8lw.hcp.australiacentral.azmk8s.io",
+      "location": "australiacentral",
+      "name": "akskoreneet-australiacentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 15
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-623lmj5j.hcp.australiaeast.azmk8s.io",
+      "location": "australiaeast",
+      "name": "akskoreneet-australiaeast",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 45
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-di9172pa.hcp.australiasoutheast.azmk8s.io",
+      "location": "australiasoutheast",
+      "name": "akskoreneet-australiasoutheast",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 6
+    },
+    {
+      "fqdn": "aks-korene-rg-korenet-banks-5ebb02-o38ey8ot.hcp.australiasoutheast.azmk8s.io",
+      "location": "australiasoutheast",
+      "name": "aks-korenet-banks-australiasoutheast",
+      "rg": "rg-korenet-banks-australiasoutheast",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 1
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-pya228qp.hcp.austriaeast.azmk8s.io",
+      "location": "austriaeast",
+      "name": "akskoreneet-austriaeast",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-31dnwi6k.hcp.belgiumcentral.azmk8s.io",
+      "location": "belgiumcentral",
+      "name": "akskoreneet-belgiumcentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-abrvkmdd.hcp.brazilsouth.azmk8s.io",
+      "location": "brazilsouth",
+      "name": "akskoreneet-brazilsouth",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 4
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-4qlr4kbv.hcp.canadacentral.azmk8s.io",
+      "location": "canadacentral",
+      "name": "akskoreneet-canadacentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 13
+    },
+    {
+      "fqdn": "aks-korene-rg-korenet-banks-5ebb02-240iljf0.hcp.canadacentral.azmk8s.io",
+      "location": "canadacentral",
+      "name": "aks-korenet-banks-canadacentral",
+      "rg": "rg-korenet-banks-canadacentral",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 1
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-gaso3q0r.hcp.canadaeast.azmk8s.io",
+      "location": "canadaeast",
+      "name": "akskoreneet-canadaeast",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-ri2tcad6.hcp.centralindia.azmk8s.io",
+      "location": "centralindia",
+      "name": "akskoreneet-centralindia",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.32",
+      "nodeCount": 10
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-5wz9hj9z.hcp.centralus.azmk8s.io",
+      "location": "centralus",
+      "name": "akskoreneet-centralus",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 17
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-05tinhqh.hcp.chilecentral.azmk8s.io",
+      "location": "chilecentral",
+      "name": "akskoreneet-chilecentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 4
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-r0ulgvrm.hcp.denmarkeast.azmk8s.io",
+      "location": "denmarkeast",
+      "name": "akskoreneet-denmarkeast",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 4
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-i1vdgezj.hcp.eastasia.azmk8s.io",
+      "location": "eastasia",
+      "name": "akskoreneet-eastasia",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 9
+    },
+    {
+      "fqdn": "aks-korene-rg-korenet-banks-5ebb02-k39jki3f.hcp.eastasia.azmk8s.io",
+      "location": "eastasia",
+      "name": "aks-korenet-banks-eastasia",
+      "rg": "rg-korenet-banks-eastasia",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 1
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-z4laedmz.hcp.eastus.azmk8s.io",
+      "location": "eastus",
+      "name": "akskoreneet",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.32",
+      "nodeCount": 316
+    },
+    {
+      "fqdn": "akskorenee-korenet-staging-5ebb02-uy40b3n8.hcp.eastus.azmk8s.io",
+      "location": "eastus",
+      "name": "akskoreneetstage",
+      "rg": "korenet-staging",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 2
+    },
+    {
+      "fqdn": "aks-korene-rg-korenet-banks-5ebb02-tzilc2yo.hcp.eastus.azmk8s.io",
+      "location": "eastus",
+      "name": "aks-korenet-banks-eastus",
+      "rg": "rg-korenet-banks-eastus",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 1
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-4hiuqvuh.hcp.eastus2.azmk8s.io",
+      "location": "eastus2",
+      "name": "akskoreneet-eastus2",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 32
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-itz50u3g.hcp.francecentral.azmk8s.io",
+      "location": "francecentral",
+      "name": "akskoreneet-francecentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 6
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-kqk7zw3g.hcp.germanywestcentral.azmk8s.io",
+      "location": "germanywestcentral",
+      "name": "akskoreneet-germanywestcentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 20
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-k9by7c3m.hcp.indiasouthcentral.azmk8s.io",
+      "location": "indiasouthcentral",
+      "name": "akskoreneet-indiasouthcentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 4
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-zd467gc2.hcp.indonesiacentral.azmk8s.io",
+      "location": "indonesiacentral",
+      "name": "akskoreneet-indonesiacentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-6z1ls882.hcp.israelcentral.azmk8s.io",
+      "location": "israelcentral",
+      "name": "akskoreneet-israelcentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 15
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-3ey7ekfd.hcp.italynorth.azmk8s.io",
+      "location": "italynorth",
+      "name": "akskoreneet-italynorth",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 15
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-050r64ho.hcp.japaneast.azmk8s.io",
+      "location": "japaneast",
+      "name": "akskoreneet-japaneast",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 51
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-q7ae8d4m.hcp.japanwest.azmk8s.io",
+      "location": "japanwest",
+      "name": "akskoreneet-japanwest",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 6
+    },
+    {
+      "fqdn": "aks-korene-rg-korenet-banks-5ebb02-wifmbfdg.hcp.japanwest.azmk8s.io",
+      "location": "japanwest",
+      "name": "aks-korenet-banks-japanwest",
+      "rg": "rg-korenet-banks-japanwest",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 1
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-5f3utan3.hcp.koreacentral.azmk8s.io",
+      "location": "koreacentral",
+      "name": "akskoreneet-koreacentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.32",
+      "nodeCount": 10
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-medazxb4.hcp.koreasouth.azmk8s.io",
+      "location": "koreasouth",
+      "name": "akskoreneet-koreasouth",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-pq22c6xn.hcp.malaysiawest.azmk8s.io",
+      "location": "malaysiawest",
+      "name": "akskoreneet-malaysiawest",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-vkd2r8b0.hcp.mexicocentral.azmk8s.io",
+      "location": "mexicocentral",
+      "name": "akskoreneet-mexicocentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-53j1nyz4.hcp.newzealandnorth.azmk8s.io",
+      "location": "newzealandnorth",
+      "name": "akskoreneet-newzealandnorth",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-btt6i2ll.hcp.northcentralus.azmk8s.io",
+      "location": "northcentralus",
+      "name": "akskoreneet-northcentralus",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 32
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-2hwtrefz.hcp.northeurope.azmk8s.io",
+      "location": "northeurope",
+      "name": "akskoreneet-northeurope",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 3
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-085cze3m.hcp.norwayeast.azmk8s.io",
+      "location": "norwayeast",
+      "name": "akskoreneet-norwayeast",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-7rh53mk6.hcp.polandcentral.azmk8s.io",
+      "location": "polandcentral",
+      "name": "akskoreneet-polandcentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "korenet-southafricanorth-rhcl55cp.hcp.southafricanorth.azmk8s.io",
+      "location": "southafricanorth",
+      "name": "aks-korenet-banks-southafricanorth",
+      "rg": "rg-korenet-banks-southafricanorth",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 30
+    },
+    {
+      "fqdn": "akskorenee-rg-korenet-banks-5ebb02-a8v9nlqz.hcp.southafricanorth.azmk8s.io",
+      "location": "southafricanorth",
+      "name": "akskoreneet-san-2",
+      "rg": "rg-korenet-banks-southafricanorth",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 3
+    },
+    {
+      "fqdn": "akskorenee-rg-korenet-banks-5ebb02-s30ehp7b.hcp.southafricanorth.azmk8s.io",
+      "location": "southafricanorth",
+      "name": "akskoreneet-san-3",
+      "rg": "rg-korenet-banks-southafricanorth",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 6
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-qojw3r81.hcp.southcentralus.azmk8s.io",
+      "location": "southcentralus",
+      "name": "akskoreneet-southcentralus",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 24
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-1g5nwwu3.hcp.southindia.azmk8s.io",
+      "location": "southindia",
+      "name": "akskoreneet-southindia",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 10
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-uamyu1wn.hcp.southeastasia.azmk8s.io",
+      "location": "southeastasia",
+      "name": "akskoreneet-southeastasia",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.32",
+      "nodeCount": 7
+    },
+    {
+      "fqdn": "aks-korene-rg-korenet-banks-5ebb02-epiwsrx8.hcp.southeastasia.azmk8s.io",
+      "location": "southeastasia",
+      "name": "aks-korenet-banks-southeastasia",
+      "rg": "rg-korenet-banks-southeastasia",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 1
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-cf18oct1.hcp.spaincentral.azmk8s.io",
+      "location": "spaincentral",
+      "name": "akskoreneet-spaincentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 3
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-9qlkr6ff.hcp.swedencentral.azmk8s.io",
+      "location": "swedencentral",
+      "name": "akskoreneet-swedencentral",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 3
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-7y7jyb1p.hcp.switzerlandnorth.azmk8s.io",
+      "location": "switzerlandnorth",
+      "name": "akskoreneet-switzerlandnorth",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 5
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-wtjz0xs0.hcp.uaenorth.azmk8s.io",
+      "location": "uaenorth",
+      "name": "akskoreneet-uaenorth",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 18
+    },
+    {
+      "fqdn": "aks-korene-rg-korenet-banks-5ebb02-hwkb3xvm.hcp.uaenorth.azmk8s.io",
+      "location": "uaenorth",
+      "name": "aks-korenet-banks-uaenorth",
+      "rg": "rg-korenet-banks-uaenorth",
+      "state": "Running",
+      "version": "1.35",
+      "nodeCount": 1
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-91ipu0nb.hcp.uksouth.azmk8s.io",
+      "location": "uksouth",
+      "name": "akskoreneet-uksouth",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 3
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-sgvxchx7.hcp.ukwest.azmk8s.io",
+      "location": "ukwest",
+      "name": "akskoreneet-ukwest",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33.7",
+      "nodeCount": 6
+    },
+    {
+      "fqdn": "korenet-ukwest-8jjkb2iq.hcp.ukwest.azmk8s.io",
+      "location": "ukwest",
+      "name": "aks-korenet-banks-ukwest",
+      "rg": "rg-korenet-banks-ukwest",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 2
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-qd0xg9sq.hcp.westcentralus.azmk8s.io",
+      "location": "westcentralus",
+      "name": "akskoreneet-westcentralus",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 28
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-t56fpq7e.hcp.westeurope.azmk8s.io",
+      "location": "westeurope",
+      "name": "akskoreneet-westeurope",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.32",
+      "nodeCount": 11
+    },
+    {
+      "fqdn": "korenet-westeurope-0m5ovzr8.hcp.westeurope.azmk8s.io",
+      "location": "westeurope",
+      "name": "aks-korenet-banks-westeurope",
+      "rg": "rg-korenet-banks-westeurope",
+      "state": "Running",
+      "version": "1.34",
+      "nodeCount": 4
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-ideaj93e.hcp.westus.azmk8s.io",
+      "location": "westus",
+      "name": "akskoreneet-westus",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 14
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-lcqy23xx.hcp.westus2.azmk8s.io",
+      "location": "westus2",
+      "name": "akskoreneet-westus2",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.32",
+      "nodeCount": 77
+    },
+    {
+      "fqdn": "akskorenee-korenetprod-5ebb02-0kn6i1v8.hcp.westus3.azmk8s.io",
+      "location": "westus3",
+      "name": "akskoreneet-westus3",
+      "rg": "korenetprod",
+      "state": "Running",
+      "version": "1.33",
+      "nodeCount": 13
+    }
+  ],
+  "summary": {
+    "regionalClustersExpected": 10,
+    "regionalClustersReachable": 10,
+    "regionalClustersUnreachable": 0,
+    "totalDeployments": 415,
+    "totalDeploymentsDesired": 763,
+    "totalDeploymentsReady": 686,
+    "totalPods": 1394,
+    "totalPodsRunning": 1194,
+    "totalUnhealthyPods": 102,
+    "totalServices": 363,
+    "aksEstateClusterCount": 59,
+    "aksEstateRunning": 59,
+    "aksEstateTotalNodes": 963
+  }
+}

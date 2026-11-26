@@ -20,12 +20,12 @@ spec:
           objectName: KORENET-JWT-SECRET
           objectType: secret
           objectAlias: KORENET_JWT_SECRET
-        # Azure SQL (KoreNetProd) consolidated authority — the only mounted
-        # connection secret.
+        # Npgsql `Host=` form. KORENET-POSTGRES-URL is deliberately NOT used: stale
+        # password (28P01) and `Server=` form, which Sentinel escalation rejects.
         - |
-          objectName: korenet-sql-connection-string
+          objectName: FabricDb-ConnectionString
           objectType: secret
-          objectAlias: KORENET_SQL_CONNECTION_STRING
+          objectAlias: POSTGRES_CONNECTION_STRING
         - |
           objectName: AZURE-CLIENT-ID
           objectType: secret
@@ -102,34 +102,26 @@ spec:
       data:
         - objectName: KORENET_JWT_SECRET
           key: KORENET_JWT_SECRET
-    # Azure SQL (KoreNetProd) is the only authority; all keys map to the same
-    # SQL connection string.
+    # Production sets all seven keys to the same connection string; mirrored here.
     - secretName: database-connection
       type: Opaque
       data:
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
-        - objectName: korenet-sql-connection-string
-          key: FabricSqlDb
-        - objectName: korenet-sql-connection-string
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: POSTGRES_CONNECTION_STRING
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: PostgresConnection
+        - objectName: POSTGRES_CONNECTION_STRING
           key: DATABASE_CONNECTION_STRING
-        - objectName: korenet-sql-connection-string
-          key: FABRIC_SQL_CONNECTION_STRING
-        - objectName: korenet-sql-connection-string
-          key: ConnectionStrings__FabricSqlDb
-        - objectName: korenet-sql-connection-string
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: FABRIC_DB_CONNECTION_STRING
+        - objectName: POSTGRES_CONNECTION_STRING
+          key: ConnectionStrings__FabricDb
+        - objectName: POSTGRES_CONNECTION_STRING
           key: ConnectionStrings__KoreNetDb
-        - objectName: korenet-sql-connection-string
+        - objectName: POSTGRES_CONNECTION_STRING
           key: ConnectionStrings__LedgerFinalityDb
-        - objectName: korenet-sql-connection-string
+        - objectName: POSTGRES_CONNECTION_STRING
           key: ConnectionStrings__SentinelDb
-    - secretName: korenet-sql-connection
-      type: Opaque
-      data:
-        - objectName: KORENET_SQL_CONNECTION_STRING
-          key: KORENET_SQL_CONNECTION_STRING
-        - objectName: KORENET_SQL_CONNECTION_STRING
-          key: ConnectionStrings__FabricSqlDb
     - secretName: azure-client-id
       type: Opaque
       data:

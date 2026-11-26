@@ -11,7 +11,7 @@ const document = parseDocument(source, { uniqueKeys: true });
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/);
 const specification = z.object({
   runbookId: z.literal('RB-DEX-LIQUIDITY-SEED-001'),
-  status: z.literal('DRAFT'),
+  status: z.enum(['DRAFT', 'EXECUTED']),
   confirmationPhrase: z.literal('CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-001'),
   contract: z.object({
     movesMoney: z.literal(true),
@@ -45,31 +45,33 @@ test('DEX seed specification preserves textual steps, three pool addresses and e
   expect(parsed.topology.korechain_private_amm.pools['KUSDv2-KSOVv2'])
     .toBe('0x034855030BaB3694d53f828edb5D384990b0E0FC');
   expect(parsed.phases.map(phase => phase.id))
-    .toEqual(['PREFLIGHT', 'SEED_KORECHAIN', 'SEED_ETHEREUM', 'EVIDENCE']);
+    .toEqual(['PREFLIGHT', 'ML_PROVISION', 'SEED', 'EVIDENCE']);
   expect(parsed.phases[0].steps).toContain(
-    'Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price.',
+    'Confirm opening price: kusdAmount : quoteAmount IS the price.',
   );
-  expect(parsed.postConditions).toContain(
-    'Evidence pack: pool creation tx, addLiquidity tx, reserves, price, whitelist state.',
-  );
+  expect(parsed.phases[3].steps).toContain('Record tx hashes, reserves, opening price, LP holder.');
 });
 
 test.each([
   ['missing pool separator', source.replace('KUSDv2-KSOVv2: "', 'KUSDv2-KSOVv2:"')],
   ['unquoted opening-price step', source.replace(
-    '"Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price."',
-    'Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price.',
+    '"Confirm opening price: kusdAmount : quoteAmount IS the price."',
+    'Confirm opening price: kusdAmount : quoteAmount IS the price.',
   )],
 ])('rejects the previous malformed YAML: %s', (_name, malformed) => {
+  expect(malformed).not.toBe(source);
   expect(parseDocument(malformed).errors.length).toBeGreaterThan(0);
 });
 
 test('rejects a mapping accidentally parsed instead of an instruction string', () => {
-  const malformed = source.replace(
-    '"Verify quote-asset backing: ETH locked at EscrowVault (wETH) / Kraken ETH received (WETH) / KoreBTC peg-in evidence (wKBTC)."',
-    'Verify quote-asset backing: ETH locked at EscrowVault (wETH) / Kraken ETH received (WETH) / KoreBTC peg-in evidence (wKBTC).',
-  );
-  const parsed = parseDocument(malformed);
+  const parsed = parseDocument(source);
+  parsed.setIn(['phases', 0, 'steps', 0], { 'Verify quote-asset backing': 'independent evidence required' });
   expect(parsed.errors).toEqual([]);
+  expect(specification.safeParse(parsed.toJS()).success).toBe(false);
+});
+
+test('executed lifecycle metadata never relaxes execution controls', () => {
+  const parsed = parseDocument(source);
+  parsed.setIn(['contract', 'approvalEnvelopeRequired'], false);
   expect(specification.safeParse(parsed.toJS()).success).toBe(false);
 });

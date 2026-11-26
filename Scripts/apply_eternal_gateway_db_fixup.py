@@ -3,12 +3,26 @@
 from __future__ import annotations
 
 import base64
+import re
 import subprocess
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Scripts"))
-from _sql_env import connect, to_pyodbc
+import psycopg2
+
+
+def ado_to_psycopg2(conn_str: str) -> str:
+    parts: dict[str, str] = {}
+    for part in conn_str.split(";"):
+        if "=" not in part:
+            continue
+        k, v = part.split("=", 1)
+        parts[k.strip().lower()] = v.strip()
+    host = parts.get("host") or parts.get("server")
+    db = parts.get("database") or parts.get("initial catalog")
+    user = parts.get("username") or parts.get("user id") or parts.get("uid")
+    password = parts.get("password") or parts.get("pwd")
+    ssl = (parts.get("ssl mode") or parts.get("sslmode") or "require").lower()
+    return f"host={host} dbname={db} user={user} password={password} sslmode={ssl}"
 
 
 def get_conn_str() -> str:
@@ -22,63 +36,59 @@ def get_conn_str() -> str:
 
 
 FIXUP_SQL = """
-IF OBJECT_ID(N'dbo.Treaties', 'U') IS NULL
-CREATE TABLE "Treaties" (
-    "TreatyId" uniqueidentifier NOT NULL,
-    "TreatyName" nvarchar(256) NOT NULL,
-    "ParticipantASovereignId" nvarchar(128) NOT NULL,
-    "ParticipantAJurisdiction" nvarchar(16) NOT NULL,
-    "ParticipantAConstitutionHash" nvarchar(512) NOT NULL,
-    "ParticipantBSovereignId" nvarchar(128) NOT NULL,
-    "ParticipantBJurisdiction" nvarchar(16) NOT NULL,
-    "ParticipantBConstitutionHash" nvarchar(512) NOT NULL,
-    "PermittedScopes" nvarchar(512) NOT NULL,
-    "RatifiedAt" datetimeoffset NOT NULL,
-    "ExpiresAt" datetimeoffset NULL,
-    "WithdrawalNoticeDays" int NOT NULL,
-    "Status" nvarchar(32) NOT NULL,
-    "WithdrawalNoticedAt" datetimeoffset NULL,
-    "WithdrawalReason" nvarchar(1024),
+CREATE TABLE IF NOT EXISTS "Treaties" (
+    "TreatyId" uuid NOT NULL,
+    "TreatyName" character varying(256) NOT NULL,
+    "ParticipantASovereignId" character varying(128) NOT NULL,
+    "ParticipantAJurisdiction" character varying(16) NOT NULL,
+    "ParticipantAConstitutionHash" character varying(512) NOT NULL,
+    "ParticipantBSovereignId" character varying(128) NOT NULL,
+    "ParticipantBJurisdiction" character varying(16) NOT NULL,
+    "ParticipantBConstitutionHash" character varying(512) NOT NULL,
+    "PermittedScopes" character varying(512) NOT NULL,
+    "RatifiedAt" timestamp with time zone NOT NULL,
+    "ExpiresAt" timestamp with time zone,
+    "WithdrawalNoticeDays" integer NOT NULL,
+    "Status" character varying(32) NOT NULL,
+    "WithdrawalNoticedAt" timestamp with time zone,
+    "WithdrawalReason" character varying(1024),
     CONSTRAINT "PK_Treaties" PRIMARY KEY ("TreatyId")
 );
-IF OBJECT_ID(N'dbo.TreatySignatures', 'U') IS NULL
-CREATE TABLE "TreatySignatures" (
-    "SignatureId" uniqueidentifier NOT NULL,
-    "TreatyId" uniqueidentifier NOT NULL,
-    "CustodianId" nvarchar(128) NOT NULL,
-    "Algorithm" nvarchar(32) NOT NULL,
-    "Signature" nvarchar(4096) NOT NULL,
-    "SignedAt" datetimeoffset NOT NULL,
+CREATE TABLE IF NOT EXISTS "TreatySignatures" (
+    "SignatureId" uuid NOT NULL,
+    "TreatyId" uuid NOT NULL,
+    "CustodianId" character varying(128) NOT NULL,
+    "Algorithm" character varying(32) NOT NULL,
+    "Signature" character varying(4096) NOT NULL,
+    "SignedAt" timestamp with time zone NOT NULL,
     CONSTRAINT "PK_TreatySignatures" PRIMARY KEY ("SignatureId"),
     CONSTRAINT "FK_TreatySignatures_Treaties_TreatyId" FOREIGN KEY ("TreatyId") REFERENCES "Treaties" ("TreatyId") ON DELETE CASCADE
 );
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Treaties_ParticipantA_ParticipantB_Status' AND object_id = OBJECT_ID(N'dbo.Treaties'))
-    CREATE INDEX "IX_Treaties_ParticipantA_ParticipantB_Status" ON "Treaties" ("ParticipantASovereignId", "ParticipantBSovereignId", "Status");
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_TreatySignatures_TreatyId' AND object_id = OBJECT_ID(N'dbo.TreatySignatures'))
-    CREATE INDEX "IX_TreatySignatures_TreatyId" ON "TreatySignatures" ("TreatyId");
-IF OBJECT_ID(N'dbo.__EFMigrationsHistory', 'U') IS NULL
-CREATE TABLE "__EFMigrationsHistory" (
-    "MigrationId" nvarchar(150) NOT NULL,
-    "ProductVersion" nvarchar(32) NOT NULL,
+CREATE INDEX IF NOT EXISTS "IX_Treaties_ParticipantASovereignId_ParticipantBSovereignId_St~" ON "Treaties" ("ParticipantASovereignId", "ParticipantBSovereignId", "Status");
+CREATE INDEX IF NOT EXISTS "IX_TreatySignatures_TreatyId" ON "TreatySignatures" ("TreatyId");
+CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+    "MigrationId" character varying(150) NOT NULL,
+    "ProductVersion" character varying(32) NOT NULL,
     CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
 );
-IF NOT EXISTS (SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260526135259_InitialEternalGatewaySchema')
-    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-    VALUES ('20260526135259_InitialEternalGatewaySchema', '10.0.8');
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+SELECT '20260526135259_InitialEternalGatewaySchema', '10.0.8'
+WHERE NOT EXISTS (
+  SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260526135259_InitialEternalGatewaySchema'
+);
 """
 
 
 def main() -> int:
-    conn = connect(to_pyodbc(get_conn_str()), autocommit=True, timeout=15)
+    dsn = ado_to_psycopg2(get_conn_str())
+    conn = psycopg2.connect(dsn)
+    conn.autocommit = True
     cur = conn.cursor()
-    cur.execute("SELECT t.name FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'dbo' ORDER BY 1")
+    cur.execute("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1")
     before = [r[0] for r in cur.fetchall()]
     print("before:", before)
-    import re
-    for batch in re.split(r"(?im)^\s*GO\s*$", FIXUP_SQL):
-        if batch.strip():
-            cur.execute(batch)
-    cur.execute("SELECT t.name FROM sys.tables t JOIN sys.schemas s ON t.schema_id = s.schema_id WHERE s.name = 'dbo' ORDER BY 1")
+    cur.execute(FIXUP_SQL)
+    cur.execute("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1")
     after = [r[0] for r in cur.fetchall()]
     print("after:", after)
     conn.close()

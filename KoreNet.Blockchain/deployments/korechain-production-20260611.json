@@ -122,10 +122,10 @@
   },
   "policyState": {
     "genesisSeedComplete": true,
-    "genesisM0Amount": 1000000,
-    "m1Circulating": 1010000,
-    "m1TotalMinted": 1010000,
-    "m1TotalBurned": 0,
+    "genesisM0Amount": 1000000.0,
+    "m1Circulating": 1010000.0,
+    "m1TotalMinted": 1010000.0,
+    "m1TotalBurned": 0.0,
     "reserveRatioBps": 10000,
     "sovereignReserveAuthority": "OMEGA-ULTRA-APEX-SOVEREIGN",
     "monetaryPolicyMode": "SOVEREIGN-AUTONOMOUS",
@@ -579,8 +579,8 @@
     "policyEngine": {
       "mode": "SOVEREIGN-AUTONOMOUS",
       "reserveRatioBps": 10000,
-      "genesisM0": 1000000,
-      "m1Circulating": 1020000,
+      "genesisM0": 1000000.0,
+      "m1Circulating": 1020000.0,
       "m1MintableHeadroom": "UNLIMITED-SOVEREIGN",
       "monetaryAuthority": "Bryan Wayne Maiden - Sovereign Governor",
       "daoGovernance": "Kore Society Sovereign DAO Cooperative"
@@ -600,8 +600,5 @@
     "lickSignature": "db06b41a3915c7b281021d3e3fd879fbc15f301bfda215030a4d4fe9aea1ef96",
     "certifiedAt": "2026-06-11T01:58:57.462356+00:00",
     "immutable": true
-  },
-  "deploymentScope": "hardhat-local-simulated",
-  "liveOnChain7777": false,
-  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+  }
 }

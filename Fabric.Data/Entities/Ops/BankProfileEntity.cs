@@ -15,153 +15,153 @@ namespace Fabric.Data.Entities.Ops
     public class BankProfileEntity
     {
         [Key]
-        [Column("Id")]
+        [Column("id")]
         public Guid Id { get; set; }
 
         [Required]
-        [Column("BankCode")]
+        [Column("bank_code")]
         [MaxLength(20)]
         public string BankCode { get; set; } = string.Empty;
 
         [Required]
-        [Column("BankName")]
-        [MaxLength(200)]
+        [Column("bank_name")]
+        [MaxLength(255)]
         public string BankName { get; set; } = string.Empty;
 
-        [Column("SwiftBic")]
+        [Column("swift_bic")]
         [MaxLength(11)]
         public string? SwiftBic { get; set; }
 
-        [Column("CountryCode")]
-        [MaxLength(3)]
+        [Column("country_code")]
+        [MaxLength(2)]
         public string? CountryCode { get; set; }
 
         [Required]
-        [Column("FeedType")]
+        [Column("feed_type")]
         [MaxLength(50)]
         public string FeedType { get; set; } = "MT940";
 
-        [Column("FeedSource")]
+        [Column("feed_source")]
         [MaxLength(50)]
         public string? FeedSource { get; set; }
 
-        [Column("FeedEndpoint")]
+        [Column("feed_endpoint")]
         [MaxLength(500)]
         public string? FeedEndpoint { get; set; }
 
-        [Column("FeedCredentialsKeyVaultRef")]
-        [MaxLength(200)]
+        [Column("feed_credentials_key_vault_ref")]
+        [MaxLength(255)]
         public string? FeedCredentialsKeyVaultRef { get; set; }
 
-        [Column("FeedPollingIntervalMinutes")]
+        [Column("feed_polling_interval_minutes")]
         public int FeedPollingIntervalMinutes { get; set; } = 15;
 
-        [Column("FeedTimezone")]
+        [Column("feed_timezone")]
         [MaxLength(50)]
         public string? FeedTimezone { get; set; }
 
         [Required]
-        [Column("SlaProviderAckMinutes")]
+        [Column("sla_provider_ack_minutes")]
         public int SlaProviderAckMinutes { get; set; } = 30;
 
         [Required]
-        [Column("SlaBankCreditMinutes")]
+        [Column("sla_bank_credit_minutes")]
         public int SlaBankCreditMinutes { get; set; } = 240;
 
         [Required]
-        [Column("SlaStatementMinutes")]
+        [Column("sla_statement_minutes")]
         public int SlaStatementMinutes { get; set; } = 1440;
 
         [Required]
-        [Column("SlaResolutionMinutes")]
+        [Column("sla_resolution_minutes")]
         public int SlaResolutionMinutes { get; set; } = 2880;
 
-        [Column("CorrelationOrderJson")]
+        [Column("correlation_order_json")]
         public string? CorrelationOrderJson { get; set; }
 
-        [Column("ParsingRegexJson")]
+        [Column("parsing_regex_json")]
         public string? ParsingRegexJson { get; set; }
 
-        [Column("EscalationMatrixJson")]
+        [Column("escalation_matrix_json")]
         public string? EscalationMatrixJson { get; set; }
 
-        [Column("CircuitBreakerEnabled")]
+        [Column("circuit_breaker_enabled")]
         public bool CircuitBreakerEnabled { get; set; } = true;
 
-        [Column("CircuitBreakerFailureThreshold")]
+        [Column("circuit_breaker_failure_threshold")]
         public int CircuitBreakerFailureThreshold { get; set; } = 5;
 
-        [Column("CircuitBreakerRecoveryTimeoutSeconds")]
+        [Column("circuit_breaker_recovery_timeout_seconds")]
         public int CircuitBreakerRecoveryTimeoutSeconds { get; set; } = 300;
 
-        [Column("CircuitBreakerState")]
+        [Column("circuit_breaker_state")]
         [MaxLength(20)]
         public string? CircuitBreakerState { get; set; }
 
-        [Column("CircuitBreakerLastFailureAt")]
+        [Column("circuit_breaker_last_failure_at")]
         public DateTime? CircuitBreakerLastFailureAt { get; set; }
 
-        [Column("CircuitBreakerFailureCount")]
+        [Column("circuit_breaker_failure_count")]
         public int CircuitBreakerFailureCount { get; set; } = 0;
 
-        [Column("MaxTransactionAmount")]
+        [Column("max_transaction_amount")]
         [Precision(18, 4)]
         public decimal? MaxTransactionAmount { get; set; }
 
-        [Column("DailyLimit")]
+        [Column("daily_limit")]
         [Precision(18, 4)]
         public decimal? DailyLimit { get; set; }
 
-        [Column("SupportedCurrenciesJson")]
+        [Column("supported_currencies_json")]
         public string? SupportedCurrenciesJson { get; set; }
 
-        [Column("NotificationChannelsJson")]
+        [Column("notification_channels_json")]
         public string? NotificationChannelsJson { get; set; }
 
-        [Column("ContactEmail")]
-        [MaxLength(200)]
+        [Column("contact_email")]
+        [MaxLength(255)]
         public string? ContactEmail { get; set; }
 
-        [Column("ContactPhone")]
+        [Column("contact_phone")]
         [MaxLength(50)]
         public string? ContactPhone { get; set; }
 
-        [Column("OperationsHoursJson")]
+        [Column("operations_hours_json")]
         public string? OperationsHoursJson { get; set; }
 
-        [Column("HolidayCalendarJson")]
+        [Column("holiday_calendar_json")]
         public string? HolidayCalendarJson { get; set; }
 
         [Required]
-        [Column("IsActive")]
+        [Column("is_active")]
         public bool IsActive { get; set; } = true;
 
-        [Column("DeactivatedAt")]
+        [Column("deactivated_at")]
         public DateTime? DeactivatedAt { get; set; }
 
-        [Column("DeactivatedReason")]
+        [Column("deactivated_reason")]
         [MaxLength(500)]
         public string? DeactivatedReason { get; set; }
 
-        [Column("MetadataJson")]
+        [Column("metadata_json")]
         public string? MetadataJson { get; set; }
 
         [Required]
-        [Column("CreatedAt")]
+        [Column("created_at")]
         public DateTime CreatedAt { get; set; }
 
-        [Column("CreatedBy")]
+        [Column("created_by")]
         [MaxLength(100)]
         public string? CreatedBy { get; set; }
 
-        [Column("UpdatedAt")]
+        [Column("updated_at")]
         public DateTime? UpdatedAt { get; set; }
 
-        [Column("UpdatedBy")]
+        [Column("updated_by")]
         [MaxLength(100)]
         public string? UpdatedBy { get; set; }
 
-        [Column("RowVersion")]
+        [Column("row_version")]
         [Timestamp]
         public byte[]? RowVersion { get; set; }
     }

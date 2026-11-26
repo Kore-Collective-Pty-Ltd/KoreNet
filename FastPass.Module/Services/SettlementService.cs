@@ -1,6 +1,6 @@
 using Azure.Messaging.ServiceBus;
-using FastPass.Module.Data;
-using FastPass.Module.Models;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
@@ -39,12 +39,12 @@ public sealed class SettlementService : ISettlementService
         [SettlementState.Failed]            = new()
     };
 
-    private readonly FastPassDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ServiceBusSender _sender;
     private readonly ILogger<SettlementService> _logger;
 
     public SettlementService(
-        FastPassDbContext db,
+        FabricDbContext db,
         ServiceBusSender sender,
         ILogger<SettlementService> logger)
     {
@@ -85,8 +85,8 @@ public sealed class SettlementService : ISettlementService
             Detail = $"Instruction received. Rail={settlementRail}"
         };
 
-        _db.Instructions.Add(instruction);
-        _db.TransitLog.Add(envelope);
+        _db.FastPassInstructions.Add(instruction);
+        _db.FastPassTransitLog.Add(envelope);
         await _db.SaveChangesAsync(ct);
 
         _logger.LogInformation(
@@ -99,11 +99,11 @@ public sealed class SettlementService : ISettlementService
     }
 
     public Task<SettlementInstruction?> GetAsync(Guid instructionId, CancellationToken ct) =>
-        _db.Instructions.Include(i => i.TransitLog)
+        _db.FastPassInstructions.Include(i => i.TransitLog)
             .FirstOrDefaultAsync(i => i.InstructionId == instructionId, ct);
 
     public Task<SettlementInstruction?> GetByCorrelationAsync(Guid correlationId, CancellationToken ct) =>
-        _db.Instructions.Include(i => i.TransitLog)
+        _db.FastPassInstructions.Include(i => i.TransitLog)
             .FirstOrDefaultAsync(i => i.CorrelationId == correlationId, ct);
 
     public async Task AdvanceAsync(
@@ -114,7 +114,7 @@ public sealed class SettlementService : ISettlementService
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
         try
         {
-            var instruction = await _db.Instructions.FindAsync([instructionId], ct)
+            var instruction = await _db.FastPassInstructions.FindAsync([instructionId], ct)
                 ?? throw new KeyNotFoundException($"Instruction {instructionId} not found.");
 
             if (instruction.IsFinal)
@@ -142,7 +142,7 @@ public sealed class SettlementService : ISettlementService
             if (toState == SettlementState.Final)
                 instruction.FinalizedAt = DateTimeOffset.UtcNow;
 
-            _db.TransitLog.Add(envelope);
+            _db.FastPassTransitLog.Add(envelope);
             await _db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
 
@@ -167,7 +167,7 @@ public sealed class SettlementService : ISettlementService
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
         try
         {
-            var instruction = await _db.Instructions.FindAsync([instructionId], ct)
+            var instruction = await _db.FastPassInstructions.FindAsync([instructionId], ct)
                 ?? throw new KeyNotFoundException($"Instruction {instructionId} not found.");
 
             if (instruction.IsFinal)
@@ -185,7 +185,7 @@ public sealed class SettlementService : ISettlementService
             instruction.State = SettlementState.Failed;
             instruction.FailureReason = reason;
 
-            _db.TransitLog.Add(envelope);
+            _db.FastPassTransitLog.Add(envelope);
             await _db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
 

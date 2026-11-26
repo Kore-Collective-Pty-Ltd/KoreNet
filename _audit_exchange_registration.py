@@ -2,10 +2,6 @@
 Full audit: are all instruments correctly registered on the exchange
 and properly flagged in crm_instruments?
 """
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
 import asyncio, os
 import asyncpg
 

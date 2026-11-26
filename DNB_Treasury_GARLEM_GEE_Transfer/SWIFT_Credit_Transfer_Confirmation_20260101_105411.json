@@ -1,0 +1,49 @@
+{
+  "confirmation_type": "SWIFT_CREDIT_TRANSFER_CONFIRMATION",
+  "confirmation_id": "CTC-DFE7F993",
+  "uetr": "527cd590-e78e-4a29-8041-8d48da3e86f6",
+  "kore_id": "KORE-TXN-01012601/0D517DCD-DE4E-496A-805F-5F58",
+  "trn": "TRN-DNB-20260101105411",
+  "confirmation_date_time": "2026-01-01T10:54:11.994256+00:00",
+  "status": "CONFIRMED",
+  "originator": {
+    "name": "Kore Collective - DNB Treasury Account",
+    "account": "DNB-TREASURY-001",
+    "bank": "DNB Treasury",
+    "swift_code": "DNBAZAJJ"
+  },
+  "beneficiary": {
+    "name": "GARLEM GEE INVESTMENTS (PTY)LTD",
+    "account": "63161194625",
+    "bank": "First National Bank",
+    "swift_code": "FIRNZAJJ"
+  },
+  "amount": {
+    "currency": "ZAR",
+    "value": 1000000.0,
+    "formatted": "ZAR 1.00 Million"
+  },
+  "value_date": "2026-01-01",
+  "settlement_date": "2026-01-01",
+  "settlement_method": "T+0 IMMEDIATE",
+  "charges": {
+    "charge_bearer": "OUR",
+    "total_charges": 0.0
+  },
+  "remittance_information": {
+    "reference": "Treasury Transfer - GARLEM GEE INVESTMENTS",
+    "kore_id": "KORE-TXN-01012601/0D517DCD-DE4E-496A-805F-5F58"
+  },
+  "acknowledgment": {
+    "ack_requested": true,
+    "ack_received": true,
+    "ack_timestamp": "2026-01-01T10:54:16.994256+00:00",
+    "ack_reference": "ACK-CA9F41FF"
+  },
+  "risk_assessment": {
+    "classification": "domestic",
+    "aml_status": "CLEARED",
+    "sanctions_status": "CLEARED",
+    "kyc_status": "VERIFIED"
+  }
+}

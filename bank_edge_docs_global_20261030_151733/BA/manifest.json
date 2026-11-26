@@ -1,0 +1,34 @@
+{
+  "country": "BA",
+  "total_in_index": 27,
+  "generated": 5,
+  "banks": {
+    "CBBSBA2A": {
+      "bank_name": "Central Bank Of Bosnia And Herzegovina",
+      "swift": "CBBSBA2A",
+      "accounts": 3
+    },
+    "CBBSBA2B": {
+      "bank_name": "Central Bank Of Bosnia And Herzegovina",
+      "swift": "CBBSBA2B",
+      "accounts": 3
+    },
+    "CBBSBA22": {
+      "bank_name": "Central Bank Of Bosnia And Herzegovina",
+      "swift": "CBBSBA22",
+      "accounts": 3
+    },
+    "HAABBA2B": {
+      "bank_name": "Addiko Bank Ad Banja Luka",
+      "swift": "HAABBA2B",
+      "accounts": 3
+    },
+    "HAABBA22": {
+      "bank_name": "Addiko Bank Dd",
+      "swift": "HAABBA22",
+      "accounts": 3
+    }
+  },
+  "zip": "BA_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

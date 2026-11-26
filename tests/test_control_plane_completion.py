@@ -432,7 +432,7 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
         encoding="utf-8"
     )
 
-    assert values["bankingPortal"]["authorizedEmails"] == "@korenet.cloud"
+    assert values["bankingPortal"]["authorizedEmails"] == "@korenet.cloud,@korenet.vip"
     assert "whitelistedIps" not in values["bankingPortal"]
     assert values["bankingPortal"]["canonicalHost"] == "banking.korenet.cloud"
     policy = values["securityPolicy"]
@@ -461,7 +461,7 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
     assert "BANKING-WHITELISTED-IPS" not in secret_provider
     assert "BANKING_WHITELISTED_IPS" not in deployment
     assert "BANKING_WHITELISTED_IPS" not in standalone
-    assert 'value: "@korenet.cloud"' in standalone
+    assert 'value: "@korenet.cloud,@korenet.vip"' in standalone
     assert "{{- if .Values.ingress.enabled -}}" in ingress
     assert 'more_set_input_headers "X-Forwarded-For: $remote_addr";' in ingress
     assert 'more_set_input_headers "X-Real-IP: $remote_addr";' in ingress
@@ -540,7 +540,8 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
     expected = {
         "kcm1-launch": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
         "sentinel-omniview": "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc",
-        "banking": "sha256:11ef59c966c8e120025dd88abe2b6d969fd417605e8f0504bb68c5598210b1df",
+        # Repinned by #8015: the earlier 11ef59c9 digest does not exist in ACR.
+        "banking": "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703",
     }
     for chart, digest in expected.items():
         values = yaml.safe_load(

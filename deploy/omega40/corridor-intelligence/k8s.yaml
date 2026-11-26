@@ -64,7 +64,7 @@ spec:
           objectName: corridor-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega40-corridor-secrets
@@ -76,8 +76,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: corridor-lick-key
           key: COR_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment

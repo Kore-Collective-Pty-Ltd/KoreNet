@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$base = 'https://mcp-sql.korenet.cloud/mcp'
+$base = 'https://mcp-postgres.korenet.cloud/mcp'
 $h = @{ 'Accept' = 'application/json, text/event-stream'; 'Content-Type' = 'application/json' }
 
 function Invoke-PgQuery([string]$sql) {

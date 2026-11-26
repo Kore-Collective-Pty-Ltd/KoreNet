@@ -14,6 +14,8 @@ Work-type handlers (workType -> callable(ctx) -> result dict):
   * sleep        — step-wise sleep with checkpoints; resumes mid-way after
                    restart (the continuity proof handler)
   * echo         — returns the payload verbatim (smoke test)
+  * chip-release-assessment — fenced, MSSQL-checkpointed evidence
+                   completeness assessment (never certifies or deploys)
 
 Handlers are registered in HANDLERS; fleets extend by adding entries — the
 kernel only requires the (ctx) -> dict signature.
@@ -39,6 +41,7 @@ import store as storemod
 from events import EventPublisher
 from kernel import LeaseLost, PrimeKernel
 from registry import MissionRegistry, RegistryError
+from release_assessment import assess_release
 
 import db as dbmod
 import policy
@@ -480,6 +483,7 @@ HANDLERS: Dict[str, Callable[[WorkContext], Dict[str, Any]]] = {
     "discover": h_discover,
     "reconcile": h_reconcile,
     "evaluate": h_evaluate,
+    "chip-release-assessment": assess_release,
 }
 
 

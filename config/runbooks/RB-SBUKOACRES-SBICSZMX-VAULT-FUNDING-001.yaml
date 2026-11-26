@@ -1,0 +1,372 @@
+# Runbook — Fund SBUKOACRES_SBICSZMX_VAULT at Standard Bank Eswatini via real
+# interbank payment, vault credit on bank-issued credit evidence only.
+#
+# Origin: owner instruction 2026-10-26 ("seed it with 500m SZL converted at
+# investec from the master vault at investec", "vault to vault on internal
+# rails", Devin Cloud session 9d9e6274bbab4430a2b9413bda492604 — refused the
+# internal-mint path; this runbook is the governed honest path that session
+# converged on: real payment out of a funded debtor account, vault credited
+# against bank-issued references).
+#
+# Vault profile (merged 2026-10-26, PR #8087):
+#   config/accounts/_bank_accounts_standard-bank-eswatini.yaml
+#   vaultId SBUKOACRES_SBICSZMX_VAULT, status PENDING, openingBalance 0,
+#   entries [], fundingPolicy BANK_REFERENCED_SETTLEMENT_ONLY.
+#
+# This runbook is implemented and registered (2026-10-27) but remains
+# PENDING_IMPLEMENTATION: every precondition below must be evidenced before it
+# can do anything, and the script fails closed on all of them. It exists so
+# funding this vault is a governed gate, not an improvised one.
+
+runbookId: RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001
+version: "0.1.0"
+status: PENDING_IMPLEMENTATION
+risk: CRITICAL
+title: Fund SBUKOACRES vault at Standard Bank Eswatini (SBICSZMX) via settled interbank payment
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  createsNonZeroBalance: bank-evidenced-only   # vault credit is a consequence of bank credit evidence, never a parameter
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  killSwitchClearRequired: true
+  dryRunDefault: true
+  failClosed: true
+  # Hard invariant — the failure mode this runbook exists to prevent.
+  internalMintProhibited: true
+
+scope:
+  # Debtor bound per owner instruction 2026-10-27: the FNB nostro held at
+  # Investec (account 50023258486, sovereign-activated pairing
+  # PAIR-OMG777-INVNOSTRO-58486 — the proven dispatch source used by
+  # RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001). A vault balance is internal
+  # attribution, not funds — statement evidence of the debtor account is still
+  # required before dispatch (FUNDS_EVIDENCED_BY_STATEMENT).
+  # 2026-10-28 owner directive: source is the Standard Bank ZAR treasury
+  # account (SBZAZAJJ). Funding structure: Genesis USD allocation -> FX
+  # conversion to ZAR at the SBSA treasury desk -> intra-group book transfer
+  # SBZA->SBIC; SZL credited at par under CMA.
+  sourceVaultId: STD-TREASURY-ZAR
+  sourcePairingId: PAIR-STD-TREASURY-ZAR
+  sourceTreasuryAccountId: STD-TREASURY-ZAR
+  sourceNostroAccount: STD-TREASURY-ZAR
+  sourceBankBic: SBZAZAJJ
+  sourceKoreId: KORE-STD-TREASURY-ZAR-001
+  fxConversion:
+    required: true
+    stage1: "USD->ZAR at SBSA treasury desk (against Genesis allocation)"
+    stage2: "ZAR->SZL at par via LOCAL_BOOK_TRANSFER (CMA parity)"
+  sourceStatementEvidence: null       # REQUIRED — settlement.inward_statements row or bank statement ref
+  # Owner directive 2026-10-28: use the EXISTING Eswatini treasury vault
+  # (KORE-VLT-4242141C-8008, Standard Bank Eswatini Treasury, SZL) as the
+  # paired vault — no new canonical vault row required; RB-BANK-VAULT-CREATE-001
+  # no longer needed for this account.
+  targetVaultId: KORE-VLT-4242141C-8008
+  beneficiaryId: BEN-SBICSZMX-9110006589602
+  beneficiaryName: "SBUKOACRES PTY LTD"
+  beneficiaryBic: SBICSZMX
+  beneficiaryBank: "Standard Bank Eswatini Limited"
+  beneficiaryBranch: "663164"         # Corporate Place
+  amount: null                        # REQUIRED — per-leg and total, see legs
+  currency: null                      # REQUIRED — ZAR or SZL (par under CMA)
+  reference: SBUKO-FUND
+  purposeCode: null                   # REQUIRED — BoP classification for the cross-border leg
+
+parties:
+  destination:
+    beneficiaryId: BEN-SBICSZMX-9110006589602
+    accountName: "SBUKOACRES PTY LTD"
+    accountNumber: "9110006589602"
+    accountType: "OPERATING"
+    bank: "Standard Bank Eswatini Limited"
+    bic: SBICSZMX
+    branchCode: "663164"
+    country: SZ
+    vaultId: KORE-VLT-4242141C-8008
+    configRef: config/accounts/_bank_accounts_standard-bank-eswatini.yaml
+    # SATISFIED 2026-10-27 — bank-issued account confirmation letter received:
+    # Standard Bank Eswatini (Enterprise Banking, Manzini; Sibongile Ndlovu)
+    # confirms active account 9110006589602 @ SBICSZMX/663164.
+    beneficiaryVerificationRef: deliverables/sbukoacres-evidence/SBUKOACRES_SBICSZMX_account_confirmation_20261027.pdf
+    beneficiaryVerificationSha256: c219fe04acd1c0ab09acdc305efb2cb8d1c05b8d5a60d400b9a166c62ee0142c
+
+# The owner asked for 500m and separately for a 5 x 10m ledger decomposition.
+# Both are expressed the same way here: N legs, each a real payment, each with
+# its own UETR and bank-issued reference. The vault entry per leg keys to that
+# leg's bank reference — one entry per settled leg, never a lump sum minted
+# ahead of evidence.
+legs:
+  pattern: N legs, each independently dispatched and evidenced
+  referenceConvention: SBUKO-FUND-NN      # e.g. SBUKO-FUND-01 .. SBUKO-FUND-05 for the 5 x 10m shape
+  perLegUetrRequired: true
+  perLegBankReferenceRequired: true
+  vaultEntryPerLeg: true
+
+channel:
+  bic: SBICSZMX
+  bankName: "Standard Bank Eswatini Limited"
+  # SZ is a CMA member: ZAR->SZL settles at par through SIRESS (SADC RTGS) from
+  # a ZA debtor, or via SWIFT MT103/pacs.008 from any debtor. Neither a
+  # bank-issued channel nor an SBICSZMX rail exists in the estate today —
+  # deployed Eswatini nodes are CBE and SBS observers (shadow-only) plus the
+  # SDSBSZMB onboarding runbook RB-ONBOARD-SDSBSZMB-001, none of which can
+  # carry a payment instruction to SBICSZMX.
+  # Dispatch only needs a DEBTOR-side channel — the receiving bank just
+  # credits an inbound payment like any wire. With the FNB nostro debtor the
+  # proven path is KORENET_API_NOSTRO_TRANSFER (LICK-signed api.korenet.cloud
+  # nostro-transfer, per RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001); FNB->SBIC is
+  # cross-border (different group), so SIRESS via SAMOS or SWIFT apply
+  # downstream, or a declared portal release.
+  transportCandidates: [LOCAL_BOOK_TRANSFER, KORENET_API_NOSTRO_TRANSFER, SIRESS_SAMOS, SWIFT_FIN, ISO20022_H2H, MANUAL_PORTAL_RELEASE]
+  messageFormat: pacs.008.001.08
+  swiftEquivalent: MT103
+  statusFormat: pacs.002 / MT910 / camt.054
+  submissionRoute: UNDEFINED          # REQUIRED — declared per execution from transportCandidates
+  hostKeyPinRequired: true
+  anonymousAuthPermitted: false
+  overwritePermitted: false
+
+# Every one of these must hold at execution time. Each failure is terminal —
+# none can be waived by a parameter.
+preconditions:
+  - id: DEBTOR_ACCOUNT_DEFINED
+    description: >-
+      The funding account must be identified by the owner and must be a real
+      bank account a bank will debit (e.g. Investec nostro, FNB account).
+      "Master vault at Investec" names a KoreNet-internal balance; this runbook
+      cannot describe a debit it cannot name.
+  - id: FUNDS_EVIDENCED_BY_STATEMENT
+    description: >-
+      A collected bank statement in settlement.inward_statements must show a
+      closing balance on the debtor account at least equal to the total leg
+      amount. A vault balance is internal attribution, not funds. "Verified
+      funds" asserted by the owner are evidence of nothing on the debtor side.
+  - id: DEBTOR_MANDATE_ON_FILE
+    description: >-
+      The debtor account holder must have authorised the debit. Holding a
+      channel credential is not authority to debit.
+  - id: BENEFICIARY_INDEPENDENTLY_VERIFIED
+    description: >-
+      The beneficiary details were captured by the owner personally. They must
+      be corroborated by a bank-issued account confirmation naming SBUKOACRES
+      PTY LTD with account 9110006589602 at SBICSZMX / 663164, an account
+      verification service result, or a nominal test transfer acknowledged by
+      the beneficiary. Owner capture does not clear this gate.
+  - id: KYC_AML_CLEARED
+    description: >-
+      config/accounts/_bank_accounts_standard-bank-eswatini.yaml currently
+      carries kycStatus: PENDING and amlStatus: PENDING on
+      BEN-SBICSZMX-9110006589602. Both must be cleared before dispatch; the
+      vault profile must be advanced from PENDING by a reviewed change, not
+      at run time.
+  - id: TRANSMISSION_PATH_DEFINED
+    description: >-
+      A real DEBTOR-side submission channel must be declared: for the bound
+      FNB nostro debtor the proven route is the KoreNet API nostro-transfer
+      endpoint (LICK-signed; RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001). FNB->SBIC
+      is cross-border, so downstream it rides SIRESS via SAMOS or SWIFT.
+      Alternates: ISO20022_H2H or a declared MANUAL_PORTAL_RELEASE where an
+      operator keys the instruction into the bank's portal. No beneficiary-side
+      (SBICSZMX) endpoint is required for dispatch — the receiving bank
+      credits inbound payments by default.
+  - id: CONFIRMATION_PATH_DEFINED
+    description: >-
+      A path by which receipt, acceptance and credit are confirmed back must
+      be declared before dispatch — bank-issued pacs.002/MT910/camt.054, an
+      SBICSZMX RTN once credentialed (RB-ONBOARD-SBICSZMX-001), or
+      MANUAL_EVIDENCE_UPLOAD: a captured bank statement / credit advice loaded
+      into settlement.inward_statements, which phase=credit then attributes to
+      the vault. The evidence path decides how fast credit is recognised;
+      dispatch without one produces BANK_ACK_MISSING (2026-10-09 precedent).
+  - id: FX_HANDLING_DEFINED
+    description: >-
+      SZL and ZAR are at par under the CMA, so no conversion spread is
+      expected — but the credited currency (SZL on the beneficiary account)
+      and who performs any conversion must be fixed and recorded before
+      dispatch. KoreNet's internal FX surfaces only re-label ledger entries;
+      they are not an FX channel and are explicitly out of scope.
+  - id: UETR_NOT_PREVIOUSLY_SUBMITTED
+    description: >-
+      Each leg's UETR must not already appear in the submission register. A
+      repeated UETR is refused rather than re-sent.
+  - id: NO_INTERNAL_MINT
+    description: >-
+      No step may write a vault balance, deposit entry, CSRB allocation or
+      "verifiable ledger" ahead of bank-issued credit evidence for that leg.
+      The vault's fundingPolicy is BANK_REFERENCED_SETTLEMENT_ONLY and this
+      runbook honours it literally.
+
+parameters:
+  required:
+    - debtorVaultId
+    - debtorAccount
+    - debtorBic
+    - currency
+    - legs                    # array of {amount, uetr, koreId, remittanceInformation}
+    - instructionFingerprint
+    - statementEvidenceSha256
+    - beneficiaryVerificationRef
+    - submissionRoute         # LOCAL_BOOK_TRANSFER | KORENET_API_NOSTRO_TRANSFER | SIRESS_SAMOS | SWIFT_FIN | ISO20022_H2H | MANUAL_PORTAL_RELEASE
+    - fxHandling
+  optional:
+    - execute
+
+guards:
+  requiresExactAmountMatch: true
+  perLegUetrUnique: true
+  zeroAutomaticRetries: true
+  unknownOutcomeIsTerminal: true
+  chargesBearer: OUR
+
+settlementStack:
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # No SBICSZMX bank-agent node, edge or RTN exists in the estate. Until one
+    # is onboarded (the RB-ONBOARD-SDSBSZMB-001 pattern is the precedent) this
+    # block is aspirational and healthRequiredBeforeDispatch cannot be
+    # satisfied — confirmation falls back to the CONFIRMATION_PATH_DEFINED
+    # evidence route above.
+    railTerminationNode: null         # REQUIRED once an SBICSZMX rail exists
+    edgeNode: null
+    namespace: bank-sbicszmx
+    emits: pacs002_mt910_camt054_credit_evidence
+    healthRequiredBeforeDispatch: true
+    currentState: MISSING             # no rail deployed; onboarding precedes production use
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+  governedPosting:
+    # Governed ledger posting path — verified live 2026-11-22 (RTN 202 accepted).
+    # Bank agent nodes and *-ledger-sync-worker pods reconcile and emit
+    # evidence only; they hold READ_LEDGER/READ_BALANCE/RECONCILE/
+    # PUBLISH_LEDGER_EVENT — never REQUEST_POSTING. The gated runbook
+    # executor is the sole posting authority into the primary ledger.
+    executor: runbook-executor            # gated per AGENTS.md
+    autonomousBankPostingWorkers: none    # deliberate trust boundary, by design
+    glPosting: PaymentFinalityService.RecordGLPostingAsync
+    subledgerPosting: PaymentFinalityService.RecordSubledgerPostingAsync
+    postingSentinel: PostingSentinelService
+    rtnProjection: RtnFinalityProjectionService   # -> ledger_finality.transactions state chain
+    rtnCallback:
+      endpoint: POST /api/settlement/callback/rtn
+      auth: bearer-jwt
+      secretRef: bank-ledger-sync-secrets:rtnCallbackToken
+      issuer: korenet.cloud
+      audience: api.korenet.cloud
+      nodeEnv: RTN_CALLBACK_TOKEN         # applied fleet-wide 2026-11-22
+      acceptedClasses: [POSTING_ACCEPTED, EARLY_ACK, CREDIT_EVIDENCE, DEBIT_ADVICE, REJECTION, STATUS_UPDATE]
+      terminalClasses: [CREDIT_EVIDENCE, REJECTION]
+      # Two-ACK contract — authority to release is never proof of credit:
+      ackPostingAccepted: [POSTING_ACCEPTED, EARLY_ACK]   # permits escrow release only
+      ackBeneficiaryCredited: CREDIT_EVIDENCE             # final; closes settlement
+      unmatched: audited-unmatched — recorded, never fabricated into a transfer
+
+ackWorkflow:
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks each leg's UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+vaultCredit:
+  # Leg 2 — the vault-side consequence of a settled leg, not a funding source.
+  table: "config/accounts/_bank_accounts_standard-bank-eswatini.yaml :: vaults[SBUKOACRES_SBICSZMX_VAULT].entries"
+  entryShape:
+    amount: leg.amount
+    currency: leg.currency
+    bankReference: leg.bankReference          # UETR / MT103 / SIRESS ref — mandatory, non-empty
+    uetr: leg.uetr
+    valueDate: bank-issued value date
+    status: SETTLED
+  creditOn: CONFIRMED_BANK_CREDIT only
+  creditNeverOn: [instruction_recorded, posting_accepted_internal, owner_assertion]
+  statusAdvance: >-
+    Vault profile advances PENDING -> ACTIVE only after the first leg's credit
+    evidence is recorded, via a reviewed config change — never self-edited by
+    this runbook.
+
+failureHandling:
+  onTimeoutAfterUpload: REPORT_UNKNOWN_DO_NOT_RESEND
+  onMissingAcknowledgement: REPORT_PENDING
+  onHostKeyMismatch: ABORT_AND_ALERT_SUSPECTED_INTERCEPTION
+  onBeneficiaryVerificationFailure: ABORT_AND_FLAG_DOCUMENT_FOR_REVIEW
+  onNoRealChannel: ABORT — do not degrade to internal ledger writes
+
+implementation:
+  executionPath: python-script-sealed-register-disbursement
+  scriptPath: Scripts/rb_sbukoacres_sbicszmx_vault_funding_001.py
+  writeGate: runbook-executor
+  # Two phases: "record" (canonical_payment INSTRUCTION_RECORDED per leg —
+  # transmits nothing) and "credit" (settlement.vault_attributions per leg,
+  # keyed to inward_statement_entries evidence on 9110006589602, balance
+  # recomputed — the RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001 pattern).
+  phases: [record, credit]
+  executable: true                    # dispatchable; every precondition still fails closed in-script
+  directExecutionSupported: true
+  disabledForExecution: false
+  registrationStatus: REGISTERED
+  registrationRef: docs/runbooks/registration/RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001.registration.json
+  executorRegistry: Tools/runbook-executor/src/index.ts
+
+refuses:
+  - Any parameter naming a vault credit, seed amount or balance to write directly.
+  - Any request to mark a leg CONFIRMED, SETTLED or SPENDABLE without that leg's bank evidence.
+  - "\"Vault to vault on internal rails\" as a substitute for the interbank leg — it moves nothing at a bank."
+  - A CSRB allocation or relabel as the funding source — same unbacked write under a different name.
+  - Pre-authorised manual load forms addressed to the bank for credits with no inbound payment.
+  - Reusing an "INSTRUCTION_RECORDED only" precedent (e.g. RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001) as proof a working rail exists — those recorded instructions, they did not transmit.
+
+evidenceContract:
+  submittedStatusRequires: transport receipt with stable reference (SIRESS/SWIFT ack)
+  debitStatusRequires: debtor bank statement line or debit advice
+  creditStatusRequires: SBICSZMX credit advice (pacs.002/MT910/camt.054) or RTN CREDIT_EVIDENCE
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+evidence:
+  emits:
+    - preparedMessageSha256
+    - uetr                      # per leg
+    - instructionFingerprint
+    - transportReceiptId        # per leg
+    - bankStatusReportReference # per leg
+    - vaultEntryReference       # per leg, only after credit evidence
+  note: >-
+    A transport receipt proves a message was delivered. It is not bank
+    acceptance and it is not beneficiary credit. The vault entry and every
+    downstream "funded/synced" claim exist only when beneficiary-bank
+    evidence says so.
+
+notes: >-
+  Implementation and registration are done (script + executor map +
+  registration envelope). Dispatch needs only a DEBTOR-side channel — the
+  KoreNet API nostro-transfer surface or a declared portal release — so the
+  send leg unblocks the moment a funded debtor account and its route are
+  named. What remains: (1) debtor account named + statement-evidenced,
+  (2) beneficiary bank-issued confirmation + KYC/AML cleared on the profile
+  via reviewed config change, (3) a declared confirmation path —
+  MANUAL_EVIDENCE_UPLOAD of the bank credit advice is sufficient until an
+  SBICSZMX RTN exists (RB-ONBOARD-SBICSZMX-001), (4) canonical vault row via
+  RB-BANK-VAULT-CREATE-001 against the merged declaration
+  config/vaults/standard-bank-eswatini-vault-declaration.yaml. Until those
+  hold the script fails closed on each check.

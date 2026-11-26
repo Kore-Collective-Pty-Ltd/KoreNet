@@ -370,7 +370,7 @@ spec:
     - protocol: TCP
       port: 443
     - protocol: TCP
-      port: 1433  # Azure Database for PostgreSQL (managed)
+      port: 5432  # Azure Database for PostgreSQL (managed)
     - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP
@@ -385,7 +385,7 @@ metadata:
   namespace: kore-security
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=security;Username=security;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=security;Username=security;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret

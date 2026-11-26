@@ -96,7 +96,7 @@ def _connection_string() -> str:
         check=True,
     ).stdout
     raw = base64.b64decode(
-        json.loads(out)["data"]["SQL_CONNECTION_STRING"]
+        json.loads(out)["data"]["POSTGRES_CONNECTION_STRING"]
     ).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", raw, count=1)
 
@@ -111,9 +111,9 @@ JOIN settlement_transactions o
  AND  o.currency       = k.currency
  AND  o.amount         = k.amount
  AND  o.id            <> k.id
- AND  abs(EXTRACT(EPOCH FROM (o.created_at - k.created_at))) <= ?
-WHERE k.payment_id LIKE 'KORE%'
-  AND o.payment_id LIKE 'OB-%'
+ AND  abs(EXTRACT(EPOCH FROM (o.created_at - k.created_at))) <= %s
+WHERE k.payment_id LIKE 'KORE%%'
+  AND o.payment_id LIKE 'OB-%%'
   AND k.account_number IS NOT NULL AND btrim(k.account_number) <> ''
 """
 
@@ -172,7 +172,7 @@ def assert_recordable(cursor, pairs: list[Pair]) -> None:
     ids = [p.duplicate_id for p in pairs] + [p.authoritative_id for p in pairs]
     cursor.execute(
         "SELECT duplicate_id, authoritative_id FROM kore_control.settlement_supersession "
-        "WHERE duplicate_id = ANY(TRY_CONVERT(UNIQUEIDENTIFIER, ?)[]) OR authoritative_id = ANY(TRY_CONVERT(UNIQUEIDENTIFIER, ?)[])",
+        "WHERE duplicate_id = ANY(%s::uuid[]) OR authoritative_id = ANY(%s::uuid[])",
         (ids, ids),
     )
     existing = cursor.fetchall()
@@ -226,7 +226,7 @@ def execute(cursor, pairs: list[Pair]) -> int:
         cursor.execute(
             "INSERT INTO kore_control.settlement_supersession "
             "(duplicate_id, authoritative_id, uetr, currency, amount, reason, recorded_by) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
             (
                 p.duplicate_id,
                 p.authoritative_id,
@@ -246,16 +246,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm", default="")
     args = parser.parse_args(argv)
 
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+    import psycopg
 
     try:
-        with _sql_connect(_connection_string(), connect_timeout=30) as conn:
+        with psycopg.connect(_connection_string(), connect_timeout=30) as conn:
             with conn.cursor() as cursor:
                 pairs, skipped = plan(cursor)
                 report(pairs, skipped)

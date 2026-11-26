@@ -10,9 +10,7 @@ public class DesignTimeAccountsOrchestratorDbContextFactory : IDesignTimeDbConte
     {
         var optionsBuilder = new DbContextOptionsBuilder<AccountsOrchestratorDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("ACCOUNTS_ORCHESTRATOR_DB_CONNECTION")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseKoreDb(connectionString);
         return new AccountsOrchestratorDbContext(optionsBuilder.Options);
     }

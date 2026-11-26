@@ -1,5 +1,3 @@
--- RETIRED (PostgreSQL retirement): credit-line tables now live in KoreNetProd
--- (Azure SQL) via consolidated schema migrations. Provenance only - do not run.
 -- Create credit_lines table in korenet database
 -- Execute with: psql -U korenet -d korenet -f create_credit_line_tables.sql
 CREATE TABLE IF NOT EXISTS credit_lines (

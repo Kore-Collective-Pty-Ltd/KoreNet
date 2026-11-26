@@ -13,7 +13,7 @@ namespace KoreNet.API.Services;
 /// <summary>
 /// BIC Directory Population Service — IHostedService that on startup:
 /// 1. Loads all ~45,000 banks from BicDirectoryRegistry
-/// 2. Persists every bank to Azure SQL bic_directory table with full overlays
+/// 2. Persists every bank to PostgreSQL bic_directory table with full overlays
 /// 3. Calls IGlobalBankDeploymentService.DeployAllBanksAsync() to deploy topology
 /// 4. Persists deployment results to bank_deployments + global_deployment_runs
 /// 5. On topology end-state: activates Afri Commodity Nexus + Satoshi
@@ -68,7 +68,7 @@ public class BicDirectoryPopulationService : IHostedService
 
         try
         {
-            _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory Azure SQL population — PRODUCTION MODE={Production}",
+            _logger.LogCritical("[BIC-POPULATION] Starting BIC Directory PostgreSQL population — PRODUCTION MODE={Production}",
                 productionMode);
 
         using var scope = _serviceProvider.CreateScope();
@@ -106,7 +106,7 @@ public class BicDirectoryPopulationService : IHostedService
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        _logger.LogCritical("[BIC-POPULATION] Persisted {New} new banks ({Existing} already existed) to Azure SQL bic_directory",
+        _logger.LogCritical("[BIC-POPULATION] Persisted {New} new banks ({Existing} already existed) to PostgreSQL bic_directory",
             newEntities.Count, existingIds.Count);
 
         // ═══════════════════════════════════════════════════════════════

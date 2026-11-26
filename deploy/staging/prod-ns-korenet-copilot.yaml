@@ -2141,6 +2141,143 @@ items:
   kind: Deployment
   metadata:
     annotations:
+      deployment.kubernetes.io/revision: "4"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-postgres","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-postgres","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-postgres"}},"template":{"metadata":{"labels":{"app":"mcp-postgres","app.kubernetes.io/name":"mcp-postgres","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"MCP_HTTP_ENABLED","value":"true"}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/postgres:77.7.7@sha256:037a169a859a9d463211f2516f65830766543734748835b7e21b8b26cf3fc81f","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-postgres","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-postgres"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
+    creationTimestamp: "2026-06-25T00:09:06Z"
+    generation: 4
+    labels:
+      app.kubernetes.io/name: mcp-postgres
+      app.kubernetes.io/part-of: korenet-mcp
+      app.kubernetes.io/version: 1.0.0
+    name: mcp-postgres
+    namespace: korenet-copilot
+    resourceVersion: "912726565"
+    uid: 61e6aa9a-30a8-409f-b1c0-ebbb931e1649
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: mcp-postgres
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          kubectl.kubernetes.io/restartedAt: "2026-07-03T04:55:40+02:00"
+        creationTimestamp: null
+        labels:
+          app: mcp-postgres
+          app.kubernetes.io/name: mcp-postgres
+          azure.workload.identity/use: "true"
+      spec:
+        containers:
+        - env:
+          - name: MCP_HTTP_ENABLED
+            value: "true"
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: POSTGRES_CONNECTION_STRING
+                name: mcp-postgres-db
+          envFrom:
+          - configMapRef:
+              name: mcp-common-config
+          image: korenetsacr.azurecr.io/mcp/postgres:77.7.7@sha256:037a169a859a9d463211f2516f65830766543734748835b7e21b8b26cf3fc81f
+          imagePullPolicy: Always
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: health
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: mcp-postgres
+          ports:
+          - containerPort: 8080
+            name: health
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: health
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /tmp
+            name: tmp
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext:
+          fsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        serviceAccount: mcp-korenet-sa
+        serviceAccountName: mcp-korenet-sa
+        terminationGracePeriodSeconds: 30
+        topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app: mcp-postgres
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+        volumes:
+        - emptyDir: {}
+          name: tmp
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-07-03T03:40:46Z"
+      lastUpdateTime: "2026-07-03T03:40:46Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-07-03T03:39:50Z"
+      lastUpdateTime: "2026-07-03T11:53:02Z"
+      message: ReplicaSet "mcp-postgres-8f8b5bbd4" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 4
+    readyReplicas: 2
+    replicas: 2
+    updatedReplicas: 2
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
       deployment.kubernetes.io/revision: "2"
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-redis","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-redis","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-redis"}},"template":{"metadata":{"labels":{"app":"mcp-redis","app.kubernetes.io/name":"mcp-redis","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"MCP_HTTP_ENABLED","value":"true"},{"name":"PNR_PREFLIGHT_TOKEN","valueFrom":{"secretKeyRef":{"key":"SENTINEL_BEARER","name":"pnr-ops-auth"}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/redis:77.7.7@sha256:a01353adec792615fda07b2e2ea4121a0914b92dd4c5ace5c28e52baa17f05fc","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-redis","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-korenet-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-redis"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
@@ -2288,7 +2425,7 @@ items:
     annotations:
       deployment.kubernetes.io/revision: "121"
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-runbook-executor","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-runbook-executor","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-runbook-executor"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"mcp-runbook-executor","app.kubernetes.io/name":"mcp-runbook-executor","azure.workload.identity/use":"true"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"mcp-runbook-executor"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"PNR_PREFLIGHT_TOKEN","valueFrom":{"secretKeyRef":{"key":"JWT_BEARER","name":"pnr-ops-auth"}}},{"name":"JWT_SECRET","valueFrom":{"secretKeyRef":{"key":"jwt-secret","name":"korenet-api-jwt","optional":true}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/runbook-executor@sha256:129a071e48a3230e5878308c7039866889228100791259c0ae90746497515260","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-runbook-executor","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"restartPolicy":"Always","securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-eventbus-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-runbook-executor"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-runbook-executor","app.kubernetes.io/part-of":"korenet-mcp","app.kubernetes.io/version":"1.0.0"},"name":"mcp-runbook-executor","namespace":"korenet-copilot"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"mcp-runbook-executor"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"mcp-runbook-executor","app.kubernetes.io/name":"mcp-runbook-executor","azure.workload.identity/use":"true"}},"spec":{"affinity":{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchLabels":{"app":"mcp-runbook-executor"}},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}},"containers":[{"env":[{"name":"PNR_PREFLIGHT_TOKEN","valueFrom":{"secretKeyRef":{"key":"JWT_BEARER","name":"pnr-ops-auth"}}},{"name":"JWT_SECRET","valueFrom":{"secretKeyRef":{"key":"jwt-secret","name":"korenet-api-jwt","optional":true}}}],"envFrom":[{"configMapRef":{"name":"mcp-common-config"}}],"image":"korenetsacr.azurecr.io/mcp/runbook-executor:77.7.7@sha256:14902ad052c771f9909a608b4eb3e848cd92376cc25b2fa8e41a3cf30e820db3","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"health"},"initialDelaySeconds":15,"periodSeconds":20},"name":"mcp-runbook-executor","ports":[{"containerPort":8080,"name":"health","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/readyz","port":"health"},"initialDelaySeconds":10,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true},"volumeMounts":[{"mountPath":"/tmp","name":"tmp"}]}],"restartPolicy":"Always","securityContext":{"fsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"mcp-eventbus-sa","topologySpreadConstraints":[{"labelSelector":{"matchLabels":{"app":"mcp-runbook-executor"}},"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"DoNotSchedule"}],"volumes":[{"emptyDir":{},"name":"tmp"}]}}}}
     creationTimestamp: "2026-05-09T21:33:58Z"
     generation: 156
     labels:
@@ -2452,7 +2589,7 @@ items:
               optional: true
           - secretRef:
               name: mcp-bus-secrets
-          image: korenetsacr.azurecr.io/mcp/runbook-executor@sha256:129a071e48a3230e5878308c7039866889228100791259c0ae90746497515260
+          image: korenetsacr.azurecr.io/mcp/runbook-executor:77.7.7@sha256:14902ad052c771f9909a608b4eb3e848cd92376cc25b2fa8e41a3cf30e820db3
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 5
@@ -3325,6 +3462,39 @@ items:
       targetPort: health
     selector:
       app: mcp-payments
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"mcp-postgres","app.kubernetes.io/part-of":"korenet-mcp"},"name":"mcp-postgres","namespace":"korenet-copilot"},"spec":{"ports":[{"name":"health","port":8080,"protocol":"TCP","targetPort":"health"}],"selector":{"app":"mcp-postgres"},"type":"ClusterIP"}}
+    creationTimestamp: "2026-06-25T00:09:06Z"
+    labels:
+      app.kubernetes.io/name: mcp-postgres
+      app.kubernetes.io/part-of: korenet-mcp
+    name: mcp-postgres
+    namespace: korenet-copilot
+    resourceVersion: "879035802"
+    uid: 3e7d04ea-7cf4-47ce-929f-75e49c9ebdf5
+  spec:
+    clusterIP: 10.0.165.139
+    clusterIPs:
+    - 10.0.165.139
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: health
+      port: 8080
+      protocol: TCP
+      targetPort: health
+    selector:
+      app: mcp-postgres
     sessionAffinity: None
     type: ClusterIP
   status:
@@ -5231,6 +5401,50 @@ items:
     tls:
     - hosts:
       - mcp-payments.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  status:
+    loadBalancer:
+      ingress:
+      - ip: 172.191.98.135
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/enable-global-auth":"false","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"app.kubernetes.io/name":"mcp-postgres","app.kubernetes.io/part-of":"korenet-mcp"},"name":"mcp-postgres","namespace":"korenet-copilot"},"spec":{"ingressClassName":"nginx","rules":[{"host":"mcp-postgres.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"mcp-postgres","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["mcp-postgres.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+      nginx.ingress.kubernetes.io/affinity: cookie
+      nginx.ingress.kubernetes.io/affinity-mode: persistent
+      nginx.ingress.kubernetes.io/backend-protocol: HTTP
+      nginx.ingress.kubernetes.io/enable-global-auth: "false"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/session-cookie-max-age: "86400"
+      nginx.ingress.kubernetes.io/session-cookie-name: mcp-pg-affinity
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    creationTimestamp: "2026-06-25T00:09:04Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/name: mcp-postgres
+      app.kubernetes.io/part-of: korenet-mcp
+    name: mcp-postgres
+    namespace: korenet-copilot
+    resourceVersion: "912771959"
+    uid: 455e6360-41c5-42c3-9f8b-038c978b02c4
+  spec:
+    ingressClassName: nginx
+    rules:
+    - host: mcp-postgres.korenet.cloud
+      http:
+        paths:
+        - backend:
+            service:
+              name: mcp-postgres
+              port:
+                number: 8080
+          path: /
+          pathType: Prefix
+    tls:
+    - hosts:
+      - mcp-postgres.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   status:
     loadBalancer:

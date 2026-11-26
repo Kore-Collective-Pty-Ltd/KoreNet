@@ -44,11 +44,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: REDIS_CONNECTION_STRING
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:

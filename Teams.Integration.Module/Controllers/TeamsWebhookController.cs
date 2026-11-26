@@ -32,6 +32,7 @@ public class TeamsWebhookController : ControllerBase
     private readonly ICaseStateMachine _stateMachine;
     private readonly ILickSignatureVerifier _lickVerifier;
     private readonly IAgentMemoryStore _memoryStore;
+    private readonly IM365ApprovalService _m365ApprovalService;
 
     public TeamsWebhookController(
         ILogger<TeamsWebhookController> logger,
@@ -46,7 +47,8 @@ public class TeamsWebhookController : ControllerBase
         IAdaptiveCardFactory cardFactory,
         ICaseStateMachine stateMachine,
         ILickSignatureVerifier lickVerifier,
-        IAgentMemoryStore memoryStore)
+        IAgentMemoryStore memoryStore,
+        IM365ApprovalService m365ApprovalService)
     {
         _logger = logger;
         _options = options.Value;
@@ -61,6 +63,7 @@ public class TeamsWebhookController : ControllerBase
         _stateMachine = stateMachine;
         _lickVerifier = lickVerifier;
         _memoryStore = memoryStore;
+        _m365ApprovalService = m365ApprovalService;
     }
 
     /// <summary>
@@ -106,7 +109,7 @@ public class TeamsWebhookController : ControllerBase
             || !activity.TryGetProperty("value", out var value) || value.ValueKind != JsonValueKind.Object
             || !value.TryGetProperty("action", out var action) || action.ValueKind != JsonValueKind.Object
             || !action.TryGetProperty("verb", out var verb) || verb.ValueKind != JsonValueKind.String
-            || !new[] { "approve", "reject" }.Contains(verb.GetString(), StringComparer.OrdinalIgnoreCase))
+            || !new[] { "approve", "reject", "request-changes" }.Contains(verb.GetString(), StringComparer.OrdinalIgnoreCase))
             return Task.FromResult<IActionResult>(BadRequest(new { error = "Only approval invokes are accepted" }));
         if (!action.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object
             || !data.TryGetProperty("actorAadId", out var actorElement) || actorElement.ValueKind != JsonValueKind.String
@@ -525,6 +528,13 @@ public class TeamsWebhookController : ControllerBase
                 && executeType.ValueKind == JsonValueKind.String
                 && executeType.GetString() == "Action.Execute")
             {
+                if (value.TryGetProperty("action", out var m365Action) && m365Action.ValueKind == JsonValueKind.Object
+                    && m365Action.TryGetProperty("data", out var m365Data) && m365Data.ValueKind == JsonValueKind.Object
+                    && m365Data.TryGetProperty("approvalType", out var approvalType)
+                    && approvalType.ValueKind == JsonValueKind.String
+                    && approvalType.GetString() == "m365")
+                    return await HandleM365ApprovalInvokeAsync(m365Action, correlationId);
+
                 if (!executeAction.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object
                     || !executeAction.TryGetProperty("verb", out var verb) || verb.ValueKind != JsonValueKind.String
                     || !new[] { "approve", "reject" }.Contains(verb.GetString(), StringComparer.OrdinalIgnoreCase))
@@ -577,6 +587,74 @@ public class TeamsWebhookController : ControllerBase
         }
 
         return Ok(new { status = "invoke_processed", invokeName, correlationId });
+    }
+
+    /// <summary>
+    /// Handles universal M365 approval card invokes (approve / reject /
+    /// request-changes) bound to the durable m365 approval engine. The caller
+    /// identity was already verified upstream — the bot forwards a delegated
+    /// Entra token and the actor oid was matched in HandleApprovalBridge.
+    /// </summary>
+    private async Task<IActionResult> HandleM365ApprovalInvokeAsync(JsonElement action, Guid correlationId)
+    {
+        static IActionResult Fail(int code, string message) => new OkObjectResult(new
+        {
+            statusCode = code, type = "application/vnd.microsoft.error",
+            value = new { code = "M365Approval", message }
+        });
+
+        if (!action.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object
+            || !action.TryGetProperty("verb", out var verbEl) || verbEl.ValueKind != JsonValueKind.String)
+            return Fail(400, "Invalid approval invoke payload");
+        var verb = verbEl.GetString();
+        var decision = verb switch
+        {
+            "approve" => 1, "reject" => 2, "request-changes" => 3, _ => 0,
+        };
+        if (decision == 0
+            || !data.TryGetProperty("approvalId", out var idEl) || !Guid.TryParse(idEl.GetString(), out var requestId)
+            || !data.TryGetProperty("correlationId", out var corrEl) || !Guid.TryParse(corrEl.GetString(), out var requestCorrelation)
+            || !data.TryGetProperty("cardToken", out var tokenEl) || string.IsNullOrWhiteSpace(tokenEl.GetString()))
+            return Fail(400, "Invalid approval invoke payload");
+
+        var tokenCheck = _cardTokenSigner.VerifyToken(tokenEl.GetString()!, requestId, "m365-decision");
+        if (!tokenCheck.IsValid)
+        {
+            await _auditWriter.WriteRbacActionAsync(User.FindFirst("oid")?.Value ?? "UNAUTHENTICATED",
+                "", "M365_CARD_TOKEN", false, "webhook/invoke", correlationId);
+            return Fail(403, "Card does not match a persisted approval request");
+        }
+        if (requestCorrelation != correlationId && requestCorrelation != Guid.Empty)
+            correlationId = requestCorrelation;
+
+        var actorId = data.TryGetProperty("actorAadId", out var actorEl) && actorEl.ValueKind == JsonValueKind.String
+            ? actorEl.GetString()! : User.FindFirst("oid")?.Value
+                ?? User.FindFirst("http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value ?? "";
+        var actorName = data.TryGetProperty("actorDisplayName", out var nameEl) && nameEl.ValueKind == JsonValueKind.String
+            ? nameEl.GetString()! : User.FindFirst("name")?.Value ?? actorId;
+        var comment = data.TryGetProperty("comment", out var commentEl) && commentEl.ValueKind == JsonValueKind.String
+            ? commentEl.GetString() : null;
+
+        try
+        {
+            var result = await _m365ApprovalService.RecordDecisionAsync(
+                requestId, actorId, actorName, decision, comment, correlationId, HttpContext.RequestAborted);
+            var refreshToken = await _cardTokenSigner.GenerateTokenAsync(requestId, "m365-decision", correlationId);
+            var refreshCard = _cardFactory.CreateM365StatusCard(result.Request, refreshToken);
+            return Ok(new
+            {
+                statusCode = 200, type = "application/vnd.microsoft.card.adaptive",
+                value = JsonSerializer.Deserialize<JsonElement>(refreshCard)
+            });
+        }
+        catch (InvalidOperationException error)
+        {
+            return Fail(409, error.Message);
+        }
+        catch (ArgumentException error)
+        {
+            return Fail(400, error.Message);
+        }
     }
 
     private Task<IActionResult> HandleConversationUpdate(JsonElement activity, Guid correlationId)

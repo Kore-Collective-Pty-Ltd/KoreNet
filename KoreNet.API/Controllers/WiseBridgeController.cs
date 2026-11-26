@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using KoreNet.API.Services.Wise;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -225,8 +226,7 @@ public class WiseBridgeController : ControllerBase
         });
     }
     [HttpGet("metrics")]
-    public IActionResult Metrics() =>
-        Ok(new { service = "WiseBridge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "WiseBridge");
     /// <summary>
     /// LICK authentication — validates LICK HMAC-SHA256 signature from headers X-LICK-SIG + X-LICK-TS
     /// and returns per-variant authentication status for all supported protocol variants.
@@ -302,7 +302,7 @@ public class WiseBridgeController : ControllerBase
             _logger.LogWarning(ex, "UV visibility balance check failed");
         }
 
-        var apoState = balanceSuccess && balance!.Amount > 0 ? "SPENDABLE" : "PENDING";
+        var apoState = WiseFundsVisibility.ApoState(balanceSuccess, balance?.Amount ?? 0m, SettlementFinalityEvidence.None);
 
         await _auditTrail.LogAsync("WiseBridgeUvVisibility", new
         {
@@ -321,6 +321,14 @@ public class WiseBridgeController : ControllerBase
             apoState,
             eurBalance = balance?.Amount ?? 0m,
             pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            finality = new
+            {
+                externalFinalityVerified = false,
+                ledgerPostingVerified = false,
+                reconciliationVariance = (decimal?)null,
+                isFinal = false,
+                basis = "BALANCE_ONLY_IS_NOT_SETTLEMENT_EVIDENCE",
+            },
             traceId,
             service = "WiseBridge",
             timestamp = DateTime.UtcNow

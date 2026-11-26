@@ -105,8 +105,7 @@ guardrails:
     - "Using ASSUMED_FULL_BANK_CREDIT as the basis for visibility"
     - "Forcing a bank to display unsettled funds as available"
 
-# NOTE: Bound executor — fail-gated script implementing the spec's preflight,
-# execute and postflight phases. dryRun defaults TRUE; bank dispatch requires a
-# maker-bound approvalRequestId, and customer-visible is emitted only on
-# independent Standard Bank credit confirmation.
+# NOTE: This is a registered runbook DEFINITION (gated spec). Wiring it to an
+# executable script in the runbook-executor allowlist is a separate, reviewed
+# change and still requires the confirmation phrase + PNR arming to run.
 scriptPath: Scripts/execute_emp001_january_payroll_stdbank_treasury.py

@@ -3,7 +3,7 @@
  * LICK-signed evidence pack for a compliance case and anchors it in the
  * immutable evidence store.
  *
- * Reads are performed ONLY through sql-mcp ({@link McpReadPort}); the
+ * Reads are performed ONLY through postgres-mcp ({@link McpReadPort}); the
  * assembled pack is signed ({@link LickSignerPort}) and appended to the WORM
  * store ({@link ImmutableEvidenceStoreAdapter}) so the pack itself is part of
  * the tamper-evident chain. Emits `evidence.pack.generated` semantics via the

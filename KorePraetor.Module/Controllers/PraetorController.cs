@@ -1,6 +1,5 @@
 using KorePraetor.Module.Models;
 using KorePraetor.Module.Services;
-using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KorePraetor.Module.Controllers;
@@ -23,7 +22,6 @@ public sealed class PraetorController : ControllerBase
     /// POST /praetor/authority/envelope — Validate a LICK-signed authority envelope.
     /// Requires SovereignEnvelope header on financially material callers.
     /// </summary>
-    [RequireWebhookSignature]
     [HttpPost("authority/envelope")]
     [ProducesResponseType(typeof(AuthorityEnvelope), 200)]
     [ProducesResponseType(400)]
@@ -47,7 +45,6 @@ public sealed class PraetorController : ControllerBase
     /// POST /praetor/duress/signal — Signal a duress state transition.
     /// Requires a valid LICK-signed AuthorityEnvelope in the request body.
     /// </summary>
-    [RequireWebhookSignature]
     [HttpPost("duress/signal")]
     [ProducesResponseType(typeof(PraetorStatus), 200)]
     [ProducesResponseType(400)]

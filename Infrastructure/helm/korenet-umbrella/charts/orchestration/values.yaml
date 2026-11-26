@@ -80,7 +80,7 @@ env:
   - name: AZURE_SERVICEBUS_NAMESPACE
     value: korenet-servicebus
   - name: REDIS_HOST
-    value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    value: korenet-redis.redis.cache.windows.net
   - name: REDIS_PORT
     value: '6380'
   - name: REDIS_SSL

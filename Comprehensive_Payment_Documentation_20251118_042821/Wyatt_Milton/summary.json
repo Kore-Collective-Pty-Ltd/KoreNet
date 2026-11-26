@@ -1,0 +1,16 @@
+{
+  "entity": "Wyatt Milton",
+  "account_number": "1014032004",
+  "region": "ZA",
+  "uetr": "7b038b2f-a822-4f08-b328-d74db8973f66",
+  "trn": "PAY-20251118-2004",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:28:21.083897"
+}

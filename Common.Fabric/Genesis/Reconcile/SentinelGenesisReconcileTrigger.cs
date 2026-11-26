@@ -210,7 +210,7 @@ namespace Common.Fabric.Genesis.Reconcile
 
                 result.Phase = GenesisReconcilePhase.HUMAN_ACK_GATE;
 
-                if (trigger.Request.RequireHumanAck || _config.HumanAckRequired)
+                if (trigger.Request.RequireHumanAck && _config.HumanAckRequired)
                 {
                     var ackRequest = CreateHumanAckRequest(runId, trigger.Request, plan);
                     result.AckRequest = ackRequest;

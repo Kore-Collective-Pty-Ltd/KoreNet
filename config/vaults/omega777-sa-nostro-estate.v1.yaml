@@ -36,8 +36,8 @@ memberVaults:
   - vaultId: OMEGA777-NOSTRO-NEDSZAJJ-ZAR     # Nedbank
   - vaultId: OMEGA777-NOSTRO-ITHLZAJJ-ZAR     # Ithala
   - vaultId: OMEGA777-NOSTRO-AFRCZAJJ-ZAR     # African Bank
-  - vaultId: OMEGA777-NOSTRO-TYMEZAJJ-ZAR     # TymeBank
-  - vaultId: OMEGA777-NOSTRO-ZERBZAJJ-ZAR     # Bank Zero
+  - vaultId: OMEGA777-NOSTRO-CBZAZAJJ-ZAR     # TymeBank
+  - vaultId: OMEGA777-NOSTRO-ZERMZAJJ-ZAR     # Bank Zero
   - vaultId: OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR # Investec own-book
 
 sarbOnboarding:

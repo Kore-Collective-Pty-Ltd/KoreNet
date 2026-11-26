@@ -9,6 +9,7 @@ public class DbMonitoringService : IMonitoringService
     private readonly ILogger<DbMonitoringService> _logger;
     private readonly HttpClient _httpClient;
     private readonly WatchdogDbContext _dbContext;
+    private readonly SemaphoreSlim _dbLock = new(1, 1);
 
     private readonly List<MonitoredService> _services = new()
     {
@@ -17,7 +18,7 @@ public class DbMonitoringService : IMonitoringService
         new() { Id = "koreid", Name = "KoreID Service", Endpoint = "https://koreid.korenet.cloud/health", Priority = "HIGH" },
         new() { Id = "korepulse", Name = "KorePulse", Endpoint = "https://korepulse.korenet.cloud/health", Priority = "HIGH" },
         new() { Id = "koresettlement", Name = "KoreSettlement", Endpoint = "https://koresettlement.korenet.cloud/health", Priority = "HIGH" },
-        new() { Id = "quantum-handshake", Name = "Quantum Handshake", Endpoint = "https://quantum.korenet.cloud/health", Priority = "MEDIUM" },
+        new() { Id = "quantum-handshake", Name = "Quantum Handshake", Endpoint = "https://quantum-handshake.korenet.cloud/health", Priority = "MEDIUM" },
         new() { Id = "hummingbird", Name = "Hummingbird Tracing", Endpoint = "https://hummingbird.korenet.cloud/health", Priority = "MEDIUM" }
     };
 
@@ -48,6 +49,7 @@ public class DbMonitoringService : IMonitoringService
             Services = serviceStatuses
         };
 
+        await _dbLock.WaitAsync();
         try
         {
             var snapshot = new SystemHealthSnapshotEntity
@@ -67,6 +69,10 @@ public class DbMonitoringService : IMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to save system health snapshot to database");
+        }
+        finally
+        {
+            _dbLock.Release();
         }
 
         return report;
@@ -157,6 +163,7 @@ public class DbMonitoringService : IMonitoringService
 
     private async Task UpdateMetricsAsync(MonitoredService service, long responseTime, string status, string message)
     {
+        await _dbLock.WaitAsync();
         try
         {
             var metrics = await _dbContext.ServiceMetrics
@@ -207,6 +214,10 @@ public class DbMonitoringService : IMonitoringService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to update metrics for service {ServiceId}", service.Id);
+        }
+        finally
+        {
+            _dbLock.Release();
         }
     }
 }

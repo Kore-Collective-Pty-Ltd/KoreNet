@@ -1,0 +1,12 @@
+{
+  "contractAddress": "0xcAf8e12B80dB7aD67B9fc1047b7C45CE607E66a9",
+  "deployerAddress": "0xF9281C6c66E777b312b33b68f7daf8EeffaE656C",
+  "networkChainId": 7777,
+  "networkName": "korechain",
+  "blockNumber": 131,
+  "transactionHash": "0xbdb6b277986da59f27cde0d57b0ee36b08b9221dff84adf90a03d7275246f2e8",
+  "deployedAt": "2026-10-31T03:20:00.000Z",
+  "gasUsed": "0",
+  "firstAnchorTx": "0x33a966860fa54fa53c8d541260ab53b4b462da1f09a777af6df737d18c3b8fb8",
+  "firstAnchorBlock": 133
+}

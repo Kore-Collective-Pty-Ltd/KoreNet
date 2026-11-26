@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/part-of: korenet
     korenet.cloud/access: m365-required
   annotations:
-    korenet.cloud/deploy-state: "pending-onboarding"
+    korenet.cloud/pending-deployment: "true"
     korenet.cloud/canonical-host: korenet.cloud
     korenet.cloud/m365-required: "true"
     korenet.cloud/zero-trust: "enabled"

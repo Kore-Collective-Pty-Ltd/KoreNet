@@ -223,36 +223,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: KORENET_ADMIN_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: KORENET_ADMIN_PASSWORD
-  - name: KORENET_SIGNING_KEY
-    valueFrom:
-      secretKeyRef:
-        name: kore-security-secrets
-        key: ENCRYPTION_KEY
-  - name: REDIS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
 secretProvider:
   enabled: true
   keyVaultName: koreconfigsa
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-  objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n\
+  objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n\
     \  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n\
     \  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 probes:

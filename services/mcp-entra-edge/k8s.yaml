@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-entra-edge
+  namespace: korenet-copilot
+  labels: { app: mcp-entra-edge, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-entra-edge } }
+  template:
+    metadata:
+      labels: { app: mcp-entra-edge, azure.workload.identity/use: "true" }
+    spec:
+      containers:
+        - name: mcp-entra-edge
+          image: korenetsacr.azurecr.io/mcp/entra-edge:0.3.0
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: ENTRA_TENANT_ID, value: "c44685be-fd01-4433-a3b6-c46d3e11b82c" }
+            - { name: ENTRA_CLIENT_ID, value: "40509499-c09d-481f-ba4b-8e514efcad0f" }
+            - name: MCP_UPSTREAM
+              value: "https://mcp-sovereign.korenet.cloud/mcp"
+            - name: MCP_UPSTREAM_TOKEN
+              valueFrom:
+                secretKeyRef: { name: mcp-sovereign-gateway-secrets, key: sovereign-mcp-auth-token }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-entra-edge
+  namespace: korenet-copilot
+spec:
+  selector: { app: mcp-entra-edge }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-entra-edge
+  namespace: korenet-copilot
+  annotations:
+    korenet.cloud/integration-boundary: chatgpt-mcp-plugin
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-sovereign-entra.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-sovereign-entra.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: mcp-entra-edge, port: { number: 80 } }

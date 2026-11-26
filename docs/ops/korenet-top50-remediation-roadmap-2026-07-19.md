@@ -56,7 +56,7 @@
 | # | Area | Finding | Evidence source | Remediation |
 |---|---|---|---|---|
 | 31 | MCP | Watchdog autoheal + registry drift | `mcp-watchdog-autoheal.md`, `mcp-watchdog-registry.md` | Reconcile registry with live servers; verify autoheal triggers |
-| 32 | MCP | "cancelled" error surfacing — verify whole fleet after golive fix | `mcp-error-handling-inventory.md`, `sql-mcp-cancelled-fix.md` (golive fixed this session) | Confirm all servers return `createToolFailureResult`; add a CI lint against bare `throw` in tool catch |
+| 32 | MCP | "cancelled" error surfacing — verify whole fleet after golive fix | `mcp-error-handling-inventory.md`, `postgres-mcp-cancelled-fix.md` (golive fixed this session) | Confirm all servers return `createToolFailureResult`; add a CI lint against bare `throw` in tool catch |
 | 33 | Fleet | Agent SSO repair | `fleet-agent-sso-repair.md` | Complete SSO wiring for the fleet agents |
 | 34 | Fleet | Bot appId reconciliation | `fleet-bot-appid-reconciliation.md` | Reconcile manifest appIds with Entra registrations |
 | 35 | Graph | App-only token for fleet install | `graph-app-only-token-for-fleet-install.md` | Wire app-only token path; verify catalog install |

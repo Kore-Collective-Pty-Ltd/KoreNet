@@ -20,7 +20,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import sql from 'mssql';
+import { Pool } from 'pg';
+import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -34,6 +35,14 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PRESENCE_EVENT_TOPIC = process.env['PRESENCE_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
+const PG_CONNECTION_STRING = process.env['PRESENCE_PG_CONNECTION_STRING'] ?? process.env['POSTGRES_CONNECTION_STRING'] ?? process.env['PG_CONNECTION_STRING'] ?? process.env['DATABASE_URL'];
+const PG_HOST = process.env['PGHOST'];
+const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
+const PG_DATABASE = process.env['PGDATABASE'];
+const PG_USER = process.env['PGUSER'];
+const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
+const STATEMENT_TIMEOUT_MS = parseInt(process.env['PRESENCE_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
+const POOL_MAX = parseInt(process.env['PRESENCE_POOL_MAX'] ?? '5', 10);
 const SCHEMA = process.env['PRESENCE_SCHEMA'] ?? 'presence_mesh';
 const STALE_SECONDS = parseInt(process.env['PRESENCE_STALE_SECONDS'] ?? '90', 10);
 const HARD_MAX_ROWS = 2000;
@@ -45,25 +54,11 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
 }
 
-const ERROR_PUBLISH_MIN_INTERVAL_MS = parseInt(process.env['PRESENCE_ERROR_PUBLISH_MIN_INTERVAL_MS'] ?? '60000', 10);
-const lastErrorPublishAt = new Map<string, number>();
-const suppressedErrorCounts = new Map<string, number>();
-
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
   log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
   if (!serviceBusClient) return;
-  const now = Date.now();
-  if (now - (lastErrorPublishAt.get(errorCode) ?? 0) < ERROR_PUBLISH_MIN_INTERVAL_MS) {
-    const suppressed = (suppressedErrorCounts.get(errorCode) ?? 0) + 1;
-    suppressedErrorCounts.set(errorCode, suppressed);
-    if (suppressed % 100 === 0) log(correlationId, 'HIGH', 'Error routing suppressed (rate limit)', { errorCode, suppressed });
-    return;
-  }
-  lastErrorPublishAt.set(errorCode, now);
-  const suppressedSinceLast = suppressedErrorCounts.get(errorCode) ?? 0;
-  suppressedErrorCounts.set(errorCode, 0);
   const sender = serviceBusClient.createSender(ERROR_TOPIC);
-  try { await sender.sendMessages({ body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context, suppressedSinceLast: suppressedSinceLast > 0 ? suppressedSinceLast : undefined }, contentType: 'application/json', correlationId, applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode } }); }
+  try { await sender.sendMessages({ body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context }, contentType: 'application/json', correlationId, applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode } }); }
   catch (err: unknown) { log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) }); }
   finally { await sender.close(); }
 }
@@ -76,134 +71,17 @@ async function publishPresenceEvent(evt: { eventType: string; correlationId: str
   finally { await sender.close(); }
 }
 
-// ---------------------------------------------------------------------------
-// Azure SQL connectivity (mssql + Entra workload identity)
-// ---------------------------------------------------------------------------
+let pool: Pool | undefined;
+function poolConfigured(): boolean { return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER)); }
 
-const SQL_CONNECTION_STRING =
-  process.env['PRESENCE_SQL_CONNECTION_STRING'] ??
-  process.env['KORENET_SQL_CONNECTION_STRING'] ??
-  process.env['SQL_CONNECTION_STRING'];
-const SQL_SERVER = process.env['SQL_SERVER']; // e.g. korenet-sql-san-prod.database.windows.net
-const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
-const SQL_DATABASE = process.env['SQL_DATABASE'];
-const SQL_AAD_SCOPE = 'https://database.windows.net/.default';
-const STATEMENT_TIMEOUT_MS = parseInt(process.env['PRESENCE_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
-const POOL_MAX = parseInt(process.env['PRESENCE_POOL_MAX'] ?? '5', 10);
-
-function poolConfigured(): boolean {
-  return Boolean(SQL_CONNECTION_STRING || (SQL_SERVER && SQL_DATABASE));
-}
-
-function translateSql(text: string): string {
-  // Legacy $n placeholders -> @pn; PG-only session/lock helpers mapped to T-SQL.
-  let t = text;
-  if (/^\s*BEGIN\s*$/.test(t) || /^\s*BEGIN\s+TRANSACTION/i.test(t)) return 'BEGIN_TRANSACTION_SENTINEL';
-  if (/^\s*COMMIT\s*$/i.test(t)) return 'COMMIT_SENTINEL';
-  if (/^\s*ROLLBACK\s*$/i.test(t)) return 'ROLLBACK_SENTINEL';
-  if (/^\s*SELECT\s+set_config\(/i.test(t)) return 'NOOP_SENTINEL';
-  t = t.replace(/\$(\d+)/g, '@p$1');
-  return t;
-}
-
-interface CompatResult<T = Record<string, unknown>> { rows: T[]; rowCount: number }
-
-async function runRequest(
-  request: sql.Request,
-  text: string,
-  values: unknown[] | undefined,
-): Promise<CompatResult> {
-  const translated = translateSql(text);
-  if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-  values?.forEach((v, i) => {
-    const name = `p${i + 1}`;
-    if (typeof v === 'bigint') request.input(name, sql.BigInt, v.toString());
-    else if (typeof v === 'number' && Number.isInteger(v)) request.input(name, sql.Int, v);
-    else if (typeof v === 'number') request.input(name, sql.Float, v);
-    else if (typeof v === 'boolean') request.input(name, sql.Bit, v);
-    else if (v instanceof Date) request.input(name, sql.DateTime2, v);
-    else if (v === null || v === undefined) request.input(name, sql.NVarChar(sql.MAX), null);
-    else request.input(name, sql.NVarChar(sql.MAX), String(v));
-  });
-  const r = await request.query(translated);
-  return { rows: r.recordset ?? [], rowCount: r.recordset?.length ?? r.rowsAffected?.[0] ?? 0 };
-}
-
-class CompatClient {
-  private tx?: sql.Transaction;
-  constructor(private readonly p: sql.ConnectionPool) {}
-  async query<T = Record<string, unknown>>(arg: string | { text: string; values?: unknown[] }, values?: unknown[]): Promise<CompatResult<T>> {
-    const text = typeof arg === 'string' ? arg : arg.text;
-    const vals = typeof arg === 'string' ? values : arg.values;
-    const translated = translateSql(text);
-    if (translated === 'BEGIN_TRANSACTION_SENTINEL') {
-      this.tx = new sql.Transaction(this.p);
-      await this.tx.begin();
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'COMMIT_SENTINEL') {
-      try { await this.tx?.commit(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'ROLLBACK_SENTINEL') {
-      try { await this.tx?.rollback(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-    const request = this.tx ? new sql.Request(this.tx) : new sql.Request(this.p);
-    return runRequest(request, text, vals) as Promise<CompatResult<T>>;
-  }
-  release(): void {
-    if (this.tx) { void this.tx.rollback().catch(() => undefined); this.tx = undefined; }
-  }
-}
-
-let pool: sql.ConnectionPool | undefined;
-
-async function getPool(): Promise<sql.ConnectionPool> {
+async function getPool(): Promise<Pool> {
   if (pool) return pool;
-  if (!poolConfigured()) {
-    throw new Error('Presence Azure SQL is not configured: set PRESENCE_SQL_CONNECTION_STRING (or KORENET_SQL_CONNECTION_STRING), or SQL_SERVER/SQL_DATABASE for Workload Identity');
-  }
-  let config: sql.config;
-  if (SQL_CONNECTION_STRING) {
-    const connEntries: Record<string, string> = Object.fromEntries(SQL_CONNECTION_STRING.split(';').filter((p: string) => p.includes('=')).map((p: string) => { const i = p.indexOf('='); return [p.slice(0, i).trim().toLowerCase(), p.slice(i + 1).trim()]; }));
-    const connAuth = (connEntries['authentication'] ?? '').toLowerCase();
-    if (!connAuth.includes('active directory')) {
-      config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
-    } else {
-      const sm = /^(?:tcp:)?([^,;]+?)(?:,(\d+))?\s*$/i.exec(connEntries['server'] ?? '');
-      config = {
-        server: sm?.[1] ?? '',
-        port: sm?.[2] ? parseInt(sm[2], 10) : 1433,
-        database: connEntries['database'] ?? '',
-        options: { encrypt: true, trustServerCertificate: false },
-        authentication: connAuth.includes('service principal')
-          ? { type: 'azure-active-directory-service-principal-secret', options: { clientId: connEntries['user id'] ?? '', clientSecret: connEntries['password'] ?? '', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-          : connAuth.includes('password')
-            ? { type: 'azure-active-directory-password', options: { userName: connEntries['user id'] ?? '', password: connEntries['password'] ?? '', clientId: connEntries['client id'] ?? process.env['AZURE_CLIENT_ID'] ?? '04b07795-8ddb-461a-bbee-02f9e1bf7b46', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-            : { type: 'azure-active-directory-default', options: {} },
-      } as sql.config;
-    }
-  } else {
-    const token = await credential.getToken(SQL_AAD_SCOPE);
-    if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${SQL_AAD_SCOPE}`);
-    config = {
-      server: SQL_SERVER!, port: SQL_PORT, database: SQL_DATABASE!,
-      options: { encrypt: true, trustServerCertificate: false },
-      authentication: { type: 'azure-active-directory-access-token', options: { token: token.token } },
-    };
-  }
-  const p = new sql.ConnectionPool({ ...config, pool: { max: POOL_MAX }, requestTimeout: STATEMENT_TIMEOUT_MS });
-  p.on('error', (err: Error) => { void routeError(uuidv4(), 'PRESENCE_POOL_ERROR', `Pool error: ${err.message}`); });
-  pool = await p.connect();
+  if (!poolConfigured()) throw new Error('Presence PostgreSQL is not configured: set PRESENCE_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER');
+  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
+  if (PG_CONNECTION_STRING) { pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING }); }
+  else { pool = new Pool({ ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true }, password: async (): Promise<string> => { const token = await credential.getToken(PG_AAD_SCOPE); if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`); return token.token; } }); }
+  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'PRESENCE_POOL_ERROR', `Idle client error: ${err.message}`); });
   return pool;
-}
-
-/** Pool-level parameterized query (pg pool.query(text, values) equivalent). */
-async function poolQuery<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<CompatResult<T>> {
-  const client = new CompatClient(await getPool());
-  try { return await client.query<T>(text, values) as CompatResult<T>; } finally { client.release(); }
 }
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -212,14 +90,14 @@ const S = assertIdentifier('schema', SCHEMA);
 const PRESENCE = `"${S}"."presence"`;
 const EVENTS = `"${S}"."events"`;
 
-async function runReadOnly<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: PoolClient = await (await getPool()).connect();
   try { await client.query('BEGIN TRANSACTION READ ONLY'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const result = await client.query<T>({ text: sql, values: params }); return { rows: result.rows, rowCount: result.rows.length }; }
   finally { try { await client.query('ROLLBACK'); } catch { /* gone */ } client.release(); }
 }
 
-async function withTxn<T>(fn: (client: CompatClient) => Promise<T>): Promise<T> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function withTxn<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client: PoolClient = await (await getPool()).connect();
   try { await client.query('BEGIN'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const r = await fn(client); await client.query('COMMIT'); return r; }
   catch (err) { try { await client.query('ROLLBACK'); } catch { /* gone */ } throw err; }
   finally { client.release(); }
@@ -256,19 +134,14 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return pTool('presence_heartbeat', corrId, async () => {
         const res = await withTxn(async (c) => {
-          await c.query(
-            `MERGE ${PRESENCE} AS target
-             USING (SELECT $1 AS agent_id, $2 AS state, $3 AS activity, $4 AS consciousness, $5 AS context, $6 AS mission) AS source
-             ON target.agent_id = source.agent_id
-             WHEN MATCHED THEN UPDATE SET state = source.state, activity = source.activity, consciousness = source.consciousness, context = source.context, mission = COALESCE(source.mission, target.mission), last_beat_at = SYSUTCDATETIME()
-             WHEN NOT MATCHED THEN INSERT (agent_id, state, activity, consciousness, context, mission, last_beat_at) VALUES (source.agent_id, source.state, source.activity, source.consciousness, source.context, source.mission, SYSUTCDATETIME());`,
+          const r = await c.query(
+            `INSERT INTO ${PRESENCE} (agent_id, state, activity, consciousness, context, mission, last_beat_at)
+             VALUES ($1, $2, $3, $4, $5::jsonb, $6, now())
+             ON CONFLICT (agent_id) DO UPDATE SET state = EXCLUDED.state, activity = EXCLUDED.activity, consciousness = EXCLUDED.consciousness, context = EXCLUDED.context, mission = COALESCE(EXCLUDED.mission, ${PRESENCE}.mission), last_beat_at = now()
+             RETURNING agent_id, state, activity, consciousness, mission, last_beat_at`,
             [args.agentId, args.state, args.activity, args.consciousness, JSON.stringify(args.context), args.mission ?? null]
           );
-          const r = await c.query(
-            `SELECT agent_id, state, activity, consciousness, mission, last_beat_at FROM ${PRESENCE} WHERE agent_id = $1`,
-            [args.agentId]
-          );
-          await c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) VALUES ($1, 'HEARTBEAT', $2, $3)`, [args.agentId, JSON.stringify({ state: args.state, activity: args.activity }), corrId]);
+          await c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) VALUES ($1, 'HEARTBEAT', $2::jsonb, $3)`, [args.agentId, JSON.stringify({ state: args.state, activity: args.activity }), corrId]);
           return r.rows[0];
         });
         await publishPresenceEvent({ eventType: 'PRESENCE_HEARTBEAT', correlationId: corrId, agentId: args.agentId, detail: { state: args.state } });
@@ -286,10 +159,9 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return pTool('presence_setAttention', corrId, async () => {
         const res = await withTxn(async (c) => {
-          const u = await c.query(`UPDATE ${PRESENCE} SET attention_target = $2, last_beat_at = SYSUTCDATETIME() WHERE agent_id = $1`, [agentId, attentionTarget]);
-          if (u.rowCount === 0) throw new Error(`Agent '${agentId}' has no presence record; send a heartbeat first`);
-          const r = await c.query(`SELECT agent_id, attention_target FROM ${PRESENCE} WHERE agent_id = $1`, [agentId]);
-          await c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) VALUES ($1, 'ATTENTION', $2, $3)`, [agentId, JSON.stringify({ attentionTarget }), corrId]);
+          const r = await c.query(`UPDATE ${PRESENCE} SET attention_target = $2, last_beat_at = now() WHERE agent_id = $1 RETURNING agent_id, attention_target`, [agentId, attentionTarget]);
+          if (r.rowCount === 0) throw new Error(`Agent '${agentId}' has no presence record; send a heartbeat first`);
+          await c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) VALUES ($1, 'ATTENTION', $2::jsonb, $3)`, [agentId, JSON.stringify({ attentionTarget }), corrId]);
           return r.rows[0];
         });
         await publishPresenceEvent({ eventType: 'PRESENCE_ATTENTION', correlationId: corrId, agentId, detail: { attentionTarget } });
@@ -306,7 +178,7 @@ function createMcpServer(): McpServer {
     async ({ agentId, signal, detail, correlationId }: { agentId: string; signal: string; detail: Record<string, unknown>; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return pTool('presence_recordEnvironment', corrId, async () => {
-        const res = await withTxn((c) => c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) OUTPUT INSERTED.event_id, INSERTED.created_at VALUES ($1, 'ENVIRONMENT', $2, $3)`, [agentId, JSON.stringify({ signal, ...detail }), corrId]));
+        const res = await withTxn((c) => c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) VALUES ($1, 'ENVIRONMENT', $2::jsonb, $3) RETURNING event_id, created_at`, [agentId, JSON.stringify({ signal, ...detail }), corrId]));
         await publishPresenceEvent({ eventType: 'PRESENCE_ENVIRONMENT', correlationId: corrId, agentId, detail: { signal } });
         return { correlationId: corrId, eventId: res.rows[0]?.['event_id'], signal };
       }, { agentId, signal });
@@ -323,9 +195,9 @@ function createMcpServer(): McpServer {
       return pTool('presence_get', corrId, async () => {
         const res = await runReadOnly(
           `SELECT agent_id, state, activity, attention_target, consciousness, context, mission, last_beat_at,
-                  DATEDIFF(SECOND, last_beat_at, SYSUTCDATETIME()) AS seconds_since_beat,
-                  CAST(CASE WHEN DATEDIFF(SECOND, last_beat_at, SYSUTCDATETIME()) > $2 THEN 1 ELSE 0 END AS bit) AS stale
-           FROM ${PRESENCE} WHERE agent_id = $1 ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`,
+                  EXTRACT(EPOCH FROM (now() - last_beat_at))::int AS seconds_since_beat,
+                  (EXTRACT(EPOCH FROM (now() - last_beat_at)) > $2) AS stale
+           FROM ${PRESENCE} WHERE agent_id = $1 LIMIT 1`,
           [agentId, STALE_SECONDS]
         );
         return { correlationId: corrId, found: res.rowCount > 0, presence: res.rows[0] ?? null };
@@ -343,14 +215,14 @@ function createMcpServer(): McpServer {
       return pTool('presence_snapshot', corrId, async () => {
         const agents = await runReadOnly(
           `SELECT agent_id, state, activity, attention_target, consciousness, mission, last_beat_at,
-                  DATEDIFF(SECOND, last_beat_at, SYSUTCDATETIME()) AS seconds_since_beat,
-                  CAST(CASE WHEN DATEDIFF(SECOND, last_beat_at, SYSUTCDATETIME()) > $1 THEN 1 ELSE 0 END AS bit) AS stale
-           FROM ${PRESENCE} ${onlyActive ? `WHERE state <> 'offline'` : ''} ORDER BY last_beat_at DESC OFFSET 0 ROWS FETCH NEXT $2 ROWS ONLY`,
+                  EXTRACT(EPOCH FROM (now() - last_beat_at))::int AS seconds_since_beat,
+                  (EXTRACT(EPOCH FROM (now() - last_beat_at)) > $1) AS stale
+           FROM ${PRESENCE} ${onlyActive ? `WHERE state <> 'offline'` : ''} ORDER BY last_beat_at DESC LIMIT $2`,
           [STALE_SECONDS, limit]
         );
         const agg = await runReadOnly(
-          `SELECT state, COUNT(*) AS count,
-                  SUM(CASE WHEN DATEDIFF(SECOND, last_beat_at, SYSUTCDATETIME()) > $1 THEN 1 ELSE 0 END) AS stale_count
+          `SELECT state, COUNT(*)::int AS count,
+                  SUM(CASE WHEN EXTRACT(EPOCH FROM (now() - last_beat_at)) > $1 THEN 1 ELSE 0 END)::int AS stale_count
            FROM ${PRESENCE} GROUP BY state ORDER BY state`,
           [STALE_SECONDS]
         );
@@ -371,7 +243,7 @@ function createMcpServer(): McpServer {
         if (agentId) { params.push(agentId); where.push(`agent_id = $${params.length}`); }
         if (eventType) { params.push(eventType); where.push(`event_type = $${params.length}`); }
         params.push(limit);
-        const res = await runReadOnly(`SELECT event_id, agent_id, event_type, detail, correlation_id, created_at FROM ${EVENTS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT $${params.length} ROWS ONLY`, params);
+        const res = await runReadOnly(`SELECT event_id, agent_id, event_type, detail, correlation_id, created_at FROM ${EVENTS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY created_at DESC LIMIT $${params.length}`, params);
         return { correlationId: corrId, events: res.rows, count: res.rowCount };
       }, { agentId, eventType });
     }
@@ -408,12 +280,12 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Presence Azure SQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Presence PostgreSQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
   try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }

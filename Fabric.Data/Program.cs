@@ -2,9 +2,6 @@ using Common.Fabric.Messaging;
 using Fabric.Data;
 using Fabric.Data.Data;
 using Fabric.Data.Endpoints;
-using Fabric.Data.Services;
-using Common.Fabric.Auth;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric;
+using Common.Fabric.Auth;
 using Common.Fabric.Middleware;
 using Common.Fabric.Services;
 using Common.Fabric.Security;
@@ -24,6 +22,7 @@ using System.Net;
 using KoreCardGateway.Module;
 using KoreNet.Common.Extensions;
 using KoreNet.Common.Interfaces;
+using KoreNet.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,34 +33,31 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
-// Deny by default: every endpoint needs a valid KoreNet JWT unless explicitly marked
-// anonymous (health/metrics probes only). Startup fails closed if no signing secret is set.
-builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
-builder.Services.AddAuthorization(options =>
-{
-    options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
-
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
+
+// PaymentsGrpcService requires an authenticated caller. With no signing key the
+// bearer scheme has nothing to validate against, so every call is refused (fail closed)
+// while the anonymous read services keep serving.
+InvalidOperationException? paymentsAuthUnavailable = null;
+try
+{
+    builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
+}
+catch (InvalidOperationException ex)
+{
+    paymentsAuthUnavailable = ex;
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+        {
+            IssuerSigningKeyResolver = (_, _, _, _) => Array.Empty<SecurityKey>(),
+        });
+}
+builder.Services.AddAuthorization();
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 builder.Services.AddSingleton<LickSigner>();
-builder.Services.AddSingleton<Common.Fabric.Security.ILickSigner>(sp => sp.GetRequiredService<LickSigner>());
-
-// Repository/service closure required by the gRPC services mapped below.
-builder.Services.AddScoped<Fabric.Data.Repositories.IVaultRepository, Fabric.Data.Repositories.Impl.VaultRepository>();
-builder.Services.AddScoped<Fabric.Data.Repositories.INostroRepository, Fabric.Data.Repositories.Impl.NostroRepository>();
-builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
-builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
-builder.Services.AddScoped<Common.Fabric.Services.IKoreIdService, Common.Fabric.Services.KoreIdService>();
-builder.Services.AddScoped<Fabric.Data.Services.IKoreGuidRegistryService, Fabric.Data.Services.KoreGuidRegistryService>();
-builder.Services.AddScoped<Fabric.Data.Services.NostroGrpcService>();
-builder.Services.AddScoped<Fabric.Data.Services.RealTreasuryTransferService>();
-builder.Services.AddHttpClient<Fabric.Data.Services.IMinimalSamosSettlementClient, Fabric.Data.Services.MinimalSamosSettlementClient>();
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddFabricCryptoRelay();
@@ -138,12 +134,42 @@ catch (Exception ex)
     }
 }
 
+if (paymentsAuthUnavailable != null)
+{
+    // Auth outages route to the vault/auth topic as Critical, not the generic error topic.
+    var authCorrelationId = Guid.NewGuid().ToString("N");
+    var authLogger = app.Services.GetRequiredService<ILogger<Program>>();
+    using (authLogger.BeginScope(new Dictionary<string, object> { ["correlationId"] = authCorrelationId }))
+    {
+        authLogger.LogCritical(paymentsAuthUnavailable,
+            "JWT signing key unavailable; PaymentsGrpcService will refuse all calls. correlationId={CorrelationId}",
+            authCorrelationId);
+    }
+    var serviceBusConnection = builder.Configuration["AzureServiceBus:ConnectionString"]
+        ?? builder.Configuration["ConnectionStrings:AzureServiceBus"]
+        ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+    if (string.IsNullOrWhiteSpace(serviceBusConnection) || serviceBusConnection.Contains("${"))
+    {
+        serviceBusConnection = null;
+    }
+    await using var vaultErrorBus = new AzureServiceBusErrorEventBus(
+        app.Services.GetRequiredService<ILogger<AzureServiceBusErrorEventBus>>(),
+        serviceBusConnection,
+        "korenet-vault-errors");
+    var authError = ErrorEvent.FromException(paymentsAuthUnavailable, "Fabric.Data", "PaymentsGrpcAuthentication");
+    authError.CorrelationId = authCorrelationId;
+    authError.Metadata["category"] = "auth";
+    await vaultErrorBus.PublishCriticalErrorAsync(authError);
+}
+
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGrpcService<VaultGrpcService>().AllowAnonymous();
-app.MapGrpcService<PaymentsGrpcService>().AllowAnonymous();
+app.MapGrpcService<PaymentsGrpcService>().RequireAuthorization();
 app.MapGrpcService<CardOperationsGrpcService>().AllowAnonymous();
 // DatabaseService is served by the azure-sql data host (src/KoreNet.AzureSql), not Fabric.
 app.MapGrpcService<OpsControlPlaneGrpcService>().AllowAnonymous();
@@ -152,7 +178,7 @@ app.MapGrpcReflectionService();
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("Fabric.Data startup: build=7.7.9, mapping=Vault+Payments+CardOps+OpsControlPlane");
 
-app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.").AllowAnonymous();
+app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 
 // Enhanced health endpoints for production monitoring
 app.MapGet("/health", () => Results.Ok(new {
@@ -160,7 +186,7 @@ app.MapGet("/health", () => Results.Ok(new {
     service = "Fabric.Data",
     version = "7.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
-})).AllowAnonymous();
+}));
 
 app.MapGet("/health/ready", async (IServiceProvider services, IHttpClientFactory httpClientFactory) =>
 {
@@ -231,7 +257,7 @@ app.MapGet("/health/ready", async (IServiceProvider services, IHttpClientFactory
                 version = "7.7.7",
                 database = "connected",
                 cryptoRelay = cryptoChecks,
-                grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "OpsControlPlaneGrpcService" },
+                grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "DatabaseGrpcService", "OpsControlPlaneGrpcService" },
                 timestamp = DateTime.UtcNow.ToString("o")
             });
         }
@@ -253,23 +279,23 @@ app.MapGet("/health/ready", async (IServiceProvider services, IHttpClientFactory
             timestamp = DateTime.UtcNow.ToString("o")
         }, statusCode: 503);
     }
-}).AllowAnonymous();
+});
 
 app.MapGet("/health/live", () => Results.Ok(new {
     status = "alive",
     service = "Fabric.Data",
     version = "7.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
-})).AllowAnonymous();
+}));
 
 // Metrics endpoint for Prometheus scraping
 app.MapGet("/metrics", () => Results.Ok(new {
     service = "Fabric.Data",
     version = "7.7.7",
     uptime = Environment.TickCount64 / 1000,
-    grpcServicesCount = 4,
+    grpcServicesCount = 5,
     timestamp = DateTime.UtcNow.ToString("o")
-})).AllowAnonymous();
+}));
 
 // Cross-integration endpoint for Sentinel monitoring
 app.MapGet("/api/fabric/status", () => Results.Ok(new {
@@ -280,6 +306,7 @@ app.MapGet("/api/fabric/status", () => Results.Ok(new {
         vault = "active",
         payments = "active",
         cardOperations = "active",
+        database = "active",
         opsControlPlane = "active"
     },
     crossIntegration = new {

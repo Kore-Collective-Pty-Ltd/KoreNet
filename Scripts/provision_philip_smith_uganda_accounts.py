@@ -32,8 +32,8 @@ Workflow
       lines for each account.
   6.  Emit MT199 ops notice, KIP audit report, Event Hub envelope, and
       KoreChain anchor row.
-  7.  All steps written to Azure SQL (entities + fabric schemas in KoreNetProd)
-      via the existing ``KoreNetSqlDatabase``.  Fail-closed if SQL
+  7.  All steps written to PostgreSQL (korenet_entities + korenet_fabric)
+      via the existing ``KoreNetPGDatabase``.  Fail-closed if PG
       unavailable — no SQLite fallback (per knowledge rule).
 
 Identity
@@ -50,7 +50,7 @@ Required env vars
   KORE_LICK_HMAC_KEY              — LICK HMAC secret (koreconfigsa)
   KORENET_API_URL                 — CoreLedger base URL (default: api.korenet.cloud)
   KORENET_OPENBANKING_URL         — openbanking proxy base URL
-  KORENET_SQL_CONNECTION_STRING    — Azure managed PostgreSQL connection
+  KORENET_PG_CONNECTION_STRING    — Azure managed PostgreSQL connection
   KORENET_SETTLEMENT_IDENTITY     — settlement actor email (default: bryan@korenet.cloud)
 
 Invocation
@@ -321,31 +321,18 @@ def fetch_account_numbers(
 
 
 def _load_persistence_module():
-    """Import KoreNetSqlDatabase without triggering the heavy
+    """Import KoreNetPGDatabase without triggering the heavy
     korenet_infrastructure package __init__ (fastapi / requests)."""
-    import types
-
     pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence"
-    # Stub the package chain so the module's relative imports resolve
-    # without executing the heavy korenet_infrastructure/__init__.py.
-    for name, path in (
-        ("korenet_infrastructure", pkg_dir.parent),
-        ("korenet_infrastructure.persistence", pkg_dir),
-    ):
-        if name not in sys.modules:
-            stub = types.ModuleType(name)
-            stub.__path__ = [str(path)]
-            sys.modules[name] = stub
     spec = importlib.util.spec_from_file_location(
-        "korenet_infrastructure.persistence.sql_database",
-        pkg_dir / "sql_database.py",
+        "philip_pg_database_isolated", pkg_dir / "pg_database.py"
     )
     if spec is None or spec.loader is None:
         raise RuntimeError(
-            f"Could not load sql_database at {pkg_dir / 'sql_database.py'}"
+            f"Could not load pg_database at {pkg_dir / 'pg_database.py'}"
         )
     mod = importlib.util.module_from_spec(spec)
-    sys.modules["korenet_infrastructure.persistence.sql_database"] = mod
+    sys.modules["philip_pg_database_isolated"] = mod
     spec.loader.exec_module(mod)
     return mod
 
@@ -699,8 +686,8 @@ def provision(
     banks = banks or list(UGANDA_BANKS_TO_PROVISION.keys())
     bank_specs = [UGANDA_BANKS_TO_PROVISION[b] for b in banks]
 
-    sql_module = _load_persistence_module() if db_override is None else None
-    db = db_override or sql_module.get_database("entities")
+    pg_module = _load_persistence_module() if db_override is None else None
+    db = db_override or pg_module.get_database("entities")
 
     profile_record = {
         "kore_id": PHILIP_SMITH_KORE_ID,

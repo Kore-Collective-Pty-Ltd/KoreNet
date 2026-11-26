@@ -2,7 +2,7 @@ schema: korenet.universal-chain-tiers/v1
 mode: FAIL_CLOSED
 financialAuthority: false
 source:
-  catalogue: Infrastructure/blockchain/mainnets-109.yaml
+  catalogue: Infrastructure/blockchain/mainnets-110.yaml
   assignmentRule: 'catalogue position: 1-10 tier1, 11-40 tier2, 41-109 tier3 (UNIVERSAL_ARCHITECTURE.md
     order, verbatim)'
   designDoc: Infrastructure/blockchain/TIERED-FLEET.md
@@ -146,6 +146,7 @@ tiers:
     - apechain
     - story_protocol
     - sonic
+    - amitis
 regions:
   coreRegions:
   - eastus2
@@ -165,8 +166,8 @@ regions:
       japaneast: 1
       australiaeast: 1
 totals:
-  chains: 109
-  validators: 427
-  coreNodes: 477
-  derivation: validators = 10*7 + 30*5 + 69*3; coreNodes = (10*3 + 30*2 + 69*1) *
+  chains: 110
+  validators: 430
+  coreNodes: 480
+  derivation: validators = 10*7 + 30*5 + 70*3; coreNodes = (10*3 + 30*2 + 70*1) *
     3 regions
