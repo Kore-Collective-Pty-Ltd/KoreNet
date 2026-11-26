@@ -606,7 +606,7 @@ class RailDispatcher:
             "CBZAZAJJ": "tymebank", "ZERMZAJJ": "zerobank",
             "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
-            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "LOYDZA2X": "discovery",
+            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
             "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
             "LISAZAJJ": "mercantile", "SARBZAJP": "sarb", "SASFZAJJ": "sasfin",
             "UBANZAJJ": "ubank",

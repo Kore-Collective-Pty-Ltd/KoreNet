@@ -1,5 +1,10 @@
 # W6-DESK-RECON — Node Desk registry discrepancy reconciliation
 
+> **SUPERSEDED 2026-11-26.** Desk/member conclusions below were falsified by the
+> 2026-11-25 deployments documented in `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml`
+> (75 members / 0 member gap / 92 agent-node Deployments). Retained for historical
+> reference only.
+
 Wave-6 reconciliation of the 12 desk↔member mismatches and 11 BIC drifts
 enumerated in `DESK-RECON.md` (registry ↔ desired-state ↔ live-verified
 evidence). Config/docs/registry files only; no code, no replica values, no
