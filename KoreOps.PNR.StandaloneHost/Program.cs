@@ -55,6 +55,7 @@ sealed class LoggingMessageBus : IMessageBus
         _logger.LogInformation("MessageBus subscribe topic={Topic} (in-process only)", topic);
         return Task.CompletedTask;
     }
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler) => SubscribeAsync(topic, handler);
 
     public Task PublishVaultOperationAsync(string vaultId, string operation, object data)
         => PublishAsync("vault-operations", new { vaultId, operation, data });

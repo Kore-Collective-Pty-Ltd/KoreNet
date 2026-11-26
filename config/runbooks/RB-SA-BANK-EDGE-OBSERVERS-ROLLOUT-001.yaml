@@ -1,5 +1,5 @@
 runbookId: RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001
-version: "1.1.0"
+version: "1.2.0"
 status: ACTIVE
 title: Roll out seven shadow-only observers, bank MCPs, bank agents, and mTLS gateways
 risk: HIGH
@@ -13,7 +13,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   zeroReplicasAccepted: false
   zeroEndpointsAccepted: false
@@ -130,9 +132,9 @@ implementation:
     - EdgeNode and bank-server desired and Ready replicas
     - bank-agent desired and Ready replicas and EndpointSlice ready addresses
     - edge and bank-server EndpointSlice ready addresses
-    - EdgeNode Kubernetes API service-proxy /health/ready
-    - bank-server authenticated Kubernetes API service-proxy /readyz
-    - bank-agent Kubernetes API service-proxy /health/ready
+    - EdgeNode in-cluster service probe /health/ready via gateway pod
+    - bank-server in-cluster service probe /readyz via gateway pod
+    - bank-agent in-cluster loopback probe /health/ready via workload pod
     - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
   postGrantReadinessEvidence:
     - gateway LoadBalancer IPv4 address

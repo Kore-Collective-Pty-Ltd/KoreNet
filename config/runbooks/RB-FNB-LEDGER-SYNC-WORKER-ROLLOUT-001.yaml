@@ -1,5 +1,5 @@
 runbookId: RB-FNB-LEDGER-SYNC-WORKER-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 title: FNB Ledger Sync Worker Canonical Reconciliation Rollout
 status: LOCAL_ACTIVATED_NOT_DEPLOYED
 risk: HIGH
@@ -25,7 +25,9 @@ governance:
   durableNonceRequired: true
   changeFreezeApplies: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 connection:
   implementation: Tools/runbook-executor/src/fnbWorkerConnection.ts
   credentialMode: Existing federated workload identity; no administrator credential requests

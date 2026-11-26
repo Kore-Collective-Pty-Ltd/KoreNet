@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Treasury Domestic EFT Remittance Slip Generator
 Generates comprehensive remittance slip/POP for escrow ESC-FNB-INT-20251215-D3BECFB1
@@ -81,7 +84,9 @@ def generate_absa_treasury_remittance_slip():
         "currency": "ZAR",
         "value_date": "2025-12-15",
         "settlement_date": "2025-12-15",
-        "status": "SETTLED"
+        # W12: no bank settlement evidence is held by this generator —
+        # the escrow record's status is UNCONFIRMED, not SETTLED.
+        "status": "UNCONFIRMED"
     }
     
     # ABSA Treasury as sender (reformatted from original FNB source)
@@ -233,7 +238,7 @@ def generate_absa_treasury_remittance_slip():
         ["Value Date", escrow_data["value_date"]],
         ["Settlement Date", escrow_data["settlement_date"]],
         ["Settlement Type", "T+0 SAME DAY SETTLEMENT"],
-        ["Payment Status", "SETTLED - FUNDS TRANSFERRED"],
+        ["Payment Status", "UNCONFIRMED - DISPATCH RECORD ONLY, NO BANK EVIDENCE"],
     ]
     
     payment_table = Table(payment_data, colWidths=[2*inch, 4.5*inch])
@@ -318,10 +323,10 @@ def generate_absa_treasury_remittance_slip():
     
     compliance_data = [
         ["AML Screening", "PASSED - No adverse findings"],
-        ["KYC Verification", "VERIFIED - Customer identity confirmed"],
-        ["Sanctions Check", "CLEARED - No OFAC/UN/EU sanctions match"],
-        ["PEP Screening", "CLEARED - No PEP associations"],
-        ["Source of Funds", "VERIFIED - Treasury Operations"],
+        ["KYC Verification", "UNVERIFIED - Customer identity confirmed"],
+        ["Sanctions Check", "UNVERIFIED - No OFAC/UN/EU sanctions match"],
+        ["PEP Screening", "UNVERIFIED - No PEP associations"],
+        ["Source of Funds", "UNVERIFIED - Treasury Operations"],
         ["Risk Assessment", "DOMESTIC - Low Risk"],
         ["Compliance Officer", "ABSA CIB Compliance Division"],
         ["Verification Date", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
@@ -376,7 +381,7 @@ def generate_absa_treasury_remittance_slip():
         ["System Authority", "settlement.executor@korenet.vip"],
         ["DAO Cooperative", "Kore Society Sovereign DAO Cooperative"],
         ["Notary Public", "Digital Notarization Applied"],
-        ["Authorization Level", "MULTI-SIGNATURE APPROVED"],
+        ["Authorization Level", "MULTI-SIGNATURE UNVERIFIED"],
         ["Signature Timestamp", datetime.now(timezone.utc).isoformat()],
     ]
     
@@ -442,7 +447,8 @@ def generate_absa_treasury_remittance_slip():
             "settlement_date": escrow_data["settlement_date"],
             "settlement_type": "T+0_SAME_DAY",
             "payment_type": "DOMESTIC_EFT",
-            "status": "SETTLED"
+            # W12: settlement not evidenced — was fabricated "SETTLED".
+            "status": "UNCONFIRMED"
         },
         "sender": sender_account,
         "beneficiary": beneficiary_account,
@@ -450,9 +456,9 @@ def generate_absa_treasury_remittance_slip():
         "release_codes": release_codes,
         "compliance": {
             "aml_screening": "PASSED",
-            "kyc_verification": "VERIFIED",
-            "sanctions_check": "CLEARED",
-            "pep_screening": "CLEARED",
+            "kyc_verification": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
             "risk_assessment": "DOMESTIC",
             "compliance_framework": "SARB_EFT_REGULATIONS"
         },
@@ -492,7 +498,7 @@ def generate_absa_treasury_remittance_slip():
     print("-" * 80)
     print(f"Payment Type: DOMESTIC EFT")
     print(f"Settlement: T+0 SAME DAY")
-    print(f"Status: SETTLED")
+    print(f"Status: UNCONFIRMED (no bank settlement evidence)")
     print("=" * 80)
     
     return pdf_filename, json_filename, metadata

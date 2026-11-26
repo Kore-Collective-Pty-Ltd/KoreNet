@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Query Outstanding Payments and Apply Omnivision UV
 ===================================================
@@ -324,7 +329,7 @@ class OutstandingPaymentsOmnivisionOrchestrator:
         for payment in self.payments:
             if payment.funds_spendable and payment.bank_confirmation_status == "CONFIRMED":
                 completed_count += 1
-                status = "COMPLETED (funds spendable)"
+                status = "NOT_EVIDENCED (funds spendable)"
             elif payment.workflow_status == "IN_PROGRESS":
                 pending_count += 1
                 status = "IN PROGRESS"

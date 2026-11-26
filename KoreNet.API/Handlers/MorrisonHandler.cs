@@ -636,13 +636,13 @@ namespace KoreNet.API.Handlers
                     Amount = (double)amount,
                     Currency = currency,
                     SettlementType = "T0",
-                    SettlementStatus = "SETTLED",
-                    TransactionStatus = "APPROVED",
-                    AmlCheckPassed = true,
-                    SanctionsCheckPassed = true,
-                    KycVerificationPassed = true,
+                    SettlementStatus = "PENDING",
+                    TransactionStatus = "INITIATED",
+                    AmlCheckPassed = false,
+                    SanctionsCheckPassed = false,
+                    KycVerificationPassed = false,
                     CreatedAt = DateTime.UtcNow,
-                    SettledAt = DateTime.UtcNow,
+                    SettledAt = null,
                     AuditTrail = JsonSerializer.Serialize(new
                     {
                         loadedBy = "morrison-handler",
@@ -666,7 +666,7 @@ namespace KoreNet.API.Handlers
                     module = "Morrison",
                     provider = "TymeBank",
                     transactionType = "CARD_LOAD",
-                    status = "completed",
+                    status = "initiated_pending_settlement",
                     persistedToDatabase = true
                 });
 

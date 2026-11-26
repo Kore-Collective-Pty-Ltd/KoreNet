@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Nation Ops Notification Packet for the HSBC HK (LINGLAN) → Kore
 Collective EUR nostro bounce-back return.
@@ -477,7 +480,7 @@ def build_cover_letter(master: dict) -> Path:
             "Kore Nation letterhead — the custodian of the EUR nostro is identified in Kore "
             "Nation documents only by SWIFT BIC and account number, not by name, letterhead, or "
             "contact block. Per Kore Collective's credit-visibility contract, the EUR nostro "
-            "balance will not be marked as CREDITED / POSTED / AVAILABLE in KoreNet's ledger "
+            "balance will not be marked as NOT CREDITED / NOT_POSTED / AVAILABLE in KoreNet's ledger "
             "layers until the nostro custodian confirms node-desk posting and the inbound "
             "MT910 (or camt.054) is received and reconciled.",
             styles["KCBody"],

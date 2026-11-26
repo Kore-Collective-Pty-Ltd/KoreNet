@@ -1,0 +1,35 @@
+{
+  "execution_id": "7c71ddd3-df39-48a1-a975-898a67178064",
+  "timestamp": "2026-11-10T12:46:51.860044+00:00",
+  "version": "7.7.7",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "total_payments": 2,
+  "generated": 2,
+  "failed": 0,
+  "output_dir": "pay_pack_v777_output",
+  "results": [
+    {
+      "index": 1,
+      "kore_id": "KORE-TXN-7C683C74-877C",
+      "uetr": "B4987651F6E74B98A2DB7FF069823FA8",
+      "amount": "45000000.0",
+      "currency": "USD",
+      "beneficiary": "Unknown Beneficiary",
+      "beneficiary_account": "0000000000",
+      "pdf_path": "pay_pack_v777_output\\PAY_PACK_V777_45000000_0_USD_Unknown_Beneficiary_20261110_124650.pdf",
+      "success": true
+    },
+    {
+      "index": 2,
+      "kore_id": "KORE-TXN-68565E78-FD80",
+      "uetr": "DD32F80363694DFF9C91876D7FADE242",
+      "amount": "45000000.0",
+      "currency": "USD",
+      "beneficiary": "Unknown Beneficiary",
+      "beneficiary_account": "0000000000",
+      "pdf_path": "pay_pack_v777_output\\PAY_PACK_V777_45000000_0_USD_Unknown_Beneficiary_20261110_124650.pdf",
+      "success": true
+    }
+  ]
+}

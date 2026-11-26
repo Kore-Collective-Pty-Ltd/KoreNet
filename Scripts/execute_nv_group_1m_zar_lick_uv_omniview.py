@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 """
 Execute N V Group Pty Ltd R1M ZAR Payment
 Comprehensive LICK + UV + OmniVision Authentication
@@ -11,6 +15,14 @@ to N V Group Pty Ltd with full authentication stack:
 
 All operations use production API endpoints with comprehensive documentation generation.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import base64
 import hashlib
@@ -30,6 +42,24 @@ import jwt
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# W6-PY-EXEC: durable dedupe on the domestic-EFT dispatch. The HTTP
+# X-Idempotency-Key below is a fresh uuid per run, so a rerun would
+# previously submit the same instruction again; PaymentGuard claims a
+# stable (payment_id, instruction_hash) BEFORE dispatch.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 
 try:
     from kip_pack.pack_builder import PaymentContext, build_kip_pack
@@ -162,7 +192,7 @@ class UVEnforcement:
 
     enabled: bool = True
     visibility_status: str = "ENFORCED"
-    apo_state: str = "SPENDABLE"
+    apo_state: str = "NOT_EVIDENCED"
     omniview_status: str = "ACTIVE"
     repair_plan_status: str = "NONE_REQUIRED"
 
@@ -452,7 +482,7 @@ class ESCAnchorService:
         anchor_data = f"{settlement_hash}|{transaction.get('vault_id', '')}|{transaction.get('kore_id', '')}"
         korechain_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
 
-        posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', '')}|{transaction.get('apo_state', 'SPENDABLE')}"
+        posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', '')}|{transaction.get('apo_state', 'NOT_EVIDENCED')}"
         posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
 
         visibility_data = json.dumps(
@@ -657,16 +687,16 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/NVGROUP/1M/PAYMENT",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "enablePostSettlementMonitoring": True,
         "monitoringDuration": 24,
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "sarbCompliance": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "sarbCompliance": False,
         },
         "domesticEftConfig": {
             "clearingSystem": "SAMOS",
@@ -690,7 +720,7 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
     uv_enforcement = UVEnforcement(
         enabled=True,
         visibility_status="ENFORCED",
-        apo_state="SPENDABLE",
+        apo_state="NOT_EVIDENCED",
         omniview_status="ACTIVE",
         repair_plan_status="NONE_REQUIRED",
     )
@@ -731,7 +761,7 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
         "currency": PAYMENT_CURRENCY,
         "beneficiary_name": BENEFICIARY["name"],
         "beneficiary_account": BENEFICIARY["account_number"],
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     }
     esc_anchor = esc_service.create_payment_anchor(
         transaction_data, lick_all_forms, uv_enforcement, omniview_integration
@@ -765,11 +795,53 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
 
     url = f"{API_BASE_URL}/transfer/domestic-eft"
 
+    # Stable identity across reruns — volatile refs (uetr/transaction_id)
+    # are excluded so the instruction hash matches on re-execution.
+    _payment_id = (
+        f"NV-GROUP-1M:{PAYMENT_AMOUNT}:{PAYMENT_CURRENCY}:"
+        f"{BENEFICIARY.get('account_number')}:{SETTLEMENT_TYPE}:{PAYMENT_RAIL}"
+    )
+    _instruction = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "paymentRail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "beneficiary": BENEFICIARY,
+        "source": SOURCE_TREASURY,
+        "purpose": "COMMERCIAL_PAYMENT",
+    }
+    try:
+        _claim = _get_payment_guard().claim(
+            _payment_id, _instruction, channel="transfer/domestic-eft")
+    except Exception as _gexc:
+        raise RuntimeError(
+            f"IDEMPOTENCY_GUARD {type(_gexc).__name__}: {_gexc}") from _gexc
+    if _claim.status == "duplicate":
+        raise RuntimeError(
+            "IDEMPOTENCY_GUARD: identical R1M instruction already "
+            "dispatched and acknowledged — not resubmitted"
+        )
+    if _claim.status == "indeterminate":
+        raise RuntimeError(
+            "IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+            "outcome unknown — reconcile, never auto-resubmit"
+        )
+
+    _dispatch_http_status = None
     try:
         logger.info("Sending payment request to production API...")
         response = requests.post(
             url, json=transfer_payload, headers=headers, timeout=120
         )
+        _dispatch_http_status = response.status_code
+        _fs = "acknowledged" if response.status_code in (200, 201, 202) else (
+            "rejected" if 400 <= response.status_code < 500 else "indeterminate")
+        try:
+            _get_payment_guard().finish(
+                _payment_id, _instruction, _fs,
+                detail=f"HTTP {response.status_code}")
+        except Exception:
+            pass
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
@@ -914,6 +986,21 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
         for err in errors:
             logger.warning(f"  - {err}")
     logger.info("=" * 80)
+
+    # W6-PY-EXEC: outcome decision — transport ack only; settlement/finality
+    # still requires rail evidence, never self-declared here.
+    _api_ack = _dispatch_http_status in (200, 201, 202)
+    record_script_decision(
+        scope=f"nv-group-1m:{transaction_id}",
+        decision="accept_for_purpose" if _api_ack else "fail_closed",
+        rule_id="DOMESTIC_EFT_DISPATCH",
+        evidence_ref=f"api:{api_transaction_id}" if _api_ack else "",
+        next_authorised_action=(
+            "verify rail settlement / beneficiary posting evidence before "
+            "treating the R1M instruction as settled"
+        ),
+        service="execute_nv_group_1m_zar_lick_uv_omniview",
+    )
 
     return NVGroupPaymentResult(
         success=len(errors) == 0

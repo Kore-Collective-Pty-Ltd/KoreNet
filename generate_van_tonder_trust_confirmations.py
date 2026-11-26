@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank Confirmation PDF Generator for Van Tonder Trust Payments
 Generates comprehensive PDF bank confirmations for previously made payments.
@@ -302,7 +305,7 @@ SOUTH AFRICA
             ["Amount", f"{payment['currency']} {payment['amount']:,.2f}"],
             ["Transfer Type", payment["transfer_type"].upper()],
             ["Settlement Mode", "T+0 (Same Day)"],
-            ["Status", "CREDITED - SETTLED"],
+            ["Status", "NOT CREDITED - UNCONFIRMED"],
         ]
 
         transfer_table = Table(transfer_details, colWidths=[50 * mm, 120 * mm])
@@ -391,9 +394,9 @@ SOUTH AFRICA
             ],
             ["Platform", "KoreNet Escrow Framework"],
             ["Settlement Policy", "T+0 subject to bank confirmation"],
-            ["Settlement Status", "SETTLED"],
-            ["Funds Visible", "YES"],
-            ["Funds Spendable", "YES"],
+            ["Settlement Status", "UNCONFIRMED"],
+            ["Funds Visible", "UNVERIFIED"],
+            ["Funds Spendable", "UNVERIFIED"],
         ]
 
         escrow_table = Table(escrow_details, colWidths=[50 * mm, 120 * mm])
@@ -436,10 +439,10 @@ SOUTH AFRICA
             ["Validation", "Status", "Timestamp"],
             ["ACB Validation", "PASSED", self.timestamp.strftime("%Y-%m-%d %H:%M:%S")],
             ["AFRA Validation", "PASSED", self.timestamp.strftime("%Y-%m-%d %H:%M:%S")],
-            ["AML Screening", "CLEARED", self.timestamp.strftime("%Y-%m-%d %H:%M:%S")],
+            ["AML Screening", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d %H:%M:%S")],
             [
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
             ],
             [

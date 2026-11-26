@@ -339,6 +339,26 @@ public class GbccDashboardSummary
 
     public List<GbccTransactionSummary> PendingTransactions { get; set; } = new();
 
+    /// <summary>
+    /// W6 settlement-truth reporting: whether the canonical payment-truth
+    /// store (KORENET_PAYMENT_TRUTH_STORE_DIR / PaymentTruth:StoreDirectory)
+    /// resolved for this read. False = fail-closed UNVERIFIED posture.
+    /// </summary>
+    public bool SettlementTruthStoreAvailable { get; set; }
+
+    /// <summary>
+    /// Settlement-ledger entries backed by a canonical RailSettlement or
+    /// DestinationPosting evidence fact. Internal promotion alone never
+    /// counts; beneficiary credit is reported separately and is never minted.
+    /// </summary>
+    public int SettlementLedgerCanonicalEvidenceCount { get; set; }
+
+    /// <summary>Settlement-ledger entries with a recorded BeneficiaryCredit fact (expected: none — no authenticated channel exists).</summary>
+    public int SettlementLedgerBeneficiaryCreditCount { get; set; }
+
+    /// <summary>Honesty note describing what the settlement-ledger counts do and do not prove.</summary>
+    public string SettlementTruthNote { get; set; } = string.Empty;
+
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -364,6 +384,17 @@ public class GbccTransactionSummary
     public string Currency { get; set; } = string.Empty;
 
     public string Flags { get; set; } = string.Empty;
+
+    /// <summary>
+    /// W6 settlement-truth reporting: highest canonical evidence class
+    /// recorded for this payment (TRANSPORT_ACK / RAIL_SETTLEMENT /
+    /// DESTINATION_POSTING / BENEFICIARY_CREDIT / END_TO_END),
+    /// PENDING_EVIDENCE when nothing is recorded, or UNVERIFIED when the
+    /// transaction claims an internal settled state without canonical
+    /// evidence. Internal ledger state is never promoted to beneficiary
+    /// credit or end-to-end completion.
+    /// </summary>
+    public string CanonicalEvidenceClass { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }
 

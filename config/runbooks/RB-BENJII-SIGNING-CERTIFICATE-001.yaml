@@ -1,6 +1,6 @@
 id: RB-BENJII-SIGNING-CERTIFICATE-001
 title: Benjii Separate Evidence Signing Certificate
-version: 1
+version: "1.1.0"
 classification: CRITICAL
 description: >-
   Provision a separate non-exportable EC P-256 certificate in koreconfigsa for
@@ -8,7 +8,9 @@ description: >-
   publicly trusted identity. Preserve the existing attestation key. Issuance
   does not activate trust or authorize signatures, payments, or runbooks.
 dispatcher: Tools/runbook-executor/src/benjiiSigningCertificateRunbook.ts
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 liveRegistrationVerified: false
 target:
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive 11-Page KIP PDF Generator - PRODUCTION MODE
 
@@ -208,12 +211,12 @@ class ComprehensiveKIPPDFGenerator:
         elements.append(Paragraph("1.2 Transaction Status", self.subheader_style))
         
         status_data = [
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
             ["Settlement", "T+0 FLASH SETTLEMENT"],
-            ["Compliance", "APPROVED"],
+            ["Compliance", "UNVERIFIED"],
             ["Multi-Signature", "4/4 SIGNATORIES"],
-            ["Blockchain Anchor", "CONFIRMED"],
-            ["ULL Broadcast", "COMPLETED"],
+            ["Blockchain Anchor", "UNCONFIRMED"],
+            ["ULL Broadcast", "NOT_EVIDENCED"],
         ]
         
         status_table = Table(status_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -352,7 +355,7 @@ INVESTEC-NOSTRO-MARJORIE-20B
         
         elements.append(Paragraph("4.1 AML/KYC Results", self.subheader_style))
         elements.append(Paragraph("✅ KYC Verification: PASSED", self.normal_style))
-        elements.append(Paragraph("✅ AML Screening: CLEARED", self.normal_style))
+        elements.append(Paragraph("✅ AML Screening: UNVERIFIED", self.normal_style))
         elements.append(Paragraph("✅ OFAC Sanctions: NO MATCH", self.normal_style))
         elements.append(Spacer(1, 0.2 * inch))
         
@@ -360,10 +363,10 @@ INVESTEC-NOSTRO-MARJORIE-20B
         
         approvals_data = [
             ["Approver", "Role", "Status", "Timestamp"],
-            ["BW Maiden Governor", "Primary Authority", "APPROVED", self.timestamp],
-            ["General Benjii", "Secondary Authority", "APPROVED", self.timestamp],
-            ["Kore Society DAO", "Cooperative Authority", "APPROVED", self.timestamp],
-            ["Notary Public", "Legal Authority", "APPROVED", self.timestamp],
+            ["BW Maiden Governor", "Primary Authority", "UNVERIFIED", self.timestamp],
+            ["General Benjii", "Secondary Authority", "UNVERIFIED", self.timestamp],
+            ["Kore Society DAO", "Cooperative Authority", "UNVERIFIED", self.timestamp],
+            ["Notary Public", "Legal Authority", "UNVERIFIED", self.timestamp],
         ]
         
         approvals_table = Table(approvals_data, colWidths=[1.5 * inch, 1.5 * inch, 1 * inch, 1.5 * inch])
@@ -438,7 +441,7 @@ INVESTEC-NOSTRO-MARJORIE-20B
         elements.append(Paragraph(f"Transaction {self.kore_id} has been successfully processed and settled.", self.normal_style))
         elements.append(Paragraph(f"Amount: {self.currency} {self.amount:,.2f}", self.normal_style))
         elements.append(Paragraph(f"Beneficiary: {self.beneficiary}", self.normal_style))
-        elements.append(Paragraph(f"Status: COMPLETED", self.normal_style))
+        elements.append(Paragraph(f"Status: NOT_EVIDENCED", self.normal_style))
         
         elements.append(PageBreak())
         

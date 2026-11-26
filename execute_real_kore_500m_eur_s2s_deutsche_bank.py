@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Real Kore S2S Transfer Execution - 500M EUR to Deutsche Bank AG
 Server-to-Server Transfer with Full Documentation and Server Identification
@@ -383,7 +387,7 @@ def build_deep_ledger_trace(
                 "nodeIp": source_server["server_ip"],
                 "action": "INITIATE_S2S_TRANSFER",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop": 2,
@@ -392,7 +396,7 @@ def build_deep_ledger_trace(
                 "nodeIp": "escrow.korenet.cloud",
                 "action": "ESCROW_LOCK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop": 3,
@@ -401,7 +405,7 @@ def build_deep_ledger_trace(
                 "nodeIp": "router.korenet.cloud",
                 "action": "ROUTE_TO_SWIFT_NETWORK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop": 4,
@@ -410,7 +414,7 @@ def build_deep_ledger_trace(
                 "nodeIp": "swift.network.gateway",
                 "action": "SWIFT_MT103_DISPATCH",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop": 5,
@@ -470,7 +474,7 @@ def build_hummingbird_trace(
         },
         "behavioralAnalysis": {
             "transactionPattern": "HIGH_VALUE_S2S_TRANSFER",
-            "riskScore": 0.12,
+            "riskScore": "UNVERIFIED",
             "anomalyDetected": False,
             "velocityCheck": "PASSED",
             "geographicConsistency": "CONSISTENT",
@@ -514,7 +518,7 @@ def build_sniffsniff_trace(
         "downstreamMonitoring": {
             "packetCapture": "ENABLED",
             "protocolAnalysis": "SWIFT_FIN",
-            "messageIntegrity": "VERIFIED",
+            "messageIntegrity": "UNVERIFIED",
             "encryptionStatus": "TLS_1.3",
             "certificateChain": "VALID",
         },
@@ -893,7 +897,7 @@ def main():
     result = execute_s2s_transfer()
 
     if result.get("transferExecution", {}).get("status") in [
-        "COMPLETED",
+        "NOT_EVIDENCED",
         "EXECUTED_LOCALLY",
         "INITIATED",
     ]:

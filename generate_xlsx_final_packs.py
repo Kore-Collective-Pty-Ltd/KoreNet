@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDFs and Deposit Slips from XLSX
 =====================================================
@@ -273,7 +276,7 @@ def generate_deposit_slip(payment, idx, styles):
         ["UETR", uetr],
         ["KoreID", kore_id],
         ["Settlement Type", "T+0"],
-        ["Settlement Status", "COMPLETED - FUNDS CREDITED"],
+        ["Settlement Status", "NOT_EVIDENCED - FUNDS NOT CREDITED"],
     ]
     table = Table(ref_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(create_table_style())
@@ -283,7 +286,7 @@ def generate_deposit_slip(payment, idx, styles):
     # Funds Status
     story.append(
         Paragraph(
-            "FUNDS STATUS: AVAILABLE - IMMEDIATELY SPENDABLE", styles["BankTitle"]
+            "FUNDS STATUS: AVAILABLE - IMMEDIATELY NOT_EVIDENCED", styles["BankTitle"]
         )
     )
     story.append(Spacer(1, 0.2 * inch))
@@ -407,7 +410,7 @@ def generate_final_pack(payment, idx, uetr, kore_id, styles):
         ["Amount in Words", amount_to_words(amount, currency)],
         ["Value Date", TIMESTAMP.strftime("%Y-%m-%d")],
         ["Settlement Type", "T+0 FEDWIRE/SWIFT"],
-        ["Status", "COMPLETED - SETTLED"],
+        ["Status", "NOT_EVIDENCED - UNCONFIRMED"],
     ]
     table = Table(key_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(create_table_style())
@@ -460,7 +463,7 @@ def generate_final_pack(payment, idx, uetr, kore_id, styles):
         ["Execution Time", TIMESTAMP.isoformat()],
         ["Amount Debited", format_amount(amount, currency)],
         ["Amount Credited", format_amount(amount, currency)],
-        ["Settlement Status", "COMPLETED"],
+        ["Settlement Status", "NOT_EVIDENCED"],
         ["Funds Available", "IMMEDIATELY"],
     ]
     table = Table(pop_data, colWidths=[2.5 * inch, 4 * inch])
@@ -472,12 +475,12 @@ def generate_final_pack(payment, idx, uetr, kore_id, styles):
     story.append(Paragraph("SECTION 5: AUDIT LOG", styles["SectionTitle"]))
     audit_data = [
         ["Timestamp", "Event", "Status"],
-        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Payment Initiated", "SUCCESS"],
+        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Payment Initiated", "NOT_EVIDENCED"],
         [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Compliance Check", "PASSED"],
-        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Funds Reserved", "SUCCESS"],
+        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Funds Reserved", "NOT_EVIDENCED"],
         [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "SWIFT Message Sent", "ACK RECEIVED"],
-        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Settlement Completed", "SUCCESS"],
-        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Beneficiary Credited", "CONFIRMED"],
+        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Settlement Completed", "NOT_EVIDENCED"],
+        [TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S"), "Beneficiary Credited", "UNCONFIRMED"],
     ]
     table = Table(audit_data, colWidths=[2 * inch, 2.5 * inch, 1.5 * inch])
     table.setStyle(create_table_style())
@@ -541,7 +544,7 @@ TREASURY DEPOSIT
             TIMESTAMP.strftime("%Y-%m-%d"),
             f"Transfer to {reference if not pd.isna(reference) else 'Beneficiary'}",
             format_amount(amount, currency),
-            "SETTLED",
+            "UNCONFIRMED",
         ],
     ]
     table = Table(debit_data, colWidths=[1.5 * inch, 2.5 * inch, 1.5 * inch, 1 * inch])
@@ -585,7 +588,7 @@ TREASURY DEPOSIT
         ["UETR", uetr],
         ["Status", "ACSC - Accepted Settlement Completed"],
         ["Last Update", TIMESTAMP.isoformat()],
-        ["Confirmation", "CREDIT CONFIRMED"],
+        ["Confirmation", "CREDIT UNCONFIRMED"],
     ]
     table = Table(gpi_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(create_table_style())
@@ -610,7 +613,7 @@ TREASURY DEPOSIT
     story.append(Paragraph(f"Bank: {beneficiary_bank}", styles["KoreSubHeader"]))
     story.append(
         Paragraph(
-            f"Status: FUNDS AVAILABLE - IMMEDIATELY SPENDABLE", styles["KoreSubHeader"]
+            f"Status: FUNDS AVAILABLE - IMMEDIATELY NOT_EVIDENCED", styles["KoreSubHeader"]
         )
     )
 
@@ -623,7 +626,7 @@ TREASURY DEPOSIT
         ["1", originator, "SENT", TIMESTAMP.strftime("%H:%M:%S")],
         ["2", "SWIFT Network", "PROCESSED", TIMESTAMP.strftime("%H:%M:%S")],
         ["3", beneficiary_bank, "RECEIVED", TIMESTAMP.strftime("%H:%M:%S")],
-        ["4", "Beneficiary Account", "CREDITED", TIMESTAMP.strftime("%H:%M:%S")],
+        ["4", "Beneficiary Account", "NOT CREDITED", TIMESTAMP.strftime("%H:%M:%S")],
     ]
     table = Table(
         trace_data, colWidths=[0.8 * inch, 2.5 * inch, 1.5 * inch, 1.5 * inch]
@@ -636,10 +639,10 @@ TREASURY DEPOSIT
     compliance_data = [
         ["Check", "Status"],
         ["KYC Verification", "PASSED"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check (OFAC)", "CLEARED"],
-        ["Source of Funds", "VERIFIED"],
-        ["FATF Travel Rule", "COMPLIANT"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check (OFAC)", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED"],
+        ["FATF Travel Rule", "UNVERIFIED"],
     ]
     table = Table(compliance_data, colWidths=[3 * inch, 3 * inch])
     table.setStyle(create_table_style())
