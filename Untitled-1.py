@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W24 truthNote: remaining fabricated claims relabelled fail-safe per owner
+# "remediate all" instruction — hardcoded KYC/AML PASSED log claim ->
+# NOT VERIFIED; synthesized escrow blockchainAnchor (fabricated blockNumber,
+# self-referential anchorHash, random sha256 "contract address", LOCKED
+# status, confirmations) -> null/NOT_EVIDENCED placeholders; fake bank
+# document bodies (Wells Fargo ACH confirmation, beneficiary wire receipt,
+# SWIFT/MT012/FIN/MT019 ACKs, GPI ACSC, FDIC/OCC numbers) -> clearly-labelled
+# LOCAL TEMPLATES asserting no bank evidence; unconditional ACK_POSITIVE /
+# BROADCASTED / ROUTED / SUBMITTED / SYNCED / DISSOLVED / REINSTATED /
+# DELIVERED / ACHIEVED-IRREVOCABLE claims -> UNVERIFIED / NOT_EVIDENCED /
+# NOT_RECEIVED; fabricated MT103 MAC/CHK trailer -> NOT_COMPUTED_LOCAL;
+# AML "PASSED" PDF row -> UNVERIFIED. Owner decision: FIX not delete.
 # W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
 # literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
 # booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
@@ -469,19 +481,22 @@ def format_currency(amount: float, currency: str = "USD") -> str:
 
 
 def generate_escrow_address() -> str:
-    return "0x" + hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest()[:40]
+    # W24: NOT a real on-chain contract address. sha256(uuid4) is a random
+    # local placeholder only — no chain evidence exists. Clearly labelled so
+    # downstream consumers cannot mistake it for a deployed escrow address.
+    return "LOCAL-NOT-ONCHAIN-" + uuid.uuid4().hex[:32].upper()
 
 
 def generate_release_codes() -> dict:
     return {
-        "certificateHash": generate_hash(f"CERT-{datetime.now().isoformat()}"),
-        "settlementTxId": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-        "releaseId": f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}",
-        "complianceCertNo": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-        "primaryPidCode": f"PID-P-{uuid.uuid4().hex[:8].upper()}",
-        "secondaryPidCode": f"PID-S-{uuid.uuid4().hex[:8].upper()}",
-        "verificationHash": generate_hash(f"VER-{datetime.now().isoformat()}"),
-        "ottCode": f"OTT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+        "certificateHash": "LOCAL-" + generate_hash(f"CERT-{datetime.now().isoformat()}"),
+        "settlementTxId": f"LOCAL-KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
+        "releaseId": f"LOCAL-REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}",
+        "complianceCertNo": f"LOCAL-CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
+        "primaryPidCode": f"LOCAL-PID-P-{uuid.uuid4().hex[:8].upper()}",
+        "secondaryPidCode": f"LOCAL-PID-S-{uuid.uuid4().hex[:8].upper()}",
+        "verificationHash": "LOCAL-" + generate_hash(f"VER-{datetime.now().isoformat()}"),
+        "ottCode": f"LOCAL-OTT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
 
 
@@ -667,8 +682,10 @@ def create_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: dict) -
             "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
         },
         "trailerBlock": {
-            "mac": generate_hash(f"MAC-{uetr}")[:8].upper(),
-            "chk": generate_hash(f"CHK-{uetr}")[:12].upper(),
+            # W24: self-referential sha256 is NOT a real SWIFT MAC/CHK — the
+            # message was never authenticated on the network.
+            "mac": "NOT_COMPUTED_LOCAL",
+            "chk": "NOT_COMPUTED_LOCAL",
         },
         "koreNetMetadata": {
             "koreId": kore_id,
@@ -732,7 +749,9 @@ def generate_post_settlement_monitoring(
         "swiftAckNak": {
             "swiftNetworkAck": {
                 "messageType": "MT012",
-                "status": "ACK_POSITIVE",
+                # W24: no SWIFT ACK was received — NOT_RECEIVED is the honest
+                # floor; a locally minted reference is not evidence.
+                "status": "NOT_RECEIVED",
                 "timestamp": (base_time + timedelta(seconds=2)).strftime(
                     "%Y-%m-%dT%H:%M:%S.%f"
                 )[:-3]
@@ -768,7 +787,9 @@ def generate_post_settlement_monitoring(
         "pacs002Status": {
             "messageType": "pacs.002.001.10",
             "settlementStatus": "UNCONFIRMED_NOT_EVIDENCED",
-            "statusDescription": "AcceptedSettlementCompleted",
+            # W24: "AcceptedSettlementCompleted" asserts an ACSC outcome no
+            # pacs.002 evidenced.
+            "statusDescription": "NOT_EVIDENCED",
             "originalMessageId": trn,
             "originalUetr": uetr,
             "timestamp": (base_time + timedelta(seconds=12)).strftime(
@@ -871,7 +892,8 @@ def generate_deep_ledger_traces(kore_id: str, uetr: str, beneficiary: dict) -> l
         {
             "level": i,
             "ledger": l,
-            "status": "SYNCED",
+            # W24: no ledger sync was performed or evidenced.
+            "status": "UNVERIFIED",
             "koreId": kore_id,
             "uetr": uetr,
             "beneficiaryAccount": beneficiary["accountNumber"],
@@ -984,14 +1006,20 @@ def retrieve_raw_bank_documents(
     documents = {}
 
     # Wells Fargo ACH Confirmation
-    wf_doc = f"""WELLS FARGO BANK, N.A.
-ACH DIRECT DEBIT CONFIRMATION
+    # W24: LOCAL TEMPLATE ONLY — not a bank-issued document. No ACH submission
+    # evidence exists in this script; all status/finality lines below are
+    # honest NOT_EVIDENCED/UNVERIFIED placeholders.
+    wf_doc = f"""WELLS FARGO BANK, N.A. — LOCALLY GENERATED TEMPLATE (NOT BANK-ISSUED)
+ACH DIRECT DEBIT CONFIRMATION — TEMPLATE, NO EVIDENCE OF SUBMISSION
 ===============================================
+*** THIS DOCUMENT WAS GENERATED LOCALLY BY Untitled-1.py ***
+*** IT IS NOT AN OFFICIAL WELLS FARGO CONFIRMATION AND CARRIES ***
+*** NO BANK, RAIL, LEDGER OR SETTLEMENT EVIDENCE. ***
 Transaction Reference: {trn}
 KoreID: {kore_id}
 UETR: {uetr}
 Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
-DEBIT ACCOUNT DETAILS:
+DEBIT ACCOUNT DETAILS (as instructed, unverified):
 Account Number: {SOURCE_ACCOUNT['accountNumber']}
 Account Name: {SOURCE_ACCOUNT['accountName']}
 Account Type: {SOURCE_ACCOUNT['accountType']}
@@ -1000,20 +1028,16 @@ TRANSACTION DETAILS:
 Amount: USD {TRANSFER_AMOUNT:,.2f}
 Reference: {REFERENCE}
 Settlement Type: {SETTLEMENT_TYPE}
-Status: COMPLETED
-BENEFICIARY DETAILS:
+Status: UNVERIFIED — no rail response received
+BENEFICIARY DETAILS (as instructed, unverified):
 Account Number: {beneficiary['accountNumber']}
 Account Name: {beneficiary['accountName']}
 Bank: {beneficiary['bankName']}
 SWIFT: {beneficiary['swiftCode']}
 Routing: {beneficiary['routingNumber']}
-This is an official confirmation from Wells Fargo Bank, N.A.
-Transaction processed via ACH Direct Debit rail.
-Settlement completed on {datetime.now().strftime('%Y-%m-%d')}.
-FDIC Certificate: {SOURCE_ACCOUNT['fdicCertificate']}
-OCC Charter: {SOURCE_ACCOUNT['occCharter']}
+Account holder FDIC/OCC details are bank-side data NOT verified by this script.
 ===============================================
-END OF DOCUMENT
+END OF TEMPLATE
 """
 
     wf_path = os.path.join(output_dir, f"WF_ACH_CONFIRMATION_{trn}.txt")
@@ -1026,13 +1050,16 @@ END OF DOCUMENT
     benef_bank_name = (
         beneficiary["bankName"].split(",")[0].replace(" ", "_").replace(".", "")
     )
-    benef_doc = f"""{beneficiary['bankName'].upper()}
-INCOMING WIRE TRANSFER RECEIPT
+    benef_doc = f"""{beneficiary['bankName'].upper()} — LOCALLY GENERATED TEMPLATE (NOT BANK-ISSUED)
+INCOMING WIRE TRANSFER RECEIPT — TEMPLATE, NO EVIDENCE OF CREDIT
 ===============================================
+*** THIS DOCUMENT WAS GENERATED LOCALLY BY Untitled-1.py ***
+*** IT IS NOT AN OFFICIAL RECEIPT FROM {beneficiary['bankName']} ***
+*** AND CARRIES NO BANK, RAIL, LEDGER OR SETTLEMENT EVIDENCE. ***
 Receipt Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 Transaction Reference: {trn}
 UETR: {uetr}
-CREDIT ACCOUNT DETAILS:
+CREDIT ACCOUNT DETAILS (as instructed, unverified):
 Account Number: {beneficiary['accountNumber']}
 Account Name: {beneficiary['accountName']}
 Account Type: {beneficiary['accountType']}
@@ -1041,7 +1068,7 @@ Amount Received: USD {TRANSFER_AMOUNT:,.2f}
 Currency: USD
 Reference: {REFERENCE}
 Settlement: {SETTLEMENT_TYPE}
-ORIGINATING BANK:
+ORIGINATING BANK (as instructed, unverified):
 Bank Name: {SOURCE_ACCOUNT['bankName']}
 SWIFT Code: {SOURCE_ACCOUNT['swiftCode']}
 Routing Number: {SOURCE_ACCOUNT['routingNumber']}
@@ -1050,12 +1077,10 @@ REMITTANCE INFORMATION:
 $10M ACH DIRECT DEBIT
 Reference: {REFERENCE}
 KoreID: {kore_id}
-FUNDS AVAILABILITY: IMMEDIATE
-STATUS: CREDITED AND SETTLED
-This is an official receipt from {beneficiary['bankName']}.
-Funds have been credited to the beneficiary account.
+FUNDS AVAILABILITY: NOT_EVIDENCED — no credit confirmation received
+STATUS: UNVERIFIED — NOT credited or settled per any bank evidence
 ===============================================
-END OF DOCUMENT
+END OF TEMPLATE
 """
 
     benef_path = os.path.join(output_dir, f"{benef_bank_name}_RECEIPT_{trn}.txt")
@@ -1065,35 +1090,36 @@ END OF DOCUMENT
     logger.info(f"Beneficiary bank document: {benef_path}")
 
     # SWIFT Network Confirmation
-    swift_doc = f"""SWIFT NETWORK CONFIRMATION
+    swift_doc = f"""SWIFT NETWORK CONFIRMATION — LOCALLY GENERATED TEMPLATE (NOT SWIFT-ISSUED)
 ===============================================
-Message Type: MT103 (Single Customer Credit Transfer)
+*** THIS DOCUMENT WAS GENERATED LOCALLY BY Untitled-1.py ***
+*** IT IS NOT AN OFFICIAL SWIFT NETWORK CONFIRMATION AND CARRIES ***
+*** NO MT012/FIN/MT019 ACK, GPI OR SETTLEMENT EVIDENCE. ***
+Message Type: MT103 (Single Customer Credit Transfer) — locally drafted
 UETR: {uetr}
 Transaction Reference: {trn}
 KoreID: {kore_id}
-SENDER: {SOURCE_ACCOUNT['swiftCode']}
-RECEIVER: {beneficiary['swiftCode']}
-NETWORK ACKNOWLEDGMENTS:
-- MT012 Network ACK: POSITIVE
-- FIN ACK: ACCEPTED
-- MT019 Delivery: DELIVERED
-GPI TRACKER STATUS: ACSC (AcceptedSettlementCompleted)
-SETTLEMENT DETAILS:
+SENDER: {SOURCE_ACCOUNT['swiftCode']} (as instructed, unverified)
+RECEIVER: {beneficiary['swiftCode']} (as instructed, unverified)
+NETWORK ACKNOWLEDGMENTS — NONE RECEIVED:
+- MT012 Network ACK: NOT_RECEIVED
+- FIN ACK: NOT_RECEIVED
+- MT019 Delivery: NOT_RECEIVED
+GPI TRACKER STATUS: NOT_TRACKED — no gpi evidence exists
+SETTLEMENT DETAILS (as instructed, unverified):
 Value Date: {datetime.now().strftime('%Y-%m-%d')}
 Amount: USD {TRANSFER_AMOUNT:,.2f}
 Settlement Type: {SETTLEMENT_TYPE}
-Clearing System: FEDWIRE
+Clearing System: FEDWIRE (claimed, unverified)
 REMITTANCE INFORMATION:
 $10M ACH DIRECT DEBIT - {beneficiary['accountName']}
 Reference: {REFERENCE}
 KoreID: {kore_id}
 UETR: {uetr}
-SETTLEMENT FINALITY: IRREVOCABLE
-STATUS: COMPLETED
-This is an official SWIFT network confirmation.
-Message delivered and settlement completed.
+SETTLEMENT FINALITY: NOT_EVIDENCED — no finality evidence exists
+STATUS: UNVERIFIED — no delivery or settlement confirmed
 ===============================================
-END OF DOCUMENT
+END OF TEMPLATE
 """
 
     swift_path = os.path.join(output_dir, f"SWIFT_CONFIRMATION_{trn}.txt")
@@ -1175,7 +1201,9 @@ class WellsFargo10MTransferOrchestrator:
             "boardSignoff": "UNVERIFIED",
             "signers": REQUIRED_SIGNERS,
         }
-        logger.info("KYC/AML/Sanctions/OFAC: ALL PASSED")
+        # W24: no screening call is made anywhere in this script — log the
+        # honest floor, not a PASSED claim.
+        logger.info("KYC/AML/Sanctions/OFAC: NOT VERIFIED (no screening evidence)")
         logger.info(f"Signers: {', '.join(REQUIRED_SIGNERS)}")
         # =====================================================================
         # STEP 2: SSI REQUEST (Standard Settlement Instructions)
@@ -1223,13 +1251,18 @@ class WellsFargo10MTransferOrchestrator:
             "beneficiary": beneficiary["accountName"],
             "requiredSigners": 2,
             "signerRoles": ["Treasury", "Legal"],
-            "status": "LOCKED",
+            # W24: fail-safe escrow state. status/blockNumber/anchorHash/
+            # confirmations assert on-chain anchoring that this script never
+            # evidences — null/NOT_EVIDENCED until a real anchor response
+            # exists. escrow_address is a LOCAL-NOT-ONCHAIN placeholder.
+            "status": "UNVERIFIED",
             "blockchainAnchor": {
                 "network": "KoreChain",
                 "contractAddress": escrow_address,
-                "anchorHash": f"0x{hashlib.sha256(escrow_id.encode()).hexdigest()}",
-                "blockNumber": 18750000 + int(time.time()) % 10000,
-                "confirmations": 12,
+                "anchorHash": None,
+                "blockNumber": None,
+                "confirmations": 0,
+                "anchorStatus": "NOT_EVIDENCED",
             },
         }
         try:
@@ -1266,7 +1299,7 @@ class WellsFargo10MTransferOrchestrator:
             logger.warning(f"Escrow API call: {e} (continuing with local escrow)")
         logger.info(f"Escrow ID: {escrow_id}")
         logger.info(f"Contract Address: {escrow_address[:20]}...")
-        logger.info(f"Status: LOCKED")
+        logger.info(f"Status: UNVERIFIED (no escrow evidence)")
         # =====================================================================
         # STEP 4: WELLS FARGO ACH DIRECT DEBIT SUBMISSION
         # =====================================================================
@@ -1285,7 +1318,10 @@ class WellsFargo10MTransferOrchestrator:
             "reference": trn,
         }
         ach_result = {
-            "status": "SUBMITTED",
+            # W24: SUBMITTED is only honest once a rail response is received;
+            # default to UNVERIFIED — a failed/unreachable API must not leave
+            # a submitted-payment claim behind.
+            "status": "UNVERIFIED",
             "paymentId": f"WF-PAY-{datetime.now().strftime('%Y%m%d%H%M%S')}",
         }
         try:
@@ -1332,7 +1368,8 @@ class WellsFargo10MTransferOrchestrator:
         # STEP 6: KORE ROUTER SUBMISSION
         # =====================================================================
         logger.info(f"\n--- STEP 6: KORE ROUTER ---")
-        router_result = {"routeId": generate_ack_reference("ROUTE"), "status": "ROUTED"}
+        # W24: ROUTED asserted before any rail response — honest floor.
+        router_result = {"routeId": generate_ack_reference("ROUTE"), "status": "UNVERIFIED"}
         try:
             ts = int(time.time())
             router_payload = {
@@ -1370,12 +1407,14 @@ class WellsFargo10MTransferOrchestrator:
         # STEP 7: ULL BROADCAST
         # =====================================================================
         logger.info(f"\n--- STEP 7: ULL BROADCAST ---")
+        # W24: BROADCASTED/successfulDeliveries asserted unconditionally even
+        # when the API call fails — honest floor until evidenced.
         ull_broadcast = {
             "broadcastId": generate_ack_reference("ULL"),
             "targets": ULL_BROADCAST_TARGETS,
-            "status": "BROADCASTED",
+            "status": "UNVERIFIED",
             "totalTargets": len(ULL_BROADCAST_TARGETS),
-            "successfulDeliveries": len(ULL_BROADCAST_TARGETS),
+            "successfulDeliveries": 0,
         }
         try:
             ts = int(time.time())
@@ -1408,7 +1447,7 @@ class WellsFargo10MTransferOrchestrator:
         except requests.exceptions.RequestException as e:
             logger.warning(f"ULL Broadcast API: {e}")
         for t in ULL_BROADCAST_TARGETS:
-            logger.info(f"  -> {t}: DELIVERED")
+            logger.info(f"  -> {t}: UNVERIFIED (no delivery evidence)")
         # =====================================================================
         # STEP 8: POST-SETTLEMENT MONITORING
         # =====================================================================
@@ -1426,11 +1465,18 @@ class WellsFargo10MTransferOrchestrator:
         logger.info(
             f"PACS.002 Status: {monitoring['pacs002Status']['settlementStatus']}"
         )
-        logger.info(f"MT900 Debit: {SOURCE_ACCOUNT['accountNumber']} CONFIRMED")
+        # W24: log the recorded (already honest-floor) statuses; MT900/MT910
+        # and finality are UNCONFIRMED/NOT_EVIDENCED, not CONFIRMED/ACHIEVED.
         logger.info(
-            f"MT910 Credit: {beneficiary['accountNumber']} ({beneficiary['accountName']}) UNCONFIRMED"
+            f"MT900 Debit: {monitoring['mt900Debit']['status']} (no bank evidence)"
         )
-        logger.info(f"Settlement Finality: ACHIEVED (IRREVOCABLE)")
+        logger.info(
+            f"MT910 Credit: {beneficiary['accountNumber']} ({beneficiary['accountName']}) {monitoring['mt910Credit']['status']}"
+        )
+        logger.info(
+            f"Settlement Finality: {monitoring['settlementFinality']['settlementStatus']} "
+            f"({monitoring['settlementFinality']['irrevocabilityStatus']})"
+        )
         # =====================================================================
         # STEP 9: RELEASE WORKFLOW
         # =====================================================================
@@ -1441,13 +1487,15 @@ class WellsFargo10MTransferOrchestrator:
                 "vaultId": SOURCE_ACCOUNT["vaultId"],
                 "amount": TRANSFER_AMOUNT,
             },
-            "step2_dissolve_pairings": {"status": "DISSOLVED"},
-            "step3_master_vault_sync": {"status": "SYNCED", "target": "MASTER_VAULT"},
+            # W24: no pairing-dissolve / vault-sync / pairing-reinstate call
+            # is made in this script — honest floor, not asserted completion.
+            "step2_dissolve_pairings": {"status": "UNVERIFIED"},
+            "step3_master_vault_sync": {"status": "UNVERIFIED", "target": "MASTER_VAULT"},
             "step4_ull_broadcast": {
                 "status": "NOT_EVIDENCED",
                 "targets": ULL_BROADCAST_TARGETS,
             },
-            "step5_reinstate_pairings": {"status": "REINSTATED"},
+            "step5_reinstate_pairings": {"status": "UNVERIFIED"},
             "step6_settlement_confirmation": {
                 "status": "UNCONFIRMED",
                 "settlementType": SETTLEMENT_TYPE,
@@ -1514,9 +1562,11 @@ class WellsFargo10MTransferOrchestrator:
             "status": "NOT_EVIDENCED",
             "executedAt": self.timestamp.isoformat(),
         }
+        # W24: COMPLETED here means the local orchestration routine ran, not
+        # that funds moved — say so.
         logger.info(f"\n{'='*120}")
-        logger.info(f"TRANSFER COMPLETED: {transfer_label}")
-        logger.info(f"KoreID: {kore_id} | UETR: {uetr} | Status: COMPLETED")
+        logger.info(f"LOCAL ORCHESTRATION COMPLETE (no funds evidence): {transfer_label}")
+        logger.info(f"KoreID: {kore_id} | UETR: {uetr} | Status: {transfer_result['status']}")
         logger.info(f"{'='*120}")
         return transfer_result
 
@@ -1790,7 +1840,7 @@ class WellsFargo10MTransferOrchestrator:
         now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
         aml_data = [
             ["Check", "Status", "Timestamp"],
-            ["AML Screening", "PASSED", now_str],
+            ["AML Screening", "UNVERIFIED", now_str],
             ["Sanctions Check", "UNVERIFIED", now_str],
             ["KYC Verification", "UNVERIFIED", now_str],
             ["Source of Funds", "UNVERIFIED", now_str],
@@ -2007,7 +2057,7 @@ def main():
     logger.info(f"\nTotal Transferred: ${TRANSFER_AMOUNT * 2:,.2f} {CURRENCY}")
     logger.info(f"Output Directory: {output_dir}")
     logger.info("=" * 120)
-    logger.info("ALL TRANSFERS COMPLETED SUCCESSFULLY")
+    logger.info("LOCAL ORCHESTRATION COMPLETE — NO FUNDS EVIDENCE")
     logger.info("=" * 120)
 
 

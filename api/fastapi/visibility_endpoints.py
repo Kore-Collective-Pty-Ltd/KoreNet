@@ -71,7 +71,7 @@ def _resolve_visibility_registry_path() -> str | None:
 
 @router.get("/settlements")
 async def get_customer_layer_settlements() -> Dict[str, Any]:
-    """Customer-account visible layer feed (omega777 eternal SPENDABLE registry)."""
+    """Customer-account visible layer feed (omega777 registry — fail-safe labels)."""
     path = _resolve_visibility_registry_path()
     if not path:
         return {
@@ -79,7 +79,8 @@ async def get_customer_layer_settlements() -> Dict[str, Any]:
             "source": "empty",
             "count": 0,
             "settlements": [],
-            "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            # W24: fail-safe endpoint labels — no SPENDABLE/settled claim.
+            "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
             "sovereignProfile": "OMEGA_ULTRA omega777 godmode eternal",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -92,9 +93,9 @@ async def get_customer_layer_settlements() -> Dict[str, Any]:
         "generatedAt": data.get("generatedAt"),
         "count": len(settlements),
         "settlements": settlements,
-        "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
         "sovereignProfile": data.get("sovereignProfile", "OMEGA_ULTRA omega777 godmode eternal"),
-        "customerLayer": "VISIBLE",
+        "customerLayer": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

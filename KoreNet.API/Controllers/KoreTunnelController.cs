@@ -21,19 +21,30 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IKoreIdService _koreIdService;
+        private readonly KoreTunnel.Module.Services.IPerpetualSettlementService _perpetualSettlement;
 
         public KoreTunnelController(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
             IKoreIdService koreIdService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            KoreTunnel.Module.Services.IPerpetualSettlementService perpetualSettlement)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _auditTrail = auditTrail;
             _encryption = encryption;
             _koreIdService = koreIdService;
+            _perpetualSettlement = perpetualSettlement;
+        }
+
+        private static T DeserializeRequest<T>(object request)
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            return System.Text.Json.JsonSerializer.Deserialize<T>(json,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+                ?? Activator.CreateInstance<T>();
         }
         /// <summary>
         /// Process Perpetual Settlement.
@@ -47,15 +58,40 @@ namespace KoreNet.API.Controllers
         [HttpPost("perpetual-settlement")]
         public async Task<IActionResult> ProcessPerpetualSettlement([FromBody] dynamic request)
         {
-            // Truthful blocked: no KoreTunnel settlement/compliance engine is wired into this API surface; the previous stub returned simulated terminal settlement, ledger, liquidity and compliance-verdict states.
-            return StatusCode(501, new
+            // W25: dispatched to the real KoreTunnel.Module
+            // PerpetualSettlementService (ZK-proof + quantum cascade legs
+            // call the configured prover/layersync endpoints; failures
+            // surface honestly).
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Perpetual settlement is not implemented on this surface.",
-                missingDependency = "KoreTunnel settlement / compliance engine",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var req = DeserializeRequest<KoreTunnel.Module.Services.PerpetualSettlementRequest>(request);
+                var result = await _perpetualSettlement.ProcessPerpetualSettlementAsync(req);
+                return Ok(new
+                {
+                    success = result.Status == "PROOF_GENERATED" || result.Status == "SETTLED" || result.Status == "COMPLETED",
+                    settlementId = result.SettlementId,
+                    contractAddress = result.ContractAddress,
+                    zkProof = result.ZkProof,
+                    quantumProofCascade = result.QuantumProofCascade,
+                    status = result.Status,
+                    finalityTime = result.FinalityTime,
+                    processingTime = result.ProcessingTime,
+                    processor = "KoreTunnel.Module",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Perpetual settlement dispatch failed");
+                return StatusCode(503, new
+                {
+                    success = false,
+                    status = "UNAVAILABLE",
+                    error = $"Perpetual settlement could not be dispatched: {ex.Message}",
+                    missingDependency = "KoreTunnel zk-prover / layersync endpoints (KORETUNNEL_ZKPROVER_ENDPOINT, KORETUNNEL_LAYERSYNC_ENDPOINT)",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Process Quantum Atomic Proof Cascade.
@@ -69,15 +105,37 @@ namespace KoreNet.API.Controllers
         [HttpPost("quantum-atomic-proof-cascade")]
         public async Task<IActionResult> ProcessQuantumAtomicProofCascade([FromBody] dynamic request)
         {
-            // Truthful blocked: no KoreTunnel settlement/compliance engine is wired into this API surface; the previous stub returned simulated terminal settlement, ledger, liquidity and compliance-verdict states.
-            return StatusCode(501, new
+            // W25: dispatched to the real KoreTunnel.Module
+            // PerpetualSettlementService.ProcessQuantumAtomicProofCascadeAsync.
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Quantum atomic proof cascade is not implemented on this surface.",
-                missingDependency = "KoreTunnel settlement / compliance engine",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var req = DeserializeRequest<KoreTunnel.Module.Services.QuantumAtomicProofRequest>(request);
+                var result = await _perpetualSettlement.ProcessQuantumAtomicProofCascadeAsync(req);
+                return Ok(new
+                {
+                    success = !string.IsNullOrWhiteSpace(result.CascadeId),
+                    cascadeId = result.CascadeId,
+                    layerProofs = result.LayerProofs,
+                    cascadeProof = result.CascadeProof,
+                    syncInterval = result.SyncInterval,
+                    status = result.Status,
+                    completionTimestamp = result.CompletionTimestamp,
+                    processor = "KoreTunnel.Module",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Quantum atomic proof cascade dispatch failed");
+                return StatusCode(503, new
+                {
+                    success = false,
+                    status = "UNAVAILABLE",
+                    error = $"Quantum atomic proof cascade could not be dispatched: {ex.Message}",
+                    missingDependency = "KoreTunnel zk-prover / layersync endpoints (KORETUNNEL_ZKPROVER_ENDPOINT, KORETUNNEL_LAYERSYNC_ENDPOINT)",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Process Swift To Erc7689.

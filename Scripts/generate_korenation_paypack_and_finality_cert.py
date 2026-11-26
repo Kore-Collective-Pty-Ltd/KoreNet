@@ -198,12 +198,19 @@ def main() -> None:
         "verification_hash": _safe_hash(seed + "|verify"),
         "blockchain_anchor": _safe_hash(seed + "|anchor"),
         "confirmed_settlement": False,
-        "bank_ack": "STANDARD-BANK-BOOK-TRANSFER-ACK",
+        # W24: was a hardcoded "STANDARD-BANK-BOOK-TRANSFER-ACK" literal — a
+        # fabricated bank ack reference. Env-derived only; absent env the
+        # honest floor is emitted (no ack evidence exists for sample data).
+        "bank_ack": os.environ.get(
+            "BANK_ACK_REFERENCE", "UNVERIFIED-NOT-EVIDENCED"
+        ),
         "transfer_track_ok": "UNVERIFIED",
+        # W24: timeline stages are template/sample progression — no transfer
+        # actually ran, so "OK" asserted false completion. Honest floor.
         "tracker_timeline": [
-            {"at": now.isoformat(), "stage": "INITIATED", "status": "OK"},
-            {"at": now.isoformat(), "stage": "POSTED_TO_LEDGER", "status": "OK"},
-            {"at": now.isoformat(), "stage": "FINALITY_CONFIRMED", "status": "OK"},
+            {"at": now.isoformat(), "stage": "INITIATED", "status": "UNVERIFIED"},
+            {"at": now.isoformat(), "stage": "POSTED_TO_LEDGER", "status": "UNVERIFIED"},
+            {"at": now.isoformat(), "stage": "FINALITY_CONFIRMED", "status": "UNVERIFIED"},
         ],
 
         "runbook_id": runbook_id,

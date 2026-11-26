@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,17 +27,26 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<TreasuryCryptoController> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalVisibilityService _visibilityService;
+        private readonly global::Common.Fabric.Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseOrchestrator _orchestrator;
+        private readonly global::Common.Fabric.Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository _repository;
 
+        // W25: wired to the real TreasuryCryptoPurchase orchestrator registered
+        // by AddCommonFabric (intent store + Citi Fedwire + liquidity exchange
+        // + ERC20 withdrawal + compliance rails). Failures surface honestly.
         public TreasuryCryptoController(
             ILogger<TreasuryCryptoController> logger,
             IAuditTrail auditTrail,
             IUniversalVisibilityService visibilityService,
-            global::Common.Fabric.Services.IUniversalLickService lickService)
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseOrchestrator orchestrator,
+            global::Common.Fabric.Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository repository)
         {
             _lickService = lickService;
             _logger = logger;
             _auditTrail = auditTrail;
             _visibilityService = visibilityService;
+            _orchestrator = orchestrator;
+            _repository = repository;
         }
         /// <summary>
         /// Create a Treasury Crypto Payment Intent.
@@ -52,15 +61,60 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-idempotency-key")] string? idempotencyKeyHeader,
             CancellationToken cancellationToken = default)
         {
-            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
-            return StatusCode(501, new
+            // W25: real dispatch to the TreasuryCryptoPurchase orchestrator.
+            var mapped = new global::Common.Fabric.Services.TreasuryCryptoPurchase.CreateTreasuryCryptoIntentRequest
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury crypto payment intent creation is not implemented on this surface.",
-                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                AmountUsd = request.AmountUsd,
+                SourceBank = request.SourceBank ?? "Citibank N.A. - New York (Treasury)",
+                Rail = request.Rail ?? "FEDWIRE",
+                Asset = request.TargetAsset ?? "USDT",
+                OrderType = request.OrderType ?? "MARKET",
+                WithdrawalNetwork = request.WithdrawalNetwork ?? "ERC20",
+                DestinationWalletErc20 = request.DestinationWallet,
+                RequestedByKoreId = request.RequestedBy,
+                DeadlineUtc = request.DeadlineUtc ?? DateTime.UtcNow.AddHours(24),
+                Memo = request.Memo,
+                IdempotencyKey = request.IdempotencyKey ?? idempotencyKeyHeader
+            };
+            try
+            {
+                var result = await _orchestrator.CreateIntentAsync(mapped, cancellationToken);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new
+                    {
+                        success = false,
+                        status = "REJECTED",
+                        correlationId = result.CorrelationId,
+                        error = result.Message ?? "Intent creation rejected",
+                        errorCode = result.ErrorCode,
+                        processor = "TreasuryCryptoPurchase.Orchestrator",
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                return Ok(new
+                {
+                    success = true,
+                    correlationId = result.CorrelationId,
+                    intentId = result.IntentId,
+                    status = result.Status.ToString(),
+                    message = result.Message,
+                    processor = "TreasuryCryptoPurchase.Orchestrator",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Treasury crypto intent creation failed");
+                return StatusCode(503, new
+                {
+                    success = false,
+                    status = "UNAVAILABLE",
+                    error = $"Treasury crypto intent could not be created: {ex.Message}",
+                    missingDependency = "TreasuryCryptoPurchase backing store / Fedwire connector",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Approve a Treasury Crypto Payment Intent with LICK signature.
@@ -75,15 +129,57 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-lick-variant")] string? lickVariant,
             CancellationToken cancellationToken = default)
         {
-            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
-            return StatusCode(501, new
+            // W25: real dispatch to the TreasuryCryptoPurchase orchestrator.
+            var mapped = new global::Common.Fabric.Services.TreasuryCryptoPurchase.ApproveTreasuryCryptoIntentRequest
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury crypto payment approval is not implemented on this surface.",
-                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                CorrelationId = correlationId,
+                ApproverKoreId = request.ApproverKoreId,
+                LickSignature = request.Signature ?? string.Empty,
+                LickTimestamp = request.SignatureTimestamp,
+                ApprovalComment = request.Comments
+            };
+            try
+            {
+                var result = await _orchestrator.ApproveIntentAsync(mapped, cancellationToken);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "REJECTED",
+                        error = result.Message ?? "Approval rejected",
+                        errorCode = result.ErrorCode,
+                        processor = "TreasuryCryptoPurchase.Orchestrator",
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                return Ok(new
+                {
+                    success = true,
+                    correlationId,
+                    currentApprovers = result.CurrentApprovers,
+                    requiredApprovers = result.RequiredApprovers,
+                    fullyApproved = result.FullyApproved,
+                    status = result.Status.ToString(),
+                    message = result.Message,
+                    processor = "TreasuryCryptoPurchase.Orchestrator",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Treasury crypto approval failed for {CorrelationId}", correlationId);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    correlationId,
+                    status = "UNAVAILABLE",
+                    error = $"Treasury crypto approval could not be processed: {ex.Message}",
+                    missingDependency = "TreasuryCryptoPurchase intent store",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Execute a Treasury Crypto Payment Intent.
@@ -97,15 +193,56 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-lick-variant")] string? lickVariant,
             CancellationToken cancellationToken = default)
         {
-            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
-            return StatusCode(501, new
+            // W25: real dispatch to the TreasuryCryptoPurchase orchestrator.
+            var mapped = new global::Common.Fabric.Services.TreasuryCryptoPurchase.ExecuteTreasuryCryptoIntentRequest
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury crypto payment execution is not implemented on this surface.",
-                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                CorrelationId = correlationId,
+                ExecutorKoreId = User?.Identity?.Name ?? string.Empty,
+                LickSignature = lickSignature ?? string.Empty,
+                LickTimestamp = long.TryParse(lickTimestamp, out var ts) ? ts : 0
+            };
+            try
+            {
+                var result = await _orchestrator.ExecuteIntentAsync(mapped, cancellationToken);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "REJECTED",
+                        statusDetail = result.Status.ToString(),
+                        error = result.Message ?? "Execution rejected",
+                        errorCode = result.ErrorCode,
+                        processor = "TreasuryCryptoPurchase.Orchestrator",
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                return Ok(new
+                {
+                    success = true,
+                    correlationId,
+                    status = result.Status.ToString(),
+                    message = result.Message,
+                    execution = result.ExecutionDetails,
+                    auditPack = result.AuditPack,
+                    processor = "TreasuryCryptoPurchase.Orchestrator",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Treasury crypto execution failed for {CorrelationId}", correlationId);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    correlationId,
+                    status = "UNAVAILABLE",
+                    error = $"Treasury crypto execution could not be dispatched: {ex.Message}",
+                    missingDependency = "TreasuryCryptoPurchase intent store / Fedwire / exchange / withdrawal rails",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Get Treasury Crypto Payment Intent status.
@@ -116,15 +253,54 @@ namespace KoreNet.API.Controllers
             [FromRoute] string correlationId,
             CancellationToken cancellationToken = default)
         {
-            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
-            return StatusCode(501, new
+            // W25: real status lookup via the TreasuryCryptoPurchase orchestrator.
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury crypto payment status lookup is not implemented on this surface.",
-                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var result = await _orchestrator.GetIntentStatusAsync(correlationId, cancellationToken);
+                if (!result.Success && result.ErrorCode == "NOT_FOUND")
+                {
+                    return NotFound(new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "NOT_FOUND",
+                        error = result.ErrorMessage ?? "Intent not found",
+                        processor = "TreasuryCryptoPurchase.Orchestrator",
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                return Ok(new
+                {
+                    success = result.Success,
+                    correlationId,
+                    status = result.Status.ToString(),
+                    statusDescription = result.StatusDescription,
+                    amountUsd = result.AmountUsd,
+                    destinationWallet = result.DestinationWallet,
+                    currentApprovers = result.CurrentApprovers,
+                    requiredApprovers = result.RequiredApprovers,
+                    execution = result.ExecutionDetails,
+                    createdAt = result.CreatedAt,
+                    completedAt = result.CompletedAt,
+                    errorMessage = result.ErrorMessage,
+                    errorCode = result.ErrorCode,
+                    processor = "TreasuryCryptoPurchase.Orchestrator",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Treasury crypto status lookup failed for {CorrelationId}", correlationId);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    correlationId,
+                    status = "UNAVAILABLE",
+                    error = $"Treasury crypto status could not be retrieved: {ex.Message}",
+                    missingDependency = "TreasuryCryptoPurchase intent store",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Get Treasury Crypto Audit Pack.
@@ -135,15 +311,58 @@ namespace KoreNet.API.Controllers
             [FromRoute] string correlationId,
             CancellationToken cancellationToken = default)
         {
-            // Truthful blocked: no treasury-crypto orchestration/payment store is wired into this API surface; the previous stub fabricated approval, Fedwire/IMAD/OMAD, fill, withdrawal and audit-pack evidence.
-            return StatusCode(501, new
+            // W25: real audit pack assembled from the durable
+            // TreasuryCryptoPurchase audit trail (hash-chained events).
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury crypto audit pack generation is not implemented on this surface.",
-                missingDependency = "Treasury crypto payment orchestration service (payment intent store + Fedwire/market/withdrawal rails)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var events = await _repository.GetAuditEventsAsync(correlationId, cancellationToken);
+                var lastHash = await _repository.GetLastAuditHashAsync(correlationId, cancellationToken);
+                var intent = await _repository.GetIntentByCorrelationIdAsync(correlationId, cancellationToken);
+                if (intent is null && events.Count == 0)
+                {
+                    return NotFound(new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "NOT_FOUND",
+                        error = "No audit evidence found for this correlation id",
+                        processor = "TreasuryCryptoPurchase.Repository",
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                return Ok(new
+                {
+                    success = true,
+                    correlationId,
+                    intentStatus = intent?.Status.ToString(),
+                    eventCount = events.Count,
+                    finalHash = lastHash,
+                    events = events.Select(e => new
+                    {
+                        eventType = e.EventType,
+                        timestamp = e.CreatedAt,
+                        payloadJson = e.PayloadJson,
+                        signedHash = e.SignedHash,
+                        previousHash = e.PreviousHash
+                    }),
+                    generatedAt = DateTime.UtcNow,
+                    processor = "TreasuryCryptoPurchase.Repository",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Treasury crypto audit pack failed for {CorrelationId}", correlationId);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    correlationId,
+                    status = "UNAVAILABLE",
+                    error = $"Audit pack could not be assembled: {ex.Message}",
+                    missingDependency = "TreasuryCryptoPurchase audit store",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Lick Authenticate.
