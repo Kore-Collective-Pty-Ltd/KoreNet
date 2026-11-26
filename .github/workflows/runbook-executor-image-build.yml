@@ -61,6 +61,18 @@ jobs:
             --repo-root "${GITHUB_WORKSPACE}" \
             --stage-root "${RUNNER_TEMP}/executor-context"
 
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The sparse checkout plus staged context can exhaust the runner SSD
+          # before docker build starts (observed: ENOSPC in npm ci / apt).
+          # Workspace is no longer needed once the context is staged.
+          rm -rf "${GITHUB_WORKSPACE:?}/"* "${GITHUB_WORKSPACE:?}/".[!.]* 2>/dev/null || true
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc             /usr/local/.ghcup /usr/share/swift /usr/share/miniconda 2>/dev/null || true
+          sudo docker system prune -af 2>/dev/null || true
+          df -h /
+
       - name: Azure login (OIDC)
         uses: azure/login@v2
         env:
