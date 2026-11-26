@@ -164,6 +164,10 @@ jobs:
             "${GLOBALPIPELINES_CONTEXT}/config/treasury/treasury-accounts-global.yaml"
           cp deploy/globalpipelines/Dockerfile \
             "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/Dockerfile"
+          cp deploy/globalpipelines/requirements.txt \
+            "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/requirements.txt"
+          cp korenet_mtls_config.py \
+            "${GLOBALPIPELINES_CONTEXT}/korenet_mtls_config.py"
           cp artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json"
 
