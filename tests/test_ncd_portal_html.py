@@ -222,6 +222,9 @@ def test_registry_failures_are_unavailable_not_verified_zero(filename):
         "setRegistryKpiAvailability",
         "loadRegistry",
         "updateKPIsOnly",
+        "notionalByCurrency",
+        "formatNotional",
+        "updateRegistryKPIs",
     ):
         match = re.search(
             r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S
@@ -232,20 +235,21 @@ def test_registry_failures_are_unavailable_not_verified_zero(filename):
 const assert = require('node:assert/strict');
 const nodes = {};
 for (const id of ['kpi-total','kpi-notional','reg-badge','registry-content','registry-search','kpi-nostro','kpi-vostro']) {
-    nodes[id] = {textContent:'previous value',innerHTML:'',value:'',classList:{add(){},remove(){}}};
+    nodes[id] = {textContent:'previous value',innerHTML:'',value:'',appendChild(){},classList:{add(){},remove(){}}};
 }
-const document = {getElementById:id=>nodes[id]};
+const document = {getElementById:id=>nodes[id],createElement:()=>({textContent:''})};
 const window = {_showArchive:false};
 let _registryData = [], _registryFiltered = [];
+let _registryLoaded = false, registryRequestId = 0, _showArchive = false;
 const escHtml = value => String(value);
 const renderRegistry = () => {};
 const applyRegistryView = () => {};
 const _getCurrencySymbol = () => '$';
 const matchesSearch = () => true;
 let registryResponse;
-const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:false,json:async()=>({reachable:false})};
+const fetch = async url => url.split('?')[0] === '/api/instruments' ? registryResponse : {ok:false,json:async()=>({reachable:false})};
 (async()=>{
-    for (const refresh of [loadRegistry,updateKPIsOnly]) {
+    for (const refresh of REFRESH_FUNCTIONS) {
         for (const response of [
             {ok:false,status:503,statusText:'Unavailable',json:async()=>({})},
             {ok:true,json:async()=>({})},
@@ -265,6 +269,15 @@ const fetch = async url => url === '/api/instruments' ? registryResponse : {ok:f
     }
 })().catch(error=>{console.error(error);process.exitCode=1;});
 """
+    if filename == "app.py":
+        assert "function updateRegistryKPIs(" in source
+        assert "function updateKPIsOnly(" not in source
+        scenario = scenario.replace("REFRESH_FUNCTIONS", "[loadRegistry]")
+    else:
+        assert "function updateKPIsOnly(" in source
+        scenario = scenario.replace(
+            "REFRESH_FUNCTIONS", "[loadRegistry,updateKPIsOnly]"
+        )
     result = subprocess.run(
         [node, "-e", "\n".join(functions) + "\n" + scenario],
         capture_output=True,
