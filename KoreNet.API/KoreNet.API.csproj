@@ -102,6 +102,12 @@
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
     <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" />
     <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" />
+    <ProjectReference Include="../Hummingbird.Module/Hummingbird.Module.csproj" />
+    <ProjectReference Include="../KorePay.Module/KorePay.Module.csproj" />
+    <ProjectReference Include="../FX.Module/FX.Module.csproj" />
+    <ProjectReference Include="../OnOffRamp.Module/OnOffRamp.Module.csproj" />
+    <ProjectReference Include="../GlobalMesh.Module/GlobalMesh.Module.csproj" />
+    <ProjectReference Include="../Quest.Module/Quest.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
     <ProjectReference Include="../KoreRouter.Module/KoreRouter.Module.csproj" />
     <ProjectReference Include="../KoreLedger.Module/KoreLedger.Module.csproj" />

@@ -198,6 +198,97 @@ def get_auth_headers() -> Dict[str, str]:
     }
 
 
+def dispatch_to_korenet_rail(
+    transfer_id: str, uetr: str, imad: str
+) -> Dict[str, Any]:
+    """W25: dispatch the Fedwire instruction to the KoreNet-internal
+    production rail (``POST {KORENET_API_URL}/api/v1/payments/settle`` —
+    KoreNet.API BounceBackController ``AcceptHandOff("production_rail")``).
+
+    This is the KoreNet-internal leg only: the endpoint hands the instruction
+    to the production rail; the bank-side leg (actual Fedwire transmission to
+    CITIUS33 / beneficiary credit) remains an external transport dependency
+    and is reported NOT_EVIDENCED. Returns ``outcome``
+    (acknowledged|rejected|indeterminate) + detail + http_status.
+    """
+    api_base = API_BASE_URL.rstrip("/")
+    settle_url = f"{api_base}/api/v1/payments/settle"
+
+    lick_ts = str(int(time.time() * 1000))
+    canonical = f"{transfer_id}\n{lick_ts}"
+    try:
+        lick_sig = generate_lick_signature(canonical)
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "outcome": "indeterminate",
+            "detail": f"rail LICK signing failed pre-dispatch: {exc}",
+            "http_status": None,
+        }
+
+    headers = get_auth_headers()
+    headers["x-lick-ts"] = lick_ts
+    headers["x-lick-signature"] = lick_sig
+    headers["x-sentinel-trace"] = uetr
+
+    rail_payload = {
+        "transferId": transfer_id,
+        "uetr": uetr,
+        "imad": imad,
+        "koreId": generate_koreid(),
+        "direction": "OUTBOUND",
+        "rail": TRANSFER_CONFIG["rail"],
+        "paymentMethod": "FEDWIRE",
+        "sourceVault": SOURCE_VAULT["vault_id"],
+        "sourceSwift": SOURCE_VAULT["swift_code"],
+        "sourceAba": SOURCE_VAULT["aba_routing"],
+        "toAccount": BENEFICIARY["account_number"],
+        "toSwift": BENEFICIARY["swift_code"],
+        "toAba": BENEFICIARY["aba_routing"],
+        "beneficiaryName": BENEFICIARY["account_holder"],
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
+        "reference": TRANSFER_CONFIG["reference"],
+        "settlementType": TRANSFER_CONFIG["settlement_type"],
+        "mt103Included": True,
+        "pacs008Included": True,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    try:
+        response = requests.post(
+            settle_url, json=rail_payload, headers=headers, timeout=120
+        )
+    except Exception as exc:  # noqa: BLE001 - transport failure = ambiguous
+        return {
+            "outcome": "indeterminate",
+            "detail": f"rail dispatch transport error: {type(exc).__name__}: {exc}",
+            "http_status": None,
+        }
+
+    status = response.status_code
+    body_preview = (response.text or "")[:500]
+    if 200 <= status < 300:
+        return {
+            "outcome": "acknowledged",
+            "detail": f"KoreNet production rail accepted Fedwire instruction (HTTP {status})",
+            "http_status": status,
+            "response": body_preview,
+        }
+    if 400 <= status < 500:
+        return {
+            "outcome": "rejected",
+            "detail": f"KoreNet production rail rejected Fedwire instruction (HTTP {status}): {body_preview}",
+            "http_status": status,
+            "response": body_preview,
+        }
+    return {
+        "outcome": "indeterminate",
+        "detail": f"KoreNet production rail returned HTTP {status}: {body_preview}",
+        "http_status": status,
+        "response": body_preview,
+    }
+
+
 def generate_release_codes(transfer_id: str, amount: float) -> Dict[str, str]:
     """Generate release codes for the transfer"""
     timestamp_str = datetime.now().strftime("%Y%m%d%H%M%S")
@@ -877,38 +968,75 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
     release_workflow = execute_release_workflow(transfer_id, uetr)
 
     # ------------------------------------------------------------------
-    # W8-HSBC-ELAINE: NO Fedwire transport dispatch exists in this script —
-    # `requests` is imported and auth headers are built, but no POST/transmit
-    # call is ever made; every artifact above is generated locally. The guard
-    # outcome is therefore indeterminate (unverifiable) and all asserted
-    # real-world outcomes are de-fabricated to honest non-dispatch labels
-    # BEFORE the transfer record is compiled and persisted.
+    # W25: real KoreNet-internal dispatch — POST the Fedwire instruction
+    # (with the locally generated MT103/pacs.008 evidence) to the production
+    # rail settle endpoint. The bank-side Fedwire leg (transmission to
+    # CITIUS33 / beneficiary credit) remains an external transport
+    # dependency and is reported NOT_EVIDENCED. Guard outcome mirrors the
+    # HTTP result: 2xx acknowledged / 4xx rejected / else indeterminate.
     # ------------------------------------------------------------------
+    dispatch = dispatch_to_korenet_rail(transfer_id, uetr, imad)
+    dispatch_outcome = dispatch["outcome"]
+    logger.info(f"Rail dispatch outcome: {dispatch_outcome} — {dispatch['detail']}")
+
     payment_guard.finish(
         payment_id,
         instruction,
-        "indeterminate",
-        detail=(
-            "no Fedwire transport dispatch implemented — MT103/pacs.008 and "
-            "evidence artifacts generated locally, never transmitted; "
-            "outcome unverifiable"
-        ),
-    )
-    record_script_decision(
-        scope=payment_id,
-        decision="fail_closed",
-        rule_id="NO_TRANSPORT_DISPATCH",
-        next_authorised_action=(
-            "implement and attest a real Fedwire transmission (MT103/pacs.008 "
-            "via bank rail with ack) before this transfer can be considered "
-            "executed; reconcile the idempotency record first"
-        ),
-        service="execute_elaine_papas_1b_usd_fedwire_escrow",
+        dispatch_outcome,
+        detail=dispatch["detail"],
     )
 
+    if dispatch_outcome == "rejected":
+        record_script_decision(
+            scope=payment_id,
+            decision="fail_closed",
+            rule_id="RAIL_REJECTED",
+            next_authorised_action=(
+                "inspect the rail rejection detail and correct the "
+                "instruction before any resubmission"
+            ),
+            service="execute_elaine_papas_1b_usd_fedwire_escrow",
+        )
+        return {
+            "success": False,
+            "status": "FAILED",
+            "error": dispatch["detail"],
+            "railHttpStatus": dispatch.get("http_status"),
+            "transfer_id": transfer_id,
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "imad": imad,
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "beneficiary": BENEFICIARY["account_holder"],
+            "account": BENEFICIARY["account_number"],
+            "aba_routing": BENEFICIARY["aba_routing"],
+            "bank_officer": BENEFICIARY["bank_officer"]["name"],
+            "output_dir": OUTPUT_DIR,
+            "dispatchPerformed": True,
+            "canonicalEvidenceClass": None,
+            "truthNote": "production rail rejected the Fedwire instruction — no settlement occurred",
+        }
+
+    if dispatch_outcome == "indeterminate":
+        record_script_decision(
+            scope=payment_id,
+            decision="fail_closed",
+            rule_id="RAIL_DISPATCH_INDETERMINATE",
+            next_authorised_action=(
+                "reconcile the rail dispatch in the durable idempotency store "
+                "and KoreNet.API audit before any resubmission"
+            ),
+            service="execute_elaine_papas_1b_usd_fedwire_escrow",
+        )
+
     truth_note = (
-        "locally generated artifact — no Fedwire transmission, settlement, "
-        "or beneficiary credit performed by this script"
+        "locally generated artifact dispatched to the KoreNet production "
+        "rail — bank-side Fedwire transmission, settlement, and beneficiary "
+        "credit are NOT evidenced"
+        if dispatch_outcome == "acknowledged"
+        else "locally generated artifact — rail dispatch outcome unverifiable; "
+        "no bank-side Fedwire transmission, settlement, or beneficiary credit evidenced"
     )
     for artifact in (
         credit_confirmation,
@@ -952,13 +1080,27 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
             "reference": TRANSFER_CONFIG["reference"],
             "transferType": TRANSFER_CONFIG["transfer_type"],
             "settlementType": TRANSFER_CONFIG["settlement_type"],
-            "status": "INSTRUCTION_PREPARED",
-            "dispatchPerformed": False,
-            "canonicalEvidenceClass": None,
+            "status": (
+                "RAIL_DISPATCHED"
+                if dispatch_outcome == "acknowledged"
+                else "INDETERMINATE"
+            ),
+            "dispatchPerformed": True,
+            "rail": "KORENET_PRODUCTION",
+            "railEndpoint": "/api/v1/payments/settle",
+            "railHttpStatus": dispatch.get("http_status"),
+            "bankSideSettlement": "NOT_EVIDENCED — external Fedwire bank transport not wired",
+            "canonicalEvidenceClass": (
+                "TRANSPORT_ACK" if dispatch_outcome == "acknowledged" else None
+            ),
             "truthNote": (
-                "MT103/pacs.008 and evidence artifacts generated locally only "
-                "— no Fedwire rail dispatch performed by this script; no "
-                "transport ack, settlement, or beneficiary credit evidenced"
+                "Fedwire instruction acknowledged by the KoreNet production "
+                "rail settle endpoint; bank-side Fedwire transmission to "
+                "CITIUS33 and beneficiary credit are NOT evidenced"
+                if dispatch_outcome == "acknowledged"
+                else "rail dispatch outcome unverifiable — reconcile before resubmission; "
+                "no bank-side Fedwire transmission, settlement, or beneficiary "
+                "credit evidenced"
             ),
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
         },
@@ -1023,11 +1165,15 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
     )
 
     logger.info("=" * 80)
-    logger.info("FEDWIRE TRANSFER ARTIFACTS GENERATED — NO RAIL DISPATCH PERFORMED")
+    logger.info(
+        "FEDWIRE TRANSFER ARTIFACTS GENERATED — RAIL DISPATCH: "
+        + dispatch_outcome.upper()
+        + " (bank-side leg NOT evidenced)"
+    )
     logger.info("=" * 80)
 
     return {
-        "success": True,
+        "success": dispatch_outcome == "acknowledged",
         "transfer_id": transfer_id,
         "kore_id": kore_id,
         "uetr": uetr,
@@ -1038,13 +1184,26 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
         "account": BENEFICIARY["account_number"],
         "aba_routing": BENEFICIARY["aba_routing"],
         "bank_officer": BENEFICIARY["bank_officer"]["name"],
-        "status": "INSTRUCTION_PREPARED",
-        "dispatchPerformed": False,
-        "canonicalEvidenceClass": None,
+        "status": (
+            "RAIL_DISPATCHED"
+            if dispatch_outcome == "acknowledged"
+            else "INDETERMINATE"
+        ),
+        "dispatchPerformed": True,
+        "rail": "KORENET_PRODUCTION",
+        "railEndpoint": "/api/v1/payments/settle",
+        "railHttpStatus": dispatch.get("http_status"),
+        "bankSideSettlement": "NOT_EVIDENCED — external Fedwire bank transport not wired",
+        "canonicalEvidenceClass": (
+            "TRANSPORT_ACK" if dispatch_outcome == "acknowledged" else None
+        ),
         "truthNote": (
-            "Fedwire instruction artifacts generated locally only — no rail "
-            "dispatch performed by this script; no transport ack, settlement, "
-            "or beneficiary credit evidenced"
+            "Fedwire instruction acknowledged by the KoreNet production rail "
+            "settle endpoint; bank-side Fedwire transmission to CITIUS33 and "
+            "beneficiary credit are NOT evidenced"
+            if dispatch_outcome == "acknowledged"
+            else "rail dispatch outcome unverifiable — reconcile the durable "
+            "idempotency record and KoreNet.API audit before any resubmission"
         ),
         "output_dir": OUTPUT_DIR,
         "kip_pack": kip_path,

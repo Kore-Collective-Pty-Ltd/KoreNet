@@ -17,14 +17,14 @@ accounts:
     glCode: "GL-CAPBIZ-TR-001"
     status: "ACTIVE"
     koreId: "KORE-CAPITEC-BIZ-OPS-TREASURY-ZAR-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
     overdraftAllowed: true
     overdraftLimit: 100000000
     minimumBalance: 10000
     dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-BIZ-OPS-SETTLEMENT-ZAR"
     accountName: "Capitec Business Operational Settlement Account"
@@ -39,8 +39,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-BIZ-OPS-OPERATING-ZAR"
     accountName: "Capitec Business Operational Account"
@@ -55,8 +55,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 5000
     dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-BIZ-OPS-SUSPENSE-ZAR"
     accountName: "Capitec Business Operational Suspense Account"
@@ -71,8 +71,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-BIZ-OPS-ESCROW-ZAR"
     accountName: "Capitec Business Operational Escrow Account"
@@ -87,8 +87,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-BIZ-OPS-FEE-ZAR"
     accountName: "Capitec Business Operational Fee Collection Account"
@@ -103,8 +103,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 100000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-BIZ-OPS-OPERATING-USD"
     accountName: "Capitec Business Operational USD Account"
@@ -119,8 +119,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "CAPITEC-BIZ-OPS-OPERATING-EUR"
     accountName: "Capitec Business Operational EUR Account"
@@ -135,13 +135,13 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

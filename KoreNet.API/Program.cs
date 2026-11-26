@@ -2047,6 +2047,13 @@ builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.CreditSettleme
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
+builder.Services.AddScoped<KoreTunnel.Module.Services.IPerpetualSettlementService, KoreTunnel.Module.Services.PerpetualSettlementService>();
+builder.Services.AddSingleton<Hummingbird.Module.ITracingService, Hummingbird.Module.TracingService>();
+builder.Services.AddScoped<KorePay.Module.Services.IKorePayService, KorePay.Module.Services.KorePayService>();
+builder.Services.AddScoped<FX.Module.Services.IFXService, FX.Module.Services.FXService>();
+builder.Services.AddScoped<OnOffRamp.Module.Services.IOnOffRampService, OnOffRamp.Module.Services.OnOffRampService>();
+builder.Services.AddScoped<GlobalMesh.Module.Services.IGlobalMeshService, GlobalMesh.Module.Services.GlobalMeshService>();
+builder.Services.AddScoped<Quest.Module.Services.IQuestService, Quest.Module.Services.QuestService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();
