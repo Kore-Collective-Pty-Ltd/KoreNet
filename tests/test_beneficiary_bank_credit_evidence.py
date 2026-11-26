@@ -38,9 +38,16 @@ class BeneficiaryBankCreditEvidenceTests(unittest.TestCase):
     def test_legacy_settled_summary_does_not_count_as_bank_credit(self):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as temp:
             path = Path(temp) / "last-run.json"
-            path.write_text(json.dumps({
-                "4_employee_payment_summary": [dict(self.payment, beneficiary_id="fixture")],
-            }), encoding="utf-8")
+            path.write_text(
+                json.dumps(
+                    {
+                        "4_employee_payment_summary": [
+                            dict(self.payment, beneficiary_id="fixture")
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
             summary = reconcile_from_last_run(path)
 
         self.assertEqual(summary["unverifiedBankCreditCount"], 1)

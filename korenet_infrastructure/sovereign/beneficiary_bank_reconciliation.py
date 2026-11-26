@@ -21,7 +21,9 @@ MT61_CREDIT_RE = re.compile(
 
 
 def money(value: Decimal | float | str) -> str:
-    return f"{Decimal(str(value)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,.2f}"
+    return (
+        f"{Decimal(str(value)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,.2f}"
+    )
 
 
 def parse_mt950_credit_amount(swift_fin_block: str | None) -> Decimal | None:
@@ -59,10 +61,12 @@ def reconcile_beneficiary_bank_credit(
 ) -> dict[str, Any]:
     """Build reconciliation view for one employee payment."""
     rail = payment_record.get("railPayload") or {}
-    settled = Decimal(str(payment_record.get("amount") or rail.get("amount") or 0)).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
-    currency = str(payment_record.get("currency") or rail.get("currency") or "USD").upper()
+    settled = Decimal(
+        str(payment_record.get("amount") or rail.get("amount") or 0)
+    ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    currency = str(
+        payment_record.get("currency") or rail.get("currency") or "USD"
+    ).upper()
     employee_id = str(payment_record.get("beneficiaryId") or "")
     uetr = str(payment_record.get("eftReference") or rail.get("uetr") or "")
     beneficiary_account = str(
@@ -71,8 +75,16 @@ def reconcile_beneficiary_bank_credit(
         or (payment_record.get("crmSnapshot") or {}).get("account")
         or ""
     )
-    beneficiary_bic = str(rail.get("beneficiaryBic") or (payment_record.get("crmSnapshot") or {}).get("bic") or "")
-    bank_name = str(mt950_doc.get("issuedBy") if mt950_doc else rail.get("destinationBankName") or "")
+    beneficiary_bic = str(
+        rail.get("beneficiaryBic")
+        or (payment_record.get("crmSnapshot") or {}).get("bic")
+        or ""
+    )
+    bank_name = str(
+        mt950_doc.get("issuedBy")
+        if mt950_doc
+        else rail.get("destinationBankName") or ""
+    )
 
     bank_credit: Decimal | None = None
     source = "UNVERIFIED"
@@ -80,7 +92,13 @@ def reconcile_beneficiary_bank_credit(
     notes = "Beneficiary bank credit is unverified. Obtain evidence of posting to the instructed account."
 
     if override:
-        bank_credit = Decimal(str(override.get("bankCreditReported") or override.get("bank_credit_reported") or 0))
+        bank_credit = Decimal(
+            str(
+                override.get("bankCreditReported")
+                or override.get("bank_credit_reported")
+                or 0
+            )
+        )
         source = str(override.get("source") or "BENEFICIARY_BANK_LEDGER")
         evidence = str(override.get("evidence") or "operator_reported")
         notes = str(
@@ -91,7 +109,9 @@ def reconcile_beneficiary_bank_credit(
         mt950_credit = parse_mt950_credit_amount(mt950_doc.get("swiftFinBlock"))
         doc_credit = mt950_doc.get("creditTotal")
         if mt950_credit is None and doc_credit is not None:
-            mt950_credit = Decimal(str(doc_credit)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            mt950_credit = Decimal(str(doc_credit)).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
         if mt950_credit is not None and mt950_credit < settled:
             bank_credit = mt950_credit
             source = "MT950_STATEMENT_LINE"
@@ -110,7 +130,9 @@ def reconcile_beneficiary_bank_credit(
     else:
         status = "PARTIAL_BANK_CREDIT"
 
-    outstanding = (settled - bank_credit).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    outstanding = (settled - bank_credit).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
     m1_reduced_by = bank_credit if status == "PARTIAL_BANK_CREDIT" else Decimal("0.00")
     available_m1 = outstanding if status == "PARTIAL_BANK_CREDIT" else settled
 
@@ -148,7 +170,9 @@ def reconcile_payment_folder(
     emp_id = str(payment_record.get("beneficiaryId") or "")
 
     mt950_path = next(payment_dir.glob("MT950*.json"), None)
-    mt950_doc = json.loads(mt950_path.read_text(encoding="utf-8")) if mt950_path else None
+    mt950_doc = (
+        json.loads(mt950_path.read_text(encoding="utf-8")) if mt950_path else None
+    )
     override = (credits_registry or {}).get(emp_id)
 
     recon = reconcile_beneficiary_bank_credit(
@@ -166,13 +190,17 @@ def reconcile_runbook(
     *,
     credits_path: Path | None = None,
 ) -> dict[str, Any]:
-    credits_registry = load_beneficiary_bank_credits(credits_path) if credits_path else {}
+    credits_registry = (
+        load_beneficiary_bank_credits(credits_path) if credits_path else {}
+    )
     payments_root = runbook_dir / "payments"
     rows: list[dict[str, Any]] = []
     partial_count = 0
 
     for record_path in sorted(payments_root.rglob("payment_record.json")):
-        row = reconcile_payment_folder(record_path.parent, credits_registry=credits_registry)
+        row = reconcile_payment_folder(
+            record_path.parent, credits_registry=credits_registry
+        )
         rows.append(row)
         if row.get("status") == "PARTIAL_BANK_CREDIT":
             partial_count += 1
@@ -183,17 +211,21 @@ def reconcile_runbook(
         "runbookId": runbook_dir.name,
         "employeeCount": len(rows),
         "partialBankCreditCount": partial_count,
-        "fullBankCreditCount": sum(1 for r in rows if r.get("status") == "FULL_BANK_CREDIT"),
-        "unverifiedBankCreditCount": sum(1 for r in rows if r.get("status") == "BANK_CREDIT_UNVERIFIED"),
+        "fullBankCreditCount": sum(
+            1 for r in rows if r.get("status") == "FULL_BANK_CREDIT"
+        ),
+        "unverifiedBankCreditCount": sum(
+            1 for r in rows if r.get("status") == "BANK_CREDIT_UNVERIFIED"
+        ),
         "totalSettled": float(
             sum(Decimal(str(r.get("settledAmount") or 0)) for r in rows).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP
             )
         ),
         "totalBeneficiaryBankCredit": float(
-            sum(Decimal(str(r.get("beneficiaryBankCredit") or 0)) for r in rows).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
+            sum(
+                Decimal(str(r.get("beneficiaryBankCredit") or 0)) for r in rows
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         ),
         "totalOutstanding": float(
             sum(Decimal(str(r.get("outstandingBalance") or 0)) for r in rows).quantize(
@@ -223,7 +255,9 @@ def reconcile_from_last_run(
 
     raw = json.loads(last_run_path.read_text(encoding="utf-8"))
     employees = raw.get("4_employee_payment_summary") or []
-    credits_registry = load_beneficiary_bank_credits(credits_path) if credits_path else {}
+    credits_registry = (
+        load_beneficiary_bank_credits(credits_path) if credits_path else {}
+    )
     rows: list[dict[str, Any]] = []
     partial_count = 0
 
@@ -245,7 +279,9 @@ def reconcile_from_last_run(
             },
         }
         override = credits_registry.get(emp_id)
-        row = reconcile_beneficiary_bank_credit(payment_record=payment_record, override=override)
+        row = reconcile_beneficiary_bank_credit(
+            payment_record=payment_record, override=override
+        )
         rows.append(row)
         if row.get("status") == "PARTIAL_BANK_CREDIT":
             partial_count += 1
@@ -256,17 +292,21 @@ def reconcile_from_last_run(
         "source": "last-run.json",
         "employeeCount": len(rows),
         "partialBankCreditCount": partial_count,
-        "fullBankCreditCount": sum(1 for r in rows if r.get("status") == "FULL_BANK_CREDIT"),
-        "unverifiedBankCreditCount": sum(1 for r in rows if r.get("status") == "BANK_CREDIT_UNVERIFIED"),
+        "fullBankCreditCount": sum(
+            1 for r in rows if r.get("status") == "FULL_BANK_CREDIT"
+        ),
+        "unverifiedBankCreditCount": sum(
+            1 for r in rows if r.get("status") == "BANK_CREDIT_UNVERIFIED"
+        ),
         "totalSettled": float(
             sum(Decimal(str(r.get("settledAmount") or 0)) for r in rows).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP
             )
         ),
         "totalBeneficiaryBankCredit": float(
-            sum(Decimal(str(r.get("beneficiaryBankCredit") or 0)) for r in rows).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
+            sum(
+                Decimal(str(r.get("beneficiaryBankCredit") or 0)) for r in rows
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         ),
         "totalOutstanding": float(
             sum(Decimal(str(r.get("outstandingBalance") or 0)) for r in rows).quantize(
