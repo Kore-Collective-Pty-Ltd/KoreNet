@@ -28,6 +28,18 @@ export function sessionHeaders(): Record<string, string> {
   return token ? { authorization: `Bearer ${token}` } : {};
 }
 
+/**
+ * Authorization headers for API calls: prefers a live Microsoft 365 (Entra)
+ * access token when the operator signed in via Entra, otherwise falls back to
+ * the KoreNet JWT held in session storage.
+ */
+export async function authHeaders(): Promise<Record<string, string>> {
+  const { microsoftAccessToken } = await import("./auth");
+  const entra = await microsoftAccessToken();
+  if (entra) return { authorization: `Bearer ${entra}` };
+  return sessionHeaders();
+}
+
 /** Extracts the access token from the /api/v1/auth/login response. */
 export function accessTokenFrom(response: unknown): string | null {
   if (response && typeof response === "object") {

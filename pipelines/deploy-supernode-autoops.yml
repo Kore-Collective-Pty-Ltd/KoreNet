@@ -1,0 +1,100 @@
+# Azure DevOps Pipeline - SuperNode Autonomous Operations Controller release
+#
+# ADO pipeline name: supernode-autoops-deploy (not yet registered in ADO)
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Service connection: azure (ACR + AKS). Environment: korenet-production (approval gate).
+#
+#   1. Tests: services/supernode-autoops pytest + dry-run cycle.
+#   2. ACR build supernode-autoops with the reviewed registry + matrix baked in; pin by digest.
+#   3. kubectl apply services/supernode-autoops/k8s.yaml with the pinned image
+#      (ServiceAccount without token, CronJob, NetworkPolicy). No Role or RoleBinding.
+#   4. Optional one-off Job from the CronJob, logs printed, never left running.
+#
+# The controller holds no cluster authority and moves no money; it only reads,
+# probes approved health interfaces and registers PROPOSED OmegaPrime missions.
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: runOnce
+    displayName: Trigger one cycle immediately after apply
+    type: boolean
+    default: true
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  clusterName: akskoreneet
+  azureServiceConnection: azure
+  svc: services/supernode-autoops
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Test
+    jobs:
+      - job: Pytest
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: services/supernode-autoops config/supernodes
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - script: |
+              set -euo pipefail
+              python -m pip install -q -r $(svc)/requirements.txt pytest
+              python -m pytest -q -p no:cacheprovider $(svc)/tests
+              cd $(svc) && python -m supernode_autoops --dry-run --no-probes > /dev/null
+            displayName: pytest + dry-run cycle
+
+  - stage: Deploy
+    dependsOn: Test
+    jobs:
+      - deployment: ReleaseSupernodeAutoops
+        environment: korenet-production
+        timeoutInMinutes: 30
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+                  sparseCheckoutDirectories: services/supernode-autoops config/supernodes
+                - task: AzureCLI@2
+                  displayName: ACR build, apply manifests
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      CTX="$(Agent.TempDirectory)/autoops-ctx"
+                      mkdir -p "${CTX}/config/supernodes"
+                      cp -r $(svc)/requirements.txt $(svc)/supernode_autoops $(svc)/Dockerfile "${CTX}/"
+                      cp config/supernodes/supernode-registry.v1.yaml config/supernodes/certification-matrix.v1.json "${CTX}/config/supernodes/"
+                      az acr build --registry "$(registryName)" --image "supernode-autoops:${TAG}" --file "${CTX}/Dockerfile" "${CTX}"
+                      DIGEST="$(az acr repository show --name "$(registryName)" --image "supernode-autoops:${TAG}" --query digest -o tsv)"
+                      [[ "${DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "##vso[task.logissue type=error]No digest"; exit 1; }
+                      IMAGE="$(registryName).azurecr.io/supernode-autoops:${TAG}@${DIGEST}"
+                      az aks get-credentials -g "$(resourceGroup)" -n "$(clusterName)" --overwrite-existing
+                      sed "s#korenetsacr.azurecr.io/supernode-autoops:0.1.0#${IMAGE}#" $(svc)/k8s.yaml > "${CTX}/k8s.yaml"
+                      grep -q "${DIGEST}" "${CTX}/k8s.yaml" || { echo "##vso[task.logissue type=error]Image pin not applied"; exit 1; }
+                      ! grep -Eq '^kind: (Cluster)?Role(Binding)?$' "${CTX}/k8s.yaml" || { echo "##vso[task.logissue type=error]RBAC objects are not allowed"; exit 1; }
+                      kubectl apply -f "${CTX}/k8s.yaml"
+                      if [ "${{ parameters.runOnce }}" = "True" ]; then
+                        JOB="supernode-autoops-$(Build.BuildId)"
+                        kubectl -n korenet create job "${JOB}" --from=cronjob/supernode-autoops
+                        kubectl -n korenet wait --for=condition=complete "job/${JOB}" --timeout=600s || STATUS=$?
+                        kubectl -n korenet logs "job/${JOB}" --tail=400 || true
+                        exit "${STATUS:-0}"
+                      fi
