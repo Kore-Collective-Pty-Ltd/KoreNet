@@ -3228,6 +3228,8 @@ builder.Services.AddHttpClient<
 
 var app = builder.Build();
 
+app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
+
 // Apply Sentinel Ledger Finality schema (ledger_finality.*) before workers start.
 // Fail-closed: workers already require these tables; a migration failure must
 // surface at startup rather than as continuous query errors.
@@ -3248,8 +3250,6 @@ catch (Exception sentinelMigrationEx)
     app.Logger.LogError(sentinelMigrationEx,
         "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
 }
-
-app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstream);
 
 app.Use(async (context, next) =>
 {
