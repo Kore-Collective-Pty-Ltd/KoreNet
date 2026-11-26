@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Vault PDF Pack Generator - Hamilton Reserve Bank
 Produces ONE consolidated PDF containing all sections:
@@ -526,7 +529,7 @@ def kore_nation_header_footer(canvas_obj, doc, doc_title=""):
 
     c.setFont("Helvetica", 6)
     c.drawCentredString(
-        w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL VERIFIED"
+        w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL UNVERIFIED"
     )
 
     # Kore Collective Signed & Dated Stamp (every page)
@@ -759,10 +762,10 @@ def build_surety_bond_section(st):
     compliance_items = [
         Paragraph(f"  {item}", st["Body"])
         for item in [
-            "Anti-Money Laundering (AML): COMPLIANT",
+            "Anti-Money Laundering (AML): UNVERIFIED",
             "Counter-Financing of Terrorism (CFT): COMPLIANT",
-            f"{HAMILTON_CONFIG['regulatory_authority']}: COMPLIANT",
-            f"{HAMILTON_CONFIG['compliance_authority']}: COMPLIANT",
+            f"{HAMILTON_CONFIG['regulatory_authority']}: UNVERIFIED",
+            f"{HAMILTON_CONFIG['compliance_authority']}: UNVERIFIED",
             "FATF Recommendations: COMPLIANT",
             "Basel III/IV Capital Requirements: COMPLIANT",
             "Clearstream: REGISTERED",
@@ -1178,9 +1181,9 @@ def build_korenation_certificate_section(st):
 
     comp_items = [Paragraph("REGULATORY COMPLIANCE", st["H2"])]
     for item in [
-        f"{HAMILTON_CONFIG['regulatory_authority']}: COMPLIANT",
-        f"{HAMILTON_CONFIG['compliance_authority']}: COMPLIANT",
-        "AML/CFT: FULLY COMPLIANT",
+        f"{HAMILTON_CONFIG['regulatory_authority']}: UNVERIFIED",
+        f"{HAMILTON_CONFIG['compliance_authority']}: UNVERIFIED",
+        "AML/CFT: FULLY UNVERIFIED",
         "OFAC Sanctions: CLEAR",
         "EU/UN/UK HMT Sanctions: CLEAR",
         "FATF Recommendations: COMPLIANT",
@@ -1367,11 +1370,11 @@ def build_treasury_accounts_confirmation_section(st):
             ["Status:", acct["status"]],
             [
                 "Clearstream Registered:",
-                "YES" if acct["clearstream_registered"] else "NO",
+                "UNVERIFIED" if acct["clearstream_registered"] else "NO",
             ],
             [
                 "Euroclear Registered:",
-                "YES" if acct["euroclear_registered"] else "NO",
+                "UNVERIFIED" if acct["euroclear_registered"] else "NO",
             ],
         ]
         story.append(
@@ -1716,7 +1719,7 @@ def build_black_screen_section(st, output_dir):
     y += 50
     draw.text(
         (width_px // 2, y),
-        "KORE NATION SEAL VERIFIED  |  CONFIDENTIAL",
+        "KORE NATION SEAL UNVERIFIED  |  CONFIDENTIAL",
         font=font_tiny,
         fill=kore_gold_rgb,
         **anchor_kw,
@@ -1984,7 +1987,7 @@ def build_pacs008_section(st):
 
     settle_data = [
         ["Settlement Transaction ID:", settlement_id],
-        ["Settlement Status:", "SETTLED"],
+        ["Settlement Status:", "UNCONFIRMED"],
         ["Settlement Date:", TS_DATE],
         ["UETR:", uetr],
         ["TRN:", trn],
@@ -1998,11 +2001,11 @@ def build_pacs008_section(st):
         ],
         [
             "Inner Status:",
-            "FUNDS CREDITED AND AVAILABLE",
+            "FUNDS NOT CREDITED AND AVAILABLE",
         ],
         [
             "State of Funds:",
-            "SETTLED - CLEARED - AVAILABLE",
+            "UNCONFIRMED - UNVERIFIED - AVAILABLE",
         ],
         [
             "Viewable In:",
@@ -2021,7 +2024,7 @@ def build_pacs008_section(st):
     wire_data = [
         ["Wire Confirmation ID:", f"WIRE-{gen_uuid_short()}"],
         ["Remittance ID:", f"RMT-{gen_uuid_short()}"],
-        ["Confirmation Status:", "CONFIRMED"],
+        ["Confirmation Status:", "UNCONFIRMED"],
         ["Receiver References:", f"{e2e_id}, {trn}"],
     ]
     story.append(

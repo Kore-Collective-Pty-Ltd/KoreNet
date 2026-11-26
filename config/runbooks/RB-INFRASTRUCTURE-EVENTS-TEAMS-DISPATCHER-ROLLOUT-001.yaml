@@ -1,5 +1,5 @@
 runbookId: RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Infrastructure Events Teams Dispatcher Rollout
 risk: HIGH
@@ -12,7 +12,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: restore-original-pod-template-and-remove-new-subscription
 
 fixedTarget:

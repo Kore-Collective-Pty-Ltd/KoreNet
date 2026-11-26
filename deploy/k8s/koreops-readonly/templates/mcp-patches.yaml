@@ -4,7 +4,12 @@ kind: Deployment
 metadata:
   name: mcp-koreops
   namespace: korenet-copilot
+  annotations:
+    # HELM-SCALE: approved floor 2 — scale-down requires human instruction.
+    korenet.io/approved-replicas: "{{ max 2 (.Values.mcp.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
+  replicas: {{ max 2 (.Values.mcp.replicaCount | default 2) }}
   template:
     spec:
       containers:

@@ -8,7 +8,7 @@ from typing import List, Optional
 import pytest
 from pcr.config import Settings
 from pcr.consumer import ConfirmationRequestConsumer
-from pcr.idempotency import DedupCache
+from pcr.idempotency import DedupCache, JsonlDedupCache, build_dedup_cache
 
 from .conftest import FakeSources
 
@@ -32,6 +32,33 @@ def test_dedup_cache_evicts_lru():
     assert "c" in cache
     assert "b" not in cache
     assert len(cache) == 2
+
+
+def test_jsonldedupcache_survives_restart(tmp_path):
+    """Durable dedup: a key added by one instance is seen by a new instance."""
+    path = str(tmp_path / "dedupe.jsonl")
+    first = JsonlDedupCache(path)
+    assert "m-42" not in first
+    first.add("m-42")
+    # Simulate restart: brand-new cache object over the same file.
+    second = JsonlDedupCache(path)
+    assert "m-42" in second
+    assert "m-43" not in second
+
+
+def test_build_dedup_cache_defaults_to_jsonl(tmp_path):
+    settings = dataclasses.replace(
+        Settings(),
+        dedup_store="jsonl",
+        dedup_path=str(tmp_path / "dedupe.jsonl"),
+    )
+    cache = build_dedup_cache(settings)
+    assert isinstance(cache, JsonlDedupCache)
+
+
+def test_build_dedup_cache_memory_opt_out():
+    settings = dataclasses.replace(Settings(), dedup_store="memory", dedup_path="")
+    assert isinstance(build_dedup_cache(settings), DedupCache)
 
 
 class _FakeMessage:
@@ -72,7 +99,10 @@ class _FakeReceiver:
 
 @pytest.fixture
 def dedup_settings() -> Settings:
-    return dataclasses.replace(Settings(), dedup_enabled=True)
+    # Hermetic: force the in-memory store so tests never touch /var/lib.
+    return dataclasses.replace(
+        Settings(), dedup_enabled=True, dedup_store="memory", dedup_path=""
+    )
 
 
 @pytest.mark.asyncio

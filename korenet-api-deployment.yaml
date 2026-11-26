@@ -3,6 +3,9 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
 
   creationTimestamp: null
 
@@ -195,3 +198,17 @@ spec:
             memory: "4Gi"
 
 status: {}
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-api-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-api

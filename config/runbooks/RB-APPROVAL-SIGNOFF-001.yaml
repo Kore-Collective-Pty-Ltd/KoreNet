@@ -1,5 +1,5 @@
 runbookId: RB-APPROVAL-SIGNOFF-001
-version: "1.0.0"
+version: "1.1.0"
 status: PENDING_IMPLEMENTATION
 title: Approval and Sign-off Governance Spine
 risk: HIGH
@@ -24,7 +24,9 @@ contract:
   confirmationPhraseRequired: true
   executionIntentRequired: true
   autoRollbackOnFailure: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 authority:
   tier: 2

@@ -47,9 +47,7 @@ API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
 LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
 
 # Production JWT secret - must be SHA256 hashed before signing (as per Program.cs)
-JWT_SECRET_RAW = os.environ.get(
-    "KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET_RAW = os.environ["KORENET_JWT_SECRET"]
 
 
 def generate_production_jwt_token(

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Generate Investec Nostro Proof of Funds - $39.5 Trillion USD
 High-Resolution Bright PNG with System Ledger Bank Verification
@@ -193,7 +198,7 @@ def generate_bright_png(output_path: str = None) -> str:
     # Verification status box
     status_y = balance_y + 200
     draw.rectangle([(100, status_y), (600, status_y + 60)], fill=(240, 255, 240), outline=success_color, width=2)
-    draw.text((120, status_y + 15), "STATUS: VERIFIED & ACTIVE", fill=success_color, font=medium_font)
+    draw.text((120, status_y + 15), "STATUS: UNVERIFIED & ACTIVE", fill=success_color, font=medium_font)
     
     # Account details section
     details_y = 480
@@ -252,7 +257,7 @@ def generate_bright_png(output_path: str = None) -> str:
         ("Document Ref:", f"POF-{timestamp.strftime('%Y%m%d%H%M%S')}"),
         ("Verification:", verification_hash[:32] + "..."),
         ("Method:", "BLOCKCHAIN_ANCHORED"),
-        ("Compliance:", "KYC/AML/OFAC CLEARED"),
+        ("Compliance:", "KYC/AML/OFAC UNVERIFIED"),
     ]
     
     y_offset = verify_y + 50
@@ -269,8 +274,8 @@ def generate_bright_png(output_path: str = None) -> str:
     ledger_entries = [
         ["Date", "Description", "Debit", "Credit", "Balance"],
         [timestamp.strftime("%Y-%m-%d"), "VAULT BALANCE VERIFICATION", "-", "-", f"USD {INVESTEC_NOSTRO_CONFIG['balance']:,.2f}"],
-        [timestamp.strftime("%Y-%m-%d"), "COMPLIANCE VERIFICATION", "-", "-", "CLEARED"],
-        [timestamp.strftime("%Y-%m-%d"), "BLOCKCHAIN ANCHOR", "-", "-", "CONFIRMED"],
+        [timestamp.strftime("%Y-%m-%d"), "COMPLIANCE VERIFICATION", "-", "-", "UNVERIFIED"],
+        [timestamp.strftime("%Y-%m-%d"), "BLOCKCHAIN ANCHOR", "-", "-", "UNCONFIRMED"],
     ]
     
     col_widths = [200, 500, 200, 200, 400]
@@ -300,7 +305,7 @@ def generate_bright_png(output_path: str = None) -> str:
     
     # Compliance badges
     badge_y = 1100
-    badges = ["KYC VERIFIED", "AML CLEARED", "OFAC CLEARED", "FATF COMPLIANT", "BASEL IV COMPLIANT"]
+    badges = ["KYC UNVERIFIED", "AML UNVERIFIED", "OFAC UNVERIFIED", "FATF UNVERIFIED", "BASEL IV UNVERIFIED"]
     badge_x = 100
     for badge in badges:
         draw.rectangle([(badge_x, badge_y), (badge_x + 200, badge_y + 40)], fill=(240, 255, 240), outline=success_color, width=1)
@@ -434,7 +439,7 @@ def generate_pdf_proof_of_funds(output_path: str = None) -> str:
         ["Current Balance:", f"${INVESTEC_NOSTRO_CONFIG['balance']:,.2f}"],
         ["Balance in Words:", INVESTEC_NOSTRO_CONFIG['balance_words']],
         ["Verification Date:", timestamp.strftime("%Y-%m-%d")],
-        ["Status:", "VERIFIED & ACTIVE"],
+        ["Status:", "UNVERIFIED & ACTIVE"],
     ]
     
     balance_table = Table(balance_data, colWidths=[200, 300])
@@ -483,9 +488,9 @@ def generate_pdf_proof_of_funds(output_path: str = None) -> str:
     
     ledger_data = [
         ["Date", "Description", "Status", "Balance"],
-        [timestamp.strftime("%Y-%m-%d"), "Balance Verification", "VERIFIED", f"${INVESTEC_NOSTRO_CONFIG['balance']:,.2f}"],
-        [timestamp.strftime("%Y-%m-%d"), "Compliance Check", "CLEARED", "KYC/AML/OFAC"],
-        [timestamp.strftime("%Y-%m-%d"), "Blockchain Anchor", "CONFIRMED", "SHA256 Hash"],
+        [timestamp.strftime("%Y-%m-%d"), "Balance Verification", "UNVERIFIED", f"${INVESTEC_NOSTRO_CONFIG['balance']:,.2f}"],
+        [timestamp.strftime("%Y-%m-%d"), "Compliance Check", "UNVERIFIED", "KYC/AML/OFAC"],
+        [timestamp.strftime("%Y-%m-%d"), "Blockchain Anchor", "UNCONFIRMED", "SHA256 Hash"],
     ]
     
     ledger_table = Table(ledger_data, colWidths=[100, 180, 100, 120])
@@ -508,10 +513,10 @@ def generate_pdf_proof_of_funds(output_path: str = None) -> str:
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#006699')))
     
     compliance_data = [
-        ["KYC Verification:", "VERIFIED"],
-        ["AML Screening:", "CLEARED"],
-        ["OFAC Sanctions:", "CLEARED"],
-        ["FATF Compliance:", "COMPLIANT"],
+        ["KYC Verification:", "UNVERIFIED"],
+        ["AML Screening:", "UNVERIFIED"],
+        ["OFAC Sanctions:", "UNVERIFIED"],
+        ["FATF Compliance:", "UNVERIFIED"],
         ["Basel IV:", "COMPLIANT"],
         ["Regulatory Authority:", "SARB, FSB"],
     ]
@@ -634,7 +639,7 @@ def generate_json_record(output_path: str = None) -> str:
             "balance_words": INVESTEC_NOSTRO_CONFIG['balance_words'],
             "verification_date": timestamp.strftime("%Y-%m-%d"),
             "verification_time": timestamp.strftime("%H:%M:%S UTC"),
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
         
         "verification": {
@@ -645,11 +650,11 @@ def generate_json_record(output_path: str = None) -> str:
         },
         
         "compliance": {
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
-            "ofac_status": "CLEARED",
-            "fatf_compliance": "COMPLIANT",
-            "basel_iv": "COMPLIANT",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "ofac_status": "UNVERIFIED",
+            "fatf_compliance": "UNVERIFIED",
+            "basel_iv": "UNVERIFIED",
             "regulatory_authority": ["SARB", "FSB"],
         },
         

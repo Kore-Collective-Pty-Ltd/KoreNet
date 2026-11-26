@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Core.Models;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
@@ -23,7 +23,7 @@ public interface ISentinelOperatorPruningService
 public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 {
     private readonly ILogger<SentinelOperatorPruningService> _logger;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IApiKeyManagementService _apiKeyService;
 
     private static readonly HashSet<string> CanonicalAllowedOperatorEmails = new(StringComparer.OrdinalIgnoreCase)
@@ -44,7 +44,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 
     public SentinelOperatorPruningService(
         ILogger<SentinelOperatorPruningService> logger,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IApiKeyManagementService apiKeyService)
     {
         _logger = logger;
@@ -63,7 +63,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
             ExecutedBy = request.PerformedBy
         };
 
-        var allOperators = await _dbContext.SentinelOperators
+        var allOperators = await _dbContext.SentinelCoreOperators
             .Where(o => o.Status == SentinelOperatorStatus.Active)
             .ToListAsync(ct);
 
@@ -126,19 +126,19 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 
     public async Task<List<SentinelOperator>> GetAllOperatorsAsync(CancellationToken ct = default)
     {
-        return await _dbContext.SentinelOperators.ToListAsync(ct);
+        return await _dbContext.SentinelCoreOperators.ToListAsync(ct);
     }
 
     public async Task<List<SentinelOperator>> GetAllowedOperatorsAsync(CancellationToken ct = default)
     {
-        return await _dbContext.SentinelOperators
+        return await _dbContext.SentinelCoreOperators
             .Where(o => o.IsAllowedOperator && o.Status == SentinelOperatorStatus.Active)
             .ToListAsync(ct);
     }
 
     public async Task<SentinelOperator?> GetOperatorByKoreIdAsync(string koreId, CancellationToken ct = default)
     {
-        return await _dbContext.SentinelOperators
+        return await _dbContext.SentinelCoreOperators
             .FirstOrDefaultAsync(o => o.KoreId == koreId, ct);
     }
 
@@ -148,7 +148,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
         operatorEntity.Status = SentinelOperatorStatus.PendingApproval;
         operatorEntity.CreatedAt = DateTime.UtcNow;
 
-        _dbContext.SentinelOperators.Add(operatorEntity);
+        _dbContext.SentinelCoreOperators.Add(operatorEntity);
         await _dbContext.SaveChangesAsync(ct);
 
         var auditRecord = new AuditSentinelOperator
@@ -163,7 +163,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
             NewStatus = SentinelOperatorStatus.PendingApproval.ToString()
         };
 
-        _dbContext.AuditSentinelOperators.Add(auditRecord);
+        _dbContext.AuditSentinelCoreOperators.Add(auditRecord);
         await _dbContext.SaveChangesAsync(ct);
 
         _logger.LogInformation("Created new Sentinel operator {Name} ({KoreId}) - pending CEO approval",
@@ -174,7 +174,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 
     public async Task<bool> ApproveOperatorAsync(SentinelOperatorApprovalRequest request, CancellationToken ct = default)
     {
-        var op = await _dbContext.SentinelOperators.FindAsync(new object[] { request.OperatorId }, ct);
+        var op = await _dbContext.SentinelCoreOperators.FindAsync(new object[] { request.OperatorId }, ct);
         if (op == null)
         {
             _logger.LogWarning("Operator {OperatorId} not found for approval", request.OperatorId);
@@ -206,7 +206,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
             NewStatus = SentinelOperatorStatus.Active.ToString()
         };
 
-        _dbContext.AuditSentinelOperators.Add(auditRecord);
+        _dbContext.AuditSentinelCoreOperators.Add(auditRecord);
         await _dbContext.SaveChangesAsync(ct);
 
         _logger.LogInformation("Operator {Name} ({KoreId}) approved by CEO {Approver}",
@@ -217,7 +217,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 
     public async Task<bool> DisableOperatorAsync(Guid operatorId, string disabledBy, string reason, CancellationToken ct = default)
     {
-        var op = await _dbContext.SentinelOperators.FindAsync(new object[] { operatorId }, ct);
+        var op = await _dbContext.SentinelCoreOperators.FindAsync(new object[] { operatorId }, ct);
         if (op == null)
         {
             _logger.LogWarning("Operator {OperatorId} not found for disabling", operatorId);
@@ -243,7 +243,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
             NewStatus = SentinelOperatorStatus.Disabled.ToString()
         };
 
-        _dbContext.AuditSentinelOperators.Add(auditRecord);
+        _dbContext.AuditSentinelCoreOperators.Add(auditRecord);
         await _dbContext.SaveChangesAsync(ct);
 
         _logger.LogInformation("Operator {Name} ({KoreId}) disabled by {DisabledBy}. Reason: {Reason}",
@@ -254,7 +254,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 
     public async Task<List<AuditSentinelOperator>> GetAuditHistoryAsync(Guid? operatorId = null, CancellationToken ct = default)
     {
-        var query = _dbContext.AuditSentinelOperators.AsQueryable();
+        var query = _dbContext.AuditSentinelCoreOperators.AsQueryable();
 
         if (operatorId.HasValue)
         {
@@ -268,7 +268,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 
     public async Task<List<AuditSentinelOperator>> ReviewKrptActionsForOperatorAsync(Guid operatorId, CancellationToken ct = default)
     {
-        var op = await _dbContext.SentinelOperators.FindAsync(new object[] { operatorId }, ct);
+        var op = await _dbContext.SentinelCoreOperators.FindAsync(new object[] { operatorId }, ct);
         if (op == null)
         {
             return new List<AuditSentinelOperator>(); // Production: empty list return
@@ -303,7 +303,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
             };
 
             krptReviewRecords.Add(auditRecord);
-            _dbContext.AuditSentinelOperators.Add(auditRecord);
+            _dbContext.AuditSentinelCoreOperators.Add(auditRecord);
         }
 
         await _dbContext.SaveChangesAsync(ct);
@@ -316,7 +316,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
 
     public async Task MarkOperatorAsAllowedAsync(Guid operatorId, CancellationToken ct = default)
     {
-        var op = await _dbContext.SentinelOperators.FindAsync(new object[] { operatorId }, ct);
+        var op = await _dbContext.SentinelCoreOperators.FindAsync(new object[] { operatorId }, ct);
         if (op != null)
         {
             op.IsAllowedOperator = true;
@@ -354,7 +354,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
             NewStatus = SentinelOperatorStatus.Disabled.ToString()
         };
 
-        _dbContext.AuditSentinelOperators.Add(auditRecord);
+        _dbContext.AuditSentinelCoreOperators.Add(auditRecord);
         result.AuditRecords.Add(auditRecord);
 
         await _dbContext.SaveChangesAsync(ct);
@@ -368,7 +368,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
         SentinelOperatorPruneResult result,
         CancellationToken ct)
     {
-        var apiKeys = await _dbContext.ApiKeys
+        var apiKeys = await _dbContext.SentinelCoreApiKeys
             .Where(k => k.CreatedBy == op.OperatorName || k.CreatedBy == op.Email)
             .Where(k => k.IsActive)
             .ToListAsync(ct);
@@ -394,7 +394,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
                 PerformedBy = performedBy
             };
 
-            _dbContext.AuditSentinelOperators.Add(auditRecord);
+            _dbContext.AuditSentinelCoreOperators.Add(auditRecord);
             result.AuditRecords.Add(auditRecord);
 
             await _dbContext.SaveChangesAsync(ct);
@@ -419,7 +419,7 @@ public class SentinelOperatorPruningService : ISentinelOperatorPruningService
             PerformedBy = performedBy
         };
 
-        _dbContext.AuditSentinelOperators.Add(auditRecord);
+        _dbContext.AuditSentinelCoreOperators.Add(auditRecord);
         result.AuditRecords.Add(auditRecord);
         result.AccessTokensRevoked++;
 

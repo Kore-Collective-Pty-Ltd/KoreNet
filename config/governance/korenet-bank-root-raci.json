@@ -1,0 +1,454 @@
+{
+  "schemaVersion": "1.0.0",
+  "configurationType": "KORENET_BANK_ROOT_RACI",
+  "project": {
+    "name": "KoreNet Bank Root Orchestrator",
+    "technicalLead": "Bryan Maiden",
+    "objective": "Automatically discover bank relationships and candidate routes while requiring independent verification and approval before production routing."
+  },
+
+  "raciLegend": {
+    "R": "Responsible",
+    "A": "Accountable",
+    "C": "Consulted",
+    "I": "Informed"
+  },
+
+  "roles": {
+    "BRYAN_TECHNICAL_LEAD": {
+      "name": "Bryan Maiden",
+      "responsibility": "Technical implementation and integration lead"
+    },
+    "PLATFORM_ARCHITECTURE": {
+      "responsibility": "Genesis, Global pipeline and service architecture"
+    },
+    "BANKING_INTEGRATION": {
+      "responsibility": "External bank and payment-network integration"
+    },
+    "COMPLIANCE_AML": {
+      "responsibility": "KYC, AML, sanctions, PEP and regulatory controls"
+    },
+    "TREASURY_SETTLEMENT": {
+      "responsibility": "Accounts, liquidity, settlement routes and payment authority"
+    },
+    "SECURITY_KOREVAULT": {
+      "responsibility": "Secrets, keys, certificates and endpoint trust"
+    },
+    "DATA_POSTGRESQL": {
+      "responsibility": "Registry, migrations, topology and audit persistence"
+    },
+    "KOREROUTER_INTEGRATION": {
+      "responsibility": "Routing engine and integration adapters"
+    },
+    "KORELEDGER_RECONCILIATION": {
+      "responsibility": "External settlement and ledger reconciliation"
+    },
+    "SRE_INFRASTRUCTURE": {
+      "responsibility": "Deployment, monitoring, EventBus and resilience"
+    },
+    "QA_ASSURANCE": {
+      "responsibility": "Independent functional, integration and security testing"
+    },
+    "RELEASE_AUTHORITY": {
+      "responsibility": "Final production activation authority"
+    }
+  },
+
+  "workstreams": [
+    {
+      "id": "WS-001",
+      "name": "Architecture Freeze",
+      "R": ["BRYAN_TECHNICAL_LEAD"],
+      "A": ["PLATFORM_ARCHITECTURE"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "COMPLIANCE_AML",
+        "TREASURY_SETTLEMENT",
+        "SECURITY_KOREVAULT"
+      ],
+      "I": ["QA_ASSURANCE", "RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-002",
+      "name": "Canonical Bank Registry",
+      "R": ["DATA_POSTGRESQL"],
+      "A": ["BRYAN_TECHNICAL_LEAD"],
+      "C": [
+        "PLATFORM_ARCHITECTURE",
+        "BANKING_INTEGRATION",
+        "COMPLIANCE_AML",
+        "SECURITY_KOREVAULT"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-003",
+      "name": "Automatic Bank Discovery",
+      "R": [
+        "DATA_POSTGRESQL",
+        "KOREROUTER_INTEGRATION"
+      ],
+      "A": ["BRYAN_TECHNICAL_LEAD"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "COMPLIANCE_AML",
+        "TREASURY_SETTLEMENT"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-004",
+      "name": "Bank Identity Resolution",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "DATA_POSTGRESQL"
+      ],
+      "A": ["COMPLIANCE_AML"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "TREASURY_SETTLEMENT"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-005",
+      "name": "Trust Topology",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "SECURITY_KOREVAULT",
+        "DATA_POSTGRESQL"
+      ],
+      "A": ["PLATFORM_ARCHITECTURE"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "COMPLIANCE_AML",
+        "KOREROUTER_INTEGRATION"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-006",
+      "name": "KYC AML Sanctions",
+      "R": ["COMPLIANCE_AML"],
+      "A": ["COMPLIANCE_AML"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "TREASURY_SETTLEMENT",
+        "DATA_POSTGRESQL"
+      ],
+      "I": [
+        "BRYAN_TECHNICAL_LEAD",
+        "RELEASE_AUTHORITY"
+      ]
+    },
+    {
+      "id": "WS-007",
+      "name": "SWIFT ACH Fedwire EFT RTGS Route Roots",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "BANKING_INTEGRATION",
+        "KOREROUTER_INTEGRATION"
+      ],
+      "A": ["BANKING_INTEGRATION"],
+      "C": [
+        "COMPLIANCE_AML",
+        "TREASURY_SETTLEMENT",
+        "SECURITY_KOREVAULT"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-008",
+      "name": "Genesis Enrollment",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "KOREROUTER_INTEGRATION",
+        "DATA_POSTGRESQL"
+      ],
+      "A": ["PLATFORM_ARCHITECTURE"],
+      "C": [
+        "COMPLIANCE_AML",
+        "SECURITY_KOREVAULT",
+        "TREASURY_SETTLEMENT"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-009",
+      "name": "KoreVault Integration",
+      "R": [
+        "SECURITY_KOREVAULT",
+        "SRE_INFRASTRUCTURE"
+      ],
+      "A": ["SECURITY_KOREVAULT"],
+      "C": [
+        "BRYAN_TECHNICAL_LEAD",
+        "KOREROUTER_INTEGRATION"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-010",
+      "name": "Connectivity Testing",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "SRE_INFRASTRUCTURE",
+        "QA_ASSURANCE"
+      ],
+      "A": ["BANKING_INTEGRATION"],
+      "C": [
+        "SECURITY_KOREVAULT",
+        "TREASURY_SETTLEMENT"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-011",
+      "name": "Controlled Settlement Testing",
+      "R": [
+        "BANKING_INTEGRATION",
+        "KORELEDGER_RECONCILIATION",
+        "QA_ASSURANCE"
+      ],
+      "A": ["TREASURY_SETTLEMENT"],
+      "C": [
+        "COMPLIANCE_AML",
+        "BRYAN_TECHNICAL_LEAD"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-012",
+      "name": "Reconciliation",
+      "R": [
+        "KORELEDGER_RECONCILIATION",
+        "QA_ASSURANCE"
+      ],
+      "A": ["TREASURY_SETTLEMENT"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "BRYAN_TECHNICAL_LEAD"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-013",
+      "name": "Global Route Selection",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "KOREROUTER_INTEGRATION"
+      ],
+      "A": ["PLATFORM_ARCHITECTURE"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "COMPLIANCE_AML",
+        "TREASURY_SETTLEMENT",
+        "SECURITY_KOREVAULT"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-014",
+      "name": "EventBus and Teams Operations",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "SRE_INFRASTRUCTURE"
+      ],
+      "A": ["SRE_INFRASTRUCTURE"],
+      "C": [
+        "SECURITY_KOREVAULT",
+        "COMPLIANCE_AML",
+        "QA_ASSURANCE"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-015",
+      "name": "Historical Bank Remediation",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "BANKING_INTEGRATION",
+        "DATA_POSTGRESQL"
+      ],
+      "A": ["COMPLIANCE_AML"],
+      "C": [
+        "TREASURY_SETTLEMENT",
+        "SECURITY_KOREVAULT",
+        "QA_ASSURANCE"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-016",
+      "name": "PayChap Remediation",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "SECURITY_KOREVAULT",
+        "QA_ASSURANCE"
+      ],
+      "A": ["COMPLIANCE_AML"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "TREASURY_SETTLEMENT",
+        "KOREROUTER_INTEGRATION"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-017",
+      "name": "Production Certification",
+      "R": [
+        "BRYAN_TECHNICAL_LEAD",
+        "SRE_INFRASTRUCTURE"
+      ],
+      "A": ["QA_ASSURANCE"],
+      "C": [
+        "PLATFORM_ARCHITECTURE",
+        "BANKING_INTEGRATION",
+        "COMPLIANCE_AML",
+        "TREASURY_SETTLEMENT",
+        "SECURITY_KOREVAULT",
+        "KORELEDGER_RECONCILIATION"
+      ],
+      "I": ["RELEASE_AUTHORITY"]
+    },
+    {
+      "id": "WS-018",
+      "name": "Production Route Activation",
+      "R": ["TREASURY_SETTLEMENT"],
+      "A": ["RELEASE_AUTHORITY"],
+      "C": [
+        "BANKING_INTEGRATION",
+        "COMPLIANCE_AML",
+        "SECURITY_KOREVAULT",
+        "KORELEDGER_RECONCILIATION",
+        "QA_ASSURANCE"
+      ],
+      "I": ["BRYAN_TECHNICAL_LEAD"]
+    }
+  ],
+
+  "separationOfDuties": {
+    "enabled": true,
+    "rules": [
+      {
+        "rule": "TECHNICAL_LEAD_CANNOT_SELF_ACTIVATE",
+        "description": "The technical implementation lead cannot independently activate a production bank route."
+      },
+      {
+        "rule": "COMPLIANCE_CANNOT_CREATE_SETTLEMENT_EVIDENCE",
+        "description": "Compliance approval cannot be used as proof of external settlement."
+      },
+      {
+        "rule": "TREASURY_CANNOT_OVERRIDE_COMPLIANCE",
+        "description": "Treasury authorization cannot bypass KYC AML or sanctions controls."
+      },
+      {
+        "rule": "BANKING_CANNOT_APPROVE_RECONCILIATION",
+        "description": "The team validating external rail connectivity cannot independently approve reconciliation."
+      },
+      {
+        "rule": "RECONCILIATION_CANNOT_ACTIVATE_ROUTE",
+        "description": "A successful reconciliation does not itself authorize production routing."
+      },
+      {
+        "rule": "RELEASE_AUTHORITY_REQUIRED",
+        "description": "Final production route activation requires independent Release Authority approval."
+      }
+    ]
+  },
+
+  "rootActivationGate": {
+    "required": {
+      "bankIdentity": "VERIFIED",
+      "bankRegulatoryStatus": "VERIFIED",
+      "compliance": "APPROVED",
+      "sanctions": "CLEAR",
+      "bankAccount": "VERIFIED",
+      "networkRoute": "VERIFIED",
+      "cryptographicTrust": "VERIFIED",
+      "connectivityTest": "PASSED",
+      "settlementTest": "PASSED",
+      "reconciliation": "MATCHED",
+      "securityReview": "PASSED",
+      "qaCertification": "PASSED",
+      "releaseApproval": "APPROVED"
+    },
+    "result": "ROUTING_ENABLED"
+  },
+
+  "prohibitedAutomaticActions": [
+    "AUTO_VERIFY_BANK_FROM_NAME",
+    "AUTO_VERIFY_BANK_FROM_BIC_SYNTAX",
+    "AUTO_ENABLE_ROUTE_FROM_PLATFORM_AVAILABILITY",
+    "AUTO_ENABLE_BANK_FROM_HISTORICAL_TRANSACTION",
+    "AUTO_MARK_SETTLED_FROM_INTERNAL_LEDGER",
+    "AUTO_OVERRIDE_COMPLIANCE",
+    "AUTO_OVERRIDE_SANCTIONS",
+    "AUTO_CROSS_RAIL_FALLBACK",
+    "AUTO_PRODUCTION_ACTIVATION"
+  ],
+
+  "errorPolicy": {
+    "silentErrorsAllowed": false,
+    "correlationIdRequired": true,
+    "transactionalOutboxRequired": true,
+    "eventBus": {
+      "provider": "Azure Service Bus",
+      "topics": {
+        "PAYMENT": "korenet-payment-errors",
+        "SETTLEMENT": "korenet-settlement-errors",
+        "COMPLIANCE": "korenet-compliance-errors",
+        "INFRASTRUCTURE": "korenet-infrastructure-errors",
+        "VAULT": "korenet-vault-errors",
+        "VALIDATION": "korenet-validation-errors"
+      }
+    },
+    "teams": {
+      "provider": "Microsoft Graph API",
+      "channels": {
+        "PAYMENT": "Payment Errors",
+        "SETTLEMENT": "Settlement Errors",
+        "COMPLIANCE": "Compliance Errors",
+        "INFRASTRUCTURE": "Infrastructure Errors",
+        "VAULT": "Vault Errors"
+      },
+      "sensitiveDataAllowed": false
+    }
+  },
+
+  "securityPolicy": {
+    "credentialStore": "KoreVault",
+    "tokenizedAccountReferencesRequired": true,
+    "fullAccountNumbersInConfig": false,
+    "privateKeysInConfig": false,
+    "apiSecretsInConfig": false,
+    "immutableAuditTrailRequired": true,
+    "fourEyesApprovalRequired": true,
+    "leastPrivilegeRequired": true
+  },
+
+  "productionPolicy": {
+    "initialProductionRoutingEnabled": false,
+    "automaticBankDiscoveryAllowed": true,
+    "automaticCandidateRootCreationAllowed": true,
+    "automaticBankTrustAllowed": false,
+    "automaticRouteActivationAllowed": false,
+    "automaticSettlementAllowed": false,
+    "productionActivationAuthority": "RELEASE_AUTHORITY"
+  },
+
+  "verificationCommand": {
+    "command": "python governance/bank-root/verify_bank_root_raci.py",
+    "expectedResult": {
+      "raciLoaded": true,
+      "separationOfDutiesEnabled": true,
+      "automaticDiscoveryEnabled": true,
+      "automaticTrustDisabled": true,
+      "automaticProductionActivationDisabled": true,
+      "fourEyesApprovalEnabled": true,
+      "eventBusErrorsEnabled": true,
+      "teamsErrorRoutingEnabled": true
+    }
+  }
+}

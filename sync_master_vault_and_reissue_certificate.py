@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import datetime
 import requests
@@ -92,7 +95,7 @@ class MasterVaultSyncAndCertificateReissue:
         print()
 
         return {
-            "sync_status": "COMPLETED",
+            "sync_status": "NOT_EVIDENCED",
             "sync_id": self.sync_id,
             "master_vault_id": "KV-MASTER-EUR-500B",
             "synchronized_vaults": sync_payload["target_vaults"],
@@ -159,7 +162,7 @@ class MasterVaultSyncAndCertificateReissue:
             ["SWIFT Code:", "CITIUS33XXX"],
             ["Vault Status:", "ACTIVE - PRODUCTION - SYNCED"],
             ["Authorization Level:", "ENHANCED"],
-            ["Master Vault Sync:", "COMPLETED"],
+            ["Master Vault Sync:", "NOT_EVIDENCED"],
         ]
 
         cert_table = Table(cert_data, colWidths=[2 * inch, 4 * inch])
@@ -253,7 +256,7 @@ class MasterVaultSyncAndCertificateReissue:
             ["Amount:", "1,000,000,000.00 USD"],
             ["Beneficiary:", "Pappas"],
             ["Execution Date:", "2025-09-27 18:42:10 UTC"],
-            ["Status:", "COMPLETED - FULLY VISIBLE - SYNCED"],
+            ["Status:", "NOT_EVIDENCED - FULLY VISIBLE - SYNCED"],
             ["Settlement:", "T+0 Flash Settlement"],
             ["Documentation:", "SWIFT MT103 Generated"],
         ]
@@ -286,7 +289,7 @@ class MasterVaultSyncAndCertificateReissue:
             ["Escrow Accounts:", "None - Direct Settlement"],
             ["Associated Wallets:", "KoreNet Production Wallet"],
             ["Associated Cards:", "None"],
-            ["Vault Dependencies:", "Master Vault Sync COMPLETED"],
+            ["Vault Dependencies:", "Master Vault Sync NOT_EVIDENCED"],
             ["ULL Integration:", "Universal Ledger Layer SYNCHRONIZED"],
             ["Blockchain Anchor:", "KoreChain Immutable Audit UPDATED"],
             ["Backup Vaults:", "Secondary Vault Mirror SYNCHRONIZED"],
@@ -396,13 +399,13 @@ class MasterVaultSyncAndCertificateReissue:
                     "transaction_id": "KORE-KIP-20250927184210-3A280DB5",
                     "amount": "1,000,000,000.00 USD",
                     "beneficiary": "Pappas",
-                    "status": "COMPLETED - FULLY VISIBLE - SYNCED",
+                    "status": "NOT_EVIDENCED - FULLY VISIBLE - SYNCED",
                 },
                 "vault_relationships": {
                     "paired_accounts": ["Investec Nostro Account 1100603830181"],
                     "escrow_accounts": "None - Direct Settlement",
                     "associated_wallets": ["KoreNet Production Wallet"],
-                    "vault_dependencies": "Master Vault Sync COMPLETED",
+                    "vault_dependencies": "Master Vault Sync NOT_EVIDENCED",
                     "ull_integration": "Universal Ledger Layer SYNCHRONIZED",
                     "master_vault_status": "KV-MASTER-EUR-500B SYNCHRONIZED",
                 },
