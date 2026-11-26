@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: control-plane
-        image: korenetsacr.azurecr.io/korenet/treasury-token-control-plane:1.0.3
+        image: korenetsacr.azurecr.io/korenet/treasury-token-control-plane@sha256:efbc4c1b2e94618387e6383167d14aa23da7d875287ccc0fec881ca4fb2194d8
         ports:
         - containerPort: 8080
         env:
