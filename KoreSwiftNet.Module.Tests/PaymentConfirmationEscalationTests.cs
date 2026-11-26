@@ -135,9 +135,9 @@ public sealed class PaymentConfirmationEscalationTests
     [Fact]
     public async Task Postgres_source_returns_empty_when_canonical_persistence_is_not_configured()
     {
-        var reader = new PostgresCanonicalUnconfirmedPaymentReader(
+        var reader = new SqlCanonicalUnconfirmedPaymentReader(
             BuildConfiguration(new Dictionary<string, string?>()),
-            NullLogger<PostgresCanonicalUnconfirmedPaymentReader>.Instance);
+            NullLogger<SqlCanonicalUnconfirmedPaymentReader>.Instance);
 
         var result = await reader.ReadAsync(10, CancellationToken.None);
 
