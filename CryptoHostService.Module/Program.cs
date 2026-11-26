@@ -8,18 +8,19 @@ using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using OpenTelemetry.Trace;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
 
-// Add FabricDbContext for database persistence - Always use Azure PostgreSQL
+// Add FabricDbContext for database persistence - Always use Azure SQL
 var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or POSTGRES_CONNECTION_STRING.");
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or KORENET_SQL_CONNECTION_STRING.");
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString));
 
 // Add gRPC
 builder.Services.AddGrpc();

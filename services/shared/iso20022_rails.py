@@ -50,6 +50,48 @@ try:  # services/shared on sys.path (tests + runtime container)
 except ImportError:  # pragma: no cover - package-style import fallback
     from . import koreid  # type: ignore[no-redef]
 
+# Canonical payment-truth posture (services/shared, optional import): the
+# values below mirror payment_truth.EvidenceClass exactly — kept as literals
+# so this module stays dependency-free (same constraint as
+# inward-confirmation-ingestor/ici/truth_labels.py).
+try:
+    import truth_wiring as _tw  # noqa: F401  (canonical vocabulary, optional)
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]  # noqa: F401
+    except ImportError:
+        _tw = None
+
+# ISO 20022 status codes meaning "accepted, settlement completed" on the rail —
+# the strongest class a status report can truthfully carry is rail_settlement.
+# beneficiary_credit / end_to_end are NEVER derivable from a status code.
+_ISO_SETTLED_STATUSES = frozenset({"ACCC", "ACSC", "ACSP"})
+_CLASS_RAIL_SETTLEMENT = "rail_settlement"
+_CLASS_TRANSPORT_ACK = "transport_ack"
+
+
+def _status_evidence_class(status: Optional[str]) -> Optional[str]:
+    """Canonical evidence class for an ISO status report, or None.
+
+    Fail-closed mapping: only accepted-settlement-complete statuses earn
+    ``rail_settlement``; in-flight/technical-accept statuses are at most
+    ``transport_ack``; rejections, cancellations, pending and unknown codes
+    get no evidence class (None). NEVER returns beneficiary_credit /
+    end_to_end — a status report cannot prove a beneficiary credit.
+    """
+    head = (status or "").strip().upper().split("/", 1)[0]
+    if head in _ISO_SETTLED_STATUSES:
+        label = _CLASS_RAIL_SETTLEMENT
+    elif head in {"ACWC", "ACTC", "ACCP", "PDNG"}:
+        label = _CLASS_TRANSPORT_ACK
+    else:
+        return None
+    # Pin to the canonical vocabulary when the module is importable; an
+    # unrecognised label degrades to None rather than upgrading silently.
+    if _tw is not None:
+        return _tw.canonical_label(label)
+    return label
+
 __all__ = [
     "IsoError",
     "ValidationError",
@@ -537,6 +579,15 @@ class CanonicalPayment:
             "original_message_id": self.original_message_id,
             "status": self.status,
             "reason_code": self.reason_code,
+            # Canonical truth label derived ONLY from the ISO status code.
+            # A status report is rail evidence at most — never beneficiary
+            # credit or end-to-end completion.
+            "canonicalEvidenceClass": _status_evidence_class(self.status),
+            "truthNote": (
+                "ISO status report label — rail/transport evidence at most; "
+                "not destination-posting, beneficiary-credit, or end-to-end "
+                "evidence"
+            ),
         }
 
 
@@ -1503,6 +1554,13 @@ class BankApiConnector:
             "document": self._codec.serialize(payment),
             "anchor": self._codec.anchor(payment),
             "transmit": False,
+            # Prepared request only — transmission is separately gated and
+            # disabled (transmit() always raises). No evidence class.
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "prepared bank API request — not transmitted, no settlement "
+                "or credit evidence"
+            ),
         }
 
     def prepare_query(

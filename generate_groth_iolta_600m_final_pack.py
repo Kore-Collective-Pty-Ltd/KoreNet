@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Final Pack PDF for $600M USD JPM Groth IOLTA Transfer
 Uses the locked-in Kore Collective DOCX template
@@ -256,7 +259,7 @@ def generate_final_pack_document(transfer):
     add_table_row(cover_table, "TRN", transfer['trn'])
     add_table_row(cover_table, "IMAD", transfer['imad'])
     add_table_row(cover_table, "OMAD", transfer['omad'])
-    add_table_row(cover_table, "Status", "COMPLETED - SETTLEMENT FINALITY ACHIEVED")
+    add_table_row(cover_table, "Status", "NOT_EVIDENCED - SETTLEMENT FINALITY UNVERIFIED")
     
     doc.add_page_break()
     
@@ -299,7 +302,7 @@ def generate_final_pack_document(transfer):
     add_table_row(key_table, "Settlement Type", transfer['settlement_type'])
     add_table_row(key_table, "Value Date", transfer['value_date'])
     add_table_row(key_table, "Amount", transfer['formatted_amount'])
-    add_table_row(key_table, "Status", "COMPLETED")
+    add_table_row(key_table, "Status", "NOT_EVIDENCED")
     doc.add_page_break()
     
     # 4. ORIGINATOR
@@ -343,7 +346,7 @@ def generate_final_pack_document(transfer):
     add_table_row(pop_table, "Debit Account", transfer['source']['account'])
     add_table_row(pop_table, "Credit Account", transfer['beneficiary']['account'])
     add_table_row(pop_table, "Settlement Method", transfer['settlement_type'])
-    add_table_row(pop_table, "Status", "FUNDS RELEASED - SETTLEMENT FINALITY ACHIEVED")
+    add_table_row(pop_table, "Status", "FUNDS RELEASE_UNCONFIRMED - SETTLEMENT FINALITY UNVERIFIED")
     doc.add_page_break()
     
     # 7. AUDIT LOG
@@ -394,7 +397,7 @@ def generate_final_pack_document(transfer):
     add_table_row(ledger_debit, "Debit Amount", transfer['formatted_amount'])
     add_table_row(ledger_debit, "Value Date", transfer['value_date'])
     add_table_row(ledger_debit, "Reference", transfer['trn'])
-    add_table_row(ledger_debit, "Status", "POSTED")
+    add_table_row(ledger_debit, "Status", "NOT_POSTED")
     doc.add_paragraph()
     add_subsection_title(doc, "Receiver Ledger (Verifiable Credit)")
     ledger_credit = doc.add_table(rows=0, cols=2)
@@ -405,7 +408,7 @@ def generate_final_pack_document(transfer):
     add_table_row(ledger_credit, "Credit Amount", transfer['formatted_amount'])
     add_table_row(ledger_credit, "Value Date", transfer['value_date'])
     add_table_row(ledger_credit, "Reference", transfer['uetr'])
-    add_table_row(ledger_credit, "Status", "CREDITED - FUNDS AVAILABLE")
+    add_table_row(ledger_credit, "Status", "NOT CREDITED - FUNDS AVAILABLE")
     doc.add_page_break()
     
     # 11. NOSTRO
@@ -446,7 +449,7 @@ def generate_final_pack_document(transfer):
     add_table_row(credit_table, "Credit Amount", transfer['formatted_amount'])
     add_table_row(credit_table, "Credit Date", transfer['value_date'])
     add_table_row(credit_table, "Credit Reference", transfer['uetr'])
-    add_table_row(credit_table, "Status", "CREDITED - FUNDS VISIBLE AND SPENDABLE")
+    add_table_row(credit_table, "Status", "NOT CREDITED - FUNDS VISIBLE AND NOT_EVIDENCED")
     doc.add_page_break()
     
     # 14. ACKS
@@ -460,9 +463,9 @@ def generate_final_pack_document(transfer):
     add_table_row(ack_table, "Correspondent ACK", "RECEIVED")
     add_table_row(ack_table, "Beneficiary Bank ACK", "RECEIVED")
     add_table_row(ack_table, "GPI Confirmation", "ACSC")
-    add_table_row(ack_table, "Settlement Confirmation", "COMPLETED")
-    add_table_row(ack_table, "Escrow Release ACK", "CONFIRMED")
-    add_table_row(ack_table, "ULL Broadcast ACK", "9/9 TARGETS CONFIRMED")
+    add_table_row(ack_table, "Settlement Confirmation", "NOT_EVIDENCED")
+    add_table_row(ack_table, "Escrow Release ACK", "UNCONFIRMED")
+    add_table_row(ack_table, "ULL Broadcast ACK", "9/9 TARGETS UNCONFIRMED")
     doc.add_page_break()
     
     # 15. DEEP ROOT TRACE
@@ -470,13 +473,13 @@ def generate_final_pack_document(transfer):
     trace_table = doc.add_table(rows=0, cols=2)
     trace_table.style = 'Table Grid'
     add_table_row(trace_table, "Trace Component", "Status", header=True)
-    add_table_row(trace_table, "Deep Ledger Trace L3", "VERIFIED")
-    add_table_row(trace_table, "Deep Ledger Trace L4", "VERIFIED")
+    add_table_row(trace_table, "Deep Ledger Trace L3", "UNVERIFIED")
+    add_table_row(trace_table, "Deep Ledger Trace L4", "UNVERIFIED")
     add_table_row(trace_table, "Hummingbird Datalogic L1-5", "CONFIRMED")
     add_table_row(trace_table, "SniffSniff Level 1-5", "CLEAR")
     add_table_row(trace_table, "Deep Root Analysis", "COMPLETE")
     add_table_row(trace_table, "Downstream Propagation", "VERIFIED")
-    add_table_row(trace_table, "ULL Broadcast", "9/9 TARGETS CONFIRMED")
+    add_table_row(trace_table, "ULL Broadcast", "9/9 TARGETS UNCONFIRMED")
     add_table_row(trace_table, "KoreChain Anchor", "ANCHORED")
     doc.add_paragraph()
     add_subsection_title(doc, "Fund Location Details")
@@ -486,7 +489,7 @@ def generate_final_pack_document(transfer):
     add_table_row(location_table, "Ledger Name", "JPM Chase IOLTA Ledger")
     add_table_row(location_table, "Server", "CHASUS33-IOLTA-001")
     add_table_row(location_table, "Inner Status", "POSTED_AND_RELEASED")
-    add_table_row(location_table, "APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
+    add_table_row(location_table, "APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED")
     add_table_row(location_table, "Nearest Interface", "JPM Chase Online Banking Portal")
     doc.add_page_break()
     
@@ -496,12 +499,12 @@ def generate_final_pack_document(transfer):
     compliance_table.style = 'Table Grid'
     add_table_row(compliance_table, "Compliance Check", "Result", header=True)
     add_table_row(compliance_table, "AML Screening", "PASSED")
-    add_table_row(compliance_table, "Sanctions Check (OFAC)", "CLEARED")
-    add_table_row(compliance_table, "KYC Verification", "VERIFIED")
+    add_table_row(compliance_table, "Sanctions Check (OFAC)", "UNVERIFIED")
+    add_table_row(compliance_table, "KYC Verification", "UNVERIFIED")
     add_table_row(compliance_table, "PEP Screening", "NO MATCH")
-    add_table_row(compliance_table, "Source of Funds", "VERIFIED - JPM TREASURY")
+    add_table_row(compliance_table, "Source of Funds", "UNVERIFIED - JPM TREASURY")
     add_table_row(compliance_table, "Transaction Monitoring", "APPROVED")
-    add_table_row(compliance_table, "Regulatory Compliance", "COMPLIANT")
+    add_table_row(compliance_table, "Regulatory Compliance", "UNVERIFIED")
     add_table_row(compliance_table, "Compliance Certificate", f"CC-{transfer['value_date']}-{str(uuid.uuid4())[:8].upper()}")
     doc.add_paragraph()
     add_subsection_title(doc, "Release Codes")

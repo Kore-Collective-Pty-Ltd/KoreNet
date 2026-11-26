@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of China (Hong Kong) Limited Statement Retrieval - Treasury, Operational & Vault Accounts
 ======================================================================
@@ -102,7 +105,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 # LICK HMAC
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", "kore-sovereign-hmac-default-key"),
+    os.environ["KORE_LICK_HMAC_KEY"],
 )
 
 # =============================================================================
@@ -155,7 +158,7 @@ BANK_OF_CHINA_HK_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "BOCHK-TREASURY-USD-RESERVE",
@@ -173,7 +176,7 @@ BANK_OF_CHINA_HK_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "BOCHK-TREASURY-CNY-RESERVE",
@@ -191,7 +194,7 @@ BANK_OF_CHINA_HK_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -212,7 +215,7 @@ BANK_OF_CHINA_HK_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "David Leung",
         "bank_officer": "Grace Wong",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -703,7 +706,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(
         f"  Entity:                {ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})"
     )
-    w(f"  Verification Status:   BANK VERIFIED - AUTHENTIC")
+    w(f"  Verification Status:   BANK UNVERIFIED - AUTHENTIC")
     w("")
     w("-" * 100)
     w("1. ACCOUNT INFORMATION")
@@ -769,7 +772,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(f"  UV Visibility:         ALL {len(UV_VARIANTS)} MODES ACTIVE")
     w(f"  OmniVision:            ALL {len(OMNIVISION_SCOPES)} SCOPES ACTIVE")
     w(f"  Modifiers:             ALL {len(ALL_MODIFIERS)} ACTIVE")
-    w(f"  Response Status:       200 OK - BANK VERIFIED")
+    w(f"  Response Status:       200 OK - BANK UNVERIFIED")
     w("")
     w("-" * 100)
     w("5. SOVEREIGN QUANTUM QUANTUM HANDSHAKE")
@@ -1105,7 +1108,7 @@ class BOCHKStatementPDFGenerator:
                 "Entity:",
                 f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})",
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
         ]
         t = Table(data, colWidths=[120, 380])
         t.setStyle(
@@ -1264,7 +1267,7 @@ class BOCHKStatementPDFGenerator:
             ["UV Visibility:", f"ALL {len(UV_VARIANTS)} MODES ACTIVE"],
             ["OmniVision:", f"ALL {len(OMNIVISION_SCOPES)} SCOPES ACTIVE"],
             ["Modifiers:", f"ALL {len(ALL_MODIFIERS)} ACTIVE"],
-            ["Response Status:", "200 OK - BANK VERIFIED"],
+            ["Response Status:", "200 OK - BANK UNVERIFIED"],
         ]
         t = Table(data, colWidths=[120, 380])
         t.setStyle(

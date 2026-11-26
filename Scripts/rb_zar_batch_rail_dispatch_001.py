@@ -55,6 +55,25 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# W7-SCRIPTS-SWEEP: durable per-leg idempotency on the rail dispatch.
+# Claim on stable leg identity before dispatch_payment; fail closed on
+# duplicate/indeterminate; record_script_decision only on real outcomes.
+try:
+    from payment_idempotency import PaymentGuard, record_script_decision
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+    record_script_decision = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
 RUNBOOK = "RB-ZAR-BATCH-RAIL-DISPATCH-001"
 REPO = Path(__file__).resolve().parent.parent
 EVIDENCE_DIR = REPO / "deployments" / "sovereign_evidence" / "dispatch" / RUNBOOK
@@ -533,13 +552,85 @@ def main() -> int:
                 results.append(leg_out)
                 continue
 
+        # W7: claim before rail dispatch on stable leg identity. The leg
+        # table is static, so uetr/reference are stable across reruns;
+        # operator-approval signature is volatile and excluded.
+        _guard = _get_payment_guard()
+        _leg_pid = f"{RUNBOOK}:{leg['kore_id']}"
+        _leg_instruction = {
+            k: v for k, v in leg.items()
+            if k not in ("operator_approval_signature",)
+        }
+        resp = None
+        if _guard is not None:
+            try:
+                _claim = _guard.claim(
+                    _leg_pid, _leg_instruction, channel=sender_bic)
+            except Exception as exc:
+                leg_out["error"] = (
+                    f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}")
+                leg_out["ambiguous"] = True
+                results.append(leg_out)
+                continue
+            if _claim.status == "duplicate":
+                leg_out["dispatched"] = True
+                leg_out["dedupeSkipped"] = True
+                leg_out["response"] = {
+                    "dedupe": "already_acknowledged",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "identical leg already acknowledged on "
+                                 "a prior run — not resubmitted",
+                }
+                results.append(leg_out)
+                print(
+                    f"  {leg['kore_id']:40} -> DEDUPE already_acknowledged"
+                )
+                continue
+            if _claim.status == "indeterminate":
+                leg_out["error"] = (
+                    "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+                    "attempt outcome unknown — reconcile, never resubmit")
+                leg_out["ambiguous"] = True
+                results.append(leg_out)
+                continue
         try:
             resp = dispatcher.dispatch_payment(req)
         except Exception as exc:  # connector raised after/around submit
+            if _guard is not None:
+                try:
+                    _guard.finish(_leg_pid, _leg_instruction,
+                                  "indeterminate",
+                                  detail=f"{type(exc).__name__}:{exc}")
+                except Exception:
+                    pass
             leg_out["error"] = f"DISPATCH_EXCEPTION:{type(exc).__name__}:{exc}"
             leg_out["ambiguous"] = True  # may have reached the bank — never resubmit
             results.append(leg_out)
             continue
+        if _guard is not None:
+            _sub = resp.status == PaymentStatus.SUBMITTED
+            try:
+                _guard.finish(
+                    _leg_pid, _leg_instruction,
+                    "acknowledged" if _sub else "indeterminate",
+                    detail=f"rail_status={resp.rail_status} "
+                           f"error_code={resp.error_code}")
+            except Exception:
+                pass
+        if record_script_decision is not None and resp.status in (
+            PaymentStatus.SUBMITTED, PaymentStatus.PROCESSING,
+        ):
+            record_script_decision(
+                scope=f"{RUNBOOK}:{leg['kore_id']}",
+                decision="accept_for_purpose",
+                rule_id="RAIL_DISPATCH_SUBMISSION",
+                evidence_ref=f"rail-payment:{resp.rail_payment_id}",
+                next_authorised_action=(
+                    "poll connector get_payment_status and await bank "
+                    "settlement confirmation before treating leg as "
+                    "complete — SUBMITTED is transport evidence only"),
+                service=RUNBOOK,
+            )
 
         leg_out["response"] = resp.to_dict()
         leg_out["dispatched"] = resp.status == PaymentStatus.SUBMITTED

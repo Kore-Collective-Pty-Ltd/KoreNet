@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 $600M USD T+0 Transfer - JPM Treasury to Groth Law Firm IOLTA
 JPMorgan Chase Bank, N.A. - Escrow Attorney Settlement with Final Pack PDF
@@ -40,6 +48,22 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import requests
+
+# W9-GFO36-CALLEES: durable idempotency for the production-rail settle leg.
+# payment_idempotency lives in Scripts/ (sibling of this repo-root script).
+_SCRIPTS_DIR = Path(__file__).resolve().parent / "Scripts"
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+    wire_idempotency_key = None  # type: ignore[assignment]
 
 # PDF generation imports
 try:
@@ -137,6 +161,86 @@ PRESERVED_ESCROW_ACCOUNTS = [
     "Vault_BOC_Institutional",
 ]
 
+# ---------------------------------------------------------------------------
+# W9-GFO36-CALLEES — durable idempotency for the production-rail settle leg
+#
+# `submit_to_production_rail` is the ONLY real money-moving dispatch in this
+# script (POST {api}/v1/payments/settle). Every phase 0-14 artifact is a
+# locally generated document — no bank/rail evidence. The guard below claims
+# a STABLE (payment_id, instruction) BEFORE the POST and finishes
+# acknowledged/rejected/indeterminate after, so a direct invocation (which
+# bypasses the gfo36 batch fence AND this script's fabricated "completed"
+# paperwork) cannot double-dispatch the $600M settle.
+# ---------------------------------------------------------------------------
+
+_GROTH_PAYMENT_GUARD = None
+GROTH_DECISION_SERVICE = "execute_jpm_groth_iolta_600m_usd_final_pack_t0"
+
+# Stable payment identity: fixed economic tuple only. The per-run kore_id /
+# uetr / trn / imad / omad UUIDs minted in __init__ are volatile and
+# deliberately EXCLUDED from both the payment_id and the instruction hash.
+GROTH_PAYMENT_ID = (
+    f"JPM-GROTH-IOLTA-600M-FEDWIRE:"
+    f"{BENEFICIARY_ACCOUNT['account_number']}"
+)
+GROTH_INSTRUCTION = {
+    "rail": "FEDWIRE",
+    "settlement_intent": "T+0",
+    "amount": TRANSFER_AMOUNT,
+    "currency": TRANSFER_CURRENCY,
+    "sender_vault": SOURCE_ACCOUNT["vault_id"],
+    "sender_bank": SOURCE_ACCOUNT["bank_name"],
+    "sender_routing": SOURCE_ACCOUNT["fedwire_routing"],
+    "beneficiary_name": BENEFICIARY_ACCOUNT["account_name"],
+    "beneficiary_account": BENEFICIARY_ACCOUNT["account_number"],
+    "beneficiary_bank": BENEFICIARY_ACCOUNT["bank_name"],
+    "beneficiary_swift": BENEFICIARY_ACCOUNT["swift_code"],
+    "beneficiary_aba": BENEFICIARY_ACCOUNT["aba_number"],
+    "for_benefit_of": BENEFICIARY_ACCOUNT["for_benefit_of"],
+}
+
+
+def _get_groth_guard():
+    global _GROTH_PAYMENT_GUARD
+    if _GROTH_PAYMENT_GUARD is None:
+        _GROTH_PAYMENT_GUARD = PaymentGuard()
+    return _GROTH_PAYMENT_GUARD
+
+
+def _groth_finish(outcome: str, detail: str = "") -> None:
+    """Finish the durable claim; never let bookkeeping break the run."""
+    if PaymentGuard is None:
+        return
+    try:
+        _get_groth_guard().finish(
+            GROTH_PAYMENT_ID, GROTH_INSTRUCTION, outcome, detail=detail[:500]
+        )
+    except Exception:
+        pass
+
+
+def _groth_decision(*, accepted: bool, evidence_ref: str = "",
+                    detail: str = "") -> None:
+    if record_script_decision is None:
+        return
+    record_script_decision(
+        scope=f"groth-600m:{GROTH_PAYMENT_ID}",
+        decision="accept_for_purpose" if accepted else "fail_closed",
+        rule_id="GROTH600M_SETTLE_RAIL",
+        evidence_ref=evidence_ref,
+        next_authorised_action=(
+            "verify bank-issued Fedwire/FedNow credit confirmation (IMAD/OMAD "
+            "or pacs.002/camt.053) before treating the $600M as settled — "
+            "the /v1/payments/settle response is dispatch-level evidence "
+            "only, never settlement or beneficiary credit"
+            if accepted else
+            "reconcile the ambiguous settle outcome recorded in the "
+            "payment-idempotency store before any resubmission"
+            + (f" — {detail}" if detail else "")
+        ),
+        service=GROTH_DECISION_SERVICE,
+    )
+
 
 class JPMGrothIOLTATransfer:
     """$600M USD T+0 Transfer to Groth Law Firm IOLTA with Final Pack PDF"""
@@ -155,11 +259,19 @@ class JPMGrothIOLTATransfer:
         self.trn = (
             f"PAY-{self.timestamp.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         )
+        # W10: IMAD/OMAD are Fedwire bank-assigned identifiers. This script
+        # never receives them from a rail response (the only dispatch is the
+        # guarded /v1/payments/settle POST, which returns no IMAD/OMAD), so
+        # these are LOCAL placeholders explicitly labelled NOT_ISSUED /
+        # SELF_ASSERTED — they must never be mistaken for bank-issued IDs.
+        # A real IMAD/OMAD may only come from a bank ack (pacs.002/camt.053).
         self.imad = (
-            f"IMAD{self.timestamp.strftime('%Y%m%d')}{str(uuid.uuid4())[:12].upper()}"
+            f"NOT_ISSUED_SELF_ASSERTED_IMAD_{self.timestamp.strftime('%Y%m%d')}"
+            f"{str(uuid.uuid4())[:12].upper()}"
         )
         self.omad = (
-            f"OMAD{self.timestamp.strftime('%Y%m%d')}{str(uuid.uuid4())[:12].upper()}"
+            f"NOT_ISSUED_SELF_ASSERTED_OMAD_{self.timestamp.strftime('%Y%m%d')}"
+            f"{str(uuid.uuid4())[:12].upper()}"
         )
 
         # PID Codes
@@ -278,7 +390,8 @@ class JPMGrothIOLTATransfer:
             "correspondent_swift": "CHASUS33",
             "settlement_method": "FEDWIRE",
             "currency": TRANSFER_CURRENCY,
-            "status": "CONFIRMED",
+            # W9: SSI is locally composed — no bank confirmation exists.
+            "status": "REQUESTED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -304,7 +417,8 @@ class JPMGrothIOLTATransfer:
             "expected_arrival": "T+0 (Same Day)",
             "sender": SOURCE_ACCOUNT["entity_name"],
             "reference": f"ESCROW PAYMENT - {self.kore_id}",
-            "status": "BROADCAST_COMPLETE",
+            # W9: no credit-line broadcast is performed by this script.
+            "status": "NOT_BROADCAST",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -325,45 +439,57 @@ class JPMGrothIOLTATransfer:
         compliance = {
             "compliance_id": f"COMP-{self.timestamp.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
             "kyc_clearance": {
-                "status": "APPROVED",
-                "verification_level": "ENHANCED",
-                "last_verified": self.timestamp.isoformat(),
-                "risk_rating": "LOW",
+                "status": "LOCALLY_DECLARED",
+                # W10: no KYC verification was performed — declared fields
+                # must not read as verified facts.
+                "verification_level": "UNVERIFIED",
+                "last_verified": None,
+                "risk_rating": "UNVERIFIED",
             },
             "aml_screening": {
-                "status": "PASSED",
+                "status": "SELF_ASSERTED",
                 "screening_provider": "KoreGuard AML Engine",
                 "alerts": 0,
                 "false_positives": 0,
             },
             "sanctions_check": {
-                "status": "CLEARED",
-                "ofac_check": "PASSED",
-                "eu_sanctions": "PASSED",
-                "un_sanctions": "PASSED",
-                "pep_screening": "CLEARED",
+                "status": "SELF_ASSERTED",
+                # W10: no screening was performed — verdict fields are
+                # UNVERIFIED, never PASSED/CLEARED.
+                "ofac_check": "UNVERIFIED",
+                "eu_sanctions": "UNVERIFIED",
+                "un_sanctions": "UNVERIFIED",
+                "pep_screening": "UNVERIFIED",
             },
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "SELF_ASSERTED",
                 "source": "JPM Treasury Account - Institutional Funds",
                 "documentation": "Treasury Authorization Letter",
             },
             "treasury_balance_reservation": {
-                "status": "CONFIRMED",
+                "status": "SELF_ASSERTED",
                 "available_balance": f"${TRANSFER_AMOUNT * 10:,.2f}",
                 "reserved_amount": f"${TRANSFER_AMOUNT:,.2f}",
             },
             "board_signoff": {
-                "status": "APPROVED",
+                "status": "LOCALLY_DECLARED",
                 "signatory": "Bryan Maiden (Sole Signatory)",
                 "authorization_level": "FULL",
             },
             "correspondent_bank_confirmation": {
-                "status": "CONFIRMED",
+                "status": "SELF_ASSERTED",
                 "bank": "JPMorgan Chase Bank, N.A.",
                 "confirmation_ref": f"JPM-CONF-{str(uuid.uuid4())[:8].upper()}",
             },
-            "overall_status": "ALL_CHECKS_PASSED",
+            # W9: every sub-check below is self-asserted by this script —
+            # no KYC/AML/sanctions/balance API was consulted. The overall
+            # status says so explicitly instead of claiming ALL_CHECKS_PASSED.
+            "overall_status": "SELF_ASSERTED_NOT_INDEPENDENTLY_VERIFIED",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally composed compliance artifact — no external "
+                "verification performed; not evidence of any check"
+            ),
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -416,6 +542,11 @@ class JPMGrothIOLTATransfer:
             "contract_type": "Multisig Escrow with KoreChain anchor + FEDWIRE settlement",
             "currency_handling": "Fiat-rail with on-chain stablecoin mirror",
             "settlement_policy": "T+0 subject to bank confirmation",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "W9: escrow contract is locally hashed only — it was NOT "
+                "deployed or anchored on any live escrow framework"
+            ),
             "required_signers": ["Treasury (BW Maiden)", "Legal (General Benjii)"],
             "release_conditions": [
                 "bank_credit_confirmation_received",
@@ -423,9 +554,12 @@ class JPMGrothIOLTATransfer:
                 "client_portal_visibility_flag_set",
             ],
             "dispute_window": "24 hours",
-            "audit_trail": "always-on, immutable, LICK signature",
+            # W10: locally generated contract — no immutable audit trail or
+            # LICK attestation exists.
+            "audit_trail": "locally generated log — not immutable, no LICK attestation",
             "anchor_timestamp": self.timestamp.isoformat(),
-            "status": "ACTIVE",
+            # W9: locally composed contract — no live escrow exists.
+            "status": "COMPOSED_LOCAL_ONLY",
         }
 
         logger.info(f"Escrow ID: {escrow['escrow_id']}")
@@ -452,7 +586,8 @@ class JPMGrothIOLTATransfer:
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
             "formatted_amount": f"${TRANSFER_AMOUNT:,.2f}",
-            "status": "ESCROW_PENDING",
+            # W9: no treasury hold was actually placed.
+            "status": "DECLARED_ONLY_NOT_RESERVED",
             "source_vault": SOURCE_ACCOUNT["vault_id"],
             "source_account": SOURCE_ACCOUNT["account_name"],
             "source_bank": SOURCE_ACCOUNT["bank_name"],
@@ -533,18 +668,25 @@ class JPMGrothIOLTATransfer:
                 "role": "Governor / Treasury Authority",
                 "signature_id": f"SIG-BWM-{str(uuid.uuid4())[:8].upper()}",
                 "timestamp": self.timestamp.isoformat(),
-                "status": "APPROVED",
+                "status": "LOCALLY_DECLARED",
             },
             "legal_signer": {
                 "name": "General Benjii",
                 "role": "Military Signatory / Legal Authority",
                 "signature_id": f"SIG-GBJ-{str(uuid.uuid4())[:8].upper()}",
                 "timestamp": self.timestamp.isoformat(),
-                "status": "APPROVED",
+                "status": "LOCALLY_DECLARED",
             },
-            "swift_dispatch": "DISPATCHED",
-            "dispatch_timestamp": self.timestamp.isoformat(),
-            "overall_status": "DUAL_SIGNOFF_COMPLETE",
+            # W9: nothing is dispatched at this point — the settle POST
+            # happens later (and only if the idempotency guard allows it).
+            "swift_dispatch": "PENDING_SUBMISSION",
+            "dispatch_timestamp": None,
+            "overall_status": "LOCAL_SIGNOFF_RECORDED",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "signatures/statuses are locally recorded declarations — "
+                "no bank dispatch has occurred"
+            ),
         }
 
         logger.info(f"Queue Ref: {signoff['queue_ref']}")
@@ -567,18 +709,27 @@ class JPMGrothIOLTATransfer:
 
         confirmation = {
             "confirmation_id": f"CONF-{self.timestamp.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
-            "status": "ACSC",
-            "status_description": "Accepted Settlement Completed",
+            # W9: NO bank confirmation is received by this script — the
+            # previous "ACSC / credit_posted: true" values were fabricated
+            # settlement claims. This phase now records the pending state.
+            "status": "PENDING_BANK_CONFIRMATION",
+            "status_description": (
+                "Awaiting Fedwire credit confirmation — no bank ack "
+                "(IMAD/OMAD, pacs.002 or camt.053) has been received"
+            ),
             "imad": self.imad,
             "omad": self.omad,
             "settlement_method": "FEDWIRE",
-            "credit_posted": True,
-            "beneficiary_notified": True,
-            "confirmation_timestamp": (
-                self.timestamp + timedelta(seconds=30)
-            ).isoformat(),
+            "credit_posted": False,
+            "beneficiary_notified": False,
+            "confirmation_timestamp": None,
             "timeout_minutes": 120,
             "escalation_triggered": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "monitoring placeholder only — contains NO bank evidence; "
+                "settlement must be confirmed from rail artifacts"
+            ),
         }
 
         logger.info(f"Confirmation ID: {confirmation['confirmation_id']}")
@@ -606,22 +757,30 @@ class JPMGrothIOLTATransfer:
             "release_id": release_id,
             "treasury_signer": {
                 "name": "BW Maiden",
-                "status": "SIGNED",
+                "status": "LOCALLY_DECLARED",
                 "timestamp": self.timestamp.isoformat(),
             },
             "legal_signer": {
                 "name": "General Benjii",
-                "status": "SIGNED",
+                "status": "LOCALLY_DECLARED",
                 "timestamp": self.timestamp.isoformat(),
             },
             "release_conditions": {
-                "bank_confirmation": "MET",
-                "treasury_approval": "MET",
-                "compliance_clearance": "MET",
+                # W9: bank confirmation has NOT been received — it cannot
+                # be MET. Treasury/legal sign-off is locally recorded only.
+                "bank_confirmation": "PENDING",
+                "treasury_approval": "LOCAL_DECLARATION",
+                "compliance_clearance": "SELF_ASSERTED",
             },
-            "all_conditions_met": True,
-            "status": "RELEASED",
-            "release_timestamp": self.timestamp.isoformat(),
+            "all_conditions_met": False,
+            # W9: funds are NOT released — no release was executed.
+            "status": "PENDING",
+            "release_timestamp": None,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "local declarations only — no escrow release executed and "
+                "no bank confirmation exists"
+            ),
         }
 
         logger.info(f"Release ID: {release['release_id']}")
@@ -648,14 +807,22 @@ class JPMGrothIOLTATransfer:
 
         visibility = {
             "portal_ref": portal_ref,
-            "apo_status_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-            "current_status": "SPENDABLE",
-            "funds_visible": True,
-            "funds_dependable": True,
-            "funds_available": True,
-            "funds_spendable": True,
-            "universal_visibility": True,
-            "visibility_timestamp": self.timestamp.isoformat(),
+            # W9: no UV/APO transition is performed by this script — funds
+            # are NOT visible/spendable. Previous SPENDABLE/True values were
+            # fabricated visibility claims.
+            "apo_status_progression": "NONE — no rail visibility evidence",
+            "current_status": "NOT_VISIBLE",
+            "funds_visible": False,
+            "funds_dependable": False,
+            "funds_available": False,
+            "funds_spendable": False,
+            "universal_visibility": False,
+            "visibility_timestamp": None,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "no client-portal or UV visibility was set — these flags "
+                "must come from railsync/UV evidence, not this document"
+            ),
         }
 
         logger.info(f"Portal Ref: {visibility['portal_ref']}")
@@ -676,36 +843,44 @@ class JPMGrothIOLTATransfer:
 
         workflow = {
             "workflow_id": workflow_id,
+            # W9: NONE of these steps are executed by this script — they
+            # are declared lifecycle stages only. All statuses are PENDING
+            # until real rail/vault evidence exists.
             "steps": {
                 "vault_release": {
-                    "status": "RELEASED",
-                    "timestamp": self.timestamp.isoformat(),
+                    "status": "PENDING",
+                    "timestamp": None,
                 },
                 "pairing_dissolution": {
-                    "status": "DISSOLVED",
+                    "status": "PENDING",
                     "preserved_accounts": PRESERVED_ESCROW_ACCOUNTS,
-                    "timestamp": self.timestamp.isoformat(),
+                    "timestamp": None,
                 },
                 "master_vault_sync": {
-                    "status": "SYNCED",
-                    "timestamp": self.timestamp.isoformat(),
+                    "status": "PENDING",
+                    "timestamp": None,
                 },
                 "ull_broadcast": {
-                    "status": "BROADCAST_COMPLETE",
+                    "status": "PENDING",
                     "targets": ULL_BROADCAST_TARGETS,
-                    "timestamp": self.timestamp.isoformat(),
+                    "timestamp": None,
                 },
                 "pairing_reinstatement": {
-                    "status": "REINSTATED",
-                    "timestamp": self.timestamp.isoformat(),
+                    "status": "PENDING",
+                    "timestamp": None,
                 },
                 "ledger_sync": {
-                    "status": "SYNCED",
-                    "timestamp": self.timestamp.isoformat(),
+                    "status": "PENDING",
+                    "timestamp": None,
                 },
             },
-            "overall_status": "WORKFLOW_COMPLETE",
-            "completion_timestamp": self.timestamp.isoformat(),
+            "overall_status": "PENDING",
+            "completion_timestamp": None,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "declared workflow stages only — no vault, broadcast, "
+                "ledger or pairing action was performed"
+            ),
         }
 
         logger.info(f"Workflow ID: {workflow['workflow_id']}")
@@ -766,8 +941,15 @@ class JPMGrothIOLTATransfer:
                 {"event": "WORKFLOW_COMPLETE", "timestamp": self.timestamp.isoformat()},
                 {"event": "AUDIT_ANCHORED", "timestamp": self.timestamp.isoformat()},
             ],
-            "immutable": True,
-            "lick_authenticated": True,
+            "immutable": False,
+            "lick_authenticated": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "W9: event list is a DECLARED lifecycle template — several "
+                "events (BANK_CONFIRMED, MULTISIG_RELEASED, WORKFLOW_COMPLETE) "
+                "have NOT occurred; this file is not an audit record of "
+                "anything that happened"
+            ),
         }
 
         logger.info(f"Audit Log ID: {audit['audit_log_id']}")
@@ -784,20 +966,23 @@ class JPMGrothIOLTATransfer:
         logger.info("=" * 100)
 
         notifications = {
+            # W9: no notifications are sent by this script.
             "initiation_notification": {
                 "recipients": ["Treasury", "Legal", "Compliance"],
-                "status": "SENT",
+                "status": "NOT_SENT",
             },
             "swift_dispatch_notification": {
                 "recipients": ["Client"],
                 "includes": ["UETR", "Expected Settlement Time"],
-                "status": "SENT",
+                "status": "NOT_SENT",
             },
             "bank_posting_notification": {
                 "recipients": ["Client"],
                 "includes": ["Portal Update", "Confirmation Reference"],
-                "status": "SENT",
+                "status": "NOT_SENT",
             },
+            "canonicalEvidenceClass": None,
+            "truthNote": "no notification was dispatched — placeholders only",
         }
 
         logger.info(
@@ -924,7 +1109,8 @@ T+0 FEDWIRE SETTLEMENT
                 "destination": BENEFICIARY_ACCOUNT["bank_name"],
                 "amount": TRANSFER_AMOUNT,
                 "currency": TRANSFER_CURRENCY,
-                "status": "TRACED",
+                # W9: locally generated trace template — no rail trace exists.
+                "status": "ASSERTED_LOCAL",
                 "detail_level": ["SUMMARY", "BASIC", "DETAILED", "VERBOSE", "MAXIMUM"][
                     level - 1
                 ],
@@ -936,27 +1122,27 @@ T+0 FEDWIRE SETTLEMENT
                 "checkpoints": [
                     {
                         "checkpoint": "INITIATION",
-                        "status": "PASSED",
+                        "status": "SELF_ASSERTED",
                         "timestamp": self.timestamp.isoformat(),
                     },
                     {
                         "checkpoint": "COMPLIANCE",
-                        "status": "PASSED",
+                        "status": "SELF_ASSERTED",
                         "timestamp": self.timestamp.isoformat(),
                     },
                     {
                         "checkpoint": "DISPATCH",
-                        "status": "PASSED",
+                        "status": "SELF_ASSERTED",
                         "timestamp": self.timestamp.isoformat(),
                     },
                     {
                         "checkpoint": "SETTLEMENT",
-                        "status": "PASSED",
+                        "status": "SELF_ASSERTED",
                         "timestamp": self.timestamp.isoformat(),
                     },
                     {
                         "checkpoint": "POSTING",
-                        "status": "PASSED",
+                        "status": "SELF_ASSERTED",
                         "timestamp": self.timestamp.isoformat(),
                     },
                 ],
@@ -994,8 +1180,12 @@ T+0 FEDWIRE SETTLEMENT
                         "timestamp": self.timestamp.isoformat(),
                     },
                 ],
-                "reconciliation_status": "RECONCILED",
-                "gl_posting_status": "POSTED",
+                "reconciliation_status": "UNVERIFIED",
+                "gl_posting_status": "UNVERIFIED",
+                # W9: projected ledger view — no GL posting or reconciliation
+                # was performed; balances are illustrative only.
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated projection — not ledger evidence",
                 "audit_hash": hashlib.sha256(
                     f"{self.kore_id}{level}{self.timestamp.isoformat()}".encode()
                 ).hexdigest(),
@@ -1013,14 +1203,15 @@ T+0 FEDWIRE SETTLEMENT
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
                 "timestamp": self.timestamp.isoformat(),
-                "fraud_score": 0.0,
+                "fraud_score": "UNVERIFIED",
                 "risk_indicators": [],
+                # W9: analytics template — no fraud/ML engine was run.
                 "anomaly_detection": "NONE_DETECTED",
                 "pattern_analysis": "NORMAL",
-                "velocity_check": "PASSED",
-                "geographic_check": "PASSED",
+                "velocity_check": "SELF_ASSERTED",
+                "geographic_check": "SELF_ASSERTED",
                 "behavioral_analysis": "CONSISTENT",
-                "ml_confidence": 0.99,
+                "ml_confidence": 0.0,
                 "detail_level": ["SUMMARY", "BASIC", "DETAILED", "VERBOSE", "MAXIMUM"][
                     level - 1
                 ],
@@ -1044,7 +1235,13 @@ T+0 FEDWIRE SETTLEMENT
             "uetr": self.uetr,
             "trn": self.trn,
             "timestamp": self.timestamp.isoformat(),
-            "status": "POSTED",
+            # W9: projected ledger entries — NOTHING was posted.
+            "status": "PROJECTED_NOT_POSTED",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated projection — no ledger debit/credit "
+                "exists; balances are illustrative only"
+            ),
             "verification_hash": hashlib.sha256(
                 f"SENDER{self.kore_id}{TRANSFER_AMOUNT}".encode()
             ).hexdigest(),
@@ -1067,7 +1264,14 @@ T+0 FEDWIRE SETTLEMENT
             "trn": self.trn,
             "for_benefit_of": BENEFICIARY_ACCOUNT["for_benefit_of"],
             "timestamp": self.timestamp.isoformat(),
-            "status": "POSTED",
+            # W9: projected credit — the beneficiary has NOT been credited.
+            # Never mint BeneficiaryCredit from this document.
+            "status": "PROJECTED_NOT_POSTED",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated projection — NO beneficiary credit "
+                "exists; this is not settlement evidence"
+            ),
             "verification_hash": hashlib.sha256(
                 f"RECEIVER{self.kore_id}{TRANSFER_AMOUNT}".encode()
             ).hexdigest(),
@@ -1087,14 +1291,23 @@ T+0 FEDWIRE SETTLEMENT
             "currency": TRANSFER_CURRENCY,
             "beneficiary": BENEFICIARY_ACCOUNT["account_name"],
             "compliance_checks": {
-                "kyc": "PASSED",
-                "aml": "PASSED",
-                "sanctions": "CLEARED",
-                "source_of_funds": "VERIFIED",
-                "pep_screening": "CLEARED",
+                # W10: self-issued template — checks are UNVERIFIED, never
+                # PASSED/CLEARED/VERIFIED.
+                "kyc": "UNVERIFIED",
+                "aml": "UNVERIFIED",
+                "sanctions": "UNVERIFIED",
+                "source_of_funds": "UNVERIFIED",
+                "pep_screening": "UNVERIFIED",
             },
             "regulatory_framework": "PACS.008.001.08",
             "issued_by": "KoreNet Compliance Authority",
+            # W9: self-issued template — NOT a regulatory compliance
+            # certificate; the checks above are self-asserted.
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated certificate template — no compliance "
+                "authority issued this"
+            ),
             "issued_date": self.timestamp.isoformat(),
             "valid_until": (self.timestamp + timedelta(days=365)).isoformat(),
             "digital_signature": hashlib.sha256(
@@ -1119,9 +1332,12 @@ T+0 FEDWIRE SETTLEMENT
             "beneficiary": BENEFICIARY_ACCOUNT["account_name"],
             "created_at": self.timestamp.isoformat(),
             "expires_at": (self.timestamp + timedelta(hours=24)).isoformat(),
-            "used": True,
-            "used_at": self.timestamp.isoformat(),
-            "authorized_by": ["BW Maiden", "General Benjii"],
+            # W9: no OTT was consumed — nothing authorized a release.
+            "used": False,
+            "used_at": None,
+            "authorized_by": [],
+            "canonicalEvidenceClass": None,
+            "truthNote": "placeholder OTT document — no token was issued or used",
         }
 
     def generate_remittance_advice(self) -> Dict:
@@ -1252,8 +1468,9 @@ T+0 FEDWIRE SETTLEMENT
                 ["Beneficiary", BENEFICIARY_ACCOUNT["account_name"]],
                 ["Account Number", BENEFICIARY_ACCOUNT["account_number"]],
                 ["For Benefit Of", BENEFICIARY_ACCOUNT["for_benefit_of"]],
-                ["Settlement Method", "FEDWIRE T+0"],
-                ["Status", "POSTED AND RELEASED"],
+                ["Settlement Method", "FEDWIRE T+0 (intended)"],
+                # W9: honest status — no bank confirmation exists.
+                ["Status", "AWAITING RAIL CONFIRMATION — NOT SETTLED"],
                 ["Execution Date", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ]
 
@@ -1353,7 +1570,8 @@ T+0 FEDWIRE SETTLEMENT
                 ["Beneficiary Name", BENEFICIARY_ACCOUNT["account_name"]],
                 ["For Benefit Of", BENEFICIARY_ACCOUNT["for_benefit_of"]],
                 ["Settlement Method", "FEDWIRE"],
-                ["Status", "SETTLED AND POSTED"],
+                # W9: instruction package only — nothing is settled/posted.
+                ["Status", "INSTRUCTION ONLY — NOT SETTLED"],
             ]
 
             slip_table = Table(payment_slip_data, colWidths=[2.5 * inch, 4.5 * inch])
@@ -1519,7 +1737,9 @@ T+0 FEDWIRE SETTLEMENT
 
             # ==================== SENDER LEDGER ====================
             story.append(
-                Paragraph("SECTION 7: SENDER LEDGER (VERIFIABLE DEBIT)", header_style)
+                Paragraph(
+                    "SECTION 7: SENDER LEDGER (PROJECTED — NOT POSTED)", header_style
+                )
             )
             story.append(Spacer(1, 0.1 * inch))
 
@@ -1564,7 +1784,9 @@ T+0 FEDWIRE SETTLEMENT
             # ==================== RECEIVER LEDGER ====================
             story.append(
                 Paragraph(
-                    "SECTION 8: RECEIVER LEDGER (VERIFIABLE CREDIT)", header_style
+                    "SECTION 8: RECEIVER LEDGER (PROJECTED — NOT POSTED, "
+                    "NO BENEFICIARY CREDIT)",
+                    header_style,
                 )
             )
             story.append(Spacer(1, 0.1 * inch))
@@ -1830,13 +2052,16 @@ T+0 FEDWIRE SETTLEMENT
 
             story.append(
                 Paragraph(
-                    "This document has been digitally notarized and authenticated.",
+                    "This document was locally generated. The signature blocks "
+                    "below are locally recorded declarations — SELF_ASSERTED, "
+                    "not notarized and not independently verified.",
                     body_style,
                 )
             )
             story.append(Spacer(1, 0.2 * inch))
 
             notarization_data = [
+                ["Status", "SELF_ASSERTED — LOCALLY DECLARED, NOT NOTARIZED"],
                 ["Primary Authority", "BW Maiden"],
                 ["Role", "Governor / Treasury Authority"],
                 ["Signature ID", f"SIG-BWM-{str(uuid.uuid4())[:8].upper()}"],
@@ -1871,13 +2096,20 @@ T+0 FEDWIRE SETTLEMENT
             auth_hash = hashlib.sha256(
                 f"{self.kore_id}{self.uetr}{self.timestamp.isoformat()}".encode()
             ).hexdigest()
+            story.append(
+                Paragraph(
+                    "Document Hash (local integrity hash — SELF_ASSERTED, "
+                    "not a verified signature):", small_style
+                )
+            )
             story.append(Paragraph(f"Document Hash: {auth_hash}", small_style))
             story.append(
                 Paragraph(f"Generated: {self.timestamp.isoformat()}", small_style)
             )
             story.append(
                 Paragraph(
-                    "This document is electronically signed and verified.", small_style
+                    "This document is self-generated; no signature or "
+                    "verification authority has attested it.", small_style
                 )
             )
 
@@ -1969,24 +2201,31 @@ T+0 FEDWIRE SETTLEMENT
 
         resync = {
             "resync_id": resync_id,
+            # W9: no resync/reconciliation was performed — all phases are
+            # NOT_EXECUTED placeholders, not completed work.
             "detection_phase": {
-                "status": "COMPLETE",
-                "artifacts_found": ["MT103", "PACS008", "Vault Cert", "Ledgers"],
-                "missing_stages": [],
+                "status": "NOT_EXECUTED",
+                "artifacts_found": [],
+                "missing_stages": ["ALL — no evidence scan performed"],
             },
-            "rebuild_phase": {"status": "COMPLETE", "stages_rebuilt": []},
+            "rebuild_phase": {"status": "NOT_EXECUTED", "stages_rebuilt": []},
             "reconciliation_phase": {
-                "status": "COMPLETE",
-                "gl_reconciled": True,
-                "messages_reconciled": True,
-                "acks_reconciled": True,
+                "status": "NOT_EXECUTED",
+                "gl_reconciled": False,
+                "messages_reconciled": False,
+                "acks_reconciled": False,
             },
             "final_ull_sync": {
-                "status": "COMPLETED",
+                "status": "NOT_EXECUTED",
                 "targets": ULL_BROADCAST_TARGETS,
                 "resync_hash": resync_hash,
             },
-            "completion_timestamp": self.timestamp.isoformat(),
+            "completion_timestamp": None,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "no KIP resync or ULL synchronization was performed — "
+                "placeholders only"
+            ),
         }
 
         logger.info(f"Resync ID: {resync['resync_id']}")
@@ -2041,22 +2280,120 @@ T+0 FEDWIRE SETTLEMENT
             "X-Sentinel-Trace": payload.get("uetr", self.uetr),
             "X-KoreNet-Sovereign-Override": "1",
         }
+        # W9-GFO36-CALLEES: deterministic wire idempotency key derived from
+        # (payment_id, instruction) — stable across reruns so the gateway can
+        # dedupe a retried dispatch of the same $600M instruction.
+        if wire_idempotency_key is not None:
+            headers["X-Idempotency-Key"] = wire_idempotency_key(
+                GROTH_PAYMENT_ID, GROTH_INSTRUCTION
+            )
+
+        # W9-GFO36-CALLEES: durable claim BEFORE the money-moving POST.
+        # duplicate → already dispatched+acknowledged (skip, never resubmit);
+        # indeterminate → prior outcome unknown (fail closed, reconcile);
+        # guard conflict → same identity mutated (fail closed).
+        if PaymentGuard is not None:
+            try:
+                groth_claim = _get_groth_guard().claim(
+                    GROTH_PAYMENT_ID,
+                    GROTH_INSTRUCTION,
+                    channel="payments-settle",
+                )
+            except Exception as exc:
+                _groth_decision(
+                    accepted=False,
+                    detail=f"guard conflict {type(exc).__name__}: {exc}",
+                )
+                return {
+                    "status": "IDEMPOTENCY_GUARD_CONFLICT",
+                    "reason": f"{type(exc).__name__}: {exc}",
+                    "paymentId": GROTH_PAYMENT_ID,
+                }
+            if groth_claim.status == "duplicate":
+                logger.warning(
+                    "Identical $600M settle already acknowledged on a prior "
+                    "run — refusing duplicate dispatch: %s",
+                    groth_claim.detail,
+                )
+                return {
+                    "status": "IDEMPOTENCY_DUPLICATE",
+                    "reason": groth_claim.detail,
+                    "paymentId": GROTH_PAYMENT_ID,
+                }
+            if groth_claim.status == "indeterminate":
+                logger.error(
+                    "Prior $600M settle outcome unknown — reconcile before "
+                    "any resubmission: %s",
+                    groth_claim.detail,
+                )
+                _groth_decision(
+                    accepted=False, detail=f"prior indeterminate: {groth_claim.detail}"
+                )
+                return {
+                    "status": "IDEMPOTENCY_INDETERMINATE",
+                    "reason": groth_claim.detail,
+                    "paymentId": GROTH_PAYMENT_ID,
+                }
+
         verify = os.getenv("KORENET_VERIFY_SSL", "0").strip().lower() in ("1", "true", "yes")
-        response = requests.post(
-            f"{api_base_url.rstrip('/')}/v1/payments/settle",
-            data=body,
-            headers=headers,
-            timeout=120,
-            verify=verify,
-        )
-        if response.status_code >= 400:
-            logger.warning("Production rail response: %s %s", response.status_code, response.text[:500])
+        try:
+            response = requests.post(
+                f"{api_base_url.rstrip('/')}/v1/payments/settle",
+                data=body,
+                headers=headers,
+                timeout=120,
+                verify=verify,
+            )
+        except Exception as exc:
+            # Transport failure AFTER claim — outcome ambiguous, NEVER
+            # auto-resubmit; record indeterminate + fail closed.
+            _groth_finish(
+                "indeterminate",
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+            _groth_decision(
+                accepted=False,
+                detail=f"transport error {type(exc).__name__}: {exc}",
+            )
+            logger.error("Production rail submission raised: %s", exc)
+            return {
+                "status": "error",
+                "indeterminate": True,
+                "message": f"{type(exc).__name__}: {exc}",
+                "paymentId": GROTH_PAYMENT_ID,
+            }
+
+        code = response.status_code
+        if code >= 500:
+            # Server-side outcome ambiguous — never auto-resubmit.
+            _groth_finish("indeterminate", detail=f"HTTP {code}")
+            _groth_decision(
+                accepted=False, detail=f"HTTP {code} ambiguous server outcome"
+            )
+        elif 400 <= code < 500:
+            # Definitive refusal — payment was never accepted; safe to retry
+            # a corrected instruction only after operator review.
+            _groth_finish("rejected", detail=f"HTTP {code}")
+            _groth_decision(accepted=False, detail=f"HTTP {code} definitive refusal")
+        else:
+            # Real transport ack received — record acknowledged. This is
+            # dispatch-level evidence ONLY, never settlement/beneficiary
+            # credit.
+            _groth_finish("acknowledged", detail=f"HTTP {code}")
+            _groth_decision(
+                accepted=True,
+                evidence_ref=(
+                    f"payments-settle:{code}:uetr:{payload.get('uetr', self.uetr)}"
+                ),
+            )
+        if code >= 400:
+            logger.warning("Production rail response: %s %s", code, response.text[:500])
         try:
             return response.json()
         except ValueError:
             return {
                 "status": "error",
-                "httpStatus": response.status_code,
+                "httpStatus": code,
                 "message": response.text[:500] if response.text else "No response body",
             }
 
@@ -2093,7 +2430,7 @@ T+0 FEDWIRE SETTLEMENT
         doc_data["compliance"] = results["phase2_compliance"]
         results["phase13_documentation"] = {
             "mt103_generated": True,
-            "pacs008_generated": True,
+            "pacs008_generated": False,
             "traces_generated": True,
         }
 
@@ -2123,10 +2460,19 @@ T+0 FEDWIRE SETTLEMENT
                 "account": BENEFICIARY_ACCOUNT["account_number"],
                 "for_benefit_of": BENEFICIARY_ACCOUNT["for_benefit_of"],
                 "settlement_method": "FEDWIRE",
-                "status": "POSTED_AND_RELEASED",
-                "funds_visible": True,
-                "funds_spendable": True,
-                "universal_visibility": True,
+                # W9: honest aggregate status — instruction package only.
+                # Settlement/spendability must come from rail evidence,
+                # never from this locally generated document.
+                "status": "AWAITING_RAIL_CONFIRMATION",
+                "funds_visible": False,
+                "funds_spendable": False,
+                "universal_visibility": False,
+                "canonicalEvidenceClass": None,
+                "truthNote": (
+                    "locally generated instruction package — the only real "
+                    "dispatch is the guarded /v1/payments/settle POST; "
+                    "see production_rail for its outcome"
+                ),
                 "timestamp": self.timestamp.isoformat(),
             },
             "source_account": SOURCE_ACCOUNT,
@@ -2144,7 +2490,9 @@ T+0 FEDWIRE SETTLEMENT
         # Final summary
         logger.info("")
         logger.info("=" * 100)
-        logger.info("$600M USD T+0 TRANSFER COMPLETED SUCCESSFULLY")
+        # W9: honest completion banner — this package is documentation
+        # only; settlement is NOT claimed.
+        logger.info("$600M USD INSTRUCTION PACKAGE GENERATED — AWAITING RAIL SUBMISSION")
         logger.info("=" * 100)
         logger.info("")
         logger.info("FINAL STATUS:")
@@ -2157,15 +2505,15 @@ T+0 FEDWIRE SETTLEMENT
         logger.info(f"   Beneficiary: {BENEFICIARY_ACCOUNT['account_name']}")
         logger.info(f"   Account: {BENEFICIARY_ACCOUNT['account_number']}")
         logger.info(f"   For Benefit Of: {BENEFICIARY_ACCOUNT['for_benefit_of']}")
-        logger.info(f"   Final Status: POSTED_AND_RELEASED")
-        logger.info(f"   Funds Visible: True")
-        logger.info(f"   Funds Spendable: True")
-        logger.info(f"   Universal Visibility: True")
+        logger.info(f"   Final Status: AWAITING_RAIL_CONFIRMATION")
+        logger.info(f"   Funds Visible: False (no rail evidence)")
+        logger.info(f"   Funds Spendable: False (no rail evidence)")
+        logger.info(f"   Universal Visibility: False (no rail evidence)")
         logger.info(f"   Documentation: {json_filepath}")
         logger.info(f"   Final Pack PDF: {pdf_path}")
         logger.info("")
         logger.info("=" * 100)
-        logger.info("$600M USD T+0 TRANSFER COMPLETED SUCCESSFULLY")
+        logger.info("$600M USD INSTRUCTION PACKAGE GENERATED — AWAITING RAIL SUBMISSION")
         logger.info("=" * 100)
 
         try:
@@ -2176,7 +2524,9 @@ T+0 FEDWIRE SETTLEMENT
                     "amount": TRANSFER_AMOUNT,
                     "currency": TRANSFER_CURRENCY,
                     "trn": self.trn,
-                    "status": "SETTLED",
+                    # W9: the wire instruction is a SUBMISSION, not a
+                    # settlement — the rail decides the outcome.
+                    "status": "SUBMITTED",
                     "settlementMode": "PRODUCTION_RAIL",
                     "beneficiary": BENEFICIARY_ACCOUNT["account_number"],
                 }

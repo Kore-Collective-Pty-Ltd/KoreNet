@@ -127,3 +127,29 @@ def test_sql_database_rejects_invalid_schema_identifiers(schema: str) -> None:
 
     with pytest.raises(ValueError, match="valid SQL identifier"):
         KoreNetSqlDatabase(connection_string="", database=schema)
+
+
+def test_legacy_pg_schema_skip_flag_still_skips_sql_boot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from korenet_infrastructure.persistence import sql_database
+
+    calls: list[str] = []
+    monkeypatch.delenv("KORENET_SKIP_SQL_SCHEMA_ON_BOOT", raising=False)
+    monkeypatch.setenv("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "true")
+    monkeypatch.setattr(sql_database, "_sql_available", lambda: True)
+    monkeypatch.setattr(
+        sql_database.KoreNetSqlDatabase,
+        "_initialize_sql_schema",
+        lambda self: calls.append(self._schema),
+    )
+
+    sql_database.KoreNetSqlDatabase(
+        connection_string=(
+            "Server=tcp:localhost,1433;Database=KoreNetProd;"
+            "User Id=test;Password=test;Encrypt=yes"
+        ),
+        database="persistence",
+    )
+
+    assert calls == []

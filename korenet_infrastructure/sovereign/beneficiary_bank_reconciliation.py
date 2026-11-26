@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Beneficiary bank credit reconciliation for payroll settlements.
 
 Compares KoreNet/GPI settled amount against actual credits posted on the

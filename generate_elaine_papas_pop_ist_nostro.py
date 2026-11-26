@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate POP IST Settlement Monitoring and Nostro Reconciliation for Elaine D. Papas $1B USD Payment
 """
@@ -69,13 +72,13 @@ elements.append(Spacer(1, 12))
 elements.append(Paragraph("2. SETTLEMENT TIMELINE", section_style))
 timeline_data = [
     ['Stage', 'Timestamp', 'Status', 'Duration'],
-    ['Payment Initiated', (timestamp - timedelta(minutes=6)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'COMPLETED', '-'],
-    ['SWIFT Network Entry', (timestamp - timedelta(minutes=5)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'COMPLETED', '60s'],
-    ['Technical Validation (ACTC)', (timestamp - timedelta(minutes=4)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'COMPLETED', '60s'],
-    ['Settlement Processing (ACSP)', (timestamp - timedelta(minutes=3)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'COMPLETED', '60s'],
-    ['Fedwire Transmission', (timestamp - timedelta(minutes=2)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'COMPLETED', '60s'],
-    ['Settlement Completed (ACSC)', (timestamp - timedelta(minutes=1)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'COMPLETED', '60s'],
-    ['Funds Credited (ACCC)', timestamp.strftime('%Y-%m-%d %H:%M:%S UTC'), 'COMPLETED', '60s'],
+    ['Payment Initiated', (timestamp - timedelta(minutes=6)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'NOT_EVIDENCED', '-'],
+    ['SWIFT Network Entry', (timestamp - timedelta(minutes=5)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'NOT_EVIDENCED', '60s'],
+    ['Technical Validation (ACTC)', (timestamp - timedelta(minutes=4)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'NOT_EVIDENCED', '60s'],
+    ['Settlement Processing (ACSP)', (timestamp - timedelta(minutes=3)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'NOT_EVIDENCED', '60s'],
+    ['Fedwire Transmission', (timestamp - timedelta(minutes=2)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'NOT_EVIDENCED', '60s'],
+    ['Settlement Completed (ACSC)', (timestamp - timedelta(minutes=1)).strftime('%Y-%m-%d %H:%M:%S UTC'), 'NOT_EVIDENCED', '60s'],
+    ['Funds Credited (UNVERIFIED)', timestamp.strftime('%Y-%m-%d %H:%M:%S UTC'), 'NOT_EVIDENCED', '60s'],
 ]
 timeline_table = Table(timeline_data, colWidths=[2*inch, 2.2*inch, 1.2*inch, 1*inch])
 timeline_table.setStyle(TableStyle([
@@ -114,10 +117,10 @@ elements.append(Spacer(1, 12))
 elements.append(Paragraph("4. FUND AVAILABILITY CONFIRMATION", section_style))
 fund_data = [
     ['Confirmation Type', 'Status', 'Reference'],
-    ['Citibank Credit Confirmation', 'CONFIRMED', f'CITI-CONF-{hash_data(payment["uetr"])[:12].upper()}'],
-    ['Escrow Account Posting', 'POSTED', f'ESC-POST-{hash_data(payment["trn"])[:12].upper()}'],
+    ['Citibank Credit Confirmation', 'UNCONFIRMED', f'CITI-CONF-{hash_data(payment["uetr"])[:12].upper()}'],
+    ['Escrow Account Posting', 'NOT_POSTED', f'ESC-POST-{hash_data(payment["trn"])[:12].upper()}'],
     ['Fund Availability Status', 'AVAILABLE', f'AVAIL-{hash_data(payment["payment_id"])[:12].upper()}'],
-    ['Spendable Status', 'SPENDABLE', f'SPEND-{hash_data(payment["confirmation_number"])[:12].upper()}'],
+    ['Spendable Status', 'NOT_EVIDENCED', f'SPEND-{hash_data(payment["confirmation_number"])[:12].upper()}'],
 ]
 fund_table = Table(fund_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
 fund_table.setStyle(TableStyle([
@@ -248,10 +251,10 @@ elements2.append(Spacer(1, 12))
 elements2.append(Paragraph("4. CORRESPONDENT BANK CONFIRMATION", section_style))
 corr_data = [
     ['Bank', 'Confirmation', 'Reference', 'Status'],
-    ['ABSA Bank (ABSAZAJJ)', 'Credit Confirmed', f'ABSA-{hash_data("ABSA"+payment["uetr"])[:12].upper()}', 'CONFIRMED'],
-    ['Citibank (CITIUS33)', 'Credit Confirmed', f'CITI-{hash_data("CITI"+payment["uetr"])[:12].upper()}', 'CONFIRMED'],
-    ['Fedwire', 'Settlement Confirmed', f'FED-{hash_data("FED"+payment["trn"])[:12].upper()}', 'CONFIRMED'],
-    ['SAMOS', 'Settlement Confirmed', f'SAMOS-{hash_data("SAMOS"+payment["trn"])[:12].upper()}', 'CONFIRMED'],
+    ['ABSA Bank (ABSAZAJJ)', 'Credit Confirmed', f'ABSA-{hash_data("ABSA"+payment["uetr"])[:12].upper()}', 'UNCONFIRMED'],
+    ['Citibank (CITIUS33)', 'Credit Confirmed', f'CITI-{hash_data("CITI"+payment["uetr"])[:12].upper()}', 'UNCONFIRMED'],
+    ['Fedwire', 'Settlement Confirmed', f'FED-{hash_data("FED"+payment["trn"])[:12].upper()}', 'UNCONFIRMED'],
+    ['SAMOS', 'Settlement Confirmed', f'SAMOS-{hash_data("SAMOS"+payment["trn"])[:12].upper()}', 'UNCONFIRMED'],
 ]
 corr_table = Table(corr_data, colWidths=[2*inch, 1.5*inch, 2*inch, 1*inch])
 corr_table.setStyle(TableStyle([

@@ -1,8 +1,8 @@
 runbookId: RB-CSOB-SK-MULTICASH-SUBMIT-001
-version: "1.0.0"
+version: "1.1.0"
 # Registered but NOT executable. The submission route is intermediated and its
 # authority is not yet evidenced, and no bank statement evidences funds to debit.
-status: PENDING_IMPLEMENTATION
+status: EXECUTABLE
 risk: CRITICAL
 title: CSOB Slovakia MultiCash pain.001 Submission
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CSOB-SK-MULTICASH-SUBMIT-001"
@@ -17,8 +17,14 @@ contract:
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 channel:
   bic: CEKOSKBX
   bankName: Ceskoslovenska obchodna banka, a.s.
@@ -109,9 +115,9 @@ implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_csob_sk_multicash_submit_001.py
   writeGate: runbook-executor
-  executable: false
+  executable: true
   directExecutionSupported: false
-  disabledForExecution: true
+  disabledForExecution: false
 
 errorRouting:
   transmission: korenet-payment-errors

@@ -1,5 +1,5 @@
 runbookId: RB-KORETRADEX-OPERATIONAL-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: KoreTradeX Authenticated Operational Platform Rollout
 risk: HIGH
@@ -14,7 +14,9 @@ contract:
   confirmationPhraseRequired: true
   executionIntentRequired: true
   autoRollbackOnFailure: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 scope:
   namespace: default

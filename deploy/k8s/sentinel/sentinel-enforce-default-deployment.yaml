@@ -3,6 +3,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: korenet-sentinel-enforce
   namespace: default
   labels:
@@ -10,7 +13,7 @@ metadata:
     app.kubernetes.io/name: sentinel-enforce
     app.kubernetes.io/component: sentinel-enforce
 spec:
-  replicas: 0
+  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/instance: korenet
@@ -99,3 +102,18 @@ spec:
             limits:
               cpu: "2"
               memory: 2Gi
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-sentinel-enforce-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet
+      app.kubernetes.io/name: sentinel-enforce

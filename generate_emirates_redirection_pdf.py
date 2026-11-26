@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF for Emirates Redirection Transfers
 Converts all Emirates redirection JSON data into a single PDF document
@@ -142,21 +145,21 @@ class EmiratesRedirectionPDFGenerator:
                 "5B USD",
                 "5,000,000,000.00",
                 "USD",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "Emirates Islamic Bank Dubai",
             ],
             [
                 "5M USD",
                 "5,000,000.00",
                 "USD",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "Emirates Islamic Bank Dubai",
             ],
             [
                 "10M USD",
                 "10,000,000.00",
                 "USD",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "Emirates Islamic Bank Dubai",
             ],
         ]

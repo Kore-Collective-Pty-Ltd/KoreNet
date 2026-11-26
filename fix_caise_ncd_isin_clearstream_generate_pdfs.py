@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Fix Caise Financial Group NCD - ISIN & Clearstream Correction + PDF Pack Generation
 ====================================================================================
@@ -1622,7 +1625,7 @@ def main():
             "clearstream_registration_certificate": pdf3,
             "ownership_certificate": pdf4,
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
     summary_path = (

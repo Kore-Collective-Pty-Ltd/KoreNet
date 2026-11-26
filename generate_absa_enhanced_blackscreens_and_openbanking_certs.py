@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Enhanced Black Screens & OpenBanking Account Confirmation Certificates
 ============================================================================
@@ -108,7 +111,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-001",
@@ -125,7 +128,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-002",
@@ -142,7 +145,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-003",
@@ -159,7 +162,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-004",
@@ -176,7 +179,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-005",
@@ -193,7 +196,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-006",
@@ -210,7 +213,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-007",
@@ -227,7 +230,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -245,7 +248,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
     },
@@ -262,7 +265,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
     },
@@ -279,7 +282,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
     },
@@ -296,7 +299,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
     },
@@ -313,7 +316,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Institutional Grade",
         "authorized_signers": ["General Benjii", "BW Maiden", "ABSA Vault Manager"],
     },
@@ -330,7 +333,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 4 - Commercial Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
     },
@@ -897,7 +900,7 @@ def generate_vault_blackscreen(vault: Dict, output_dir: str) -> str:
     y += 18
     draw.text(
         (30, y),
-        f"  Treasury Attached     : {'YES' if vault['treasury_attached'] else 'NO'}",
+        f"  Treasury Attached     : {'UNVERIFIED' if vault['treasury_attached'] else 'NO'}",
         fill=GREEN if vault["treasury_attached"] else RED,
         font=font_medium,
     )
@@ -1133,7 +1136,7 @@ class ABSAOpenBankingCertificateGenerator:
             ["Time of Issue:", TIMESTAMP.strftime("%H:%M:%S UTC")],
             ["Account Number:", account["account_number"]],
             ["Account Holder:", account["account_holder"]],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
         ]
         t = Table(ref_data, colWidths=[130, 350])
         t.setStyle(

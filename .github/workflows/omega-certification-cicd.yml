@@ -23,6 +23,9 @@ on:
       - 'KoreNet.OmegaEngine.Tests/**'
       - 'Tools/OmegaProbeClient/**'
       - '.github/workflows/omega-certification-cicd.yml'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
   pull_request:
     paths:
       - 'src/KoreNet.AzureSql/**'
@@ -46,7 +49,9 @@ permissions:
 env:
   ACR_NAME: korenetsacr
   HOST_IMAGE: korenet-azuresql-host
-  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  # Outside the workspace: build-and-push uploads the repository root to ACR,
+  # so a config dir under it would ship the Azure token cache in the context.
+  AZURE_CONFIG_DIR: /tmp/azcli-omega-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   test:
@@ -103,7 +108,7 @@ jobs:
           az acr build --registry "$ACR_NAME" \
             --image "$HOST_IMAGE:${{ steps.tag.outputs.tag }}" \
             --file src/KoreNet.AzureSql.Host/Dockerfile \
-            src
+            .
 
   submit-probe-evidence:
     needs: build-and-push

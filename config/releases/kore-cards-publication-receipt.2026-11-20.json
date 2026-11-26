@@ -1,0 +1,445 @@
+{
+  "publicationId": "KORE-CARDS-KCM1-KCM2-CRM-FINAL-PUBLICATION-CHECKLIST-001",
+  "environment": "PRODUCTION",
+  "timestampUtc": "2026-11-20T21:16:43.457716+00:00",
+  "correlationId": "COR-b931a8f3-11d9-4c4f-9218-8f0da629ca31",
+  "softwarePublication": "FAIL",
+  "checklists": [
+    {
+      "id": "PUB-01",
+      "name": "Artifact and rollback readiness",
+      "required": true,
+      "verdict": "FAIL",
+      "checks": {
+        "SOURCE_COMMIT_RECORDED": {
+          "status": "PASS",
+          "detail": "source commit 004778706cb827e80faf621a5bd49affe09fdb98",
+          "evidenceSource": "live:git",
+          "value": "004778706cb827e80faf621a5bd49affe09fdb98"
+        },
+        "BUILD_ID_RECORDED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "IMAGE_DIGEST_RECORDED": {
+          "status": "PASS",
+          "detail": "Running image IDs resolved to registry digests. NOTE: kcm2.korenet.cloud ingress routes to the cardportal service (african-ai-engine image) - worth confirming intended backend.",
+          "evidenceSource": "live:kubectl akskoreneet-admin ns=default pods app=cardportal,crm-portal,kcm1-frontend"
+        },
+        "CONFIGURATION_BACKUP_COMPLETE": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "ROLLBACK_REFERENCE_RECORDED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "SOURCE_TO_RUNTIME_DRIFT_CHECK_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        }
+      }
+    },
+    {
+      "id": "PUB-02",
+      "name": "Host and application health",
+      "required": true,
+      "verdict": "PASS",
+      "checks": {
+        "CARD_DNS_PASS": {
+          "status": "PASS",
+          "detail": "resolved to 172.191.98.135",
+          "evidenceSource": "live:dns"
+        },
+        "CARD_TCP_443_PASS": {
+          "status": "PASS",
+          "detail": "TCP 443 connect succeeded",
+          "evidenceSource": "live:tcp"
+        },
+        "CARD_TLS_PASS": {
+          "status": "PASS",
+          "detail": "TLS TLSv1.3 handshake ok, cert valid 85d (expires Feb 14 15:40:08 2027 GMT)",
+          "evidenceSource": "live:tls"
+        },
+        "CARD_HTTP_APP_HEALTH_PASS": {
+          "status": "PASS",
+          "detail": "GET /health -> 200: {\"status\":\"healthy\",\"module\":\"CardManagementPortal\",\"version\":\"7.7.7\",\"state\":\"omega-celestial-sovereign\"}",
+          "evidenceSource": "live:http"
+        },
+        "KCM1_DNS_PASS": {
+          "status": "PASS",
+          "detail": "resolved to 172.191.98.135",
+          "evidenceSource": "live:dns"
+        },
+        "KCM1_TCP_443_PASS": {
+          "status": "PASS",
+          "detail": "TCP 443 connect succeeded",
+          "evidenceSource": "live:tcp"
+        },
+        "KCM1_TLS_PASS": {
+          "status": "PASS",
+          "detail": "TLS TLSv1.3 handshake ok, cert valid 85d (expires Feb 14 15:40:08 2027 GMT)",
+          "evidenceSource": "live:tls"
+        },
+        "KCM1_HTTP_APP_HEALTH_PASS": {
+          "status": "PASS",
+          "detail": "GET /health -> 200: healthy\n",
+          "evidenceSource": "live:http"
+        },
+        "KCM2_DNS_PASS": {
+          "status": "PASS",
+          "detail": "resolved to 172.191.98.135",
+          "evidenceSource": "live:dns"
+        },
+        "KCM2_TCP_443_PASS": {
+          "status": "PASS",
+          "detail": "TCP 443 connect succeeded",
+          "evidenceSource": "live:tcp"
+        },
+        "KCM2_TLS_PASS": {
+          "status": "PASS",
+          "detail": "TLS TLSv1.3 handshake ok, cert valid 85d (expires Feb 14 15:40:08 2027 GMT)",
+          "evidenceSource": "live:tls"
+        },
+        "KCM2_HTTP_APP_HEALTH_PASS": {
+          "status": "PASS",
+          "detail": "GET /health -> 200: {\"status\":\"healthy\",\"module\":\"CardManagementPortal\",\"version\":\"7.7.7\",\"state\":\"omega-celestial-sovereign\"}",
+          "evidenceSource": "live:http"
+        },
+        "CRM_DNS_PASS": {
+          "status": "PASS",
+          "detail": "resolved to 172.191.98.135",
+          "evidenceSource": "live:dns"
+        },
+        "CRM_TCP_443_PASS": {
+          "status": "PASS",
+          "detail": "TCP 443 connect succeeded",
+          "evidenceSource": "live:tcp"
+        },
+        "CRM_TLS_PASS": {
+          "status": "PASS",
+          "detail": "TLS TLSv1.3 handshake ok, cert valid 85d (expires Feb 14 15:40:08 2027 GMT)",
+          "evidenceSource": "live:tls"
+        },
+        "CRM_HTTP_APP_HEALTH_PASS": {
+          "status": "PASS",
+          "detail": "GET /health -> 200: {\"status\": \"healthy\", \"serviceName\": \"crm-portal\", \"version\": \"77.7.38\", \"correlationId\": \"25ae7ab758bf4c32da4b71f539cb3468\", \"timestamp\": \"2026-11-20T21:16:43.",
+          "evidenceSource": "live:http"
+        },
+        "HOSTNAME_ROUTING_CORRECT_WITH_SHARED_IP_IF_APPLICABLE": {
+          "status": "PASS",
+          "detail": "shared ingress IPs detected; hostname routing proven by per-host health (['172.191.98.135'])",
+          "evidenceSource": "live:dns"
+        }
+      }
+    },
+    {
+      "id": "PUB-03",
+      "name": "Identity, security and sensitive-data boundary",
+      "required": true,
+      "verdict": "FAIL",
+      "checks": {
+        "ENTRA_IDENTITY_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "RBAC_LEAST_PRIVILEGE_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "PRIVILEGED_MFA_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "PAN_TOKENIZED_OR_ENCRYPTED_IN_APPROVED_VAULT_ONLY": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CVV_NOT_RETAINED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "NO_PAN_CVV_PIN_KEYS_OR_TOKENS_IN_CRM_LOGS_EVENTS_OR_GENERAL_UI": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "HSM_KMS_CONTROLS_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        }
+      }
+    },
+    {
+      "id": "PUB-04",
+      "name": "Shared cards data contract",
+      "required": true,
+      "verdict": "FAIL",
+      "checks": {
+        "SINGLE_CANONICAL_CARD_ID": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CRM_REFERENCE_ONLY": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "KCM1_NO_SEPARATE_CARD_LEDGER": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "KCM2_CANNOT_CREATE_AUTHORITATIVE_BALANCE": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CARD_STATE_CONSISTENT_ACROSS_FOUR_SURFACES": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CORRELATION_ID_PROPAGATION_100_PERCENT": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "IDEMPOTENCY_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "DUPLICATE_ECONOMIC_TRANSACTIONS_ZERO": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        }
+      }
+    },
+    {
+      "id": "PUB-05",
+      "name": "EventBus and audit chain",
+      "required": true,
+      "verdict": "FAIL",
+      "checks": {
+        "EVENTBUS_PUBLISH_RECEIVE_ACK_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "NO_SILENT_EVENT_FAILURES": {
+          "status": "FAIL",
+          "detail": "deadLetterMessageCount=1271, activeMessageCount=262641. Dead letters are visible (not silent) but unresolved; backlog unprocessed.",
+          "evidenceSource": "live:az servicebus subscription show korenet-infrastructure-events/mcp-eventbus"
+        },
+        "RECEIPT_ID_PRESENT": {
+          "status": "FAIL",
+          "detail": "No receiptId field present in sampled messages.",
+          "evidenceSource": "live:eventbus_peek (8 messages)"
+        },
+        "AUDIT_ID_PRESENT": {
+          "status": "FAIL",
+          "detail": "No auditId field present in sampled messages.",
+          "evidenceSource": "live:eventbus_peek (8 messages)"
+        },
+        "CORRELATION_ID_PRESENT": {
+          "status": "PASS",
+          "detail": "Every sampled message carried correlationId on envelope and/or applicationProperties.",
+          "evidenceSource": "live:eventbus_peek korenet-infrastructure-events+settlement-events /mcp-eventbus (8 messages)"
+        },
+        "ACTOR_ID_PRESENT": {
+          "status": "FAIL",
+          "detail": "settlement-events messages carry no actor field; infrastructure-events carry source=runbook-executor. No uniform actorId in the sampled audit chain.",
+          "evidenceSource": "live:eventbus_peek (8 messages)"
+        },
+        "TIMESTAMP_PRESENT": {
+          "status": "PASS",
+          "detail": "All sampled messages carry body timestamp/occurredAt and broker enqueuedTimeUtc.",
+          "evidenceSource": "live:eventbus_peek (8 messages)"
+        }
+      }
+    }
+  ],
+  "programs": {
+    "GBC-AG-CARDS": {
+      "state": "PROGRAM_DISABLED_PENDING_EXTERNAL_EVIDENCE",
+      "activationChecks": {
+        "LEGAL_ISSUER_IDENTIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "REGULATORY_STATUS_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "BIN_IIN_SPONSOR_OR_ASSIGNMENT_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "KORENET_CONTRACTUAL_PROGRAM_ROLE_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "PROGRAM_ID_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CARD_NETWORK_ATTESTATION_OR_CERTIFICATION_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "ISSUER_PROCESSOR_CONNECTIVITY_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "SETTLEMENT_ACCOUNT_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "FUNDING_SOURCE_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "ROYAL_VAULT_BINDING_VERIFIED_WHERE_USED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CARDS_VAULT_BINDING_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "AUTHORIZATION_TEST_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "DECLINE_TEST_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "REVERSAL_TEST_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "REFUND_TEST_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CLEARING_TEST_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "EXTERNAL_SETTLEMENT_RECEIPT_PRESENT": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "KORELEDGER_POSTING_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "KCM2_RECONCILIATION_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "UNEXPLAINED_VARIANCE_EQUALS_0_00": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        }
+      },
+      "vaultAndFundingChecks": {
+        "FUNDING_SOURCE_ID_PRESENT": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CURRENCY_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "CLEARED_AVAILABLE_BALANCE_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "BALANCE_TIMESTAMP_PRESENT": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "SOURCE_OF_FUNDS_EVIDENCE_VERIFIED": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "AUTHORITATIVE_LEDGER_OR_BANK_REFERENCE_PRESENT": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "ROYAL_VAULT_TO_CARDS_VAULT_ALLOCATION_RECEIPT_PRESENT": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        },
+        "RECONCILE_BEFORE_USE_PASS": {
+          "status": "NOT_MEASURED",
+          "detail": "no external evidence supplied",
+          "evidenceSource": ""
+        }
+      },
+      "pinnedReason": "Existing certificate records zero booked balances, missing bank acknowledgement, missing funding evidence, unpaired vault, and no evidenced shared BIN agreement."
+    }
+  },
+  "finalState": "NO_GO",
+  "receipt": {
+    "releaseId": "KORE-CARDS-KCM1-KCM2-CRM-FINAL-PUBLICATION-CHECKLIST-001",
+    "sourceCommit": "004778706cb827e80faf621a5bd49affe09fdb98",
+    "buildId": "MISSING",
+    "imageDigest": "card+kcm2=korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559; crm=korenetsacr.azurecr.io/crm-portal@sha256:2cd77aacbdeb9e379c7cd824554f48ab3dd56cbaa092b8b45f3da7063b9b173f; kcm1=korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:607943430b99cd7618336c003ed3980c5ded0c74c7cc2252fc1333c208ff8cb2",
+    "deploymentRunId": "MISSING",
+    "receiptId": "RCP-335cfa43-2a9e-436a-b150-9b1e0926dc82",
+    "auditId": "AUD-1630a41c-5f74-4cba-97a1-fec693b315a3",
+    "correlationId": "COR-b931a8f3-11d9-4c4f-9218-8f0da629ca31",
+    "timestamp": "2026-11-20T21:16:43.457812+00:00",
+    "actor": "devin-agent",
+    "verificationOutcome": "NO_GO",
+    "rollbackReference": "MISSING"
+  },
+  "missingReceiptFields": [
+    "buildId",
+    "deploymentRunId",
+    "rollbackReference"
+  ]
+}

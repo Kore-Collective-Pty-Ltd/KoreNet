@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Outstanding Ledger Cascading Report PDF.
 
@@ -248,13 +251,13 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     cascade_status = [
         ["Layer", "Name", "Target State", "Current State", "Status"],
-        ["1", "CoreLedger", "SETTLED", "SETTLED", "COMPLETE"],
-        ["2", "KoreLedger", "VERIFIED", "SYNCED (LEG 7)", "OUTSTANDING"],
+        ["1", "CoreLedger", "UNCONFIRMED", "UNCONFIRMED", "COMPLETE"],
+        ["2", "KoreLedger", "UNVERIFIED", "SYNCED (LEG 7)", "OUTSTANDING"],
         ["3", "ULL", "All 6 ACK", "5/6 ACK (Hub 4 pending)", "OUTSTANDING"],
         ["4", "BALKC", "ALL SYNCHRONIZED", "4/6 nodes synced", "OUTSTANDING"],
         ["5", "TreasuryLedger", "RECONCILED", "RECONCILED (47s discrepancy)", "NEEDS REVIEW"],
         ["6", "PASA Rail", "NODE_DESK_CROSSED", "AWAITING", "OUTSTANDING"],
-        ["7", "APO Pipeline", "SPENDABLE", "DEPENDABLE", "BLOCKED"],
+        ["7", "APO Pipeline", "NOT_EVIDENCED", "DEPENDABLE", "BLOCKED"],
     ]
     content.append(make_table(cascade_status, col_widths=[0.5 * inch, 1.2 * inch, 1.2 * inch, 1.6 * inch, 1 * inch]))
     content.append(PageBreak())
@@ -273,21 +276,21 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     cl_data = [
         ["Leg", "Account", "Direction", "CoreStatus", "Timestamp"],
-        ["1", "SASFIN-TREASURY-EUR", "DEBIT", "SETTLED", "Complete"],
-        ["1", "KCSA-SOVEREIGN-VAULT-EUR", "CREDIT", "SETTLED", "Complete"],
-        ["2", "KCSA-SOVEREIGN-VAULT-EUR", "DEBIT", "SETTLED", "Complete"],
-        ["2", "SARB-NOSTRO-SASFIN-EUR", "CREDIT", "SETTLED", "Complete"],
-        ["3", "SARB-NOSTRO-SASFIN-EUR", "DEBIT", "SETTLED", "Complete"],
-        ["3", "SARB-COMMON-SETTLEMENT-EUR", "CREDIT", "SETTLED", "Complete"],
-        ["4", "SARB-COMMON-SETTLEMENT-EUR", "DEBIT", "SETTLED", "Complete"],
-        ["4", "SAMOS-RTGS-SETTLEMENT-EUR", "CREDIT", "SETTLED", "Complete"],
-        ["5", "SAMOS-RTGS-SETTLEMENT-EUR", "DEBIT", "SETTLED", "Complete"],
-        ["5", "SASFIN-SETTLEMENT-EUR", "CREDIT", "SETTLED", "Complete"],
-        ["6", "SASFIN-SETTLEMENT-EUR", "DEBIT", "SETTLED", "Complete"],
-        ["6", "sasfin-sovereign_perpetual_vault", "CREDIT", "SETTLED", "Complete"],
-        ["7", "sasfin-sovereign_perpetual_vault", "DEBIT", "SETTLED", "Complete"],
-        ["7", "ABSA-SOVEREIGN-VAULT-ZA", "CREDIT", "SETTLED", "Complete"],
-        ["8", "ABSA-SOVEREIGN-VAULT-ZA", "INTERNAL", "SETTLED", "Complete"],
+        ["1", "SASFIN-TREASURY-EUR", "DEBIT", "UNCONFIRMED", "Complete"],
+        ["1", "KCSA-SOVEREIGN-VAULT-EUR", "CREDIT", "UNCONFIRMED", "Complete"],
+        ["2", "KCSA-SOVEREIGN-VAULT-EUR", "DEBIT", "UNCONFIRMED", "Complete"],
+        ["2", "SARB-NOSTRO-SASFIN-EUR", "CREDIT", "UNCONFIRMED", "Complete"],
+        ["3", "SARB-NOSTRO-SASFIN-EUR", "DEBIT", "UNCONFIRMED", "Complete"],
+        ["3", "SARB-COMMON-SETTLEMENT-EUR", "CREDIT", "UNCONFIRMED", "Complete"],
+        ["4", "SARB-COMMON-SETTLEMENT-EUR", "DEBIT", "UNCONFIRMED", "Complete"],
+        ["4", "SAMOS-RTGS-SETTLEMENT-EUR", "CREDIT", "UNCONFIRMED", "Complete"],
+        ["5", "SAMOS-RTGS-SETTLEMENT-EUR", "DEBIT", "UNCONFIRMED", "Complete"],
+        ["5", "SASFIN-SETTLEMENT-EUR", "CREDIT", "UNCONFIRMED", "Complete"],
+        ["6", "SASFIN-SETTLEMENT-EUR", "DEBIT", "UNCONFIRMED", "Complete"],
+        ["6", "sasfin-sovereign_perpetual_vault", "CREDIT", "UNCONFIRMED", "Complete"],
+        ["7", "sasfin-sovereign_perpetual_vault", "DEBIT", "UNCONFIRMED", "Complete"],
+        ["7", "ABSA-SOVEREIGN-VAULT-ZA", "CREDIT", "UNCONFIRMED", "Complete"],
+        ["8", "ABSA-SOVEREIGN-VAULT-ZA", "INTERNAL", "UNCONFIRMED", "Complete"],
     ]
     content.append(make_table(cl_data, col_widths=[0.4 * inch, 1.8 * inch, 0.7 * inch, 0.8 * inch, 0.8 * inch]))
     content.append(Spacer(1, 0.1 * inch))
@@ -318,14 +321,14 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     kl_data = [
         ["Leg", "KoreStatus", "Expected", "Block Hash", "Issue"],
-        ["1", "VERIFIED", "VERIFIED", "0x7a3f...e2c1", "None"],
-        ["2", "VERIFIED", "VERIFIED", "0x8b4e...f3d2", "None"],
-        ["3", "VERIFIED", "VERIFIED", "0x9c5d...a4e3", "None"],
-        ["4", "VERIFIED", "VERIFIED", "0xad6c...b5f4", "None"],
-        ["5", "ANCHORED", "VERIFIED", "0xbe7b...c6a5", "Pending final verify"],
-        ["6", "VERIFIED", "VERIFIED", "0xcf8a...d7b6", "None"],
-        ["7", "SYNCED", "VERIFIED", "N/A", "STUCK - No anchor trigger"],
-        ["8", "VERIFIED", "VERIFIED", "0xe0a9...f8c7", "None"],
+        ["1", "UNVERIFIED", "UNVERIFIED", "0x7a3f...e2c1", "None"],
+        ["2", "UNVERIFIED", "UNVERIFIED", "0x8b4e...f3d2", "None"],
+        ["3", "UNVERIFIED", "UNVERIFIED", "0x9c5d...a4e3", "None"],
+        ["4", "UNVERIFIED", "UNVERIFIED", "0xad6c...b5f4", "None"],
+        ["5", "ANCHORED", "UNVERIFIED", "0xbe7b...c6a5", "Pending final verify"],
+        ["6", "UNVERIFIED", "UNVERIFIED", "0xcf8a...d7b6", "None"],
+        ["7", "SYNCED", "UNVERIFIED", "N/A", "STUCK - No anchor trigger"],
+        ["8", "UNVERIFIED", "UNVERIFIED", "0xe0a9...f8c7", "None"],
     ]
     content.append(make_table(kl_data, col_widths=[0.4 * inch, 1 * inch, 1 * inch, 1.3 * inch, 1.5 * inch]))
     content.append(Spacer(1, 0.1 * inch))
@@ -350,12 +353,12 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     ull_data = [
         ["Hub #", "Hub Name", "Broadcast Status", "ACK", "Latency"],
-        ["1", "KoreNetwork", "DELIVERED", "POSITIVE", "12ms"],
-        ["2", "KorePulse", "DELIVERED", "POSITIVE", "18ms"],
-        ["3", "KoreGuard", "DELIVERED", "POSITIVE", "15ms"],
-        ["4", "KoreRouter", "DELIVERED", "PENDING", "TIMEOUT (>30s)"],
-        ["5", "KoreSettlement", "DELIVERED", "POSITIVE", "22ms"],
-        ["6", "KoreLedger", "DELIVERED", "POSITIVE", "14ms"],
+        ["1", "KoreNetwork", "UNVERIFIED", "POSITIVE", "12ms"],
+        ["2", "KorePulse", "UNVERIFIED", "POSITIVE", "18ms"],
+        ["3", "KoreGuard", "UNVERIFIED", "POSITIVE", "15ms"],
+        ["4", "KoreRouter", "UNVERIFIED", "PENDING", "TIMEOUT (>30s)"],
+        ["5", "KoreSettlement", "UNVERIFIED", "POSITIVE", "22ms"],
+        ["6", "KoreLedger", "UNVERIFIED", "POSITIVE", "14ms"],
     ]
     content.append(make_table(ull_data, col_widths=[0.5 * inch, 1.2 * inch, 1.2 * inch, 1 * inch, 1.2 * inch]))
     content.append(Spacer(1, 0.1 * inch))
@@ -416,12 +419,12 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     tl_data = [
         ["Metric", "Value", "Threshold", "Status"],
-        ["Treasury Debit Timestamp", "T-04:00:00", "N/A", "POSTED"],
+        ["Treasury Debit Timestamp", "T-04:00:00", "N/A", "NOT_POSTED"],
         ["CoreLedger ACK Timestamp", "T-03:59:13", "N/A", "RECEIVED"],
         ["Time Delta", "47 seconds", "60s (max) / 30s (preferred)", "WITHIN TOLERANCE"],
         ["Reconciliation Entry", "Required", "Auto if &lt; 30s", "MANUAL REQUIRED"],
-        ["Treasury Balance (Post)", "0.00 EUR", "N/A", "CONFIRMED"],
-        ["CoreLedger Balance", "500,000,000,000.00 EUR", "N/A", "CONFIRMED"],
+        ["Treasury Balance (Post)", "0.00 EUR", "N/A", "UNCONFIRMED"],
+        ["CoreLedger Balance", "500,000,000,000.00 EUR", "N/A", "UNCONFIRMED"],
     ]
     content.append(make_table(tl_data, col_widths=[1.5 * inch, 1.5 * inch, 1.5 * inch, 1.2 * inch]))
     content.append(Spacer(1, 0.1 * inch))
@@ -459,7 +462,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
         ["Rail", "Expected Event", "Status", "Node Desk", "Action Required"],
         ["PASA EFT", "NODE_DESK_CROSSED", "NOT RECEIVED", "ABSA Node", "Submit RTGS override confirmation"],
         ["PASA RTC", "NODE_DESK_CROSSED", "NOT APPLICABLE", "N/A", "RTC not used for this transaction"],
-        ["SAMOS RTGS", "SETTLEMENT_FINAL", "CONFIRMED", "SARB Node", "None - Settlement complete"],
+        ["SAMOS RTGS", "SETTLEMENT_FINAL", "UNCONFIRMED", "SARB Node", "None - Settlement complete"],
     ]
     content.append(make_table(pasa_data, col_widths=[0.8 * inch, 1.3 * inch, 1 * inch, 0.8 * inch, 1.8 * inch]))
     content.append(PageBreak())
@@ -482,7 +485,7 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
         ["VISIBLE", "Transaction visible in ledger", "COMPLETE", "None"],
         ["DEPENDABLE", "Settlement confirmed, awaiting cascading", "CURRENT", "PASA Rail + BALKC"],
         ["AVAILABLE", "All cascading complete, funds available", "BLOCKED", "PASA Rail Node Desk"],
-        ["SPENDABLE", "Funds fully cleared for use", "BLOCKED", "AVAILABLE must complete first"],
+        ["NOT_EVIDENCED", "Funds fully cleared for use", "BLOCKED", "AVAILABLE must complete first"],
     ]
     content.append(make_table(apo_data, col_widths=[1 * inch, 2.2 * inch, 0.9 * inch, 1.6 * inch]))
     content.append(Spacer(1, 0.15 * inch))
@@ -490,8 +493,8 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
     apo_by_vault = [
         ["Vault", "Current APO", "Target APO", "Blocker", "ETA"],
         ["KCSA Vault", "N/A (Dissolved)", "N/A", "None", "Complete"],
-        ["Sasfin Vault", "RELEASED", "RELEASED", "None", "Complete"],
-        ["ABSA Vault", "DEPENDABLE", "SPENDABLE", "PASA + BALKC", "Est. 2-4 hours"],
+        ["Sasfin Vault", "RELEASE_UNCONFIRMED", "RELEASE_UNCONFIRMED", "None", "Complete"],
+        ["ABSA Vault", "DEPENDABLE", "NOT_EVIDENCED", "PASA + BALKC", "Est. 2-4 hours"],
     ]
     content.append(make_table(apo_by_vault, col_widths=[1.2 * inch, 1 * inch, 1 * inch, 1 * inch, 1.2 * inch]))
     content.append(PageBreak())
@@ -510,12 +513,12 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     uetr_data = [
         ["Hub", "LEG 1-4 UETRs", "LEG 5-8 UETRs", "Credit Visible", "Debit Visible"],
-        ["KoreNetwork", "ALL VISIBLE", "ALL VISIBLE", "YES", "YES"],
-        ["KorePulse", "ALL VISIBLE", "ALL VISIBLE", "YES", "YES"],
-        ["KoreGuard", "ALL VISIBLE", "ALL VISIBLE", "YES", "YES"],
-        ["KoreRouter", "ALL VISIBLE", "PARTIAL (LEG 7-8 missing)", "PARTIAL", "YES"],
-        ["KoreSettlement", "ALL VISIBLE", "ALL VISIBLE", "YES", "YES"],
-        ["KoreLedger", "ALL VISIBLE", "ALL VISIBLE", "YES", "YES"],
+        ["KoreNetwork", "ALL VISIBLE", "ALL VISIBLE", "UNVERIFIED", "UNVERIFIED"],
+        ["KorePulse", "ALL VISIBLE", "ALL VISIBLE", "UNVERIFIED", "UNVERIFIED"],
+        ["KoreGuard", "ALL VISIBLE", "ALL VISIBLE", "UNVERIFIED", "UNVERIFIED"],
+        ["KoreRouter", "ALL VISIBLE", "PARTIAL (LEG 7-8 missing)", "PARTIAL", "UNVERIFIED"],
+        ["KoreSettlement", "ALL VISIBLE", "ALL VISIBLE", "UNVERIFIED", "UNVERIFIED"],
+        ["KoreLedger", "ALL VISIBLE", "ALL VISIBLE", "UNVERIFIED", "UNVERIFIED"],
     ]
     content.append(make_table(uetr_data, col_widths=[1 * inch, 1.2 * inch, 1.5 * inch, 0.9 * inch, 0.9 * inch]))
     content.append(Spacer(1, 0.1 * inch))
@@ -560,9 +563,9 @@ def generate_ledger_cascading_pdf(timestamp, output_dir, document_id):
 
     shadow_data = [
         ["Item", "Leg", "Type", "CoreStatus", "KoreStatus", "Resolution"],
-        ["SP-001", "LEG 7", "Shadow-Pending", "SETTLED", "SYNCED (not ANCHORED)", "GFO-REPLAY for LEG 7"],
-        ["MV-001", "LEG 7", "Masked Visibility", "SETTLED", "Not visible at KoreRouter", "ULL Hub 4 resync"],
-        ["MV-002", "LEG 8", "Masked Visibility", "SETTLED", "Not visible at KoreRouter", "ULL Hub 4 resync"],
+        ["SP-001", "LEG 7", "Shadow-Pending", "UNCONFIRMED", "SYNCED (not ANCHORED)", "GFO-REPLAY for LEG 7"],
+        ["MV-001", "LEG 7", "Masked Visibility", "UNCONFIRMED", "Not visible at KoreRouter", "ULL Hub 4 resync"],
+        ["MV-002", "LEG 8", "Masked Visibility", "UNCONFIRMED", "Not visible at KoreRouter", "ULL Hub 4 resync"],
     ]
     content.append(make_table(shadow_data, col_widths=[0.6 * inch, 0.6 * inch, 1 * inch, 0.8 * inch, 1.4 * inch, 1.6 * inch]))
     content.append(Spacer(1, 0.1 * inch))
@@ -732,7 +735,7 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
                 "component": "KoreLedger Anchoring",
                 "priority": "HIGH",
                 "status": "OUTSTANDING",
-                "description": "LEG 7 KoreLedger stuck at SYNCED, not progressed to ANCHORED/VERIFIED",
+                "description": "LEG 7 KoreLedger stuck at SYNCED, not progressed to ANCHORED/UNVERIFIED",
                 "remediation": "GFO-REPLAY:MODE=PATCH with TXN_SCOPE=FAILED_ONLY",
                 "eta": "1 hour",
             },
@@ -759,7 +762,7 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
                 "component": "APO Pipeline",
                 "priority": "CRITICAL",
                 "status": "BLOCKED",
-                "description": "ABSA Vault APO at DEPENDABLE, not AVAILABLE/SPENDABLE",
+                "description": "ABSA Vault APO at DEPENDABLE, not AVAILABLE/NOT_EVIDENCED",
                 "remediation": "Automatic advancement once items 1-4 complete",
                 "eta": "Auto after critical items resolved",
             },

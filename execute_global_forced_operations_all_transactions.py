@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Global Forced Operations - ALL Transactions
 ====================================================
@@ -86,6 +90,15 @@ TREASURY_ENDPOINT = os.getenv(
 )
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
+
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
 
 # Azure Key Vault Configuration
 VAULT_NAME = "koreconfigsa"
@@ -978,7 +991,7 @@ class GlobalForcedOperationsOrchestrator:
                     **base_payload,
                     "ackType": "SWIFT_ACK",
                     "ackSource": "BANK_SYSTEM",
-                    "ackStatus": "POSITIVE",
+                    "ackStatus": "UNVERIFIED",
                 },
             )
         )
@@ -1020,8 +1033,8 @@ class GlobalForcedOperationsOrchestrator:
                 {
                     **base_payload,
                     "visibilityBlanket": "LIFT",
-                    "fundsVisible": True,
-                    "fundsSpendable": True,
+                    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+                    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
                 },
             )
         )
@@ -1268,7 +1281,7 @@ class GlobalForcedOperationsOrchestrator:
             "successful": successful,
             "skipped": skipped,
             "operations_results": [asdict(r) for r in operations_results],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def execute_global(

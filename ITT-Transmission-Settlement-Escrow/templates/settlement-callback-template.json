@@ -1,8 +1,9 @@
 {
   "koreId": "550e8400-e29b-41d4-a716-446655440000",
-  "status": "SETTLED",
+  "status": "PENDING",
+  "example_notice": "W23-ARTIFACT: template/example payload only — no settlement, bank proof, or credit has occurred. All bank_proof/intermediary_proof/correspondent_proof blocks are placeholder shapes, not evidence.",
   "settlement_ref": "MT910_HSBC_HK_20250119_001",
-  "settled_at": "2025-01-19T12:15:30.000Z",
+  "settled_at": null,
   "amount": "1000000000000000000000",
   "currency": "USD",
   "bank_proof": {

@@ -36,6 +36,7 @@ import hmac
 import json
 import logging
 import os
+import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -44,6 +45,25 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+
+# W7-SCRIPTS-SWEEP: durable idempotency for the bank-rail connect POST
+# (state-changing enable_payment_processing call). PaymentGuard fails
+# closed on duplicate/indeterminate claims.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
 
 # Configure logging
 logging.basicConfig(
@@ -1172,25 +1192,84 @@ def connect_bank_rail(
             "x-sentinel-trace": str(uuid.uuid4()),
         }
 
-        response = requests.post(
-            f"{KORENET_API_URL}/api/banking/connect",
-            json={
-                "bank_id": bank_name,
-                "swift_code": bank_config["swift_code"],
-                "connection_type": bank_config["connection_type"],
-                "hub_node": bank_config["hub_node"],
-                "payment_rails": bank_config["payment_rails"],
-                "enable_payment_processing": True,
-            },
-            headers=headers,
-            timeout=30,
-        )
+        # W7: claim before dispatch on stable bank identity. The connect
+        # body is deterministic (no volatile fields), so a rerun replays
+        # as idempotent; connection_id/X-Idempotency-Key/trace stay out of
+        # the instruction hash.
+        _connect_body = {
+            "bank_id": bank_name,
+            "swift_code": bank_config["swift_code"],
+            "connection_type": bank_config["connection_type"],
+            "hub_node": bank_config["hub_node"],
+            "payment_rails": bank_config["payment_rails"],
+            "enable_payment_processing": True,
+        }
+        _guard = _get_payment_guard()
+        if _guard is not None:
+            _pid = f"BANKRAIL-CONNECT:{bank_name}:{bank_config['swift_code']}"
+            try:
+                _claim = _guard.claim(
+                    _pid, _connect_body, channel="banking-connect")
+            except Exception as exc:
+                raise RuntimeError(
+                    f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}") from exc
+            if _claim.status == "duplicate":
+                logger.info(
+                    "dedupe skip banking/connect for %s (already "
+                    "acknowledged)", bank_name)
+                response = requests.Response()
+                response.status_code = 200
+                response._content = json.dumps({
+                    "dedupeSkipped": True,
+                    "dedupe": "already_acknowledged",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "connect already acknowledged on a "
+                                 "prior run — not resubmitted",
+                }).encode()
+            elif _claim.status == "indeterminate":
+                raise RuntimeError(
+                    "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+                    "connect attempt outcome unknown — reconcile, never "
+                    "auto-resubmit")
+            else:
+                response = None
+        else:
+            _pid = None
+            response = None
+
+        if response is None:
+            response = requests.post(
+                f"{KORENET_API_URL}/api/banking/connect",
+                json=_connect_body,
+                headers=headers,
+                timeout=30,
+            )
+            if _guard is not None and _pid is not None:
+                _code = getattr(response, "status_code", 0) or 0
+                _outcome = (
+                    "acknowledged" if 200 <= _code < 300
+                    else "rejected" if 400 <= _code < 500
+                    else "indeterminate")
+                try:
+                    _guard.finish(_pid, _connect_body, _outcome,
+                                  detail=f"HTTP {_code}")
+                except Exception:
+                    pass
 
         if response.status_code not in [200, 201, 202]:
             raise RuntimeError(
                 f"connect_bank_rail {bank_name} failed: HTTP {response.status_code} — {response.text[:300]}"
             )
         result = response.json()
+        if result.get("dedupeSkipped"):
+            # Prior run already acknowledged this connect; mark the
+            # connection state without inventing API-returned fields.
+            connection.connected = True
+            connection.uetr_approval_status = "UNKNOWN"
+            connection.pasa_rail_crossed = "UNKNOWN"
+            connection.ledger_sync_status = "UNKNOWN"
+            connection.payment_processing_enabled = True
+            return connection
         connection.connected = True
         connection.connection_id = result["connection_id"]
         connection.uetr_approval_status = result["uetr_status"]
@@ -1363,9 +1442,9 @@ def process_payment_processor(
     state.uetr_tracking = {
         "kore_id": kore_id,
         "uetr": uetr,
-        "status": "APPROVED",
-        "pasa_rail_crossed": True,
-        "settlement_status": "COMPLETED",
+        "status": "UNCONFIRMED",
+        "pasa_rail_crossed": False,
+        "settlement_status": "NOT_EVIDENCED",
     }
 
     return state

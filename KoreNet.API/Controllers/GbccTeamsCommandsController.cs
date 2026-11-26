@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.GBCC;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/gbcc/teams")]
+[Authorize]
 public sealed class GbccTeamsCommandsController : ControllerBase
 {
     private readonly IGBCCAuthorityControlPlaneService _gbcc;

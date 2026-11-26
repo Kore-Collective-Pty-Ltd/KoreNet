@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Comprehensive KYC Document Pack Generator
 ====================================================================
@@ -984,12 +987,12 @@ class KYCPackGenerator:
             ["Verification Type", "Status", "Reference"],
             [
                 "Universal LICK Authentication",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"LICK-{lick_sig[:8].upper()}",
             ],
             [
                 "UV OpenBanking Verification",
-                "100% SPENDABLE",
+                "100% NOT_EVIDENCED",
                 f"UV-{lick_sig[8:16].upper()}",
             ],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{lick_ts}"],
@@ -1132,12 +1135,12 @@ class KYCPackGenerator:
         )
         aml_data = [
             ["Check", "Status", "Reference"],
-            ["Source of Funds Verification", "VERIFIED", f"SOF-{doc_id[-8:]}"],
-            ["Source of Wealth Verification", "VERIFIED", f"SOW-{doc_id[-8:]}"],
+            ["Source of Funds Verification", "UNVERIFIED", f"SOF-{doc_id[-8:]}"],
+            ["Source of Wealth Verification", "UNVERIFIED", f"SOW-{doc_id[-8:]}"],
             ["Sanctions Screening (OFAC/UN/EU)", "CLEAR", f"SAN-{doc_id[-8:]}"],
             ["PEP Screening", "CLEAR", f"PEP-{doc_id[-8:]}"],
             ["Adverse Media Check", "CLEAR", f"AMC-{doc_id[-8:]}"],
-            ["Enhanced Due Diligence", "COMPLETED", f"EDD-{doc_id[-8:]}"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED", f"EDD-{doc_id[-8:]}"],
         ]
         elements.append(
             self.make_table(
@@ -1152,7 +1155,7 @@ class KYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("ORIGIN OF FUNDS - VERIFIED", self.blackscreen.green),
+            ("ORIGIN OF FUNDS - UNVERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
             ("Source: Sovereign Treasury Operations", self.blackscreen.white),
             ("Source: NCD Holdings (ISIN Registered)", self.blackscreen.white),
@@ -1162,7 +1165,7 @@ class KYCPackGenerator:
             ("AML Screening:    CLEAR", self.blackscreen.green),
             ("Sanctions:         CLEAR (OFAC/UN/EU)", self.blackscreen.green),
             ("PEP Status:        CLEAR", self.blackscreen.green),
-            ("EDD:               COMPLETED", self.blackscreen.green),
+            ("EDD:               NOT_EVIDENCED", self.blackscreen.green),
         ]
         bs_img = self.blackscreen.generate(
             self.bank_key, self.bank, "origin_of_funds", doc_id, bs_lines
@@ -1195,7 +1198,7 @@ class KYCPackGenerator:
             [
                 "Cash Balance",
                 fmt_amount(self.bank["current_balance"], self.bank["currency"]),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Credit Line (Approved)",
@@ -1205,7 +1208,7 @@ class KYCPackGenerator:
             [
                 "Reserve Capacity",
                 fmt_amount(self.bank["reserve_capacity"], self.bank["currency"]),
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
             [
                 "Total Available",
@@ -1213,7 +1216,7 @@ class KYCPackGenerator:
                     self.bank["current_balance"] + self.bank["credit_line"],
                     self.bank["currency"],
                 ),
-                "SPENDABLE",
+                "NOT_EVIDENCED",
             ],
         ]
         elements.append(
@@ -1274,7 +1277,7 @@ class KYCPackGenerator:
             + self.bank["reserve_capacity"]
         )
         bs_lines = [
-            ("PROOF OF RESERVES - VERIFIED", self.blackscreen.green),
+            ("PROOF OF RESERVES - UNVERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (
                 f"Cash Balance:       {fmt_amount(self.bank['current_balance'], self.bank['currency'])}",
@@ -1360,7 +1363,7 @@ class KYCPackGenerator:
             [
                 "Credit Line",
                 fmt_amount(self.bank["credit_line"], self.bank["currency"]),
-                "APPROVED",
+                "UNVERIFIED",
             ],
             [
                 "Total Available Funds",
@@ -1368,7 +1371,7 @@ class KYCPackGenerator:
                     self.bank["current_balance"] + self.bank["credit_line"],
                     self.bank["currency"],
                 ),
-                "SPENDABLE",
+                "NOT_EVIDENCED",
             ],
             ["Holds/Encumbrances", "NONE", "CLEAR"],
             ["Pending Transactions", "NONE", "CLEAR"],
@@ -1393,7 +1396,7 @@ class KYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("PROOF OF FUNDS - CONFIRMED", self.blackscreen.green),
+            ("PROOF OF FUNDS - UNCONFIRMED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (
                 f"Current Balance:    {fmt_amount(self.bank['current_balance'], self.bank['currency'])}",
@@ -1411,8 +1414,8 @@ class KYCPackGenerator:
             ("Holds:              NONE", self.blackscreen.green),
             ("Encumbrances:       NONE", self.blackscreen.green),
             ("Pending:            NONE", self.blackscreen.green),
-            ("Spendable Status:   100% SPENDABLE", self.blackscreen.green),
-            ("UV Verification:    CONFIRMED", self.blackscreen.green),
+            ("Spendable Status:   100% NOT_EVIDENCED", self.blackscreen.green),
+            ("UV Verification:    UNCONFIRMED", self.blackscreen.green),
         ]
         bs_img = self.blackscreen.generate(
             self.bank_key, self.bank, "proof_of_funds", doc_id, bs_lines
@@ -1462,10 +1465,10 @@ class KYCPackGenerator:
         elements.append(Paragraph("2. VERIFICATION STATUS", self.header_style))
         ver_data = [
             ["Verification Check", "Status", "Reference"],
-            ["Identity Verification", "VERIFIED", f"IDV-{doc_id[-8:]}"],
-            ["Address Verification", "VERIFIED", f"ADV-{doc_id[-8:]}"],
-            ["Document Authenticity", "VERIFIED", f"DOC-{doc_id[-8:]}"],
-            ["Biometric Match", "VERIFIED", f"BIO-{doc_id[-8:]}"],
+            ["Identity Verification", "UNVERIFIED", f"IDV-{doc_id[-8:]}"],
+            ["Address Verification", "UNVERIFIED", f"ADV-{doc_id[-8:]}"],
+            ["Document Authenticity", "UNVERIFIED", f"DOC-{doc_id[-8:]}"],
+            ["Biometric Match", "UNVERIFIED", f"BIO-{doc_id[-8:]}"],
             ["OFAC Screening", "CLEAR", f"OFAC-{doc_id[-8:]}"],
             ["UN Sanctions", "CLEAR", f"UN-{doc_id[-8:]}"],
             ["EU Sanctions", "CLEAR", f"EU-{doc_id[-8:]}"],
@@ -1495,7 +1498,7 @@ class KYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("PASSPORT VERIFICATION - CONFIRMED", self.blackscreen.green),
+            ("PASSPORT VERIFICATION - UNCONFIRMED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (
                 f"Name:              {DIRECTOR_PRIMARY['full_name']}",
@@ -1514,7 +1517,7 @@ class KYCPackGenerator:
                 self.blackscreen.white,
             ),
             ("", self.blackscreen.white),
-            ("Identity:          VERIFIED", self.blackscreen.green),
+            ("Identity:          UNVERIFIED", self.blackscreen.green),
             ("Document:          AUTHENTIC", self.blackscreen.green),
             ("Biometric:         MATCH", self.blackscreen.green),
             ("OFAC/UN/EU:        CLEAR", self.blackscreen.green),
@@ -1616,7 +1619,7 @@ class KYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("CIPC COMPANY REGISTRATION - VERIFIED", self.blackscreen.green),
+            ("CIPC COMPANY REGISTRATION - UNVERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (f"Company:           {ENTITY['legal_name']}", self.blackscreen.white),
             (
@@ -1981,7 +1984,7 @@ class KYCPackGenerator:
                 fmt_amount(self.bank["current_balance"], self.bank["currency"]),
             ],
             ["Visibility Status", "SOVEREIGN_UNLIMITED (UV + OmniVision)"],
-            ["APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+            ["APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
             ["Settlement Mode", "T+0 Real-Time"],
             ["Transaction Limits", "UNLIMITED (In/Out)"],
         ]
@@ -2010,10 +2013,10 @@ class KYCPackGenerator:
         comp_data = [
             ["Compliance Check", "Status"],
             ["AML Screening", "CLEAR"],
-            ["Source of Funds", "VERIFIED"],
-            ["Source of Wealth", "VERIFIED"],
-            ["Enhanced Due Diligence", "COMPLETED"],
-            ["Regulatory Approval (SARB/FSCA)", "CONFIRMED"],
+            ["Source of Funds", "UNVERIFIED"],
+            ["Source of Wealth", "UNVERIFIED"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED"],
+            ["Regulatory Approval (SARB/FSCA)", "UNCONFIRMED"],
             ["Risk Classification", "LOW - INSTITUTIONAL"],
         ]
         elements.append(self.make_table(comp_data))
@@ -2040,7 +2043,7 @@ class KYCPackGenerator:
                 self.blackscreen.green,
             ),
             (
-                f"  APO State:       VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                f"  APO State:       VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
                 self.blackscreen.green,
             ),
             (f"  Settlement:      T+0 REAL-TIME", self.blackscreen.green),

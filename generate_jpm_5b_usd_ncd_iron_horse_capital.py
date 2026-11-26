@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPMorgan Chase $5B USD NCD Pack Generator — "Final NCD" Template
 ========================================================================
@@ -1497,7 +1500,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     y += 30
     draw.text(
         (20, y),
-        f"  Status:               COMPLETED — SETTLED",
+        f"  Status:               NOT_EVIDENCED — UNCONFIRMED",
         fill=green,
         font=font_large,
     )
@@ -1647,7 +1650,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
         "Anchor Networks",
         "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar",
     )
-    add_key_value(doc, "Immutability Status", "CONFIRMED")
+    add_key_value(doc, "Immutability Status", "UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "6. GLOBALLY SEARCHABLE")
@@ -2501,7 +2504,7 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Regulator", ISSUER_CONFIG["regulator"])
     add_key_value(doc, "Action", "NCD ISSUANCE — DEBIT Treasury Fund Allocation")
     add_key_value(doc, "Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
-    add_key_value(doc, "Status", "COMPLETED — BOOKED")
+    add_key_value(doc, "Status", "NOT_EVIDENCED — BOOKED")
     doc.add_paragraph()
 
     add_section_header(doc, "3. KORE COLLECTIVE ORCHESTRATION (HOP 1)")
@@ -2511,7 +2514,7 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "KoreID", ncd_cfg["kore_id_ref"])
     add_key_value(doc, "Escrow ID", ncd_cfg["escrow_id"])
     add_key_value(doc, "Action", "ORCHESTRATE — Issue, Register, Deliver")
-    add_key_value(doc, "Status", "COMPLETED — ALL REGISTRATIONS CONFIRMED")
+    add_key_value(doc, "Status", "NOT_EVIDENCED — ALL REGISTRATIONS UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "4. CLEARSTREAM DEPOSITORY (HOP 2)")
@@ -2549,7 +2552,7 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip):
     )
     add_key_value(doc, "Recipient Bank", DTC_DELIVERY["recipient_bank"])
     add_key_value(doc, "Delivery Type", "Security — Free Delivery")
-    add_key_value(doc, "Status", "DELIVERED")
+    add_key_value(doc, "Status", "UNVERIFIED")
     doc.add_paragraph()
 
     add_section_header(doc, "7. BENEFICIARY (HOP 5)")
@@ -2560,7 +2563,7 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "TradeSuite ID", DTC_DELIVERY["recipient_tradesuite_id"])
     add_key_value(doc, "Account Name", HOLDER_CONFIG["entity_name"])
     add_key_value(doc, "Principal Received", f"USD {float(ncd_cfg['principal']):,.2f}")
-    add_key_value(doc, "Status", "CREDITED — SETTLED — SPENDABLE")
+    add_key_value(doc, "Status", "NOT CREDITED — UNCONFIRMED — NOT_EVIDENCED")
     doc.add_paragraph()
 
     add_section_header(doc, "8. BLOCKCHAIN ANCHORING (HOP 6)")
@@ -2569,7 +2572,7 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip):
         doc, "Networks", "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar"
     )
     add_key_value(doc, "Immutability", "CONFIRMED")
-    add_key_value(doc, "ULL Broadcast", "COMPLETED")
+    add_key_value(doc, "ULL Broadcast", "NOT_EVIDENCED")
     add_key_value(doc, "Status", "ANCHORED — IMMUTABLE")
     doc.add_paragraph()
 
@@ -2578,14 +2581,14 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip):
         f"DRT-{ncd_cfg['ncd_id']}-{isin_record['isin']}-{cusip}-{NOW.isoformat()}".encode()
     ).hexdigest()
     add_key_value(doc, "Trace Verification Hash", trace_hash)
-    add_key_value(doc, "All Hops Confirmed", "YES — 6/6 COMPLETED")
-    add_key_value(doc, "Settlement Status", "T+0 — SETTLED")
+    add_key_value(doc, "All Hops Confirmed", "UNVERIFIED — 6/6 NOT_EVIDENCED")
+    add_key_value(doc, "Settlement Status", "T+0 — UNCONFIRMED")
     add_key_value(
         doc,
         "Fund Location",
         f"Hamilton Reserve Bank — TradeSuite {DTC_DELIVERY['recipient_tradesuite_id']}",
     )
-    add_key_value(doc, "APO State", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE")
+    add_key_value(doc, "APO State", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED")
     doc.add_paragraph()
 
     add_signatory_table(doc)

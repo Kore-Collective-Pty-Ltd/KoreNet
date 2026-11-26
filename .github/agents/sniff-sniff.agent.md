@@ -4,7 +4,7 @@ description: >
   Sniff Sniff detects anomalies in payment and settlement streams, sniffs forensic signals, and routes compliance-adjacent triage without offensive tooling.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
+tools: ['agent', 'atomic-settlement-mcp/*', 'browser', 'control-plane-mcp/*', 'edit', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'execute', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'korenet-mcp/*', 'korenet-mcp/korenet_getExceptionSummary', 'korenet-mcp/korenet_getPendingSettlements', 'korenet-mcp/korenet_getReconciliationSummary', 'korenet-mcp/korenet_getSettlementTotals', 'korenet-mcp/korenet_getSlaStatus', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'read', 'redis-mcp/*', 'search', 'sequential-thinking/*', 'settlement-mcp/*', 'todo', 'ull-mcp/*', 'vscode', 'web']
 ---
 <!-- korenet:governance:v777 -->
 

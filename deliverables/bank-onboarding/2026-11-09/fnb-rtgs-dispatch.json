@@ -1,0 +1,14 @@
+{
+ "KORE-FNB-BWMAIDEN-ZAR-7777777": {
+  "http": 403,
+  "body": "{\"detail\":\"Permission denied: payment:create\"}"
+ },
+ "KORE-FNB-KORECHAIN-ZAR-7777777": {
+  "http": 403,
+  "body": "{\"detail\":\"Permission denied: payment:create\"}"
+ },
+ "KORE-FNB-KORECOLL-ZAR-7777777": {
+  "http": 403,
+  "body": "{\"detail\":\"Permission denied: payment:create\"}"
+ }
+}
