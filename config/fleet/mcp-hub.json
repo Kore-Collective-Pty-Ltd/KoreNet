@@ -463,6 +463,16 @@
       "description": "K-ALEF Agent Learning and Evolution Fabric (Omega-50): omega50_*/kpaef_*/korenet_*/mqsga_* reads + agent_* feedback writes (WriteGated). Live on akskoreneet (deploy/kalef + deploy/kalef-worker, durable MSSQL). Tool catalog: config/kalef/mcp-federation-tools.v1.json."
     },
     {
+      "key": "mqsga",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "KALEF_MQSGA_MCP_URL",
+      "defaultBaseUrl": "http://kalef.default.svc.cluster.local:8080/mqsga/mcp",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "MQSGA audit-status and certification-evidence reads (mqsga_* only), served by the K-ALEF deployment as a scoped MCP endpoint."
+    },
+    {
       "key": "sovereign-gateway",
       "kind": "Mcp",
       "baseUrlEnvVar": "SOVEREIGN_GATEWAY_MCP_URL",

@@ -12,7 +12,8 @@ namespace KoreNet.JPM.CallbackUnifier.Models
         LedgerUpdate,
         FraudAlert,
         RegulatoryNotification,
-        WebhookTest
+        WebhookTest,
+        Unknown
     }
 
     public enum CallbackStatus

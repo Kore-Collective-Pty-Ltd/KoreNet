@@ -62,7 +62,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
             try
             {
                 _logger.LogInformation("[UNIVERSAL-SETTLEMENT] Processing settlement: {Amount} {Currency} via {Workflow}",
@@ -522,7 +522,7 @@ namespace KoreNet.API.Controllers
         public string ReleaseId { get; set; } = string.Empty;
         public string ComplianceCertificate { get; set; } = string.Empty;
         public string VerificationHash { get; set; } = string.Empty;
-    
+
 
 
 

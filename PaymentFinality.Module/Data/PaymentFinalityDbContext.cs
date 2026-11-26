@@ -5,7 +5,7 @@ namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Database context for Payment Finality module.
-    /// Uses Azure PostgreSQL for production deployments.
+    /// Uses Azure SQL for production deployments.
     /// </summary>
     public class PaymentFinalityDbContext : DbContext
     {

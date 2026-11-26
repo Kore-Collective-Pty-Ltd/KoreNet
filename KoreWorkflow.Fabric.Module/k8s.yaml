@@ -92,7 +92,7 @@ spec:
               app: korewf-fabric
       containers:
         - name: korewf-fabric
-          image: korenetsacr.azurecr.io/korewf-fabric:latest
+          image: korenetsacr.azurecr.io/korewf-fabric@sha256:ff7c85e826696dff8e010943b7d59219bc33cdbe47e9e74533bf8f7df2ddae12
           imagePullPolicy: Always
           ports:
             - name: http

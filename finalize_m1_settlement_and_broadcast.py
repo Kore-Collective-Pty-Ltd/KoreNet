@@ -5,6 +5,7 @@ Lock in HSBC HK ledger dissolution settlement with LICK authentication
 Broadcast to all KoreNet systems and generate comprehensive audit pack
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -15,6 +16,7 @@ import sys
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 import jwt
 import requests
@@ -22,6 +24,8 @@ import urllib3
 from requests.adapters import HTTPAdapter
 from requests.exceptions import RequestException
 from urllib3.util.retry import Retry
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -57,7 +61,7 @@ SQL_ODBC_DRIVER = os.getenv("KORENET_SQL_ODBC_DRIVER", "ODBC Driver 17 for SQL S
 # ledger.ledger_entries.amount_cents is legacy bigint cents (NULL-able);
 # ledger.ledger_entries.amount_decimal decimal(38,10) carries the exact
 # amount for values that overflow bigint cents.
-SQL_MAX_SETTLEMENT_AMOUNT = 1e36
+SQL_MAX_SETTLEMENT_AMOUNT = Decimal("1e36")
 SQL_MAX_LEDGER_CENTS = 9_223_372_036_854_775_807
 
 
@@ -70,7 +74,7 @@ def _compute_ledger_cents():
 
 LEDGER_ID = "KV-LEDGER-20170628-001"
 TRANSACTION_ID = "17-0628-789-US-1"
-AMOUNT = 99000000000000000.0  # 99 Quadrillion USD
+AMOUNT = Decimal("99000000000000000.00")  # 99 Quadrillion USD
 CURRENCY = "USD"
 FUND_CLASSIFICATION = "M1"
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
@@ -126,21 +130,33 @@ def generate_superadmin_jwt():
 
 
 def _lick_key_bytes():
-    """Decode the LICK HMAC key the same way the API does (base64 first, else UTF-8)."""
-    import base64
+    """Decode the LICK HMAC key the same way the API does.
 
+    Mirrors Common.Fabric.Security.LickKeyService.DecodeKey: .NET
+    Convert.FromBase64String tolerates surrounding whitespace, so strip
+    before decoding; fall back to UTF-8 bytes of the raw value.
+    """
     if not LICK_HMAC_KEY:
         return None
+    stripped = LICK_HMAC_KEY.strip()
     try:
-        return base64.b64decode(LICK_HMAC_KEY, validate=True)
+        return base64.b64decode(stripped, validate=True)
     except Exception:
         return LICK_HMAC_KEY.encode("utf-8")
+
+
+def _json_default(o):
+    if isinstance(o, Decimal):
+        return int(o) if o == o.to_integral_value() else float(o)
+    return str(o)
 
 
 def canonical_body(payload):
     """Canonical JSON matching the API's LickHmac.Canonicalize output:
     compact separators, original key order (keys are already camelCase)."""
-    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(
+        payload, separators=(",", ":"), ensure_ascii=False, default=_json_default
+    )
 
 
 def get_lick_signature(canonical_payload, timestamp):
@@ -156,6 +172,38 @@ def get_lick_signature(canonical_payload, timestamp):
     except Exception as e:
         logger.error(f"Failed to generate LICK signature: {str(e)}")
         return None
+
+
+def apply_lick_universal_headers(headers, body_str, signer="bryan-maiden"):
+    """Attach LICK headers in the legacy-universal scheme the deployed API accepts.
+
+    The live korenet-api image verifies base64(HMAC-SHA256(rawBody|ts|nonce|signerId))
+    when x-lick-variant is 'universal'. The canonical-hex x-lick-sig path fails
+    because the server re-canonicalizes the body with System.Text.Json, which
+    escapes '+', '&', '<', '>', apostrophes and non-ASCII as backslash-uXXXX
+    escapes (e.g. the ISO '+00:00' offset is emitted as an escaped plus
+    followed by '00:00') while Python json.dumps emits them raw —
+    so the two canonical strings never match. The legacy scheme signs the raw
+    body and verifies on the deployed image. Each call binds a fresh ts+nonce
+    so every request is independently signed.
+    """
+    key_bytes = _lick_key_bytes()
+    if key_bytes is None:
+        logger.error("LICK_HMAC_KEY not set — refusing to sign with an unknown key")
+        return headers
+    ts = str(int(time.time()))
+    nonce = f"NONCE-{uuid.uuid4()}"
+    mac = hmac.new(
+        key_bytes,
+        f"{body_str}|{ts}|{nonce}|{signer}".encode("utf-8"),
+        hashlib.sha256,
+    ).digest()
+    headers["x-lick-ts"] = ts
+    headers["x-lick-sig"] = base64.b64encode(mac).decode("ascii")
+    headers["x-lick-variant"] = "universal"
+    headers["x-lick-nonce"] = nonce
+    headers["x-lick-signer"] = signer
+    return headers
 
 
 def get_auth_headers(jwt_token, include_lick=True):
@@ -276,8 +324,15 @@ def sql_connect():
     )
 
 
-def sql_execute(sql, params=None, fetch=False):
-    """Execute one statement against Azure SQL. Returns rows when fetch=True."""
+def sql_execute(sql, params=None, fetch=False, cursor=None):
+    """Execute one statement against Azure SQL. Returns rows when fetch=True.
+
+    With ``cursor`` the statement joins the caller's transaction (the caller
+    commits); otherwise it runs and commits on its own connection.
+    """
+    if cursor is not None:
+        cursor.execute(sql, params or ())
+        return cursor.fetchall() if fetch else None
     conn = sql_connect()
     try:
         cursor = conn.cursor()
@@ -296,21 +351,32 @@ def sql_scalar(sql, params=None):
 
 def _sql_merge_metadata(settlement_id, patch, settlement_status):
     """Merge a stage patch into settlement_transactions.metadata."""
-    existing = sql_scalar(
-        "SELECT metadata FROM fabric.settlement_transactions WHERE id=?",
-        (settlement_id,),
-    )
-    data = {}
-    if existing:
-        try:
-            data = json.loads(existing)
-        except Exception:
-            data = {"priorMetadataRaw": existing}
-    data.update(patch)
-    sql_execute(
-        "UPDATE fabric.settlement_transactions SET metadata = ?, settlement_status = ? WHERE id = ?",
-        (_sql_json(data), settlement_status, settlement_id),
-    )
+    conn = sql_connect()
+    try:
+        cur = conn.cursor()
+        require_autonomy(cur, "m1_settlement_metadata_merge", dialect="mssql")
+        rows = sql_execute(
+            "SELECT metadata FROM fabric.settlement_transactions WHERE id=?",
+            (settlement_id,),
+            fetch=True,
+            cursor=cur,
+        )
+        existing = rows[0][0] if rows else None
+        data = {}
+        if existing:
+            try:
+                data = json.loads(existing)
+            except Exception:
+                data = {"priorMetadataRaw": existing}
+        data.update(patch)
+        sql_execute(
+            "UPDATE fabric.settlement_transactions SET metadata = ?, settlement_status = ? WHERE id = ?",
+            (_sql_json(data), settlement_status, settlement_id),
+            cursor=cur,
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def _sql_json(value):
@@ -369,66 +435,77 @@ def persist_settlement_lock_sql(api_result, api_ok):
     settlement_status = "LOCKED" if api_ok else "LOCK_RECORDED_API_FAILED"
     last_error = None if api_ok else _sql_json(api_result)[:2000]
 
-    sql_execute(
-        """
-        IF EXISTS (SELECT 1 FROM fabric.settlement_transactions WHERE id = ?)
-            UPDATE fabric.settlement_transactions
-               SET status = ?, settlement_status = ?, metadata = ?, last_error = ?
-             WHERE id = ?
-        ELSE
-            INSERT INTO fabric.settlement_transactions
-                (id, payment_id, status, gl_posted, amount, currency, vault_id,
-                 settlement_reference, metadata, created_at, settlement_status,
-                 last_error, retry_count)
-            VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?, ?, 0)
-        """,
-        (
-            # IF EXISTS id
-            SQL_SETTLEMENT_ID,
-            # UPDATE branch: status, settlement_status, metadata, last_error, id
-            "SETTLEMENT_LOCK",
-            settlement_status,
-            metadata,
-            last_error,
-            SQL_SETTLEMENT_ID,
-            # INSERT branch: id, payment_id, status, amount, currency, vault_id,
-            #                settlement_reference, metadata, settlement_status,
-            #                last_error (retry_count is literal 0)
-            SQL_SETTLEMENT_ID,
-            TRANSACTION_ID,
-            "SETTLEMENT_LOCK",
-            AMOUNT,
-            CURRENCY,
-            MAHKOTA_VAULT_ID,
-            SQL_LOCK_ID,
-            metadata,
-            settlement_status,
-            last_error,
-        ),
-    )
+    # Settlement row and ledger entry commit together, on the same
+    # transaction that holds the autonomy latch.
+    conn = sql_connect()
+    try:
+        cur = conn.cursor()
+        require_autonomy(cur, "m1_settlement_lock_persist", dialect="mssql")
+        sql_execute(
+            """
+            IF EXISTS (SELECT 1 FROM fabric.settlement_transactions WHERE id = ?)
+                UPDATE fabric.settlement_transactions
+                   SET status = ?, settlement_status = ?, metadata = ?, last_error = ?
+                 WHERE id = ?
+            ELSE
+                INSERT INTO fabric.settlement_transactions
+                    (id, payment_id, status, gl_posted, amount, currency, vault_id,
+                     settlement_reference, metadata, created_at, settlement_status,
+                     last_error, retry_count)
+                VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?, ?, 0)
+            """,
+            (
+                # IF EXISTS id
+                SQL_SETTLEMENT_ID,
+                # UPDATE branch: status, settlement_status, metadata, last_error, id
+                "SETTLEMENT_LOCK",
+                settlement_status,
+                metadata,
+                last_error,
+                SQL_SETTLEMENT_ID,
+                # INSERT branch: id, payment_id, status, amount, currency, vault_id,
+                #                settlement_reference, metadata, settlement_status,
+                #                last_error (retry_count is literal 0)
+                SQL_SETTLEMENT_ID,
+                TRANSACTION_ID,
+                "SETTLEMENT_LOCK",
+                AMOUNT,
+                CURRENCY,
+                MAHKOTA_VAULT_ID,
+                SQL_LOCK_ID,
+                metadata,
+                settlement_status,
+                last_error,
+            ),
+            cursor=cur,
+        )
 
-    sql_execute(
-        """
-        INSERT INTO ledger.ledger_entries
-            (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
-             currency, balance_after_cents, description, reference_id,
-             transaction_id, vault_id, metadata, created_at)
-        VALUES (?, ?, ?, 'SETTLEMENT_LOCK', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
-        """,
-        (
-            str(uuid.uuid4()),
-            f"{SQL_LOCK_ID}-LEDGER",
-            MAHKOTA_VAULT_ID,
-            SQL_LEDGER_CENTS,
-            AMOUNT,
-            CURRENCY,
-            f"M1 settlement lock {TRANSACTION_ID} ({settlement_status})",
-            SQL_LOCK_ID,
-            TRANSACTION_ID,
-            MAHKOTA_VAULT_ID,
-            metadata,
-        ),
-    )
+        sql_execute(
+            """
+            INSERT INTO ledger.ledger_entries
+                (id, entry_id, account_id, entry_type, amount_cents, amount_decimal,
+                 currency, balance_after_cents, description, reference_id,
+                 transaction_id, vault_id, metadata, created_at)
+            VALUES (?, ?, ?, 'SETTLEMENT_LOCK', ?, ?, ?, 0, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+            """,
+            (
+                str(uuid.uuid4()),
+                f"{SQL_LOCK_ID}-LEDGER",
+                MAHKOTA_VAULT_ID,
+                SQL_LEDGER_CENTS,
+                AMOUNT,
+                CURRENCY,
+                f"M1 settlement lock {TRANSACTION_ID} ({settlement_status})",
+                SQL_LOCK_ID,
+                TRANSACTION_ID,
+                MAHKOTA_VAULT_ID,
+                metadata,
+            ),
+            cursor=cur,
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
     logger.info(f"   ✅ SQL settlement row id={SQL_SETTLEMENT_ID} lock={SQL_LOCK_ID}")
     return {
@@ -629,10 +706,7 @@ def lock_in_settlement(jwt_token):
     }
 
     body_str = canonical_body(lock_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 Settlement Lock Details:")
     logger.info(f"   Vault: {MAHKOTA_VAULT_ID}")
@@ -708,10 +782,7 @@ def finalize_m1_classification(jwt_token, lock_data):
     }
 
     body_str = canonical_body(classification_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 M1 Classification Details:")
     logger.info(f"   Amount: {AMOUNT:,.2f} {CURRENCY}")
@@ -787,10 +858,7 @@ def broadcast_to_ull(jwt_token, lock_data, classification_data):
     }
 
     body_str = canonical_body(ull_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 ULL Broadcast Details:")
     logger.info(f"   Targets: ULL Smart Contract, Blockchain Anchor")
@@ -884,10 +952,7 @@ def broadcast_to_korenet_systems(jwt_token, lock_data, classification_data, ull_
     }
 
     body_str = canonical_body(broadcast_payload)
-    timestamp = headers["x-lick-ts"]
-    lick_sig = get_lick_signature(body_str, timestamp)
-    if lick_sig:
-        headers["x-lick-sig"] = lick_sig
+    apply_lick_universal_headers(headers, body_str)
 
     logger.info(f"📋 KoreNet Broadcast Details:")
     logger.info(f"   Systems: {len(korenet_systems)} targets")

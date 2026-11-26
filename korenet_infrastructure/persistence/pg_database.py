@@ -496,9 +496,12 @@ class KoreNetPGDatabase:
 
     def save_transaction(self, kore_id: str, transaction_data: Dict[str, Any]) -> str:
         ts = datetime.now(timezone.utc).isoformat()
+        from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
         if self._pg_available:
             with self._connect() as conn:
                 cur = conn.cursor()
+                require_autonomy(cur, "pg_database.save_transaction")
                 cur.execute(
                     "INSERT INTO transactions (kore_id, uetr, status, sender_bic, receiver_bic, amount, currency, payment_type, created_at, updated_at, data) "
                     "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
@@ -1252,9 +1255,12 @@ class KoreNetPGDatabase:
     def save_credit_line(self, credit_line: Dict[str, Any]) -> str:
         credit_line_id = credit_line.get("credit_line_id") or str(uuid.uuid4())
         ts = datetime.now(timezone.utc).isoformat()
+        from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
         if self._pg_available:
             with self._connect() as conn:
                 cur = conn.cursor()
+                require_autonomy(cur, "pg_database.save_credit_line")
                 cur.execute(
                     "INSERT INTO credit_lines (credit_line_id, account_id, kore_id, bank_bic, counterparty_kore_id, counterparty_account_id, direction, limit_amount, currency, utilisation, status, activated_at, expires_at, lick_signature, data) "
                     "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
