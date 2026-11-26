@@ -1,5 +1,5 @@
 runbookId: RB-CRYPTO-BROWSER-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 status: CANDIDATE
 title: Three-Host Crypto Browser Authentication Rollout
 risk: HIGH
@@ -7,7 +7,9 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRYPTO-BROWSER-ROLLOUT-001"
 contract:
   movesMoney: false
   setsCustomerVisible: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true
   executionIntentRequired: true

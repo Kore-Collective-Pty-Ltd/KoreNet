@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 namespace KoreNet.API.Infrastructure;
 
 /// <summary>
-/// Bare <c>[HttpGet("health")]</c> on route-less controllers conflicts with
-/// <c>MapHealthChecks("/health")</c> and throws AmbiguousMatchException.
+/// Bare <c>[HttpGet("health")]</c> / <c>[HttpGet("readiness")]</c> on route-less
+/// controllers conflict with each other (multiple controllers claim the same
+/// template) and throw AmbiguousMatchException. Route-less controllers keep
+/// only their attribute-routed actions.
 /// </summary>
 internal sealed class SuppressRootHealthActionConvention : IApplicationModelConvention
 {
@@ -26,10 +28,14 @@ internal sealed class SuppressRootHealthActionConvention : IApplicationModelConv
                 if (!action.Attributes.OfType<HttpGetAttribute>().Any())
                     continue;
 
-                var isBareHealth = action.Selectors.Any(selector =>
-                    string.Equals(selector.AttributeRouteModel?.Template, "health", StringComparison.OrdinalIgnoreCase));
+                var isBareRootProbe = action.Selectors.Any(selector =>
+                {
+                    var template = selector.AttributeRouteModel?.Template;
+                    return string.Equals(template, "health", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(template, "readiness", StringComparison.OrdinalIgnoreCase);
+                });
 
-                if (isBareHealth)
+                if (isBareRootProbe)
                     controller.Actions.RemoveAt(i);
             }
         }

@@ -49,6 +49,8 @@ namespace Common.Fabric.SettlementTruth
         private readonly ISentinelEnforcementService _sentinelEnforcement;
         private readonly ISettlementTruthDashboardService _dashboardService;
         private readonly FabricDbContext _db;
+        // Process-wide idempotency guard: no second bypass execution per payment identity.
+        private static readonly ISettlementExecutionGuard _executionGuard = new InMemorySettlementExecutionGuard();
 
         public TreasuryBypassService(
             ILogger<TreasuryBypassService> logger,
@@ -91,9 +93,18 @@ namespace Common.Fabric.SettlementTruth
                 return false;
             }
 
-            // Check 3: SLA must be breached
+            // Check 3: SLA breach must be evidenced, not assumed.
             var bankProfile = await _bankProfileService.GetBankProfileAsync(bankCode, ct);
-            // In production, would check actual SLA breach time
+            var slaCountdowns = await _dashboardService.GetSlaBreachCountdownsAsync(ct);
+            var slaBreach = slaCountdowns.FirstOrDefault(c =>
+                string.Equals(c.KoreId, koreId, StringComparison.OrdinalIgnoreCase) && c.Breached);
+            if (slaBreach == null)
+            {
+                _logger.LogInformation(
+                    "TreasuryBypass: No evidenced SLA breach for {KoreId} (bank SLA {SlaMinutes}m); bypass eligibility blocked: sla-breach-evidence",
+                    koreId, bankProfile?.PostingSlaMinutes ?? 0);
+                return false;
+            }
 
             // Check 4: No existing active bypass for this KoreId
             var activeMode = (int)TreasuryBypassMode.ACTIVE;
@@ -140,6 +151,18 @@ namespace Common.Fabric.SettlementTruth
             var requestTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             request.LickSignature = _lickSigner.Sign(requestSignaturePayload, requestTs);
 
+            // Idempotency: a retried execution for the same payment identity must not
+            // credit liquidity a second time.
+            if (!_executionGuard.TryBegin(request.KoreId, out var priorExecution))
+            {
+                _logger.LogWarning(
+                    "TreasuryBypass: Duplicate execution blocked for {KoreId} (first attempt {FirstAttempt}, status {Status})",
+                    request.KoreId, priorExecution.FirstAttemptAt, priorExecution.Status);
+                result.Success = false;
+                result.Errors.Add($"blocked: duplicate-execution — a treasury bypass for KoreId {request.KoreId} is already {priorExecution.Status}.");
+                return result;
+            }
+
             // Execute Treasury-to-Treasury liquidity bridge
             try
             {
@@ -147,12 +170,68 @@ namespace Common.Fabric.SettlementTruth
                 _logger.LogInformation("TreasuryBypass: Validating source vault {SourceVault} liquidity",
                     request.SourceVaultId);
 
-                // Step 2: Execute the bridge transfer
-                var bridgeTransactionId = $"BRIDGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 45);
+                // TRUTH CONTROL: this service has no bridge-execution channel wired
+                // (no vault-transfer client is injected). Previously this step fabricated
+                // a bridgeTransactionId and claimed AmountCredited with no transfer having
+                // occurred. Under the settlement-truth contract a vault delivery claim
+                // requires a decision record backed by real evidence; with none available
+                // the claim fails closed and reconciliation continues.
+                var completionDecision = PaymentTruthControls.EvaluateCompletionClaim(
+                    scope: nameof(SettlementFactKind.InternalVaultDelivery),
+                    paymentIdentity: request.KoreId,
+                    evidenceRef: string.Empty,
+                    decider: "TREASURY_BYPASS_ENGINE",
+                    suppliedDecision: null);
 
-                _logger.LogInformation("TreasuryBypass: Executing bridge transfer {BridgeId}", bridgeTransactionId);
+                if (completionDecision.Decision == PaymentTruthDecision.FailClosed)
+                {
+                    _logger.LogError(
+                        "TreasuryBypass: FAIL-CLOSED for {KoreId} — {Reason} Bridge executor dependency is not wired; no liquidity was credited.",
+                        request.KoreId, completionDecision.Reason);
+                    _executionGuard.MarkFailed(request.KoreId, "blocked: treasury-bridge-executor");
 
-                // Step 3: Credit beneficiary liquidity immediately
+                    result.Success = false;
+                    result.ExecutedMode = TreasuryBypassMode.STANDBY;
+                    result.ExecutedBy = "TREASURY_BYPASS_ENGINE";
+                    result.ExecutedAt = DateTime.UtcNow;
+                    result.FormalPostingPending = true;
+                    result.Errors.Add($"blocked: treasury-bridge-executor — {completionDecision.Reason}");
+
+                    await _auditTrail.LogAsync("TreasuryBypass.Blocked", new
+                    {
+                        result.ResultId,
+                        request.RequestId,
+                        request.KoreId,
+                        request.BankCode,
+                        completionDecision.DecisionRecordId,
+                        completionDecision.Decision,
+                        completionDecision.Scope,
+                        completionDecision.RuleId,
+                        completionDecision.RuleVersion,
+                        completionDecision.Reason,
+                        result.ExecutedAt,
+                        Note = "Fail-closed: no bridge execution channel is wired; no funds moved."
+                    });
+
+                    await _messageBus.PublishAsync("treasury-bypass-events", new
+                    {
+                        EventType = "TREASURY_BYPASS_BLOCKED",
+                        result.ResultId,
+                        request.RequestId,
+                        request.KoreId,
+                        request.BankCode,
+                        BlockedDependency = "treasury-bridge-executor",
+                        DecisionRecordId = completionDecision.DecisionRecordId,
+                        result.ExecutedAt
+                    });
+
+                    return result;
+                }
+
+                // Reachable only when an authoritative AcceptForPurpose decision record
+                // exists — i.e. a real bridge executor produced delivery evidence.
+                // The bridge reference comes from the decision's evidence, never fabricated.
+                var bridgeTransactionId = completionDecision.EvidenceRef;
                 result.BridgeTransactionId = bridgeTransactionId;
                 result.AmountCredited = request.Amount;
                 result.CreditedToVaultId = request.DestinationVaultId;
@@ -258,10 +337,12 @@ namespace Common.Fabric.SettlementTruth
 
                 _logger.LogInformation("TreasuryBypass: Successfully executed bypass for {KoreId}, Bridge: {BridgeId}",
                     request.KoreId, bridgeTransactionId);
+                _executionGuard.MarkCompleted(request.KoreId);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TreasuryBypass: Failed to execute bypass for {KoreId}", request.KoreId);
+                _executionGuard.MarkFailed(request.KoreId, ex.Message);
                 result.Success = false;
                 result.Errors.Add($"Bypass execution failed: {ex.Message}");
             }

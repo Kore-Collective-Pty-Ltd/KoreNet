@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Capitec 0 ZAR Test Payment to Nkeza Trading - PRODUCTION MODE
 Validation payment before main transfer
@@ -156,7 +157,7 @@ class Capitec0ZARTestProductionTransfer:
                     f"   Transaction ID: {result.get('transaction_id', self.workflow_id)}"
                 )
                 self.execution_results["steps_completed"].append(
-                    {"step": "test_payment", "status": "SUCCESS", "response": result}
+                    {"step": "test_payment", "status": "NOT_EVIDENCED", "response": result}
                 )
                 return result
             else:

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 BNY Mellon $1 Trillion Treasury Balance Transfer
 =================================================
@@ -655,7 +658,7 @@ def sync_and_merge_ledgers(koreledger_entry: KoreLedgerEntry) -> LedgerMergeResu
         )
         koreledger_entry.coreledger_sync = response.status_code in [200, 201]
         logger.info(
-            f"CoreLedger sync: {'SUCCESS' if koreledger_entry.coreledger_sync else 'PENDING'}"
+            f"CoreLedger sync: {'NOT_EVIDENCED' if koreledger_entry.coreledger_sync else 'PENDING'}"
         )
     except requests.exceptions.RequestException:
         raise RuntimeError(
@@ -677,7 +680,7 @@ def sync_and_merge_ledgers(koreledger_entry: KoreLedgerEntry) -> LedgerMergeResu
         )
         koreledger_entry.mastervault_sync = response.status_code in [200, 201]
         logger.info(
-            f"MasterVault sync: {'SUCCESS' if koreledger_entry.mastervault_sync else 'PENDING'}"
+            f"MasterVault sync: {'NOT_EVIDENCED' if koreledger_entry.mastervault_sync else 'PENDING'}"
         )
     except requests.exceptions.RequestException:
         raise RuntimeError(
@@ -1029,7 +1032,7 @@ def generate_comprehensive_pdf(
         ["UETR:", result.uetr],
         ["TRN:", result.trn],
         ["Date:", datetime.now().strftime("%B %d, %Y")],
-        ["Status:", "COMPLETED" if result.success else "PENDING"],
+        ["Status:", "NOT_EVIDENCED" if result.success else "PENDING"],
     ]
 
     info_table = Table(info_data, colWidths=[2 * inch, 4.5 * inch])
@@ -1090,11 +1093,11 @@ def generate_comprehensive_pdf(
             ["DLT Anchor Hash:", result.koreledger_entry.dlt_anchor_hash[:40] + "..."],
             [
                 "CoreLedger Sync:",
-                "YES" if result.koreledger_entry.coreledger_sync else "PENDING",
+                "UNVERIFIED" if result.koreledger_entry.coreledger_sync else "PENDING",
             ],
             [
                 "MasterVault Sync:",
-                "YES" if result.koreledger_entry.mastervault_sync else "PENDING",
+                "UNVERIFIED" if result.koreledger_entry.mastervault_sync else "PENDING",
             ],
             ["Timestamp:", result.koreledger_entry.timestamp],
         ]
@@ -1394,7 +1397,7 @@ class BNYMellon1TTransferOrchestrator:
             "lick_signatures": [asdict(sig) for sig in self.result.lick_signatures],
             "ull_broadcast_status": self.result.ull_broadcast_status,
             "pdf_path": pdf_path,
-            "status": "SUCCESS" if self.result.success else "FAILED",
+            "status": "NOT_EVIDENCED" if self.result.success else "FAILED",
         }
 
         manifest_path = (

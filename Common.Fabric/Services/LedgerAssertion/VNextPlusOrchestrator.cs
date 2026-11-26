@@ -904,7 +904,11 @@ namespace Common.Fabric.Services.LedgerAssertion
                     Amount = request.Amount,
                     Currency = request.Currency,
                     ValueDate = request.ValueDate ?? DateTime.UtcNow,
-                    Status = "INITIATED",
+                    // Internal treasury book settlement only — never bank-finality
+                    // vocabulary. External settlement evidence is required before
+                    // any SETTLED claim.
+                    Status = "INTERNAL_SETTLED",
+                    SettledAt = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow
                 };
 
@@ -935,9 +939,6 @@ namespace Common.Fabric.Services.LedgerAssertion
                 settlementRecord.OriginatorLedgerPostingRef = $"OLP-{Guid.NewGuid():N}".Substring(0, 30);
                 settlementRecord.CounterpartLedgerPosted = true;
                 settlementRecord.CounterpartLedgerPostingRef = $"CLP-{Guid.NewGuid():N}".Substring(0, 30);
-
-                settlementRecord.Status = "SETTLED";
-                settlementRecord.SettledAt = DateTime.UtcNow;
 
                 _treasurySettlements[settlementId.ToString()] = settlementRecord;
 
@@ -1467,12 +1468,12 @@ namespace Common.Fabric.Services.LedgerAssertion
                 ValueDate = record.ValueDate,
                 TreasuryAssertionReference = record.TreasuryAssertionReference,
                 TreasuryAssertionAt = record.TreasuryAssertionAt,
-                SettlementStatus = "SETTLED",
-                SettledAt = DateTime.UtcNow,
+                SettlementStatus = record.Status,
+                SettledAt = record.SettledAt ?? DateTime.UtcNow,
                 IssuedAt = DateTime.UtcNow,
                 IssuedBy = "KoreNet Treasury",
                 CertificateType = "TREASURY_TO_TREASURY_DIRECT_SETTLEMENT",
-                LegalStatement = "This certificate confirms that settlement has been executed directly between KoreNet Treasury and the counterpart treasury. Bank posting is treated as reconciliation, not permission. Settlement reality exists without bank posting."
+                LegalStatement = "This certificate confirms an internal treasury-to-treasury book settlement executed directly between KoreNet Treasury and the counterpart treasury. It is internal ledger evidence only and does not constitute bank-confirmed settlement finality; bank posting is treated as reconciliation, not permission."
             };
         }
 

@@ -3,12 +3,11 @@
   "mcpServers": {
     "korenet-sovereign": {
       "type": "streamable-http",
-      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "url": "https://mcp-sovereign-entra.korenet.cloud/mcp",
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "api_key",
-            "headerScheme": "bearer"
+            "type": "oauth"
           }
         }
       }

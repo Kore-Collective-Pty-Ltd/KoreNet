@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 JPMorgan Chase Private Bank - Personal Account Registration
 Register Personal Account at JPM Private for Bryan Wayne Maiden
@@ -711,10 +718,10 @@ def execute_initial_transfer(
             "router": "KORE_ROUTER",
         },
         "compliance": {
-            "aml_cleared": True,
-            "kyc_verified": True,
-            "sanctions_checked": True,
-            "source_of_funds_verified": True,
+            "aml_cleared": False,
+            "kyc_verified": False,
+            "sanctions_checked": False,
+            "source_of_funds_verified": False,
         },
         "signers": PERSONAL_ACCOUNT_CONFIG["signers"],
         "approved_execution": True,
@@ -843,9 +850,9 @@ def sync_with_openbanking(personal_account: Dict[str, Any]) -> Dict[str, Any]:
     result = {
         "success": True,
         "account_number": personal_account["account_number"],
-        "openbanking_synced": True,
-        "universal_settlement_synced": True,
-        "ull_broadcast_completed": True,
+        "openbanking_synced": False,
+        "universal_settlement_synced": False,
+        "ull_broadcast_completed": False,
         "synced_at": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -932,7 +939,7 @@ def execute_kip_resync(
     result = {
         "success": True,
         "kip_resync_completed": True,
-        "ull_broadcast_completed": True,
+        "ull_broadcast_completed": False,
         "artifacts_generated": kip_payload["artifacts_to_generate"],
         "resynced_at": datetime.now(timezone.utc).isoformat(),
     }

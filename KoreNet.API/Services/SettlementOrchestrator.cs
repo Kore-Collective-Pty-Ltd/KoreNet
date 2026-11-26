@@ -57,7 +57,7 @@ namespace KoreNet.API.Services
 
         public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             _logger.LogInformation("Executing comprehensive settlement: {SettlementId}", request.SettlementId);
 
             var result = new ComprehensiveSettlementResultModel

@@ -48,7 +48,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: quest-dashboard
-          image: korenetsacr.azurecr.io/quest-dashboard:latest
+          image: korenetsacr.azurecr.io/quest-dashboard@sha256:12740b60c9054e9fe595629546d87faaad6b99b531dbd3590339aad9b35e17fd
           imagePullPolicy: Always
           ports:
             - name: http
@@ -115,7 +115,7 @@ spec:
             timeoutSeconds: 5
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 15

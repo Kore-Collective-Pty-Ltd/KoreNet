@@ -31,6 +31,8 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IValeLiquidityBridgeService _valeBridgeService;
+        private readonly PaymentFinality.Module.Services.IPaymentFinalityService _paymentFinality;
+        private readonly KoreNet.API.Messaging.IEventPublisher _eventPublisher;
 
         private readonly string _alchemyEndpoint;
         private readonly string _alchemyApiKey;
@@ -47,7 +49,9 @@ namespace KoreNet.API.Services
             IConfiguration configuration,
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            IValeLiquidityBridgeService valeBridgeService)
+            IValeLiquidityBridgeService valeBridgeService,
+            PaymentFinality.Module.Services.IPaymentFinalityService paymentFinality,
+            KoreNet.API.Messaging.IEventPublisher eventPublisher)
         {
             _httpClient = httpClient;
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
@@ -56,6 +60,8 @@ namespace KoreNet.API.Services
             _auditTrail = auditTrail;
             _encryption = encryption;
             _valeBridgeService = valeBridgeService;
+            _paymentFinality = paymentFinality;
+            _eventPublisher = eventPublisher;
 
             _alchemyEndpoint = configuration["RemyAlchemy:Endpoint"] 
                 ?? Environment.GetEnvironmentVariable("ALCHEMY_ENDPOINT")
@@ -163,6 +169,8 @@ namespace KoreNet.API.Services
                         Timestamp = DateTime.UtcNow
                     });
 
+                    await ProjectIntoFinalityBoundaryAsync("ethereum", tokenSymbol, amount, toAddress, response.TransactionHash, operationId);
+
                     return new AlchemyTransactionResult
                     {
                         Success = true,
@@ -262,6 +270,8 @@ namespace KoreNet.API.Services
                         Status = "submitted",
                         Timestamp = DateTime.UtcNow
                     });
+
+                    await ProjectIntoFinalityBoundaryAsync("ethereum", "ETH", amount, toAddress, response.TransactionHash, operationId);
 
                     return new AlchemyTransactionResult
                     {
@@ -635,6 +645,103 @@ namespace KoreNet.API.Services
             var methodId = "70a08231";
             var paddedAddress = address.Substring(2).PadLeft(64, '0');
             return $"0x{methodId}{paddedAddress}";
+        }
+
+        /// <summary>
+        /// Project a confirmed on-chain transfer into the shared PaymentFinality
+        /// boundary. Deterministic koreId makes replays no-ops; wallet addresses
+        /// stay in Metadata — never in ISO 20022 creditor fields.
+        /// </summary>
+        private async Task ProjectIntoFinalityBoundaryAsync(
+            string network, string asset, decimal amount, string destination, string txHash, string operationId)
+        {
+            var suffix = txHash.StartsWith("0x") ? txHash.Substring(2) : txHash;
+            var koreId = $"DLT-{network.ToUpperInvariant()}-{suffix.Substring(0, Math.Min(16, suffix.Length)).ToUpperInvariant()}";
+            try
+            {
+                var existing = await _paymentFinality.GetFinalityStatusAsync(koreId);
+                var state = existing?.CurrentState;
+
+                if (state == null)
+                {
+                    await _paymentFinality.InitiatePaymentAsync(new PaymentFinality.Module.Models.InitiatePaymentRequest
+                    {
+                        KoreId = koreId,
+                        Rail = Fabric.Data.Data.Models.PaymentRails.CRYPTO,
+                        Amount = amount,
+                        Currency = asset,
+                        SenderInstitution = "KORENET",
+                        ReceiverInstitution = $"DLT_{network.ToUpperInvariant()}",
+                        CreatedBy = "RemyAlchemyService.FinalityProjection",
+                        Metadata = new Dictionary<string, object>
+                        {
+                            ["transferId"] = operationId ?? string.Empty,
+                            ["settlementModel"] = "DLT_DIRECT",
+                            ["network"] = network,
+                            ["txHash"] = txHash,
+                            ["walletEndpoint"] = destination ?? string.Empty,
+                        },
+                    });
+                    state = Fabric.Data.Data.Models.PaymentFinalityStates.INITIATED;
+                }
+
+                if (state == Fabric.Data.Data.Models.PaymentFinalityStates.INITIATED)
+                {
+                    await _paymentFinality.RecordInstructionAcceptedAsync(koreId, new PaymentFinality.Module.Models.InstructionAcceptedEvent
+                    {
+                        ProcessorReference = operationId ?? txHash,
+                        ProcessorName = "REMY_ALCHEMY",
+                        Evidence = new Dictionary<string, object>
+                        {
+                            ["network"] = network,
+                            ["txHash"] = txHash,
+                        },
+                    });
+                    state = Fabric.Data.Data.Models.PaymentFinalityStates.INSTRUCTION_ACCEPTED;
+                }
+
+                if (state == Fabric.Data.Data.Models.PaymentFinalityStates.INSTRUCTION_ACCEPTED)
+                {
+                    await _paymentFinality.RecordInterbankSettlementAsync(koreId, new PaymentFinality.Module.Models.InterbankSettlementEvent
+                    {
+                        SettlementReference = txHash,
+                        SettlementSystem = $"DLT_{network.ToUpperInvariant()}",
+                        ArtifactType = "DLT_TX",
+                        SettlementAmount = amount,
+                        SettlementCurrency = asset,
+                        Evidence = new Dictionary<string, object>
+                        {
+                            ["network"] = network,
+                            ["txHash"] = txHash,
+                            ["destinationTxHash"] = txHash,
+                            ["walletEndpoint"] = destination ?? string.Empty,
+                        },
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "FINALITY_BOUNDARY_SYNC_FAILED for {KoreId} (txHash={TxHash}) — transfer confirmed on-chain but could not be projected into PaymentFinality",
+                    koreId, txHash);
+                try
+                {
+                    await _eventPublisher.PublishAsync("korenet-payment-errors", new
+                    {
+                        code = "FINALITY_BOUNDARY_SYNC_FAILED",
+                        category = "settlement",
+                        severity = "CRITICAL",
+                        source = "RemyAlchemyService.FinalityProjection",
+                        correlationId = koreId,
+                        message = $"DLT transfer {koreId} confirmed on-chain ({txHash}) but could not be projected into the PaymentFinality boundary: {ex.Message}",
+                        context = new { koreId, txHash, network, operationId },
+                    });
+                }
+                catch (Exception pubEx)
+                {
+                    _logger.LogError(pubEx, "Error-event publication itself failed for {KoreId}", koreId);
+                }
+            }
         }
 
         private async Task<string> GetGasPriceHexAsync()

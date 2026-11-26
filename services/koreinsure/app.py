@@ -24,6 +24,21 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose-payout transition is an internal outcome that advances workflow —
+# preceded by a durable InternalOutcomeDecision. This service NEVER holds
+# settlement evidence: payment-adjacent responses carry
+# canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
@@ -50,6 +65,41 @@ _publisher = EventPublisher()
 _policies = Repository(_store, _publisher, Policy.rehydrate)
 _claims = Repository(_store, _publisher, Claim.rehydrate)
 _tables = Repository(_store, _publisher, RatingTable.rehydrate)
+
+# Durable internal-outcome decisions (KOREINSURE_DECISION_LOG_PATH; in-memory
+# only when unset/unavailable). Internal opinions — never settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREINSURE_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:koreinsure",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -345,6 +395,17 @@ def propose_payout(
         cid,
         approved_amount=approved,
         runbook_id=PAYOUT_RUNBOOK,
+    )
+    _record_decision(
+        scope=f"koreinsure:claim:{claim_id}",
+        decision="accept_for_purpose",
+        rule_id="insure.propose-payout",
+        evidence_ref=PAYOUT_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before payout",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
     )
     snap["gatedExecution"] = _gate(
         PAYOUT_RUNBOOK,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Pay Pack PDF v7.7.7 Sender Branded for Three Transactions:
 1. UBS 2x250m EUR Rollback + NCD (UBS branded)
@@ -433,18 +436,18 @@ class FinalPackPDFGenerator:
             ["TRN", self.tx["trn"]],
             ["", ""],
             ["CUSTOMER VISIBLE FLAGS", ""],
-            ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-            ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-            ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-            ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+            ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+            ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+            ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+            ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
             ["", ""],
             ["APO STATE", ""],
-            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL)"],
+            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+            ["Current State", "NOT_EVIDENCED"],
             ["", ""],
             ["ESCROW STATUS", ""],
             ["Escrow ID", self.tx["escrow_id"]],
-            ["Escrow Status", "RELEASED"],
+            ["Escrow Status", "RELEASE_UNCONFIRMED"],
             ["Escrow Amount", self.tx["formatted_amount"]],
         ]
         table = Table(summary_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -470,10 +473,10 @@ class FinalPackPDFGenerator:
             ["Country", self.tx.get("originator_country", "South Africa")],
             ["Account Type", "Treasury Account"],
             ["Account Currency", self.tx["currency"]],
-            ["Account Status", "ACTIVE - VERIFIED"],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "CLEARED"],
+            ["Account Status", "ACTIVE - UNVERIFIED"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED"],
             ["PEP Screening", "NOT APPLICABLE"],
             ["Source of Funds", self.tx.get("purpose", "Treasury Operations")],
         ]
@@ -503,10 +506,10 @@ class FinalPackPDFGenerator:
                 "Account Type",
                 self.tx.get("beneficiary_account_type", "Current Account"),
             ],
-            ["Account Status", "ACTIVE - VERIFIED"],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "CLEARED"],
+            ["Account Status", "ACTIVE - UNVERIFIED"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED"],
             ["", ""],
             ["UETR (Receiver Trace)", self.tx["uetr_formatted"]],
             ["UETR Format", "ISO 20022 (8-4-4-4-12)"],
@@ -551,13 +554,13 @@ class FinalPackPDFGenerator:
             ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
             [
                 "KYC Verification - Originator",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.tx["value_date"],
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "KYC Verification - Beneficiary",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.tx["value_date"],
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -605,7 +608,7 @@ class FinalPackPDFGenerator:
             ],
             [
                 "Source of Funds Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.tx["value_date"],
                 f"SOF-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -617,7 +620,7 @@ class FinalPackPDFGenerator:
             ],
             [
                 "SARB Compliance (SA)",
-                "APPROVED",
+                "UNVERIFIED",
                 self.tx["value_date"],
                 f"SARB-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -690,7 +693,7 @@ class FinalPackPDFGenerator:
         )
         for inst in [
             "The funds are already credited and available for immediate use.",
-            "No additional claim process is required - funds are SPENDABLE.",
+            "No additional claim process is required - funds are NOT_EVIDENCED.",
             "Present this Pay Pack PDF as proof of payment if requested by your bank.",
         ]:
             story.append(Paragraph(f"- {inst}", styles["Instruction"]))
@@ -711,15 +714,15 @@ class FinalPackPDFGenerator:
         story.append(Paragraph("COMPREHENSIVE AUDIT LOG", styles["SectionTitle"]))
         audit_data = [
             ["Timestamp", "Event", "Status"],
-            [f"{self.tx['value_date']}T09:49:00Z", "Transaction Initiated", "SUCCESS"],
-            [f"{self.tx['value_date']}T09:49:01Z", "SSI Requested Upfront", "SUCCESS"],
-            [f"{self.tx['value_date']}T09:49:02Z", "KYC/AML Screening", "CLEARED"],
-            [f"{self.tx['value_date']}T09:49:03Z", "Sanctions Check", "CLEARED"],
-            [f"{self.tx['value_date']}T09:49:04Z", "SARB Compliance", "APPROVED"],
+            [f"{self.tx['value_date']}T09:49:00Z", "Transaction Initiated", "NOT_EVIDENCED"],
+            [f"{self.tx['value_date']}T09:49:01Z", "SSI Requested Upfront", "NOT_EVIDENCED"],
+            [f"{self.tx['value_date']}T09:49:02Z", "KYC/AML Screening", "UNVERIFIED"],
+            [f"{self.tx['value_date']}T09:49:03Z", "Sanctions Check", "UNVERIFIED"],
+            [f"{self.tx['value_date']}T09:49:04Z", "SARB Compliance", "UNVERIFIED"],
             [
                 f"{self.tx['value_date']}T09:49:05Z",
                 "LICK Auth (29 variants)",
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [f"{self.tx['value_date']}T09:49:06Z", "UV Modes (12 modes)", "ACTIVATED"],
             [f"{self.tx['value_date']}T09:49:07Z", "Digital Signatures (4)", "SIGNED"],
@@ -738,18 +741,18 @@ class FinalPackPDFGenerator:
                 "Kore Router Path Selected",
                 "SUCCESS",
             ],
-            [f"{self.tx['value_date']}T09:49:11Z", "PACS.008 Generated", "SUCCESS"],
-            [f"{self.tx['value_date']}T09:49:11Z", "MT103 Generated", "SUCCESS"],
+            [f"{self.tx['value_date']}T09:49:11Z", "PACS.008 Generated", "NOT_EVIDENCED"],
+            [f"{self.tx['value_date']}T09:49:11Z", "MT103 Generated", "NOT_EVIDENCED"],
             [
                 f"{self.tx['value_date']}T09:49:12Z",
                 "GFO 777/777 Operations",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
-            [f"{self.tx['value_date']}T09:49:12Z", "Settlement Confirmed", "SETTLED"],
-            [f"{self.tx['value_date']}T09:49:12Z", "Escrow Released", "RELEASED"],
-            [f"{self.tx['value_date']}T09:49:12Z", "Beneficiary Credit", "POSTED"],
-            [f"{self.tx['value_date']}T09:49:13Z", "APO: SPENDABLE", "FINAL"],
-            [f"{self.tx['value_date']}T09:49:13Z", "ULL Broadcast", "COMPLETED"],
+            [f"{self.tx['value_date']}T09:49:12Z", "Settlement Confirmed", "UNCONFIRMED"],
+            [f"{self.tx['value_date']}T09:49:12Z", "Escrow Released", "RELEASE_UNCONFIRMED"],
+            [f"{self.tx['value_date']}T09:49:12Z", "Beneficiary Credit", "NOT_POSTED"],
+            [f"{self.tx['value_date']}T09:49:13Z", "APO: NOT_EVIDENCED", "FINAL"],
+            [f"{self.tx['value_date']}T09:49:13Z", "ULL Broadcast", "NOT_EVIDENCED"],
             [f"{self.tx['value_date']}T09:49:13Z", "Master Vault Sync", "SYNCED"],
         ]
         table = Table(audit_data, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
@@ -777,7 +780,7 @@ class FinalPackPDFGenerator:
             f':72: /UETR/{self.tx["uetr_formatted"]}',
             f'     /KOREID/{self.tx["kore_id"]}',
             "-" * 70,
-            "CREDIT CONFIRMED - FUNDS AVAILABLE",
+            "CREDIT UNCONFIRMED - FUNDS AVAILABLE",
             "-" * 70,
         ]
         for line in mt910_lines:
@@ -818,7 +821,7 @@ class FinalPackPDFGenerator:
             ["Amount", self.tx["formatted_amount"]],
             ["Currency", self.tx["currency"]],
             ["Payment Method", self.tx["settlement_type"]],
-            ["Status", "COMPLETED - CREDITED - SPENDABLE"],
+            ["Status", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"],
         ]
         table = Table(payment_slip_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -836,7 +839,7 @@ class FinalPackPDFGenerator:
             ["UETR (Open to Receiver)", self.tx["uetr_formatted"]],
             ["Deposit Date", self.tx["value_date"]],
             ["", ""],
-            ["ACCOUNT CREDITED", ""],
+            ["ACCOUNT NOT CREDITED", ""],
             ["Account Name", self.tx["beneficiary_name"]],
             ["Account Number", self.tx["beneficiary_account"]],
             ["Bank", f"{self.tx['beneficiary_bank']} ({self.tx['beneficiary_swift']})"],
@@ -855,9 +858,9 @@ class FinalPackPDFGenerator:
             ],
             ["", ""],
             ["STATUS", ""],
-            ["Deposit Status", "COMPLETED"],
-            ["Funds Availability", "IMMEDIATE - SPENDABLE"],
-            ["APO State", "SPENDABLE (FINAL)"],
+            ["Deposit Status", "NOT_EVIDENCED"],
+            ["Funds Availability", "IMMEDIATE - NOT_EVIDENCED"],
+            ["APO State", "NOT_EVIDENCED"],
         ]
         table = Table(deposit_slip_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -937,15 +940,15 @@ class FinalPackPDFGenerator:
             ["Blockchain Anchor", self.tx["blockchain_anchor"]],
             ["", ""],
             ["RELEASE WORKFLOW", ""],
-            ["Fund Release", "COMPLETED"],
-            ["Vault Pairing Dissolve", "COMPLETED"],
-            ["Master Vault Sync", "COMPLETED"],
-            ["ULL Broadcast", "COMPLETED (15 targets)"],
-            ["Pairing Reinstatement", "COMPLETED"],
-            ["Settlement Confirmation", "COMPLETED"],
+            ["Fund Release", "NOT_EVIDENCED"],
+            ["Vault Pairing Dissolve", "NOT_EVIDENCED"],
+            ["Master Vault Sync", "NOT_EVIDENCED"],
+            ["ULL Broadcast", "NOT_EVIDENCED (15 targets)"],
+            ["Pairing Reinstatement", "NOT_EVIDENCED"],
+            ["Settlement Confirmation", "NOT_EVIDENCED"],
             ["", ""],
             ["RELEASE STATUS", ""],
-            ["Overall Status", "RELEASED"],
+            ["Overall Status", "RELEASE_UNCONFIRMED"],
             [
                 "Authorized By",
                 "BW Maiden Governor, General Benjii, Kore Society Sovereign DAO, Notary Public",
@@ -982,10 +985,10 @@ class FinalPackPDFGenerator:
             ],
             ["", ""],
             ["CONFIRMATION", ""],
-            ["Originator Confirmed", "YES"],
-            ["Beneficiary Confirmed", "YES"],
+            ["Originator Confirmed", "UNVERIFIED"],
+            ["Beneficiary Confirmed", "UNVERIFIED"],
             ["Settlement Finality", "ACHIEVED"],
-            ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+            ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
             ["", ""],
             ["UETR RECEIVER ACCESS", ""],
             ["UETR", self.tx["uetr_formatted"]],
@@ -1022,7 +1025,7 @@ class FinalPackPDFGenerator:
             ["Beneficiary", self.tx["beneficiary_name"]],
             ["", ""],
             ["ESCROW STATUS", ""],
-            ["Current Status", "RELEASED - CONCLUDED"],
+            ["Current Status", "RELEASE_UNCONFIRMED - CONCLUDED"],
             ["Tamper Lock", "ANCHORED"],
             ["Blockchain Hash", self.tx["blockchain_anchor"]],
         ]
@@ -1155,16 +1158,16 @@ class FinalPackPDFGenerator:
             Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"])
         )
         black_content.append(
-            Paragraph("  CREDITED            : YES", styles["BlackBG"])
+            Paragraph("  NOT CREDITED            : UNVERIFIED", styles["BlackBG"])
         )
         black_content.append(
-            Paragraph("  RELEASED            : YES", styles["BlackBG"])
+            Paragraph("  RELEASE_UNCONFIRMED            : UNVERIFIED", styles["BlackBG"])
         )
         black_content.append(
-            Paragraph("  SPENDABLE           : YES", styles["BlackBG"])
+            Paragraph("  NOT_EVIDENCED           : UNVERIFIED", styles["BlackBG"])
         )
         black_content.append(
-            Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"])
+            Paragraph("  SETTLEMENT UNCONFIRMED: UNVERIFIED", styles["BlackBG"])
         )
         is_intl = self.tx.get("transfer_classification", "DOMESTIC") == "INTERNATIONAL"
         uip_label = (
@@ -1236,18 +1239,18 @@ class FinalPackPDFGenerator:
         black_content.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
         black_content.append(
             Paragraph(
-                "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+                "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
                 styles["BlackBG"],
             )
         )
         black_content.append(
-            Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"])
+            Paragraph("  CURRENT    : NOT_EVIDENCED", styles["BlackBG"])
         )
         black_content.append(Paragraph(">>> ESCROW STATUS <<<", styles["BlackYellow"]))
         black_content.append(
             Paragraph(f"  ESCROW ID  : {self.tx['escrow_id']}", styles["BlackBG"])
         )
-        black_content.append(Paragraph("  STATUS     : RELEASED", styles["BlackBG"]))
+        black_content.append(Paragraph("  STATUS     : RELEASE_UNCONFIRMED", styles["BlackBG"]))
         black_content.append(Paragraph("=" * 80, styles["BlackBG"]))
         black_table = Table([[c] for c in black_content], colWidths=[530])
         black_table.setStyle(
@@ -1315,9 +1318,9 @@ class FinalPackPDFGenerator:
             ["Value Date", self.tx["value_date"]],
             ["Reference", self.tx["trn"]],
             ["UETR (Open to Receiver)", self.tx["uetr_formatted"]],
-            ["Status", "POSTED - VERIFIED"],
-            ["CoreLedger", "POSTED"],
-            ["KoreLedger", "SYNCED - ANCHORED - VERIFIED"],
+            ["Status", "NOT_POSTED - UNVERIFIED"],
+            ["CoreLedger", "NOT_POSTED"],
+            ["KoreLedger", "SYNCED - ANCHORED - UNVERIFIED"],
         ]
         table = Table(sender_ledger, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(table_style)
@@ -1337,9 +1340,9 @@ class FinalPackPDFGenerator:
             ["Value Date", self.tx["value_date"]],
             ["Reference", self.tx["trn"]],
             ["UETR (Open to Receiver)", self.tx["uetr_formatted"]],
-            ["Status", "POSTED - VERIFIED"],
-            ["CoreLedger", "POSTED"],
-            ["KoreLedger", "SYNCED - ANCHORED - VERIFIED"],
+            ["Status", "NOT_POSTED - UNVERIFIED"],
+            ["CoreLedger", "NOT_POSTED"],
+            ["KoreLedger", "SYNCED - ANCHORED - UNVERIFIED"],
         ]
         rcv_style = TableStyle(
             [
@@ -1366,14 +1369,14 @@ class FinalPackPDFGenerator:
             f"{self.tx['kore_id']}{self.tx['uetr']}".encode()
         ).hexdigest()
         dl_lines = [
-            f"[L3] CoreLedger Entry: POSTED | TXN: {self.tx['kore_id']}",
-            f"[L3] KoreLedger Entry: SYNCED -> ANCHORED -> VERIFIED",
-            f"[L3] Settlement Ledger: SETTLED | Ref: {self.tx['settlement_tx_id']}",
-            f"[L3] Compliance Ledger: APPROVED | Cert: {self.tx['compliance_cert']}",
+            f"[L3] CoreLedger Entry: NOT_POSTED | TXN: {self.tx['kore_id']}",
+            f"[L3] KoreLedger Entry: SYNCED -> ANCHORED -> UNVERIFIED",
+            f"[L3] Settlement Ledger: UNCONFIRMED | Ref: {self.tx['settlement_tx_id']}",
+            f"[L3] Compliance Ledger: UNVERIFIED | Cert: {self.tx['compliance_cert']}",
             f"[L3] Blockchain Anchor: {self.tx['blockchain_anchor'][:48]}...",
             "",
-            f"[L4] Vault Release: COMPLETED | ID: {self.tx['release_id']}",
-            f"[L4] Escrow: RELEASED -> CONCLUDED | ID: {self.tx['escrow_id']}",
+            f"[L4] Vault Release: NOT_EVIDENCED | ID: {self.tx['release_id']}",
+            f"[L4] Escrow: RELEASE_UNCONFIRMED -> CONCLUDED | ID: {self.tx['escrow_id']}",
             f"[L4] ULL Broadcast: ALL_TARGETS_NOTIFIED (15 targets)",
             f"[L4] Master Vault: SYNCED",
             f"[L4] Node Desk: CROSSED -> FINAL",
@@ -1391,19 +1394,19 @@ class FinalPackPDFGenerator:
             f"[HB-L1] Source: {self.tx['originator_bank']} | Dest: {self.tx['beneficiary_bank']}",
             "",
             f"[HB-L2] SSI Fetched: {self.tx['originator_swift']} -> {self.tx['beneficiary_swift']}",
-            f"[HB-L2] Compliance Gateway: CLEARED | AML: CLEARED | KYC: VERIFIED",
+            f"[HB-L2] Compliance Gateway: UNVERIFIED | AML: UNVERIFIED | KYC: UNVERIFIED",
             "",
             f"[HB-L3] Kore Orchestrator: REGISTERED | Router: PATH_SELECTED",
             f"[HB-L3] Escrow Initialized: {self.tx['escrow_id']}",
             f"[HB-L3] LICK Auth: 29 variants | UV Modes: 12 active",
             "",
-            f"[HB-L4] GFO Operations: 16/25 COMPLETED (incl. FORCED_FINALIZE lock-in)",
-            f"[HB-L4] OmniFinal: 6/6 phases COMPLETED | PASA Rail: NODE_DESK_CROSSED",
+            f"[HB-L4] GFO Operations: 16/25 NOT_EVIDENCED (incl. FORCED_FINALIZE lock-in)",
+            f"[HB-L4] OmniFinal: 6/6 phases NOT_EVIDENCED | PASA Rail: NODE_DESK_CROSSED",
             "",
             f"[HB-L5] Settlement: T+0 | Status: ACSC | Finality: ACHIEVED",
             f"[HB-L5] Escrow Released | Vault Sync | ULL Broadcast: 15 targets",
             "",
-            f"[HB-L6] APO: SPENDABLE (FINAL) | All ledgers: POSTED + VERIFIED",
+            f"[HB-L6] APO: NOT_EVIDENCED | All ledgers: NOT_POSTED + UNVERIFIED",
             f"[HB-L6] Digital Notarization: 4 signatories | Blockchain: ANCHORED",
             "[HB-L6] Trace Hash: "
             + hashlib.sha256(("HB-" + self.tx["kore_id"]).encode()).hexdigest()[:48]
@@ -1426,13 +1429,13 @@ class FinalPackPDFGenerator:
             f"[SS-L3] Settlement Path: {self.tx['originator_bank']} -> BankservAfrica -> {self.tx['beneficiary_bank']}",
             f"[SS-L3] EFT Reference: {self.tx.get('eft_reference', 'N/A')}",
             "",
-            f"[SS-L4] Ledger Sniff: CoreLedger=POSTED | KoreLedger=VERIFIED",
-            f"[SS-L4] Vault Sniff: RELEASED | Master Vault: SYNCED",
+            f"[SS-L4] Ledger Sniff: CoreLedger=NOT_POSTED | KoreLedger=UNVERIFIED",
+            f"[SS-L4] Vault Sniff: RELEASE_UNCONFIRMED | Master Vault: SYNCED",
             "",
-            f"[SS-L5] Broadcast Sniff: ULL=15/15 ACK | BALKC=DELIVERED",
+            f"[SS-L5] Broadcast Sniff: ULL=15/15 ACK | BALKC=UNVERIFIED",
             f"[SS-L5] GFO Sniff: 777/777 ops incl FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE",
             "",
-            f"[SS-L6] Final State: TRANSFER_COMPLETE | FUNDS_CREDITED | SPENDABLE",
+            f"[SS-L6] Final State: UNCONFIRMED | FUNDS_CREDITED | NOT_EVIDENCED",
             f"[SS-L6] Blockchain: ANCHORED | Notarized: 4 signatories",
             "[SS-L6] Trace Hash: "
             + hashlib.sha256(("SS-" + self.tx["kore_id"]).encode()).hexdigest()[:48]

@@ -20,7 +20,7 @@
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
     <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.8.0" />
     <PackageReference Include="Azure.Security.KeyVault.Administration" Version="4.6.0" />
-    <PackageReference Include="Azure.Identity" Version="1.14.1" />
+    <PackageReference Include="Azure.Identity" Version="1.14.2" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.3" />
         <PackageReference Include="JsonSchema.Net" Version="7.3.4" />
         <PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.19.1" />
@@ -31,7 +31,6 @@
     <PackageReference Include="Nethereum.Web3" Version="4.19.0" />
     <PackageReference Include="Nethereum.Contracts" Version="4.19.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3" />
     <PackageReference Include="Grpc.Net.Client" Version="2.76.0" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
@@ -40,10 +39,16 @@
 
   <ItemGroup>
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+    <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="Migrations/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

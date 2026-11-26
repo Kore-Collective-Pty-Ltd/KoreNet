@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 KoreNet KIP Documentation Endpoints
 Handles comprehensive KIP documentation generation
@@ -114,7 +120,7 @@ def generate_kip_documentation(
             "payment_reference": payment_reference,
             "amount": amount,
             "currency": currency,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "uetr": str(uuid4()),
             "trn": f"TRN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
         }
@@ -146,20 +152,20 @@ def generate_kip_documentation(
 
     if "compliance_approvals" in sections:
         kip_pack["sections"]["compliance_approvals"] = {
-            "aml_status": "CLEARED",
-            "kyc_status": "VERIFIED",
-            "sanctions_check": "PASSED",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
             "compliance_certificate": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
             "approvals": [
                 {
                     "approver": "Treasury Authority",
                     "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "approver": "Compliance Authority",
                     "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                 },
             ],
         }

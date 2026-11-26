@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate SWIFT MT103 payment documentation for Sasfin Bank to Exim Bank transfer
 $20,000 USD to SEKIKUBO BADRU (Account: 0011014606)
@@ -150,8 +153,8 @@ def generate_payment_documentation():
         "compliance": {
             "settlement_type": "T+0",
             "regulatory_compliance": "ISO 20022 Compliant",
-            "aml_status": "CLEARED",
-            "kyc_status": "VERIFIED",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
             "sanctions_check": "CLEAR",
         },
         "processing_details": {
@@ -320,8 +323,8 @@ def create_compliance_table() -> Table:
     """Create compliance verification table for PDF"""
     rows = [
         ["Regulatory Compliance", "ISO 20022 Compliant"],
-        ["AML Status", "CLEARED"],
-        ["KYC Status", "VERIFIED"],
+        ["AML Status", "UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
         ["Sanctions Check", "CLEAR"],
         ["Settlement Compliance", "T+0 Approved"],
         ["Authorization Status", "Multi-signature Required"],

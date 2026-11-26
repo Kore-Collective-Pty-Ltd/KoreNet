@@ -53,7 +53,7 @@ namespace Fabric.Data.Repositories
         public async Task<List<SettlementTransactionEntity>> GetPendingForPostAsync(int limit = 100, CancellationToken ct = default)
         {
             return await _context.SettlementTransactions
-                .Where(s => s.Status == "SETTLED" && !s.GlPosted)
+                .Where(s => (s.Status == "SETTLEMENT_PENDING_GL_POST" || s.Status == "SETTLED" || s.Status == "BANK_ACCEPTED") && !s.GlPosted)
                 .OrderBy(s => s.CreatedAt)
                 .Take(limit)
                 .ToListAsync(ct);
@@ -82,6 +82,13 @@ namespace Fabric.Data.Repositories
 
             entity.GlPosted = true;
             entity.PostedAt = postedAt;
+            // GL posting is internal bookkeeping, not settlement evidence. Only an
+            // entity already carrying settlement evidence (SettledAt set by an
+            // evidence-backed path) may report SETTLED; otherwise report POSTED.
+            if (entity.SettledAt.HasValue)
+                entity.Status = "SETTLED";
+            else
+                entity.Status = "POSTED";
             return await UpdateAsync(entity, ct);
         }
 

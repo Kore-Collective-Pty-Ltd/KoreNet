@@ -11,8 +11,8 @@
 # electronic stamp ref VODS2ZBR731Q.
 
 runbookId: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001
-version: "1.0.0"
-status: ACTIVE
+version: "1.1.0"
+status: EXECUTABLE
 title: Investec Nostro 50023258486 to FNB Kore Chain Pty Ltd ZAR 5,000.00 via SAMOS T+0
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001"
@@ -28,6 +28,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source: the Omega777 Investec nostro vault (sa-bank-supernode-wiring.v1:
   # OMEGA777-NOSTRO-IVESZAJJ-ZAR, LEDGER-IVESZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR,
@@ -107,6 +113,32 @@ settlementStack:
     chain: KoreChain
     sealOn: INSTRUCTION_RECORDED
     finaliseOn: CONFIRMED_BANK_CREDIT
+
+  governedPosting:
+    # Governed ledger posting path — verified live 2026-11-22 (RTN 202 accepted).
+    # Bank agent nodes and *-ledger-sync-worker pods reconcile and emit
+    # evidence only; they hold READ_LEDGER/READ_BALANCE/RECONCILE/
+    # PUBLISH_LEDGER_EVENT — never REQUEST_POSTING. The gated runbook
+    # executor is the sole posting authority into the primary ledger.
+    executor: runbook-executor            # gated per AGENTS.md
+    autonomousBankPostingWorkers: none    # deliberate trust boundary, by design
+    glPosting: PaymentFinalityService.RecordGLPostingAsync
+    subledgerPosting: PaymentFinalityService.RecordSubledgerPostingAsync
+    postingSentinel: PostingSentinelService
+    rtnProjection: RtnFinalityProjectionService   # -> ledger_finality.transactions state chain
+    rtnCallback:
+      endpoint: POST /api/settlement/callback/rtn
+      auth: bearer-jwt
+      secretRef: bank-ledger-sync-secrets:rtnCallbackToken
+      issuer: korenet.cloud
+      audience: api.korenet.cloud
+      nodeEnv: RTN_CALLBACK_TOKEN         # applied fleet-wide 2026-11-22
+      acceptedClasses: [POSTING_ACCEPTED, EARLY_ACK, CREDIT_EVIDENCE, DEBIT_ADVICE, REJECTION, STATUS_UPDATE]
+      terminalClasses: [CREDIT_EVIDENCE, REJECTION]
+      # Two-ACK contract — authority to release is never proof of credit:
+      ackPostingAccepted: [POSTING_ACCEPTED, EARLY_ACK]   # permits escrow release only
+      ackBeneficiaryCredited: CREDIT_EVIDENCE             # final; closes settlement
+      unmatched: audited-unmatched — recorded, never fabricated into a transfer
 
 ackWorkflow:
   # Two-stage acknowledgement. PRE_ACK: the instruction is recorded and
