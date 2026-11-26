@@ -51,3 +51,7 @@ resources:
   requests:
     cpu: 50m
     memory: 256Mi
+
+bankAgent:
+  serviceBusConnectionSecret: edge-gateway-secrets
+  serviceBusConnectionSecretKey: serviceBusConnection
