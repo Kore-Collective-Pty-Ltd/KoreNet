@@ -92,6 +92,10 @@ public sealed class ConnectorInstitutionalCatalog : IConnectorInstitutionalCatal
         if (!string.IsNullOrWhiteSpace(account.AccountId)
             && account.AccountId.Contains("-TENANT", StringComparison.OrdinalIgnoreCase))
             yield return account.AccountId;
+        if (account.Metadata != null
+            && account.Metadata.TryGetValue("vaultId", out var boundVault)
+            && !string.IsNullOrWhiteSpace(boundVault))
+            yield return boundVault;
         if (!string.IsNullOrWhiteSpace(account.Iban) && prefixes != null)
         {
             var iban = account.Iban.Replace(" ", string.Empty).ToUpperInvariant();
