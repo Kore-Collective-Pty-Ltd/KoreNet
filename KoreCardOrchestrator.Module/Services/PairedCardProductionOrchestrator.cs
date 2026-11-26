@@ -876,7 +876,7 @@ namespace KoreCardOrchestrator.Module.Services
                     Currency = request.Currency,
                     SettlementType = "T0_IMMEDIATE",
                     SettlementId = settlementId,
-                    SettlementStatus = "SETTLED",
+                    SettlementStatus = "INTERNAL_SETTLED",
                     TransactionStatus = "APPROVED",
                     AmlCheckPassed = true,
                     SanctionsCheckPassed = true,

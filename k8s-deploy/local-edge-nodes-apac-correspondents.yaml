@@ -482,6 +482,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-hsbc-hong-kong-eastasia
   namespace: korenet
   labels:
@@ -489,7 +492,7 @@ metadata:
     region: apac
     bank: hsbc-hong-kong
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -589,6 +592,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-bank-of-china-chinaeast2
   namespace: korenet
   labels:
@@ -596,7 +602,7 @@ metadata:
     region: apac
     bank: bank-of-china
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -696,6 +702,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-emirates-nbd-uaenorth
   namespace: korenet
   labels:
@@ -703,7 +712,7 @@ metadata:
     region: middle_east
     bank: emirates-nbd
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -803,6 +812,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-bdo-southeastasia
   namespace: korenet
   labels:
@@ -810,7 +822,7 @@ metadata:
     region: apac
     bank: bdo
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -910,6 +922,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-metrobank-southeastasia
   namespace: korenet
   labels:
@@ -917,7 +932,7 @@ metadata:
     region: apac
     bank: metrobank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1017,6 +1032,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-rbc-canadacentral
   namespace: korenet
   labels:
@@ -1024,7 +1042,7 @@ metadata:
     region: canada
     bank: rbc
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1124,6 +1142,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-td-bank-canadacentral
   namespace: korenet
   labels:
@@ -1131,7 +1152,7 @@ metadata:
     region: canada
     bank: td-bank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1231,6 +1252,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-commonwealth-bank-australiaeast
   namespace: korenet
   labels:
@@ -1238,7 +1262,7 @@ metadata:
     region: apac
     bank: commonwealth-bank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1338,6 +1362,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-westpac-australiaeast
   namespace: korenet
   labels:
@@ -1345,7 +1372,7 @@ metadata:
     region: apac
     bank: westpac
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1445,6 +1472,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-anz-australiaeast
   namespace: korenet
   labels:
@@ -1452,7 +1482,7 @@ metadata:
     region: apac
     bank: anz
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1552,6 +1582,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-mizuho-japaneast
   namespace: korenet
   labels:
@@ -1559,7 +1592,7 @@ metadata:
     region: apac
     bank: mizuho
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1659,6 +1692,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-mufg-japaneast
   namespace: korenet
   labels:
@@ -1666,7 +1702,7 @@ metadata:
     region: apac
     bank: mufg
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1766,6 +1802,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-smbc-japaneast
   namespace: korenet
   labels:
@@ -1773,7 +1812,7 @@ metadata:
     region: apac
     bank: smbc
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1869,3 +1908,199 @@ spec:
     - port: 80
       targetPort: 8080
       name: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-hsbc-hong-kong-eastasia-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: hsbc-hong-kong
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-bank-of-china-chinaeast2-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: bank-of-china
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-emirates-nbd-uaenorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: middle_east
+      bank: emirates-nbd
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-bdo-southeastasia-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: bdo
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-metrobank-southeastasia-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: metrobank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-rbc-canadacentral-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: canada
+      bank: rbc
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-td-bank-canadacentral-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: canada
+      bank: td-bank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-commonwealth-bank-australiaeast-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: commonwealth-bank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-westpac-australiaeast-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: westpac
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-anz-australiaeast-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: anz
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-mizuho-japaneast-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: mizuho
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-mufg-japaneast-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: mufg
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-smbc-japaneast-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: apac
+      bank: smbc

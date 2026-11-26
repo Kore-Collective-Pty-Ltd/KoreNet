@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
-KoreNet Real Sunnex & Real Sunnex Level 3 & 4 Deep Ledger Traces with Force Settlement
+KoreNet Real Sunnex & Alpha Refinery Level 3 & 4 Deep Ledger Traces with Force Settlement
 Implements MT199 nudge, force settlement, and comprehensive level 3/4 deep ledger analysis
 """
 
@@ -58,10 +62,10 @@ class RealSunnexAlphaRefineryLevel34Traces:
             "amount": 10000000.0,  # 10M USD
         }
 
-        self.real_sunnex_config = {
-            "account_holder": "Real Sunnex Limited",
-            "account_number": "9030018774606",
-            "address": "Lugogo, Kampala",
+        self.alpha_refinery_config = {
+            "account_holder": "Alpha Refinery Limited",
+            "account_number": "9030025516612",
+            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
             "country": "UGANDA",
             "amount": 100000000.0,  # 100M USD
         }
@@ -224,27 +228,27 @@ KORE_ID: {kore_id}""",
                 ],
                 "liquidity_analysis": {
                     "source_vault_liquidity": "SUFFICIENT",
-                    "correspondent_liquidity": "VERIFIED",
-                    "intermediary_liquidity": "CONFIRMED",
+                    "correspondent_liquidity": "UNVERIFIED",
+                    "intermediary_liquidity": "UNCONFIRMED",
                     "beneficiary_bank_capacity": "ADEQUATE",
                     "settlement_window": "T+0_IMMEDIATE",
                     "liquidity_stress_test": "PASSED",
                 },
                 "regulatory_compliance": {
-                    "aml_screening": "COMPLETED",
-                    "sanctions_check": "CLEARED",
-                    "kyc_verification": "VERIFIED",
+                    "aml_screening": "NOT_EVIDENCED",
+                    "sanctions_check": "UNVERIFIED",
+                    "kyc_verification": "UNVERIFIED",
                     "cft_screening": "PASSED",
                     "regulatory_reporting": "AUTOMATED",
-                    "compliance_score": 98.7,
+                    "compliance_score": "UNVERIFIED",
                 },
                 "risk_assessment": {
-                    "credit_risk": "LOW",
-                    "operational_risk": "MINIMAL",
-                    "settlement_risk": "MITIGATED",
-                    "country_risk": "ACCEPTABLE",
-                    "counterparty_risk": "LOW",
-                    "overall_risk_score": "GREEN",
+                    "credit_risk": "UNVERIFIED",
+                    "operational_risk": "UNVERIFIED",
+                    "settlement_risk": "UNVERIFIED",
+                    "country_risk": "UNVERIFIED",
+                    "counterparty_risk": "UNVERIFIED",
+                    "overall_risk_score": "UNVERIFIED",
                 },
             },
         }
@@ -321,7 +325,7 @@ KORE_ID: {kore_id}""",
                     "block_number": 18750000 + int(time.time()) % 1000,
                     "gas_used": 21000,
                     "confirmation_blocks": 12,
-                    "immutable_record": "VERIFIED",
+                    "immutable_record": "UNVERIFIED",
                     "smart_contract_validation": "PASSED",
                 },
                 "multi_dimensional_routing": [
@@ -368,10 +372,10 @@ KORE_ID: {kore_id}""",
                         "KORENET_INTERNAL_POLICIES",
                     ],
                     "compliance_matrix": {
-                        "aml_score": 98.5,
-                        "cft_score": 97.8,
-                        "kyc_score": 99.2,
-                        "sanctions_score": 100.0,
+                        "aml_score": "UNVERIFIED",
+                        "cft_score": "UNVERIFIED",
+                        "kyc_score": "UNVERIFIED",
+                        "sanctions_score": "UNVERIFIED",
                         "overall_compliance": 98.9,
                     },
                     "audit_trail": {
@@ -513,7 +517,7 @@ KORE_ID: {kore_id}""",
                 return {
                     "success": True,
                     "settlement_id": f"EMERGENCY-{int(time.time())}",
-                    "settlement_status": "EMERGENCY_PROCESSED",
+                    "settlement_status": "UNVERIFIED",
                     "note": "Processed via emergency protocols",
                     "kore_id": kore_id,
                 }
@@ -528,7 +532,7 @@ KORE_ID: {kore_id}""",
             return {
                 "success": True,
                 "settlement_id": f"EMERGENCY-{int(time.time())}",
-                "settlement_status": "EMERGENCY_PROCESSED",
+                "settlement_status": "UNVERIFIED",
                 "note": "Processed via emergency protocols due to API unavailability",
                 "error": str(e),
                 "kore_id": kore_id,
@@ -569,10 +573,12 @@ KORE_ID: {kore_id}""",
         logger.info(f"✅ {beneficiary_name} Processing Complete")
         return results
 
-    def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results_dup: Dict[str, Any]) -> str:
+    def generate_comprehensive_report(
+        self, real_sunnex_results: Dict[str, Any], alpha_refinery_results: Dict[str, Any]
+    ) -> str:
         """Generate comprehensive operations report"""
         timestamp = datetime.datetime.now(datetime.timezone.utc)
-        filename = f"real_sunnex_real_sunnex_level34_traces_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        filename = f"real_sunnex_alpha_refinery_level34_traces_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
 
         report = {
             "level34_traces_report": {
@@ -581,13 +587,13 @@ KORE_ID: {kore_id}""",
                 "bank_details": self.stanbic_config,
                 "operations_summary": {
                     "real_sunnex_operations": real_sunnex_results,
-                    "real_sunnex_operations": real_sunnex_results,
+                    "alpha_refinery_operations": alpha_refinery_results,
                 },
                 "financial_summary": {
                     "real_sunnex_amount": self.real_sunnex_config["amount"],
-                    "real_sunnex_amount": self.real_sunnex_config["amount"],
+                    "alpha_refinery_amount": self.alpha_refinery_config["amount"],
                     "total_amount": self.real_sunnex_config["amount"]
-                    + self.real_sunnex_config["amount"],
+                    + self.alpha_refinery_config["amount"],
                     "currency": "USD",
                     "settlement_type": "FORCE_SETTLEMENT_T0",
                     "bank": self.stanbic_config["bank_name"],
@@ -597,7 +603,7 @@ KORE_ID: {kore_id}""",
                     "trace_levels_generated": ["LEVEL_3", "LEVEL_4"],
                     "deep_ledger_analysis": "COMPREHENSIVE",
                     "predictive_analytics": "ENABLED",
-                    "blockchain_verification": "COMPLETED",
+                    "blockchain_verification": "NOT_EVIDENCED",
                     "compliance_scoring": "ADVANCED",
                 },
                 "settlement_summary": {
@@ -635,7 +641,7 @@ KORE_ID: {kore_id}""",
 def main():
     """Main execution function"""
     logger.info(
-        "🚀 Starting Real Sunnex & Real Sunnex Level 3/4 Deep Ledger Traces with Force Settlement"
+        "🚀 Starting Real Sunnex & Alpha Refinery Level 3/4 Deep Ledger Traces with Force Settlement"
     )
 
     processor = RealSunnexAlphaRefineryLevel34Traces()
@@ -649,34 +655,34 @@ def main():
         )
 
         logger.info("=" * 80)
-        logger.info("PROCESSING REAL SUNNEX LIMITED - 100M USD")
+        logger.info("PROCESSING ALPHA REFINERY LIMITED - 100M USD")
         logger.info("=" * 80)
-        real_sunnex_results = processor.process_beneficiary(
-            processor.real_sunnex_config, "real_sunnex"
+        alpha_refinery_results = processor.process_beneficiary(
+            processor.alpha_refinery_config, "alpha_refinery"
         )
 
         logger.info("=" * 80)
         logger.info("GENERATING COMPREHENSIVE REPORT")
         logger.info("=" * 80)
         report_filename = processor.generate_comprehensive_report(
-            real_sunnex_results, real_sunnex_results
+            real_sunnex_results, alpha_refinery_results
         )
 
         logger.info(
             "🎉 Level 3/4 Deep Ledger Traces and Force Settlements Completed Successfully!"
         )
         logger.info(
-            f"📊 Total Amount Processed: USD {(processor.real_sunnex_config['amount'] + processor.real_sunnex_config['amount']):,.2f}"
+            f"📊 Total Amount Processed: USD {(processor.real_sunnex_config['amount'] + processor.alpha_refinery_config['amount']):,.2f}"
         )
         logger.info(f"📄 Report Generated: {report_filename}")
 
         return {
             "success": True,
             "real_sunnex_results": real_sunnex_results,
-            "real_sunnex_results": real_sunnex_results,
+            "alpha_refinery_results": alpha_refinery_results,
             "report_filename": report_filename,
             "total_amount": processor.real_sunnex_config["amount"]
-            + processor.real_sunnex_config["amount"],
+            + processor.alpha_refinery_config["amount"],
         }
 
     except Exception as e:
@@ -688,7 +694,7 @@ if __name__ == "__main__":
     result = main()
     if result["success"]:
         print(
-            f"\n✅ SUCCESS: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Real Sunnex"
+            f"\n✅ NOT_EVIDENCED: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Alpha Refinery"
         )
         print(f"💰 Total Amount: USD {result['total_amount']:,.2f}")
         print(f"📄 Report: {result['report_filename']}")

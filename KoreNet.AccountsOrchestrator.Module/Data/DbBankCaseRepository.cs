@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using KoreNet.AccountsOrchestrator.Module.Interfaces;
 using KoreNet.AccountsOrchestrator.Module.Models;
 using Microsoft.EntityFrameworkCore;
@@ -7,12 +9,13 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.AccountsOrchestrator.Module.Data;
 
 /// <summary>
-/// Database-backed implementation of IBankCaseRepository using PostgreSQL with JSONB.
+/// Database-backed implementation of IBankCaseRepository using the shared FabricDbContext (SQL Server).
+/// The BankCase payload is stored as nvarchar(max) JSON text (formerly PostgreSQL JSONB).
 /// Provides persistent storage for bank cases across pod restarts and supports multi-replica deployments.
 /// </summary>
 public class DbBankCaseRepository : IBankCaseRepository
 {
-    private readonly AccountsOrchestratorDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<DbBankCaseRepository> _logger;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -20,7 +23,7 @@ public class DbBankCaseRepository : IBankCaseRepository
         WriteIndented = false
     };
 
-    public DbBankCaseRepository(AccountsOrchestratorDbContext dbContext, ILogger<DbBankCaseRepository> logger)
+    public DbBankCaseRepository(FabricDbContext dbContext, ILogger<DbBankCaseRepository> logger)
     {
         _dbContext = dbContext;
         _logger = logger;

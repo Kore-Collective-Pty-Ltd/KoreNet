@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Gwic Uganda to LENS ADVOCATES $10M USD Transfer - PDF Report Generator
 Creates comprehensive PDF documentation from KIP transfer results
@@ -143,7 +146,7 @@ class GwicLensTransferPDFGenerator:
             ],
             [
                 "KIP Processed",
-                "✅ YES" if self.data["final_status"]["kip_processed"] else "❌ NO",
+                "✅ UNVERIFIED" if self.data["final_status"]["kip_processed"] else "❌ NO",
             ],
         ]
 
@@ -387,7 +390,7 @@ class GwicLensTransferPDFGenerator:
                 [
                     f"{i+1}/10",
                     stage["description"],
-                    "✅ COMPLETED",
+                    "✅ NOT_EVIDENCED",
                     stage["stage_duration"],
                     stage["transaction_hash"][:12] + "...",
                 ]

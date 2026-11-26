@@ -70,4 +70,15 @@ describe("api client", () => {
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body as string)).toEqual({ query: "absa", limit: 5 });
   });
+
+  it("revokes only the KoreNet session token on logout", async () => {
+    sessionStorage.setItem("gadget.session.accessToken", "korenet-jwt");
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await api.logout();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/session/logout");
+    expect((init.headers as Record<string, string>).authorization).toBe("Bearer korenet-jwt");
+    sessionStorage.clear();
+  });
 });

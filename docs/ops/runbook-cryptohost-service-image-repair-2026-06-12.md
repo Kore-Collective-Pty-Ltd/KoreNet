@@ -45,7 +45,9 @@ After the PNR preflight gate is healthy and this runbook is registered/approved:
 
 1. Build and push a repaired CryptoHost image from the Node service Dockerfile.
 2. Roll out `default/cryptohost-cryptohost-service` to the repaired image tag.
-3. Wait for rollout completion.
+3. Wait for rollout completion — automated: `kubectl rollout status
+   deploy/cryptohost-cryptohost-service -n default --timeout=180s` (postflight
+   step 1); timeout is a stop condition, not a retry prompt.
 4. Verify `2/2` ready and `/health` probe success.
 
 Recommended image tag format:

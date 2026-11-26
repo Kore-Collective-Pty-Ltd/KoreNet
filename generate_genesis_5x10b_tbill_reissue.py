@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Genesis 5×10B USD Treasury Bill Reissue — Genesis Solutions A&P LLC
 KoreNet Sovereign Treasury v7.7.7 Omega Ultra
@@ -925,10 +928,10 @@ def add_depository_certificate(story, styles, t):
     story.append(Paragraph("<b>DEPOSITORY REGISTRATIONS:</b>", styles["Bold"]))
     reg_data = [
         ["Depository", "Code", "Status", "Eligible"],
-        ["Clearstream Banking S.A.", "CEDELULLXXX", "REGISTERED", "YES"],
-        ["Euroclear Bank SA/NV", "MABORBEBBRU", "REGISTERED", "YES"],
-        ["Binance Custody", "BINANCE-CUST", "REGISTERED", "YES"],
-        ["DTCC (The Depository Trust)", "DTCC-DTC", "REGISTERED", "YES"],
+        ["Clearstream Banking S.A.", "CEDELULLXXX", "REGISTERED", "UNVERIFIED"],
+        ["Euroclear Bank SA/NV", "MABORBEBBRU", "REGISTERED", "UNVERIFIED"],
+        ["Binance Custody", "BINANCE-CUST", "REGISTERED", "UNVERIFIED"],
+        ["DTCC (The Depository Trust)", "DTCC-DTC", "REGISTERED", "UNVERIFIED"],
     ]
     story.append(
         make_table(
@@ -979,7 +982,7 @@ def add_custodial_certificate(story, styles, t):
             f"is held in custody by the registered depositories and custodians on behalf of "
             f"<b>{HOLDER['name']}</b> (Reg. No. {HOLDER['registration_number']}, "
             f"{HOLDER['jurisdiction']}). The instrument has been duly issued, registered, settled, "
-            f"and is currently in <b>SPENDABLE</b> state across all depository systems.",
+            f"and is currently in <b>NOT_EVIDENCED</b> state across all depository systems.",
             styles["Body"],
         )
     )
@@ -997,8 +1000,8 @@ def add_custodial_certificate(story, styles, t):
         ["Holder / Beneficiary", HOLDER["name"]],
         ["Custody Reference", t["custody_ref"]],
         ["Blockchain Anchor", f"{t['blockchain_anchor'][:32]}..."],
-        ["APO State", "SPENDABLE"],
-        ["Settlement Status", "SETTLED — T+0"],
+        ["APO State", "NOT_EVIDENCED"],
+        ["Settlement Status", "UNCONFIRMED — T+0"],
     ]
     story.append(make_table(cust_data, [2.2 * inch, 4.8 * inch]))
 
@@ -1339,16 +1342,16 @@ def add_global_registrations(story, styles, t):
     )
     val_data = [
         ["Platform / Terminal", "ISIN Match", "CUSIP Match", "Status"],
-        ["Euroclear Bank", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["Clearstream Banking", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["Binance Capital", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["DTCC", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["Bloomberg Terminal", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["Reuters / Refinitiv", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["LexisNexis", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["S&P Capital IQ", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["ICE Data Services", isin, cusip, "CONFIRMED SEARCHABLE"],
-        ["ANNA / FISN", isin, cusip, "CONFIRMED SEARCHABLE"],
+        ["Euroclear Bank", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["Clearstream Banking", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["Binance Capital", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["DTCC", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["Bloomberg Terminal", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["Reuters / Refinitiv", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["LexisNexis", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["S&P Capital IQ", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["ICE Data Services", isin, cusip, "UNCONFIRMED SEARCHABLE"],
+        ["ANNA / FISN", isin, cusip, "UNCONFIRMED SEARCHABLE"],
     ]
     story.append(
         make_table(
@@ -1437,7 +1440,7 @@ def add_release_codes(story, styles, t):
         ["VISIBLE", "COMPLETE", ISO_TIMESTAMP],
         ["DEPENDABLE", "COMPLETE", ISO_TIMESTAMP],
         ["AVAILABLE", "COMPLETE", ISO_TIMESTAMP],
-        ["SPENDABLE", "COMPLETE — CURRENT STATE", ISO_TIMESTAMP],
+        ["NOT_EVIDENCED", "COMPLETE — CURRENT STATE", ISO_TIMESTAMP],
     ]
     story.append(
         make_table(
@@ -1582,7 +1585,7 @@ def add_notarization(story, styles, t):
             f"<b>Security Hash:</b> {t['security_hash'][:48]}...<br/>"
             f"<b>Blockchain Anchor:</b> {t['blockchain_anchor']}<br/>"
             f"<b>Notarization Timestamp:</b> {ISO_TIMESTAMP}<br/>"
-            f"<b>ISIN Immutability:</b> CONFIRMED — PERMANENT — IRREVOCABLE",
+            f"<b>ISIN Immutability:</b> UNCONFIRMED — PERMANENT — IRREVOCABLE",
             styles["Small"],
         )
     )

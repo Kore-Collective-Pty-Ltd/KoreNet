@@ -155,6 +155,19 @@ namespace KoreReconcile.Services.Workers
                             evidenceList.Add(CreateEvidence(transaction.Id, EvidenceTypesDb.ACK, SourceTypesDb.SENDER, 
                                 transaction.SenderBankCode, ackResult.RawPayload, ackResult.AckTimestamp ?? DateTime.UtcNow));
 
+                            // W6: record TransportAck into the canonical settlement-evidence
+                            // store — delivery mechanics only, never settlement truth.
+                            try
+                            {
+                                await KoreReconcileTruthGuards.RecordTransportAckAsync(
+                                    transaction, "KORECON-ACK-PROVIDER", ackResult.RawPayload,
+                                    correlationId.ToString("N"), cancellationToken);
+                            }
+                            catch (Exception truthEx)
+                            {
+                                _logger.LogWarning(truthEx, "Failed to record TransportAck truth fact for transaction {TransactionId}", transaction.Id);
+                            }
+
                             if (transaction.State == ReconcileStates.NEW)
                             {
                                 eventToTrigger = ReconcileEvents.ACK_OBSERVED;
@@ -287,6 +300,22 @@ namespace KoreReconcile.Services.Workers
                                 {
                                     await legRepo.SetCreditConfirmedAsync(beneficiaryLeg.Id, inboundResult.CreditTimestamp ?? DateTime.UtcNow,
                                         inboundResult.CreditReference, cancellationToken);
+                                }
+
+                                // W6: record DestinationPosting into the canonical
+                                // settlement-evidence store — a posting observed on the
+                                // destination ledger. NEVER BeneficiaryCredit: the
+                                // inbound provider observation is not authenticated
+                                // beneficiary-bank credit evidence.
+                                try
+                                {
+                                    await KoreReconcileTruthGuards.RecordDestinationPostingAsync(
+                                        transaction, "KORECON-INBOUND-VISIBILITY", inboundResult.RawPayload,
+                                        correlationId.ToString("N"), cancellationToken);
+                                }
+                                catch (Exception truthEx)
+                                {
+                                    _logger.LogWarning(truthEx, "Failed to record DestinationPosting truth fact for transaction {TransactionId}", transaction.Id);
                                 }
 
                                 eventToTrigger = ReconcileEvents.CREDIT_OBSERVED;

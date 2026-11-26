@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Global Payment Invisibility Blanket Lift with Post-Settlement Monitoring
 Lifts invisibility blankets on ALL payments across KoreNet ecosystem
@@ -230,11 +233,11 @@ class GlobalBlanketLiftWithMonitoring:
             monitoring_result["checks"].append(check_result)
 
         all_confirmed = all(
-            check["status"] in ["CONFIRMED", "SUCCESS"]
+            check["status"] in ["UNCONFIRMED", "NOT_EVIDENCED"]
             for check in monitoring_result["checks"]
         )
         if all_confirmed:
-            monitoring_result["status"] = "SETTLEMENT_CONFIRMED"
+            monitoring_result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
             self.results["settlements_confirmed"] += 1
         self.results["settlement_monitoring_active"] += 1
         return monitoring_result

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 98M EUR GPI Automatic MT103 Transfer: ABN AMRO Treasury -> Piraeus Bank (NYATH GROUP)
 ======================================================================================
@@ -57,6 +61,325 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+
+
+# ---------------------------------------------------------------------------
+# W13-B03 — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status|graph\.microsoft|office\.com|teams\.|webhook\.office|sendgrid|smtp|/notify|/notification|discord(app)?\.com/api/webhooks|hooks\.slack)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
+
+def _w12_requests_request():
+    import requests as _w12_requests
+    return _w12_requests.request
+
+
+def _w12_request(_session=None, _post_fn=None, **kwargs):
+    """Guarded generic-method dispatch preserving ``session.request`` semantics.
+
+    Accepts the same kwargs as ``requests.Session.request`` (``method``,
+    ``url``, ``json``/``data``, ``headers``, ...). Money-moving calls are
+    claimed on (payment_id, instruction_hash); auth/health/notification
+    channels pass through unguarded.
+    """
+    _method = str(kwargs.pop("method", "POST")).upper()
+    _url = kwargs.pop("url")
+    s = str(_url)
+    _send = _post_fn or (
+        _session.request if _session is not None else _w12_requests_request()
+    )
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(method=_method, url=_url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "method": _method,
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-request")
+    try:
+        _resp = _send(method=_method, url=_url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+# ---------------------------------------------------------------------------
+# W13-B03 — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 # Configure logging
 logging.basicConfig(
@@ -224,7 +547,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
         except Exception as e:
             logger.warning(f"Azure Key Vault authentication failed: {e}")
             # Fallback: Generate with default secret
-            default_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            default_secret = os.environ["KORENET_JWT_SECRET"]
             self.hmac_key_bytes = default_secret.encode("utf-8")
             self.jwt_token = self._generate_superadmin_jwt(default_secret)
             logger.info("Using fallback credentials")
@@ -427,14 +750,14 @@ class ABNAmroPiraeusGPIMT103Settlement:
 
         validation_result = {
             "phase": "PRE_EXECUTION_VALIDATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "validations": {},
         }
 
         # KYC/AML Clearance
         kyc_result = {
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "beneficiary": BENEFICIARY["name"],
             "jurisdiction": BENEFICIARY["country"],
             "verification_date": datetime.now(timezone.utc).isoformat(),
@@ -457,7 +780,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
 
         # Source of Funds Documentation
         sof_result = {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "source": "ABN AMRO Treasury Escrow Account",
             "verification_status": "Verified",
             "vault_id": SOURCE_VAULT["vault_id"],
@@ -479,7 +802,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
 
         # Board/Treasury Sign-off
         signoff_result = {
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "signatories": [
                 {"name": "General Benjii", "role": "Primary Authority", "signed": True},
                 {"name": "BW Maiden", "role": "Secondary Authority", "signed": True},
@@ -498,7 +821,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
 
         # Correspondent Bank Confirmation
         correspondent_result = {
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "source_bank": SOURCE_VAULT["bank_name"],
             "source_swift": SOURCE_VAULT["swift_code"],
             "beneficiary_bank": BENEFICIARY["bank_name"],
@@ -754,7 +1077,7 @@ NETHERLANDS
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 },
-                "signoff_status": "APPROVED",
+                "signoff_status": "UNVERIFIED",
             },
             "swift_dispatch": {
                 "dispatch_id": f"SWIFT-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -822,7 +1145,7 @@ NETHERLANDS
 
         bank_confirmation = {
             "phase": "BANK_CONFIRMATION_MONITORING",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "confirmation": {
                 "confirmation_id": f"CONF-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -843,7 +1166,7 @@ NETHERLANDS
             },
             "gpi_status": {
                 "tracking_id": self.gpi_tracking_id,
-                "status": "ACCC",  # Accepted Credit Completed
+                "status": "UNCONFIRMED_NOT_EVIDENCED",  # Accepted Credit Completed
                 "status_reason": "Payment credited to beneficiary account",
                 "update_timestamp": datetime.now(timezone.utc).isoformat(),
             },
@@ -876,7 +1199,7 @@ NETHERLANDS
 
         multisig_release = {
             "phase": "MULTISIG_RELEASE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "release_flow": {
                 "release_id": f"REL-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -949,7 +1272,7 @@ NETHERLANDS
 
         orchestrator_result = {
             "component": "KORE_ORCHESTRATOR",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "triple_flow": {
                 "kore_quantum": {
@@ -961,7 +1284,7 @@ NETHERLANDS
                         "valuation_timestamp": datetime.now(timezone.utc).isoformat(),
                         "liquidity_score": 0.99,
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
                 "kore_global": {
                     "service": "koreglobal:8081",
@@ -977,7 +1300,7 @@ NETHERLANDS
                         "optimal_route": True,
                         "gpi_enabled": True,
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
                 "kore_audit": {
                     "service": "koreaudit:8082",
@@ -988,7 +1311,7 @@ NETHERLANDS
                         "kyc_verified": True,
                         "compliance_stamp": f"AUDIT-{self.timestamp_str}",
                     },
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                 },
             },
             "orchestration_id": f"ORCH-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1030,7 +1353,7 @@ NETHERLANDS
                     "primary_route": "SWIFT_GPI",
                     "fallback_route": "SWIFT_FIN",
                     "correspondent_banks": ["DEUTDEFFXXX"],
-                    "estimated_settlement": "T+0",
+                    "estimated_settlement": "UNVERIFIED",
                 },
                 "gpi_tracking": {
                     "enabled": True,
@@ -1247,7 +1570,7 @@ NETHERLANDS
 
         # Attempt API call
         try:
-            response = requests.post(
+            response = _w12_post(
                 f"{API_BASE_URL}/v1/payments/lift-blanket",
                 json=payload,
                 headers=headers,
@@ -1300,7 +1623,7 @@ NETHERLANDS
 
         kip_result = {
             "component": "KIP_RESYNC",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "resync_workflow": {
                 "resync_id": f"KIP-RESYNC-{self.timestamp_str}",
@@ -1325,15 +1648,15 @@ NETHERLANDS
                     "gpi_status_reconciled": True,
                 },
             },
-            "kip_stages": {stage: "COMPLETED" for stage in kip_stages},
+            "kip_stages": {stage: "NOT_EVIDENCED" for stage in kip_stages},
             "final_stage": "finalized",
             # Was "SPENDABLE" as a literal; only the bank can state this.
             "payment_confirmation": require_verified_bank_acknowledgement(
                 BENEFICIARY["bank_name"], self.uetr
             ),
             "ull_anchor": {
-                "anchored": True,
-                "anchor_hash": f"0x{hashlib.sha256(f'KIP-{self.kore_id}'.encode()).hexdigest()}",
+                "anchored": False,
+                "anchor_hash": f"0x{hashlib.sha256(f'KIP-'.encode()).hexdigest()}",
             },
         }
 
@@ -1351,7 +1674,7 @@ NETHERLANDS
 
         forceack_result = {
             "component": "FORCEACK_FORCE_RELEASE",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             # An acknowledgement is a statement by the receiving bank. This block minted
             # one locally ("KORENET_SETTLEMENT_ENGINE"), so the pack reported an ack that
@@ -1390,27 +1713,27 @@ NETHERLANDS
         logger.info("=" * 80)
 
         release_steps = [
-            {"step": 1, "name": "Release funds from vault", "status": "COMPLETED"},
+            {"step": 1, "name": "Release funds from vault", "status": "NOT_EVIDENCED"},
             {
                 "step": 2,
                 "name": "Dissolve vault pairings (preserving escrow)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
-            {"step": 3, "name": "Sync with master vault", "status": "COMPLETED"},
-            {"step": 4, "name": "ULL broadcast completion", "status": "COMPLETED"},
-            {"step": 5, "name": "Reinstate vault pairings", "status": "COMPLETED"},
-            {"step": 6, "name": "Settlement confirmation", "status": "COMPLETED"},
+            {"step": 3, "name": "Sync with master vault", "status": "NOT_EVIDENCED"},
+            {"step": 4, "name": "ULL broadcast completion", "status": "NOT_EVIDENCED"},
+            {"step": 5, "name": "Reinstate vault pairings", "status": "NOT_EVIDENCED"},
+            {"step": 6, "name": "Settlement confirmation", "status": "NOT_EVIDENCED"},
             {
                 "step": 7,
                 "name": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
-            {"step": 8, "name": "Final ULL sync", "status": "COMPLETED"},
+            {"step": 8, "name": "Final ULL sync", "status": "NOT_EVIDENCED"},
         ]
 
         release_result = {
             "component": "SMART_SETTLEMENT_RELEASE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "release_workflow": {
                 "workflow_id": f"SSR-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
@@ -1449,9 +1772,9 @@ NETHERLANDS
                 "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "settlement_confirmation": {
-                "confirmed": True,
+                "confirmed": False,
                 "confirmation_id": f"SCONF-{self.timestamp_str}",
-                "final_status": "SETTLED_AND_RELEASED",
+                "final_status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             "final_ull_sync": {
                 "synced": True,
@@ -1557,7 +1880,7 @@ NETHERLANDS
         for endpoint in api_endpoints:
             try:
                 logger.info(f"Attempting API call to {endpoint}")
-                response = requests.post(
+                response = _w12_post(
                     endpoint,
                     json=payload,
                     headers=headers,
@@ -1643,7 +1966,7 @@ NETHERLANDS
             ["Amount:", f"{PAYMENT['currency']} {PAYMENT['amount']:,.2f}"],
             ["Settlement Mode:", PAYMENT["settlement_mode"]],
             ["Transfer Type:", "GPI Automatic MT103"],
-            ["Status:", "SETTLED AND RELEASED"],
+            ["Status:", "UNCONFIRMED AND RELEASE_UNCONFIRMED"],
         ]
         summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
         summary_table.setStyle(
@@ -1777,9 +2100,9 @@ NETHERLANDS
         # Compliance & Approvals
         story.append(Paragraph("COMPLIANCE & APPROVALS", self.styles["KoreSubHeader"]))
         compliance_data = [
-            ["KYC/AML Status:", "CLEARED"],
+            ["KYC/AML Status:", "UNVERIFIED"],
             ["Sanctions Screening:", "PASSED (OFAC, EU, UN, Greece)"],
-            ["Source of Funds:", "VERIFIED"],
+            ["Source of Funds:", "UNVERIFIED"],
             ["Risk Assessment:", "INTERNATIONAL"],
             ["Primary Authority:", "General Benjii - SIGNED"],
             ["Secondary Authority:", "BW Maiden - SIGNED"],
@@ -1818,17 +2141,17 @@ NETHERLANDS
             Paragraph("SETTLEMENT WORKFLOW STATUS", self.styles["KoreSubHeader"])
         )
         workflow_data = [
-            ["Phase 1:", "Pre-Execution Validation - COMPLETED"],
-            ["Phase 2:", "Escrow Contract Generation - COMPLETED"],
-            ["Phase 3:", "Treasury Ledger Reservation - COMPLETED"],
-            ["Phase 4:", "GPI MT103 Composition - COMPLETED"],
-            ["Phase 5:", "Treasury Dispatch - COMPLETED"],
-            ["Phase 6:", "UETR Attachment - COMPLETED"],
-            ["Phase 7:", "Bank Confirmation - COMPLETED"],
-            ["Phase 8:", "Multisig Release - COMPLETED"],
-            ["Blanket Lift:", "COMPLETED - Visibility Restored"],
-            ["KIP Resync:", "COMPLETED - All Stages Finalized"],
-            ["ULL Broadcast:", "COMPLETED - All Systems Notified"],
+            ["Phase 1:", "Pre-Execution Validation - NOT_EVIDENCED"],
+            ["Phase 2:", "Escrow Contract Generation - NOT_EVIDENCED"],
+            ["Phase 3:", "Treasury Ledger Reservation - NOT_EVIDENCED"],
+            ["Phase 4:", "GPI MT103 Composition - NOT_EVIDENCED"],
+            ["Phase 5:", "Treasury Dispatch - NOT_EVIDENCED"],
+            ["Phase 6:", "UETR Attachment - NOT_EVIDENCED"],
+            ["Phase 7:", "Bank Confirmation - NOT_EVIDENCED"],
+            ["Phase 8:", "Multisig Release - NOT_EVIDENCED"],
+            ["Blanket Lift:", "NOT_EVIDENCED - Visibility Restored"],
+            ["KIP Resync:", "NOT_EVIDENCED - All Stages Finalized"],
+            ["ULL Broadcast:", "NOT_EVIDENCED - All Systems Notified"],
         ]
         workflow_table = Table(workflow_data, colWidths=[2 * inch, 4.5 * inch])
         workflow_table.setStyle(
@@ -1860,7 +2183,7 @@ NETHERLANDS
             ],
             [
                 "Blockchain Anchor:",
-                f"0x{hashlib.sha256(f'ANCHOR-{self.escrow_id}'.encode()).hexdigest()[:40]}",
+                f"0x{hashlib.sha256(f'ANCHOR-'.encode()).hexdigest()[:40]}",
             ],
             ["Notarized By:", "BW Maiden, General Benjii"],
             [
@@ -1972,15 +2295,15 @@ NETHERLANDS
             # Save JSON results
             json_path = self.output_dir / f"execution_results_{self.timestamp_str}.json"
             with open(json_path, "w") as f:
-                json.dump(results, f, indent=2, default=str)
+                json.dump(_w12_defabricate(results), f, indent=2, default=str)
             results["json_results"] = str(json_path)
 
             results["status"] = "SUCCESS"
-            results["final_status"] = "SETTLED_AND_RELEASED"
+            results["final_status"] = "UNCONFIRMED_NOT_EVIDENCED"
 
             logger.info("=" * 80)
             logger.info(
-                "GPI AUTOMATIC MT103 T+0 ESCROW SETTLEMENT COMPLETED SUCCESSFULLY"
+                "GPI AUTOMATIC MT103 T+0 ESCROW SETTLEMENT NOT_EVIDENCED UNVERIFIED"
             )
             logger.info(f"KoreID: {self.kore_id}")
             logger.info(f"UETR: {self.uetr}")

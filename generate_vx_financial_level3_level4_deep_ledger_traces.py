@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import os
 from datetime import datetime
@@ -31,7 +34,7 @@ def generate_level3_deep_ledger_trace():
                 "credit_amount": "0.00 USD",
                 "balance_before": "45,750,000.00 USD",
                 "balance_after": "75,750,000.00 USD",
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "double_entry_check": "PASSED",
             },
             {
@@ -42,7 +45,7 @@ def generate_level3_deep_ledger_trace():
                 "credit_amount": "30,000,000.00 USD",
                 "balance_before": "2,847,500,000.00 USD",
                 "balance_after": "2,817,500,000.00 USD",
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "double_entry_check": "PASSED",
             },
         ],
@@ -67,7 +70,7 @@ def generate_level3_deep_ledger_trace():
             "settlement_method": "Real-Time Gross Settlement (RTGS)",
             "clearing_house": "Federal Reserve Wire Network",
             "settlement_time": "T+0 (Immediate)",
-            "finality_confirmation": "IRREVOCABLE",
+            "finality_confirmation": "UNVERIFIED",
         },
     }
 
@@ -89,7 +92,7 @@ def generate_level4_deep_ledger_trace():
         "immutability_scoring": {
             "cryptographic_strength": "256-bit SHA-256",
             "hash_verification": "PASSED",
-            "merkle_root_validation": "CONFIRMED",
+            "merkle_root_validation": "UNCONFIRMED",
             "consensus_algorithm": "Proof of Authority (PoA)",
             "validator_signatures": "15/15 confirmed",
             "immutability_score": "99.99%",
@@ -98,19 +101,19 @@ def generate_level4_deep_ledger_trace():
         "cross_ledger_validation": {
             "chase_bank_ledger": {
                 "internal_ref": "CHASUS33-VX-30M-20250909",
-                "balance_confirmation": "VERIFIED",
-                "settlement_status": "FINAL",
-                "nostro_account_update": "COMPLETED",
+                "balance_confirmation": "UNVERIFIED",
+                "settlement_status": "NOT_EVIDENCED",
+                "nostro_account_update": "NOT_EVIDENCED",
             },
             "korenet_master_ledger": {
                 "vault_id": "VX-FINANCIAL-VAULT-001",
                 "balance_update": "SYNCHRONIZED",
                 "audit_log_entry": "VX-AUDIT-20250909-225700",
-                "compliance_flag": "CLEARED",
+                "compliance_flag": "UNVERIFIED",
             },
             "federal_reserve_ledger": {
                 "fedwire_reference": "FW20250909VX30M001",
-                "rtgs_confirmation": "SETTLED",
+                "rtgs_confirmation": "UNCONFIRMED",
                 "finality_timestamp": "2025-09-09T22:57:03Z",
             },
         },
@@ -157,8 +160,8 @@ def generate_comprehensive_analysis():
             "account": "000000656009993",
             "swift_code": "CHASUS33",
             "trace_completion": "100% - Both Level 3 and Level 4 completed",
-            "verification_status": "FULLY VERIFIED",
-            "compliance_status": "COMPLIANT",
+            "verification_status": "FULLY UNVERIFIED",
+            "compliance_status": "UNVERIFIED",
         },
         "technical_analysis": {
             "ledger_integrity": "INTACT - All entries verified",
@@ -168,7 +171,7 @@ def generate_comprehensive_analysis():
             "audit_trail_completeness": "100% - Full chain of custody",
         },
         "regulatory_compliance": {
-            "aml_compliance": "VERIFIED - Enhanced due diligence completed",
+            "aml_compliance": "UNVERIFIED - Enhanced due diligence completed",
             "kyc_verification": "CURRENT - Corporate records validated",
             "sanctions_screening": "CLEAR - No matches found",
             "regulatory_reporting": "FILED - All required reports submitted",
@@ -399,7 +402,7 @@ def create_pdf_report(kore_id, level3_trace, level4_trace, analysis):
             styles["Normal"],
         )
     )
-    story.append(Paragraph(f"Compliance Status: FULLY COMPLIANT", styles["Normal"]))
+    story.append(Paragraph(f"Compliance Status: FULLY UNVERIFIED", styles["Normal"]))
 
     doc.build(story)
     return filename
@@ -441,9 +444,9 @@ def main():
         "level3_deep_ledger_trace": level3_trace,
         "level4_deep_ledger_trace": level4_trace,
         "comprehensive_analysis": analysis,
-        "execution_status": "COMPLETED",
-        "verification_status": "FULLY VERIFIED",
-        "compliance_status": "COMPLIANT",
+        "execution_status": "NOT_EVIDENCED",
+        "verification_status": "FULLY UNVERIFIED",
+        "compliance_status": "UNVERIFIED",
     }
 
     json_filename = f"vx_financial_level3_level4_deep_ledger_traces_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -464,13 +467,13 @@ def main():
     print(f"Beneficiary: VX FINANCIAL LLC")
     print(f"Bank: JP Morgan Chase Bank")
     print(
-        f"Level 3 Analysis: Balance Verification & Double-Entry Validation - COMPLETED"
+        f"Level 3 Analysis: Balance Verification & Double-Entry Validation - NOT_EVIDENCED"
     )
     print(
-        f"Level 4 Analysis: Blockchain Anchoring & Immutability Verification - COMPLETED"
+        f"Level 4 Analysis: Blockchain Anchoring & Immutability Verification - NOT_EVIDENCED"
     )
     print(
-        f"Cross-Ledger Validation: Chase Bank, KoreNet, Federal Reserve - ALL VERIFIED"
+        f"Cross-Ledger Validation: Chase Bank, KoreNet, Federal Reserve - ALL UNVERIFIED"
     )
     print(f"Downstream Propagation: 4/4 monitoring points - FULLY PROPAGATED")
     print(f"Immutability Score: 99.99%")
