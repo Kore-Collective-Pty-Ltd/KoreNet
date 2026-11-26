@@ -77,6 +77,7 @@ bankAgent:
   serviceBusConnectionSecret: ""
   serviceBusConnectionSecretKey: "connection-string"
   serviceBusTopic: "rail-events"
+  serviceBusSubscription: ""
   universalSettlementUrl: "http://universal-settlement.korenet.svc.cluster.local"
   pairingManifestSecret: ""
   pairingManifestSecretKey: "pairing.json"
