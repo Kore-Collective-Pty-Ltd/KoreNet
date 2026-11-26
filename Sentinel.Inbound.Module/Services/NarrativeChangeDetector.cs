@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -46,7 +46,7 @@ public class NarrativeAnalysisResult
 public class NarrativeChangeDetector : INarrativeChangeDetector
 {
     private readonly ILogger<NarrativeChangeDetector> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
 
     private static readonly List<ContradictionPattern> ContradictionPatterns = new()
     {
@@ -88,7 +88,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
 
     public NarrativeChangeDetector(
         ILogger<NarrativeChangeDetector> logger,
-        SentinelInboundDbContext dbContext)
+        FabricDbContext dbContext)
     {
         _logger = logger;
         _dbContext = dbContext;
@@ -102,7 +102,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
 
         try
         {
-            var incident = await _dbContext.Incidents.FindAsync(narrative.IncidentId);
+            var incident = await _dbContext.SentinelInboundIncidents.FindAsync(narrative.IncidentId);
             if (incident == null)
             {
                 return new NarrativeAnalysisResult
@@ -131,7 +131,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
                 CapturedAtUtc = narrative.CapturedAtUtc
             };
 
-            _dbContext.Narratives.Add(narrativeEntity);
+            _dbContext.SentinelInboundNarratives.Add(narrativeEntity);
             await _dbContext.SaveChangesAsync();
 
             var analysisResult = await AnalyzeAgainstPreviousNarrativesAsync(narrativeEntity);
@@ -171,7 +171,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
             CapturedAtUtc = DateTime.UtcNow
         };
 
-        var incident = await _dbContext.Incidents.FindAsync(incidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
         if (incident != null)
         {
             narrative.KoreId = incident.KoreId;
@@ -183,7 +183,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
 
     public async Task<List<SentinelNarrativeChangeEntity>> GetNarrativeChangesAsync(long incidentId)
     {
-        return await _dbContext.NarrativeChanges
+        return await _dbContext.SentinelNarrativeChanges
             .Where(nc => nc.IncidentId == incidentId)
             .OrderByDescending(nc => nc.DetectedAtUtc)
             .ToListAsync();
@@ -191,7 +191,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
 
     public async Task<int> GetContradictionCountAsync(long incidentId)
     {
-        return await _dbContext.NarrativeChanges
+        return await _dbContext.SentinelNarrativeChanges
             .Where(nc => nc.IncidentId == incidentId &&
                         (nc.ChangeType == NarrativeChangeType.Contradiction ||
                          nc.ChangeType == NarrativeChangeType.DenialAfterAcknowledge))
@@ -211,7 +211,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
     private async Task<NarrativeAnalysisResult> AnalyzeAgainstPreviousNarrativesAsync(
         SentinelInboundNarrativeEntity currentNarrative)
     {
-        var previousNarratives = await _dbContext.Narratives
+        var previousNarratives = await _dbContext.SentinelInboundNarratives
             .Where(n => n.IncidentId == currentNarrative.IncidentId && n.Id != currentNarrative.Id)
             .OrderByDescending(n => n.CapturedAtUtc)
             .Take(10)
@@ -253,7 +253,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
                     DetectedAtUtc = DateTime.UtcNow
                 };
 
-                _dbContext.NarrativeChanges.Add(changeEntity);
+                _dbContext.SentinelNarrativeChanges.Add(changeEntity);
 
                 _logger.LogWarning(
                     "NARRATIVE CHANGE DETECTED: IncidentId={IncidentId}, Type={ChangeType}, " +

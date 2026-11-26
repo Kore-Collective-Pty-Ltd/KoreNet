@@ -38,7 +38,7 @@ public sealed class DigitalTwin
     private readonly TwinSnapshot _snapshot;
     private readonly decimal _floor;
 
-    /// <param name="floor">positions below this are breaches (default 0).</param>
+    /// <param name="floor">minimum acceptable position; balances at or below it are breaches (default 0).</param>
     public DigitalTwin(TwinSnapshot snapshot, decimal floor = 0m)
     {
         // Defensive copy — the twin must never alias authoritative state.
@@ -86,7 +86,7 @@ public sealed class DigitalTwin
         }
 
         foreach (var (id, balance) in positions)
-            if (balance < _floor)
+            if (balance <= _floor)
                 breaches.Add($"{id} breaches floor {_floor}: {balance}");
 
         return new TwinProjection(scenario.Name, positions, deltas, breaches, IsAuthoritative: false);

@@ -67,12 +67,12 @@ class CanadaBankNode:
     vault_balance_cad: float = 1_000_000_000.0  # $1B CAD per bank
     ncd_amount_usd: float = 100_000_000.0  # $100M USD NCD
     surety_bond_usd: float = 50_000_000.0  # $50M USD surety bond
-    status: str = "LIVE"
-    lynx_connected: bool = True
-    payments_canada_connected: bool = True
-    osfi_compliant: bool = True
-    fintrac_registered: bool = True
-    cdic_insured: bool = True
+    status: str = "UNVERIFIED"
+    lynx_connected: bool = False
+    payments_canada_connected: bool = False
+    osfi_compliant: bool = False
+    fintrac_registered: bool = False
+    cdic_insured: bool = False
     onboarded_at: str = field(default_factory=_utcnow)
 
     def to_dict(self) -> Dict[str, Any]:

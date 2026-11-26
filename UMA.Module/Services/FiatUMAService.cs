@@ -1,3 +1,4 @@
+using Common.Fabric.SettlementTruth;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -348,12 +349,44 @@ public class FiatUMAService : IFiatUMAService
             input.Currency
         }, LogLevel.Information);
 
+        // TRUTH CONTROL: payment-identity dedupe — the same payment can
+        // never execute twice across retries, concurrent callers, delayed
+        // callbacks or failover. The instruction hash binds sender, receiver,
+        // amount, currency, source vault and reference; ambiguous outcomes
+        // are marked indeterminate and block resubmission until resolved.
+        var fiatExecutionId = $"UMA-FIAT-{Guid.NewGuid():N}";
+        var dedupePaymentId = input.PaymentRequestId;
+        var fiatHash = UmaTruthGuards.InstructionHash(
+            $"uma-fiat|{input.SenderUma}|{input.ReceiverUma}|{input.Amount}|{input.Currency}|" +
+            $"{input.SourceVaultId ?? DEFAULT_SOURCE_VAULT}|{input.Reference ?? string.Empty}|{input.FlashSettle}");
+        var fiatGate = await UmaTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(dedupePaymentId, fiatHash), fiatExecutionId, "UMA-MODULE", ct);
+        if (!fiatGate.Granted)
+        {
+            _logger.LogWarning(
+                "Fiat payment execution blocked for {PaymentRequestId} by duplicate-execution guard: {Code} — {Detail}",
+                input.PaymentRequestId, fiatGate.Code, fiatGate.Detail);
+            return new ExecuteFiatPaymentResult(
+                Success: false,
+                PaymentId: null,
+                KoreId: null,
+                Uetr: null,
+                TransferId: null,
+                Amount: 0,
+                Currency: null,
+                Status: "FAILED",
+                SettledAt: null,
+                ErrorMessage: $"Duplicate execution blocked: {fiatGate.Code}"
+            );
+        }
+
         try
         {
             // Resolve receiver's bank account
             var resolveResult = await ResolveFiatAddressAsync(input.ReceiverUma, ct);
             if (!resolveResult.Success || resolveResult.BankAccount == null)
             {
+                await UmaTruthGuards.DuplicateExecutions.MarkCompletedAsync(fiatExecutionId, "RESOLVE-FAILED", ct);
                 return new ExecuteFiatPaymentResult(
                     Success: false,
                     PaymentId: null,
@@ -411,6 +444,7 @@ public class FiatUMAService : IFiatUMAService
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Fiat payment execution failed: {Response}", responseContent);
+                await UmaTruthGuards.DuplicateExecutions.MarkCompletedAsync(fiatExecutionId, paymentId, ct);
                 return new ExecuteFiatPaymentResult(
                     Success: false,
                     PaymentId: paymentId,
@@ -429,6 +463,22 @@ public class FiatUMAService : IFiatUMAService
             var transferId = transferResult.TryGetProperty("transferId", out var tid) ? tid.GetString() : koreId;
             var status = transferResult.TryGetProperty("status", out var st) ? st.GetString() : "initiated";
 
+            // TRUTH CONTROL: orchestrator API acceptance is TransportAck
+            // evidence only; a rail-reported completed status is
+            // RailSettlement evidence — rail finality, NOT beneficiary
+            // credit or end-to-end completion.
+            await UmaTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, paymentId, input.Amount, input.Currency,
+                "KORE-ORCHESTRATOR:VAULT-TO-ACCOUNT", transferId ?? paymentId,
+                fiatExecutionId, uetr, ct);
+            if (string.Equals(status, "completed", StringComparison.OrdinalIgnoreCase))
+            {
+                await UmaTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.RailSettlement, paymentId, input.Amount, input.Currency,
+                    "KORE-ORCHESTRATOR:VAULT-TO-ACCOUNT", transferId ?? paymentId,
+                    fiatExecutionId, uetr, ct);
+            }
+
             await _auditTrail.LogAsync("FiatUMA.PaymentExecuted", new
             {
                 PaymentId = paymentId,
@@ -441,6 +491,31 @@ public class FiatUMAService : IFiatUMAService
                 BeneficiaryAccount = resolveResult.BankAccount.AccountNumber
             });
 
+            // TRUTH CONTROL: reporting a terminal payment status requires a
+            // durable internal-outcome decision record. Absent, conflicting
+            // or ambiguous authority fails closed — the response reports a
+            // non-terminal status and no settled timestamp.
+            var reportedTerminal = string.Equals(status, "completed", StringComparison.OrdinalIgnoreCase);
+            if (reportedTerminal)
+            {
+                var verdict = await UmaTruthGuards.AuthorizeTerminalStatusAsync(
+                    paymentId, "COMPLETED", transferId ?? paymentId, "KORE-ORCHESTRATOR:STATUS-REPORT", ct);
+                if (!verdict.Allowed)
+                {
+                    _logger.LogWarning(
+                        "Terminal status denied for {PaymentId} by settlement-truth guard: {Code} — {Reason}",
+                        paymentId, verdict.Code, verdict.Detail);
+                    reportedTerminal = false;
+                }
+            }
+
+            var reportedStatus = reportedTerminal
+                ? status?.ToUpperInvariant() ?? "COMPLETED"
+                : "PROCESSING";
+            var reportedSettledAt = reportedTerminal ? DateTime.UtcNow : (DateTime?)null;
+
+            await UmaTruthGuards.DuplicateExecutions.MarkCompletedAsync(fiatExecutionId, transferId ?? paymentId, ct);
+
             return new ExecuteFiatPaymentResult(
                 Success: true,
                 PaymentId: paymentId,
@@ -449,14 +524,15 @@ public class FiatUMAService : IFiatUMAService
                 TransferId: transferId,
                 Amount: input.Amount,
                 Currency: input.Currency,
-                Status: status?.ToUpperInvariant() ?? "INITIATED",
-                SettledAt: status == "completed" ? DateTime.UtcNow : null,
+                Status: reportedStatus,
+                SettledAt: reportedSettledAt,
                 ErrorMessage: null
             );
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing fiat payment");
+            await UmaTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(fiatExecutionId, CancellationToken.None);
             return new ExecuteFiatPaymentResult(
                 Success: false,
                 PaymentId: null,

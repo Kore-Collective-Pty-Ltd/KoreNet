@@ -15,6 +15,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-skills
   namespace: korenet-copilot
   labels:
@@ -22,7 +25,7 @@ metadata:
     app.kubernetes.io/name: mcp-skills
     app.kubernetes.io/part-of: korenet-mcp-fleet
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-skills
@@ -112,6 +115,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-testing
   namespace: korenet-copilot
   labels:
@@ -119,7 +125,7 @@ metadata:
     app.kubernetes.io/name: mcp-testing
     app.kubernetes.io/part-of: korenet-mcp-fleet
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-testing
@@ -294,3 +300,30 @@ spec:
                 name: mcp-testing
                 port:
                   number: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-skills-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-skills
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-testing-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-testing

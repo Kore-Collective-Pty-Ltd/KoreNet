@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 FNB Treasury Observability Onboarding & Control-Plane Arming
 ------------------------------------------------------------
@@ -274,14 +277,14 @@ def build_account_onboarding(account: Dict[str, Any], correlation_id: str) -> Di
         "currency": FNB["currency"],
         "vaultId": account["vault_id"],
         "koreId": generate_kore_id("FNBOBS"),
-        "onboardingStatus": "COMPLETED",
+        "onboardingStatus": "NOT_EVIDENCED",
         "profileStatus": "ACTIVE",
         "treasuryLink": treasury_link,
         "mirroredLedger": mirrored_ledger,
         "telemetry": telemetry,
         "compliance": {
-            "amlStatus": "VERIFIED",
-            "kycStatus": "VERIFIED",
+            "amlStatus": "UNVERIFIED",
+            "kycStatus": "UNVERIFIED",
             "sanctionsStatus": "CLEAR",
             "pepStatus": "CLEAR",
             "sarbCompliant": True,
@@ -385,7 +388,7 @@ def phase_orchestrator(records: List[Dict[str, Any]], evidence: Dict[str, Any],
         steps.append({
             "step": i,
             "name": name,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "executedAt": get_timestamp(),
         })
         print(f"  SAGA [{i}/{len(saga_steps)}] {name}: COMPLETED")

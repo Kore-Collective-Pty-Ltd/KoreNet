@@ -32,9 +32,11 @@ The generator refuses missing publication inputs and existing output directories
 1. Build and validate the full executor image with the modified Dockerfile. The reviewed ZIP must be present in the build context; `.dockerignore` allows only this release. Commit/publish it with the candidate source using the normal reviewed process. The legacy `Dockerfile.overlay` does **not** package these assets; do not deploy an overlay and expect these handlers to work.
 2. Use the approved rollout mechanism to deploy the executor candidate. No existing gate, approval algorithm, PNR preflight or kill-switch behavior has been changed. Verify the two runbooks in the **live** registry before invoking either.
 3. Confirm the executor's Workload Identity can authenticate to `https://api.korenet.cloud/api/tenants` using `api://korenet-production/.default`. A locally available credential does not prove production API acceptance. The API remains responsible for JWT signature/issuer/audience and permission checks.
-4. Have the storage owner select an existing approved account, disable account-level anonymous blob access, and confirm the private `matilda-onboarding` container. Give the executor identity only the required container-scoped blob access through the existing IAM process. These handlers never create roles, containers or storage accounts.
+4. Have the storage owner select an existing approved account, disable account-level anonymous blob access, and confirm the private `matilda-onboarding` container. Give the executor identity only the required container-scoped blob access through the existing IAM process. *(mandatory: least-privilege grant by the resource owner — an agent may not widen its own access; role: storage owner/IAM admin; resume automation: none.)* These handlers never create roles, containers or storage accounts.
 5. Bind `MATILDA_WELCOME_STORAGE_ACCOUNT` to that account in a reviewed executor deployment change. The signed payload account must match this setting. Neither connection strings, storage keys nor SAS tokens are accepted as payloads.
-6. Arrange recipient access separately through the authorised identity/document-delivery process. A successful upload is not evidence that Melanie can download it.
+6. Arrange recipient access separately through the authorised identity/document-delivery process. *(mandatory: recipient access is a separate authorised
+   process outside this runbook's scope; role: identity/document-delivery owner;
+   resume automation: out of scope.)* A successful upload is not evidence that Melanie can download it.
 
 The handler uses `DefaultAzureCredential`; keys are never loaded into the pack. The Blob SDK runtime dependency is pinned to the tested `azure-storage-blob==12.30.1`.
 

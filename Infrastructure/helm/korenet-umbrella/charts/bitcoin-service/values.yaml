@@ -108,7 +108,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -373,7 +373,7 @@ networkPolicy:
     - protocol: TCP
       port: 8332
     - protocol: TCP
-      port: 5432
+      port: 1433
     - protocol: TCP
       port: 443
     - protocol: TCP
@@ -723,41 +723,15 @@ enterpriseFeatures:
     crossLevelIntegration: true
     crossLevelSecurity: true
     crossLevelCompliance: true
-postgresql:
-  # In-cluster PostgreSQL disabled - using Azure PostgreSQL Flexible Server
-  # Host: korenetprog.postgres.database.azure.com
-  enabled: false
-  primary:
-    resources:
-      limits:
-        cpu: 4000m
-        memory: 8Gi
-      requests:
-        cpu: 2000m
-        memory: 4Gi
-    persistence:
-      enabled: true
-      size: 100Gi
-      storageClass: managed-premium
-  metrics:
-    enabled: true
-    serviceMonitor:
-      enabled: true
-  networkPolicy:
-    enabled: true
-    allowExternal: false
-    ingressRules:
-    - from:
-      - podSelector:
-          matchLabels:
-            app.kubernetes.io/name: bitcoin-service
+# In-cluster PostgreSQL removed - using Azure SQL
+# Host: korenet-sql-san-prod.database.windows.net (KoreNetProd)
 externalDatabase:
-  host: korenetprog.postgres.database.azure.com
-  port: 5432
-  database: korenet
-  username: bryanadmin
+  host: korenet-sql-san-prod.database.windows.net
+  port: 1433
+  database: KoreNetProd
+  username: korenet_admin
   existingSecret: korenet-secrets
-  existingSecretPasswordKey: postgres-password
+  existingSecretPasswordKey: database-connection-string
 rbac:
   create: true
   rules:
@@ -806,13 +780,13 @@ rbac:
     - list
     - watch
 initContainers:
-- name: wait-for-postgres
+- name: wait-for-sql
   image: busybox:1.36
   command:
   - sh
   - -c
-  - "until nc -z -v -w30 korenetprog.postgres.database.azure.com 5432\ndo\n  echo \"Waiting for PostgreSQL database\
-    \ connection...\"\n  sleep 5\ndone\necho \"PostgreSQL is ready!\"\n"
+  - "until nc -z -v -w30 korenet-sql-san-prod.database.windows.net 1433\ndo\n  echo \"Waiting for Azure SQL database\
+    \ connection...\"\n  sleep 5\ndone\necho \"Azure SQL is ready!\"\n"
   resources:
     limits:
       cpu: 500m

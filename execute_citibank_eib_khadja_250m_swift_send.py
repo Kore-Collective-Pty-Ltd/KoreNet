@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Citibank to EIB Khadja 250M USD MT103 SWIFT Send
 -------------------------------------------------
@@ -623,7 +626,7 @@ class CitibankEIBKhadja250MSwiftSender:
                 "status": "released",
                 "blockchain_anchor_hash": blockchain_anchor,
                 "visibility": "visible",
-                "spendable": True,
+                "spendable": False,
                 "lick_type": "SOVEREIGN",
             }
 

@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-20T14:48:21.875Z",
+  "dryRun": true,
+  "destination": {
+    "address": "0xBd74d25BB7ABE7C958c6be0A85efa0E3bC05b76A",
+    "note": "Cyrus Technology beneficiary Safe (SafeProxy, Etherscan-verified)",
+    "code": "CONTRACT (344b — Safe proxy expected)"
+  },
+  "chainHead": 26457001,
+  "legs": [
+    {
+      "leg": "ZAR-4000000-EQUIV",
+      "counterpartRunbook": "RB-GAB-CYRUS-ZAR-4000000-001",
+      "gabInstructionId": "GFS-09406eac-0e50-4397-9832-ce6efb8a6f76",
+      "amountUnits": "229758017133",
+      "zarEquivalent": "4000000.00 ZAR @ 17.409621",
+      "amountFormatted": "229758.017133",
+      "calldata": "0xa9059cbb000000000000000000000000bd74d25bb7abe7c958c6be0a85efa0e3bc05b76a000000000000000000000000000000000000000000000000000000357ea51e6d"
+    },
+    {
+      "leg": "USD-9500000-EQUIV",
+      "counterpartRunbook": "RB-GAB-CYRUS-USD-9500000-001",
+      "gabInstructionId": "GFS-13a9df67-3bd4-4387-8950-e90901ef2182",
+      "amountUnits": "9500000000000",
+      "zarEquivalent": "9,500,000 USD (1:1 KUSDv2)",
+      "amountFormatted": "9500000.0",
+      "calldata": "0xa9059cbb000000000000000000000000bd74d25bb7abe7c958c6be0a85efa0e3bc05b76a000000000000000000000000000000000000000000000000000008a3e4201800"
+    }
+  ],
+  "multisig": {
+    "address": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "owners": [
+      "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+    ],
+    "required": 2,
+    "transactionCount": 10
+  },
+  "balances": {
+    "multisigKusdv2Before": "9949764641.982867",
+    "destKusdv2Before": "0.0"
+  }
+}

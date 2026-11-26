@@ -162,11 +162,13 @@ public class CardProcessorService : ICardProcessorService
 
         var settlementId = _koreIdService.GenerateSettlementKoreId();
         transaction.SettlementId = settlementId;
-        transaction.SettlementStatus = "SETTLED";
-        transaction.SettledAt = DateTime.UtcNow;
+        // No card-network/processor settlement evidence is collected here —
+        // record the instruction as pending, not settled.
+        transaction.SettlementStatus = "PENDING";
+        transaction.SettledAt = null;
         await _dbContext.SaveChangesAsync();
 
-        return new SettlementResult(true, settlementId, (decimal)transaction.Amount, DateTime.UtcNow, null);
+        return new SettlementResult(true, settlementId, (decimal)transaction.Amount, null, null);
     }
 
     public async Task<SettlementBatchResult> SettleBatchAsync(IEnumerable<string> transactionIds)
@@ -177,8 +179,8 @@ public class CardProcessorService : ICardProcessorService
         foreach (var t in transactions)
         {
             t.SettlementId = batchId;
-            t.SettlementStatus = "SETTLED";
-            t.SettledAt = DateTime.UtcNow;
+            t.SettlementStatus = "PENDING";
+            t.SettledAt = null;
         }
         await _dbContext.SaveChangesAsync();
 
