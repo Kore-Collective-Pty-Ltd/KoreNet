@@ -19,7 +19,7 @@ namespace KoreNet.API.Controllers
     /// to ensure backward compatibility and support multiple API path conventions.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class ApiCompatibilityController : ControllerBase
         {
             private readonly ILogger<ApiCompatibilityController> _logger;
@@ -242,6 +242,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
+    [AllowAnonymous]
     public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// Metrics.
@@ -252,6 +253,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("api/compatibility/metrics")]
+    [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "ApiCompatibility", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
     /// <summary>
     /// Lick Authenticate.
