@@ -4,7 +4,7 @@ namespace KoreCardOrchestrator.Module.Data;
 
 /// <summary>
 /// EF Core DbContext for KoreCardOrchestrator module
-/// Provides persistent storage for cards and transactions using Azure PostgreSQL
+/// Provides persistent storage for cards and transactions using Azure SQL
 /// </summary>
 public class CardOrchestratorDbContext : DbContext
 {
