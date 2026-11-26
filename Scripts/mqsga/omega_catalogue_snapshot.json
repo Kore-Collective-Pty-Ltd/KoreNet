@@ -1,0 +1,909 @@
+[
+ {
+  "id": "OMEGA-01",
+  "name": "OmegaTranscendental",
+  "tier": "Omega20",
+  "scope": "Advanced symbolic reasoning, explainable intelligence, knowledge synthesis, strategic decision support",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-02",
+  "name": "OmegaCelestial",
+  "tier": "Omega20",
+  "scope": "Global infrastructure coordination, multi-region observability, jurisdictional mapping, strategic resilience",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-03",
+  "name": "OmegaUltra",
+  "tier": "Omega20",
+  "scope": "Hyper-scale optimisation and resilience — measured performance and dependency-aware scheduling",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-04",
+  "name": "OmegaPrime",
+  "tier": "Omega20",
+  "scope": "Sovereign meta-orchestration — mode-gated operational intelligence",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-05",
+  "name": "Omega777",
+  "tier": "Omega20",
+  "scope": "Multidimensional financial orchestration — unified orchestration planning",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-06",
+  "name": "OmegaUnification",
+  "tier": "Omega20",
+  "scope": "Identity and namespace unification — alias and conflict resolution",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-07",
+  "name": "OmegaConvergence",
+  "tier": "Omega20",
+  "scope": "Cross-system state convergence — desired vs actual reconciliation",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-08",
+  "name": "OmegaGenesis",
+  "tier": "Omega20",
+  "scope": "Initialization and activation — genesis readiness and ordered activation",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-09",
+  "name": "OmegaContinuum",
+  "tier": "Omega20",
+  "scope": "Temporal integrity — monotonic sequencing and drift detection",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-10",
+  "name": "OmegaNexus",
+  "tier": "Omega20",
+  "scope": "Connectivity and interoperability — dependency graph integrity",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-11",
+  "name": "OmegaSingularity",
+  "tier": "Omega20",
+  "scope": "Unified operational state — worst-case projection across all capabilities",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-12",
+  "name": "OmegaResonance",
+  "tier": "Omega20",
+  "scope": "Harmonic consistency — shared contracts bound to one version",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-13",
+  "name": "OmegaOmniscience",
+  "tier": "Omega20",
+  "scope": "Observability and intelligence — probe coverage across the estate",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-14",
+  "name": "OmegaSymmetry",
+  "tier": "Omega20",
+  "scope": "Financial accounting integrity — double-entry invariant verification",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-15",
+  "name": "OmegaEternity",
+  "tier": "Omega20",
+  "scope": "Long-term continuity — retention posture and recovery horizon verification",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-16",
+  "name": "OmegaEquilibrium",
+  "tier": "Omega20",
+  "scope": "Financial stability — reconciliation-break posture and stability index",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-17",
+  "name": "OmegaSynthesis",
+  "tier": "Omega20",
+  "scope": "Knowledge and intelligence — inverted index over capability metadata",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-18",
+  "name": "OmegaAutogenesis",
+  "tier": "Omega20",
+  "scope": "Controlled autonomous engineering — bounded remediation proposal generation",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGAAUTONOMY",
+  "name": "OmegaAutonomy",
+  "tier": "Omega20",
+  "scope": "Bounded autonomous operation under delegated authority — never uncontrolled execution",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   ".github/agents/autonomous-operator.agent.md",
+   "KoreOps.PNR.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGAINTELLIGENCE",
+  "name": "OmegaIntelligence",
+  "tier": "Omega20",
+  "scope": "Operational and symbolic intelligence across the estate",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "AfricanAI.Engine",
+   "ALIE.Module",
+   "KoreAI.Integration.Module",
+   "symbolic"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGATRUST",
+  "name": "OmegaTrust",
+  "tier": "Omega20",
+  "scope": "Sovereign trust fabric — identity, signature and attestation primitives",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "LICK.Module",
+   "LICKSovereign.Module",
+   "KoreNet.Tools.LickSigner"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGASECURITY",
+  "name": "OmegaSecurity",
+  "tier": "Omega20",
+  "scope": "Security enforcement — RBAC/ABAC, policy authorization, least privilege",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreGuard.Module",
+   "KoreAegis.Module",
+   "KoreSafe.Module",
+   "KoreQuantum.Security",
+   "KoreNet.TransactionGate"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGAGOVERNANCE",
+  "name": "OmegaGovernance",
+  "tier": "Omega20",
+  "scope": "Governance, approvals, delegation and institutional mandates",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.Governance",
+   "KoreNet.GovernanceDashboard",
+   "KoreApprovals.Module",
+   "governance"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGALEDGER",
+  "name": "OmegaLedger",
+  "tier": "Omega20",
+  "scope": "Authoritative ledger integrity — double-entry invariants, common ledger, audit trail",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreLedger.Module",
+   "KoreNet.Ledger.Core",
+   "Fabric.LedgerApi",
+   "ULL.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGASETTLEMENT",
+  "name": "OmegaSettlement",
+  "tier": "Omega20",
+  "scope": "Settlement orchestration and verification — evidence-dependent finality",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreSettlement.Module",
+   "SettlementClearing.Module",
+   "AtomicSettlement.Module",
+   "PaymentFinality.Module",
+   "KoreIdBankSettlement.Module"
+  ],
+  "deps": [
+   "OMEGALEDGER",
+   "OMEGA-20"
+  ]
+ },
+ {
+  "id": "OMEGALIQUIDITY",
+  "name": "OmegaLiquidity",
+  "tier": "Omega20",
+  "scope": "Liquidity visibility, nostro positions and rebalancing intelligence",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "ULL.Module",
+   "ExchangeLiquidity.Module",
+   "LiquidityCard.Module",
+   "NostroManagement.Module",
+   "MoneySupply.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGAORCHESTRATION",
+  "name": "OmegaOrchestration",
+  "tier": "Omega20",
+  "scope": "Universal orchestration across services, workflows and agents",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreOrchestrator.Module",
+   "KoreOrch.Module",
+   "KoreChain.Orchestration.Module",
+   "orchestration",
+   "orchestration-service"
+  ],
+  "deps": [
+   "OMEGA-05"
+  ]
+ },
+ {
+  "id": "OMEGAASSURANCE",
+  "name": "OmegaAssurance",
+  "tier": "Omega20",
+  "scope": "Operational assurance — evidence-backed readiness, never health-by-assertion",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Mqsga",
+   "Validation.Module",
+   "Verify.Service",
+   "Quest.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-19",
+  "name": "OmegaFull",
+  "tier": "Omega20",
+  "scope": "Universal completeness verification — evidence-backed requirement evaluation",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-20",
+  "name": "OmegaFinal",
+  "tier": "Omega20",
+  "scope": "Verified completion and finality — per-dimension evidence evaluation",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-21",
+  "name": "OmegaFabric",
+  "tier": "Omega30",
+  "scope": "Universal service, event, data and integration fabric",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "Fabric.Data",
+   "Fabric.Host",
+   "Fabric.LedgerApi",
+   "KoreMesh.Module",
+   "Common.Fabric"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-22",
+  "name": "OmegaEdge",
+  "tier": "Omega30",
+  "scope": "Edge infrastructure, distributed workloads and institutional connectivity",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   ".github/agents/csob-sk-edge.agent.md",
+   "k8s-deploy"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-23",
+  "name": "OmegaGateway",
+  "tier": "Omega30",
+  "scope": "Universal gateway, protocol and rail management",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "SwiftGateway.Module",
+   "KoreCardGateway.Module",
+   "EternalGateway.Module",
+   "RegulatoryGateway.Module",
+   "Rails.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-24",
+  "name": "OmegaWallet",
+  "tier": "Omega30",
+  "scope": "Personal, institutional, treasury, custody and MasterWallet administration",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreVault.Module",
+   "KoreVault.Master",
+   "KoreVaultDAO.Module",
+   "UnifiedAccountView.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-25",
+  "name": "OmegaPipeline",
+  "tier": "Omega30",
+  "scope": "Global Pipelines and Genesis Pipelines management",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "pipelines",
+   "Genesis.Reconcile.Service",
+   "GenesisBlock07.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-26",
+  "name": "OmegaSentinel",
+  "tier": "Omega30",
+  "scope": "Universal monitoring, protection and response — Sentinel master ecosystem",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "Sentinel.Module",
+   "Sentinel.Core",
+   "Sentinel.Escalation.Module",
+   "SentinelLiveMonitor.Module",
+   "KoreSentinel.Module",
+   "SentinelWebApi"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-27",
+  "name": "OmegaWorkflow",
+  "tier": "Omega30",
+  "scope": "Universal Workflow Fabric and Marketplace — durable executable workflows",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "runbooks",
+   "KoreOps.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-28",
+  "name": "OmegaIdentity",
+  "tier": "Omega30",
+  "scope": "Entra federation, KoreID, Sovereign Passport and granular access",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreID.Module",
+   "KorePassport.Module",
+   "KoreNet.Auth",
+   "koreid-portal"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-29",
+  "name": "OmegaBusiness",
+  "tier": "Omega30",
+  "scope": "ERP, CRM, Business Suite, Service Desk and enterprise operations",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreCRM.Module",
+   "UBI.Module",
+   "Healthcare.Module",
+   "AFRA.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-30",
+  "name": "OmegaCertification",
+  "tier": "Omega30",
+  "scope": "Academy, competency, entitlement and production certification",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "certification",
+   "KoreNation.Genesis"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-31",
+  "name": "OmegaTruth",
+  "tier": "Omega40",
+  "scope": "Ledger-Truth Mesh and authoritative evidence provenance",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/TruthMesh",
+   "KoreVeritas.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-32",
+  "name": "OmegaRipples",
+  "tier": "Omega40",
+  "scope": "Durable event propagation — publication, routing, acknowledgment, dead-letter",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "AzureEventGrid.Integration.Module",
+   "SignalR.Integration.Module",
+   "Common.Fabric"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-33",
+  "name": "OmegaHarmonics",
+  "tier": "Omega40",
+  "scope": "Cross-system consistency and reconciliation intelligence",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Harmonic"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-34",
+  "name": "OmegaMerge",
+  "tier": "Omega40",
+  "scope": "Ledger Merge Sync and controlled convergence",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreReconcile.Module",
+   "KoreReconcile.Core",
+   "KoreReconcile.Services",
+   "KoreNet.Data.Reconciler"
+  ],
+  "deps": [
+   "OMEGALEDGER"
+  ]
+ },
+ {
+  "id": "OMEGA-35",
+  "name": "OmegaBankFactory",
+  "tier": "Omega40",
+  "scope": "Autonomous Bank Integration Factory under institutional authorization",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "BankOnboarding.Module",
+   "UniversalOnboarding.Module",
+   "GBCC.PerBankAutomation.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-36",
+  "name": "OmegaNodes",
+  "tier": "Omega40",
+  "scope": "RTNs, agent nodes, observer nodes, edge nodes and Supernodes",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "NodeManagement.Module",
+   "Rtn.Module",
+   "KoreChain.Validators",
+   "SatelliteMesh.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-37",
+  "name": "OmegaControl",
+  "tier": "Omega40",
+  "scope": "Master, Universal, Institutional and Edge Control Planes",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "ToggleManagement.Module",
+   "GeneralBenjii.CommandCenter.Module",
+   "AdminPortal",
+   "portals"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-38",
+  "name": "OmegaConfig",
+  "tier": "Omega40",
+  "scope": "Settings, ConfigMaps, toggles and Desired State Manifests",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.Config",
+   "ToggleManagement.Module",
+   "fabric-config",
+   "manifests"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-39",
+  "name": "OmegaDeploy",
+  "tier": "Omega40",
+  "scope": "Releases, deployment management, recovery and rollback",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "deploy",
+   "k8s",
+   "k8s-deploy",
+   "release",
+   "Infrastructure",
+   "KORS.GoLive.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-40",
+  "name": "OmegaStress",
+  "tier": "Omega40",
+  "scope": "Ecosystem Stress Test Lab, resilience engineering and release validation",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KorePerformance.Benchmarking",
+   "KorePerformance.Monitoring",
+   ".github/agents/ananzi.agent.md"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-41",
+  "name": "OmegaDigitalTwin",
+  "tier": "Omega50",
+  "scope": "Ecosystem topology, simulation and operational modelling",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Twins",
+   "KoreNet.Topology"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-42",
+  "name": "OmegaCausality",
+  "tier": "Omega50",
+  "scope": "Explainable root-cause and dependency analysis",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Cascades",
+   "PaymentDiagnostics.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-43",
+  "name": "OmegaPredict",
+  "tier": "Omega50",
+  "scope": "Forecasting, predictive operations and early-warning intelligence",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   ".github/agents/the-oracle.agent.md",
+   ".github/agents/livinci.agent.md",
+   ".github/agents/livinci-codex.agent.md"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-44",
+  "name": "OmegaFinality",
+  "tier": "Omega50",
+  "scope": "Evidence-dependent financial and operational finality",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "PaymentFinality.Module",
+   "Sentinel.LedgerFinality"
+  ],
+  "deps": [
+   "OMEGASETTLEMENT"
+  ]
+ },
+ {
+  "id": "OMEGA-45",
+  "name": "OmegaRecovery",
+  "tier": "Omega50",
+  "scope": "Controlled repair, resilience, rollback and recovery",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "Sentinel.ForceClear.Engine",
+   "Sentinel.ForceClear.Service",
+   "runbooks",
+   "remediation"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-46",
+  "name": "OmegaCommerce",
+  "tier": "Omega50",
+  "scope": "Product, service, API, integration and workflow marketplaces",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreExchange.Module",
+   "KoreDex.Module",
+   "TokenLaunch.Module",
+   "registries"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-47",
+  "name": "OmegaAcademy",
+  "tier": "Omega50",
+  "scope": "Enterprise training, practical labs, skills and certification",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "PersonaTraining"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-48",
+  "name": "OmegaAudit",
+  "tier": "Omega50",
+  "scope": "Continuous audit, lineage, evidence and MQSGA integration",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/Mqsga",
+   "KoreAudit.Module",
+   "InspectorGadget.Module",
+   "audit_packs"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-49",
+  "name": "OmegaSynchrony",
+  "tier": "Omega50",
+  "scope": "CRM, Service Desk, Operations and cross-domain state coordination",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreMesh.Module",
+   "MSTeamsNotification.Module",
+   "Teams.Integration.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-50",
+  "name": "OmegaEvolution",
+  "tier": "Omega50",
+  "scope": "Controlled capability discovery, upgrade and continuous engineering",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A01",
+  "name": "OmegaCelestial",
+  "tier": "Advanced",
+  "scope": "§4 advanced: global infrastructure coordination, jurisdictional mapping, capacity analysis",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A02",
+  "name": "OmegaTranscendental",
+  "tier": "Advanced",
+  "scope": "§4 advanced: symbolic reasoning, knowledge synthesis, cross-domain optimization",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A03",
+  "name": "OmegaAbsolute",
+  "tier": "Advanced",
+  "scope": "§4: comprehensive policy consistency and invariant enforcement — bounded, never unlimited authority",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.Governance",
+   "policy"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A04",
+  "name": "OmegaOmniVision",
+  "tier": "Advanced",
+  "scope": "§4: unified permission-aware visibility across the ecosystem",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "OmniView",
+   "OmniView.Module",
+   "KoreNet.SAPaymentVisibility.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A05",
+  "name": "OmegaResonance",
+  "tier": "Advanced",
+  "scope": "§4: cross-domain signal correlation and propagation integrity",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A06",
+  "name": "OmegaHorizon",
+  "tier": "Advanced",
+  "scope": "§4: strategic forecasting, emerging risks, capacity planning, future capability discovery",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreOracle.Module",
+   "AzureAIFoundry.Module",
+   ".github/agents/the-oracle.agent.md"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A07",
+  "name": "OmegaSingularity",
+  "tier": "Advanced",
+  "scope": "§4: unified intelligence coordination — explainable, bounded autonomy",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A08",
+  "name": "OmegaSovereign",
+  "tier": "Advanced",
+  "scope": "§4: institutional jurisdiction, delegated authority, sovereign constraints, cross-border policy",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.Sovereign.Core",
+   "SovereignDomains.Module",
+   "SovereignGlobal.Module"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A09",
+  "name": "OmegaRegenesis",
+  "tier": "Advanced",
+  "scope": "§4: controlled reinitialization, rebuild and restoration preserving financial history and authority",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "remediation",
+   "runbooks"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A10",
+  "name": "OmegaEternal",
+  "tier": "Advanced",
+  "scope": "§4: long-term continuity, disaster recovery, retention, institutional succession",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A11",
+  "name": "OmegaMetamorphosis",
+  "tier": "Advanced",
+  "scope": "§4: controlled modernization of obsolete implementations without losing function or lineage",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A12",
+  "name": "OmegaCoherence",
+  "tier": "Advanced",
+  "scope": "§4: cross-domain configuration, data-contract and workflow consistency verification",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A13",
+  "name": "OmegaVanguard",
+  "tier": "Advanced",
+  "scope": "§4: proactive security, resilience and operational risk discovery via Sentinel and MQSGA",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "Sentinel.Module",
+   "KoreNet.OmegaEngine/Mqsga"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A14",
+  "name": "OmegaQuorum",
+  "tier": "Advanced",
+  "scope": "§4: governance and approval assurance — signers, quorum rules, delegation verification",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreApprovals.Module",
+   "KoreNet.Governance"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A15",
+  "name": "OmegaOmega",
+  "tier": "Advanced",
+  "scope": "§3: master end-state evaluation, lifecycle closure and convergence management",
+  "implemented_by": "kore-engineering",
+  "discovered": [
+   "KoreNet.OmegaEngine/EndState/OmegaOmegaEvaluator.cs"
+  ],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A16",
+  "name": "OmegaInfinity",
+  "tier": "Advanced",
+  "scope": "§2: continuous capability lifecycle and controlled evolution framework",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": []
+ },
+ {
+  "id": "OMEGA-A17",
+  "name": "OmegaInfinityPrime",
+  "tier": "Advanced",
+  "scope": "Approval- and evidence-gated advancement of the capability lifecycle",
+  "implemented_by": "kore-engineering",
+  "discovered": [],
+  "deps": [
+   "OMEGA-04",
+   "OMEGA-A16"
+  ]
+ }
+]

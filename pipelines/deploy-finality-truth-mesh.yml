@@ -43,7 +43,8 @@ parameters:
     default: default
   - name: pcfDeployment
     type: string
-    default: payment-confirmation-fabric
+    default: payment-confirmation-ledger-bridge
+    values: [payment-confirmation-ledger-bridge]
   - name: ullNamespace
     type: string
     default: korenet
@@ -72,7 +73,7 @@ variables:
   sqlResourceGroup: korenetprod-southafricanorth
   sqlServer: korenet-sql-san-prod
   sqlDatabase: KoreNetProd
-  pcfInternalUrl: http://payment-confirmation-fabric.default.svc.cluster.local
+  pcfInternalUrl: http://payment-confirmation-fabric.default.svc.cluster.local:8080
 
 pool:
   vmImage: ubuntu-24.04

@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INDEX = ROOT / "Tools/runbook-executor/src/index.ts"
 DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 WORKFLOW = ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml"
 RBAC = ROOT / "deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml"
 
@@ -22,10 +23,15 @@ def test_executor_registers_and_dispatches_gated_search_rollout():
 
 def test_executor_image_contains_search_rollout_assets():
     text = DOCKERFILE.read_text(encoding="utf-8")
-    assert "Scripts/rb_search_discovery_catalog_rollout_001.py" in text
-    assert "Scripts/rb_search_discovery_catalog_image_build_001.py" in text
-    assert "./Scripts/" in text
-    assert "COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json" in text
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in text
+    assert "COPY --from=payload-assembler /payload/ ./" in text
+    payload = set(PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines())
+    for asset in (
+        "Scripts/rb_search_discovery_catalog_rollout_001.py",
+        "Scripts/rb_search_discovery_catalog_image_build_001.py",
+        "services/search-events/searchevents/pipeline-project-discovery-catalog.json",
+    ):
+        assert f"{asset}|{asset}" in payload
 
 
 def test_bootstrap_applies_and_verifies_least_privilege_search_rbac():

@@ -64,13 +64,7 @@ public class SovereignBankBridgeOmegaUltraController : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
-    {
-        success = true,
-        service = "SovereignBankBridgeOmegaUltra",
-        tier = "SOVEREIGN_OMEGA_ULTRA",
-        phases = SovereignBankBridgeOmegaUltraOrchestrator.OmniFinalPhases,
-    });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "SovereignBankBridgeOmegaUltra");
 }
 
 public class OmniFinalPhaseRequest
