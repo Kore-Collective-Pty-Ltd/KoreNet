@@ -313,6 +313,40 @@ def test_health_endpoint_is_unconditional():
     assert out["service"] == "swift-gpi-oracle"
 
 
+def test_readyz_fails_closed_without_sql(monkeypatch):
+    from fastapi import HTTPException
+
+    for key in app.DSN_ENV_KEYS:
+        monkeypatch.delenv(key, raising=False)
+    with pytest.raises(HTTPException) as exc:
+        app.readyz()
+    assert exc.value.status_code == 503
+
+
+def test_readyz_ready_when_sql_answers(monkeypatch):
+    executed = []
+
+    class _Cursor:
+        def execute(self, sql, params):
+            executed.append(sql)
+
+        def fetchone(self):
+            return (1,)
+
+    class _Conn:
+        closed = False
+
+        def cursor(self):
+            return _Cursor()
+
+        def close(self):
+            _Conn.closed = True
+
+    monkeypatch.setattr(app, "_conn", lambda: _Conn())
+    assert app.readyz()["status"] == "ready"
+    assert executed == ["SELECT 1"] and _Conn.closed
+
+
 def test_container_and_manifest_use_sql_server_only():
     import yaml
 

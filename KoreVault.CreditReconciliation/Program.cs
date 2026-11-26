@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using KoreVault.CreditReconciliation.Infrastructure;
 using KoreVault.CreditReconciliation.Services;
-using Npgsql;
 using Serilog;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
@@ -31,7 +31,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
 
@@ -54,7 +54,7 @@ builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
 builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
 
 builder.Services.AddDbContext<CreditReconciliationDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString));
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<CreditReconciliationDbContext>();
@@ -118,12 +118,11 @@ catch (Exception ex)
 
 Log.Information("KoreVault Credit Reconciliation System v2.0 starting...");
 Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
-var dbTarget = new NpgsqlConnectionStringBuilder(connectionString);
+var dbTarget = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
 Log.Information(
-    "Database target: Host={Host};Port={Port};Database={Database};Username={Username}",
-    dbTarget.Host,
-    dbTarget.Port,
-    dbTarget.Database,
-    dbTarget.Username);
+    "Database target: Server={Server};Database={Database};User Id={UserId}",
+    dbTarget.DataSource,
+    dbTarget.InitialCatalog,
+    dbTarget.UserID);
 
 app.Run();

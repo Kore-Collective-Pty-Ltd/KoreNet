@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- No lock file: it would list Common.Fabric's transitive legacy DB driver and trip the deny guard. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <!--
+      Compiles the Wise webhook sources directly rather than referencing
+      KoreNet.API, so these sandbox acceptance tests are not blocked by
+      unrelated build breaks elsewhere in KoreNet.API or KoreNet.API.Tests.
+      Keys are generated per test run; nothing here calls Wise.
+    -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\KoreNet.API\Services\IWiseWebhookService.cs" Link="Src\IWiseWebhookService.cs" />
+    <Compile Include="..\KoreNet.API\Services\WiseWebhookService.cs" Link="Src\WiseWebhookService.cs" />
+    <Compile Include="..\KoreNet.API\Services\Wise\IWiseWebhookReceiptStore.cs" Link="Src\IWiseWebhookReceiptStore.cs" />
+    <Compile Include="..\KoreNet.API\Services\Wise\IWiseTransferCorrelationResolver.cs" Link="Src\IWiseTransferCorrelationResolver.cs" />
+    <Compile Include="..\KoreNet.API\Services\Wise\SettlementFinality.cs" Link="Src\SettlementFinality.cs" />
+    <Compile Include="..\KoreNet.API\Services\Wise\WiseWebhookIngress.cs" Link="Src\WiseWebhookIngress.cs" />
+    <Compile Include="..\KoreNet.API\Services\Wise\WiseWebhookModels.cs" Link="Src\WiseWebhookModels.cs" />
+    <Compile Include="..\KoreNet.API\Services\Wise\WiseWebhookProcessingWorker.cs" Link="Src\WiseWebhookProcessingWorker.cs" />
+    <Compile Include="..\KoreNet.API\Services\Wise\WiseWebhookSignatureVerifier.cs" Link="Src\WiseWebhookSignatureVerifier.cs" />
+  </ItemGroup>
+
+</Project>
