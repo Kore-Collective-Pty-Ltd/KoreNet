@@ -4,6 +4,8 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 
@@ -17,14 +19,17 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<GlobalMeshController> _logger;
+        private readonly GlobalMesh.Module.Services.IGlobalMeshService _meshService;
 
         public GlobalMeshController(ILogger<GlobalMeshController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            GlobalMesh.Module.Services.IGlobalMeshService meshService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
+            _meshService = meshService;
         }
         /// <summary>
         /// Get Dashboard.
@@ -35,17 +40,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("dashboard")]
-        public async Task<IActionResult> GetDashboard()
+        public async Task<IActionResult> GetDashboard(CancellationToken ct = default)
         {
-            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
-            return StatusCode(501, new
+            // W25: real dispatch through GlobalMesh.Module IGlobalMeshService —
+            // topology + health from the mesh service (Fabric data endpoint).
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Global mesh dashboard is not implemented on this surface.",
-                missingDependency = "Global mesh / region orchestration service",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var topology = await _meshService.GetMeshTopologyAsync(ct);
+                var health = await _meshService.GetMeshHealthAsync(ct);
+                return Ok(new { success = topology.Success && health.Success, topology, health, service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GlobalMesh service failure on dashboard");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Global mesh service unavailable", service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Register Region.
@@ -57,17 +66,36 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("region/register")]
-        public async Task<IActionResult> RegisterRegion([FromBody] GlobalMeshRegionRequest request)
+        public async Task<IActionResult> RegisterRegion([FromBody] GlobalMeshRegionRequest request, CancellationToken ct = default)
         {
-            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
-            return StatusCode(501, new
+            // W25: region registration maps to RegisterNodeAsync — the mesh
+            // service's node/region registration operation.
+            if (string.IsNullOrWhiteSpace(request.RegionName) || string.IsNullOrWhiteSpace(request.Endpoint))
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Mesh region registration is not implemented on this surface.",
-                missingDependency = "Global mesh / region orchestration service",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return BadRequest(new { success = false, error = "regionName and endpoint are required", service = "GlobalMesh" });
+            }
+            try
+            {
+                var result = await _meshService.RegisterNodeAsync(
+                    new GlobalMesh.Module.Services.NodeRegistrationRequest(
+                        NodeName: request.NodeName ?? request.RegionName,
+                        NodeType: request.NodeType ?? "REGION",
+                        Region: request.RegionName,
+                        Endpoint: request.Endpoint,
+                        Port: request.Port,
+                        Capabilities: request.Capabilities ?? Array.Empty<string>(),
+                        Metadata: request.Metadata ?? new Dictionary<string, string>()), ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", nodeId = result.NodeId, error = result.Message, service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, nodeId = result.NodeId, operation = result.Operation, message = result.Message, processedAt = result.ProcessedAt, service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GlobalMesh service failure on region register");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Global mesh service unavailable", service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Global Broadcast.
@@ -87,7 +115,7 @@ namespace KoreNet.API.Controllers
                 success = false,
                 status = "NOT_IMPLEMENTED",
                 error = "Global mesh broadcast is not implemented on this surface.",
-                missingDependency = "Global mesh / region orchestration service",
+                missingDependency = "IGlobalMeshService exposes no broadcast/message-fanout operation (topology, node, routing and sync only)",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -100,9 +128,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("routes")]
-        public async Task<IActionResult> GetRoutes()
+        public async Task<IActionResult> GetRoutes(CancellationToken ct = default)
         {
-            return Ok(new { success = true, routes = Array.Empty<object>(), totalRoutes = 0, timestamp = DateTime.UtcNow.ToString("O") });
+            // W25: routes derive from the real mesh topology connections plus
+            // per-node status reported by IGlobalMeshService.
+            try
+            {
+                var topology = await _meshService.GetMeshTopologyAsync(ct);
+                var nodes = await _meshService.GetAllNodesStatusAsync(ct);
+                return Ok(new { success = topology.Success && nodes.Success, routes = topology.Connections, nodes = nodes, totalRoutes = topology.Connections.Length, service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GlobalMesh service failure on routes");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Global mesh service unavailable", service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Global Sync.
@@ -113,17 +153,23 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("sync")]
-        public async Task<IActionResult> GlobalSync()
+        public async Task<IActionResult> GlobalSync(CancellationToken ct = default)
         {
-            // Truthful blocked: no global mesh service is wired into this API surface; the previous stub fabricated region/node state, broadcast delivery and sync results.
-            return StatusCode(501, new
+            // W25: real dispatch through IGlobalMeshService.SynchronizeMeshAsync.
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Global mesh synchronization is not implemented on this surface.",
-                missingDependency = "Global mesh / region orchestration service",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var result = await _meshService.SynchronizeMeshAsync(ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", syncId = result.SyncId, nodesSync = result.NodesSync, nodesFailed = result.NodesFailed, error = "Mesh sync reported failures", service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, syncId = result.SyncId, status = result.Status, nodesSync = result.NodesSync, nodesFailed = result.NodesFailed, startedAt = result.StartedAt, completedAt = result.CompletedAt, service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "GlobalMesh service failure on sync");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Global mesh service unavailable", service = "GlobalMesh", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Health.
@@ -249,6 +295,15 @@ namespace KoreNet.API.Controllers
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
 
-    public class GlobalMeshRegionRequest { public string RegionName { get; set; } = string.Empty; public string Endpoint { get; set; } = string.Empty; }
+    public class GlobalMeshRegionRequest
+    {
+        public string RegionName { get; set; } = string.Empty;
+        public string Endpoint { get; set; } = string.Empty;
+        public string? NodeName { get; set; }
+        public string? NodeType { get; set; }
+        public int Port { get; set; } = 8080;
+        public string[]? Capabilities { get; set; }
+        public Dictionary<string, string>? Metadata { get; set; }
+    }
     public class GlobalBroadcastRequest { public string Message { get; set; } = string.Empty; public string[]? TargetRegions { get; set; } }
 }

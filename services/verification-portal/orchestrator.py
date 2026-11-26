@@ -32,12 +32,11 @@ ESCROW_URL = os.getenv("ESCROW_URL", "https://escrow.korenet.cloud/api/v1")
 NVIDIA_AI_URL = os.getenv("NVIDIA_AI_URL", "https://ai.nvidia.com/api/v1")
 KOREPULSE_URL = os.getenv("KOREPULSE_URL", "https://pulse.korenet.cloud/api/v1")
 
-JWT_SECRET = os.getenv(
-    "JWT_SECRET_KEY", "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
-)
-LICK_HMAC_KEY = os.getenv(
-    "LICK_HMAC_KEY", "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
-)
+# Credentials resolve from the environment only — no in-source defaults.
+# With either unset, module calls fail closed below rather than presenting a
+# publicly-known key as a signature.
+JWT_SECRET = os.getenv("JWT_SECRET_KEY", "")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
 
 
 class PersonaType(Enum):
@@ -93,6 +92,7 @@ class AIModelResponse:
     recommendations: List[str]
     risk_score: float
     timestamp: str
+    evidence_source: str = "unknown"
 
 
 @dataclass
@@ -125,7 +125,9 @@ class KoreNetOrchestrator:
         )
 
     def _generate_lick_signature(self, data: Dict[str, Any]) -> str:
-        """Generate LICK HMAC-SHA256 signature"""
+        """Generate LICK HMAC-SHA256 signature (empty when no key configured)."""
+        if not LICK_HMAC_KEY:
+            return ""
         payload = json.dumps(data, sort_keys=True)
         signature = hmac.new(
             LICK_HMAC_KEY.encode(), payload.encode(), hashlib.sha256
@@ -149,6 +151,16 @@ class KoreNetOrchestrator:
 
         base_url = module_urls.get(module, KORENET_API_URL)
         url = f"{base_url}/{endpoint}"
+
+        if not JWT_SECRET or not LICK_HMAC_KEY:
+            # Fail closed: without configured credentials we cannot make an
+            # authenticated call, and we must not send a forgeable signature.
+            return {
+                "success": False,
+                "error": "service credentials not configured "
+                "(JWT_SECRET_KEY / LICK_HMAC_KEY)",
+                "module": module.value,
+            }
 
         data["lick_signature"] = self._generate_lick_signature(data)
         data["timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
@@ -277,6 +289,7 @@ class KoreNetOrchestrator:
             "analysis_type": "comprehensive",
         }
 
+        evidence_source = "nvidia-ai-foundry"
         try:
             response = self.session.post(
                 f"{NVIDIA_AI_URL}/analyze", json=ai_context, timeout=30
@@ -286,145 +299,133 @@ class KoreNetOrchestrator:
                 data = response.json()
             else:
                 data = self._generate_fallback_insights(context, persona)
+                evidence_source = "heuristic-fallback-no-external-evidence"
 
         except requests.exceptions.RequestException:
             data = self._generate_fallback_insights(context, persona)
+            evidence_source = "heuristic-fallback-no-external-evidence"
+        except ValueError:
+            data = self._generate_fallback_insights(context, persona)
+            evidence_source = "heuristic-fallback-no-external-evidence"
 
         return AIModelResponse(
             persona=persona,
             message=data.get("message", ""),
-            confidence=data.get("confidence", 0.85),
+            confidence=data.get("confidence", 0.2),
             predictions=data.get("predictions", []),
             recommendations=data.get("recommendations", []),
-            risk_score=data.get("risk_score", 0.1),
+            risk_score=data.get("risk_score", 0.5),
             timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            evidence_source=evidence_source,
         )
+
+    @staticmethod
+    def _heuristic_risk_score(context: TransactionContext) -> float:
+        """Unvalidated heuristic risk estimate derived ONLY from supplied fields.
+
+        This is not a model output and asserts nothing about the transaction's
+        real-world risk; it exists so the response shape stays stable while the
+        AI endpoint is unreachable. ``evidence_source`` on the response marks
+        it as heuristic.
+        """
+        score = 0.3
+        try:
+            if float(context.amount or 0) > 1_000_000:
+                score += 0.2
+        except (TypeError, ValueError):
+            pass
+        if (context.status or "").upper() not in {
+            "SETTLED",
+            "COMPLETED",
+            "CONFIRMED",
+            "FINAL",
+        }:
+            score += 0.2
+        if not context.koreid:
+            score += 0.1
+        if not context.blockchain_anchor:
+            score += 0.1
+        return round(min(score, 0.95), 2)
 
     def _generate_fallback_insights(
         self, context: TransactionContext, persona: PersonaType
     ) -> Dict[str, Any]:
-        """Generate fallback AI insights using rule-based logic"""
+        """Honest fallback when the AI endpoint is unreachable.
 
-        insights = {
-            PersonaType.SETTLEMENT_EXPERT: {
-                "message": f"Settlement analysis for {context.reference}: Transaction of {context.amount} {context.currency} is within normal processing parameters. Escrow contract {context.escrow_contract} is active and properly configured.",
-                "confidence": 0.92,
-                "predictions": [
-                    {
-                        "metric": "settlement_time",
-                        "value": "2-4 hours",
-                        "confidence": 0.95,
-                    },
-                    {
-                        "metric": "success_probability",
-                        "value": 0.98,
-                        "confidence": 0.93,
-                    },
-                ],
-                "recommendations": [
-                    "Monitor escrow contract for automatic release conditions",
-                    "Verify SWIFT routing for optimal settlement path",
-                    "Enable real-time settlement notifications",
-                ],
-                "risk_score": 0.05,
-            },
-            PersonaType.COMPLIANCE_OFFICER: {
-                "message": f"Compliance check for {context.reference}: AML/KYC verification completed. No sanctions matches found. Transaction complies with all regulatory requirements.",
-                "confidence": 0.96,
-                "predictions": [
-                    {"metric": "aml_risk", "value": "low", "confidence": 0.97},
-                    {"metric": "sanctions_match", "value": "none", "confidence": 0.99},
-                ],
-                "recommendations": [
-                    "Document compliance verification in audit trail",
-                    "Monitor for regulatory updates affecting this transaction type",
-                    "Ensure KYC documentation is current",
-                ],
-                "risk_score": 0.02,
-            },
-            PersonaType.BLOCKCHAIN_ANALYST: {
-                "message": f"Blockchain analysis for {context.reference}: Transaction hash {context.blockchain_anchor} confirmed with 142+ confirmations. Smart contract execution successful.",
-                "confidence": 0.94,
-                "predictions": [
-                    {
-                        "metric": "confirmation_time",
-                        "value": "15 minutes",
-                        "confidence": 0.96,
-                    },
-                    {
-                        "metric": "gas_optimization",
-                        "value": "optimal",
-                        "confidence": 0.91,
-                    },
-                ],
-                "recommendations": [
-                    "Monitor blockchain for finality confirmation",
-                    "Verify smart contract state transitions",
-                    "Check for any pending blockchain reorganizations",
-                ],
-                "risk_score": 0.03,
-            },
-            PersonaType.RISK_MANAGER: {
-                "message": f"Risk assessment for {context.reference}: Overall risk score 0.08/1.0 (very low). Transaction patterns match expected behavior. No anomalies detected.",
-                "confidence": 0.89,
-                "predictions": [
-                    {"metric": "fraud_probability", "value": 0.02, "confidence": 0.94},
-                    {
-                        "metric": "operational_risk",
-                        "value": "minimal",
-                        "confidence": 0.87,
-                    },
-                ],
-                "recommendations": [
-                    "Continue standard monitoring protocols",
-                    "Review counterparty transaction history",
-                    "Maintain current risk mitigation strategies",
-                ],
-                "risk_score": 0.08,
-            },
-            PersonaType.OPERATIONS_LEAD: {
-                "message": f"Operations status for {context.reference}: All systems operational. Transaction processing normally. No infrastructure issues detected.",
-                "confidence": 0.91,
-                "predictions": [
-                    {
-                        "metric": "system_health",
-                        "value": "excellent",
-                        "confidence": 0.95,
-                    },
-                    {
-                        "metric": "processing_time",
-                        "value": "on-schedule",
-                        "confidence": 0.92,
-                    },
-                ],
-                "recommendations": [
-                    "Monitor system performance metrics",
-                    "Ensure backup systems are ready",
-                    "Review transaction logs for optimization opportunities",
-                ],
-                "risk_score": 0.04,
-            },
-            PersonaType.FRAUD_DETECTIVE: {
-                "message": f"Fraud investigation for {context.reference}: No suspicious activity detected. Transaction patterns consistent with legitimate business activity. Security scan complete.",
-                "confidence": 0.93,
-                "predictions": [
-                    {"metric": "fraud_indicators", "value": "none", "confidence": 0.96},
-                    {
-                        "metric": "behavioral_anomaly",
-                        "value": "normal",
-                        "confidence": 0.91,
-                    },
-                ],
-                "recommendations": [
-                    "Continue behavioral monitoring",
-                    "Cross-reference with known fraud patterns",
-                    "Maintain security alert protocols",
-                ],
-                "risk_score": 0.01,
-            },
+        Every statement below is derived strictly from fields the caller
+        supplied. Nothing here asserts compliance clearance, sanctions
+        results, on-chain confirmations, escrow state, or system health —
+        no external system was consulted. ``evidence_source`` on the
+        AIModelResponse marks these as heuristic.
+        """
+        ref = context.reference or "(no reference)"
+        amount = context.amount
+        currency = context.currency or ""
+        status = context.status or "UNKNOWN"
+        missing = []
+        if not context.koreid:
+            missing.append("koreid")
+        if not context.blockchain_anchor:
+            missing.append("blockchain_anchor")
+        if not context.escrow_contract:
+            missing.append("escrow_contract")
+        missing_note = (
+            f" Missing context fields: {', '.join(missing)}."
+            if missing
+            else " All optional context fields were supplied."
+        )
+        risk = self._heuristic_risk_score(context)
+        base_recs = [
+            "Re-run this query once the AI endpoint is reachable for an "
+            "evidence-backed assessment",
+            "Verify settlement state against the ledger/rail evidence "
+            "directly rather than relying on this heuristic note",
+        ]
+        persona_notes = {
+            PersonaType.SETTLEMENT_EXPERT: (
+                "Settlement lens: confirm the reference appears in the "
+                "settlement pipeline before treating it as in-flight."
+            ),
+            PersonaType.COMPLIANCE_OFFICER: (
+                "Compliance lens: this fallback performed NO AML/KYC/"
+                "sanctions screening — route to the compliance service for "
+                "a real check."
+            ),
+            PersonaType.BLOCKCHAIN_ANALYST: (
+                "Chain lens: an anchor value was "
+                + ("supplied but NOT verified on-chain" if context.blockchain_anchor
+                   else "not supplied")
+                + "; use the chain RPC verifier for confirmation data."
+            ),
+            PersonaType.RISK_MANAGER: (
+                "Risk lens: the score below is a context-only heuristic, "
+                "not a model assessment."
+            ),
+            PersonaType.OPERATIONS_LEAD: (
+                "Operations lens: no infrastructure telemetry was consulted "
+                "for this note."
+            ),
+            PersonaType.FRAUD_DETECTIVE: (
+                "Fraud lens: no behavioural or threat-intel data was "
+                "analysed — absence of flags here means nothing was checked."
+            ),
         }
-
-        return insights.get(persona, insights[PersonaType.SETTLEMENT_EXPERT])
+        note = persona_notes.get(persona, "")
+        return {
+            "message": (
+                f"Heuristic note for {ref} ({amount} {currency}, status "
+                f"{status}): the AI endpoint was unreachable, so this is "
+                f"derived only from the fields you supplied.{missing_note} "
+                f"{note}"
+            ),
+            "confidence": 0.2,
+            "predictions": [
+                {"metric": "risk_score_basis", "value": "heuristic-context-only"},
+                {"metric": "external_evidence", "value": "none-consulted"},
+            ],
+            "recommendations": base_recs,
+            "risk_score": risk,
+        }
 
     def orchestrate_e2e_transaction(
         self, context: TransactionContext
@@ -520,59 +521,59 @@ class KoreNetOrchestrator:
         }
 
     def _validate_lick_signature(self, context: TransactionContext) -> Dict[str, Any]:
-        """Validate LICK signature"""
+        """Validate LICK signature — honest: no signature material is held here."""
         return {
-            "valid": True,
-            "method": "HMAC-SHA256",
+            "valid": False,
+            "status": "UNVERIFIABLE",
+            "reason": "no LICK signature material supplied in context; "
+            "signature verification requires the signing service",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_blockchain_anchor(
         self, context: TransactionContext
     ) -> Dict[str, Any]:
-        """Validate blockchain anchor"""
+        """Validate blockchain anchor — presence is not on-chain confirmation."""
         return {
-            "valid": context.blockchain_anchor is not None,
-            "anchor": context.blockchain_anchor,
-            "confirmations": 142,
+            "valid": False,
+            "status": "UNVERIFIED",
+            "anchor_present": context.blockchain_anchor is not None,
+            "detail": "anchor presence is not confirmation; query the chain "
+            "RPC verifier for receipt/confirmation evidence",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_escrow_contract(self, context: TransactionContext) -> Dict[str, Any]:
-        """Validate escrow smart contract"""
+        """Validate escrow smart contract — no contract registry is consulted."""
         return {
-            "valid": context.escrow_contract is not None,
-            "contract": context.escrow_contract,
-            "status": "active",
+            "valid": False,
+            "status": "UNVERIFIED",
+            "contract_present": context.escrow_contract is not None,
+            "detail": "no escrow registry consulted; contract state unknown",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_compliance(self, context: TransactionContext) -> Dict[str, Any]:
-        """Validate compliance requirements"""
+        """Validate compliance — no screening provider is consulted here."""
         return {
-            "valid": True,
-            "aml_check": "passed",
-            "kyc_check": "passed",
-            "sanctions_check": "passed",
+            "valid": False,
+            "status": "NOT_ASSESSED",
+            "detail": "no AML/KYC/sanctions provider was queried; compliance "
+            "is not assessed by this surface",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _calculate_risk_score(self, context: TransactionContext) -> Dict[str, Any]:
-        """Calculate risk score"""
-        risk_score = 0.05  # Base risk
-
-        if context.amount > 1000000:
-            risk_score += 0.02
-
-        if context.status != "SETTLED":
-            risk_score += 0.03
-
+        """Context-only heuristic risk estimate — explicitly not a model score."""
+        score = self._heuristic_risk_score(context)
         return {
-            "valid": risk_score < 0.5,
-            "score": risk_score,
+            "valid": score < 0.5,
+            "score": score,
             "level": (
-                "low" if risk_score < 0.2 else "medium" if risk_score < 0.5 else "high"
+                "low" if score < 0.4 else "medium" if score < 0.7 else "high"
             ),
+            "basis": "heuristic-context-only",
+            "evidence": "none",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
@@ -613,6 +614,7 @@ def orchestrate_portal_transaction(transaction_data: Dict[str, Any]) -> Dict[str
                 "predictions": insight.predictions,
                 "recommendations": insight.recommendations,
                 "risk_score": insight.risk_score,
+                "evidence_source": getattr(insight, "evidence_source", "unknown"),
                 "timestamp": insight.timestamp,
             }
             for insight in result.ai_insights

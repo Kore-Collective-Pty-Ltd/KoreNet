@@ -1009,7 +1009,11 @@ def step11_post_transfer_completion_t0() -> Dict[str, Any]:
     completion = {
         "completion_id": f"COMP-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "settlement_type": "T+0",
-        "settlement_status": "OMNIFINAL-MX",
+        # W24: was "OMNIFINAL-MX" — a pipeline label misused as a settlement
+        # status. Status is honestly UNVERIFIED; the rail label is preserved
+        # as metadata, not a state claim.
+        "settlement_status": "UNVERIFIED",
+        "settlement_pipeline_label": "OMNIFINAL-MX",
         "release_anchor": {
             "anchor_id": f"ANCHOR-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "anchor_hash": RELEASE_CODES["releaseAnchorHash"],
