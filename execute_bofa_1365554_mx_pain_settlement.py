@@ -289,7 +289,7 @@ def get_production_jwt_token() -> str:
     """Get production JWT token for combined JWT + LICK authentication.
 
     Per user notes: JWT + LICK combined authentication is required for most endpoints.
-    The production JWT secret is 'KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade'.
+    The production JWT secret is os.environ["KORENET_JWT_SECRET"].
     """
     import jwt as pyjwt
 

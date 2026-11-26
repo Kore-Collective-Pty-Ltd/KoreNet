@@ -111,7 +111,7 @@ AUTHORIZED_EMAILS = [
 
 JWT_SECRET = os.getenv(
     "JWT_SECRET_KEY",
-    os.getenv("JWT__SecretKey", "korenet-JWT-Secret-Key-2024-Production-Grade"),
+    os.environ["JWT__SecretKey"],
 )
 JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
 JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "portal.korenet.cloud")

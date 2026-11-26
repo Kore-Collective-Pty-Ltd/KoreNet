@@ -22,7 +22,7 @@ API_ENDPOINTS = [
     "https://api.korenet.vip",
 ]
 
-WISE_API_TOKEN = "ace68b08-01ed-4878-9240-28b34bea2092"
+WISE_API_TOKEN = os.environ["WISE_API_TOKEN"]
 WISE_PROFILE_ID = "Infinitepowersystemsllc"
 
 

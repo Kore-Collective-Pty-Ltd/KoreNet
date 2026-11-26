@@ -18,6 +18,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+import os
+
 import psycopg2
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -26,8 +28,21 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-PG = dict(host="korenetprog.postgres.database.azure.com", user="bryanadmin",
-          password="S!exy!@#12345", sslmode="require", dbname="korenet_fabric",
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+_PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
+if not _PG_PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
+_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not _PG_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+PG = dict(host="korenetprog.postgres.database.azure.com", user=_PG_USER,
+          password=_PG_PASSWORD, sslmode="require", dbname="korenet_fabric",
           connect_timeout=20)
 
 TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")

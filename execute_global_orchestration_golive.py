@@ -38,7 +38,7 @@ logging.basicConfig(
 logger = logging.getLogger("GlobalOrchestrationGoLive")
 
 # ─── Sovereign LICK Keys ───────────────────────────────────────────────
-LICK_KEY = os.environ.get("LICK_HMAC_KEY", "korenet-sovereign-lick-hmac-2026").encode()
+LICK_KEY = os.environ["LICK_HMAC_KEY"].encode()
 OMEGA777_KEY = b"kore-sovereign-omega777-eternal-seal"
 GODMODE_KEY = b"kore-godmode-transcendental-anchor"
 ETERNAL_KEY = b"kore-eternal-seal-genesis-block07-immutable"

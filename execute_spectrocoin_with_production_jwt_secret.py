@@ -21,7 +21,7 @@ print("=" * 80)
 def generate_production_jwt_token():
     """Generate JWT token using the production secret from akskoreneet values"""
     try:
-        secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+        secret = os.environ["KORENET_JWT_SECRET"]
 
         payload = {
             "iss": "korenet.cloud",

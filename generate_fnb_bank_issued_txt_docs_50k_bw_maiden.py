@@ -207,7 +207,7 @@ def generate_jwt_token() -> str:
 def generate_lick_signature(variant: str, body: str) -> Dict[str, str]:
     """Generate LICK HMAC-SHA256 signature for API requests."""
     ts = str(int(TIMESTAMP.timestamp() * 1000))
-    key = LICK_HMAC_KEY.encode() if LICK_HMAC_KEY else b"korenet-lick-hmac-key-production"
+    key = LICK_HMAC_KEY.encode() if LICK_HMAC_KEY else os.environ["KORE_LICK_HMAC_KEY"].encode()
     canonical = f"{body}\n{ts}"
     sig = hmac.new(key, canonical.encode(), hashlib.sha256).hexdigest()
     return {

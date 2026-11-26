@@ -53,7 +53,7 @@ SOURCE_VAULT_NAME = "KoreVault Master EUR"
 JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "KoreNet-LICK-Universal-Key-2024")
+LICK_HMAC_KEY = os.environ["LICK_HMAC_KEY"]
 
 AUTHORIZED_SIGNERS = [
     "BW Maiden Governor",

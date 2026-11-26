@@ -138,7 +138,7 @@ def test_bridge_configuration():
         ("Payout Route", "boc->wise-gbp"),
         ("Multi-Bank Setup", "Citibank, Capitec, JP Morgan, Bank of China"),
         ("Settlement Mode", "T+0"),
-        ("Wise API Token", "ace68b08-01ed-4878-9240-28b34bea2092"),
+        ("Wise API Token", os.environ["WISE_API_TOKEN"]),
         ("Wise Profile ID", "Infinitepowersystemsllc"),
     ]
 

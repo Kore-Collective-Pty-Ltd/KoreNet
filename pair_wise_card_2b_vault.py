@@ -11,7 +11,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "ace68b08-01ed-4878-9240-28b34bea2092")
+WISE_API_TOKEN = os.environ["WISE_API_TOKEN"]
 WISE_PROFILE_ID = os.getenv("WISE_PROFILE_ID", "Infinitepowersystemsllc")
 
 def get_auth_headers():

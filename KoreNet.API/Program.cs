@@ -503,6 +503,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
             ?? throw new InvalidOperationException(
                 "An Azure SQL connection string (ConnectionStrings:VaultDb / KORENET_SQL_CONNECTION_STRING) is required for vault entitlements."),
         sp.GetRequiredService<ILogger<KoreNet.API.Services.SqlVaultEntitlementStore>>()));
+builder.Services.AddScoped<KoreNet.API.Services.IParallelBatchExecutionService, KoreNet.API.Services.ParallelBatchExecutionService>();
 
 // Movement Orchestrator — safety-poller that picks up PENDING transfers and dispatches via multi-rail
 builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
@@ -2087,6 +2088,17 @@ builder.Services.AddHttpClient<KoreNet.API.Orchestration.Adapters.CreditSettleme
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
+builder.Services.AddScoped<KoreTunnel.Module.Services.IPerpetualSettlementService, KoreTunnel.Module.Services.PerpetualSettlementService>();
+builder.Services.AddSingleton<Hummingbird.Module.ITracingService, Hummingbird.Module.TracingService>();
+builder.Services.AddScoped<KorePay.Module.Services.IKorePayService, KorePay.Module.Services.KorePayService>();
+builder.Services.AddScoped<FX.Module.Services.IFXService, FX.Module.Services.FXService>();
+builder.Services.AddScoped<OnOffRamp.Module.Services.IOnOffRampService, OnOffRamp.Module.Services.OnOffRampService>();
+builder.Services.AddScoped<GlobalMesh.Module.Services.IGlobalMeshService, GlobalMesh.Module.Services.GlobalMeshService>();
+builder.Services.AddScoped<Quest.Module.Services.IQuestService, Quest.Module.Services.QuestService>();
+builder.Services.AddScoped<KoreNet.API.Services.IPaymentChannelService, KoreNet.API.Services.PaymentChannelService>();
+builder.Services.AddScoped<KoreVaultDAO.Module.Services.IWeb3FinancialVaultService, KoreVaultDAO.Module.Services.Web3FinancialVaultService>();
+builder.Services.AddScoped<LICK.Module.Services.IDynamicLiquidityPoolService, LICK.Module.Services.DynamicLiquidityPoolService>();
+builder.Services.AddScoped<PayLocksX.Module.Services.IPayLocksXService, PayLocksX.Module.Services.PayLocksXService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();

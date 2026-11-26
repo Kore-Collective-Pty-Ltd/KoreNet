@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 def test_new_token():
     """Test the new production token provided by user"""
 
-    token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTUzNzI0MjEsImlhdCI6MTc1NTI4NjAyMSwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6WyJ2YXVsdDpjcmVhdGUiLCJ2YXVsdDpyZWFkIiwidmF1bHQ6dXBkYXRlIiwidmF1bHQ6ZGVsZXRlIiwidHJhbnNmZXI6ZXhlY3V0ZSIsInRyYW5zZmVyOnJlYWQiLCJ0cmFuc2ZlcjphcHByb3ZlIiwiYmxvY2tjaGFpbjphY2Nlc3MiLCJibG9ja2NoYWluOm1haW5uZXQiLCJibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJhZG1pbjphY2Nlc3MiLCJ2YXVsdF9hZG1pbjphY2Nlc3MiXSwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.jwwn76cTcQQbZk_SYvgUBMIneeip6w444NbYzQnZgfs"
+    token = os.environ["KORENET_SUPERADMIN_JWT"]
 
     return token
 
@@ -27,7 +27,7 @@ def test_new_token():
 def generate_test_jwt():
     """Generate a test JWT token using the server's expected configuration"""
 
-    secret_key = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    secret_key = os.environ["KORENET_JWT_SECRET"]
 
     payload = {
         "sub": "bryan@korenet.cloud",

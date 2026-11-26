@@ -64,10 +64,8 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 LICK_HMAC_KEY = os.getenv(
     "LICK_HMAC_SECRET", "KoreNet-LICK-Production-HMAC-Key-2024-Secure"
 )
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "KoreNet-Gemini-Auth-Key-2024")
+JWT_SECRET = os.environ["KORENET_JWT_SECRET"]
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

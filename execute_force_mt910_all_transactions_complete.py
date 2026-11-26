@@ -73,10 +73,8 @@ if not LICK_HMAC_KEY:
         "Production enforcement: LICK_HMAC_KEY is required. "
         "No fallback or silent skip allowed in production."
     )
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
-GENESIS_API_KEY = os.getenv("GENESIS_API_KEY", "KoreNet-Genesis-Auth-Key-2024")
+JWT_SECRET = os.environ["KORENET_JWT_SECRET"]
+GENESIS_API_KEY = os.environ["GENESIS_API_KEY"]
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

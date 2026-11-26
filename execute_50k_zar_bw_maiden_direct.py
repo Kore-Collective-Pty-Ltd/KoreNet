@@ -18,7 +18,7 @@ import requests
 
 def get_production_jwt_secret():
     """Get the production JWT secret using the exact same logic as Kubernetes deployment"""
-    base_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+    base_secret = os.environ["KORENET_JWT_SECRET"]
     encoded_secret = base64.b64encode(base_secret.encode("utf-8")).decode("utf-8")
 
     try:

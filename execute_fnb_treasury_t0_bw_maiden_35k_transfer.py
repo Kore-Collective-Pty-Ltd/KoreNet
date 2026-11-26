@@ -37,7 +37,7 @@ SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "sentinel.korenet.cloud:443")
 
 # Authentication keys (production should use Azure Key Vault)
 JWT_SECRET = os.environ["JWT_SECRET"]
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "korenet-lick-hmac-key-production")
+LICK_HMAC_KEY = os.environ["LICK_HMAC_KEY"]
 
 # Transfer Configuration
 PAYMENT_AMOUNT = 35000.00  # ZAR

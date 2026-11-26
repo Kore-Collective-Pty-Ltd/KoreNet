@@ -82,7 +82,7 @@ except ImportError:
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 API_FALLBACK_URL = os.getenv("KORENET_API_FALLBACK_URL", "https://4.236.240.87")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )

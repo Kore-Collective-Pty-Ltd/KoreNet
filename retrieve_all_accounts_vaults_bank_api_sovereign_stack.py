@@ -104,7 +104,7 @@ CORELEDGER_API_URL = os.getenv(
     "CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger"
 )
 
-_JWT_SECRET_PRODUCTION = "korenet-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )

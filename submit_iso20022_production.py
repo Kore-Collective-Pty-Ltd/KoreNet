@@ -36,7 +36,7 @@ DSERVER_BASE = os.getenv("DSERVER_BASE_URL", "https://api.korenet.cloud/api/paym
 CLIENT_CERT_PATH = os.getenv("CLIENT_CERT_PATH", "/opt/korenet/certs/client.crt")
 CLIENT_KEY_PATH = os.getenv("CLIENT_KEY_PATH", "/opt/korenet/certs/client.key")
 CA_BUNDLE_PATH = os.getenv("CA_BUNDLE_PATH", "/opt/korenet/certs/ca_bundle.pem")
-HMAC_SECRET = os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key").encode("utf-8")
+HMAC_SECRET = os.environ["KORENET_HMAC_SECRET"].encode("utf-8")
 
 DEFAULT_SENDER_IBAN = "DE89370400440532013000"
 DEFAULT_BENEF_IBAN = "FR7630006000011234567890189"

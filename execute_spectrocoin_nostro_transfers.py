@@ -21,7 +21,7 @@ print("=" * 80)
 def generate_jwt_token():
     """Generate JWT token using the working secret format"""
     try:
-        secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+        secret = os.environ["KORENET_JWT_SECRET"]
 
         payload = {
             "iss": "korenet.cloud",

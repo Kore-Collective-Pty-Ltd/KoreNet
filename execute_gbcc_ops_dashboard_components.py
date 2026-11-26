@@ -27,7 +27,7 @@ SCRIPT_DIR = Path(__file__).parent
 AUDIT_DIR = SCRIPT_DIR / "gbcc_audit"
 SENTINEL_CONFIG_DIR = SCRIPT_DIR / "Sentinel.Core" / "Config"
 
-LICK_HMAC_KEY = os.getenv("GBCC_LICK_HMAC_KEY", "default-gbcc-lick-key")
+LICK_HMAC_KEY = os.environ["GBCC_LICK_HMAC_KEY"]
 
 GBCC_TOTALS = {"USD": 97622364864.90, "ZAR": 295801740000.00, "EUR": 61640000000.00}
 

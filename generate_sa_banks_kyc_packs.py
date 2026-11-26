@@ -281,7 +281,7 @@ def generate_doc_id(prefix="KC-KYC"):
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-document-branding-default-key")
+    lick_key = os.environ["LICK_HMAC_SECRET"]
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     signature = hmac.new(lick_key, message.encode(), hashlib.sha256).hexdigest()

@@ -225,7 +225,7 @@ class KBBankIndonesiaEscrowOrchestrator:
             logger.warning("⚠️ Using production defaults")
 
             self.jwt_secret = (
-                env_jwt or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+                env_jwt or os.environ["KORENET_JWT_SECRET"]
             )
             if not self.lick_secret:
                 import base64

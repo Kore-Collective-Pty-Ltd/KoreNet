@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Charles Schwab (SCHWUS33) — full production deploy + OMEGA-tier topology
 atlas: all vaults, all account types, real account numbers + balances."""
+import os
 import psycopg2, psycopg2.extras, secrets, uuid, subprocess, hashlib, json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,8 +19,21 @@ TENANT = "71189107-1fda-4bea-9b91-da7627f8d521"
 BY = "korenow-koreiso-correspondent-onboarding"
 BIC, SLUG, REGION, NAME = "SCHWUS33", "schwab", "eastus", "The Charles Schwab Corporation"
 
-conn = psycopg2.connect(host="korenetprog.postgres.database.azure.com", user="bryanadmin",
-                        password="S!exy!@#12345", sslmode="require", dbname="korenet_fabric", connect_timeout=20)
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+_PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
+if not _PG_PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
+_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not _PG_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+conn = psycopg2.connect(host="korenetprog.postgres.database.azure.com", user=_PG_USER,
+                        password=_PG_PASSWORD, sslmode="require", dbname="korenet_fabric", connect_timeout=20)
 cur = conn.cursor()
 
 def acct():

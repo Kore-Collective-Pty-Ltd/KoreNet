@@ -28,7 +28,7 @@ BENEFICIARY_BANK = "Capitec Business Bank"
 BENEFICIARY_SWIFT = "CABLZAJJ"
 
 # JWT Secret for LICK authentication
-JWT_SECRET_STR = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET_STR = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = JWT_SECRET_STR.encode()
 
 print(f"\n{'='*80}")

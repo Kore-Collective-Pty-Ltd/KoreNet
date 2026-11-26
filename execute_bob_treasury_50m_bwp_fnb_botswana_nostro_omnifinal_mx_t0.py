@@ -613,7 +613,7 @@ class BOBTreasuryPaymentExecutor:
         self.lick_hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not self.lick_hmac_key:
             # Fallback to production key
-            self.lick_hmac_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+            self.lick_hmac_key = os.environ["KORENET_JWT_SECRET"]
 
         logger.info("Authentication setup completed")
 

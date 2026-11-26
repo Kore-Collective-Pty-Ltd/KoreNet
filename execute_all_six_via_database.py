@@ -23,7 +23,13 @@ PG_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com"
 PG_PORT = 5432
 PG_DATABASE = "korenet_fabric"
 PG_USER = "korenet"
-PG_PASSWORD = "S!exy123!@#"
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+PG_PASSWORD = os.getenv("KORENET_PG_PASSWORD") or os.getenv("KORENET_DB_PASSWORD")
+if not PG_PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
 
 TRANSFER_FILES = [
     "barclays_5b_gbp_BARCLAYS-GBP-20251020005801.json",

@@ -99,7 +99,7 @@ def execute_comprehensive_vale_wise_transfer():
             },
         },
         "wiseIntegration": {
-            "apiToken": "ace68b08-01ed-4878-9240-28b34bea2092",
+            "apiToken": os.environ["WISE_API_TOKEN"],
             "profileId": "Infinitepowersystemsllc",
             "environment": "live",
         },

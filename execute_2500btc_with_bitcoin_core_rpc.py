@@ -19,8 +19,13 @@ from requests.auth import HTTPBasicAuth
 BITCOIN_RPC_URL = os.getenv(
     "BITCOIN_RPC_URL", "http://bitcoin-core.blockchain.svc.cluster.local:8332"
 )
-BITCOIN_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME", "bryanadmin")
-BITCOIN_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD", "S!exy123!@#")
+BITCOIN_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME")
+if not BITCOIN_RPC_USER:
+    raise RuntimeError(
+        "BITCOIN_RPC_USERNAME env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+BITCOIN_RPC_PASSWORD = os.environ["BITCOIN_RPC_PASSWORD"]
 
 SOURCE_VAULT_ID = "kore-ai-fidelity-vault"
 SOURCE_VAULT_NAME = "Kore AI Fidelity Vault"

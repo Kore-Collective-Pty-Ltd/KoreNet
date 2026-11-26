@@ -93,7 +93,7 @@ def generate_certificate_hash(data: str) -> str:
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature for authentication"""
-    lick_key = os.getenv("LICK_KEY", "KORE-LICK-HMAC-KEY-DEFAULT")
+    lick_key = os.environ["LICK_KEY"]
     message = f"{payload}\n{timestamp}"
     signature = hmac.new(
         lick_key, message.encode(), hashlib.sha256

@@ -31,7 +31,7 @@ LICK_KEY = os.environ.get("KORE_LICK_HMAC_KEY", "")
 JWT_SECRET = (
     os.environ.get("KORENET_JWT_SECRET")
     or os.environ.get("JWT_SECRET")
-    or "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    or os.environ["KORENET_JWT_SECRET"]
 )
 BASE = "https://api.korenet.cloud"
 OUTPUT_DIR = Path(

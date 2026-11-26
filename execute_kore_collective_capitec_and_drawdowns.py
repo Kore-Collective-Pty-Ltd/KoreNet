@@ -25,7 +25,7 @@ import requests
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_SECRET = os.getenv("LICK_SECRET", "kore-lick-universal-secret-key-2024")
+LICK_SECRET = os.environ["LICK_SECRET"]
 UV_SECRET = os.getenv("UV_SECRET", "kore-uv-omnivision-secret-key-2024")
 
 # Kore Collective Registration

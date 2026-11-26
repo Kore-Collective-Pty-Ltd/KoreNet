@@ -227,7 +227,7 @@ class EmiratesIslamicBankRegistration:
         except Exception as e:
             logger.warning(f"⚠ Failed to fetch JWT secret from Azure Key Vault: {e}")
             logger.info(f"✓ Using hardcoded JWT secret fallback")
-            return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            return os.environ["KORENET_JWT_SECRET"]
 
     def generate_superadmin_jwt_token(self, jwt_secret):
         """Generate superadmin JWT token"""

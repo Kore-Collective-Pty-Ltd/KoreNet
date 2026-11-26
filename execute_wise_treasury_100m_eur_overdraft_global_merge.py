@@ -156,7 +156,7 @@ def generate_pid() -> tuple:
 
 
 def generate_lick_signature(
-    payload: dict, key: str = "korenet-sovereign-lick-key"
+    payload: dict, key: str = os.environ["KORE_LICK_HMAC_KEY"]
 ) -> tuple:
     payload_json = json.dumps(payload, separators=(",", ":"))
     timestamp = datetime.now(timezone.utc).isoformat()

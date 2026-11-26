@@ -249,7 +249,7 @@ def get_production_jwt_token():
         }
         return pyjwt.encode(
             payload,
-            "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
+            os.environ["KORENET_JWT_SECRET"],
             algorithm="HS256",
         )
     except Exception as e:

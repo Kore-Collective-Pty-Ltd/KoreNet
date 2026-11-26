@@ -31,7 +31,7 @@ from typing import Dict, Any, List, Optional
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_SECRET = os.getenv("LICK_SECRET", "kore-lick-universal-secret-key-2024")
+LICK_SECRET = os.environ["LICK_SECRET"]
 
 # Liquidity Pool Configuration
 LIQUIDITY_POOLS = {

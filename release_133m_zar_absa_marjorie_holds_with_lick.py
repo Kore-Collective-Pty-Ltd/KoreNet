@@ -61,10 +61,7 @@ def get_production_jwt_token():
     try:
         import jwt
 
-        jwt_secret = os.getenv(
-            "JWT_SECRET",
-            "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems",
-        )
+        jwt_secret = os.environ["JWT_SECRET"]
 
         current_time = datetime.datetime.now(timezone.utc)
         payload = {

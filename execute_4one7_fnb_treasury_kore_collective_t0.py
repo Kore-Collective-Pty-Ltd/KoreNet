@@ -129,7 +129,7 @@ FNB_OPENBANKING_URL = os.getenv(
     "FNB_OPENBANKING_URL", "https://api.korenet.cloud/api/v1/fnb"
 )
 FNB_BANKING_CONNECTOR_URL = f"{API_BASE_URL}/api/v1/banking-connector/fnb"
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )

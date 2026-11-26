@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PACS_WEBHOOK_ENDPOINT = f"{API_BASE_URL}/api/pacs/webhook"
 SWIFT_ENDPOINT = f"{API_BASE_URL}/api/swift/mt103"
-HMAC_SECRET = (os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key") or "").encode(
+HMAC_SECRET = (os.environ["KORENET_HMAC_SECRET"] or "").encode(
     "utf-8"
 )
 
