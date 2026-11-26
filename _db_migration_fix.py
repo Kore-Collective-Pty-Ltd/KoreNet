@@ -1,3 +1,11 @@
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 import asyncio, asyncpg, hashlib, hmac, json, uuid, time
 from datetime import datetime, timezone
 
@@ -140,7 +148,7 @@ async def run():
         await conn.execute("""
             UPDATE transaction_legs
             SET ledger_hash = encode(sha256((transaction_id || ':' || settlement_status || ':' || COALESCE(finality_at::text, NOW()::text))::bytea), 'hex'),
-                ledger_truth = COALESCE(ledger_truth, 'RELEASED_SOVEREIGN'),
+                ledger_truth = COALESCE(ledger_truth, 'UNVERIFIED'),
                 updated_at = NOW()
             WHERE ledger_hash IS NULL AND settlement_status IN ('FINALIZED','RELEASED')
         """)

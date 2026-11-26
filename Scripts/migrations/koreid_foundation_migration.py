@@ -1,3 +1,10 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Fixed-scope KoreID migration implementation for a reviewed executor adapter."""
 
 from __future__ import annotations
@@ -130,7 +137,7 @@ def migrate(
                     created_at_utc timestamptz NOT NULL DEFAULT now()
                 )
                 """)
-            result = {**receipt, "status": "COMPLETED", "executed": True, "snapshot": snapshot_receipt}
+            result = {**receipt, "status": "COMPLETED_LOCAL", "executed": True, "snapshot": snapshot_receipt}
             cursor.execute(
                 "INSERT INTO koreid.foundation_migration_receipts (correlation_id, tenant_id, receipt) VALUES (%s, %s, %s::jsonb)",
                 (correlation_id, TENANT_ID, json.dumps(result, sort_keys=True)),

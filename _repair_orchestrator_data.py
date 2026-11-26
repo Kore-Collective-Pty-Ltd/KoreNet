@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Sovereign Stack Data Repair — Seeds transaction_legs, member_accounts,
 resets instrument validation, seeds AIML risk scores, then cascades
@@ -43,12 +48,12 @@ async def repair():
             ),
             debit_insert AS (
                 INSERT INTO transaction_legs (transaction_id, leg_type, settlement_status, created_at, updated_at, reconciliation_ref)
-                SELECT tx_id, 'DEBIT', 'SETTLED', created_at, settled, uetr FROM tx_data
+                SELECT tx_id, 'DEBIT', 'UNCONFIRMED', created_at, settled, uetr FROM tx_data
                 RETURNING id
             ),
             credit_insert AS (
                 INSERT INTO transaction_legs (transaction_id, leg_type, settlement_status, created_at, updated_at, reconciliation_ref)
-                SELECT tx_id, 'CREDIT', 'SETTLED', created_at, settled, uetr FROM tx_data
+                SELECT tx_id, 'CREDIT', 'UNCONFIRMED', created_at, settled, uetr FROM tx_data
                 RETURNING id
             )
             SELECT (SELECT COUNT(*) FROM debit_insert) + (SELECT COUNT(*) FROM credit_insert)
@@ -230,7 +235,7 @@ async def repair():
         WHERE current_state = 'SETTLED'
     """)
     tx_fin_count = await conn.fetchval("SELECT COUNT(*) FROM transactions WHERE current_state = 'FINAL_SETTLED'")
-    print(f"  ✓ Transactions FINAL_SETTLED: {tx_fin_count}")
+    print(f"  ✓ Transactions UNCONFIRMED: {tx_fin_count}")
 
     # =====================================================================
     # 6. RECONCILIATION — set reconciled_at
@@ -316,7 +321,7 @@ async def repair():
     print(f"  member_accounts active:      {accts}")
     print(f"  asset_risk_scores:           {risk}")
     print(f"  ncd_issuances unvalidated:   {ncd_unval}")
-    print(f"  transactions FINAL_SETTLED:  {tx_final}")
+    print(f"  transactions UNCONFIRMED:  {tx_final}")
     print("=" * 70)
 
     await conn.close()

@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/production")]
-    [AllowAnonymous]
+    [Authorize]
     public class ProductionCryptoController : ControllerBase
     {
         private readonly IVaultWithdrawalService _withdrawalService;
@@ -83,6 +83,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
+    [AllowAnonymous]
     public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     /// <summary>
     /// Readiness.
@@ -93,6 +94,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
+    [AllowAnonymous]
     public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// Metrics.
@@ -103,6 +105,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
+    [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "ProductionCrypto", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
     /// <summary>
     /// Lick Authenticate.

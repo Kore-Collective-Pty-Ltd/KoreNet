@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/orchestrator/global")]
-    [AllowAnonymous]
+    [Authorize]
     public class SovereignGlobalOrchestratorController : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;

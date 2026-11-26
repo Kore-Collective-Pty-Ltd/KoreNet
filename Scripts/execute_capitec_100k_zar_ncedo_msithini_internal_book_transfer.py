@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Execute R100,000 ZAR Internal Book Transfer - Capitec to Capitec
 ================================================================================
@@ -494,27 +501,27 @@ def build_deep_ledger_trace(
         "traceTimestamp": timestamp.isoformat(),
         "level3": {
             "name": "CORELEDGER_DEBIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Debit posted to Capitec Business Ops Treasury | {currency} {amount:,.2f}",
+            "details": f"Debit posting UNCONFIRMED | Capitec Business Ops Treasury | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level4": {
             "name": "INTERNAL_BOOK_SETTLEMENT",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Internal book transfer executed within Capitec Bank | Account: {BENEFICIARY['account_number']}",
+            "details": f"Internal book transfer UNCONFIRMED within Capitec Bank | Account: {BENEFICIARY['account_number']}",
             "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Credit posted to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
+            "details": f"Credit posting UNCONFIRMED to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],

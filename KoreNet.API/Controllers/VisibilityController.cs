@@ -34,6 +34,8 @@ namespace KoreNet.API.Controllers
 
     [Route("api/visibility")]
 
+    [Authorize]
+
     public class VisibilityController : ControllerBase
 
     {
@@ -71,8 +73,6 @@ namespace KoreNet.API.Controllers
         /// </summary>
 
         [HttpPost("sync")]
-
-        [AllowAnonymous]
 
         public async Task<IActionResult> SyncVisibility([FromBody] VisibilitySyncRequest request)
 
@@ -241,8 +241,6 @@ namespace KoreNet.API.Controllers
         /// </summary>
 
         [HttpPost("sync-omnivision")]
-
-        [AllowAnonymous]
 
         public async Task<IActionResult> SyncOmnivision([FromBody] VisibilitySyncRequest request)
 
@@ -413,8 +411,6 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("lick/authenticate")]
 
-        [AllowAnonymous]
-
 
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
 
@@ -470,8 +466,6 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("uv/visibility")]
 
-        [AllowAnonymous]
-
 
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
 
@@ -525,8 +519,6 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("gfo/execute")]
 
-        [AllowAnonymous]
-
 
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
@@ -551,8 +543,6 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("cross-integration/sync")]
 
-        [AllowAnonymous]
-
 
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
@@ -576,8 +566,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
 
         [HttpPost("orchestrator/execute")]
-
-        [AllowAnonymous]
 
 
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)

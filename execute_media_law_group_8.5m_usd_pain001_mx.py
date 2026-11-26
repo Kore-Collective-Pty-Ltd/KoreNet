@@ -960,7 +960,7 @@ def generate_post_settlement_monitoring(
                 "settlementStatus": "PENDING",
                 "postingStatus": "PENDING",
                 "creditStatus": "PENDING",
-                "finalityStatus": "ACHIEVED",
+                "finalityStatus": "UNVERIFIED",
             },
             "verificationHash": generate_hash(f"RECON-{uetr}-{base_time.isoformat()}"),
         },

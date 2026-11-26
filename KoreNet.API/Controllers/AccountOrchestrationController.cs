@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Route("api/v1/account-orchestration")]
+[Authorize]
 public class AccountOrchestrationController : ControllerBase
 {
     private readonly IUniversalLickService _lickService;

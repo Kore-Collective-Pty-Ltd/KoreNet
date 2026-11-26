@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute EUR 49,000,000 Payment to CIS Project Holding AS via Deutsche Bank T+0 OmniFinal-MX
 =============================================================================================
@@ -1145,7 +1151,7 @@ def build_deep_ledger_trace(
                 "nodeId": "DEUTDEFFXXX",
                 "action": "INITIATE_TARGET2_TRANSFER",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 2,
@@ -1153,7 +1159,7 @@ def build_deep_ledger_trace(
                 "nodeId": f"ESC-{uuid.uuid4().hex[:8].upper()}",
                 "action": "ESCROW_LOCK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 3,
@@ -1161,7 +1167,7 @@ def build_deep_ledger_trace(
                 "nodeId": "KORE-ROUTER-GLOBAL-001",
                 "action": "ROUTE_TO_TARGET2_NETWORK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 4,
@@ -1169,7 +1175,7 @@ def build_deep_ledger_trace(
                 "nodeId": "TARGET2-GW-EU-001",
                 "action": "TARGET2_RTGS_DISPATCH",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 5,
@@ -1180,7 +1186,7 @@ def build_deep_ledger_trace(
                 "beneficiaryAccountNumber": BENEFICIARY["account_number"],
                 "beneficiaryName": BENEFICIARY["name"],
                 "timestamp": (get_timestamp() + timedelta(minutes=5)).isoformat(),
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
         ],
         "complianceChecks": {
@@ -1224,7 +1230,7 @@ def build_deep_downstream_trace_verbose(
                 "debitAmount": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
                 "debitTimestamp": timestamp,
                 "ledgerEntryRef": f"DB-LED-{uuid.uuid4().hex[:8].upper()}",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "nodeId": "TARGET2-CLEARING",
@@ -1390,7 +1396,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         logger.info(f"Executing OmniFinal-MX Phase: {phase}")
         phase_result = {
             "phase": phase,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": get_timestamp().isoformat() + "Z",
             "details": {},
         }
@@ -1649,7 +1655,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "fund_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "release_id": f"REL-{get_timestamp().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
@@ -1661,7 +1667,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "preserved_accounts": [
                 "Vault_BOC_CBDC_Reserve",
                 "BOC_VALE_LIQUIDITY_BRIDGE",
@@ -1676,7 +1682,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "master_vault_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
             "systems_synced": [
                 "KoreNetwork",
@@ -1693,7 +1699,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "ull_broadcast",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
             "targets": GLOBAL_ORCHESTRATORS,
             "apo_state_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
@@ -1705,7 +1711,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "pairing_reinstatement",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "reinstated_pairings": 1,
             "timestamp": get_timestamp().isoformat() + "Z",
         }
@@ -1715,7 +1721,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:12].upper()}",
             "settlement_mode": "T+0",
             "beneficiary_credited": True,
@@ -1731,7 +1737,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "escrow_conclusion",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "escrow_id": f"ESC-{uuid.uuid4().hex[:12].upper()}",
             "settlement_completion": True,
             "tamper_lock": "ANCHORED",
@@ -1743,7 +1749,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "final_ull_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "final_apo_state": "NOT_EVIDENCED",
             "visibility": "FULL",
             "fund_location": BENEFICIARY["iban"],
@@ -1773,7 +1779,7 @@ def execute_account_orchestrator(transfer_data: Dict[str, Any]) -> Dict[str, Any
             "op_number": op["op"],
             "description": op["description"],
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         }
 
         if op["name"] == "ACCOUNT_DISCOVERY":
@@ -1809,7 +1815,7 @@ def execute_account_orchestrator(transfer_data: Dict[str, Any]) -> Dict[str, Any
         "orchestrator": "GlobalAccountOrchestrator",
         "started_at": get_timestamp().isoformat(),
         "operations": operations,
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "completed_at": get_timestamp().isoformat(),
     }
 
@@ -2037,9 +2043,9 @@ def execute_payment(payment_number: int = 1) -> Dict[str, Any]:
             "ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
             "apo_state": "NOT_EVIDENCED",
             "visibility": "FULL",
-            "credited": True,
-            "released": True,
-            "spendable": True,
+            "credited": False,
+            "released": False,
+            "spendable": False,
         },
         "timestamp": get_timestamp().isoformat() + "Z",
     }

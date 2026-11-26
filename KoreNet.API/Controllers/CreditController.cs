@@ -80,7 +80,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("allocate")]
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         public async Task<IActionResult> AllocateCredit([FromBody] CreditAllocationRequest request, CancellationToken ct)
         {
             try

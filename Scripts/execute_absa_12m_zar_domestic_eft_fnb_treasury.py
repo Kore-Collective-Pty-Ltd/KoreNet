@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Execute ABSA R12M ZAR Domestic EFT Payment from FNB Treasury
 T+0 Settlement with Post-Settlement Monitoring
@@ -548,7 +555,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "VAULT_FUND_RELEASE",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
@@ -558,7 +565,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "PAIRING_DISSOLUTION",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "preservedAccounts": [
                 "INVESTEC-NOSTRO-MARJORIE-20B",
                 "BOC_VALE_LIQUIDITY_BRIDGE",
@@ -572,7 +579,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "MASTER_VAULT_SYNC",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
@@ -589,7 +596,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "targets": ull_targets,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -600,7 +607,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "PAIRING_REINSTATEMENT",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
@@ -610,7 +617,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "SETTLEMENT_CONFIRMATION",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "settlementTime": result.settlement_time,
             "sarbReference": result.sarb_reference,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -622,7 +629,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "FINAL_ULL_SYNC",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )

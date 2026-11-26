@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/reliability")]
+    [Authorize]
     public class ReliabilityController : ControllerBase
     {
         private readonly IReliabilityService _service;

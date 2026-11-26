@@ -854,7 +854,7 @@ def generate_sniffsniff_trace(ncd_data: Dict, level: int = 5) -> Dict:
             "anomalies": 0,
         },
         "ledgerLevel": {
-            "verified": True,
+            "verified": False,
             "consistency": "100%",
             "integrity": "UNVERIFIED",
         },

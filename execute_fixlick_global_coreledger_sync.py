@@ -791,7 +791,7 @@ def sync_ledger(ledger_type: str, run_id: str) -> Dict[str, Any]:
     elif ledger_type == "CoreLedger":
         additional_data = {
             "core_entries": 15000,
-            "reconciled": True,
+            "reconciled": False,
             "last_block": 2500000,
         }
 

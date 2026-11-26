@@ -451,7 +451,7 @@ class CapitecBusinessCreditLineOrchestrator:
                 "CreditLineFeatures": {
                     "active": True,
                     "usable": True,
-                    "spendable": True,
+                    "spendable": False,
                     "monetizable": True,
                     "transferable": True,
                     "callable": True,

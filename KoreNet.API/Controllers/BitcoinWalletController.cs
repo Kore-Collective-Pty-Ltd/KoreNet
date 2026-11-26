@@ -245,7 +245,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("transfer/t0-release")]
-        [AllowAnonymous] // Auto approval for internal operations as per user notes
+        [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> ExecuteT0TransferWithRelease([FromBody] T0TransferRequest request)
         {
             try

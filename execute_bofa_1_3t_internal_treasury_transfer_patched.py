@@ -1044,7 +1044,7 @@ def broadcast_to_ull_internal(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
                 "visible": True,
                 "dependable": True,
                 "available": True,
-                "spendable": True,
+                "spendable": False,
                 "globalVisibility": True,
             },
         }

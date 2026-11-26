@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 250M USD MT103 GPI Resend with OmniView Universal Visibility (UV)
 Citibank NY (Kore Collective) to EIB Khadja
@@ -786,10 +791,10 @@ def generate_credit_line() -> Dict[str, Any]:
         "uetr": UETR,
         "kore_id": KORE_ID,
         "terms": {
-            "irrevocable": True,
-            "unconditional": True,
-            "transferable": True,
-            "assignable": True,
+            "irrevocable": False,
+            "unconditional": False,
+            "transferable": False,
+            "assignable": False,
         },
         "blockchain_anchor": hashlib.sha256(f"CL-{TRN}-{UETR}".encode()).hexdigest(),
     }
@@ -805,7 +810,7 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
             "entity_name": SOURCE_ACCOUNT_NAME,
             "registration_number": KORE_REGISTRATION,
             "jurisdiction": "SOUTH AFRICA",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "kyc_date": now.isoformat(),
             "risk_rating": "LOW",
             "beneficial_owners": ["BW Maiden - Governor"],
@@ -815,7 +820,7 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
         "beneficiary_kyc": {
             "entity_name": BENEFICIARY_NAME,
             "jurisdiction": "UNITED ARAB EMIRATES",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "kyc_date": now.isoformat(),
             "risk_rating": "INTERNATIONAL",
             "pep_status": "NOT_PEP",

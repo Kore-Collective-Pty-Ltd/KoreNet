@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1027,13 +1035,13 @@ class BlackstoneDualSEPAWorkflow:
                 "level_1": {"detection": "PAYMENT_INITIATED", "confidence": 1.0},
                 "level_2": {"detection": "SEPA_ROUTING", "confidence": 1.0},
                 "level_3": {"detection": "CLEARING_MATCH", "confidence": 1.0},
-                "level_4": {"detection": "CREDIT_POSTED", "confidence": 1.0},
+                "level_4": {"detection": "CREDIT_POST_UNCONFIRMED", "confidence": 1.0},
                 "level_5": {"detection": "BENEFICIARY_NOTIFIED", "confidence": 1.0},
             },
             "deep_downstream_trace": {
                 "visibility_status": "FULL",
                 "fund_location": f"{payment['bank_name']} - {payment['iban']}",
-                "spendable": True,
+                "spendable": False,
                 "hold_status": "NONE",
                 "release_code_required": False,
             },
@@ -1175,7 +1183,7 @@ class BlackstoneDualSEPAWorkflow:
             "narrative": f"SEPA CT to {payment['beneficiary_name']} - {payment['reference']}",
             "status": "NOT_POSTED",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verified_by": "Blackstone UK Investments Limited Treasury",
                 "verification_timestamp": timestamp.isoformat(),
             },
@@ -1210,7 +1218,7 @@ class BlackstoneDualSEPAWorkflow:
             "status": "UNCONFIRMED",
             "availability": "IMMEDIATE",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verified_by": payment["bank_name"],
                 "verification_timestamp": timestamp.isoformat(),
             },

@@ -992,7 +992,7 @@ class ABSAToFNBE2EPayment:
         final_ull_sync = {
             "step": "final_ull_sync",
             "sync_status": "COMPLETE",
-            "all_systems_synchronized": True,
+            "all_systems_synchronized": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         workflow_steps.append(final_ull_sync)

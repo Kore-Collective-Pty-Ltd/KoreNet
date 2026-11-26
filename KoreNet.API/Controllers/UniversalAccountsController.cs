@@ -19,6 +19,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [ApiExplorerSettings(GroupName = "universal-accounts")]
+    [Authorize]
     public class UniversalAccountsController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;

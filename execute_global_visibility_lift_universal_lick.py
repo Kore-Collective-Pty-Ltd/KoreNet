@@ -484,12 +484,12 @@ class GlobalVisibilityLiftUniversalLICK:
                 "operations_enabled": {
                     "visibility": "CUSTOMER_FACING",
                     "executable": True,
-                    "spendable": True,
+                    "spendable": False,
                     "public_display": True,
-                    "approved": True,
-                    "verified": True,
-                    "authorized": True,
-                    "confirmed": True,
+                    "approved": False,
+                    "verified": False,
+                    "authorized": False,
+                    "confirmed": False,
                 },
             }
 
@@ -517,10 +517,10 @@ class GlobalVisibilityLiftUniversalLICK:
                 "artifact": os.path.basename(artifact_path),
                 "status": "success",
                 "visibility": "CUSTOMER_FACING_APPROVED",
-                "approved": True,
-                "verified": True,
-                "authorized": True,
-                "confirmed": True,
+                "approved": False,
+                "verified": False,
+                "authorized": False,
+                "confirmed": False,
                 "updated_file": (
                     os.path.basename(updated_filename)
                     if not self.dry_run

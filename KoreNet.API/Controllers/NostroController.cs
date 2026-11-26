@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class NostroController : ControllerBase
     {
         private readonly INostroService _nostroService;

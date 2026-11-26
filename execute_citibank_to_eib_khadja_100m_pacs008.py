@@ -1013,7 +1013,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                     "reference": self.transfer.get("reference", ""),
                     "validations": {
                         "kyc_verified": True,
-                        "aml_cleared": True,
+                        "aml_cleared": False,
                         "sanctions_checked": True,
                         "compliance_approved": True,
                         "ofac_cleared": True,
