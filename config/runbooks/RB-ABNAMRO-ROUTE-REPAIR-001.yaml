@@ -1,5 +1,5 @@
 runbookId: RB-ABNAMRO-ROUTE-REPAIR-001
-version: "1.1.0"
+version: "1.2.0"
 status: ACTIVE
 title: ABN AMRO Public Route Repair
 risk: HIGH
@@ -12,7 +12,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   sandboxTestExecuted: false
 

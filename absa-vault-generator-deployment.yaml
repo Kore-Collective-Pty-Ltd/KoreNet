@@ -1,13 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: absa-vault-generator
   namespace: default
   labels:
     app: absa-vault-generator
     version: "7.7.7"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: absa-vault-generator
@@ -101,3 +104,17 @@ spec:
             name: absa-vault-generator
             port:
               number: 8000
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: absa-vault-generator-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: absa-vault-generator

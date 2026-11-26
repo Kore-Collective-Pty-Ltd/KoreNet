@@ -18,12 +18,17 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-password
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-user
           command:
             - psql
             - -h
             - korenetprog.postgres.database.azure.com
             - -U
-            - bryanadmin
+            - $(PGUSER)
             - -d
             - korenet_fabric
             - -v

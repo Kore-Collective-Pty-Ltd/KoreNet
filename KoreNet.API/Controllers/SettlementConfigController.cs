@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/settlement/config")]
+    [Authorize]
     public class SettlementConfigController : ControllerBase
     {
         private readonly IUniversalSettlementService _settlementService;

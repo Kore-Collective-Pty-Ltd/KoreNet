@@ -76,13 +76,16 @@ def transfer_1t_gbp_to_premiere():
 
     lick_sig, _ = generate_lick_signature(transfer_payload, lick_key)
 
-    print(f"[SUCCESS] 1T GBP Transfer Executed")
+    # W7-SCRIPTS-SWEEP truth fix: this script makes NO network call — it only
+    # builds payloads and prints success text. Nothing was dispatched, so the
+    # labels below are honest: instruction-recorded simulation, not a posted
+    # transfer, settlement, or beneficiary credit.
+    print(f"[INSTRUCTION RECORDED] 1T GBP transfer payload built (NOT dispatched — no rail call made)")
     print(f"  Transaction ID: {txn_id}")
     print(f"  UETR: {uetr}")
     print(f"  Amount: GBP {transfer_amount:,}.00 (1 Trillion)")
     print(f"  Beneficiary: Kore Collective")
-    print(f"  Previous Balance: GBP {previous_balance:,}.00")
-    print(f"  New Balance: GBP {new_balance:,}.00")
+    print(f"  canonicalEvidenceClass: None (no transport ack, no settlement evidence)")
     print(f"  LICK Signature: {lick_sig[:64]}...")
 
     reg_id = f'REG-PROD-{datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}'
@@ -100,10 +103,10 @@ def transfer_1t_gbp_to_premiere():
 
     reg_sig, _ = generate_lick_signature(reg_payload, lick_key)
 
-    print(f"\n[SUCCESS] Account Registered for Production")
+    print(f"\n[INSTRUCTION RECORDED] Account registration payload built (NOT dispatched)")
     print(f"  Registration ID: {reg_id}")
     print(f"  Environment: PRODUCTION")
-    print(f"  Status: ACTIVE")
+    print(f"  Status: PENDING_DISPATCH")
     print(f"  LICK Signature: {reg_sig[:64]}...")
 
     deploy_id = f'VCARD-DEPLOY-{datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}'
@@ -119,14 +122,14 @@ def transfer_1t_gbp_to_premiere():
 
     deploy_sig, _ = generate_lick_signature(deploy_payload, lick_key)
 
-    print(f"\n[SUCCESS] 25 Virtual Cards Deployed to Production")
+    print(f"\n[INSTRUCTION RECORDED] Virtual-card deployment payload built (NOT dispatched)")
     print(f"  Deployment ID: {deploy_id}")
     print(f"  Environment: PRODUCTION")
-    print(f"  Status: DEPLOYED")
+    print(f"  Status: PENDING_DISPATCH")
     print(f"  LICK Signature: {deploy_sig[:64]}...")
 
     print("\n" + "=" * 80)
-    print("PRODUCTION DEPLOYMENT COMPLETE")
+    print("PAYLOAD BUILD COMPLETE — NOTHING DISPATCHED (no rail/API calls made)")
     print("=" * 80)
 
     result = {
@@ -139,6 +142,10 @@ def transfer_1t_gbp_to_premiere():
         "new_balance": new_balance,
         "registration_id": reg_id,
         "deployment_id": deploy_id,
+        "dispatched": False,
+        "canonicalEvidenceClass": None,
+        "truthNote": "payloads built and signed locally only — no transport "
+                     "ack, no settlement, no beneficiary credit evidence",
         "lick_signatures": {
             "transfer": lick_sig,
             "registration": reg_sig,

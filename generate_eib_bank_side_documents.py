@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate official bank-side documents from Emirates Islamic Bank perspective
 for corporate account and Khadja account registrations with credit facilities.
@@ -151,7 +154,7 @@ def create_corporate_account_confirmation():
     credit_data = [
         ["Facility Type:", "Corporate Credit Line"],
         ["Facility Amount:", "USD 1,000,000,000,000.00 (One Trillion United States Dollars)"],
-        ["Facility Status:", "APPROVED AND ACTIVE"],
+        ["Facility Status:", "UNVERIFIED AND ACTIVE"],
         ["Effective Date:", ref_date],
         ["Facility Features:", "Active, Spendable, Usable, Actionable, Callable, Transferrable, Tradable, Transactable, Visible, Monetisable, Divisible"],
     ]
@@ -329,7 +332,7 @@ def create_khadja_account_confirmation():
     credit_data = [
         ["Facility Type:", "Corporate Credit Line"],
         ["Facility Amount:", "USD 500,000,000.00 (Five Hundred Million United States Dollars)"],
-        ["Facility Status:", "APPROVED AND ACTIVE"],
+        ["Facility Status:", "UNVERIFIED AND ACTIVE"],
         ["Effective Date:", ref_date],
         ["Facility Features:", "Active, Spendable, Usable, Actionable, Callable, Transferrable, Tradable, Transactable, Visible, Monetisable, Divisible"],
     ]

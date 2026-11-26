@@ -6,18 +6,23 @@ to honest terminal states, per owner directive 2026-10-20
 
 Batch id: finalize-20261020
 
-Disposition map (derived from read-only audit 2026-10-20):
-  SETTLE   - rows whose receiving vault exists and holds the credited balance
-             -> status='SETTLED', classification='CSRB_DISBURSEMENT',
-                is_spendable=1, settled_at=now
-             (matches the settled convention used by ALLOC-200/201/202/208/209)
-  SETTLE_T - TREASURY_TRANSFER legs whose corridor vault is funded
-             -> status='SETTLED', is_spendable=1 (classification preserved)
+Disposition map (derived from read-only audit 2026-10-20), remediated per
+BYPASS-AUDIT H1 / payment_truth controls:
+  VAULT-DELIVERED - rows whose receiving vault holds the credited balance are
+             classified INTERNAL_VAULT_DELIVERY with is_spendable=0. An
+             InternalOutcomeDecision (OutcomeDecisionLog, KoreID-chained) is
+             recorded per row for BOTH the internal vault-delivery
+             classification (accept_for_purpose) and the refused
+             beneficiary-credit promotion (fail_closed). The script NEVER
+             writes status='UNCONFIRMED_NOT_EVIDENCED' or is_spendable=1: vault balance is an
+             internal observation, not authenticated beneficiary-credit
+             evidence. Spendable settlement requires a recorded
+             BENEFICIARY_CREDIT fact from counterparty-authenticated evidence.
+  SUPERSEDE- FUNDING_INSTRUCTION_RECORDED shadow rows on vaults that already
+             hold a settled spendable credit
+             -> status='SUPERSEDED'
   VOID     - TREASURY_TRANSFER leg whose corridor vault balance is 0
              -> status='VOID-UNFUNDED-VAULT' (cannot settle an empty vault)
-  SUPERSEDE- FUNDING_INSTRUCTION_RECORDED shadow rows on vaults that already
-             hold a SETTLED spendable credit
-             -> status='SUPERSEDED'
 
 Idempotent: each UPDATE is predicate-guarded on the row's current status, so a
 re-run affects 0 rows.
@@ -29,14 +34,62 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(
+    0,
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "services",
+        "shared",
+    ),
+)
 from korenet_mssql import connect  # noqa: E402
 
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+import payment_truth as _pt  # noqa: E402
+# W7-FAB: decisions must be DURABLE, not just in-process. record_script_decision
+# records the same KoreID-chained InternalOutcomeDecision via payment_truth's
+# OutcomeDecisionLog AND appends it to the durable JSONL decision log
+# (KORENET_SCRIPT_DECISION_LOG_PATH, default data/script-payment-decisions.jsonl).
+from payment_idempotency import record_script_decision  # noqa: E402
+
+_DECIDER = "script:finalize_csrb_disbursements_20261020"
+
+
+def record_decision(scope, decision, evidence_ref="", next_action=""):
+    """Record a durable KoreID-chained InternalOutcomeDecision; returns dict.
+
+    Falls back to an explicit ``durable: False`` marker when payment_truth is
+    unavailable so the report never silently drops a decision.
+    """
+    rec = record_script_decision(
+        scope=scope,
+        decision=decision,
+        rule_id="KORENET.VAULT_VS_BENEFICIARY_CREDIT",
+        rule_version="1",
+        decider=_DECIDER,
+        next_authorised_action=next_action
+        or "attach authenticated beneficiary-credit evidence then re-run",
+        evidence_ref=evidence_ref,
+        service="finalize_csrb_disbursements_20261020",
+    )
+    if rec is None:
+        return {
+            "decision": decision,
+            "scope": scope,
+            "rule_id": "KORENET.VAULT_VS_BENEFICIARY_CREDIT",
+            "decider": _DECIDER,
+            "durable": False,
+            "note": "payment_truth unavailable — decision NOT recorded",
+        }
+    return rec
 
 BATCH = "finalize-20261020"
 NOTE_SETTLE = {
     "finalizeBatch": BATCH,
-    "statusNote": "vault-to-vault credit settled - disbursed to receiving vault; no bank-rail leg dispatched",
+    "statusNote": "vault-to-vault credit delivered to receiving vault; classified "
+    "INTERNAL_VAULT_DELIVERY, is_spendable=0 - internal vault credit is never "
+    "beneficiary credit; spendable settlement requires authenticated "
+    "BENEFICIARY_CREDIT evidence",
 }
 NOTE_SUPERSEDE = {
     "finalizeBatch": BATCH,
@@ -76,35 +129,70 @@ def merge_note(metadata, note):
     return json.dumps(doc, separators=(",", ":"))
 
 
+def _vault_delivered(cur, cid, md, report):
+    """Honest internal disposition for a vault-held credit (fail-closed).
+
+    Records two KoreID-chained decisions per row — accept_for_purpose for the
+    INTERNAL_VAULT_DELIVERY classification, fail_closed for any
+    beneficiary-credit/spendable promotion — then writes the non-spendable
+    internal state. Never writes SETTLED or is_spendable=1.
+    """
+    report["decisions"].append(
+        record_decision(
+            f"internal_vault_delivery:{cid}",
+            _pt.DECISION_ACCEPT_FOR_PURPOSE,
+            evidence_ref=f"vault-balance-audit:{BATCH}:{cid}",
+            next_action="none - internal vault-delivery classification only",
+        )
+    )
+    report["decisions"].append(
+        record_decision(
+            f"beneficiary_credit_promotion:{cid}",
+            _pt.DECISION_FAIL_CLOSED,
+            next_action="attach authenticated BENEFICIARY_CREDIT evidence "
+            "(counterparty statement) then re-run settlement",
+        )
+    )
+    cur.execute(
+        "UPDATE fabric.vault_forced_credits SET status='VAULT_DELIVERED', "
+        "classification='INTERNAL_VAULT_DELIVERY', is_spendable=0, "
+        "settled_at=NULL, updated_at=SYSUTCDATETIME(), metadata=? "
+        "WHERE correlation_id=? AND status='PENDING'",
+        merge_note(md, NOTE_SETTLE),
+        cid,
+    )
+    return cur.rowcount
+
+
 def main():
     conn = connect()
     cur = conn.cursor()
     require_autonomy(cur, "csrb_finalize_disbursements", dialect="mssql")
-    report = {"batch": BATCH, "steps": []}
+    report = {"batch": BATCH, "steps": [], "decisions": []}
 
-    # ---- Step 1: settle the 8 IN_VAULT_ONLY/PENDING vault-credit rows ----
+    # ---- Step 1: vault-deliver the 8 IN_VAULT_ONLY/PENDING vault-credit rows.
+    # BLOCKED from SETTLED/is_spendable: no authenticated beneficiary-credit
+    # evidence exists — internal vault credit is classified, never promoted.
     placeholders = ",".join("?" for _ in SETTLE_IN_VAULT)
     cur.execute(
         f"SELECT correlation_id, metadata FROM fabric.vault_forced_credits "
-        f"WHERE correlation_id IN ({placeholders})",
+        f"WHERE correlation_id IN ({placeholders}) AND status='PENDING'",
         SETTLE_IN_VAULT,
     )
     rows = cur.fetchall()
     n = 0
     for cid, md in rows:
-        cur.execute(
-            "UPDATE fabric.vault_forced_credits SET status='SETTLED', "
-            "classification='CSRB_DISBURSEMENT', is_spendable=1, "
-            "settled_at=SYSUTCDATETIME(), updated_at=SYSUTCDATETIME(), metadata=? "
-            "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_SETTLE),
-            cid,
-        )
-        n += cur.rowcount
-    report["steps"].append({"settle_in_vault_only": n})
+        n += _vault_delivered(cur, cid, md, report)
+    report["steps"].append(
+        {
+            "vault_delivered_internal_in_vault_only": n,
+            "blockedSettlementPromotions": n,
+        }
+    )
 
-    # ---- Step 2: settle the 15 FUNDING_INSTRUCTION_RECORDED rows that ARE the
-    # credit record (vault has no other settled spendable row) ----
+    # ---- Step 2: vault-deliver the FUNDING_INSTRUCTION_RECORDED rows that ARE
+    # the credit record (vault has no other settled spendable row). Same
+    # fail-closed rule: internal delivery only, never spendable.
     cur.execute(
         "SELECT correlation_id, metadata FROM fabric.vault_forced_credits p "
         "WHERE p.classification='FUNDING_INSTRUCTION_RECORDED' AND p.status='PENDING' "
@@ -114,16 +202,13 @@ def main():
     rows = cur.fetchall()
     n = 0
     for cid, md in rows:
-        cur.execute(
-            "UPDATE fabric.vault_forced_credits SET status='SETTLED', "
-            "classification='CSRB_DISBURSEMENT', is_spendable=1, "
-            "settled_at=SYSUTCDATETIME(), updated_at=SYSUTCDATETIME(), metadata=? "
-            "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_SETTLE),
-            cid,
-        )
-        n += cur.rowcount
-    report["steps"].append({"settle_instruction_as_credit": n})
+        n += _vault_delivered(cur, cid, md, report)
+    report["steps"].append(
+        {
+            "vault_delivered_internal_instruction_as_credit": n,
+            "blockedSettlementPromotions": n,
+        }
+    )
 
     # ---- Step 3: supersede the remaining shadow instruction records ----
     cur.execute(
@@ -145,25 +230,24 @@ def main():
         n += cur.rowcount
     report["steps"].append({"supersede_shadow_instructions": n})
 
-    # ---- Step 4: settle funded treasury legs ----
+    # ---- Step 4: vault-deliver the funded treasury legs (same fail-closed
+    # rule — internal delivery only, never SETTLED/is_spendable).
     placeholders = ",".join("?" for _ in SETTLE_TREASURY)
     cur.execute(
         f"SELECT correlation_id, metadata FROM fabric.vault_forced_credits "
-        f"WHERE correlation_id IN ({placeholders})",
+        f"WHERE correlation_id IN ({placeholders}) AND status='PENDING'",
         SETTLE_TREASURY,
     )
     rows = cur.fetchall()
     n = 0
     for cid, md in rows:
-        cur.execute(
-            "UPDATE fabric.vault_forced_credits SET status='SETTLED', is_spendable=1, "
-            "settled_at=SYSUTCDATETIME(), updated_at=SYSUTCDATETIME(), metadata=? "
-            "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_SETTLE),
-            cid,
-        )
-        n += cur.rowcount
-    report["steps"].append({"settle_treasury": n})
+        n += _vault_delivered(cur, cid, md, report)
+    report["steps"].append(
+        {
+            "vault_delivered_internal_treasury": n,
+            "blockedSettlementPromotions": n,
+        }
+    )
 
     # ---- Step 5: void the unfunded treasury leg ----
     cur.execute(
@@ -200,6 +284,15 @@ def main():
         "SELECT COUNT(*) FROM fabric.vault_forced_credits WHERE status='PENDING'"
     )
     report["remaining_pending"] = cur.fetchone()[0]
+    blocked = sum(
+        s.get("blockedSettlementPromotions", 0) for s in report["steps"]
+    )
+    report["beneficiaryCreditPromotion"] = (
+        "BLOCKED_NO_AUTHENTICATED_EVIDENCE" if blocked else "NOT_ATTEMPTED"
+    )
+    report["status"] = (
+        "BLOCKED" if blocked else "COMPLETED"
+    )
     print(json.dumps(report, indent=1, default=str))
 
 

@@ -45,6 +45,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-core-supersonic
   namespace: blockchain
   labels:
@@ -258,3 +261,17 @@ spec:
     name: p2p
   selector:
     app: ethereum-core-supersonic
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-core-supersonic-pdb
+  namespace: blockchain
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ethereum-core-supersonic

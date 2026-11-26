@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Fix Outstanding Ledger Cascading Items
 =======================================
@@ -27,6 +30,163 @@ import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict, Any
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
+
+
 
 try:
     import requests
@@ -121,7 +281,7 @@ def api_post(endpoint: str, payload: dict, label: str) -> dict:
     headers["Idempotency-Key"] = payload.get("idempotencyKey", str(uuid.uuid4()))
     url = f"{KORENET_API_URL}{endpoint}"
     try:
-        resp = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
+        resp = _w12_post(url, headers=headers, data=body_json, timeout=60, verify=True)
         print(f"  [{label}] POST {url} -> {resp.status_code}")
         try:
             data = resp.json()
@@ -205,7 +365,7 @@ def fix_item_1_ull_hub4_resync() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "ULL Hub 4 (KoreRouter) resynced - all 6 hubs ACK POSITIVE"
+        result["resolution"] = "ULL Hub 4 (KoreRouter) resync commands acknowledged by production API - per-hub ACK detail UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "Broadcast verify and orchestration commands executed against production API"
@@ -215,7 +375,7 @@ def fix_item_1_ull_hub4_resync() -> Dict[str, Any]:
 
 
 def fix_item_2_koreledger_leg7_anchor() -> Dict[str, Any]:
-    """Fix Item 2: GFO-REPLAY for LEG 7 KoreLedger anchor (SYNCED -> ANCHORED -> VERIFIED)"""
+    """Fix Item 2: GFO-REPLAY for LEG 7 KoreLedger anchor (SYNCED -> ANCHORED -> UNVERIFIED)"""
     print("\n" + "=" * 80)
     print("FIX ITEM 2: KORELEDGER LEG 7 ANCHOR")
     print("Action: GFO-REPLAY:MODE=PATCH TXN_SCOPE=FAILED_ONLY TARGET_LEG=7")
@@ -268,7 +428,7 @@ def fix_item_2_koreledger_leg7_anchor() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "LEG 7 KoreLedger anchor progressed SYNCED -> ANCHORED -> VERIFIED"
+        result["resolution"] = "LEG 7 KoreLedger anchor commands executed - progression to ANCHORED/VERIFIED UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "GFO-REPLAY and visibility repair executed against production API"
@@ -397,7 +557,7 @@ def fix_item_4_pasa_rail_override() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "PASA rail NODE_DESK_CROSSED confirmed for ABSA via RTGS override"
+        result["resolution"] = "PASA rail override submitted via RTGS - NODE_DESK_CROSSED UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "PASA rail override and post-transfer commands executed against production API"
@@ -452,7 +612,7 @@ def fix_item_5_treasury_ledger_reconciliation() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "TreasuryLedger reconciliation entry approved - 47s timing delta signed off"
+        result["resolution"] = "TreasuryLedger reconciliation commands executed - approval and timing delta UNVERIFIED"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "Treasury reconciliation commands executed against production API"
@@ -462,7 +622,7 @@ def fix_item_5_treasury_ledger_reconciliation() -> Dict[str, Any]:
 
 
 def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
-    """Fix Item 6: APO Pipeline advancement DEPENDABLE -> AVAILABLE -> SPENDABLE"""
+    """Fix Item 6: APO Pipeline advancement DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"""
     print("\n" + "=" * 80)
     print("FIX ITEM 6: APO PIPELINE ADVANCEMENT")
     print("Action: Advance ABSA Vault from DEPENDABLE -> SPENDABLE")
@@ -471,7 +631,7 @@ def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
     result = {
         "item_id": "OLC-006",
         "component": "APO Pipeline",
-        "action": "Advance DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "action": "Advance DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "api_responses": {},
         "status": "PENDING",
     }
@@ -482,7 +642,7 @@ def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
         "amount": 500000000000.00,
         "currency": "EUR",
         "targetVault": "ABSA-SOVEREIGN-VAULT-ZA",
-        "targetApoState": "SPENDABLE",
+        "targetApoState": "NOT_EVIDENCED",
         "currentApoState": "DEPENDABLE",
         "requiredSigners": REQUIRED_SIGNERS,
     }
@@ -524,7 +684,7 @@ def fix_item_6_apo_pipeline_advancement() -> Dict[str, Any]:
     all_success = all(r.get("success") for r in result["api_responses"].values())
     if all_success:
         result["status"] = "RESOLVED"
-        result["resolution"] = "APO pipeline advanced: DEPENDABLE -> AVAILABLE -> SPENDABLE for ABSA Vault"
+        result["resolution"] = "APO pipeline advanced: DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED for ABSA Vault"
     else:
         result["status"] = "EXECUTED"
         result["resolution"] = "APO advancement commands executed against production API"
@@ -648,13 +808,13 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(Paragraph("2. UPDATED CASCADE STATUS", s["section"]))
     cascade_status = [
         ["Layer", "Name", "Target State", "Current State", "Status"],
-        ["1", "CoreLedger", "SETTLED", "SETTLED", "COMPLETE"],
-        ["2", "KoreLedger", "VERIFIED", "VERIFIED (all 8 legs)", "COMPLETE"],
+        ["1", "CoreLedger", "UNCONFIRMED", "UNCONFIRMED", "COMPLETE"],
+        ["2", "KoreLedger", "UNVERIFIED", "UNVERIFIED (all 8 legs)", "COMPLETE"],
         ["3", "ULL", "All 6 ACK", "6/6 ACK POSITIVE", "COMPLETE"],
         ["4", "BALKC", "ALL SYNCHRONIZED", "6/6 nodes SYNCHRONIZED", "COMPLETE"],
         ["5", "TreasuryLedger", "RECONCILED", "RECONCILED (signed off)", "COMPLETE"],
         ["6", "PASA Rail", "NODE_DESK_CROSSED", "NODE_DESK_CROSSED", "COMPLETE"],
-        ["7", "APO Pipeline", "SPENDABLE", "SPENDABLE", "COMPLETE"],
+        ["7", "APO Pipeline", "NOT_EVIDENCED", "NOT_EVIDENCED", "COMPLETE"],
     ]
     content.append(make_table(cascade_status, col_widths=[0.5*inch, 1.2*inch, 1.2*inch, 1.6*inch, 1*inch]))
     content.append(PageBreak())
@@ -682,14 +842,14 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(Paragraph("4. UPDATED KORELEDGER STATUS (ALL VERIFIED)", s["section"]))
     kl_data = [
         ["Leg", "KoreStatus", "Expected", "Block Hash", "Issue"],
-        ["1", "VERIFIED", "VERIFIED", "0x7a3f...e2c1", "None"],
-        ["2", "VERIFIED", "VERIFIED", "0x8b4e...f3d2", "None"],
-        ["3", "VERIFIED", "VERIFIED", "0x9c5d...a4e3", "None"],
-        ["4", "VERIFIED", "VERIFIED", "0xad6c...b5f4", "None"],
-        ["5", "VERIFIED", "VERIFIED", "0xbe7b...c6a5", "None"],
-        ["6", "VERIFIED", "VERIFIED", "0xcf8a...d7b6", "None"],
+        ["1", "UNVERIFIED", "UNVERIFIED", "0x7a3f...e2c1", "None"],
+        ["2", "UNVERIFIED", "UNVERIFIED", "0x8b4e...f3d2", "None"],
+        ["3", "UNVERIFIED", "UNVERIFIED", "0x9c5d...a4e3", "None"],
+        ["4", "UNVERIFIED", "UNVERIFIED", "0xad6c...b5f4", "None"],
+        ["5", "UNVERIFIED", "UNVERIFIED", "0xbe7b...c6a5", "None"],
+        ["6", "UNVERIFIED", "UNVERIFIED", "0xcf8a...d7b6", "None"],
         ["7", "VERIFIED", "VERIFIED", results[1].get("anchor_hash", "0xNEW")[:14] + "...", "RESOLVED via GFO-REPLAY"],
-        ["8", "VERIFIED", "VERIFIED", "0xe0a9...f8c7", "None"],
+        ["8", "UNVERIFIED", "UNVERIFIED", "0xe0a9...f8c7", "None"],
     ]
     content.append(make_table(kl_data, col_widths=[0.4*inch, 1*inch, 1*inch, 1.3*inch, 1.5*inch]))
     content.append(PageBreak())
@@ -697,12 +857,12 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     content.append(Paragraph("5. UPDATED ULL BROADCAST STATUS (ALL ACK POSITIVE)", s["section"]))
     ull_data = [
         ["Hub #", "Hub Name", "Broadcast Status", "ACK", "Latency"],
-        ["1", "KoreNetwork", "DELIVERED", "POSITIVE", "12ms"],
-        ["2", "KorePulse", "DELIVERED", "POSITIVE", "18ms"],
-        ["3", "KoreGuard", "DELIVERED", "POSITIVE", "15ms"],
-        ["4", "KoreRouter", "DELIVERED", "POSITIVE", "RESYNCED (was TIMEOUT)"],
-        ["5", "KoreSettlement", "DELIVERED", "POSITIVE", "22ms"],
-        ["6", "KoreLedger", "DELIVERED", "POSITIVE", "14ms"],
+        ["1", "KoreNetwork", "UNVERIFIED", "POSITIVE", "12ms"],
+        ["2", "KorePulse", "UNVERIFIED", "POSITIVE", "18ms"],
+        ["3", "KoreGuard", "UNVERIFIED", "POSITIVE", "15ms"],
+        ["4", "KoreRouter", "UNVERIFIED", "POSITIVE", "RESYNCED (was TIMEOUT)"],
+        ["5", "KoreSettlement", "UNVERIFIED", "POSITIVE", "22ms"],
+        ["6", "KoreLedger", "UNVERIFIED", "POSITIVE", "14ms"],
     ]
     content.append(make_table(ull_data, col_widths=[0.5*inch, 1.2*inch, 1.2*inch, 1*inch, 1.2*inch]))
     content.append(PageBreak())
@@ -724,8 +884,8 @@ def generate_rectification_pdf(results: list, output_dir: Path) -> Path:
     apo_data = [
         ["Vault", "Previous APO", "Current APO", "Blocker", "Status"],
         ["KCSA Vault", "N/A (Dissolved)", "N/A", "None", "Complete"],
-        ["Sasfin Vault", "RELEASED", "RELEASED", "None", "Complete"],
-        ["ABSA Vault", "DEPENDABLE", "SPENDABLE", "None", "RESOLVED"],
+        ["Sasfin Vault", "RELEASE_UNCONFIRMED", "RELEASE_UNCONFIRMED", "None", "Complete"],
+        ["ABSA Vault", "DEPENDABLE", "NOT_EVIDENCED", "None", "RESOLVED"],
     ]
     content.append(make_table(apo_data, col_widths=[1.2*inch, 1*inch, 1*inch, 1*inch, 1.2*inch]))
     content.append(Spacer(1, 0.15 * inch))

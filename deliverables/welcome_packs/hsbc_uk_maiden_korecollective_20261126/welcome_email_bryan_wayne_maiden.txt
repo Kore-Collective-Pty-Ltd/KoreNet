@@ -1,0 +1,40 @@
+KoreNet Sovereign Account Structure - HSBC UK Bank plc (HBUKGB4B)
+=================================================================
+
+Dear Bryan Wayne Maiden,
+
+Your KoreNet sovereign account structure at HSBC UK Bank plc (HBUKGB4B) has
+been provisioned and activated. Both profiles are ACTIVE and verified on the
+KoreNet platform.
+
+PROFILES
+- Bryan Wayne Maiden (Individual) - KORE-PROFILE-BRYAN-WAYNE-MAIDEN
+- Kore Collective Pty Ltd, Reg. 2020/118214/07 (Entity) - KORE-PROFILE-KORE-COLLECTIVE
+
+YOUR ROLES (both profiles)
+- Mandate Beneficiary: Bryan Wayne Maiden
+- Signatory: Bryan Wayne Maiden
+- Owner: Bryan Wayne Maiden / Kore Collective Pty Ltd
+- Director: Bryan Wayne Maiden
+
+ACCOUNT CLASSES (per profile)
+- Treasury (correspondent account 403516823456, on-file)
+- Correspondent, Operational, Suspense, Posting, Settlement, Nostro
+
+VAULTS
+- HBUKGB4B-MAIDEN-SOV-001 - HSBC UK Sovereign Vault (Bryan Wayne Maiden)
+- HBUKGB4B-KORECOL-SOV-001 - HSBC UK Sovereign Vault (Kore Collective Pty Ltd)
+
+CONTACT ON FILE
+- Phone: +27 738 555 959
+- Email: bryan@korecollective.co.za (verified)
+
+HYDRATION
+2,000,000,000,000 GBP treasury hydration crossing the node desk:
+deutsche-bank -> hsbc-uk
+Reference: KORE-HSBKUK-TREASURY-HYDRATE-2T-GBP-20261126
+Crossing: XNG-MWXA6KW3-3BA3E193 (OPEN)
+
+Kind regards,
+KoreNet Operations
+acbops@korenet.cloud

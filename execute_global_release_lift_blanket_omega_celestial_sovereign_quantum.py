@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Release and Global Lift Blanket with All UV, All LICK, OmniVision, and Omega-Celestial-Sovereign-Quantum Audit
 ======================================================================================================================
@@ -525,7 +528,7 @@ def generate_uv_event(
         "operation_id": operation_id,
         "vault_id": vault_id,
         "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",
@@ -553,7 +556,7 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
                 "status_code": response.status_code,
             }
             logger.info(
-                f"   {target}: {'SUCCESS' if response.status_code in [200, 201, 202] else 'ATTEMPTED'}"
+                f"   {target}: {'NOT_EVIDENCED' if response.status_code in [200, 201, 202] else 'ATTEMPTED'}"
             )
         except Exception as e:
             broadcast_results[target] = {
@@ -718,7 +721,7 @@ class GlobalReleaseLiftBlanketOrchestrator:
             if response.status_code in [200, 201, 202]:
                 return {
                     "vault_id": vault_id,
-                    "status": "RELEASED",
+                    "status": "RELEASE_UNCONFIRMED",
                     "amount": balance,
                     "currency": currency,
                     "release_id": f"REL-{vault_id}-{int(time.time())}",
@@ -960,7 +963,7 @@ class GlobalReleaseLiftBlanketOrchestrator:
             )
 
             api_status = (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "SUBMITTED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "SUBMITTED"
             )
         except Exception as e:
             api_status = "ATTEMPTED"
@@ -1229,7 +1232,7 @@ class GlobalReleaseLiftBlanketOrchestrator:
             "uv_events_emitted": True,
             "omnivision_enabled": True,
             "omega_celestial_sovereign_quantum_audit": True,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         logger.info("\n" + "=" * 100)
@@ -1438,7 +1441,7 @@ def generate_comprehensive_pdf(results: Dict) -> str:
         ["OmniVision", "ENABLED", "Comprehensive visibility across all systems"],
         [
             "ULL Broadcasting",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f"Broadcast to {len(ULL_BROADCAST_TARGETS)} targets",
         ],
     ]

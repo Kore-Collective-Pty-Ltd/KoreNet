@@ -20,6 +20,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+import truth_panel  # noqa: E402
 
 app = Flask(__name__)
 
@@ -220,87 +221,24 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
-  <div style="background:linear-gradient(90deg,#06b6d4,#0ea5e9,#a78bfa,#3fb950,#ffd700,#06b6d4);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
-  <div class="stats-row">
-<div class="stat-card"><div class="label">Active AI Agents</div><div class="value" style="color:#3fb950">47</div><div class="sub">Autonomous agents running</div></div>
-<div class="stat-card"><div class="label">Inferences/hr</div><div class="value" style="color:#00d4ff">284,912</div><div class="sub">Real-time ML inference</div></div>
-<div class="stat-card"><div class="label">Model Accuracy</div><div class="value" style="color:#ffd700">99.7%</div><div class="sub">KoreNet-LLM v7.7.7</div></div>
-<div class="stat-card"><div class="label">Anomalies (24h)</div><div class="value" style="color:#a78bfa">0</div><div class="sub">Zero detected</div></div>
-<div class="stat-card"><div class="label">Training Cycles</div><div class="value" style="color:#00d4ff">1,247</div><div class="sub">Continuous learning</div></div>
-<div class="stat-card"><div class="label">Fraud Blocked</div><div class="value" style="color:#3fb950">4,821</div><div class="sub">Last 24 hours</div></div>
-<div class="stat-card"><div class="label">NLP Ops/hr</div><div class="value" style="color:#e6edf3">48,291</div><div class="sub">Classification &amp; tagging</div></div>
-<div class="stat-card"><div class="label">AI Uptime</div><div class="value" style="color:#3fb950">100%</div><div class="sub">All models serving</div></div>
+
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">benjii-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
   </div>
-  <div class="grid">
-<div class="card">
-<h2>AI Agent Status <span class="badge badge-active">QUANTUM NEURAL</span></h2>
-<table>
-<thead><tr><th>Agent ID</th><th>Name</th><th>Type</th><th>Task</th><th>Inferences/hr</th><th>Accuracy</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-001</td><td style="font-weight:600;color:#e6edf3">Hummingbird-Alpha</td><td>Fraud Detection</td><td>Transaction Screening</td><td style="color:#ffd700">48,291</td><td style="color:#3fb950">99.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-002</td><td style="font-weight:600;color:#e6edf3">Sentinel-Neural</td><td>Threat Analysis</td><td>Pattern Recognition</td><td style="color:#ffd700">28,421</td><td style="color:#3fb950">99.6%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-003</td><td style="font-weight:600;color:#e6edf3">Oracle-ML</td><td>Price Prediction</td><td>FX Rate Forecasting</td><td style="color:#ffd700">12,847</td><td style="color:#3fb950">99.4%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-004</td><td style="font-weight:600;color:#e6edf3">Compliance-AI</td><td>Regulatory</td><td>AML/KYC Screening</td><td style="color:#ffd700">8,421</td><td style="color:#3fb950">99.9%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-005</td><td style="font-weight:600;color:#e6edf3">Settlement-Bot</td><td>Operations</td><td>Auto-Reconciliation</td><td style="color:#ffd700">4,821</td><td style="color:#3fb950">99.7%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-006</td><td style="font-weight:600;color:#e6edf3">Router-Neural</td><td>Optimization</td><td>Payment Path Selection</td><td style="color:#ffd700">28,412</td><td style="color:#3fb950">99.5%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-007</td><td style="font-weight:600;color:#a78bfa">AILE-Allocator</td><td>Portfolio AI</td><td>Asset Allocation</td><td style="color:#ffd700">1,247</td><td style="color:#3fb950">97.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-008</td><td style="font-weight:600;color:#ffd700">Quantum-Predictor</td><td>Quantum ML</td><td>Sovereign Forecast</td><td style="color:#ffd700">847</td><td style="color:#3fb950">99.2%</td><td><span class="dot dot-green"></span>Active</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>Model Registry <span class="badge badge-active">v7.7.7</span></h2>
-<table>
-<thead><tr><th>Model</th><th>Version</th><th>Architecture</th><th>Parameters</th><th>Training</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:600;color:#00d4ff">KoreNet-LLM</td><td>v7.7.7</td><td>Transformer</td><td>7.7B</td><td>Continuous</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">MLG-Anomaly</td><td>v4.2</td><td>Ensemble GBM</td><td>2.1B</td><td>Daily</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">FraudNet-GNN</td><td>v3.8</td><td>Graph Neural</td><td>1.4B</td><td>Hourly</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ComplianceNLP</td><td>v2.9</td><td>BERT-Large</td><td>340M</td><td>Weekly</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">PriceOracle-ML</td><td>v5.1</td><td>LSTM+Attention</td><td>890M</td><td>Real-time</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#a78bfa">Quantum-v1</td><td>v1.0</td><td>Quantum Circuit</td><td>Q-84</td><td>Continuous</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#ffd700">Reinforcement-v5</td><td>v5.0</td><td>PPO + Transformer</td><td>4.2B</td><td>Real-time</td><td><span class="dot dot-green"></span>Production</td></tr>
-</tbody>
-</table>
-</div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
   </div>
-  <div class="grid">
-<div class="card">
-<h2>Neural Training Pipeline <span class="badge badge-active">Live</span></h2>
-<table>
-<thead><tr><th>Pipeline</th><th>Stage</th><th>Dataset</th><th>Loss</th><th>Epochs</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:600;color:#00d4ff">PIPE-FRAUD-01</td><td>Training</td><td>TXN-LIVE-48H</td><td>0.0024</td><td>847/1000</td><td><span class="dot dot-green"></span>Running</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">PIPE-COMP-01</td><td>Validation</td><td>AML-CORPUS-v3</td><td>0.0018</td><td>Complete</td><td><span class="dot dot-green"></span>Evaluating</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">PIPE-PRICE-01</td><td>Inference</td><td>OHLCV-142SRC</td><td>0.0031</td><td>Serving</td><td><span class="dot dot-green"></span>Serving</td></tr>
-<tr><td style="font-weight:600;color:#a78bfa">PIPE-QUANTUM-01</td><td>Optimizing</td><td>QUANTUM-STATE</td><td>0.0012</td><td>284/500</td><td><span class="dot dot-green"></span>Running</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>Benjii AI Live Feed <span class="badge badge-active">Real-time</span></h2>
-<div style="font-size:12px;font-family:monospace;display:flex;flex-direction:column;gap:6px">
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#00d4ff">[FRAUD]</span> Hummingbird blocked TXN-8421 &mdash; confidence 99.8%</div>
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[AML]</span> Compliance-AI cleared 847 transactions &mdash; 0 flags</div>
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#a78bfa">[QUANT]</span> Quantum predictor &mdash; forecast accuracy 99.2%</div>
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#ffd700">[PRICE]</span> Oracle-ML updated FX rates &mdash; 142 pairs refreshed</div>
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#00d4ff">[ROUTE]</span> Router-Neural optimized 28,412 paths &mdash; avg 2ms</div>
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[TRAIN]</span> FraudNet epoch 847 complete &mdash; loss 0.0024</div>
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#a78bfa">[AILE]</span> AILE allocator rebalanced 284 portfolios &mdash; 97.8% acc</div>
-<div><span style="color:#8b949e">[NOW]</span> <span style="color:#ffd700">[APEX]</span> Benjii AI sovereign apex &mdash; 47/47 agents heartbeat OK</div>
-</div>
-</div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health/ready</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: benjii-dashboard · Rendered 2026-11-22 17:37:30 UTC
   </div>
-<table>
-<thead><tr><th>Model</th><th>Version</th><th>Framework</th><th>Parameters</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:600;color:#e6edf3">KoreNet-LLM</td><td>v7.7.7</td><td>Transformer</td><td>7.7B</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">MLG-Anomaly</td><td>v4.2</td><td>Ensemble</td><td>2.1B</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">FraudNet</td><td>v3.8</td><td>Graph Neural</td><td>1.4B</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ComplianceNLP</td><td>v2.9</td><td>BERT-Large</td><td>340M</td><td><span class="dot dot-green"></span>Production</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">PriceOracle-ML</td><td>v5.1</td><td>LSTM+Attention</td><td>890M</td><td><span class="dot dot-green"></span>Production</td></tr>
-</tbody>
-</table>
+</div>
 </div>
   </div>
 <div class="grid" style="margin-top:28px">
@@ -601,7 +539,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 @media(max-width:900px){.sidebar{display:none}.main{margin-left:0}}
 </style></head><body>
 <div class="topbar"><div class="brand"><h1>KORENET</h1><span class="tier">{{hub_label}}</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">SOVEREIGN</span></div>
-<div class="meta"><span class="live">LIVE</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
+<div class="meta"><span class="live" style="color:#fbbf24">UNVERIFIED</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
 <div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div><style>
 .kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
 .kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
@@ -662,204 +600,90 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 
 @app.route("/chat")
 def chat_page():
-    body = """
-    <div class="page-header">Chat <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Chat</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Chat module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Chat', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Chat", "/chat", body)
 
 
 @app.route("/agents")
 def agents_page():
-    body = """
-    <div class="page-header">Agents <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Agents</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Agents module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Agents', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Agents", "/agents", body)
 
 
 @app.route("/workflows")
 def workflows_page():
-    body = """
-    <div class="page-header">Workflows <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Workflows</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Workflows module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Workflows', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Workflows", "/workflows", body)
 
 
 @app.route("/analytics")
 def analytics_page():
-    body = """
-    <div class="page-header">Analytics <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Analytics</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Analytics module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Analytics', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Analytics", "/analytics", body)
 
 
 @app.route("/predictions")
 def predictions_page():
-    body = """
-    <div class="page-header">Predictions <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Predictions</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Predictions module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Predictions', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Predictions", "/predictions", body)
 
 
 @app.route("/anomalies")
 def anomalies_page():
-    body = """
-    <div class="page-header">Anomalies <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Anomalies</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Anomalies module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Anomalies', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Anomalies", "/anomalies", body)
 
 
 @app.route("/recommendations")
 def recommendations_page():
-    body = """
-    <div class="page-header">Recommendations <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Recommendations</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Recommendations module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Recommendations', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Recommendations", "/recommendations", body)
 
 
 @app.route("/automation")
 def automation_page():
-    body = """
-    <div class="page-header">Automation <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Automation</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Automation module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Automation', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Automation", "/automation", body)
 
 
 @app.route("/nlp")
 def nlp_page():
-    body = """
-    <div class="page-header">Nlp <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Nlp</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Nlp module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Nlp', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Nlp", "/nlp", body)
 
 
 @app.route("/models")
 def models_page():
-    body = """
-    <div class="page-header">Models <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Models</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Models module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Models', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Models", "/models", body)
 
 
 @app.route("/training")
 def training_page():
-    body = """
-    <div class="page-header">Training <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Training</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Training module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Training', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Training", "/training", body)
 
 
 @app.route("/deployments")
 def deployments_page():
-    body = """
-    <div class="page-header">Deployments <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Deployments</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Deployments module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Deployments', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Deployments", "/deployments", body)
 
 
 @app.route("/audit")
 def audit_page():
-    body = """
-    <div class="page-header">Audit <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Audit', service='benjii-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Audit", "/audit", body)
 
 
 @app.route("/health")
 def health():
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "benjii-dashboard",
-            "version": "7.7.8",
-            "tier": "sovereign-production",
-            "pages": [
-                "dashboard",
-                "chat",
-                "agents",
-                "workflows",
-                "analytics",
-                "predictions",
-                "anomalies",
-                "recommendations",
-                "automation",
-                "nlp",
-                "models",
-                "training",
-                "deployments",
-                "audit",
-            ],
-        }
-    )
+    return jsonify(truth_panel.process_health('benjii-dashboard'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "benjii-dashboard"})
+    return jsonify({"status": "ready", "service": 'benjii-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

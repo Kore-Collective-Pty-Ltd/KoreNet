@@ -55,7 +55,9 @@ python Scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py \
   --valid-for-minutes 15
 ```
 
-Review the printed immutable approval payload. If it matches the intended
+Review the printed immutable approval payload. *(mandatory: eyes-on approval —
+the signer's payload review IS the approval act; role: authorized signer
+`bryan@korenet.cloud`; resume automation: never.)* If it matches the intended
 payment, export the printed variables in the same production shell. Do not send
 the approval secret or approval signature through chat.
 

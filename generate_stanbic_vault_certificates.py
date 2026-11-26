@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import os
 from datetime import datetime, timedelta
@@ -67,7 +70,7 @@ class StanbicVaultCertificateGenerator:
                     "vault_balance": f"USD {vault_config.get('balance', 0):,.2f}",
                     "transaction_count": day % 5 + 1,
                     "verification_hash": entry_hash,
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "anchor_reference": f"ANCHOR-{entry_hash[:8].upper()}",
                 }
             )
@@ -287,10 +290,10 @@ class StanbicVaultCertificateGenerator:
                 "Valid Until",
                 (datetime.now() + timedelta(days=365)).strftime("%Y-%m-%d"),
             ],
-            ["Digital Signature", "KORE-COLLECTIVE-VERIFIED"],
+            ["Digital Signature", "KORE-COLLECTIVE-UNVERIFIED"],
             ["Blockchain Anchor", f"0x{uuid.uuid4().hex[:32]}"],
             ["Compliance Officer", "General Benjii"],
-            ["Regulatory Status", "COMPLIANT"],
+            ["Regulatory Status", "UNVERIFIED"],
         ]
 
         verification_table = Table(verification_data, colWidths=[2 * inch, 3.5 * inch])

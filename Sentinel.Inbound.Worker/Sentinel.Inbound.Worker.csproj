@@ -22,13 +22,13 @@
       <PackageReference Include="Microsoft.Identity.Client" Version="4.84.2" />
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.3" />
       <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.3" />
-      <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
       <PackageReference Include="Polly" Version="8.5.0" />
       <PackageReference Include="Polly.Extensions" Version="8.5.0" />
     </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Sentinel.Inbound.Module\Sentinel.Inbound.Module.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 
 </Project>
