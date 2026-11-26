@@ -10,11 +10,6 @@ benjii-allocation:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -61,11 +56,6 @@ benjii-commandcenter:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -102,11 +92,6 @@ binance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -143,11 +128,6 @@ bridge-deployment:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -184,11 +164,6 @@ chain-deployment:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -225,11 +200,6 @@ clearing-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -442,7 +412,7 @@ clearing-sa:
         name: korenet-secrets
         key: sql-connection-string
   image:
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
     repository: korenetsacr.azurecr.io/korenet-api
 compliance-dashboard:
   env:
@@ -456,11 +426,6 @@ compliance-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -492,11 +457,6 @@ credit-settlement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
@@ -791,11 +751,6 @@ escrow:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -1027,11 +982,6 @@ flashloan-service:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1063,11 +1013,6 @@ governance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1097,7 +1042,8 @@ governance:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
 governance-dashboard:
   env:
   - name: Events__Redis__ConnectionString
@@ -1110,11 +1056,6 @@ governance-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1151,11 +1092,6 @@ gssc:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1398,11 +1334,6 @@ koreaudit:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1650,11 +1581,6 @@ korechain-orchestration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1678,7 +1604,8 @@ korechain-orchestration:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
 korecrm:
   env:
   - name: Events__Redis__ConnectionString
@@ -1873,7 +1800,7 @@ koreone-card-issuance:
         name: korenet-sql-connection
         optional: true
   image:
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
     repository: korenetsacr.azurecr.io/korenet-api
   replicaCount: 1
   env:
@@ -1892,11 +1819,6 @@ koreone-card-issuance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1916,11 +1838,6 @@ koresettlement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2132,7 +2049,8 @@ koresettlement:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
 koretradex:
   env:
   - name: Azure__Storage__ConnectionString
@@ -2191,11 +2109,6 @@ kraken:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2232,11 +2145,6 @@ nft:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2273,11 +2181,6 @@ okx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2349,11 +2252,6 @@ one-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2385,11 +2283,6 @@ sentinel-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2421,11 +2314,6 @@ sentinel-persona:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2451,7 +2339,7 @@ sentinel-persona:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
   image:
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
     repository: korenetsacr.azurecr.io/korenet-api
 settlement-authority:
   env:
@@ -2465,11 +2353,6 @@ settlement-authority:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2690,8 +2573,13 @@ settlement-authority:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: DB_CONNECTION_STRING
-        name: korenet-api-secrets
+        key: ConnectionStrings__FabricDb
+        name: korenet-sql-connection
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        key: KORENET_SQL_CONNECTION_STRING
+        name: korenet-sql-connection
   - name: ConnectionStrings__AzureBlob
     valueFrom:
       secretKeyRef:
@@ -2740,7 +2628,8 @@ settlement-authority:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
 settlements-dashboard:
   env:
   - name: Events__Redis__ConnectionString
@@ -2753,11 +2642,6 @@ settlements-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2789,11 +2673,6 @@ smart-contract-deployment:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2852,7 +2731,8 @@ smart-contract-deployment:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
 sovereign-escrow:
   env:
   - name: Azure__Storage__ConnectionString
@@ -2865,11 +2745,6 @@ sovereign-escrow:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2893,7 +2768,8 @@ sovereign-escrow:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
 supersonic:
   env:
   - name: Azure__Storage__ConnectionString
@@ -2906,11 +2782,6 @@ supersonic:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2934,7 +2805,8 @@ supersonic:
   - *id002
   - *id003
   image:
-    tag: "77.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
 token-launch:
   env:
   - name: Azure__Storage__ConnectionString
@@ -2947,11 +2819,6 @@ token-launch:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2977,7 +2844,68 @@ token-launch:
   image:
     tag: "77.7.7"
 universal-settlement:
+  serviceAccountName: korenet-deploy
+  pnrStatePersistence:
+    enabled: true
+    claimName: universal-settlement-state-rwx
   env:
+  # Ecosystem/fleet health probes must target in-cluster services: the public
+  # *.korenet.cloud ingress endpoints return 400/404/504 and were counted as
+  # unreachable modules (ecosystem DEGRADED, fleet fail-closed).
+  - name: EcosystemServices__KoreID__Url
+    value: "http://korenet-akskoreneet-koreid.korenet.svc:8080"
+  - name: EcosystemServices__KoreRouter__Url
+    value: "http://korerouter.korenet.svc:80"
+  - name: EcosystemServices__KoreOracle__Url
+    value: "http://koreoracle.korenet.svc:8080"
+  - name: EcosystemServices__KorePulse__Url
+    value: "http://korepulse.korenet.svc:80"
+  - name: EcosystemServices__KoreNow__Url
+    value: "http://korenow.korenet.svc:80"
+  - name: Fleet__ControlPlanes__sentinel-enforce__Url
+    value: "http://korenet-sentinel-enforce.default.svc:80/health"
+  - name: Fleet__ControlPlanes__kors-pnr__Url
+    value: "http://koreops-pnr.korenet.svc:8080/health"
+  - name: Fleet__ControlPlanes__service-bus__Url
+    value: "http://mcp-eventbus.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__event-hub__Url
+    value: "http://mcp-eventbus.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__microsoft-graph__Url
+    value: "http://mcp-graph.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__msteams-gateway__Url
+    value: "http://korenet-korenet-msteams.default.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-korenet__Url
+    value: "http://mcp-korenet.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-control-plane__Url
+    value: "http://mcp-control-plane.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-fabric__Url
+    value: "http://mcp-fabric-proxy.korenet-copilot.svc:8080/healthz"
+  - name: Fleet__ControlPlanes__mcp-settlement__Url
+    value: "http://mcp-settlement.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-payments__Url
+    value: "http://mcp-payments.korenet-copilot.svc:8080/health"
+  - name: Fleet__ControlPlanes__mcp-runbook__Url
+    value: "http://mcp-runbook-executor.korenet-copilot.svc:8080/health"
+  - name: Events__ServiceBus__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: AZURE_SERVICEBUS_BOND_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-bond-connection-string
+  - name: PnrControlPlane__ErrorConsumer__ServiceBusConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2988,11 +2916,6 @@ universal-settlement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -3016,6 +2939,8 @@ universal-settlement:
         name: korenet-akskoreneet-korenet-api-vector-zulu-credentials
         key: AGENT_AUTH_KEY
         optional: true
+  - name: PNR_GOLIVE_STATE_PATH
+    value: /var/lib/korenet/pnr-state/golive-state.json
   - name: KoreChain__Endpoint
     value: http://universal-settlement.korenet.svc:8080/api/korechain
   - name: KoreChain__EvmRpcEndpoint
@@ -3259,11 +3184,6 @@ usa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3305,11 +3225,6 @@ bank-onboarding:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3335,11 +3250,6 @@ admin-portal:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3370,11 +3280,6 @@ blockchainmonitor:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3405,11 +3310,6 @@ central-orchestration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3420,6 +3320,16 @@ central-orchestration:
     tag: "77.7.7"
 koreoracle:
   env:
+  - name: Entra__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__TenantId
+  - name: Entra__Audience
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__Audience
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3435,11 +3345,6 @@ koreoracle:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3470,11 +3375,6 @@ korequantum:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3505,11 +3405,6 @@ kores2siban:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3540,11 +3435,6 @@ ledger-truth:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3575,11 +3465,6 @@ optimization-engine:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3635,11 +3520,6 @@ sentinel-enforce:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3670,18 +3550,6 @@ genesis-reconcile:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
-  evidence:
-    pvName: genesis-reconcile-evidence-pv-korenet
-bank-onboarding-enhanced:
-  image:
-    repository: korenetsacr.azurecr.io/bank-onboarding-enhanced
-    tag: "77.7.7"
-  env:
   - name: ConnectionStrings__LedgerFinalityDb
     valueFrom:
       secretKeyRef:
@@ -3697,11 +3565,6 @@ bank-onboarding-enhanced:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3924,11 +3787,6 @@ blockchain-monitor:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -3959,11 +3817,6 @@ configmap-governance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3975,18 +3828,13 @@ configmap-governance:
 credit-reconciler:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4251,13 +4099,28 @@ credit-reconciler:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-secrets
+        name: korenet-sql-connection
         key: ConnectionStrings__FabricDb
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
+        name: korenet-sql-connection
+        key: KORENET_SQL_CONNECTION_STRING
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: azure-tenant-id
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: MicrosoftGraph__ClientSecret
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
 frontend-server:
@@ -4280,11 +4143,6 @@ frontend-server:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -4511,13 +4369,6 @@ kore-jpm-simulator-multiverse:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
-korechain-validators:
-  env:
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4533,19 +4384,11 @@ korechain-validators:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
 korenet:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4563,11 +4406,6 @@ korenet:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4593,11 +4431,6 @@ apikoremesh:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4605,7 +4438,7 @@ apikoremesh:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 approvals:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4625,7 +4458,7 @@ approvals:
         key: ConnectionStrings__SentinelDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 azureeventgrid-integration:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4643,11 +4476,6 @@ azureeventgrid-integration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4655,7 +4483,7 @@ azureeventgrid-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 balkc-ledger:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4673,11 +4501,6 @@ balkc-ledger:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4685,7 +4508,7 @@ balkc-ledger:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 bankserv-sa:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4703,11 +4526,6 @@ bankserv-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4715,7 +4533,7 @@ bankserv-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 blockchainswiftbridge:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4733,11 +4551,6 @@ blockchainswiftbridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4745,7 +4558,7 @@ blockchainswiftbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 cases:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4763,11 +4576,6 @@ cases:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4775,7 +4583,7 @@ cases:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 channel-sa:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4793,11 +4601,6 @@ channel-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4805,7 +4608,7 @@ channel-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 compliance-policy:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4823,11 +4626,6 @@ compliance-policy:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4835,11 +4633,11 @@ compliance-policy:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 compliance-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -5069,7 +4867,7 @@ compliance-sa:
 corridor-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -5142,11 +4940,6 @@ devinai-integration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5154,7 +4947,7 @@ devinai-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 fiatbridge:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5179,7 +4972,7 @@ fiatbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 fx:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5197,11 +4990,6 @@ fx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5209,7 +4997,7 @@ fx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 glcontrol-sa:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5227,11 +5015,6 @@ glcontrol-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5239,7 +5022,7 @@ glcontrol-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 globalmesh:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5257,11 +5040,6 @@ globalmesh:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5271,7 +5049,7 @@ globalmesh:
     enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 governance-audit:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5289,11 +5067,6 @@ governance-audit:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5301,7 +5074,7 @@ governance-audit:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 hummingbird:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5319,11 +5092,6 @@ hummingbird:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5331,7 +5099,7 @@ hummingbird:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 keymanagement:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5349,11 +5117,6 @@ keymanagement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5361,11 +5124,11 @@ keymanagement:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 kore-orch:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -5377,11 +5140,6 @@ kore-orch:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5635,11 +5393,6 @@ kore-reconcile:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5647,7 +5400,7 @@ kore-reconcile:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 koredoctor:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5665,11 +5418,6 @@ koredoctor:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5677,7 +5425,7 @@ koredoctor:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 koreguard:
   env:
   - name: Azure__Storage__ConnectionString
@@ -5695,11 +5443,6 @@ koreguard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5707,11 +5450,11 @@ koreguard:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 koreops:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -5723,11 +5466,6 @@ koreops:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5975,11 +5713,6 @@ korepay:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5987,7 +5720,7 @@ korepay:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 korepayx:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6005,11 +5738,6 @@ korepayx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6017,11 +5745,11 @@ korepayx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 korerouter:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -6033,11 +5761,6 @@ korerouter:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6293,11 +6016,6 @@ koresshdelivery:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6305,7 +6023,7 @@ koresshdelivery:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 korevalues:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6323,11 +6041,6 @@ korevalues:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6335,7 +6048,7 @@ korevalues:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 korevault-ledger:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6353,11 +6066,6 @@ korevault-ledger:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6365,7 +6073,7 @@ korevault-ledger:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 korevault-master:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6383,11 +6091,6 @@ korevault-master:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6395,7 +6098,7 @@ korevault-master:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 korevaultdao:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6413,11 +6116,6 @@ korevaultdao:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6425,7 +6123,7 @@ korevaultdao:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 ledger-core:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6443,11 +6141,6 @@ ledger-core:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6455,7 +6148,7 @@ ledger-core:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 ledger-layers:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6473,11 +6166,6 @@ ledger-layers:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -6490,11 +6178,11 @@ ledger-layers:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 node-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -6506,11 +6194,6 @@ node-management:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6567,11 +6250,6 @@ omnibridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6579,7 +6257,7 @@ omnibridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 omnifinal-mx:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6597,11 +6275,6 @@ omnifinal-mx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6609,7 +6282,7 @@ omnifinal-mx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 payment-diagnostics:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6627,16 +6300,6 @@ payment-diagnostics:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
-paymentreconciliation:
-  env:
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6652,11 +6315,6 @@ paymentreconciliation:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6664,7 +6322,7 @@ paymentreconciliation:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 payments:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6682,11 +6340,6 @@ payments:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6694,7 +6347,7 @@ payments:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 playbook-service:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6712,11 +6365,6 @@ playbook-service:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6724,7 +6372,7 @@ playbook-service:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 quest:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6742,11 +6390,6 @@ quest:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6754,11 +6397,11 @@ quest:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 rails:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -6770,11 +6413,6 @@ rails:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6838,7 +6476,7 @@ reconciliation-cron:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 risk-engine:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6856,11 +6494,6 @@ risk-engine:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6868,7 +6501,7 @@ risk-engine:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 satellite-feed:
   env:
   - name: Azure__Storage__ConnectionString
@@ -6886,11 +6519,6 @@ satellite-feed:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6898,11 +6526,11 @@ satellite-feed:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 security:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -6914,11 +6542,6 @@ security:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7140,11 +6763,6 @@ security-enforcement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7152,7 +6770,7 @@ security-enforcement:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 sentinel:
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
@@ -7168,11 +6786,6 @@ sentinel:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -7435,11 +7048,6 @@ sentinel-ledger-finality:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7467,11 +7075,6 @@ shadow-balancing:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7479,7 +7082,7 @@ shadow-balancing:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 signalr-integration:
   env:
   - name: Azure__Storage__ConnectionString
@@ -7497,11 +7100,6 @@ signalr-integration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7509,11 +7107,11 @@ signalr-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 smartcontract:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -7525,11 +7123,6 @@ smartcontract:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7753,11 +7346,6 @@ sniffsniff:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7765,7 +7353,7 @@ sniffsniff:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 sovereignbridge:
   env:
   - name: Azure__Storage__ConnectionString
@@ -7783,11 +7371,6 @@ sovereignbridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7795,7 +7378,7 @@ sovereignbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 teams-integration:
   env:
   - name: Azure__Storage__ConnectionString
@@ -7813,11 +7396,6 @@ teams-integration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -7848,11 +7426,6 @@ unify:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7860,7 +7433,7 @@ unify:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 validation-gate:
   env:
   - name: Azure__Storage__ConnectionString
@@ -7878,11 +7451,6 @@ validation-gate:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7890,7 +7458,7 @@ validation-gate:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 visibility-engine-sa:
   env:
   - name: Azure__Storage__ConnectionString
@@ -7908,11 +7476,6 @@ visibility-engine-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7920,7 +7483,7 @@ visibility-engine-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 workflow-job:
   env:
   - name: Azure__Storage__ConnectionString
@@ -7938,11 +7501,6 @@ workflow-job:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -7955,7 +7513,7 @@ workflow-job:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
 korenet-data:
   env:
   - name: Azure__Storage__ConnectionString
@@ -7973,11 +7531,6 @@ korenet-data:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8003,11 +7556,6 @@ koreswiftnet:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8181,11 +7729,6 @@ module-registry:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8214,11 +7757,6 @@ omegaomega-korenet-portal:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -8441,11 +7979,6 @@ onboarding-portal:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8470,11 +8003,6 @@ orchestration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8731,11 +8259,6 @@ rail-maturity-scoring:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8761,11 +8284,6 @@ rails-provisioning:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8789,11 +8307,6 @@ regulatory-gateway:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9013,11 +8526,6 @@ reporting-platform:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9043,11 +8551,6 @@ sentinel-chat:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9073,11 +8576,6 @@ sentinelcli:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9103,11 +8601,6 @@ sre-monitoring:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9133,11 +8626,6 @@ tenant-identity:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9163,11 +8651,6 @@ tenant-provisioning:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9188,11 +8671,6 @@ kore-jpm-ledger-oracle:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -9460,11 +8938,6 @@ mlg-anomaly-hunt:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -9702,11 +9175,6 @@ sentinel-inbound-worker:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9958,7 +9426,7 @@ sentinel-inbound-worker:
 treasury-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -9970,11 +9438,6 @@ treasury-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10223,7 +9686,7 @@ microsoftfabric-integration:
 banks:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -10235,11 +9698,6 @@ banks:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10285,7 +9743,7 @@ banks:
 koreid:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -10297,11 +9755,6 @@ koreid:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10543,7 +9996,7 @@ koreid:
 koretunnel:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -10555,11 +10008,6 @@ koretunnel:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10769,7 +10217,7 @@ koretunnel:
 nostro-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -10781,11 +10229,6 @@ nostro-management:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10828,7 +10271,7 @@ nostro-management:
 quantum-handshake:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -11056,7 +10499,7 @@ quantum-handshake:
 sa-payment-visibility:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -11068,11 +10511,6 @@ sa-payment-visibility:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11288,7 +10726,7 @@ sa-payment-visibility:
 settlement-clearing:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -11300,11 +10738,6 @@ settlement-clearing:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11347,7 +10780,7 @@ settlement-clearing:
 threat-defense:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -11359,11 +10792,6 @@ threat-defense:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11569,7 +10997,7 @@ threat-defense:
 unified-account-view:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -11581,11 +11009,6 @@ unified-account-view:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11628,7 +11051,7 @@ unified-account-view:
 uv:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -11640,11 +11063,6 @@ uv:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11852,7 +11270,7 @@ vip-portal:
     enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -11864,11 +11282,6 @@ vip-portal:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
@@ -12082,7 +11495,7 @@ vip-portal:
 global-restriction-revocation:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "20261122-853bffc4f7"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -12309,3 +11722,24 @@ global-restriction-revocation:
       secretKeyRef:
         name: korenet-secrets
         key: sql-connection-string
+
+admin:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
+korenet-api-client:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
+korevault-credit-reconciliation:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
+paymentreconciliation:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"
+payments-sa:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: "20261122-853bffc4f7"

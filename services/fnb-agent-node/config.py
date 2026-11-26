@@ -27,8 +27,10 @@ PROTOCOL_VERSION = "korenet.bank-rail/1"
 # and KORENET_BANK_BIC select the rail this instance serves. Defaults keep the
 # module's original FNB identity so existing deployments are unaffected.
 BANK_ID = (
-    os.environ.get("KORENET_BANK_ID") or os.environ.get("BANK_ID") or "FNB"
-).strip().upper()
+    (os.environ.get("KORENET_BANK_ID") or os.environ.get("BANK_ID") or "FNB")
+    .strip()
+    .upper()
+)
 BANK_NAME = (
     os.environ.get("KORENET_BANK_NAME")
     or os.environ.get("BANK_NAME")
@@ -65,7 +67,7 @@ def _env(*names: str, default: str = "") -> str:
     expanded: List[str] = []
     for name in names:
         if name.startswith("FNB_"):
-            rest = name[len("FNB_"):]
+            rest = name[len("FNB_") :]
             expanded.append(f"{prefix}_{rest}")
             expanded.append(f"BANK_{rest}")
         expanded.append(name)

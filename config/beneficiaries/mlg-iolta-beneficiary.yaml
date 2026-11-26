@@ -17,10 +17,16 @@ contact:
   email: Lara@medialawgroup.net
 
 provenance:
-  source: operator-supplied document
+  source: operator-supplied documents
   documentName: 2025 Wells and BofA IOLTA Trust Accounts FOR MLG - Laura Lavi.docx
+  additionalDocuments:
+    - name: 2025 Media Law Group inc - Laura Lavi CIS as of 9-6-2025.pdf
+      contains: CIS form signed under penalty of perjury (declares the BofA
+        IOLTA only), US passport A37681241, WA SoS Amended Annual Report
+        (UBI 604 445 169, filed 2025-09-06)
+      onboardedSpec: config/onboarding/specs/jpmorgan-laralavi-mlg-usa.yaml
   receivedUtc: "2026-09-06"
-  verificationStatus: AS-STATED-BY-BENEFICIARY
+  verificationStatus: CIS-ATTESTED-BY-BENEFICIARY
   independentlyVerified: false
   recommendedValidation: ACH pre-note or micro-deposit before first payment
 
@@ -47,29 +53,26 @@ accounts:
     achRouting: "125000024"
     wireRouting: "026009593"
     swift: BOFAUS3N
-    # See collisionWarning below before this account is used for anything.
     usedBy: none
-    blocked: true
-    blockedReason: account number collides with a KoreNet treasury account record
+    blocked: false
 
-# The BofA account number the firm gives for its IOLTA trust account is the same
-# number KoreNet records as its OWN Bank of America treasury corridor account:
-#   config/accounts/bank-of-america.yaml          SOV-BOFAUS3N-138135116634
-#   config/accounts/_bank_accounts_bank-of-america.yaml  treasuryAccountNumber
-#   config/vaults/bank-of-america-treasury-vault-pairing.yaml  account_ref
+# RESOLVED 2026-11-22: owner confirmed KoreNet had misrecorded the MLG IOLTA
+# number as its own treasury account. Treasury records corrected to the real
+# KoreNet BofA nostro 4881349780280985 (BOFA-NOSTRO-USD-001) in:
+#   config/accounts/bank-of-america.yaml
+#   config/accounts/_bank_accounts_bank-of-america.yaml
+#   config/vaults/bank-of-america-treasury-vault-pairing.yaml
 #   config/vaults/sovereign-activated-corridor-vault-pairing.yaml
-# A twelve-digit collision is not coincidence. Either KoreNet has recorded a
-# third party's attorney trust account as its own treasury, or the firm's
-# document is wrong. Both are serious and it must be resolved before either
-# account is used.
 collisionWarning:
   accountNumber: "138135116634"
   claimedByBeneficiary: Media Law Group IOLTA (Bank of America)
-  alsoRecordedInKoreNetAs: SOV-BOFAUS3N-138135116634 (Bank of America Treasury Corridor)
+  previouslyRecordedInKoreNetAs: SOV-BOFAUS3N-138135116634 (corrected to SOV-BOFAUS3N-4881349780280985)
   affectedConfigFiles:
     - config/accounts/bank-of-america.yaml
     - config/accounts/_bank_accounts_bank-of-america.yaml
     - config/vaults/bank-of-america-treasury-vault-pairing.yaml
     - config/vaults/sovereign-activated-corridor-vault-pairing.yaml
-  resolved: false
-  resolutionRequires: bank confirmation of who holds 138135116634
+  resolved: true
+  resolvedAt: "2026-11-22"
+  resolutionBasis: owner confirmation + CIS (sworn declaration) - KoreNet misrecorded;
+    treasury records now point at 4881349780280985
