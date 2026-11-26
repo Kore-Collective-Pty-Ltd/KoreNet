@@ -10,9 +10,15 @@ using KoreNet.Messaging.ServiceBus;
 
 namespace KoreNow.Module.Services;
 
+public sealed record PaymentEvidenceStatus(
+    string PaymentId, string Status,
+    decimal? Amount, string? Currency, DateTime? InitiatedAt, DateTime? CompletedAt, string? FailureReason,
+    string SettlementFinal, string BankReceived, string BankAccepted,
+    JsonElement? Evidence, string? CorrelationId);
+
 public interface IKoreNowPaymentEvidenceService
 {
-    Task<PaymentStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default);
+    Task<PaymentEvidenceStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default);
 }
 
 public static class KoreNowPaymentEvidenceServiceRegistration
@@ -62,7 +68,7 @@ public sealed class KoreNowPaymentEvidenceService : IKoreNowPaymentEvidenceServi
         _logger = logger;
     }
 
-    public async Task<PaymentStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default)
+    public async Task<PaymentEvidenceStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default)
     {
         try
         {
@@ -141,7 +147,7 @@ public sealed class KoreNowPaymentEvidenceService : IKoreNowPaymentEvidenceServi
                 }, ct);
             }
 
-            return new PaymentStatus(paymentId, convergence, null, null, null, null, null,
+            return new PaymentEvidenceStatus(paymentId, convergence, null, null, null, null, null,
                 settlement, received, accepted, evidence.Clone(), correlationId);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
