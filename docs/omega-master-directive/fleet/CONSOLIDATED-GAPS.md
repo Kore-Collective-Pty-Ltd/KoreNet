@@ -802,6 +802,53 @@ the kcm1 branch interleaved with the parallel session's work.
   DSN/secrets, hardcoded PG credentials, Untitled-1.py, evidence
   channel for BeneficiaryCredit).
 
+## Wave-20 remediation (commit `04d38e8f65`, 117 files)
+
+Five streams; reports `W20-*.md`.
+
+**Closed:**
+- **Final residual sites** — 16 files: unconditional BANK-ISSUED stamps
+  → LOCALLY GENERATED/NOT BANK-ISSUED (4 doc generators), fabricated
+  finality_hash/confirmation_code → env-gated UNVERIFIED, ACSC/CREDITED
+  rows, SPENDABLE fallbacks, SETTLED- ID prefixes (W20-RESIDUAL-25).
+- **Bool tail** — 57 files/87 sites (`beneficiary_notified`, aml/kyc
+  claims → UNVERIFIED); `*_STAMPED_SEALED` → SELF_SEALED (12 files +
+  tests); MSSQL+PG sync_ledger_schema honest defaults + uetr_search
+  fail-closed; crm-portal apo DB-layer de-fabricated (+migration 006);
+  schwab literals (W20-BOOL-TAIL, 31/31 tests).
+- **SPENDABLE payload fields** — all 11 resolved: class-(a) operator
+  instructions now env-flag derived (`_OPERATOR_FUNDS_STATE_TARGET`);
+  owner decision pack written (W20-PAYLOAD-SPENDABLE).
+- **Stale tests** — all 5 documented failures fixed (127 pass/0 fail);
+  restored `502b075baf^` sweep damage (OmegaFinal inventory,
+  pipeline-project-m365, virtual-card attestation, transaction_
+  blueprint module, globalpipelines deployment) (W20-STALE-TESTS).
+- **Credential hygiene** — full inventory: ~26 PG `bryanadmin` password
+  files, ~100+ JWT secret files, live superadmin JWT, LICK HMAC
+  literals, Bitcoin RPC password; rotation + history-scrub owner
+  actions documented (W20-CRED-HYGIENE).
+
+**Remaining:**
+- ~950 sibling compliance-claim sites (`sanctions_check`, `aml_screening`,
+  `pep_*`, `*_verified` family) across ~360 files — vocabulary migration
+  wave candidate (config flags vs claims need triage).
+- Owner decision pack items (W20-PAYLOAD-SPENDABLE §5): audit-script
+  expected/target_state dicts, `"APO_SPENDABLE"` auth modifier,
+  `"LIFTED"` tense, env-flag omit-vs-NOT_EVIDENCED, pipeline labels.
+- Finality-cert sibling hardcoded fields (settlement_time_utc,
+  blockchain_anchor, uetr); arena/twins.py; generate_csrb_allocation_
+  letters POSTED label.
+- `apply_sync_ledger_migration.py`/`populate_sync_ledger_gates.py`
+  stale PG-era scripts (pre-existing breakage).
+- test_omegafinal_manifest_reconciliation + test_universal_node_mesh_
+  omegafinal pre-existing failures (tier-one placeholder, chain
+  catalogue, bitcoin chart, workflow runs-on) — dedicated sweep
+  candidate.
+- **Owner-gated (escalated this wave):** credential rotation
+  (P0: PG passwords, fleet JWT secrets, live superadmin JWT, LICK HMAC,
+  Bitcoin RPC) + git history scrub; deploy apply; desk decisions;
+  grants; DSN/secrets; Untitled-1.py; evidence channel.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
