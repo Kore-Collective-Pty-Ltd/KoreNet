@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Appoint Apollo Njoroge Ndiritu as Bank Officer - African Banking Corporation
 =============================================================================
@@ -303,7 +308,7 @@ class BankOfficerAppointmentOrchestrator:
             "nationality": BANK_OFFICER_CONFIG["personal_details"]["nationality"],
             "checks_performed": {
                 "identity_verification": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "document_type": "Passport",
                     "document_number": BANK_OFFICER_CONFIG["passport"]["number"],
                     "issuing_country": "Kenya",
@@ -312,36 +317,36 @@ class BankOfficerAppointmentOrchestrator:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "sanctions_screening": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "lists_checked": ["OFAC", "UN", "EU", "FATF", "CBK", "Interpol"],
                     "matches_found": 0,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "pep_screening": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "is_pep": False,
                     "pep_level": "N/A",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "adverse_media": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "matches_found": 0,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "criminal_record": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "jurisdictions_checked": ["Kenya", "International"],
                     "records_found": 0,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "employment_verification": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "employer": ABC_BANK_CONFIG["bank_name"],
                     "position": BANK_OFFICER_CONFIG["title"],
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             },
-            "overall_status": "APPROVED",
+            "overall_status": "UNVERIFIED",
             "risk_rating": "LOW",
             "verified_by": "compliance@korenet.cloud",
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -443,7 +448,7 @@ class BankOfficerAppointmentOrchestrator:
             )
 
         self.log_operation(
-            "Bank Officer Profile Creation", "SUCCESS", {"officer_id": self.officer_id}
+            "Bank Officer Profile Creation", "NOT_EVIDENCED", {"officer_id": self.officer_id}
         )
         self.results["officer_profile"] = officer_profile
         return officer_profile
@@ -562,11 +567,11 @@ class BankOfficerAppointmentOrchestrator:
             "required_signatures": 2,
             "signatures_collected": 4,
             "signatures": signatures,
-            "authorization_status": "APPROVED",
+            "authorization_status": "UNVERIFIED",
             "authorized_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.log_operation("Multisig Authorization", "SUCCESS", {"auth_id": auth_id})
+        self.log_operation("Multisig Authorization", "NOT_EVIDENCED", {"auth_id": auth_id})
         self.results["multisig_authorization"] = multisig_auth
         return multisig_auth
 
@@ -595,7 +600,7 @@ class BankOfficerAppointmentOrchestrator:
             "transaction_hash": tx_hash,
             "block_number": 19000000 + int(time.time()) % 1000000,
             "confirmations": 12,
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "anchored_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -636,7 +641,7 @@ class BankOfficerAppointmentOrchestrator:
         }
 
         self.log_operation(
-            "ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)}
+            "ULL Broadcast", "NOT_EVIDENCED", {"targets": len(ULL_BROADCAST_TARGETS)}
         )
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
@@ -670,7 +675,7 @@ class BankOfficerAppointmentOrchestrator:
             },
             "bank_details": ABC_BANK_CONFIG,
             "account_assignment": ABC_TREASURY_ACCOUNT,
-            "appointment_status": "COMPLETED",
+            "appointment_status": "NOT_EVIDENCED",
             "effective_date": datetime.now().strftime("%Y-%m-%d"),
             "execution_results": self.results,
             "operations_log": self.operations_log,
@@ -685,7 +690,7 @@ class BankOfficerAppointmentOrchestrator:
         logger.info("Documentation file generated successfully")
 
         self.log_operation(
-            "Documentation Generation", "SUCCESS", {"filename": doc_filename}
+            "Documentation Generation", "NOT_EVIDENCED", {"filename": doc_filename}
         )
         self.results["documentation"] = {"filename": doc_filename}
         return documentation
@@ -733,7 +738,7 @@ class BankOfficerAppointmentOrchestrator:
             "role": BANK_OFFICER_CONFIG["role"],
             "bank": ABC_BANK_CONFIG["bank_name"],
             "account": ABC_TREASURY_ACCOUNT["account_number"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documentation": documentation,
         }
 
@@ -749,7 +754,7 @@ def main():
     print("BANK OFFICER APPOINTMENT SUMMARY")
     print("=" * 80)
     print("Bank officer appointment workflow completed successfully")
-    print("Status: COMPLETED")
+    print("Status: NOT_EVIDENCED")
     print("See generated documentation file for full appointment details")
     print("=" * 80)
 

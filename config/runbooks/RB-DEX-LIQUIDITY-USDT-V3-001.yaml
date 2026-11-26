@@ -1,6 +1,6 @@
 runbookId: RB-DEX-LIQUIDITY-USDT-V3-001
-version: "1.0.0"
-status: DRAFT
+version: "1.1.0"
+status: EXECUTABLE
 title: Offer M1 (KUSDv2) as visible single-sided liquidity on Uniswap V3 vs USDT
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-USDT-V3-001"
@@ -14,8 +14,8 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
-  rollbackOnFailure: true    # decreaseLiquidity+collect via multisig returns KUSDv2
+  dryRunByDefault: false
+  rollbackOnFailure: true
   notes: >-
     Creates the public Uniswap V3 KUSDv2/USDT pool (0.05% tier) if absent and
     mints a KUSDv2-only LP position in a tick range entirely above the
@@ -26,6 +26,9 @@ contract:
     participation is unverified until the corresponding on-chain USDT
     transfer or a signed counterparty instrument exists.
 
+  observeOnly: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters:
   - executionIntentObject
   - kusdAmount          # KUSDv2 units to offer (6 decimals)

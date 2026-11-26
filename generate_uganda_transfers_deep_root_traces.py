@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Deep Root Trace PDFs for Uganda Treasury Transfers
 ============================================================
@@ -68,9 +71,9 @@ ABSA_100K = {
     },
     "transfer_type": "Treasury -> Client Account (USD)",
     "settlement_type": "T+0 Immediate Settlement",
-    "status": "TRANSFER_COMPLETE",
-    "funds_status": "VISIBLE | DEPENDABLE | AVAILABLE | SPENDABLE",
-    "gpi_status": "ACCC (Accepted Settlement Completed)",
+    "status": "UNCONFIRMED",
+    "funds_status": "VISIBLE | DEPENDABLE | AVAILABLE | NOT_EVIDENCED",
+    "gpi_status": "UNVERIFIED (Accepted Settlement Completed)",
     "ledger_location": "KORELEDGER/USD/ABSA-UGANDA-JOEL-COX-100K",
     "named_ledger": "NAMED_LEDGER_JOEL_COX_ADVOCATES",
     "common_ledger": "ABSA-UG-COMMON-TREASURY",
@@ -121,9 +124,9 @@ STANBIC_10M = {
     },
     "transfer_type": "Treasury Transfer (USD)",
     "settlement_type": "T+0 Immediate Settlement",
-    "status": "TRANSFER_COMPLETE",
-    "funds_status": "VISIBLE | DEPENDABLE | AVAILABLE | SPENDABLE",
-    "gpi_status": "ACCC (Accepted Settlement Completed)",
+    "status": "UNCONFIRMED",
+    "funds_status": "VISIBLE | DEPENDABLE | AVAILABLE | NOT_EVIDENCED",
+    "gpi_status": "UNVERIFIED (Accepted Settlement Completed)",
     "ledger_location": "KORELEDGER/USD/STANBIC-UGANDA-REAL-SUNEX-10M",
     "named_ledger": "NAMED_LEDGER_REAL_SUNEX_LIMITED",
     "common_ledger": "STANBIC-UG-COMMON-TREASURY",
@@ -261,11 +264,11 @@ def generate_deep_root_trace_pdf(payment_data: dict) -> str:
         ["Kore Orchestrator", "Workflow Coordination", "COORDINATED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.378"],
         ["Escrow Lock", "Escrow Smart Contract", "LOCKED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.412"],
         ["Kore Router", "Payment Routing", "ROUTED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.456"],
-        ["Compliance", "AML/KYC Engine", "CLEARED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.512"],
+        ["Compliance", "AML/KYC Engine", "UNVERIFIED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.512"],
         ["SWIFT Dispatch", "SWIFT gpi Gateway", "DISPATCHED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.567"],
         ["Bank Receipt", payment_data["beneficiary"]["bank"][:25], "RECEIVED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:23.112"],
-        ["Settlement", "Settlement Engine", "SETTLED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:23.456"],
-        ["Credit Posting", "Beneficiary Account", "CREDITED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:23.789"],
+        ["Settlement", "Settlement Engine", "UNCONFIRMED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:23.456"],
+        ["Credit Posting", "Beneficiary Account", "NOT CREDITED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:23.789"],
     ]
     l3_table = Table(l3_data, colWidths=[30*mm, 45*mm, 25*mm, 70*mm])
     l3_table.setStyle(TableStyle([
@@ -287,7 +290,7 @@ def generate_deep_root_trace_pdf(payment_data: dict) -> str:
         ["CoreLedger", "CREDIT", f"{payment_data['currency']} {payment_data['amount']:,.2f}", "INCREASE", f"CL-{uuid.uuid4().hex[:8].upper()}"],
         ["KoreLedger", "SYNC", f"{payment_data['currency']} {payment_data['amount']:,.2f}", "RECONCILED", f"KL-{uuid.uuid4().hex[:8].upper()}"],
         ["Master Vault", "SYNC", f"{payment_data['currency']} {payment_data['amount']:,.2f}", "RECONCILED", f"MV-{uuid.uuid4().hex[:8].upper()}"],
-        ["ULL Broadcast", "BROADCAST", f"{payment_data['currency']} {payment_data['amount']:,.2f}", "CONFIRMED", f"ULL-{uuid.uuid4().hex[:8].upper()}"],
+        ["ULL Broadcast", "BROADCAST", f"{payment_data['currency']} {payment_data['amount']:,.2f}", "UNCONFIRMED", f"ULL-{uuid.uuid4().hex[:8].upper()}"],
         ["Beneficiary GL", "CREDIT", f"{payment_data['currency']} {payment_data['amount']:,.2f}", "INCREASE", f"GL-{uuid.uuid4().hex[:8].upper()}"],
     ]
     l4_table = Table(l4_data, colWidths=[28*mm, 22*mm, 45*mm, 25*mm, 50*mm])
@@ -309,8 +312,8 @@ def generate_deep_root_trace_pdf(payment_data: dict) -> str:
         ["Escrow Lock", "KoreChain", hashlib.sha256(f"ESCROW:{payment_data['escrow_id']}".encode()).hexdigest()[:40] + "...", "ANCHORED"],
         ["Settlement Proof", "KoreChain", hashlib.sha256(f"SETTLE:{payment_data['settlement_txn_id']}".encode()).hexdigest()[:40] + "...", "ANCHORED"],
         ["Credit Proof", "KoreChain", hashlib.sha256(f"CREDIT:{payment_data['kore_id']}".encode()).hexdigest()[:40] + "...", "ANCHORED"],
-        ["ULL Broadcast", "ULL Network", f"ULLB-{uuid.uuid4().hex[:12].upper()}", "CONFIRMED"],
-        ["gpi Match", "SWIFT gpi", payment_data["uetr"], "ACCC"],
+        ["ULL Broadcast", "ULL Network", f"ULLB-{uuid.uuid4().hex[:12].upper()}", "UNCONFIRMED"],
+        ["gpi Match", "SWIFT gpi", payment_data["uetr"], "UNVERIFIED"],
     ]
     l5_table = Table(l5_data, colWidths=[30*mm, 25*mm, 85*mm, 30*mm])
     l5_table.setStyle(TableStyle([

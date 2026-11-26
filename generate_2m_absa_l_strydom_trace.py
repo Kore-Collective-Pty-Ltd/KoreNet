@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Deep Ledger Trace for 2M ZAR ABSA Payment to L Strydom
 Comprehensive trace analysis with beneficiary account details and routing information
@@ -77,7 +80,7 @@ class LStrydomABSATraceGenerator:
                     "amount": 2000000.0,
                     "currency": "ZAR",
                     "timestamp": now.isoformat(),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "ledger_entry": f"DR-KORENET-{now.strftime('%Y%m%d')}-LSTRYDOM-001",
                 },
                 {
@@ -99,7 +102,7 @@ class LStrydomABSATraceGenerator:
                     "amount": 2000000.0,
                     "currency": "ZAR",
                     "timestamp": (now + datetime.timedelta(seconds=45)).isoformat(),
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "reference": f"SAMOS-{now.strftime('%Y%m%d')}-LSTRYDOM-001",
                 },
                 {
@@ -113,7 +116,7 @@ class LStrydomABSATraceGenerator:
                     "amount": 2000000.0,
                     "currency": "ZAR",
                     "timestamp": (now + datetime.timedelta(minutes=2)).isoformat(),
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "ledger_entry": f"CR-ABSAZAJJ-{now.strftime('%Y%m%d')}-LSTRYDOM-001",
                 },
             ],
@@ -131,7 +134,7 @@ class LStrydomABSATraceGenerator:
                     "screening_lists": ["OFAC", "EU", "UN", "SARB"],
                 },
                 "kyc_verification": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "timestamp": now.isoformat(),
                     "reference": f"KYC-LSTRYDOM-{trace_id}",
                     "verification_level": "ENHANCED",

@@ -1,0 +1,98 @@
+# Cluster workload repair / resync runbook — RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1
+# Fail-closed. INFRASTRUCTURE ONLY. No payment, settlement, ledger, GL, nostro,
+# treasury, or customer-visible balance mutation. Dry-run by default; live
+# changes require --execute + the exact confirmation phrase.
+
+runbookId: RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1
+title: Cluster Workload Repair and Resync (infrastructure only)
+version: "2.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1"
+
+purpose: >-
+  Repair fixed South Africa deployments using immutable images and references
+  to existing resources. Server dry-run precedes apply. Concurrent template
+  changes prevent rollback; failure never reports successful repair.
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  forbidden:
+    - ledger / general-ledger / nostro / treasury posting
+    - force / refresh / approve / reverse a payment or settlement
+    - customer-visible balance or settlement-visibility mutation
+    - generation of any bank-issued or settlement-proof artifact
+  guard: >-
+    Only targets declared below are accepted. No scaling, secret values,
+    resource creation, payment replay, or settlement gate changes. Escrow is
+    infrastructure reference repair only, not execution of escrow operations.
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+
+targets:
+  sa-api: [aks-korenet-banks-southafricanorth, korenet, korenet-api]
+  sa-umbrella-api: [aks-korenet-banks-southafricanorth, korenet, umbrella-api]
+  sa-umbrella-dashboard: [aks-korenet-banks-southafricanorth, korenet, umbrella-dashboard]
+  sa-evidence-worker: [aks-korenet-banks-southafricanorth, korenet, umbrella-evidence-worker]
+  sa-pdf-renderer: [aks-korenet-banks-southafricanorth, korenet, umbrella-pdf-renderer]
+  sa-snapshotter: [aks-korenet-banks-southafricanorth, korenet, umbrella-snapshotter]
+  san2-escrow: [akskoreneet-san-2, default, escrow]
+  san2-customer-portal: [akskoreneet-san-2, korenet, korenet-akskoreneet-customer-portal]
+  san2-licksovereign: [akskoreneet-san-2, korenet, licksovereign]
+
+requiredParameters: [target, container, executionIntentObject]
+optionalParameters: [execute, image, secretEnvironment, configMapVolumes, serviceAccount, imagePullSecrets]
+executionIntent:
+  requestedAction: REPAIR_SOUTH_AFRICA_WORKLOAD
+  movesMoney: false
+  verificationOnly: false
+
+phases:
+  phase0:
+    name: Discovery (read-only)
+    note: List pods in a broken state. No mutation. Flags guarded workloads.
+  phase1:
+    name: Plan validation
+    requires:
+      - explicit_target_and_container
+      - existing_resource_references
+      - immutable_image_digest_if_repinning
+  phase2:
+    name: Repair apply
+    requires:
+      - exact_confirmation_phrase
+      - execute_flag
+    actions:
+      - resource-version guarded pod-template patch
+      - re-pin container image to approved immutable digest
+      - restore references to existing resources
+    irreversible: false
+    note: Idempotent; safe to re-run. Dry-run unless --execute supplied.
+  phase3:
+    name: Post-repair verification
+    note: Verify exact template, observed generation, and desired/updated/ready/available replica parity. No payment operations.
+
+environment:
+  KORENET_SOVEREIGN_EVIDENCE_DIR: evidence/cluster-workload-repair
+  DEFAULT_NAMESPACE: default
+  auditTopic: korenet-infrastructure-errors
+
+implementation:
+  executionPath: in-process-exact-target-repair
+  handler: Tools/runbook-executor/src/clusterWorkloadRepairRunbook.ts
+  disableSwitch: RUNBOOK_DISABLE_CLUSTER_WORKLOAD_REPAIR
+
+rollback:
+  strategy: restore-prior-pod-template
+  requires: current-template-equals-proposed-template
+  concurrencyGuard: resourceVersion
+  verification: exact-template-restored
+  note: The original baseline may remain unhealthy; rollback never converts repair failure into success.
+
+signatories:
+  - Infrastructure Authority

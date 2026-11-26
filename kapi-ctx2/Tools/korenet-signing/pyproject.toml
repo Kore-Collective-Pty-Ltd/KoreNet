@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "korenet-signing"
+version = "0.1.0"
+description = "M365-authenticated co-signatory and owner kill-switch CLIs for KoreNet governed operations"
+requires-python = ">=3.10"
+
+[project.scripts]
+korenet-cosign = "korenet_signing.cosign:main"
+korenet-cosign-zaheer = "korenet_signing.signer_cli:cosign_zaheer"
+korenet-cosign-bryan = "korenet_signing.signer_cli:cosign_bryan"
+korenet-cosign-guy = "korenet_signing.signer_cli:cosign_guy"
+korenet-killswitch = "korenet_signing.killswitch:main"
+
+[tool.setuptools.packages.find]
+include = ["korenet_signing*"]

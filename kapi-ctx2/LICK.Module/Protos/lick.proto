@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+option csharp_namespace = "LICK.Module";
+
+package lick;
+
+// Comprehensive LICK (Ledger-Independent Cryptographic Key) Service
+// Provides HMAC-SHA256 authentication, multi-signature validation, and escrow signing
+service LICKService {
+  // Health check
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+  
+  // Generate LICK HMAC-SHA256 signature
+  rpc GenerateSignature (GenerateSignatureRequest) returns (GenerateSignatureResponse);
+  
+  // Validate LICK signature
+  rpc ValidateSignature (ValidateSignatureRequest) returns (ValidateSignatureResponse);
+  
+  // Validate multi-signature (N-of-M threshold)
+  rpc ValidateMultiSignature (ValidateMultiSignatureRequest) returns (ValidateMultiSignatureResponse);
+  
+  // Generate escrow-specific signature
+  rpc GenerateEscrowSignature (GenerateEscrowSignatureRequest) returns (GenerateEscrowSignatureResponse);
+  
+  // Validate escrow authentication
+  rpc ValidateEscrowAuthentication (ValidateEscrowAuthenticationRequest) returns (ValidateEscrowAuthenticationResponse);
+  
+  // Rotate LICK keys
+  rpc RotateKeys (RotateKeysRequest) returns (RotateKeysResponse);
+  
+  // Four-signatory digital notarization
+  rpc GenerateFourSignatoryNotarization (FourSignatoryNotarizationRequest) returns (FourSignatoryNotarizationResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}
+
+message GenerateSignatureRequest {
+  string payload = 1;
+  string signer_id = 2;
+  string key_domain = 3;
+}
+
+message GenerateSignatureResponse {
+  bool success = 1;
+  string signature = 2;
+  string timestamp = 3;
+  string nonce = 4;
+  string signer_id = 5;
+  string signature_algorithm = 6;
+  string generated_at = 7;
+  string error_message = 8;
+}
+
+message ValidateSignatureRequest {
+  string payload = 1;
+  string signature = 2;
+  string signer_id = 3;
+  string timestamp = 4;
+}
+
+message ValidateSignatureResponse {
+  bool is_valid = 1;
+  string signer_id = 2;
+  string validated_at = 3;
+  string validation_method = 4;
+  string compliance_level = 5;
+  string error_message = 6;
+}
+
+message LickSignature {
+  string payload = 1;
+  string signature = 2;
+  string signer_id = 3;
+  string timestamp = 4;
+  string nonce = 5;
+}
+
+message ValidateMultiSignatureRequest {
+  repeated LickSignature signatures = 1;
+  int32 threshold = 2;
+}
+
+message ValidateMultiSignatureResponse {
+  bool is_valid = 1;
+  int32 required_signatures = 2;
+  int32 received_signatures = 3;
+  int32 valid_signatures = 4;
+  repeated string signer_ids = 5;
+  string validated_at = 6;
+  string error_message = 7;
+}
+
+message GenerateEscrowSignatureRequest {
+  string escrow_id = 1;
+  string operation = 2;
+  string signer_id = 3;
+}
+
+message GenerateEscrowSignatureResponse {
+  bool success = 1;
+  string escrow_id = 2;
+  string operation = 3;
+  string signer_id = 4;
+  string signature = 5;
+  string timestamp = 6;
+  string nonce = 7;
+  string generated_at = 8;
+  string error_message = 9;
+}
+
+message ValidateEscrowAuthenticationRequest {
+  string escrow_id = 1;
+  repeated string signer_ids = 2;
+}
+
+message ValidateEscrowAuthenticationResponse {
+  bool is_authorized = 1;
+  string escrow_id = 2;
+  int32 authorized_count = 3;
+  string error_message = 4;
+}
+
+message RotateKeysRequest {
+  string key_domain = 1;
+}
+
+message RotateKeysResponse {
+  bool success = 1;
+  string key_domain = 2;
+  string old_key_id = 3;
+  string new_key_id = 4;
+  string rotated_at = 5;
+  string grace_period_end = 6;
+  string error_message = 7;
+}
+
+// Four-signatory digital notarization (BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public)
+message FourSignatoryNotarizationRequest {
+  string document_id = 1;
+  string document_hash = 2;
+  string document_type = 3;
+  repeated string signatory_ids = 4;
+}
+
+message FourSignatoryNotarizationResponse {
+  bool success = 1;
+  string notarization_id = 2;
+  string document_id = 3;
+  string document_hash = 4;
+  repeated SignatoryRecord signatories = 5;
+  string blockchain_anchor_hash = 6;
+  string notarized_at = 7;
+  string certificate_number = 8;
+  string error_message = 9;
+}
+
+message SignatoryRecord {
+  string signatory_id = 1;
+  string signatory_name = 2;
+  string signature = 3;
+  string signed_at = 4;
+  string role = 5;
+}

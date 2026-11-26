@@ -1,0 +1,46 @@
+[
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/Dev/providers/Microsoft.Logic/workflows/Swift",
+    "name": "Swift"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/KoreNet/providers/Microsoft.Logic/workflows/treasury-genesis-enforcer",
+    "name": "treasury-genesis-enforcer"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/la-ncd-issuance-orchestrator",
+    "name": "la-ncd-issuance-orchestrator"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/treasury-transfer-orchestrator",
+    "name": "treasury-transfer-orchestrator"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/korenet-genesis-execute",
+    "name": "korenet-genesis-execute"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/treasury-genesis-enforcer",
+    "name": "treasury-genesis-enforcer"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/gapa-release-workflow",
+    "name": "gapa-release-workflow"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/la-drift-breach",
+    "name": "la-drift-breach"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/la-envelope-fail",
+    "name": "la-envelope-fail"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/la-sentinel-halt",
+    "name": "la-sentinel-halt"
+  },
+  {
+    "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/la-settlement-stall",
+    "name": "la-settlement-stall"
+  }
+]

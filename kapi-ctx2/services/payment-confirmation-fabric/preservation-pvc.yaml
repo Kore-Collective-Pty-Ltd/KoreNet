@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pcf-preservation
+  namespace: default
+  labels:
+    app.kubernetes.io/name: payment-confirmation-fabric
+    app.kubernetes.io/part-of: korenet-settlement
+    app.kubernetes.io/component: preservation-staging
+  annotations:
+    helm.sh/resource-policy: keep
+    korenet.cloud/purpose: preservation-staging-only-not-operational-state-authority
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  storageClassName: runbook-evidence-retain
+  resources:
+    requests:
+      storage: 10Gi

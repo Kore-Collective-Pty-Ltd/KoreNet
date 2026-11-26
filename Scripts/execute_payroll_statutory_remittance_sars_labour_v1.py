@@ -439,21 +439,42 @@ def execute_statutory_remittance(
     if not pnr.get("allowed"):
         return {"ok": False, "status": "BLOCKED_PNR", "pnr": pnr, "aggregatePreview": aggregate}
 
+    # Idempotency guard (SCRIPTS remediation item C): the same run/period must
+    # never remit twice.
+    from payment_idempotency import (  # noqa: WPS433
+        PaymentAlreadyExecuted,
+        PaymentIdempotency,
+    )
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+    _idem_key = _idem.key(run_id, {"period": period, "fleet250": fleet_250})
+    try:
+        _idem.assert_not_executed(_idem_key)
+    except PaymentAlreadyExecuted as exc:
+        return {"ok": False, "status": "BLOCKED_IDEMPOTENT_REPLAY", "reason": str(exc)}
+
     live_rail = bool(os.getenv("PAYROLL_STATUTORY_LIVE_RAIL", "").lower() in ("1", "true", "yes"))
+    # W8-DELEGATORS: this script performs NO transport to SARS eFiling or the
+    # Dept of Employment and Labour — it seals evidence and records the
+    # remittance instruction only. The previous "DISPATCHED" /
+    # "EXECUTED_LIVE_DISPATCH" labels asserted a rail submission that never
+    # happened; statuses below are honest.
     dispatch = {
         "sars": {
             "authority": "SARS",
             "channel": "SARS eFiling EMP201",
             "reference": aggregate.get("emp201Prn"),
             "amount": aggregate.get("sarsTotal"),
-            "status": "DISPATCHED" if live_rail else "EVIDENCE_SEALED_PENDING_LIVE_RAIL",
+            "status": "EVIDENCE_SEALED_NO_TRANSPORT",
+            "transportDispatched": False,
         },
         "labour": {
             "authority": "Department of Employment and Labour",
             "channel": "UIF/SDL employer declaration",
             "reference": BRAND["uif_ref"],
             "amount": aggregate.get("labourTotal"),
-            "status": "DISPATCHED" if live_rail else "EVIDENCE_SEALED_PENDING_LIVE_RAIL",
+            "status": "EVIDENCE_SEALED_NO_TRANSPORT",
+            "transportDispatched": False,
         },
     }
 
@@ -473,7 +494,15 @@ def execute_statutory_remittance(
     }
     lick = _try_lick_seal(f"statutory-remittance-{run_id}", payload)
     payload["lick"] = lick
-    payload["status"] = "EXECUTED_EVIDENCE_SEALED" if not live_rail else "EXECUTED_LIVE_DISPATCH"
+    payload["status"] = "EXECUTED_EVIDENCE_SEALED"
+    payload["liveRailRequested"] = live_rail
+    payload["transportDispatched"] = False
+    payload["canonicalEvidenceClass"] = None
+    payload["truthNote"] = (
+        "statutory remittance evidence sealed and instruction recorded; "
+        "no SARS/Labour transport was performed by this script — "
+        "PAYROLL_STATUTORY_LIVE_RAIL only flags intent, it does not dispatch"
+    )
 
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     EVIDENCE.mkdir(parents=True, exist_ok=True)
@@ -483,6 +512,12 @@ def execute_statutory_remittance(
     sealed.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     payload["artifactPath"] = str(out)
     payload["evidencePath"] = str(sealed)
+    payload["idempotencyMarker"] = str(
+        _idem.record_executed(
+            _idem_key,
+            {"status": payload["status"], "period": period, "runId": run_id},
+        )
+    )
     payload["ok"] = True
     return payload
 

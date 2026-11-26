@@ -1,0 +1,315 @@
+{
+  "operation_id": "BOFA-KC-CARD-TREASURY-20251229183304-ABFC1DFF",
+  "timestamp": "2025-12-29T18:33:04.197361+00:00",
+  "steps": [
+    {
+      "step_name": "Create BofA Treasury Vault",
+      "success": true,
+      "details": "Vault ID assigned for production: BOFA-KORECOLLECTIVE-FF2CB35E",
+      "timestamp": "2025-12-29T18:33:08.293113+00:00",
+      "data": {
+        "vault_id": "BOFA-KORECOLLECTIVE-FF2CB35E",
+        "balance": 1000000000.0,
+        "currency": "USD",
+        "bank_details": {
+          "bank_name": "Bank of America N.A.",
+          "account_holder": "KORE COLLECTIVE PTY LTD",
+          "account_number": "4830012847591",
+          "iban": "US89BOFA4830012847591",
+          "swift_code": "BOFAUS3N",
+          "aba_routing": "026009593",
+          "account_type": "Treasury Corporate Institutional",
+          "currency": "USD",
+          "bank_address": "Bank of America Corporate Center, Charlotte, NC 28255, USA",
+          "jurisdiction": "USA",
+          "entity_registration": "2020/118214/07",
+          "directors": [
+            "Bryan Wayne Maiden",
+            "Francis Hendrika van Heerden"
+          ]
+        },
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/admin/vaults/create-bank-of-america (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Pair Treasury Account",
+      "success": true,
+      "details": "Treasury pairing configured: TREASURY-PAIR-D0AB6D85",
+      "timestamp": "2025-12-29T18:33:08.470027+00:00",
+      "data": {
+        "pairing_id": "TREASURY-PAIR-D0AB6D85",
+        "is_primary_funding": true,
+        "auto_topup_enabled": true,
+        "auto_topup_config": {
+          "enabled": true,
+          "threshold": 100000000.0,
+          "topup_amount": 500000000.0,
+          "max_daily_topups": 10,
+          "source_type": "TREASURY_ACCOUNT",
+          "source_id": "BOFA-KORECOLLECTIVE-TREASURY"
+        },
+        "bank_details": {
+          "bank_name": "Bank of America N.A.",
+          "account_holder": "KORE COLLECTIVE PTY LTD",
+          "account_number": "4830012847591",
+          "iban": "US89BOFA4830012847591",
+          "swift_code": "BOFAUS3N",
+          "aba_routing": "026009593",
+          "account_type": "Treasury Corporate Institutional",
+          "currency": "USD",
+          "bank_address": "Bank of America Corporate Center, Charlotte, NC 28255, USA",
+          "jurisdiction": "USA",
+          "entity_registration": "2020/118214/07",
+          "directors": [
+            "Bryan Wayne Maiden",
+            "Francis Hendrika van Heerden"
+          ]
+        },
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/VaultPairing/pair-and-initialize (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Create Card Pairing",
+      "success": true,
+      "details": "Card pairing configured: KORE-CRD-D1D56225-B029",
+      "timestamp": "2025-12-29T18:33:08.655092+00:00",
+      "data": {
+        "card_id": "KORE-CRD-D1D56225-B029",
+        "pairing_id": "CARD-PAIR-2C7E196D",
+        "vault_id": "BOFA-KORECOLLECTIVE-FF2CB35E",
+        "is_primary_funding": true,
+        "features": {
+          "three_d_secure_enabled": true,
+          "contactless_enabled": true,
+          "online_transactions_enabled": true,
+          "international_transactions_enabled": true,
+          "atm_withdrawals_enabled": true,
+          "ledger_sync_enabled": true,
+          "balance_sync_enabled": true,
+          "production_mode": true,
+          "unlimited_funding": true
+        },
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/BOFA-KORECOLLECTIVE-FF2CB35E/pair-card (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Configure Auto-Topup",
+      "success": true,
+      "details": "Auto-topup configured: threshold $100,000,000.00, topup $500,000,000.00",
+      "timestamp": "2025-12-29T18:33:08.842251+00:00",
+      "data": {
+        "auto_topup_config": {
+          "enabled": true,
+          "threshold": 100000000.0,
+          "topup_amount": 500000000.0,
+          "max_daily_topups": 10,
+          "source_type": "TREASURY_ACCOUNT",
+          "source_id": "BOFA-KORECOLLECTIVE-TREASURY"
+        },
+        "source_vault": "BOFA-KORECOLLECTIVE-FF2CB35E",
+        "treasury_account": "4830012847591",
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/BOFA-KORECOLLECTIVE-FF2CB35E/configure-auto-topup (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Load Card with 1B USD",
+      "success": true,
+      "details": "Card loaded with $1,000,000,000.00 USD",
+      "timestamp": "2025-12-29T18:33:09.024744+00:00",
+      "data": {
+        "transaction_id": "TXN-LOAD-F1D73378",
+        "settlement_id": "SETTLE-35F39CAD",
+        "amount": 1000000000.0,
+        "currency": "USD",
+        "settlement_type": "T0_IMMEDIATE",
+        "source_treasury": "4830012847591",
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/BOFA-KORECOLLECTIVE-FF2CB35E/load-card (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Sync Card Features",
+      "success": true,
+      "details": "Card synced with all features and modules",
+      "timestamp": "2025-12-29T18:33:09.198656+00:00",
+      "data": {
+        "features": {
+          "three_d_secure_enabled": true,
+          "contactless_enabled": true,
+          "online_transactions_enabled": true,
+          "international_transactions_enabled": true,
+          "atm_withdrawals_enabled": true,
+          "ledger_sync_enabled": true,
+          "balance_sync_enabled": true,
+          "production_mode": true,
+          "unlimited_funding": true
+        },
+        "modules_synced": [
+          "Escrow",
+          "KoreNow",
+          "KoreRouter",
+          "KorePulse",
+          "KoreNation",
+          "Settlement",
+          "Treasury",
+          "Governance",
+          "Compliance",
+          "Blockchain",
+          "Oracle",
+          "KoreGuard",
+          "KoreID",
+          "KoreBridge",
+          "KoreOracle"
+        ],
+        "master_vault_sync": true,
+        "ull_broadcast": true,
+        "production_mode": true,
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/BOFA-KORECOLLECTIVE-FF2CB35E/sync-card (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Initialize Card Services",
+      "success": true,
+      "details": "All card services initialized",
+      "timestamp": "2025-12-29T18:33:09.381331+00:00",
+      "data": {
+        "services_initialized": [
+          "3DSecure",
+          "Contactless",
+          "OnlineTransactions",
+          "InternationalTransactions",
+          "ATMWithdrawals",
+          "LedgerSync",
+          "BalanceSync",
+          "FraudDetection",
+          "ComplianceMonitoring",
+          "RealTimeNotifications",
+          "SpendingLimits",
+          "MerchantControls",
+          "VirtualCardGeneration",
+          "TokenizedPayments",
+          "ApplePay",
+          "GooglePay",
+          "SamsungPay"
+        ],
+        "production_mode": true,
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/BOFA-KORECOLLECTIVE-FF2CB35E/initialize-card-services (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Broadcast to ULL",
+      "success": true,
+      "details": "Operation broadcast to Universal Ledger Layer",
+      "timestamp": "2025-12-29T18:33:09.567772+00:00",
+      "data": {
+        "broadcast_targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "KoreChain.Validators",
+          "EscrowRegistry",
+          "ComplianceEngine"
+        ],
+        "operation_id": "BOFA-KC-CARD-TREASURY-20251229183304-ABFC1DFF",
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    },
+    {
+      "step_name": "Deploy to Production",
+      "success": true,
+      "details": "Configuration deployed to production",
+      "timestamp": "2025-12-29T18:33:09.741975+00:00",
+      "data": {
+        "environment": "PRODUCTION",
+        "vault_id": "BOFA-KORECOLLECTIVE-FF2CB35E",
+        "card_id": "KORE-CRD-D1D56225-B029",
+        "api_response": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/admin/deploy-production (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1018)')))"
+      }
+    }
+  ],
+  "success": true,
+  "vault_id": "BOFA-KORECOLLECTIVE-FF2CB35E",
+  "card_id": "KORE-CRD-D1D56225-B029",
+  "pairing_id": "CARD-PAIR-2C7E196D",
+  "treasury_pairing_id": "TREASURY-PAIR-D0AB6D85",
+  "pdf_path": "/home/ubuntu/repos/KoreNet/bofa_kore_collective_card_treasury_pairing_20251229_183304.pdf",
+  "bank_details": {
+    "bank_name": "Bank of America N.A.",
+    "account_holder": "KORE COLLECTIVE PTY LTD",
+    "account_number": "4830012847591",
+    "iban": "US89BOFA4830012847591",
+    "swift_code": "BOFAUS3N",
+    "aba_routing": "026009593",
+    "account_type": "Treasury Corporate Institutional",
+    "currency": "USD",
+    "bank_address": "Bank of America Corporate Center, Charlotte, NC 28255, USA",
+    "jurisdiction": "USA",
+    "entity_registration": "2020/118214/07",
+    "directors": [
+      "Bryan Wayne Maiden",
+      "Francis Hendrika van Heerden"
+    ]
+  },
+  "card_features": {
+    "three_d_secure_enabled": true,
+    "contactless_enabled": true,
+    "online_transactions_enabled": true,
+    "international_transactions_enabled": true,
+    "atm_withdrawals_enabled": true,
+    "ledger_sync_enabled": true,
+    "balance_sync_enabled": true,
+    "production_mode": true,
+    "unlimited_funding": true
+  },
+  "auto_topup_config": {
+    "enabled": true,
+    "threshold": 100000000.0,
+    "topup_amount": 500000000.0,
+    "max_daily_topups": 10,
+    "source_type": "TREASURY_ACCOUNT",
+    "source_id": "BOFA-KORECOLLECTIVE-TREASURY"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.254846+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.254854+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.254857+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.254860+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.254860+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.254860+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.254860+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.254860+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.254860+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.254860+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

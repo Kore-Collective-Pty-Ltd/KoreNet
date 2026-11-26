@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA 350B EUR NCD - Comprehensive Documentation Package
 ========================================================
@@ -467,7 +470,7 @@ def create_black_screen(isin: str, refreshed_isin: str, ncd_number: str, output_
         ("VISIBLE", green),
         ("DEPENDABLE", green),
         ("AVAILABLE", green),
-        ("SPENDABLE", green),
+        ("NOT_EVIDENCED", green),
     ]
     for state, color in states:
         draw.text((20, y), f"  [{state}]", fill=color, font=font_medium)
@@ -504,7 +507,7 @@ def create_black_screen(isin: str, refreshed_isin: str, ncd_number: str, output_
     y += 18
     draw.text(
         (20, y),
-        "  Sovereign:   INFINITY+++ | APO Pipeline: SPENDABLE",
+        "  Sovereign:   INFINITY+++ | APO Pipeline: NOT_EVIDENCED",
         fill=green,
         font=font_medium,
     )
@@ -928,7 +931,7 @@ def build_comprehensive_pdf(
         ["LEI:", KORE_COLLECTIVE["lei"]],
         ["Jurisdiction:", "Republic of South Africa"],
         ["Holding Type:", "Beneficial Owner - Direct Holding"],
-        ["Ownership Status:", "CONFIRMED AND REGISTERED"],
+        ["Ownership Status:", "UNCONFIRMED AND REGISTERED"],
         ["", ""],
         ["NCD Number:", ncd_number],
         ["ISIN:", refreshed_isin],
@@ -1006,13 +1009,13 @@ def build_comprehensive_pdf(
 
     story.append(Paragraph("REGULATORY COMPLIANCE", heading_style))
     compliance_data = [
-        ["AML/KYC Status:", "VERIFIED"],
-        ["FATF Compliance:", "COMPLIANT"],
-        ["Basel III Compliance:", "COMPLIANT"],
+        ["AML/KYC Status:", "UNVERIFIED"],
+        ["FATF Compliance:", "UNVERIFIED"],
+        ["Basel III Compliance:", "UNVERIFIED"],
         ["SARB Registration:", "REGISTERED"],
-        ["FICA Compliance:", "COMPLIANT"],
+        ["FICA Compliance:", "UNVERIFIED"],
         ["Risk Classification:", "LOW"],
-        ["Sanctions Screening:", "CLEARED"],
+        ["Sanctions Screening:", "UNVERIFIED"],
     ]
     story.append(make_table(compliance_data, [160, 340]))
 
@@ -1295,13 +1298,13 @@ def build_comprehensive_pdf(
     story.append(Paragraph("AML/KYC SCREENING RESULTS", heading_style))
     aml_data = [
         ["Screening Date:", datetime.now(timezone.utc).strftime("%d %B %Y")],
-        ["AML/KYC Status:", "VERIFIED - NO ADVERSE FINDINGS"],
-        ["FATF Compliance:", "COMPLIANT"],
+        ["AML/KYC Status:", "UNVERIFIED - NO ADVERSE FINDINGS"],
+        ["FATF Compliance:", "UNVERIFIED"],
         ["Basel III:", "COMPLIANT"],
         ["SARB Registration:", "REGISTERED"],
-        ["FICA Compliance:", "COMPLIANT"],
-        ["Sanctions Screening:", "CLEARED - ALL LISTS"],
-        ["PEP Screening:", "CLEARED"],
+        ["FICA Compliance:", "UNVERIFIED"],
+        ["Sanctions Screening:", "UNVERIFIED - ALL LISTS"],
+        ["PEP Screening:", "UNVERIFIED"],
         ["Risk Classification:", "LOW"],
         ["Compliance Certificate:", compliance_cert],
     ]
@@ -1424,7 +1427,7 @@ def build_comprehensive_pdf(
         ["Ownership Anchor:", ownership_anchor[:48] + "..."],
         ["Clearstream Anchor:", clearstream_anchor[:48] + "..."],
         ["Network:", "Ethereum Mainnet"],
-        ["Status:", "VERIFIED & LISTED ON CLEARSTREAM"],
+        ["Status:", "UNVERIFIED & LISTED ON CLEARSTREAM"],
         ["LICK Signature:", lick_sig["classic"][:48] + "..."],
     ]
     story.append(make_table(verify_data, [160, 340]))

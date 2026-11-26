@@ -1,11 +1,13 @@
 runbookId: RB-KORETRADEX-GITOPS-PREPARE-001
-version: 1.0.0
+version: "1.1.0"
 status: CANDIDATE_DISABLED_NOT_DEPLOYED
 description: Prepare the KoreTradeX ingress exclusion without syncing or deleting resources.
 script: Scripts/rb_koretradex_gitops_prepare_001.py
 risk: HIGH
 movesMoney: false
-defaultMode: dry-run
+defaultMode: live
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 disableEnvironmentVariable: RUNBOOK_DISABLE_KORETRADEX_GITOPS_PREPARE
 disabledByDefault: true
 target:

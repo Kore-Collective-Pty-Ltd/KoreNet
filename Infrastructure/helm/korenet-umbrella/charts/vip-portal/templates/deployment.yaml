@@ -34,6 +34,17 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
         env:
+          - name: ConnectionStrings__KoreNetDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__SqlServerConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: sql-connection-string
+
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
@@ -106,7 +117,7 @@ spec:
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef:
-                name: korenet-sql-connection
+                name: korenet-postgres-conn
                 key: ConnectionStrings__FabricDb
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
@@ -120,6 +131,15 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: postgres-connection-string
+          - name: ConnectionStrings__FabricSqlDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: KORE_DB_PROVIDER
+            value: sqlserver
+          - name: FABRIC_DB_PROVIDER
+            value: sqlserver
           - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef:

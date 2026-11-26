@@ -6,6 +6,14 @@ the entire KoreNet sovereign infrastructure.
 
 No stubs, no placeholders, no simulators. Production-grade, fail-gated.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -127,7 +135,7 @@ class UnifiedAccountView:
     nostro_bic: str = ""
     vostro_balance: float = 0.0
     vault_status: str = "ACTIVE"
-    uv_state: str = "SPENDABLE"
+    uv_state: str = "NOT_EVIDENCED"
     corridors_active: int = 0
     rails_connected: List[str] = field(default_factory=list)
     quantum_handshake: bool = True

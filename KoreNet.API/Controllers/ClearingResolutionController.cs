@@ -462,7 +462,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         [ProducesResponseType(typeof(ClearingResolutionResult), 200)]
         [ProducesResponseType(typeof(ClearingResolutionErrorResponse), 400)]
         [ProducesResponseType(typeof(ClearingResolutionErrorResponse), 500)]
@@ -538,8 +538,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

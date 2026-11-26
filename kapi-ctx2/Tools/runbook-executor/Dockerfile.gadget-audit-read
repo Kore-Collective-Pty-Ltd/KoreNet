@@ -1,0 +1,24 @@
+ARG EXECUTOR_BASE_IMAGE
+FROM node:20-alpine AS compiler
+WORKDIR /build
+COPY Tools/runbook-executor/package.json Tools/runbook-executor/package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY Tools/runbook-executor/src/gadgetAuditReadDispatch.ts Tools/runbook-executor/src/gadgetAuditReadRegistration.ts ./
+RUN npx tsc gadgetAuditReadDispatch.ts gadgetAuditReadRegistration.ts --target ES2022 --module commonjs --skipLibCheck --types node --outDir /build/compiled
+COPY Tools/runbook-executor/runtime/prepareChatGadgetOverlay.cjs Tools/runbook-executor/runtime/prepareGadgetReadOverlay.cjs ./
+
+FROM ${EXECUTOR_BASE_IMAGE} AS original
+FROM compiler AS overlay
+ARG EXPECTED_EXECUTOR_CONTROLLER_SHA256
+COPY --from=original /app/dist /overlay
+RUN node prepareGadgetReadOverlay.cjs /overlay /build/compiled "${EXPECTED_EXECUTOR_CONTROLLER_SHA256}"
+
+FROM ${EXECUTOR_BASE_IMAGE}
+COPY --from=overlay /overlay/index.js /app/dist/index.js
+COPY --from=overlay /overlay/scriptRunbookRegistry.js /app/dist/scriptRunbookRegistry.js
+COPY --from=overlay /overlay/chatGadgetRolloutRegistration.js /app/dist/chatGadgetRolloutRegistration.js
+COPY --from=overlay /overlay/gadgetAuditReadDispatch.js /overlay/gadgetAuditReadRegistration.js /overlay/gadget-read-overlay-receipt.json /app/dist/
+COPY Scripts/rb_gadget_audit_read_prerequisites_001.py Scripts/generate_approval_envelope.py Scripts/rb_api_redis_read_rbac_apply_001.py /app/Scripts/
+COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml /app/config/runbooks/
+COPY deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml /app/deploy/k8s/mcp-runbook-executor/
+ENV RUNBOOK_ENABLE_GADGET_AUDIT_READ_PREREQUISITES=true

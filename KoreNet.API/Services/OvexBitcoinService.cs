@@ -28,15 +28,18 @@ namespace KoreNet.API.Services
         private readonly string _bitcoinRpcUrl;
         private readonly string _bitcoinRpcUser;
         private readonly string _bitcoinRpcPassword;
+        private readonly IDltFinalityProjectionService _dltFinalityProjection;
 
         public OvexBitcoinService(
             HttpClient httpClient,
             ILogger<OvexBitcoinService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IDltFinalityProjectionService dltFinalityProjection)
         {
             _httpClient = httpClient;
             _logger = logger;
             _configuration = configuration;
+            _dltFinalityProjection = dltFinalityProjection;
             
             _ovexApiUrl = configuration["OVEX_API_URL"] ?? "https://www.ovex.io/api/v2";
             _ovexJwtToken = configuration["OVEX_JWT_TOKEN"] ?? "";
@@ -310,6 +313,9 @@ namespace KoreNet.API.Services
                     {
                         var hash = txHash.GetString();
                         _logger.LogInformation("Bitcoin withdrawal successful: {TxHash}", hash);
+                        await _dltFinalityProjection.ProjectAsync(
+                            "bitcoin", "BTC", amount, destinationAddress, hash,
+                            $"OVEX-WITHDRAW-{destinationAddress}", "OvexBitcoinService.WithdrawBitcoinAsync");
                         return hash;
                     }
                 }

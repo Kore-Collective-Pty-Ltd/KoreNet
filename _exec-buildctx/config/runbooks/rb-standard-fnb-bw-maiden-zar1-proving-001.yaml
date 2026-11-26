@@ -1,0 +1,79 @@
+runbookId: RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001
+title: Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction
+version: 1
+risk: CRITICAL
+corridor: standard-bank-to-fnb-domestic-zar
+
+registration:
+  registered: true
+  registrationStatus: PENDING_IMPLEMENTATION
+  implementationStatus: BLOCKED_BANK_EVIDENCE_AND_NO_DISPATCHER
+  executable: false
+  verificationOnly: false
+  directExecutionSupported: false
+  movesMoney: true
+  disabledByDefault: true
+  blockedReason: >-
+    Registration-only. No reviewed payment dispatcher is bound. Current FNB
+    beneficiary ownership/status evidence, Standard Bank source authority and
+    cleared-balance evidence, bank endpoint/transport readiness, duplicate
+    checks, and human approvals are not attached. No confirmation phrase has
+    been issued. Listing this runbook grants no ability to submit a payment.
+
+proposal:
+  sourceDocument: docs/runbooks/proving-transactions/fnb-bw-maiden-zar1-standard-source-proposal.json
+  operatorHandover: docs/runbooks/proving-transactions/FNB_BW_MAIDEN_ZAR1_OPERATOR_HANDOVER.md
+  bankEvidenceChecklist: docs/runbooks/proving-transactions/FNB_BW_MAIDEN_ZAR1_BANK_EVIDENCE_CHECKLIST.md
+  nextActions: docs/runbooks/proving-transactions/FNB_STANDARD_BANK_NEXT_ACTIONS.md
+
+payment:
+  currency: ZAR
+  amount: "1.00"
+  sourceBank: Standard Bank
+  sourceControlledReference: STD-TREASURY-ZAR
+  sourceVerificationStatus: REQUIRES_CURRENT_BANK_EVIDENCE
+  beneficiaryName: BW Maiden
+  beneficiaryBank: FNB
+  beneficiaryAccountSuffix: "6273"
+  beneficiaryVerificationStatus: REQUIRES_CURRENT_BANK_EVIDENCE
+  purpose: Verification-first proving transaction
+  accountNumbersStored: false
+
+gate:
+  confirmationPhraseIssued: false
+  signedApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  dualApprovalRequired: true
+
+executionPreparation:
+  status: BLOCKED
+  requiredBeforeImplementation:
+    - Current FNB account ownership and receiving-eligibility evidence
+    - Current Standard Bank debit authority and cleared-balance evidence
+    - Unique payment reference and duplicate-payment clearance
+    - Standard Bank payment method, fee, value-date and receipt contract
+    - Standard Bank H2H endpoint and transport admission if automation is used
+    - Treasury and Compliance approval evidence
+    - Reviewed dispatcher implementation and failure-path tests
+    - Executor rollout followed by independent registration verification
+  prohibitedUntilComplete:
+    - Payment submission
+    - Automatic retry or source-bank fallback
+    - Customer-visible settlement status
+    - Confirmation phrase issuance
+
+evidenceContract:
+  submittedStatusRequires: Source-bank receipt with stable reference
+  debitStatusRequires: Source-bank statement line or debit advice
+  creditStatusRequires: FNB-originated credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

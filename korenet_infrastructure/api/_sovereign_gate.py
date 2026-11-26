@@ -5,7 +5,9 @@ Used by life_ladder_router, atomic_settlement_router, and m1_token_router.
 Provides:
 - PNR preflight gate (state must be Armed, killSwitch must be clear) — fail-closed.
 - LICK signing of response payloads.
-- Structured error events routed to the correct Service Bus topic.
+- Structured error events written to the transactional outbox and published
+  to the correct Service Bus topic; the topic's Teams operations channel is
+  notified by the subscribed auto-router (or directly when the bus is down).
 
 NO stubs, NO simulation, NO fallback data. When an upstream dependency is
 unreachable, callers raise HTTP 503 with a structured error — never synthetic
@@ -63,7 +65,15 @@ def emit_error_event(
     severity: str = "HIGH",
     context: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Log a structured error event and return it (caller routes to bus)."""
+    """Log a structured error event, route it, and return it.
+
+    Routing (best-effort, never raises — this runs inside error paths):
+    1. Transactional outbox — the durable append-only event store.
+    2. Service Bus — the category-mapped korenet-*-errors topic. The topic's
+       Teams operations channel is notified by the subscribed auto-router.
+    3. Teams fallback — a direct channel post when the bus publish could not
+       be acknowledged, so a broker outage never silences the failure.
+    """
     event = {
         "correlationId": correlation_id,
         "severity": severity,
@@ -74,7 +84,64 @@ def emit_error_event(
         "context": context or {},
     }
     logger.error(json.dumps(event, ensure_ascii=False, default=str))
+    _route_error_event(event)
     return event
+
+
+def _route_error_event(event: Dict[str, Any]) -> None:
+    """Outbox + Service Bus + Teams routing for a structured error event."""
+    topic = str(event.get("topic") or "korenet-infrastructure-errors")
+    error = event.get("error") or {}
+
+    # 1. Transactional outbox — durable, fail-closed-aware commit. Failures
+    #    here are logged loudly; the event is already logged above so it is
+    #    never silent, but a missing outbox row means no replay path.
+    try:
+        from korenet_infrastructure.api.business_module_base import persist_event
+
+        persist_event(
+            "sovereign-error-events",
+            f"ERROR:{error.get('code', 'UNKNOWN')}",
+            str(event.get("correlationId") or error.get("code") or "unknown"),
+            event,
+        )
+    except Exception as exc:  # noqa: BLE001 - never raise from an error path
+        logger.critical("Error-event outbox write failed: %s", exc)
+
+    # 2. Service Bus publish to the category-mapped topic.
+    delivered = False
+    try:
+        from korenet_infrastructure.middleware import event_bus_singleton
+
+        bus = event_bus_singleton.get_event_bus()
+        if bus is not None:
+            result = bus.publish(topic, event)
+            delivered = isinstance(result, dict) and result.get("status") == "OK"
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Error-event Service Bus publish failed topic=%s: %s", topic, exc)
+
+    if delivered:
+        return
+
+    # 3. Direct Teams post to the topic's ops channel when the bus path could
+    #    not confirm delivery (broker down / no conn string / SDK missing).
+    try:
+        from korenet_infrastructure.middleware import event_bus_singleton
+        from korenet_infrastructure.middleware.event_bus_connector import (
+            TOPIC_CHANNEL_MAP,
+        )
+
+        channel = TOPIC_CHANNEL_MAP.get(topic)
+        teams = event_bus_singleton.get_teams()
+        if channel and teams is not None:
+            teams.send_to_teams(
+                channel,
+                f"[{event.get('severity', 'HIGH')}] {error.get('code', 'ERROR')}: "
+                f"{error.get('message', '')} (source={event.get('source')}, "
+                f"correlationId={event.get('correlationId')})",
+            )
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Error-event Teams fallback failed topic=%s: %s", topic, exc)
 
 
 def lick_sign(payload: Dict[str, Any], variant: str = "any") -> Optional[Dict[str, str]]:

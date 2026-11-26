@@ -1,0 +1,175 @@
+{
+  "scheduleVersion": "1.0.0",
+  "token": {
+    "name": "KoreStableV2",
+    "symbol": "KUSDv2",
+    "decimals": 6,
+    "role": "M1",
+    "chainId": 7777
+  },
+  "totalIssuanceBaseUnits": "5000000000000000000000",
+  "totalIssuanceTokens": 5000000000000000,
+  "issuanceNote": "CONFIRMED: 5Q traditional M1 = 2Q locked reserve + 0.5Q Big Game float + 500T Africa (CSRB) + 2Q bank-vault seeding. Owner-confirmed shape.",
+  "authorities": {
+    "ownerSigner": "Bryan Maiden (owner) - key ref PENDING",
+    "coSigners": [
+      "Bryan Maiden (KoreSociety)",
+      "Zaheer Sheikh"
+    ],
+    "genesisCliqueSigners": [
+      "Zaheer",
+      "Bryan Maiden",
+      "Guy"
+    ],
+    "signerKeyPolicy": "create NEW addresses for each signer, keys held in Key Vault - PENDING key generation step",
+    "note": "co-signer set expanded per owner instruction - verify module currently supports owner+co-signer; confirm whether 3-party seal required"
+  },
+  "entries": [
+    {
+      "role": "LOCKED_SOVEREIGN_RESERVE",
+      "beneficiary": "PENDING: on-chain KoreTimelock-controlled lock address (token side); reserve backing held in Royal Dragon Vaults (DC side)",
+      "amountBaseUnits": "2000000000000000000000",
+      "amountTokens": 2000000000000000,
+      "notes": "2Q locked reserve. Token leg on-chain under KoreTimelock; fiat/DC reserve backing sits in Royal Dragon Vaults per owner direction. Recoverable via governance path only - NOT the 0x...0007 precompile."
+    },
+    {
+      "role": "ECONOMY_FLOAT",
+      "beneficiary": "PENDING: pair-formation/ops address (historical analog 0x5b73c48d...)",
+      "amountBaseUnits": "500000000000000000000",
+      "amountTokens": 500000000000000,
+      "notes": "0.5Q Big Game float. Stages into PrivateKoreLiquidityPair contracts; feeds treasury and circulating operationally."
+    },
+    {
+      "role": "AFRICA_ALLOCATION",
+      "beneficiary": "Commonwealth Sovereign Reserve Bank (under Kore Society) - initial holder; distributes to entities",
+      "amountBaseUnits": "500000000000000000000",
+      "amountTokens": 500000000000000,
+      "notes": "500T Africa allocation. Held initially by Commonwealth Sovereign Reserve Bank under Kore Society; owner will provide full entity breakdown.",
+      "namedSubAllocations": {
+        "AFRA": "5000000000000",
+        "ACB": "5000000000000",
+        "UAK": "10000000000000",
+        "KoreNation": "50000000000000",
+        "remainingAtCSRB": "430000000000000"
+      },
+      "entityTree": {
+        "KoreNation": {
+          "children": [
+            "KoreISO",
+            "SupaPak",
+            "ASADACQA",
+            "IFICH (clearing house)"
+          ],
+          "allocation": "50T"
+        },
+        "KoreSociety": {
+          "children": [
+            "Commonwealth Sovereign Reserve Bank",
+            "AFRA (5T)",
+            "ACB (5T) - treasury: Kore Collective - child: Kore Operations",
+            "Kingdoms: Oman, Netherlands, United African Kingdom, Kingdom of the Philippine Islands"
+          ],
+          "UAK_children": [
+            "eSwatini",
+            "Nyandeni",
+            "Ashanti",
+            "Royal Sikhoma Kingdom",
+            "Pedi",
+            "isiZulu"
+          ]
+        }
+      }
+    },
+    {
+      "role": "BANK_VAULT_SEEDING_M1",
+      "beneficiary": "MULTI: distributed by m00 liqroot to bank vaults - see vaultSeeding below",
+      "amountBaseUnits": "2000000000000000000000",
+      "amountTokens": 2000000000000000,
+      "notes": "Remaining 2Q of traditional M1 funds - initial payments to bank vaults activating double-entry ledger."
+    }
+  ],
+  "vaultSeeding": {
+    "fundingSource": "m00 liqroot (KCSA Master Vault, Omega777 Sovereign, Standard Bank)",
+    "timing": "POST-CEREMONY - owner confirmed; bound to sealed Block 07 anchor, not inside [7,14] window",
+    "mechanism": "m00 liqroot makes initial payments to bank vaults -> each payment creates the bank-confirmed leg of a double-entry pair; KoreNet vault ledger becomes the contra entry",
+    "ledgerTransition": "double-entry activation moves authoritative ledger off Postgres - ShadowLedgerEntries/vault balances migrate to vault-pair semantics; Postgres becomes historical evidence + read replica, not system of record",
+    "affectedRunbook": "RB-KORENET-DATA-PRESERVE-001 becomes snapshot-then-migrate, not snapshot-then-repoint",
+    "seedingTiers": {
+      "coverage": "all ~822 current vaults as base, each vault gets an allocated paired wallet",
+      "saBanks": "260000000000 ZAR (base pool)",
+      "africanBanks": "500000000 EUR-equivalent per bank, paid in local currency or USD per bank requirements",
+      "restOfWorldBanks": "100000000 USD-equivalent per bank, paid in local currency",
+      "top20Banks": "1300000000000 EUR or USD depending on jurisdiction",
+      "centralInstitutions": {
+        "ECB": "1700000000000 EUR",
+        "IMF": "500000000000",
+        "WorldBank": "500000000000",
+        "BIS": "250000000000"
+      },
+      "ambiguities": "PENDING: whether tier figures are per-bank or pool totals (SA 260B / African 500M / top-20 1.3T)"
+    }
+  },
+  "burnPolicy": {
+    "mintRatioAgainstBurn": "0.5:1",
+    "enforcement": "CONFIRMED: contract-enforced in MonetaryLayerV2 - 0.5:1 encoded in code, not operational policy",
+    "ceremonyM1Burn": {
+      "amountTokens": 7,
+      "amountBaseUnits": "7000000",
+      "destination": "0x000000000000000000000000000000000000dEaD",
+      "confirmed": true,
+      "notes": "Symbolic burn in Block 07 window [7,14]; contract-enforced 0.5:1 re-mint = 3.5 KUSDv2 as first demonstration. CSRB vault provision recorded in evidence pack as the burn's consequence.",
+      "vaultProvision": {
+        "beneficiary": "KoreSovereign DAO Co-Operative",
+        "scope": "KORESOCIETY_ALLOCATION",
+        "scopeNote": "Society-level allocation to KoreSociety - NOT ecosystem liquidity. Ecosystem/pool liquidity is a separate allocation decision.",
+        "purpose": "m00 liquidity root funding",
+        "dcEquivalentEur": "100000000000000",
+        "reservedBy": "General Benjii allocation - PENDING verification of authoritative record",
+        "vault": {
+          "type": "KCSA Master Vault",
+          "class": "Omega777 Sovereign",
+          "custodianBank": "Standard Bank",
+          "identifier": "PENDING: vault record ID in Postgres Vaults"
+        },
+        "currencySplit": {
+          "decision": "CONFIRMED",
+          "confirmed": {
+            "EUR": 40,
+            "USD": 25,
+            "ZAR": 20,
+            "GBP": 10,
+            "USDT": 5
+          }
+        }
+      },
+      "ecosystemLiquidity": {
+        "scope": "ECOSYSTEM_ALLOCATION",
+        "ownerDirection": "make a % of M1 funds available plus M0 at the correct ratio given 8.5Q in-ground + 600B fixed reserves",
+        "recommended": {
+          "m1Leg": "~40% of the 0.5Q float deployed at formation (200T token-side), DC legs matched at par",
+          "m0Leg": "KSOVv2/DC pair sized to M0:M1 = 1:1 per the MoneySupply multiplier model (M0=M1=1.0); KSOVv2 supply recommended 5Q to mirror M1",
+          "dcCommitment": "CONFIRMED ~EUR 250T-equiv",
+          "pairWeights": {
+            "KUSDv2/DC": 60,
+            "KSOVv2/DC": 25,
+            "KUSDv2/KSOVv2": 10,
+            "rebalance": 5
+          }
+        },
+        "status": "CONFIRMED: ~EUR 250T-equiv ecosystem DC commitment per owner; ~200T deployed at formation, 50T reserve"
+      },
+      "reserveCoverage": {
+        "inGroundAssets": "8500000000000000",
+        "fixedAssets": "600000000000",
+        "dcCommitmentEur": "100000000000000",
+        "coverageRatio": "~1.18% of declared reserves"
+      }
+    }
+  },
+  "supplyInvariant": "sum(entries.amountBaseUnits) == totalIssuanceBaseUnits",
+  "replaces": {
+    "chain": "production-alpha rpc.korenet.cloud chainId 7777",
+    "totalSupplyBaseUnits": "2000001005019999000000",
+    "note": "Old chain had 2.0Q at precompile 0x7 + ~1.005B circulating = 2.00000100502Q. New chain implements intended 2.5Q issuance."
+  }
+}

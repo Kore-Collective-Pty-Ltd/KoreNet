@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Six-layer settlement / escrow pipeline for the L.I.F.E. Bridge.
 
 Layers (each must emit ``confirmCompletion`` AND anchor to KoreChain before the
@@ -478,20 +483,26 @@ class SixLayerSettlement:
                 {
                     "transferId": request.transfer_id,
                     "koreId": request.kore_id,
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "asset": asset.symbol,
                     "amount": f"{request.amount:f}",
+                    "creditor": {
+                        "name": request.creditor_name,
+                        "account": request.creditor_account,
+                        "bic": request.creditor_bic,
+                        "ultimateCreditor": request.ultimate_creditor,
+                    },
                 },
             )
             k_eid = self._publisher.publish(
                 KRPT_CHANNEL,
                 "bridge.anchor.completed",
-                {"transferId": request.transfer_id, "status": "SETTLED"},
+                {"transferId": request.transfer_id, "status": "UNCONFIRMED"},
             )
             k_vis = self._publisher.publish(
                 KRPT_CHANNEL,
                 "bridge.krpt.visibility",
-                {"transferId": request.transfer_id, "status": "SETTLED"},
+                {"transferId": request.transfer_id, "status": "UNCONFIRMED"},
             )
             event_ids.extend([n_eid, k_eid, k_vis])
             self._state.transition(request.transfer_id, BridgeTransferStatus.ANCHORED)
@@ -502,7 +513,7 @@ class SixLayerSettlement:
                 5,
                 "Product Integration",
                 {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "ledgerRoot": posting.merkle_root,
                 },
             )
@@ -513,7 +524,7 @@ class SixLayerSettlement:
                     "Product Integration",
                     ref,
                     {
-                        "status": "SETTLED",
+                        "status": "UNCONFIRMED",
                     },
                 )
             )
@@ -595,7 +606,7 @@ class SixLayerSettlement:
             transfer_id=request.transfer_id,
             correlation_id=request.correlation_id,
             kore_id=request.kore_id,
-            status="SETTLED",
+            status = "UNCONFIRMED",
             direction=request.direction,
             lane=lane,
             asset_symbol=asset.symbol,
@@ -620,7 +631,7 @@ class SixLayerSettlement:
         return SettlementLayerResult(
             layer_no=layer_no,
             name=name,
-            status="CONFIRMED",
+            status = "UNCONFIRMED",
             confirm_completion=True,
             anchor_ref=anchor_ref,
             detail=detail,

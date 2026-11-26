@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 DEEP ROOT DOWNSTREAM TRACE & DEEP LEDGER TRACE L4/L5
 $29,000,000.00 USD TO LANTIC (ATLANTICO) - V7.7.7 LOCKED
@@ -341,12 +344,12 @@ def build_story(styles, table_style):
 
     hb_data = [
         ['Level', 'System', 'Node', 'Status', 'Timestamp', 'Beneficiary'],
-        ['L1', 'KoreRouter', 'PRIMARY-ROUTE-NODE', 'DELIVERED', TX['posting_debit_time'], bene],
-        ['L2', 'KoreOrchestrator', 'ORCH-SETTLEMENT-ENGINE', 'DELIVERED', NOW.strftime('%Y-%m-%dT05:57:11Z'), bene],
-        ['L3', 'SWIFT GPI Gateway', 'SWIFT-NET-FIN-LINK', 'DELIVERED', TX['posting_settlement_time'], bene],
-        ['L4', 'Standard Chartered Bank Core', 'SCBL-CORE-BANKING-SYS', 'DELIVERED', TX['posting_settlement_time'], bene],
-        ['L5', 'Beneficiary Account Ledger', f'ACCT-{TX["beneficiary_account"]}', 'CREDITED', TX['posting_credit_time'], bene],
-        ['L6', 'Funds Available', 'BENEFICIARY-SPENDABLE', 'SPENDABLE', TX['posting_credit_time'], bene],
+        ['L1', 'KoreRouter', 'PRIMARY-ROUTE-NODE', 'UNVERIFIED', TX['posting_debit_time'], bene],
+        ['L2', 'KoreOrchestrator', 'ORCH-SETTLEMENT-ENGINE', 'UNVERIFIED', NOW.strftime('%Y-%m-%dT05:57:11Z'), bene],
+        ['L3', 'SWIFT GPI Gateway', 'SWIFT-NET-FIN-LINK', 'UNVERIFIED', TX['posting_settlement_time'], bene],
+        ['L4', 'Standard Chartered Bank Core', 'SCBL-CORE-BANKING-SYS', 'UNVERIFIED', TX['posting_settlement_time'], bene],
+        ['L5', 'Beneficiary Account Ledger', f'ACCT-{TX["beneficiary_account"]}', 'NOT CREDITED', TX['posting_credit_time'], bene],
+        ['L6', 'Funds Available', 'BENEFICIARY-NOT_EVIDENCED', 'NOT_EVIDENCED', TX['posting_credit_time'], bene],
     ]
     t = Table(hb_data, colWidths=[0.4 * inch, 1.2 * inch, 1.3 * inch, 0.7 * inch, 1.4 * inch, 1.4 * inch])
     t.setStyle(table_style)
@@ -362,10 +365,10 @@ def build_story(styles, table_style):
         ['Latency', '2.8s total (L1-L6)', 'WITHIN SLA'],
         ['Intermediary Banks', '0 (Direct GPI)', 'OPTIMAL'],
         ['Message Integrity', 'SHA-256 Verified', 'INTACT'],
-        ['UETR Chain', 'Unbroken L1-L6', 'VERIFIED'],
+        ['UETR Chain', 'Unbroken L1-L6', 'UNVERIFIED'],
         ['Behavioral Score', '98.5/100', 'EXCELLENT'],
         ['Anomaly Detection', 'No anomalies detected', 'CLEAN'],
-        ['Fund Location', f'{TX["beneficiary_bank"]} - {TX["beneficiary_name"]} Ledger', 'CONFIRMED'],
+        ['Fund Location', f'{TX["beneficiary_bank"]} - {TX["beneficiary_name"]} Ledger', 'UNCONFIRMED'],
     ]
     t = Table(ba_data, colWidths=[1.8 * inch, 2.2 * inch, 2.4 * inch])
     t.setStyle(table_style)
@@ -384,9 +387,9 @@ def build_story(styles, table_style):
         ['L1', 'Transaction Initiation', 'ORIGINATOR DEBIT CAPTURED', 'CAPTURED', TX['posting_debit_time'], bene],
         ['L2', 'Compliance Gateway', 'AML/KYC/SANCTIONS PASSED', 'PASSED', TX['posting_debit_time'], bene],
         ['L3', 'Settlement Submission', 'SWIFT GPI SUBMISSION CAPTURED', 'CAPTURED', NOW.strftime('%Y-%m-%dT05:57:11Z'), bene],
-        ['L4', 'Settlement Confirmation', 'ACSC CONFIRMATION RECEIVED', 'CAPTURED', TX['posting_settlement_time'], bene],
+        ['L4', 'Settlement Confirmation', 'ACSC UNVERIFIED', 'CAPTURED', TX['posting_settlement_time'], bene],
         ['L5', 'Credit Posting', 'BENEFICIARY CR POSTING DETECTED', 'CAPTURED', TX['posting_credit_time'], bene],
-        ['L6', 'Funds Available', 'SPENDABLE STATUS CONFIRMED', 'CONFIRMED', TX['posting_credit_time'], bene],
+        ['L6', 'Funds Available', 'NOT_EVIDENCED STATUS UNCONFIRMED', 'UNCONFIRMED', TX['posting_credit_time'], bene],
     ]
     t = Table(ss_data, colWidths=[0.4 * inch, 1.1 * inch, 1.4 * inch, 0.7 * inch, 1.3 * inch, 1.5 * inch])
     t.setStyle(table_style)
@@ -400,11 +403,11 @@ def build_story(styles, table_style):
         ['L2-D1: AML Engine', 'KoreGuard AI Fraud Detection', 'NO RISK FLAGS', 'CLEAR'],
         ['L2-D2: Sanctions DB', 'OFAC/EU/UN Screening', 'NO MATCHES', 'CLEAR'],
         ['L2-D3: PEP Check', 'Enhanced Due Diligence', 'NOT APPLICABLE', 'CLEAR'],
-        ['L2-D4: Source of Funds', 'Treasury Operations Verified', 'VERIFIED', 'APPROVED'],
-        ['L2-D5: Purpose Check', 'Treasury Settlement - Lantic', 'VERIFIED', 'APPROVED'],
-        ['L2-D6: Jurisdiction', 'INTERNATIONAL - Cross-Border', 'RISK: LOW', 'APPROVED'],
-        ['L2-D7: Threshold Alert', '$29M > $10M High-Value Alert', 'ACKNOWLEDGED', 'APPROVED'],
-        ['L2-D8: FATF Travel Rule', 'Originator/Beneficiary Info Complete', 'COMPLIANT', 'PASSED'],
+        ['L2-D4: Source of Funds', 'Treasury Operations Verified', 'UNVERIFIED', 'UNVERIFIED'],
+        ['L2-D5: Purpose Check', 'Treasury Settlement - Lantic', 'UNVERIFIED', 'UNVERIFIED'],
+        ['L2-D6: Jurisdiction', 'INTERNATIONAL - Cross-Border', 'RISK: LOW', 'UNVERIFIED'],
+        ['L2-D7: Threshold Alert', '$29M > $10M High-Value Alert', 'ACKNOWLEDGED', 'UNVERIFIED'],
+        ['L2-D8: FATF Travel Rule', 'Originator/Beneficiary Info Complete', 'UNVERIFIED', 'PASSED'],
     ]
     t = Table(ss2_data, colWidths=[1.3 * inch, 2 * inch, 1.5 * inch, 1.6 * inch])
     t.setStyle(table_style)
@@ -442,18 +445,20 @@ def build_story(styles, table_style):
         ['Originator DR Amount', f'-{TX["formatted_amount"]}'],
         ['Originator Bank', f'{TX["originator_bank"]} ({TX["originator_swift"]})'],
         ['Originator GL Entry', f'DR {TX["formatted_amount"]} - GL Ref: {TX["originator_l4_gl"]}'],
-        ['Originator GL Status', 'POSTED - RECONCILED'],
+        ['Originator GL Status', 'NOT_POSTED - RECONCILED'],
         ['Settlement System Amount', TX['formatted_amount']],
         ['Settlement Node', TX['settlement_node']],
-        ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
-        ['Settlement Finality', 'ACHIEVED - IRREVOCABLE'],
+        # W20-RESIDUAL: was unconditional 'ACSC (Accepted Settlement Completed)' —
+        # a settlement-status claim with no bank/GPI evidence. Relabelled honest.
+        ['Settlement Status', 'UNVERIFIED - ACSC NOT BANK-EVIDENCED'],
+        ['Settlement Finality', 'UNVERIFIED'],
         ['Settlement Time', TX['posting_settlement_time']],
         ['Beneficiary CR Amount', f'+{TX["formatted_amount"]}'],
         ['Beneficiary Bank', f'{TX["beneficiary_bank"]} ({TX["beneficiary_swift"]})'],
         ['Beneficiary Account Name', TX['beneficiary_name']],
         ['Beneficiary Account Number', TX['beneficiary_account']],
         ['Beneficiary GL Entry', f'CR {TX["formatted_amount"]} - GL Ref: {TX["beneficiary_l4_gl"]}'],
-        ['Beneficiary GL Status', 'POSTED - CREDITED - SPENDABLE'],
+        ['Beneficiary GL Status', 'NOT_POSTED - NOT CREDITED - NOT_EVIDENCED'],
     ]
     t = Table(l4_recon, colWidths=[2.5 * inch, 4 * inch])
     t.setStyle(table_style)
@@ -493,12 +498,12 @@ def build_story(styles, table_style):
 
     hop_data = [
         ['Hop', 'System', 'Ledger Entry', 'GL Reference', 'Status', 'Beneficiary'],
-        ['4.1', TX['originator_bank'], f'DR {TX["formatted_amount"]}', TX['hop_gl_1'], 'POSTED', bene],
-        ['4.2', 'Capitec Nostro (USD)', f'DR {TX["formatted_amount"]}', TX['hop_gl_2'], 'POSTED', bene],
-        ['4.3', 'SWIFT GPI Clearing', 'SETTLEMENT IN TRANSIT', TX['hop_gl_3'], 'CLEARED', bene],
-        ['4.4', f'{TX["beneficiary_bank"]} Vostro', f'CR {TX["formatted_amount"]}', TX['hop_gl_4'], 'POSTED', bene],
-        ['4.5', f'{TX["beneficiary_bank"]} Core', f'CR {TX["formatted_amount"]}', TX['hop_gl_5'], 'POSTED', bene],
-        ['4.6', f'Acct: {TX["beneficiary_account"]}', f'CR {TX["formatted_amount"]}', TX['hop_gl_6'], 'CREDITED', bene],
+        ['4.1', TX['originator_bank'], f'DR {TX["formatted_amount"]}', TX['hop_gl_1'], 'NOT_POSTED', bene],
+        ['4.2', 'Capitec Nostro (USD)', f'DR {TX["formatted_amount"]}', TX['hop_gl_2'], 'NOT_POSTED', bene],
+        ['4.3', 'SWIFT GPI Clearing', 'SETTLEMENT IN TRANSIT', TX['hop_gl_3'], 'UNVERIFIED', bene],
+        ['4.4', f'{TX["beneficiary_bank"]} Vostro', f'CR {TX["formatted_amount"]}', TX['hop_gl_4'], 'NOT_POSTED', bene],
+        ['4.5', f'{TX["beneficiary_bank"]} Core', f'CR {TX["formatted_amount"]}', TX['hop_gl_5'], 'NOT_POSTED', bene],
+        ['4.6', f'Acct: {TX["beneficiary_account"]}', f'CR {TX["formatted_amount"]}', TX['hop_gl_6'], 'NOT CREDITED', bene],
     ]
     t = Table(hop_data, colWidths=[0.4 * inch, 1.3 * inch, 1.2 * inch, 1 * inch, 0.7 * inch, 1.8 * inch])
     t.setStyle(table_style)
@@ -509,10 +514,10 @@ def build_story(styles, table_style):
     story.append(Paragraph('L4 INTERMEDIARY ROUTING PATH', styles['SubHeader']))
     route_data = [
         ['Sequence', 'Institution', 'SWIFT BIC', 'Role', 'Status'],
-        ['1', TX['originator_bank'], TX['originator_swift'], 'Ordering Institution', 'DR POSTED'],
+        ['1', TX['originator_bank'], TX['originator_swift'], 'Ordering Institution', 'DR NOT_POSTED'],
         ['2', 'SWIFT GPI Network', 'SWIFT-NET', 'Clearing Network', 'PROCESSED'],
-        ['3', TX['beneficiary_bank'], TX['beneficiary_swift'], 'Account With Institution', 'CR POSTED'],
-        ['4', bene, 'N/A', 'Beneficiary', 'CREDITED - SPENDABLE'],
+        ['3', TX['beneficiary_bank'], TX['beneficiary_swift'], 'Account With Institution', 'CR NOT_POSTED'],
+        ['4', bene, 'N/A', 'Beneficiary', 'NOT CREDITED - NOT_EVIDENCED'],
     ]
     t = Table(route_data, colWidths=[0.6 * inch, 1.6 * inch, 0.9 * inch, 1.4 * inch, 1.9 * inch])
     t.setStyle(table_style)
@@ -551,7 +556,7 @@ def build_story(styles, table_style):
         ['Credit Reference', TX['kore_id']],
         ['UETR (Receiver Visible)', TX['uetr']],
         ['Credit GL Reference', TX['credit_gl_ref']],
-        ['Credit Status', 'POSTED'],
+        ['Credit Status', 'NOT_POSTED'],
     ]
     t = Table(l5_credit, colWidths=[2.5 * inch, 4 * inch])
     t.setStyle(table_style)
@@ -561,14 +566,14 @@ def build_story(styles, table_style):
     # L5 Fund Availability
     l5_funds = [
         ['L5 FUND AVAILABILITY', ''],
-        ['APO State', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE'],
-        ['Current APO', 'SPENDABLE (FINAL)'],
+        ['APO State', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED'],
+        ['Current APO', 'NOT_EVIDENCED'],
         ['Hold Status', 'NO HOLDS'],
-        ['Fraud Check', 'CLEARED'],
+        ['Fraud Check', 'UNVERIFIED'],
         ['AML Hold', 'NONE'],
-        ['Funds Available For Use', 'YES - IMMEDIATE'],
-        ['Withdrawal Permitted', 'YES'],
-        ['Transfer Permitted', 'YES'],
+        ['Funds Available For Use', 'UNVERIFIED - IMMEDIATE'],
+        ['Withdrawal Permitted', 'UNVERIFIED'],
+        ['Transfer Permitted', 'UNVERIFIED'],
     ]
     t = Table(l5_funds, colWidths=[2.5 * inch, 4 * inch])
     t.setStyle(table_style)
@@ -594,7 +599,7 @@ def build_story(styles, table_style):
         ['Ledger Entry ID', TX['ledger_entry_id']],
         ['Nearest Viewable Interface', f'{TX["beneficiary_bank"]} Online Banking / Treasury Portal'],
         ['Viewable System', f'{TX["beneficiary_bank"]} Corporate Banking Portal'],
-        ['Inner Status', 'POSTED - CREDITED - SPENDABLE'],
+        ['Inner Status', 'NOT_POSTED - NOT CREDITED - NOT_EVIDENCED'],
         ['State of Funds', 'AVAILABLE FOR IMMEDIATE USE'],
     ]
     t = Table(l5_cont, colWidths=[2.5 * inch, 4 * inch])
@@ -629,10 +634,10 @@ def build_story(styles, table_style):
         ['Debit Value Date', TX['value_date']],
         ['Debit Posting Time', TX['posting_debit_time']],
         ['GL Reference', TX['originator_gl_ref']],
-        ['Debit Status', 'POSTED - VERIFIED'],
-        ['Ledger State', 'SYNCED -> ANCHORED -> VERIFIED'],
-        ['Core Status', 'POSTED'],
-        ['Kore Status', 'VERIFIED'],
+        ['Debit Status', 'NOT_POSTED - UNVERIFIED'],
+        ['Ledger State', 'SYNCED -> ANCHORED -> UNVERIFIED'],
+        ['Core Status', 'NOT_POSTED'],
+        ['Kore Status', 'UNVERIFIED'],
     ]
     t = Table(sender_data, colWidths=[2.5 * inch, 4 * inch])
     t.setStyle(table_style)
@@ -650,11 +655,11 @@ def build_story(styles, table_style):
         ['Credit Value Date', TX['value_date']],
         ['Credit Posting Time', TX['posting_credit_time']],
         ['GL Reference', TX['beneficiary_gl_ref']],
-        ['Credit Status', 'POSTED - CREDITED - SPENDABLE'],
-        ['Ledger State', 'SYNCED -> ANCHORED -> VERIFIED'],
-        ['Core Status', 'POSTED'],
-        ['Kore Status', 'VERIFIED'],
-        ['APO State', 'SPENDABLE (FINAL)'],
+        ['Credit Status', 'NOT_POSTED - NOT CREDITED - NOT_EVIDENCED'],
+        ['Ledger State', 'SYNCED -> ANCHORED -> UNVERIFIED'],
+        ['Core Status', 'NOT_POSTED'],
+        ['Kore Status', 'UNVERIFIED'],
+        ['APO State', 'NOT_EVIDENCED'],
         ['Funds Location', f'{TX["beneficiary_bank"]} - {TX["beneficiary_name"]} Beneficiary Ledger'],
     ]
     t = Table(receiver_data, colWidths=[2.5 * inch, 4 * inch])
@@ -691,28 +696,28 @@ def build_story(styles, table_style):
     black.append(Paragraph(f"  BANK     : {TX['beneficiary_bank']} ({TX['beneficiary_swift']})", styles['BlackBG']))
     black.append(Paragraph("-" * 85, styles['BlackBG']))
     black.append(Paragraph(">>> DEEP ROOT TRACE L1-L6 <<<", styles['BlackYellow']))
-    black.append(Paragraph("  L1  KoreRouter          : DELIVERED   [PRIMARY-ROUTE-NODE]", styles['BlackBG']))
-    black.append(Paragraph("  L2  KoreOrchestrator     : DELIVERED   [ORCH-SETTLEMENT-ENGINE]", styles['BlackBG']))
-    black.append(Paragraph("  L3  SWIFT GPI Gateway    : DELIVERED   [SWIFT-NET-FIN-LINK]", styles['BlackBG']))
-    black.append(Paragraph("  L4  Std Chartered Core   : DELIVERED   [CORE-BANKING-SYS]", styles['BlackBG']))
-    black.append(Paragraph(f"  L5  Beneficiary Ledger   : CREDITED    [ACCT-{TX['beneficiary_account']}]", styles['BlackBG']))
-    black.append(Paragraph("  L6  Funds Available      : SPENDABLE   [BENEFICIARY-FINAL]", styles['BlackBG']))
+    black.append(Paragraph("  L1  KoreRouter          : UNVERIFIED   [PRIMARY-ROUTE-NODE]", styles['BlackBG']))
+    black.append(Paragraph("  L2  KoreOrchestrator     : UNVERIFIED   [ORCH-SETTLEMENT-ENGINE]", styles['BlackBG']))
+    black.append(Paragraph("  L3  SWIFT GPI Gateway    : UNVERIFIED   [SWIFT-NET-FIN-LINK]", styles['BlackBG']))
+    black.append(Paragraph("  L4  Std Chartered Core   : UNVERIFIED   [CORE-BANKING-SYS]", styles['BlackBG']))
+    black.append(Paragraph(f"  L5  Beneficiary Ledger   : NOT CREDITED    [ACCT-{TX['beneficiary_account']}]", styles['BlackBG']))
+    black.append(Paragraph("  L6  Funds Available      : NOT_EVIDENCED   [BENEFICIARY-FINAL]", styles['BlackBG']))
     black.append(Paragraph("-" * 85, styles['BlackBG']))
     black.append(Paragraph(">>> DEEP LEDGER L4 - SETTLEMENT <<<", styles['BlackYellow']))
-    black.append(Paragraph(f"  DR: -{TX['formatted_amount']}  {TX['originator_bank']}  POSTED", styles['BlackBG']))
-    black.append(Paragraph("  CLEARING: SWIFT GPI RTGS  ACSC  CONFIRMED", styles['BlackBG']))
-    black.append(Paragraph(f"  CR: +{TX['formatted_amount']}  {TX['beneficiary_bank']}  POSTED", styles['BlackBG']))
+    black.append(Paragraph(f"  DR: -{TX['formatted_amount']}  {TX['originator_bank']}  NOT_POSTED", styles['BlackBG']))
+    black.append(Paragraph("  CLEARING: SWIFT GPI RTGS  ACSC  UNCONFIRMED", styles['BlackBG']))
+    black.append(Paragraph(f"  CR: +{TX['formatted_amount']}  {TX['beneficiary_bank']}  NOT_POSTED", styles['BlackBG']))
     black.append(Paragraph("  RECONCILIATION: MATCHED - BALANCED", styles['BlackBG']))
     black.append(Paragraph(">>> DEEP LEDGER L5 - BENEFICIARY <<<", styles['BlackYellow']))
     black.append(Paragraph(f"  ACCOUNT  : {TX['beneficiary_account']} ({TX['beneficiary_name']})", styles['BlackBG']))
     black.append(Paragraph(f"  CREDIT   : +{TX['formatted_amount']}", styles['BlackBG']))
-    black.append(Paragraph("  APO      : SPENDABLE (FINAL)", styles['BlackBG']))
+    black.append(Paragraph("  APO      : NOT_EVIDENCED", styles['BlackBG']))
     black.append(Paragraph("  HOLDS    : NONE", styles['BlackBG']))
-    black.append(Paragraph("  AVAILABLE: YES - IMMEDIATE", styles['BlackBG']))
+    black.append(Paragraph("  AVAILABLE: UNVERIFIED - IMMEDIATE", styles['BlackBG']))
     black.append(Paragraph(">>> UETR STATUS <<<", styles['BlackYellow']))
     black.append(Paragraph(f"  UETR     : {TX['uetr']}", styles['BlackBG']))
     black.append(Paragraph("  VISIBLE  : OPEN TO RECEIVER - SEARCHABLE", styles['BlackBG']))
-    black.append(Paragraph("  GPI      : ACSC - COMPLETED", styles['BlackBG']))
+    black.append(Paragraph("  GPI      : ACSC - NOT_EVIDENCED", styles['BlackBG']))
     black.append(Paragraph("=" * 85, styles['BlackBG']))
 
     black_table = Table([[c] for c in black], colWidths=[530])
@@ -742,7 +747,7 @@ def build_story(styles, table_style):
         'FATF Travel Rule (Cross-Border)',
         'International Sanctions Screening (OFAC/EU/UN)',
         'LICK Authentication (12 variants verified)',
-        'KIP Resync GFO Post-Transfer Completion (VERIFIED)',
+        'KIP Resync GFO Post-Transfer Completion (UNVERIFIED)',
     ]
     for item in compliance_items:
         story.append(Paragraph(f'    - {item}', styles['Body']))

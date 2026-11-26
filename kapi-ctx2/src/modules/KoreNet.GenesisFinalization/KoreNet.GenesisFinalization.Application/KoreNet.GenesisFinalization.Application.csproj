@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KoreNet.GenesisFinalization.Application</RootNamespace>
+    <AssemblyName>KoreNet.GenesisFinalization.Application</AssemblyName>
+    <Version>7.7.7</Version>
+    <Authors>Kore Collective</Authors>
+    <Company>Kore Collective Pty Ltd</Company>
+    <Description>KoreNet Genesis Global Finalization - Application Services Layer</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../KoreNet.GenesisFinalization.Core/KoreNet.GenesisFinalization.Core.csproj" />
+    <ProjectReference Include="../../../KoreNet.Config/KoreNet.Config.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+  </ItemGroup>
+</Project>

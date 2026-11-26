@@ -1,0 +1,172 @@
+## =====================================================================
+## RB-STUBFIX-ROLLOUT-001 — Roll the merged stub-removal fixes to AKS.
+##
+## Rolls the fixes merged in PR #5838 (every fabricated `Success = true`
+## path made real or fail-closed) into the running `akskoreneet` cluster by
+## rebuilding the affected service images from `origin/main` and updating
+## their Deployments.
+##
+## Default mode is SHADOW (dryRun): it changes NOTHING — it only enumerates
+## the affected Deployments, resolves each Dockerfile + the full sibling set,
+## and emits a rollout plan + gap analysis. Live execution of ANY step
+## requires ALL gates below to pass (arm != launch; fail-closed).
+##
+## Money-adjacent services (settlement / escrow / vault) — HIGH risk.
+## =====================================================================
+runbook:
+  id: RB-STUBFIX-ROLLOUT-001
+  title: Stub-Removal Fix Rollout (PR #5838) to akskoreneet
+  version: "1.0.0"
+  owner: bob-the-builder
+  risk: HIGH
+  failClosed: true
+  defaultMode: shadow                 # shadow = dryRun plan only, no live change
+  moneyMovement: false                # rollout only; no payment/settlement is executed
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STUBFIX-ROLLOUT-001"
+
+  gates:
+    # A step runs live ONLY when ALL declared gates pass.
+    confirmationPhrase:
+      description: exact phrase required before any live (non-shadow) step
+      required: true
+    pnrPreflight:
+      description: KoreOps.PNR GO-LIVE status must be Armed + kill-switch not armed
+      url: ${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status
+      required: true
+      failClosed: true
+    changeFreezeClear:
+      description: KORENET_CHANGE_FREEZE must NOT be active
+      required: true
+      failClosed: true
+    quorumApproval:
+      description: >-
+        RS256/Ed25519 sovereign approval envelope per
+        docs/runbooks/registration/QUORUM_REQUEST_RB-STUBFIX-ROLLOUT-001.json
+        (quorumSize >= 1, agent may not sign)
+      required: true
+
+  environment:
+    ACR: korenetsacr
+    AKS_CLUSTER: akskoreneet
+    AKS_RESOURCE_GROUP: korenetprod
+    NAMESPACE: default
+    MAIN_REF: origin/main
+    IMAGE_TAG: 20260723-stubfix        # immutable dated tag for this rollout
+    auditTopic: korenet-infrastructure-errors
+
+  # Services carrying the PR #5838 fixes. `deployment` names are the confirmed
+  # live Deployments (ns default). `siblings` are candidate additional
+  # Deployments that may bundle the same code and MUST be confirmed/expanded by
+  # the S00 discovery step before any live rollout (no silent omission).
+  targets:
+    - service: korenet-api
+      change: "KoreNet.API ZimbabweNostro real settlement + Common.Fabric ULL broadcast"
+      imageRepo: korenet-api
+      deployment: korenet-api
+      dockerfile: KoreNet.API/Dockerfile
+      buildContext: .
+      siblings: [korenet-korenet-api]
+    - service: escrow
+      change: "Escrow.Module blockchain execution fail-closed"
+      imageRepo: escrow
+      deployment: escrow
+      dockerfile: Escrow.Module/Dockerfile
+      buildContext: .
+      siblings: [korenet-escrow, escrow-webhook]
+    - service: kore-jpm-gateway-v2
+      change: "JPM Settlement/Regulator/Visibility handlers real delegation"
+      imageRepo: kore-jpm-gateway-v2
+      deployment: kore-jpm-gateway-v2
+      dockerfile: KoreNet.JPM.Totality/kore-jpm-gateway-v2/Dockerfile
+      buildContext: .
+      siblings: []
+    - service: korevault-master
+      change: "KoreVault.Master QuantumKeyRotation (real KV) + CrossVaultArbitrage fail-closed + DI wiring"
+      imageRepo: korenet/korevault-master
+      deployment: korevault-master
+      dockerfile: KoreVault.Master/Dockerfile
+      buildContext: .
+      siblings: []
+    - service: korevaultdao
+      change: "KoreVaultDAO.Module all ops fail-closed"
+      imageRepo: korenet/korevaultdao
+      deployment: korevaultdao
+      dockerfile: KoreVaultDAO.Module/Dockerfile
+      buildContext: .
+      siblings: [korenet-korevaultdao]
+    - service: sentinel
+      change: "Sentinel.Core SmartContract/HSM/MASS/Ecosystem fail-closed"
+      imageRepo: korenet/sentinel
+      deployment: sentinel
+      # Sentinel.Core is a library, not a standalone service; the `sentinel` image
+      # maps to no single Sentinel/Dockerfile. S00 discovery MUST resolve the exact
+      # build source (or fail closed) before any build/rollout of this target.
+      dockerfile: RESOLVE_AT_PREFLIGHT
+      buildContext: RESOLVE_AT_PREFLIGHT
+      siblings: [korenet-sentinel, sentinel-api, sentinel-module, koresentinel]
+
+  steps:
+    - id: S00-discover
+      title: Resolve full target set + Dockerfiles (no silent omission)
+      action: read
+      shadow: true                      # always read-only, even in live mode
+      command: >-
+        kubectl get deploy -n ${NAMESPACE} -o json | resolve deployments whose
+        container image repo matches a target/sibling imageRepo; for each,
+        record the git-tracked Dockerfile + build context; FAIL CLOSED if any
+        target Deployment or its Dockerfile cannot be resolved.
+      verify: every target has a resolved deployment + dockerfile + buildContext
+
+    - id: S01-preflight
+      title: Gate check (phrase + PNR armed + freeze clear + quorum)
+      action: gate
+      requires: [confirmationPhrase, pnrPreflight, changeFreezeClear, quorumApproval]
+      failClosed: true
+
+    - id: S02-build
+      title: Build immutable images from origin/main
+      action: run
+      perTarget: true
+      command: >-
+        az acr build --registry ${ACR}
+        --image ${target.imageRepo}:${IMAGE_TAG}
+        --file ${target.dockerfile} ${target.buildContext}
+      shadow: echo "[shadow] would build ${target.imageRepo}:${IMAGE_TAG} from ${MAIN_REF}"
+      verify: az acr repository show-tags -n ${ACR} --repository ${target.imageRepo} contains ${IMAGE_TAG}
+
+    - id: S03-rollout
+      title: Update each Deployment (+confirmed siblings) to the new image
+      action: run
+      perTarget: true
+      dependsOn: S02-build
+      command: >-
+        kubectl set image deploy/${target.deployment} -n ${NAMESPACE}
+        <container>=${ACR}.azurecr.io/${target.imageRepo}:${IMAGE_TAG}
+        && kubectl rollout status deploy/${target.deployment} -n ${NAMESPACE} --timeout=180s
+      shadow: echo "[shadow] would set image + await rollout for ${target.deployment}"
+      onFailure: rollback                 # see rollbackPlan
+      verify: rollout status Available AND readyReplicas == spec.replicas
+
+    - id: S04-verify
+      title: Post-rollout health + fail-closed smoke
+      action: read
+      shadow: true
+      command: >-
+        for each target: confirm pod Ready, /health (where exposed) 200, and no
+        crashloop; confirm no fabricated-success regression via the merged
+        fail-closed tests (#5851/#5880) in CI.
+      verify: all targets Ready; zero restarts in 5m; audit event emitted
+
+  rollbackPlan:
+    trigger: any S03 rollout not Available within timeout OR S04 health failure
+    action: >-
+      kubectl rollout undo deploy/<deployment> -n ${NAMESPACE} (to the prior
+      revision recorded in S00), then re-run S04 verify against the restored
+      revision. Rollback is per-service and does not require re-approval.
+    note: prior images are pinned per-Deployment in S00 before any change.
+
+  prohibitions:
+    - No payment, settlement, escrow release, or vault operation is triggered by this runbook.
+    - The executing agent holds no signing keys and MUST NOT fabricate a quorum signature.
+    - No secrets are read or written; images inherit Key Vault / Workload Identity at runtime.
+    - Live steps are refused unless S01 gate passes (fail-closed).

@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Parallel sovereign stack launcher:
   1. M1 Deployment Service (m1tokendeployment)
@@ -252,7 +257,7 @@ async def main():
 
 if __name__ == "__main__":
     os.environ.setdefault("KORENET_API_BASE_URL", "https://api.korenet.cloud")
-    os.environ.setdefault("LICK_HMAC_KEY", "korenet-sovereign-lick-hmac-2026")
+    os.environ.setdefault("LICK_HMAC_KEY", os.environ["KORE_LICK_HMAC_KEY"])
     os.environ.setdefault("KORECHAIN_RPC_URL", "http://korechain-besu.default.svc.cluster.local:8545")
     os.environ.setdefault("KORECHAIN_CHAIN_ID", "7777")
     asyncio.run(main())

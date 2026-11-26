@@ -14,10 +14,11 @@ confirmation phrase + PNR preflight elsewhere. Money is Decimal everywhere.
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 _SHARED = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "shared"))
@@ -35,6 +36,13 @@ from domain import (  # noqa: E402
 from money import Money, MoneyError  # noqa: E402
 from store import EventPublisher, EventStore, Repository, emit_error  # noqa: E402
 
+# Canonical payment-truth contract (services/shared/payment_truth.py, copied
+# flat into the service image); guarded import keeps degraded layouts working.
+try:
+    import payment_truth as _pt  # noqa: E402
+except ImportError:  # pragma: no cover
+    _pt = None
+
 VERSION = "1.0.0"
 SERVICE = "korebank-ledger"
 RUNBOOK_ID = "RB-PAYMENT-EXECUTE-001"
@@ -45,6 +53,62 @@ _store = EventStore()
 _publisher = EventPublisher()
 _ledgers = Repository(_store, _publisher, Ledger.rehydrate)
 _payments = Repository(_store, _publisher, PaymentOrder.rehydrate)
+
+_log = logging.getLogger(SERVICE)
+
+
+def _resolve_dedupe_path(env_prefix: str) -> Optional[str]:
+    """Durable-by-default dedupe path resolution.
+
+    Dedupe is durable by default: ``JsonlDedupeStore`` backs it at
+    ``<DATA_DIR>/dedupe.jsonl`` so a restart/failover cannot re-mint a
+    duplicate payment order. Override the file with ``<PREFIX>_DEDUPE_PATH``;
+    override the directory with ``<PREFIX>_DATA_DIR`` (default
+    ``/var/lib/korenet/<service>`` — mount persistent storage there or point
+    ``_DEDUPE_PATH`` at shared storage for cross-replica safety).
+
+    Explicit opt-out: set ``<PREFIX>_DEDUPE=off`` (also accepts
+    false/0/no/disabled) to fall back to the in-memory store — a loud warning
+    is emitted because restart duplicates become possible again.
+    """
+    flag = os.getenv(f"{env_prefix}_DEDUPE", "").strip().lower()
+    if flag in ("0", "false", "no", "off", "disabled"):
+        _log.warning(
+            "%s_DEDUPE=%s — durable dedupe DISABLED; dedupe state is "
+            "in-memory only and restart/failover duplicates are possible",
+            env_prefix,
+            flag,
+        )
+        return None
+    explicit = os.getenv(f"{env_prefix}_DEDUPE_PATH")
+    if explicit:
+        return explicit
+    data_dir = os.getenv(
+        f"{env_prefix}_DATA_DIR", f"/var/lib/korenet/{SERVICE}"
+    )
+    return os.path.join(data_dir, "dedupe.jsonl")
+
+
+_dedupe_path = _resolve_dedupe_path("KORELEDGER")
+_dedupe = (
+    _pt.PaymentDedupe(store=_pt.JsonlDedupeStore(_dedupe_path))
+    if _pt is not None and _dedupe_path
+    else (_pt.PaymentDedupe() if _pt is not None else None)
+)
+if _dedupe is not None and _dedupe_path:
+    _log.info("durable dedupe enabled: %s", _dedupe_path)
+_draft_index: Dict[str, str] = {}
+
+
+def _instruction_digest(payload: Mapping[str, Any]) -> str:
+    if _pt is not None:
+        return _pt.instruction_digest(payload)
+    import hashlib
+    import json
+
+    return hashlib.sha256(
+        json.dumps(dict(payload), sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
 
 
 def _cid(x: Optional[str]) -> str:
@@ -115,6 +179,7 @@ class PaymentDraftReq(BaseModel):
     creditor_iban: str
     creditor_agent_bic: str
     remittance_info: str = ""
+    idempotency_key: str = ""
 
 
 # ------------------------------------------------------------------- ledger
@@ -143,6 +208,15 @@ def post_journal(req: JournalReq, x_correlation_id: Optional[str] = Header(None)
     led = _ledgers.load(req.ledger_id)
     if led is None:
         raise HTTPException(status_code=404, detail="ledger not found")
+    # Idempotent journal posting: a retried post with a client journal_id
+    # returns the already-posted journal — never posts a second time.
+    if req.journal_id and req.journal_id in led.journals:
+        return {
+            "correlationId": cid,
+            "journalId": req.journal_id,
+            "ledger": led.snapshot(),
+            "deduplicated": True,
+        }
     try:
         legs = [JournalLeg(l.account_id, l.direction, Money.of(l.amount, req.currency))
                 for l in req.legs]
@@ -195,6 +269,50 @@ def freeze_account(ledger_id: str, account_id: str, reason: str = Body("", embed
 @app.post("/api/v1/payments")
 def draft_payment(req: PaymentDraftReq, x_correlation_id: Optional[str] = Header(None)):
     cid = _cid(x_correlation_id)
+    ihash = _instruction_digest(
+        {
+            "amount": req.amount,
+            "currency": req.currency,
+            "debtor_iban": req.debtor_iban,
+            "debtor_agent_bic": req.debtor_agent_bic,
+            "creditor_name": req.creditor_name,
+            "creditor_iban": req.creditor_iban,
+            "creditor_agent_bic": req.creditor_agent_bic,
+            "remittance_info": req.remittance_info,
+        }
+    )
+    dedupe_id = (req.idempotency_key or ihash).strip()
+    if _dedupe is not None:
+        try:
+            res = _dedupe.check(dedupe_id, ihash, channel="draft")
+        except _pt.DedupeConflict as e:
+            raise HTTPException(status_code=409, detail=str(e))
+        if res.duplicate:
+            existing_id = _draft_index.get(ihash)
+            po0 = _payments.load(existing_id) if existing_id else None
+            if po0 is not None:
+                return {
+                    "correlationId": cid,
+                    "payment": po0.snapshot(),
+                    "deduplicated": True,
+                    "dedupe": res.as_dict(),
+                }
+            # Fail closed: an identical instruction was already submitted but
+            # the original aggregate is not resolvable — never mint a second.
+            raise HTTPException(
+                status_code=409,
+                detail=f"duplicate instruction {dedupe_id!r} recorded but the "
+                "original payment is not resolvable — refusing to create a "
+                "second draft (fail-closed)",
+            )
+    if ihash in _draft_index:
+        existing = _payments.load(_draft_index[ihash])
+        if existing is not None:
+            return {
+                "correlationId": cid,
+                "payment": existing.snapshot(),
+                "deduplicated": True,
+            }
     try:
         amount = Money.of(req.amount, req.currency)
         po, evt = PaymentOrder.draft(
@@ -203,7 +321,12 @@ def draft_payment(req: PaymentDraftReq, x_correlation_id: Optional[str] = Header
             creditor_agent_bic=req.creditor_agent_bic, remittance_info=req.remittance_info,
             correlation_id=cid)
         _payments.save_new(po.aggregate_id, [evt])
-        return {"correlationId": cid, "payment": po.snapshot()}
+        _draft_index[ihash] = po.aggregate_id
+        return {
+            "correlationId": cid,
+            "payment": po.snapshot(),
+            "instructionHash": ihash,
+        }
     except (LedgerError, MoneyError) as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -231,6 +354,19 @@ def propose_payment(payment_id: str, x_correlation_id: Optional[str] = Header(No
                     if type(e).__name__ == "PaymentDrafted"), None)
     if drafted is None or po.amount is None:
         raise HTTPException(status_code=409, detail="payment has no draft")
+    # Beneficiary-destination integrity: the beneficiary fields bound into the
+    # pacs.008 must be exactly the authenticated draft fields — a drifted
+    # aggregate must fail closed, never be proposed under mutated destination.
+    if (
+        po.creditor_iban != drafted.creditor_iban
+        or po.creditor_name != drafted.creditor_name
+        or po.creditor_agent_bic != drafted.creditor_agent_bic
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="beneficiary destination drifted from the authenticated "
+            "draft — refusing to propose (fail-closed)",
+        )
     try:
         pacs008 = iso20022.build_pacs008(
             msg_id=po.uetr, uetr=po.uetr, amount=po.amount,

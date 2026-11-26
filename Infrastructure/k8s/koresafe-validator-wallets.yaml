@@ -84,6 +84,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: koresafe-wallet-service
   namespace: koresafe-wallets
   labels:
@@ -171,6 +174,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: vale-network-integration
   namespace: koresafe-wallets
   labels:
@@ -244,6 +250,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ovex-vale-bridge
   namespace: koresafe-wallets
   labels:
@@ -304,6 +313,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: wise-ovex-vale-bridge
   namespace: koresafe-wallets
   labels:
@@ -374,6 +386,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: wise-okx-vale-bridge
   namespace: koresafe-wallets
   labels:
@@ -436,6 +451,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: okx-ovex-vale-bridge
   namespace: koresafe-wallets
   labels:
@@ -554,3 +572,82 @@ spec:
   - name: grpc
     port: 50051
   type: ClusterIP
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koresafe-wallet-service-pdb
+  namespace: koresafe-wallets
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: koresafe-wallet-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: vale-network-integration-pdb
+  namespace: koresafe-wallets
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: vale-network-integration
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ovex-vale-bridge-pdb
+  namespace: koresafe-wallets
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ovex-vale-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: wise-ovex-vale-bridge-pdb
+  namespace: koresafe-wallets
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: wise-ovex-vale-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: wise-okx-vale-bridge-pdb
+  namespace: koresafe-wallets
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: wise-okx-vale-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: okx-ovex-vale-bridge-pdb
+  namespace: koresafe-wallets
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: okx-ovex-vale-bridge

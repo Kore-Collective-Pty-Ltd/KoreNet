@@ -1,0 +1,93 @@
+version: "1.0.0"
+kind: OperatorAuthorization
+updatedAt: "2026-07-06T00:00:00Z"
+description: >-
+  Operator-level authorization grants for interaction with the Benjii Prime
+  sovereign orchestration authority (services/benjii-prime, botId
+  8d24ea6f-a117-424c-88e9-1cbf04b67cd3). This manifest grants IDENTITY +
+  INTERACTION authority ONLY. It NEVER lifts the state-change gate: every
+  money-movement-adjacent or arming action still requires the confirmation
+  phrase ("CONFIRM RUNBOOK EXECUTION: <runbookId>") + PNR preflight and remains
+  fail-closed. All grants are governed by Quantum Law (QUANTUM_LEGAL) under the
+  LEGAL_REQUIRED_APPROVAL policy and only become fully effective upon Quantum
+  Law's countersignature.
+
+# Legal authority that governs these grants (Quantum Law).
+legalAuthority:
+  name: Quantum Law
+  id: QUANTUM_LEGAL
+  policy: LEGAL_REQUIRED_APPROVAL
+  source: config/certificates/certificate-registry.json   # governance.legal_authority
+  gates:                                                  # governance.quantumLaw (mesh topology)
+    amlComplianceRequired: true
+    governanceGateRequired: true
+    legalReviewGateRequired: true
+    sanctionsScreeningRequired: true
+
+# The authority being interacted with.
+target:
+  agent: benjii-prime
+  botId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3
+  surface: /api/v1/prime/*
+  readinessPath: /api/v1/prime/operational
+  authorityService: services/benjii-prime/app.py
+
+# Non-removable caps. Operator authority is interaction-level; it does NOT and
+# CANNOT bypass the gate. Any commit/arm step remains phrase + PNR gated.
+stateChangeGate:
+  confirmationPhraseRequired: true
+  confirmationPhraseFormat: "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+  pnrPreflightRequired: true
+  liftedByOperatorGrant: false
+  armIsNotLaunch: true
+  failClosed: true
+
+operators:
+  - legalName: Millicent E Bozeman
+    employeeId: EMP-008
+    sovereignId: sovereign/payroll/EMP-008
+    jurisdiction: INTL
+    level: operator
+    # Permitted interaction scope (read + propose; commit/arm returned gated).
+    scope:
+      - prime.read                 # /api/v1/prime/operational, /status, /drift, /decisions/aggregate
+      - prime.orchestrate.propose  # POST /api/v1/prime/orchestrate (shadow plan; commit/arm gated)
+      - prime.ingest.submit        # POST /api/v1/prime/ingest-cycle (compulsory KoreID enforced)
+      - quantumlaw.licensing.interface  # liaise with Quantum Law on licensing/certificate matters
+    # Non-removable exclusions.
+    excludes:
+      - gate.bypass                # cannot lift confirmation phrase / PNR preflight
+      - arming.trigger             # cannot arm live-fire; arm != launch
+      - quantumlaw.licensing.approve  # cannot self-approve licences; Quantum Law approval is the gate
+    # Authority to interface with Quantum Law (QUANTUM_LEGAL) on licensing under the
+    # LEGAL_REQUIRED_APPROVAL policy: initiate + track license/certificate activation,
+    # renewal, and legal-review requests. She NEVER approves or activates a licence
+    # herself - Quantum Law's legal approval + a valid certificate chain remain the
+    # gate (certificate-registry.json: certificate_required_for_license_activation,
+    # block_on_missing/expired/invalid_chain, no_silent_failures).
+    licensingInterface:
+      counterparty: QUANTUM_LEGAL
+      policy: LEGAL_REQUIRED_APPROVAL
+      may:
+        - license.request.initiate     # open a licence/certificate activation request to Quantum Law
+        - license.renewal.request      # request renewal of an existing licence/certificate
+        - license.status.track         # track request status + certificate chain validity (read)
+        - legal.review.submit          # submit documentation for legal review / sanctions / AML
+      mayNot:
+        - license.approve              # Quantum Law only
+        - license.activate             # gated on Quantum Law approval + valid certificate chain
+        - certificate.issue            # QUANTUM_LEGAL / issuing authority only
+      failClosed: true                 # missing/expired/invalid certificate blocks activation
+    identityBasis:
+      verifiedSigner: true         # already a verified signer (master-sovereign go-live payload)
+      certificateRegistry: config/certificates/certificate-registry.json  # generated_for: Millicent
+    quantumLaw:
+      approvalRequired: true
+      status: PENDING_QUANTUM_LAW_COUNTERSIGNATURE
+      letter: docs/legal/quantum-law/2026-07-06-operator-authorization-millicent-bozeman.md
+      effectiveUpon: [legal-review-pass, sanctions-clear, aml-clear, governance-gate-pass]
+    grantedBy:
+      name: Bryan Wayne Maiden
+      role: Chief Executive Officer
+      date: "2026-07-06"
+    correlationId: OPAUTH-BENJII-PRIME-EMP008-20260706
