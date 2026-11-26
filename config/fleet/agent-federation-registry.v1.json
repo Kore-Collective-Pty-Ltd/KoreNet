@@ -4345,7 +4345,8 @@
         "humanApproval": "NONE"
       },
       "blockers": [
-        "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant"
+        "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant",
+        "Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file"
       ]
     },
     {
