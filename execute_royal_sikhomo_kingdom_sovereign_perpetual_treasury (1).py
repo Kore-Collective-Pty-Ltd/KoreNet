@@ -1100,31 +1100,11 @@ def create_lloyds_surety_bond() -> Dict[str, Any]:
 def register_with_exchange(
     exchange: str, bond_id: str, bond_amount: float
 ) -> Dict[str, Any]:
-    registry_id = str(uuid.uuid4())
-    asset_id = f"KORE-{exchange.upper()}-BOND-{bond_id[:8].upper()}"
-    contract_data = f"{exchange}_KORE_BOND_{bond_id}_{bond_amount}"
-    contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
-    contract_address = "0x" + contract_hash[:40].lower()
-    tx_data = f"{exchange}_TX_{bond_id}_{bond_amount}_{datetime.now(timezone.utc).timestamp()}"
-    tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
-    proof_data = f"{exchange}:{bond_id}:{bond_amount}:{int(datetime.now(timezone.utc).timestamp())}"
-    immutable_proof = hashlib.sha256(proof_data.encode()).hexdigest().lower()
-
-    return {
-        "registryId": registry_id,
-        "assetId": asset_id,
-        "blockchainNetwork": f"{exchange}_Chain",
-        "contractAddress": contract_address,
-        "transactionHash": tx_hash,
-        "recordedAt": transaction_date.isoformat(),
-        "status": "REGISTERED",
-        "immutableProof": immutable_proof,
-        "exchange": exchange,
-        "registrationReference": (
-            f"{exchange.upper()}-KORE-"
-            f"{transaction_date.strftime('%Y%m%d')}-{registry_id[:8].upper()}"
-        ),
-    }
+    # A local digest or generated reference is not an exchange or chain receipt.
+    # No authenticated exchange adapter is wired here: fail closed before reporting registration.
+    raise RuntimeError(
+        "Exchange registration requires authenticated exchange and chain evidence"
+    )
 
 
 # =============================================================================

@@ -156,13 +156,16 @@ async function korenetGet(path: string, correlationId: string, options: { signal
   let baseUrl: URL;
   try {
     baseUrl = new URL(KORENET_API_BASE_URL);
-    if (baseUrl.protocol !== 'https:' || !baseUrl.hostname || baseUrl.username || baseUrl.password ||
+    const clusterInternal = baseUrl.hostname.endsWith('.svc.cluster.local');
+    const schemeOk = baseUrl.protocol === 'https:' ||
+        (clusterInternal && baseUrl.protocol === 'http:');
+    if (!schemeOk || !baseUrl.hostname || baseUrl.username || baseUrl.password ||
         /[\s\\?#]/u.test(KORENET_API_BASE_URL) ||
         KORENET_API_BASE_URL.split('/')[2]?.includes('@')) {
       throw new Error('Invalid backend URL');
     }
   } catch {
-    throw new Error('KORENET_API_BASE_URL must be HTTPS without credentials, query, fragment or whitespace');
+    throw new Error('KORENET_API_BASE_URL must be HTTPS (or HTTP for *.svc.cluster.local) without credentials, query, fragment or whitespace');
   }
   const scope = KORENET_API_SCOPE ?? `${KORENET_API_BASE_URL.replace(/\/+$/, '')}/.default`;
   if (!scope.trim()) throw new Error('KORENET_API_SCOPE must not be blank');

@@ -86,6 +86,13 @@ spec:
                 secretKeyRef:
                   name: pnr-ops-auth
                   key: SENTINEL_BEARER
+            # CRM payroll service key used by PnrEmergencyPayrollCrmClient
+            # (preferred over SENTINEL_BEARER for X-API-Key calls to crm-portal)
+            - name: CRM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: CRM_PAYROLL_SERVICE_KEY
             # ASPNETCORE
             - name: ASPNETCORE_ENVIRONMENT
               value: Production

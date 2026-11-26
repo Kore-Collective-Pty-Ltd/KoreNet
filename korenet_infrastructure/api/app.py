@@ -2669,6 +2669,9 @@ def create_app(
         unified_production_router,
     )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.settlement_roots_router import (
+        settlement_roots_router,
+    )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.vector_zulu_proxy_router import (
         vector_zulu_proxy_router,
@@ -2686,6 +2689,8 @@ def create_app(
     app.include_router(m365_approvals_router)
     # Unified production configuration — observe-only evaluations, no gate.
     app.include_router(unified_production_router)
+    # Settlement roots (ZAR EFT/RTGS, USD ACH/FEDWIRE) - fail-closed engine.
+    app.include_router(settlement_roots_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2734,6 +2739,14 @@ def create_app(
     from bank_dashboard_endpoints import router as bank_dashboard_router
 
     app.include_router(bank_dashboard_router)
+
+    # OmegaFinal internal read — bounded named-query mirror read for the
+    # Stage-A daily verdict + vault demote runbook (allowlist, SELECT-only).
+    from korenet_infrastructure.api.omegafinal_read_router import (
+        router as omegafinal_read_router,
+    )
+
+    app.include_router(omegafinal_read_router)
 
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.

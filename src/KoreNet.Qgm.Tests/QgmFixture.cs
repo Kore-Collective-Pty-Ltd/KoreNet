@@ -2,6 +2,7 @@ using KoreNet.Ksscp;
 using KoreNet.Ksscp.Domain;
 using KoreNet.Ksscp.Events;
 using KoreNet.Ksscp.Registry;
+using KoreNet.Ksscp.Persistence;
 using KoreNet.Qgm;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,7 +19,8 @@ public sealed class QgmFixture
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IKsscpEventSink>(Events);
-        services.AddKoreNetKsscp(new KoreNet.Ksscp.Persistence.InMemoryKsscpRegistryFactory());
+        // Explicit test-only store: production hosts still require SQL writer configuration.
+        services.AddKoreNetKsscp(new InMemoryKsscpRegistryFactory());
         services.AddKoreNetQgm();
         Provider = services.BuildServiceProvider();
     }

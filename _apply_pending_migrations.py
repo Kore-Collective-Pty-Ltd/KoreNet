@@ -29,12 +29,14 @@ Migrations applied (idempotent, dependency order):
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
-import psycopg2
-
 REPO_ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(REPO_ROOT / "Scripts"))
+from _sql_env import connect  # noqa: E402
+
 MIGRATIONS_DIR = REPO_ROOT / "Fabric.Data" / "Migrations"
 PRODUCT_VERSION = "10.0.3"
 
@@ -70,6 +72,7 @@ MIGRATION_IDS = [
 STRUCTURAL_BACKFILL = [
     "20260107_AddDashboardSchema",
     "20260115_AddTeamsIntegrationSchema",
+    "20260115_AddTeamsIntegrationSchema.mssql",
     "20260613000001_AddFabricCryptoRelayWithdrawals",
     "20260723021000_AddKoreIdForcedSettlementAttempts",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
@@ -83,17 +86,6 @@ STRUCTURAL_BACKFILL = [
     "CreateStagedTransactionsTable",
     "CreateULLSnapshotsTable",
     "CreateVaultForcedCreditsTable",
-    "20261031_AddM365UniversalApprovalSchema",
-    "20261101000001_AddCrmSchema",
-    "20261101000002_AddQuestAttestationStore",
-    "20261101000003_AddKmaDurableStore",
-    "20261101000004_AddQgmIdentityRegistry",
-    "20261101000005_AddSovereignGovernance",
-    "20261101000006_AddTerritorialGovernance",
-    "20261101000007_AddTreasuryGrantStores",
-    "20261101000008_AddRecognitionStores",
-    "20261101000009_AddIfichStateStores",
-    "20261101000010_AddLiquidityRegistry",
 ]
 
 MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
@@ -108,6 +100,7 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260910000200_KoreIdEntanglementOutbox": "backfills outbox rows from existing entanglements; requires replay and delivery review",
     "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
+    "20260914_TeamsApprovalDurability.mssql": "adds approval uniqueness constraints, nonce and outbox persistence (Azure SQL twin); requires duplicate and approval lifecycle review",
     "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
     "20260105_AddOpsControlPlaneSchema": "writes rows (2 DML)",
     "20260523000001_AddEntitiesSchema": "writes rows (1 DML); also STALE - indexes credit_lines.kore_id, live column is operation_kore_id",
@@ -124,9 +117,20 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "CreateReAnchorBankAccountPairingsProcedure": "writes rows (2 DML)",
     "CreateReAnchorLedgerTransactionsProcedure": "writes rows (10 DML) - ledger re-anchoring",
     "CreateSettlementTransactionsTable": "STALE - indexes bank_id; live table has bank_swift and no bank_id",
-    "20260115_AddTeamsIntegrationSchema.mssql": "SQL Server (T-SQL) twin of the Postgres Teams schema; consumed by the Teams R1 review release runbook, not this runner",
-    "20260914_TeamsApprovalDurability.mssql": "SQL Server (T-SQL) twin of the Postgres Teams durability migration; consumed by the Teams R1 review release runbook, not this runner",
-    "20261031_AddM365UniversalApprovalSchema.mssql": "SQL Server (T-SQL) twin of the Postgres migration; applied through the sqlserver path, not this runner",
+    "20261101000001_AddCrmSchema": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000002_AddQuestAttestationStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000003_AddKmaDurableStore": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000004_AddQgmIdentityRegistry": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000005_AddSovereignGovernance": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000006_AddTerritorialGovernance": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000007_AddTreasuryGrantStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000008_AddRecognitionStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000009_AddIfichStateStores": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261101000010_AddLiquidityRegistry": "STALE - PostgreSQL dialect; the T-SQL translation lives under Migrations/SqlServer/",
+    "20261031_AddM365UniversalApprovalSchema": "STALE - PostgreSQL dialect (JSONB, TIMESTAMPTZ, gen_random_uuid); superseded by the .mssql variant for Azure SQL",
+    "20261031_AddM365UniversalApprovalSchema.mssql": "adds approval request/stage/decision tables with uniqueness constraints; requires duplicate and approval lifecycle review",
+    "20261122_TeamsApprovalOutboxPendingIndexes": "STALE - PostgreSQL dialect; superseded by the .mssql variant for Azure SQL",
+    "20261122_TeamsApprovalOutboxPendingIndexes.mssql": "adds filtered pending indexes on teams.teams_approval_outbox (ONLINE build on a live table); requires owner-approved apply on KoreNetProd",
 }
 
 
@@ -158,95 +162,42 @@ def assert_migration_coverage() -> None:
         )
 
 
-def parse_conn(raw: str) -> dict:
-    d = {}
-    for part in raw.split(";"):
-        part = part.strip()
-        if "=" in part:
-            k, v = part.split("=", 1)
-            d[k.strip().lower()] = v.strip()
-    return d
-
-
 def record_migration(cur, migration_id: str) -> None:
     cur.execute(
-        'INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") '
-        'VALUES (%s, %s) ON CONFLICT ("MigrationId") DO NOTHING',
-        (migration_id, PRODUCT_VERSION),
+        "IF NOT EXISTS (SELECT 1 FROM [__EFMigrationsHistory] "
+        "WHERE [MigrationId] = ?) "
+        "INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) "
+        "VALUES (?, ?)",
+        (migration_id, migration_id, PRODUCT_VERSION),
     )
 
 
-def table_exists(cur, table: str, schema: str = "public") -> bool:
+def table_exists(cur, table: str, schema: str = "dbo") -> bool:
     cur.execute(
-        """
-        SELECT EXISTS (
-            SELECT 1 FROM information_schema.tables
-            WHERE table_schema = %s AND table_name = %s
-        )
-        """,
-        (schema, table),
+        "SELECT CASE WHEN OBJECT_ID(?, 'U') IS NULL THEN 0 ELSE 1 END",
+        (f"{schema}.{table}",),
     )
     return bool(cur.fetchone()[0])
 
 
-def _split_statements(body: str) -> list[str]:
-    """Split on semicolons that are not inside a string or a $tag$-quoted block."""
-    statements: list[str] = []
-    buf: list[str] = []
-    i, n = 0, len(body)
-    quote: str | None = None  # "'" or a full dollar tag such as "$$" or "$fn$"
-    while i < n:
-        ch = body[i]
-        if quote is None:
-            if ch == "'":
-                quote = "'"
-            elif ch == "$":
-                end = body.find("$", i + 1)
-                tag = body[i : end + 1] if end != -1 else ""
-                if tag and all(c.isalnum() or c == "_" for c in tag[1:-1]):
-                    quote = tag
-                    buf.append(tag)
-                    i += len(tag)
-                    continue
-            elif ch == ";":
-                statements.append("".join(buf).strip())
-                buf = []
-                i += 1
-                continue
-        elif quote == "'":
-            if ch == "'":
-                quote = None
-        elif body.startswith(quote, i):
-            buf.append(quote)
-            i += len(quote)
-            quote = None
-            continue
-        buf.append(ch)
-        i += 1
-    tail = "".join(buf).strip()
-    if tail:
-        statements.append(tail)
-    return [s for s in statements if s]
+def _split_batches(body: str) -> list[str]:
+    """Split a T-SQL script on GO batch separators."""
+    return [b.strip() for b in re.split(r"(?im)^\s*GO\s*$", body) if b.strip()]
 
 
 def _execute_sql_script(cur, sql: str) -> int:
-    """Execute a multi-statement SQL script (psycopg2 runs one statement per execute)."""
-    lines = []
-    for line in sql.splitlines():
-        if line.strip().startswith("--"):
-            continue
-        lines.append(line)
-    statements = _split_statements("\n".join(lines))
-    for stmt in statements:
+    """Execute a T-SQL script — pyodbc runs each GO batch in one execute."""
+    batches = _split_batches(sql)
+    for batch in batches:
         # The applier owns the transaction; a script that commits mid-run breaks
         # rollback-on-failure and escapes savepoint-based trial runs.
-        head = stmt.lstrip().split(None, 1)[0].upper() if stmt.strip() else ""
+        head = batch.lstrip().split(None, 1)[0].upper() if batch.strip() else ""
         if head in {"COMMIT", "ROLLBACK", "BEGIN", "START", "SAVEPOINT"}:
             raise RuntimeError(
                 f"migration contains transaction-control statement: {head}"
             )
-        cur.execute(stmt)
-    return len(statements)
+        cur.execute(batch)
+    return len(batches)
 
 
 def apply_sql_file(cur, migration_id: str) -> None:
@@ -270,30 +221,25 @@ def apply_or_skip(
     print("  Recorded in __EFMigrationsHistory")
 
 
+def _ids_in(ids) -> str:
+    return (
+        "SELECT [MigrationId] FROM [__EFMigrationsHistory] "
+        "WHERE [MigrationId] IN "
+        "(SELECT CAST(value AS nvarchar(250)) FROM STRING_SPLIT(?, ','))"
+    )
+
+
 def main():
     assert_migration_coverage()
 
-    raw = os.environ.get("FABRIC_DB_CONN", "")
-    if not raw:
+    conn_str = os.environ.get("FABRIC_DB_CONN", "").strip()
+    if not conn_str:
         print("ERROR: FABRIC_DB_CONN not set", file=sys.stderr)
         sys.exit(1)
-
-    p = parse_conn(raw)
-    conn = psycopg2.connect(
-        host=p["host"],
-        port=int(p.get("port", "5432")),
-        dbname=p["database"],
-        user=p["username"],
-        password=p["password"],
-        sslmode="require",
-    )
-    conn.autocommit = False
+    conn = connect(conn_str, autocommit=False)
     cur = conn.cursor()
 
-    cur.execute(
-        'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
-        (MIGRATION_IDS,),
-    )
+    cur.execute(_ids_in(MIGRATION_IDS), (",".join(MIGRATION_IDS),))
     already_applied = {r[0] for r in cur.fetchall()}
     print("Already in history:", already_applied or "(none)")
 
@@ -387,33 +333,38 @@ def main():
         print(f"\n=== Applying {mid1} ===")
         cur.execute(
             """
-            ALTER TABLE "TreasuryTransfers"
-                ADD COLUMN IF NOT EXISTS "Uetr"                character varying(36),
-                ADD COLUMN IF NOT EXISTS "FailedAt"             timestamp with time zone,
-                ADD COLUMN IF NOT EXISTS "LastError"            text,
-                ADD COLUMN IF NOT EXISTS "AttemptCount"         integer NOT NULL DEFAULT 0,
-                ADD COLUMN IF NOT EXISTS "ProcessingLeaseUntil" timestamp with time zone,
-                ADD COLUMN IF NOT EXISTS "MovementStatus"       character varying(20)
+            IF COL_LENGTH('TreasuryTransfers', 'Uetr') IS NULL
+                ALTER TABLE [TreasuryTransfers] ADD [Uetr] nvarchar(36) NULL;
+            IF COL_LENGTH('TreasuryTransfers', 'FailedAt') IS NULL
+                ALTER TABLE [TreasuryTransfers] ADD [FailedAt] datetimeoffset NULL;
+            IF COL_LENGTH('TreasuryTransfers', 'LastError') IS NULL
+                ALTER TABLE [TreasuryTransfers] ADD [LastError] nvarchar(max) NULL;
+            IF COL_LENGTH('TreasuryTransfers', 'AttemptCount') IS NULL
+                ALTER TABLE [TreasuryTransfers] ADD [AttemptCount] int NOT NULL CONSTRAINT [DF_TreasuryTransfers_AttemptCount] DEFAULT 0;
+            IF COL_LENGTH('TreasuryTransfers', 'ProcessingLeaseUntil') IS NULL
+                ALTER TABLE [TreasuryTransfers] ADD [ProcessingLeaseUntil] datetimeoffset NULL;
+            IF COL_LENGTH('TreasuryTransfers', 'MovementStatus') IS NULL
+                ALTER TABLE [TreasuryTransfers] ADD [MovementStatus] nvarchar(20) NULL;
             """
         )
-        print("  Columns confirmed (IF NOT EXISTS)")
+        print("  Columns confirmed (guarded ALTER)")
         cur.execute(
             """
-            UPDATE "TreasuryTransfers"
-               SET "MovementStatus" = 'PENDING',
-                   "AttemptCount"   = 0
-             WHERE "MovementStatus" IS NULL
-               AND ("ProviderReference" IS NULL OR "ProviderReference" LIKE 'DEVIN-%%')
+            UPDATE [TreasuryTransfers]
+               SET [MovementStatus] = 'PENDING',
+                   [AttemptCount]   = 0
+             WHERE [MovementStatus] IS NULL
+               AND ([ProviderReference] IS NULL OR [ProviderReference] LIKE 'DEVIN-%')
             """
         )
         print(f"  Seeded PENDING rows: {cur.rowcount}")
         cur.execute(
             """
-            UPDATE "TreasuryTransfers"
-               SET "MovementStatus" = 'DISPATCHED'
-             WHERE "MovementStatus" IS NULL
-               AND "ProviderReference" IS NOT NULL
-               AND "ProviderReference" NOT LIKE 'DEVIN-%%'
+            UPDATE [TreasuryTransfers]
+               SET [MovementStatus] = 'DISPATCHED'
+             WHERE [MovementStatus] IS NULL
+               AND [ProviderReference] IS NOT NULL
+               AND [ProviderReference] NOT LIKE 'DEVIN-%'
             """
         )
         print(f"  Seeded DISPATCHED rows: {cur.rowcount}")
@@ -427,14 +378,20 @@ def main():
     if mid2 not in already_applied:
         print(f"\n=== Applying {mid2} ===")
         cur.execute(
-            "ALTER TABLE settlement.payment_status_view "
-            "    ADD COLUMN IF NOT EXISTS settlement_status character varying(30),"
-            "    ADD COLUMN IF NOT EXISTS latest_ack_status character varying(30),"
-            "    ADD COLUMN IF NOT EXISTS hold_code         character varying(50),"
-            "    ADD COLUMN IF NOT EXISTS customer_visible  boolean NOT NULL DEFAULT FALSE,"
-            "    ADD COLUMN IF NOT EXISTS funds_available   boolean NOT NULL DEFAULT FALSE"
+            """
+            IF COL_LENGTH('settlement.payment_status_view', 'settlement_status') IS NULL
+                ALTER TABLE settlement.payment_status_view ADD settlement_status nvarchar(30) NULL;
+            IF COL_LENGTH('settlement.payment_status_view', 'latest_ack_status') IS NULL
+                ALTER TABLE settlement.payment_status_view ADD latest_ack_status nvarchar(30) NULL;
+            IF COL_LENGTH('settlement.payment_status_view', 'hold_code') IS NULL
+                ALTER TABLE settlement.payment_status_view ADD hold_code nvarchar(50) NULL;
+            IF COL_LENGTH('settlement.payment_status_view', 'customer_visible') IS NULL
+                ALTER TABLE settlement.payment_status_view ADD customer_visible bit NOT NULL CONSTRAINT [DF_psv_customer_visible] DEFAULT 0;
+            IF COL_LENGTH('settlement.payment_status_view', 'funds_available') IS NULL
+                ALTER TABLE settlement.payment_status_view ADD funds_available bit NOT NULL CONSTRAINT [DF_psv_funds_available] DEFAULT 0;
+            """
         )
-        print("  Columns confirmed (IF NOT EXISTS)")
+        print("  Columns confirmed (guarded ALTER)")
         record_migration(cur, mid2)
         print("  Recorded in __EFMigrationsHistory")
     else:
@@ -469,8 +426,8 @@ def main():
     print("\n=== All migrations committed ===")
 
     cur.execute(
-        'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s) ORDER BY "MigrationId"',
-        (MIGRATION_IDS,),
+        _ids_in(MIGRATION_IDS) + " ORDER BY [MigrationId]",
+        (",".join(MIGRATION_IDS),),
     )
     applied = [r[0] for r in cur.fetchall()]
     print("Verified in history:", applied)

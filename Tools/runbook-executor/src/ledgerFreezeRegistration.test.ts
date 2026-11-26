@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { LEDGER_FREEZE_MIGRATION_SHA256, ledgerFreezeMigrationSchema } from './ledgerFreezeSchemaMigration';
 
 describe('Ledger freeze governed registration', () => {
   const runbookId = 'RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001';
@@ -56,8 +57,11 @@ describe('Ledger freeze governed registration', () => {
     expect(dockerfile).toContain('COPY Tools/runbook-executor/ledger-freeze.sql ./ledger-freeze.sql');
     expect(dockerfile).toContain(`COPY config/runbooks/${runbookId}.yaml ./config/runbooks/${runbookId}.yaml`);
     const digest = createHash('sha256').update(readFileSync(resolve(__dirname, '..', 'ledger-freeze.sql'))).digest('hex');
+    expect(digest).toBe(LEDGER_FREEZE_MIGRATION_SHA256);
     expect(digest).toBe('4963191ae5ffc96732031273f267080154fd9ba365dcc9a2254fa0fde32746fb');
     expect(spec).toContain(`const: ${digest}`);
+    expect(spec).toContain(`const: ${ledgerFreezeMigrationSchema.shape.database.value}`);
+    expect(spec).toContain('provider: AzureSQL');
     expect(spec).toContain('enablementDeployed: false');
     expect(spec).toContain('liveRegistrationVerified: false');
     expect(spec).toContain('migrationApplied: false');

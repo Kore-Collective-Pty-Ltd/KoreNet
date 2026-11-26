@@ -1,3 +1,4 @@
+{{- if (.Values.node | default dict).enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -29,7 +30,7 @@ spec:
       # Init container: federation 2-of-3 challenge
       # Runs the federation check before bitcoind starts.
       # Reads pubkeys and threshold from K8s secret.
-      # NOTE: the node image has bash but no python3 — the check is inline
+      # NOTE: the node image ships bash but no python3 — the check is inline
       # bash, mirroring federation-init-job.yaml in this chart.
       # -------------------------------------------------------------------
       initContainers:
@@ -189,3 +190,4 @@ spec:
         resources:
           requests:
             storage: {{ .Values.persistence.size | quote }}
+{{- end }}

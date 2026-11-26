@@ -64,6 +64,8 @@ Copy-RepoPath "deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml"
 Copy-RepoPath "deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml"
 Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
 Copy-RepoPath "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml"
+Copy-RepoPath "Scripts/rb_sa_nostro_id_rename_001.py"
+Copy-RepoPath "config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/ledger-freeze.sql"
 Copy-RepoPath "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml"
@@ -246,7 +248,6 @@ $scriptFiles = @(
     "Scripts/rb_pcf_state_schema_prepare_001.py",
     "config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml",
     "services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql",
-    "Scripts/rb_crm_sql_cutover_resync_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
@@ -441,7 +442,6 @@ Copy-RepoPath "Scripts/omegafinal_stage_a_daily_verdict.py"
 Copy-RepoPath "Scripts/rb_journal_repair_master_vault_001.py"
 Copy-RepoPath "Scripts/rb_master_sovereign_armable_001.py"
 Copy-RepoPath "Scripts/rb_omegafinal_vault_demote_001.py"
-Copy-RepoPath "Scripts/rb_unified_orch_live_enable_001.py"
 Copy-RepoPath "Scripts/rb_vault_seed_journal_backfill_001.py"
 Copy-RepoPath "config/blockchain/omegafinal-vault-cutover.v1.yaml"
 Copy-RepoPath "config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml"
@@ -523,7 +523,6 @@ Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml"
-Copy-RepoPath "config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
@@ -540,6 +539,8 @@ Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "config/runbooks/rb-kcm-host-swap-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml"
+Copy-RepoPath "Scripts/rb_omegafinal_vault_pair_backfill_001.py"
+Copy-RepoPath "docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
@@ -673,5 +674,29 @@ Copy-RepoPath "Scripts/rb_gadget_audit_read_prerequisites_001.py"
 Copy-RepoPath "Scripts/rb_investec_pb_diagnostic_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml"
 Copy-RepoPath "config/releases/investec-pb-diagnostic.v1.json"
+# The Dockerfile assembles its runtime payload by replaying
+# runtime-payload-manifest.txt over a virtual payload-context/ dir (70b99662e1).
+# Materialize it from the manifest's src column, mirroring
+# Scripts/deploy/stage_runbook_executor_context.py::stage_payload_context.
+$PayloadManifest = "Tools/runbook-executor/runtime-payload-manifest.txt"
+Copy-RepoPath $PayloadManifest
+$PayloadRoot = Join-Path $StageRoot "payload-context"
+foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot $PayloadManifest) -Encoding utf8) {
+    if (-not $line.Trim()) { continue }
+    $src = $line.Split('|', 2)[0].Trim()
+    if ([System.IO.Path]::IsPathRooted($src) -or ($src -split '[\\/]') -contains '..') {
+        throw "Unsafe payload manifest source: $src"
+    }
+    $source = Join-Path $RepoRoot $src
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+        throw "Payload manifest source is not a file: $src"
+    }
+    $dest = Join-Path $PayloadRoot $src
+    $destParent = Split-Path $dest -Parent
+    if (-not (Test-Path -LiteralPath $destParent)) {
+        New-Item -ItemType Directory -Path $destParent -Force | Out-Null
+    }
+    Copy-Item -LiteralPath $source -Destination $dest -Force
+}
 
 Write-Output $StageRoot

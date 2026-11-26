@@ -1,9 +1,8 @@
-using System.Data.Common;
 using KoreNet.API.Messaging;
-using KoreNet.Common.Persistence;
 using KoreNet.Persistence.SqlServer.Krpt;
 using KoreReconcile.Core.Validation;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -18,19 +17,18 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptSqlServerFixture fixture)
     public async Task EnqueueAcceptanceDoesNotAttestDeliveryAndReplayLeavesFinancialRowsPending()
     {
         await using var source = fixture.CreateDataSource();
-        await using var connection = await source.OpenConnectionAsync();
         var tenantId = Guid.NewGuid();
         var unrelatedId = Guid.NewGuid();
         var wrongTopicId = Guid.NewGuid();
-        await using var insert = connection.Command("""
+        await using var insert = source.CreateCommand("""
             INSERT INTO payments_sa.outbox_messages
                 (id, tenant_id, event_type, topic, payload, correlation_id, created_at, status, retry_count)
-            VALUES (@p1, @p2, 'payment.execute', 'payments', '{}', 'isolated-test', SYSUTCDATETIME(), 'pending', 0),
-                (@p3, @p2, 'krpt.uetr.audit.delivery.v1', 'unrelated', '{}', 'isolated-test', SYSUTCDATETIME(), 'pending', 0)
+            VALUES (@unrelated, @tenant, 'payment.execute', 'payments', '{}', 'isolated-test', SYSUTCDATETIME(), 'pending', 0),
+                (@wrongTopic, @tenant, 'krpt.uetr.audit.delivery.v1', 'unrelated', '{}', 'isolated-test', SYSUTCDATETIME(), 'pending', 0)
             """);
-        insert.AddParam(unrelatedId);
-        insert.AddParam(tenantId);
-        insert.AddParam(wrongTopicId);
+        insert.Parameters.Add(new SqlParameter("@unrelated", unrelatedId));
+        insert.Parameters.Add(new SqlParameter("@tenant", tenantId));
+        insert.Parameters.Add(new SqlParameter("@wrongTopic", wrongTopicId));
         await insert.ExecuteNonQueryAsync();
         var delivery = new RecordingDelivery();
         var sink = new KrptUetrOutboxAuditSink(tenantId,
@@ -43,23 +41,22 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptSqlServerFixture fixture)
         Assert.True(await sink.DeliverNextAsync(2));
         Assert.Equal(audit, Assert.Single(delivery.Audits));
         Assert.False(await sink.DeliverNextAsync(2));
-        await using var query = connection.Command("SELECT COUNT(*) FROM payments_sa.outbox_messages WHERE id IN (@p1, @p2) AND status = 'pending'");
-        query.AddParam(unrelatedId);
-        query.AddParam(wrongTopicId);
-        Assert.Equal(2L, Convert.ToInt64(await query.ExecuteScalarAsync()));
+        await using var query = source.CreateCommand("SELECT COUNT(*) FROM payments_sa.outbox_messages WHERE id IN (@a, @b) AND status = 'pending'");
+        query.Parameters.Add(new SqlParameter("@a", unrelatedId));
+        query.Parameters.Add(new SqlParameter("@b", wrongTopicId));
+        Assert.Equal(2, (int)(await query.ExecuteScalarAsync())!);
     }
 
     [Fact]
     public async Task MissingPersistedIdentityConsumesRetryBudgetWithoutDelivery()
     {
         await using var source = fixture.CreateDataSource();
-        await using var connection = await source.OpenConnectionAsync();
         var delivery = new RecordingDelivery();
         var sink = new KrptUetrOutboxAuditSink(Guid.NewGuid(),
             new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), delivery);
         var id = await sink.EnqueueAsync(Audit());
-        await using var corrupt = connection.Command("UPDATE payments_sa.outbox_messages SET idempotency_key = NULL WHERE id = @p1");
-        corrupt.AddParam(id);
+        await using var corrupt = source.CreateCommand("UPDATE payments_sa.outbox_messages SET idempotency_key = NULL WHERE id = @id");
+        corrupt.Parameters.Add(new SqlParameter("@id", id));
         await corrupt.ExecuteNonQueryAsync();
 
         for (var attempt = 0; attempt < 2; attempt++)
@@ -67,8 +64,8 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptSqlServerFixture fixture)
 
         Assert.Empty(delivery.Audits);
         Assert.False(await sink.DeliverNextAsync(2));
-        await using var query = connection.Command("SELECT status + ':' + CAST(retry_count AS nvarchar(10)) FROM payments_sa.outbox_messages WHERE id = @p1");
-        query.AddParam(id);
+        await using var query = source.CreateCommand("SELECT status + ':' + CONVERT(nvarchar(20), retry_count) FROM payments_sa.outbox_messages WHERE id = @id");
+        query.Parameters.Add(new SqlParameter("@id", id));
         Assert.Equal("failed:2", await query.ExecuteScalarAsync());
     }
 
@@ -76,15 +73,14 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptSqlServerFixture fixture)
     public async Task DeliveryDeadlineConsumesRetryBudgetInsteadOfRollingBackForever()
     {
         await using var source = fixture.CreateDataSource();
-        await using var connection = await source.OpenConnectionAsync();
         var sink = new KrptUetrOutboxAuditSink(Guid.NewGuid(),
             new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), new HangingDelivery());
         var id = await sink.EnqueueAsync(Audit());
         for (var attempt = 0; attempt < 2; attempt++)
             await Assert.ThrowsAsync<InvalidOperationException>(() => sink.DeliverNextAsync(2, TimeSpan.FromMilliseconds(50)));
         Assert.False(await sink.DeliverNextAsync(2));
-        await using var query = connection.Command("SELECT status + ':' + CAST(retry_count AS nvarchar(10)) FROM payments_sa.outbox_messages WHERE id = @p1");
-        query.AddParam(id);
+        await using var query = source.CreateCommand("SELECT status + ':' + CONVERT(nvarchar(20), retry_count) FROM payments_sa.outbox_messages WHERE id = @id");
+        query.Parameters.Add(new SqlParameter("@id", id));
         Assert.Equal("failed:2", await query.ExecuteScalarAsync());
     }
 
@@ -95,7 +91,6 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptSqlServerFixture fixture)
     public async Task CorruptedPersistedAuditNeverReachesDelivery(string change)
     {
         await using var source = fixture.CreateDataSource();
-        await using var connection = await source.OpenConnectionAsync();
         var delivery = new RecordingDelivery();
         var sink = new KrptUetrOutboxAuditSink(Guid.NewGuid(),
             new SqlServerKrptAuditOutbox(source, NullLogger<SqlServerKrptAuditOutbox>.Instance), delivery);
@@ -107,9 +102,9 @@ public sealed class KrptUetrOutboxIntegrationTests(KrptSqlServerFixture fixture)
             "correlation" => audit with { CorrelationId = "other-correlation" },
             _ => audit with { Status = "altered-status" },
         };
-        await using var update = connection.Command("UPDATE payments_sa.outbox_messages SET payload = @p2 WHERE id = @p1");
-        update.AddParam(id);
-        update.AddParam(System.Text.Json.JsonSerializer.Serialize(corrupted));
+        await using var update = source.CreateCommand("UPDATE payments_sa.outbox_messages SET payload = @payload WHERE id = @id");
+        update.Parameters.Add(new SqlParameter("@id", id));
+        update.Parameters.Add(new SqlParameter("@payload", System.Text.Json.JsonSerializer.Serialize(corrupted)));
         await update.ExecuteNonQueryAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() => sink.DeliverNextAsync(1));
         Assert.Empty(delivery.Audits);

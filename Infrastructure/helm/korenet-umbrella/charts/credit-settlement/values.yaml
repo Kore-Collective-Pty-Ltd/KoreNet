@@ -43,7 +43,7 @@ cronJob:
   command:
   - /bin/sh
   - -c
-  - "curl -sf http://credit-settlement.korenet.svc.cluster.local:80/api/v1/health -o /dev/null\n"
+  - "curl -sf http://credit-settlement.korenet.svc.cluster.local:80/health/live -o /dev/null\n"
   resources:
     limits:
       cpu: 2000m
