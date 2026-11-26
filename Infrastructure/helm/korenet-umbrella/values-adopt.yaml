@@ -22743,7 +22743,6 @@ wise:
   image:
     digest: sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3
     repository: korenetsacr.azurecr.io/wise-portal
-    tag: "7.7.7"
   readinessProbe:
     failureThreshold: 3
     httpGet:
