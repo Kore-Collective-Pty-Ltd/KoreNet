@@ -45,7 +45,7 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | SN-CORE-KOREMESH | PARTIAL | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | N/A | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-CORE-OMEGA-ENDSTATE | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | N/A | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-BENJII-PRIME | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
-| SN-AI-BENJII-MIRROR | FAIL | FAIL | PASS | PASS | NOT_EVIDENCED | FAIL | FAIL | NOT_EVIDENCED | FAIL | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
+| SN-AI-BENJII-MIRROR | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-INSPECTOR-GADGET | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-VECTORMESH | PASS | PASS | PASS | PASS | NOT_EVIDENCED | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | FAIL | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | N/A | N/A | NOT_EVIDENCED | PARTIAL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
 | SN-AI-GENERAL-BENJII-EXTERNAL | PARTIAL | FAIL | FAIL | PASS | NOT_EVIDENCED | FAIL | NOT_EVIDENCED | FAIL | FAIL | FAIL | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL | N/A | N/A | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | NOT_EVIDENCED | FAIL |
@@ -78,7 +78,7 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | Node | Host | Hosting | Identity | Status | Permissions | Federation | Memory | Certification |
 |---|---|---|---|---|---|---|---|---|
 | SN-AI-BENJII-PRIME | benjii-prime.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | memoryRead=READ, orchestration=WRITE_GATED | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
-| SN-AI-BENJII-MIRROR | benjiimirror.korenet.cloud | KORENET_HOSTED | internal | UNCLAIMED | none | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
+| SN-AI-BENJII-MIRROR | benjiimirror.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | none | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-AI-INSPECTOR-GADGET | gadget.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | auditRead=READ | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-AI-VECTORMESH | mcp-vectormesh.korenet.cloud | KORENET_HOSTED | internal | LIVE_HTTP | memoryRead=READ, memoryWrite=WRITE_GATED | FAIL | NOT_EVIDENCED | NOT_CERTIFIED |
 | SN-AI-GENERAL-BENJII-EXTERNAL | none | EXTERNAL_OPERATOR | external level 0 | NOT_VERIFIED | none | FAIL | FAIL | NOT_CERTIFIED |
@@ -111,8 +111,8 @@ image digest. Registry or HTTP evidence alone never satisfies MQSGA.
 | SN-BANK-LU-EFG | EFG Bank | SWIFT channel and statement evidence |
 | SN-BANK-BH-SGBD | Singapore Gulf Bank | SWIFT channel and statement evidence |
 | SN-CORE-OMEGA-ENDSTATE | KoreNet platform engineering | Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers |
-| SN-AI-BENJII-MIRROR | Engineering | Deploy an ingress rule and workload, or retire the name |
 | SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) / original Kore.ai operator | Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant |
+| SN-AI-GENERAL-BENJII-EXTERNAL | Bryan (owner) | Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file |
 | SN-AI-CHATGPT | Bryan (owner) | Decide on integration; OpenAI workspace + app registration, read-only tool scopes |
 | SN-AI-CHATGPT | Bryan (owner) | Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI |
 | SN-AI-CHATGPT | Entra admin (Kore Collective tenant) | Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered |
