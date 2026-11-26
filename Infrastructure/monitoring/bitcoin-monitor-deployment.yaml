@@ -16,15 +16,29 @@ data:
   VALIDATOR_API_URL: "https://api.korenet.cloud/v1"
   MONITORING_INTERVAL: "300"
 ---
-apiVersion: v1
-kind: Secret
+# W26 credential scrub: RPC credentials are synced from Azure Key Vault via
+# External Secrets — never committed as literals. The referenced KV keys are
+# KOREBTC-RPC-USER / KOREBTC-RPC-PASSWORD (same source as the bitcoin nodes).
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
 metadata:
   name: bitcoin-monitor-secrets
   namespace: monitoring
-type: Opaque
-stringData:
-  BITCOIN_RPC_USERNAME: bryanadmin
-  BITCOIN_RPC_PASSWORD: S!exy123!@#
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: azure-keyvault
+    kind: ClusterSecretStore
+  target:
+    name: bitcoin-monitor-secrets
+    creationPolicy: Owner
+  data:
+    - secretKey: BITCOIN_RPC_USERNAME
+      remoteRef:
+        key: KOREBTC-RPC-USER
+    - secretKey: BITCOIN_RPC_PASSWORD
+      remoteRef:
+        key: KOREBTC-RPC-PASSWORD
 ---
 apiVersion: apps/v1
 kind: Deployment

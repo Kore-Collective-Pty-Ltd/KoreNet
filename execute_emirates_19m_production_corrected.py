@@ -627,7 +627,7 @@ BENEFICIARY_BANK = "Emirates Islamic Bank (P.J.S.C)"  # CORRECTED
 BENEFICIARY_BANK_LOCATION = "Dubai"
 BENEFICIARY_SWIFT = "MEBLAEADXXX"  # Emirates Islamic Bank SWIFT
 
-JWT_SECRET_STR = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET_STR = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = JWT_SECRET_STR.encode()
 
 print(f"\n{'='*80}")

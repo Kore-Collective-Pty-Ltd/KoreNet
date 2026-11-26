@@ -347,7 +347,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 def get_production_jwt_secret():
     """Get the production JWT secret"""
-    base_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+    base_secret = os.environ["KORENET_JWT_SECRET"]
     return base_secret
 
 

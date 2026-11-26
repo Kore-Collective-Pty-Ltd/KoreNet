@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
@@ -43,6 +43,7 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowEngineService _escrowService;
         private readonly LedgerSvc.IKoreLedgerService _ledgerService;
         private readonly ICardNetworkLickAuthenticationService? _lickAuthService;
+        private readonly ICardsOrchestrationService _cardsOrchestrationService;
         public VisaDirectCardFundingController(
             IVaultHandler vaultHandler,
             IAuditTrail auditTrail,
@@ -54,9 +55,10 @@ namespace KoreNet.API.Controllers
             IEscrowEngineService escrowService,
             LedgerSvc.IKoreLedgerService ledgerService,
             ILogger<VisaDirectCardFundingController> logger,
-            ICardNetworkLickAuthenticationService? lickAuthService = null,
+            ICardsOrchestrationService cardsOrchestrationService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            ICardNetworkLickAuthenticationService? lickAuthService = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -71,6 +73,7 @@ namespace KoreNet.API.Controllers
             _ledgerService = ledgerService;
             _logger = logger;
             _lickAuthService = lickAuthService;
+            _cardsOrchestrationService = cardsOrchestrationService;
         }
         /// <summary>
         /// Validates LICK authentication from request headers.
@@ -147,6 +150,12 @@ namespace KoreNet.API.Controllers
                 ["X-Omega-Ultra-Prime-Enabled"] = "true"
             };
         }
+        private static string MaskCard(string? cardNumber)
+        {
+            if (string.IsNullOrWhiteSpace(cardNumber)) return "****";
+            var trimmed = cardNumber.Trim();
+            return trimmed.Length <= 4 ? "****" : $"****{trimmed[^4..]}";
+        }
         /// <summary>
         /// Initiate Orchestration.
         /// </summary>
@@ -168,29 +177,95 @@ namespace KoreNet.API.Controllers
                     request.OrchestrationId, request.WorkflowType);
                 var orchestrationId = request.OrchestrationId ?? _koreIdService.GenerateTransactionKoreId();
                 var koreId = request.KoreId ?? _koreIdService.GenerateTransactionKoreId();
+                if (string.IsNullOrWhiteSpace(request.SourceVault)
+                    || string.IsNullOrWhiteSpace(request.TargetCard)
+                    || request.Amount <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        status = "VALIDATION_FAILED",
+                        orchestrationId,
+                        koreId,
+                        error = "SourceVault, TargetCard and a positive Amount are required to initiate card-funding orchestration."
+                    });
+                }
+                var workflow = (request.WorkflowType ?? string.Empty).Trim().ToLowerInvariant();
+                CardOperationResult orchestrationResult;
+                try
+                {
+                    if (workflow.Contains("fund"))
+                    {
+                        orchestrationResult = await _cardsOrchestrationService.OrchestrateCardFundingAsync(
+                            request.TargetCard.Trim(), request.SourceVault.Trim(), request.Amount);
+                    }
+                    else if (workflow.Contains("activat"))
+                    {
+                        orchestrationResult = await _cardsOrchestrationService.OrchestrateCardActivationAsync(
+                            request.TargetCard.Trim(), request.SourceVault.Trim());
+                    }
+                    else
+                    {
+                        return BadRequest(new
+                        {
+                            success = false,
+                            status = "UNSUPPORTED_WORKFLOW",
+                            orchestrationId,
+                            koreId,
+                            error = "WorkflowType must identify a card funding or card activation orchestration (e.g. 'card_funding', 'card_activation')."
+                        });
+                    }
+                }
+                catch (Exception orchEx)
+                {
+                    _logger.LogError(orchEx, "Card orchestration engine threw for {OrchestrationId}", orchestrationId);
+                    return StatusCode(503, new
+                    {
+                        success = false,
+                        status = "UNAVAILABLE",
+                        orchestrationId,
+                        koreId,
+                        error = $"Card orchestration could not be dispatched: {orchEx.Message}",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
                 await _auditTrail.LogAsync("OrchestrationInitiated", new
                 {
                     orchestrationId,
                     koreId,
                     workflowType = request.WorkflowType,
                     sourceVault = request.SourceVault,
-                    targetCard = $"****{request.TargetCard?.Substring(Math.Max(0, request.TargetCard.Length - 4))}",
+                    targetCard = MaskCard(request.TargetCard),
                     amount = request.Amount,
                     currency = request.Currency,
                     productionMode = request.ProductionMode,
+                    orchestrationSuccess = orchestrationResult.Success,
+                    orchestrationTransactionId = orchestrationResult.TransactionId,
                     timestamp = DateTime.UtcNow
                 });
-                // Truthful blocked: this endpoint only writes an audit entry and
-                // returns an id — no orchestration workflow is executed, so it
-                // must not claim an "initiated" lifecycle that will never run.
-                return StatusCode(501, new
+                if (!orchestrationResult.Success)
                 {
-                    success = false,
-                    status = "NOT_IMPLEMENTED",
+                    return StatusCode(502, new
+                    {
+                        success = false,
+                        status = "ORCHESTRATION_FAILED",
+                        orchestrationId,
+                        koreId,
+                        workflowType = request.WorkflowType,
+                        error = orchestrationResult.Message ?? "Card orchestration reported failure.",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                return Accepted(new
+                {
+                    success = true,
+                    status = "INITIATED",
                     orchestrationId,
                     koreId,
-                    error = "Visa Direct orchestration initiation is not implemented on this surface.",
-                    missingDependency = "Card-funding orchestration workflow engine",
+                    workflowType = request.WorkflowType,
+                    transactionId = orchestrationResult.TransactionId,
+                    cardId = orchestrationResult.CardId,
+                    message = orchestrationResult.Message,
                     timestamp = DateTime.UtcNow
                 });
             }
@@ -331,18 +406,40 @@ namespace KoreNet.API.Controllers
                     routerSuccess = routerResult.Success,
                     timestamp = DateTime.UtcNow
                 });
-                var optimalRoute = "visa-direct";
-                var estimatedFee = 0.00m;
-                var confidence = routerResult.Success ? 100 : 50;
+                // Report only what the router actually returned — no canned
+                // route, fee or confidence. Absent router data stays null.
+                var optimalRoute = routerResult.Data != null
+                    && routerResult.Data.TryGetValue("optimalRoute", out var routeValue)
+                        ? routeValue?.ToString()
+                        : null;
+                decimal? estimatedFee = routerResult.Data != null
+                    && routerResult.Data.TryGetValue("estimatedFee", out var feeValue)
+                    && feeValue != null
+                    && decimal.TryParse(feeValue.ToString(), out var parsedFee)
+                        ? parsedFee
+                        : (decimal?)null;
+                int? confidence = routerResult.Data != null
+                    && routerResult.Data.TryGetValue("confidence", out var confValue)
+                    && confValue != null
+                    && int.TryParse(confValue.ToString(), out var parsedConf)
+                        ? parsedConf
+                        : (int?)null;
+                var alternativeRoutes = routerResult.Data != null
+                    && routerResult.Data.TryGetValue("alternativeRoutes", out var altValue)
+                    && altValue is System.Collections.IEnumerable altEnumerable
+                        ? altEnumerable.Cast<object>().Select(v => v?.ToString() ?? string.Empty).ToArray()
+                        : Array.Empty<string>();
                 return Ok(new
                 {
-                    success = true,
+                    success = routerResult.Success,
+                    status = routerResult.Success ? "ROUTED" : "ROUTE_UNAVAILABLE",
                     routeId,
                     optimalRoute,
-                    estimatedTime = "instant",
+                    estimatedTime = (string?)null,
                     estimatedFee,
                     confidence,
-                    alternativeRoutes = new[] { "visa-direct" },
+                    alternativeRoutes,
+                    routerError = routerResult.ErrorMessage,
                     routerData = routerResult.Data,
                     timestamp = DateTime.UtcNow
                 });
@@ -370,8 +467,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing Visa Direct push funds for transaction {TransactionId} card ****{CardLast4} amount {Amount} {Currency}",
-                    request.TransactionId, request.CardNumber?.Substring(Math.Max(0, request.CardNumber.Length - 4)), request.Amount, request.Currency);
+                _logger.LogInformation("Processing Visa Direct push funds for transaction {TransactionId} card {CardLast4} amount {Amount} {Currency}",
+                    request.TransactionId, MaskCard(request.CardNumber), request.Amount, request.Currency);
                 var visaRequest = new KoreCardGateway.Module.Models.CardNetworkRequest
                 {
                     TransactionId = request.TransactionId,
@@ -410,7 +507,7 @@ namespace KoreNet.API.Controllers
                 await _auditTrail.LogAsync("VisaDirectPushFunds", new
                 {
                     transactionId = request.TransactionId,
-                    cardNumber = $"****{request.CardNumber?.Substring(Math.Max(0, request.CardNumber.Length - 4))}",
+                    cardNumber = MaskCard(request.CardNumber),
                     amount = request.Amount,
                     currency = request.Currency,
                     transactionType = request.TransactionType,
@@ -620,7 +717,11 @@ namespace KoreNet.API.Controllers
                     success = true,
                     broadcastId,
                     ullBroadcastId = broadcastResult.BroadcastId,
-                    status = "broadcast",
+                    // Report the real broadcast state; never claim "broadcast"
+                    // when the ULL service did not confirm one.
+                    status = string.IsNullOrWhiteSpace(broadcastResult.BroadcastStatus)
+                        ? "REQUESTED"
+                        : broadcastResult.BroadcastStatus,
                     targets = request.BroadcastTargets,
                     broadcastStatus = broadcastResult.BroadcastStatus,
                     timestamp = DateTime.UtcNow
@@ -693,9 +794,22 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     timestamp = DateTime.UtcNow
                 });
+                if (!ledgerResult.Success)
+                {
+                    return StatusCode(502, new
+                    {
+                        success = false,
+                        status = "LEDGER_SYNC_FAILED",
+                        error = string.IsNullOrWhiteSpace(ledgerResult.Message)
+                            ? "BALKC ledger sync was rejected by the ledger service."
+                            : ledgerResult.Message,
+                        ledgerData = ledgerResult.Data,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
                 return Ok(new
                 {
-                    success = ledgerResult.Success,
+                    success = true,
                     ledgerEntry = ledgerEntryId,
                     ledgerEntryId,
                     status = "synced",

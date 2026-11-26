@@ -547,7 +547,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
         except Exception as e:
             logger.warning(f"Azure Key Vault authentication failed: {e}")
             # Fallback: Generate with default secret
-            default_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            default_secret = os.environ["KORENET_JWT_SECRET"]
             self.hmac_key_bytes = default_secret.encode("utf-8")
             self.jwt_token = self._generate_superadmin_jwt(default_secret)
             logger.info("Using fallback credentials")

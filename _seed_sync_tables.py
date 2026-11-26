@@ -20,11 +20,17 @@ if not _PG_PASSWORD:
         "KORENET_PG_PASSWORD env var is required — no hardcoded password "
         "fallback permitted (W24)."
     )
+_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not _PG_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
 
 conn = psycopg2.connect(
     host=os.environ.get("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com"),
     database=os.environ.get("KORENET_PG_DATABASE", "korenet_fabric"),
-    user=os.environ.get("KORENET_PG_USER", "bryanadmin"),
+    user=_PG_USER,
     password=_PG_PASSWORD,
     sslmode="require",
 )

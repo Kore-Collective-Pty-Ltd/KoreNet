@@ -159,7 +159,7 @@ class UniversalSettlementOrchestrator:
             "aud": "korenet-api"
         }
         
-        secret_key = os.getenv("JWT_SECRET_KEY", "KORE_PRODUCTION_SECRET_2025")
+        secret_key = os.environ["JWT_SECRET_KEY"]
         token = pyjwt.encode(payload, secret_key, algorithm="HS256")
         return token
 
