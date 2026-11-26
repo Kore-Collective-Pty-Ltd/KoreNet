@@ -134,7 +134,18 @@ jobs:
         run: |
           set -euo pipefail
           deployment=omegaomega-korenet-portal
-          kubectl -n korenet rollout status "deployment/$deployment" --timeout=120s
+          if ! kubectl -n korenet rollout status "deployment/$deployment" --timeout=120s; then
+            kubectl -n korenet get "deployment/$deployment" -o json |
+              jq '.status.conditions' || true
+            selector=$(
+              kubectl -n korenet get "deployment/$deployment" -o json |
+                jq -er '.spec.selector.matchLabels | to_entries | map("\(.key)=\(.value)") | join(",") | select(length > 0)'
+            ) || selector=''
+            if [[ -n "$selector" ]]; then
+              kubectl -n korenet get replicasets,pods -o wide -l "$selector" || true
+            fi
+            exit 1
+          fi
 
           expected_image="korenetsacr.azurecr.io/omegaomega-korenet-portal:$GITHUB_SHA"
           actual_image=$(kubectl -n korenet get "deployment/$deployment" \
