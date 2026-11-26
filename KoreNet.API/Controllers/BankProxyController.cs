@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using KoreNet.API.Data;
+using Fabric.Data.Data;
 using KoreNet.API.Messaging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -106,9 +106,9 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                // Persist overdraft to bic_directory via PostgreSQL
+                // Persist overdraft to bic_directory via the shared Fabric store (SQL Server)
                 using var scope = _scopeFactory.CreateScope();
-                var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
                 var bicEntry = await dbContext.BicDirectory
                     .FirstOrDefaultAsync(b => b.SwiftBic == swiftCode.ToUpperInvariant(), ct);

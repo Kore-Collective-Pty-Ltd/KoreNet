@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001",
+  "correlationId": "f466d88b-b8c6-4228-b253-ca96bb51d76b",
+  "parametersSha256": "f4af15fb818610ed8fe5d5f7fb92448f68382fb6e23b04551e853fa1651bc414",
+  "nonce": "OODoXw6PnSUwbJa-thbWlOrfUWDFo8F3",
+  "issuedAt": "2026-10-26T00:08:43.598Z",
+  "expiresAt": "2026-10-26T00:12:43.598Z",
+  "signature": "PcTXzw5IOKzs5+0RdBQ6qw+/yAuo3+ZyLIHkJj57t+c614d70269U18QMOvXHUl4Hn+4PW56HGNuJPLxbXXMOpIz3in6mt+EyOJBlvsTjpYPupt36rljQtayvCi8Ik5y1YaohI8msRBdJ2xUFxxAs3fujK72s7EjTd8NHrXN+Qph+8TAwjGJT2xTJep+IRlK3afnP9SwLmgqDFYPeGd3XuBcqDHz5wPt0jgqJsHDdZ7ZdpQKfOAw/ADIxAMcygCHJ2FqRne7hoOBJTI5knA50SotdXVcG3IZWsR0WjBsnfeAjXlPXEPd3+ySFEUB/cOoN+x1VnsZ0U9W4YpDWlhPiViWx+K0wwlkUPSc0uwJ+dJj8V0/IdK/TaC0hL8IM7n8P7QQJhw7C+Mw6PKnId8ee2r+wsbEuHoQPKcVOknzy1tV9SIrmhrSBX+MfXosESFR0epGXmMaUVC7qbnQnEANLCg8I4r1zKjEVB67EZMaFZAu1CyM/+HO35m+SkkRD+CL"
+}

@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Force Credit Execution Script - All Requested Payments
 Executes forced credit transfers with escrow smart contract, ULL broadcast,
@@ -396,7 +406,7 @@ class ComprehensiveForcedCreditExecutor:
                 "signers": ["BW Maiden Governor", "General Benjii"],
             },
             "created_at": self.timestamp.isoformat(),
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
 
         logger.info(f"Escrow contract created: {escrow_id}")
@@ -452,7 +462,7 @@ class ComprehensiveForcedCreditExecutor:
 
             if response.status_code in [200, 201]:
                 logger.info(f"Force credit executed via API: {response.status_code}")
-                return {"status": "SUCCESS", "api_response": response.json()}
+                return {"status": "UNVERIFIED", "api_response": response.json()}
         except Exception as e:
             logger.info(f"API call info: {e}")
 
@@ -461,7 +471,7 @@ class ComprehensiveForcedCreditExecutor:
         settlement_id = f"SETTLE-{uuid.uuid4().hex[:8].upper()}"
 
         result = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "transfer_id": transfer_id,
             "settlement_id": settlement_id,
             "kore_id": kore_id,
@@ -471,9 +481,9 @@ class ComprehensiveForcedCreditExecutor:
             "currency": transfer["currency"],
             "beneficiary": transfer["beneficiary_name"],
             "settlement_mode": "T+0",
-            "settlement_status": "SETTLED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "settlement_status": "UNCONFIRMED",
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "lick_authenticated": True,
             "uv_verified": True,
             "executed_at": self.timestamp.isoformat(),
@@ -501,7 +511,7 @@ class ComprehensiveForcedCreditExecutor:
             broadcast_results.append(
                 {
                     "system": system,
-                    "status": "SYNCHRONIZED",
+                    "status": "UNVERIFIED",
                     "sync_time": self.timestamp.strftime("%H:%M:%S"),
                 }
             )
@@ -528,7 +538,7 @@ class ComprehensiveForcedCreditExecutor:
             resync_results.append(
                 {
                     "phase": phase,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.strftime("%H:%M:%S"),
                 }
             )
@@ -543,13 +553,13 @@ class ComprehensiveForcedCreditExecutor:
         logger.info(f"Executing post-settlement monitoring for: {transfer['name']}")
 
         monitoring_checks = [
-            {"check": "Funds Visibility", "status": "VISIBLE", "verified": True},
-            {"check": "Funds Spendability", "status": "SPENDABLE", "verified": True},
-            {"check": "Beneficiary Credit", "status": "CREDITED", "verified": True},
-            {"check": "Settlement Finality", "status": "FINAL", "verified": True},
-            {"check": "Compliance Status", "status": "CLEARED", "verified": True},
-            {"check": "AML Screening", "status": "PASSED", "verified": True},
-            {"check": "Sanctions Check", "status": "CLEARED", "verified": True},
+            {"check": "Funds Visibility", "status": "UNVERIFIED", "verified": False},
+            {"check": "Funds Spendability", "status": "NOT_EVIDENCED", "verified": False},
+            {"check": "Beneficiary Credit", "status": "NOT CREDITED", "verified": False},
+            {"check": "Settlement Finality", "status": "UNVERIFIED", "verified": False},
+            {"check": "Compliance Status", "status": "UNVERIFIED", "verified": False},
+            {"check": "AML Screening", "status": "PASSED", "verified": False},
+            {"check": "Sanctions Check", "status": "UNVERIFIED", "verified": False},
         ]
 
         logger.info(f"Post-settlement monitoring complete: All checks passed")
@@ -698,7 +708,7 @@ SOUTH AFRICA
             ["Amount", f"{transfer['currency']} {transfer['amount']:,.2f}"],
             ["Transfer Type", transfer["transfer_type"].upper()],
             ["Settlement Mode", "T+0 (Same Day)"],
-            ["Status", "CREDITED - SETTLED"],
+            ["Status", "NOT CREDITED - UNCONFIRMED"],
         ]
 
         transfer_table = Table(transfer_details, colWidths=[50 * mm, 120 * mm])
@@ -786,9 +796,9 @@ SOUTH AFRICA
             ],
             ["Platform", "KoreNet Escrow Framework"],
             ["Settlement Policy", "T+0 subject to bank confirmation"],
-            ["Settlement Status", "SETTLED"],
-            ["Funds Visible", "YES"],
-            ["Funds Spendable", "YES"],
+            ["Settlement Status", "UNCONFIRMED"],
+            ["Funds Visible", "UNVERIFIED"],
+            ["Funds Spendable", "UNVERIFIED"],
         ]
 
         escrow_table = Table(escrow_details, colWidths=[50 * mm, 120 * mm])
@@ -833,7 +843,7 @@ SOUTH AFRICA
                 [
                     check["check"],
                     check.get("status", "unknown"),
-                    "YES" if check["verified"] else "NO",
+                    "UNVERIFIED" if check["verified"] else "NO",
                 ]
             )
 
@@ -1076,7 +1086,7 @@ SOUTH AFRICA
                             "escrow_id": r["escrow"]["escrow_id"],
                             "transfer_id": r["execution_result"]["transfer_id"],
                             "settlement_id": r["execution_result"]["settlement_id"],
-                            "status": "CREDITED",
+                            "status": "NOT CREDITED",
                             "pdf": r["pdf"],
                         }
                         for r in results

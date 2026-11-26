@@ -818,7 +818,10 @@ namespace OmniView.Module.Services
                 QueriedAt = DateTime.UtcNow,
                 PeriodStart = DateTime.UtcNow.Subtract(GodMode48Window),
                 PeriodEnd = DateTime.UtcNow,
-                CurrentState = "SPENDABLE",
+                // W23-NONPY truthNote: balances and state history below are
+                // hardcoded placeholders for any vaultId — no APO evidence
+                // exists, so the state is UNCONFIRMED, not SPENDABLE.
+                CurrentState = "UNCONFIRMED",
                 AvailableBalance = 10000000,
                 PendingBalance = 500000,
                 OutstandingBalance = 100000,
@@ -842,12 +845,14 @@ namespace OmniView.Module.Services
                     TransitionedAt = DateTime.UtcNow.AddHours(-12),
                     Reason = "Compliance cleared"
                 },
+                // W23-NONPY truthNote: placeholder history — no settlement
+                // evidence exists, so the terminal state is UNCONFIRMED.
                 new GodMode48ApoStateTransition
                 {
                     FromState = "AVAILABLE",
-                    ToState = "SPENDABLE",
+                    ToState = "UNCONFIRMED",
                     TransitionedAt = DateTime.UtcNow.AddHours(-1),
-                    Reason = "Settlement confirmed"
+                    Reason = "No settlement evidence — placeholder"
                 }
             };
 
@@ -1201,19 +1206,26 @@ namespace OmniView.Module.Services
                     BeneficiaryBank = $"Bank {i}",
                     BeneficiarySwift = $"BANK{i:D4}XX",
                     ValueDate = DateTime.UtcNow.AddHours(-i),
-                    SettlementStatus = "SETTLED",
-                    VisibilityStatus = "VISIBLE",
-                    ApoState = "SPENDABLE",
-                    ComplianceStatus = "CLEARED",
+                    // W23-NONPY truthNote: synthetic demo rows — no real payment
+                    // store is integrated. Claim fields are SIMULATED/false so
+                    // they can never present as settled/spendable evidence.
+                    SettlementStatus = "SIMULATED",
+                    VisibilityStatus = "SIMULATED",
+                    ApoState = "SIMULATED",
+                    ComplianceStatus = "SIMULATED",
                     CustomerVisible = true,
-                    BeneficiaryPosted = true,
+                    BeneficiaryPosted = false,
                     Timestamp = DateTime.UtcNow.AddHours(-i),
-                    GlobalReleaseState = "RELEASED",
-                    ReleaseAuthMechanism = "LICK_SOVEREIGN",
-                    LickSignature = ComputeHash($"LICK_{i}"),
-                    UvBroadcastStatus = "BROADCAST_COMPLETE",
+                    GlobalReleaseState = "SIMULATED",
+                    ReleaseAuthMechanism = "SIMULATED",
+                    LickSignature = "SIMULATED",
+                    UvBroadcastStatus = "SIMULATED",
                     ReleaseCode = GenerateKoreId("RELCODE"),
-                    MultiSigValidated = true
+                    MultiSigValidated = false,
+                    Metadata = new GodMode48TransactionMetadata
+                    {
+                        AdditionalData = new Dictionary<string, object> { ["simulated"] = true }
+                    }
                 });
             }
 

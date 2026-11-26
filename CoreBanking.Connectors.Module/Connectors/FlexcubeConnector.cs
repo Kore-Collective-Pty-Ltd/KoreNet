@@ -222,7 +222,10 @@ public class FlexcubeConnector : CoreBankingConnectorBase
             remittanceInfo = request.RemittanceInfo,
             bookingInstructionId = request.BookingInstructionId,
             uetr = request.Uetr,
-            authorizedBy = request.AuthorizedBy
+            authorizedBy = request.AuthorizedBy,
+            paymentId = request.PaymentId,
+            instructionHash = request.InstructionHash,
+            executionId = request.ExecutionId
         });
 
         var content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");

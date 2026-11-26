@@ -1,5 +1,5 @@
 runbookId: RB-DOCS-SHAREPOINT-MIGRATION-001
-version: "1.0.0"
+version: "1.1.0"
 status: PROPOSED_NOT_REGISTERED
 title: Generated Documents to SharePoint Migration
 risk: HIGH
@@ -13,7 +13,9 @@ contract:
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   failClosed: true
 
 scope:

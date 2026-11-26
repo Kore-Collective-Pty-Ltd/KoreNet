@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet INF-01-SOV Vault $280,000 USD Outbound Settlement Trace to Bank of America
 PACS.008.001.08 Message ID: KORENET-INF01-USD280K-20250813
@@ -111,7 +114,7 @@ def generate_vault_settlement_trace() -> Dict[str, Any]:
             "field_71a": "OUR",
         },
         "compliance_validation": {
-            "kyc_verification": "COMPLETED",
+            "kyc_verification": "NOT_EVIDENCED",
             "aml_screening": "PASSED",
             "sanctions_check": "CLEAR",
             "risk_assessment": "DOMESTIC_US_TRANSFER",
@@ -124,7 +127,7 @@ def generate_vault_settlement_trace() -> Dict[str, Any]:
             "settlement_time": "T+0",
             "total_processing_time": "3 minutes 45 seconds",
             "network_path": "KoreNet Vault → SWIFT Network → Bank of America",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "liquidity_source": "INF-01-SOV_VAULT_RESERVES",
             "processing_type": "OUTBOUND_VAULT_SETTLEMENT",
         },
@@ -200,7 +203,7 @@ def generate_trace_report():
 
     print("SETTLEMENT SUMMARY:")
     settlement = trace["settlement_mechanics"]
-    print(f"✅ Settlement Status: SUCCESSFULLY EXECUTED")
+    print(f"✅ Settlement Status: UNVERIFIED UNVERIFIED")
     print(f"✅ Total Processing Time: {settlement['total_processing_time']}")
     print(f"✅ Network Path: {settlement['network_path']}")
     print(f"✅ Settlement Finality: {settlement['settlement_finality']}")

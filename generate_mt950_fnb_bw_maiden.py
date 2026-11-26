@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MT950 Statement Generator for FNB BW Maiden Account
 Account: 631431... (starting digits)
@@ -167,7 +170,7 @@ def generate_lick_signatures():
             "signature": hashlib.sha512(sig_data.encode()).hexdigest()[:128],
             "timestamp": datetime.now().isoformat(),
             "key_id": f"KV-{variant.split('_')[1]}-{uuid.uuid4().hex[:8].upper()}",
-            "status": "VERIFIED"
+            "status": "UNVERIFIED"
         }
     
     return signatures
@@ -375,7 +378,7 @@ def create_pdf_statement(output_path):
             f"{data['value']:,.2f}",
             data["currency"],
             data["source"],
-            "YES" if data["verified"] else "NO"
+            "UNVERIFIED" if data["verified"] else "NO"
         ])
     
     uv_table = Table(uv_table_data, colWidths=[45*mm, 35*mm, 20*mm, 45*mm, 20*mm])

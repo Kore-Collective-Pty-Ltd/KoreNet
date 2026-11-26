@@ -1,5 +1,5 @@
 runbookId: RB-PAIRING-COMPLETION-KORE-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Barclays + Modhumoti Corridor Pairing Completion
 risk: HIGH
@@ -23,7 +23,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   createOnly: false
 parameterisation:
   signedOverApprovalEnvelope: true

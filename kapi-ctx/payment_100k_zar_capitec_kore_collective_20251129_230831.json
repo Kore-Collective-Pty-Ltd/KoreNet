@@ -1,0 +1,126 @@
+{
+  "transactionType": "VAULT_TO_BANK_TRANSFER",
+  "transactionId": "fc68d1f3-48c4-4906-9cc8-9e36ecc82512",
+  "uetr": "fc68d1f3-48c4-4906-9cc8-9e36ecc82512",
+  "pid": "PID-20251129230831-B290A266",
+  "koreId": "KORE-20251129-9E73BE7C",
+  "source": {
+    "type": "VAULT",
+    "vaultId": "1560706447",
+    "vaultName": "Vault T+0 ZAR",
+    "settlementType": "T+0"
+  },
+  "destination": {
+    "type": "BANK_ACCOUNT",
+    "accountId": "1053597150",
+    "accountName": "Kore Collective (Pty) Ltd",
+    "bankName": "Capitec Business",
+    "bankSwift": "CABLZAJJ",
+    "country": "ZA"
+  },
+  "amount": 100000.0,
+  "currency": "ZAR",
+  "settlementType": "T+0",
+  "apoState": "SPENDABLE",
+  "visibilityStatus": "FINAL_VISIBILITY_COMPLETE",
+  "complianceStatus": {
+    "status": "FINAL_VISIBILITY_CERTIFIED",
+    "baselIIICompliant": true,
+    "fatfCompliant": true,
+    "ofacCleared": true,
+    "kycVerified": true,
+    "amlCleared": true,
+    "riskAssessment": "domestic"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Governor",
+      "signed": true
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO",
+      "signed": true
+    },
+    {
+      "name": "General Benjii",
+      "role": "General",
+      "signed": true
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notary",
+      "signed": true
+    }
+  ],
+  "timestamps": {
+    "initiated": "2025-11-29T23:08:31.783400Z",
+    "executed": "2025-11-29T23:08:31.783400Z",
+    "settled": "2025-11-29T23:08:31.783400Z"
+  },
+  "auditTrail": [
+    {
+      "timestamp": "2025-11-29T23:08:31.783400Z",
+      "operation": "PAYMENT_INITIATED",
+      "actor": "BW_MAIDEN_GOVERNOR"
+    },
+    {
+      "timestamp": "2025-11-29T23:08:31.783400Z",
+      "operation": "APO_STATE_VERIFIED",
+      "actor": "SYSTEM",
+      "details": "SPENDABLE"
+    },
+    {
+      "timestamp": "2025-11-29T23:08:31.783400Z",
+      "operation": "TRANSFER_EXECUTED",
+      "actor": "KORENET_API"
+    },
+    {
+      "timestamp": "2025-11-29T23:08:31.783400Z",
+      "operation": "T0_SETTLEMENT_COMPLETE",
+      "actor": "CAPITEC_BUSINESS"
+    }
+  ],
+  "omegaUltra": {
+    "tier": "Omega Ultra",
+    "mode": "Military Sovereign",
+    "version": "7.7.7",
+    "status": "GLOBALLY_ACTIVATED"
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.227257+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.585120+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.092512+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.585120+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.585120+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.585120+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.585120+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

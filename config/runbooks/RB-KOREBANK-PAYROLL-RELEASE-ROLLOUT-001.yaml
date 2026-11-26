@@ -1,5 +1,5 @@
 runbookId: RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001
-version: "1.1.0"
+version: "1.2.0"
 status: ACTIVE
 title: KoreBank UMA KMA KoreChain Payroll Surface Rollout
 risk: HIGH
@@ -12,7 +12,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
 
 requiredParameters:

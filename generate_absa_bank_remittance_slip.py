@@ -38,7 +38,9 @@ def generate_absa_remittance_slip():
         "amount": 950000000.00,
         "currency": "ZAR",
         "value_date": "2025-12-15",
-        "status": "SETTLED"
+        # W12: no bank settlement evidence is held by this generator —
+        # the escrow record's status is UNCONFIRMED, not SETTLED.
+        "status": "UNCONFIRMED"
     }
     
     # Generate references
@@ -111,7 +113,9 @@ def generate_absa_remittance_slip():
         ["Slip Number", slip_number],
         ["Bank Reference", bank_ref],
         ["Payment Type", "Domestic EFT"],
-        ["Status", "Successful"],
+        # W12: this slip evidences a dispatch record only — settlement is
+        # UNCONFIRMED without bank-side credit evidence.
+        ["Status", "UNCONFIRMED - NO BANK EVIDENCE"],
     ]
     
     summary_table = Table(summary_data, colWidths=[2*inch, 4.2*inch])
@@ -240,7 +244,7 @@ def generate_absa_remittance_slip():
         fontName="Helvetica-Bold",
         spaceAfter=5
     )
-    story.append(Paragraph("PAYMENT SUCCESSFUL", status_style))
+    story.append(Paragraph("PAYMENT STATUS UNCONFIRMED", status_style))
     
     confirm_style = ParagraphStyle(
         "Confirm",
@@ -300,7 +304,8 @@ def generate_absa_remittance_slip():
             "currency": escrow_data["currency"],
             "value_date": escrow_data["value_date"],
             "payment_type": "DOMESTIC_EFT",
-            "status": "SUCCESSFUL"
+            # W12: settlement not evidenced — was fabricated "SUCCESSFUL".
+            "status": "UNCONFIRMED"
         },
         "remitter": {
             "account_name": "ABSA Treasury Operations",
@@ -331,7 +336,7 @@ def generate_absa_remittance_slip():
     print(f"Slip Number: {slip_number}")
     print(f"Bank Reference: {bank_ref}")
     print(f"Amount: ZAR {escrow_data['amount']:,.2f}")
-    print(f"Status: SUCCESSFUL")
+    print(f"Status: UNCONFIRMED (no bank settlement evidence)")
     print("=" * 60)
     
     return pdf_filename, json_filename, metadata

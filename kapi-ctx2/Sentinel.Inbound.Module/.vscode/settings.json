@@ -1,0 +1,8 @@
+{
+  "azureLogicAppsStandard.deploySubpath": "bin/Release/net10.0/publish",
+  "azureLogicAppsStandard.preDeployTask": "publish",
+  "azureLogicAppsStandard.projectLanguage": "C#",
+  "azureLogicAppsStandard.projectRuntime": "~4",
+  "debug.internalConsoleOptions": "neverOpen",
+  "azureFunctions.suppressProject": true
+}

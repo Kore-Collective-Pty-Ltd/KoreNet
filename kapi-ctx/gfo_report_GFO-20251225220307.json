@@ -1,0 +1,156 @@
+{
+  "session_id": "GFO-20251225220307",
+  "mode": "LIVE",
+  "timestamp": "2025-12-25T22:03:18.751989+00:00",
+  "lick_operations": [
+    {
+      "op": 1,
+      "name": "FORCED_INIT",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661151+00:00"
+    },
+    {
+      "op": 2,
+      "name": "FORCED_VAULT_SYNC",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661174+00:00"
+    },
+    {
+      "op": 3,
+      "name": "FORCED_LEDGER_SYNC",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661193+00:00"
+    },
+    {
+      "op": 4,
+      "name": "FORCED_SERVICEBUS_BIND",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661210+00:00"
+    },
+    {
+      "op": 5,
+      "name": "FORCED_REDIS_MIGRATE",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661227+00:00"
+    },
+    {
+      "op": 6,
+      "name": "FORCED_SETTLEMENT_SYNC",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661244+00:00"
+    },
+    {
+      "op": 7,
+      "name": "FORCED_TREASURY_SYNC",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661265+00:00"
+    },
+    {
+      "op": 8,
+      "name": "FORCED_ESCROW_VERIFY",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661282+00:00"
+    },
+    {
+      "op": 9,
+      "name": "FORCED_COMPLIANCE_CHECK",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661299+00:00"
+    },
+    {
+      "op": 10,
+      "name": "FORCED_KORECHAIN_ANCHOR",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661316+00:00"
+    },
+    {
+      "op": 11,
+      "name": "FORCED_ULL_BROADCAST",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661335+00:00"
+    },
+    {
+      "op": 12,
+      "name": "FORCED_CLSL_LOCK",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661352+00:00"
+    },
+    {
+      "op": 13,
+      "name": "FORCED_LCR_COMMIT",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661368+00:00"
+    },
+    {
+      "op": 14,
+      "name": "FORCED_INDEX_RESET",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661384+00:00"
+    },
+    {
+      "op": 15,
+      "name": "FORCED_NODE_RECALIBRATE",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661401+00:00"
+    },
+    {
+      "op": 16,
+      "name": "FORCED_FINALIZE",
+      "status": "COMPLETED",
+      "timestamp": "2025-12-25T22:03:07.661417+00:00"
+    }
+  ],
+  "namespace_updates": {
+    "default": "UPDATED",
+    "korenet": "UPDATED",
+    "korenet-prod": "UPDATED",
+    "escrow-prod": "UPDATED",
+    "kip-korechain": "UPDATED",
+    "kip-lick": "UPDATED",
+    "kip-sentinel": "UPDATED",
+    "kip-ull": "UPDATED",
+    "kip-vaults": "UPDATED",
+    "kore-orchestration": "UPDATED",
+    "kore-security": "UPDATED",
+    "koreid": "UPDATED",
+    "global-mesh": "UPDATED",
+    "infinity-mesh": "UPDATED"
+  },
+  "azure_services": {
+    "postgresql": "korenetprog.postgres.database.azure.com",
+    "redis": "korenet-redis.redis.cache.windows.net:6380",
+    "servicebus": "korenet-servicebus.servicebus.windows.net"
+  },
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.738232+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.981372+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

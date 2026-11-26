@@ -3,7 +3,7 @@ name: Chain Index Agent
 description: Read-only blockchain indexing, finality, gas, and settlement provenance agent for KoreNet.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'blockchainmonitor-mcp/*', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreoracle-mcp/*', 'ledger-mcp/*', 'memory-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'verification-mcp/*']
+tools: ['agent', 'blockchainmonitor-mcp/*', 'bob-mcp/*', 'browser', 'edit', 'eventbus-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'execute', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreoracle-mcp/*', 'ledger-mcp/*', 'memory-mcp/*', 'read', 'runbook-mcp/*', 'search', 'sequential-thinking/*', 'settlement-mcp/*', 'todo', 'verification-mcp/*', 'vscode', 'web']
 ---
 <!-- korenet:governance:v777 -->
 

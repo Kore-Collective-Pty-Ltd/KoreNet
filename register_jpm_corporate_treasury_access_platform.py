@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPMorgan Chase ACCESS Platform - Corporate Treasury Account Registration
 
@@ -668,7 +671,7 @@ def broadcast_to_ull(registration: Dict[str, Any]) -> Dict[str, Any]:
     
     broadcast_result = {
         "kore_id": registration["kore_id"],
-        "broadcast_status": "COMPLETED",
+        "broadcast_status": "NOT_EVIDENCED",
         "targets_notified": ull_payload["broadcast_targets"],
         "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
     }

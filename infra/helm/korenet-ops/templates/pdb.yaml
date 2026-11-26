@@ -1,0 +1,42 @@
+{{- /* HELM-SCALE: PodDisruptionBudgets — approved floor 2, minAvailable 1. */ -}}
+{{- if .Values.api.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-ops-api
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: korenet-ops-api
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: {{ .Values.api.pdbMinAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korenet-ops-api
+      app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+{{- if .Values.workers.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-ops-workers
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: korenet-ops-workers
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: {{ .Values.workers.pdbMinAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korenet-ops-workers
+      app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}

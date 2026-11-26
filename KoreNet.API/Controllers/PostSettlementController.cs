@@ -14,11 +14,14 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using KoreNet.Common.Enums;
 using global::Common.Fabric.Services;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/payments")]
+    [Authorize]
     public partial class PostSettlementController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -27,13 +30,15 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly string _lickEndpoint;
+        private readonly FabricDbContext _dbContext;
 
         public PostSettlementController(
             ILogger<PostSettlementController> logger,
             IConfiguration configuration,
             IHttpClientFactory httpClientFactory,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            FabricDbContext dbContext)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -41,6 +46,7 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
             _httpClientFactory = httpClientFactory;
             _lickEndpoint = configuration["Lick:Endpoint"] ?? "https://lick.korenet.cloud";
+            _dbContext = dbContext;
         }
         /// <summary>
         /// Ingest Bank Ack.
@@ -53,6 +59,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/bank-ack")]
+        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
         public async Task<IActionResult> IngestBankAck([FromBody] IngestBankAckRequest request, CancellationToken ct)
         {
@@ -83,6 +90,13 @@ namespace KoreNet.API.Controllers
                     stateChanged = classificationResult.StateChanged,
                     newState = classificationResult.NewState,
                     paymentFrozen = classificationResult.ShouldFreeze,
+                    persisted = false,
+                    simulated = true,
+                    // Anonymous ingest stub: the returned ackId is a simulated
+                    // receipt only — it is NOT bank-originated evidence and must
+                    // never be presented as an acknowledgement of record.
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
                     ingestedAt = now
                 });
             }
@@ -103,6 +117,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/settlement-confirmation")]
+        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
         public async Task<IActionResult> IngestSettlementConfirmation([FromBody] IngestSettlementConfirmationRequest request, CancellationToken ct)
         {
@@ -134,6 +149,12 @@ namespace KoreNet.API.Controllers
                     stateChanged = classificationResult.StateChanged,
                     newState = classificationResult.NewState,
                     paymentFrozen = classificationResult.ShouldFreeze,
+                    persisted = false,
+                    simulated = true,
+                    // Anonymous ingest stub: the returned confirmationId is a
+                    // simulated receipt only — NOT settlement evidence.
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
                     ingestedAt = now
                 });
             }
@@ -154,6 +175,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/posting-visibility")]
+        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
         public async Task<IActionResult> IngestPostingVisibility([FromBody] IngestPostingVisibilityRequest request, CancellationToken ct)
         {
@@ -181,10 +203,16 @@ namespace KoreNet.API.Controllers
                 {
                     success = true,
                     visibilityId = visibilityId.ToString(),
-                    stateChanged = true,
+                    stateChanged = false,
                     newVisibilityState = visibilityState,
                     triggerArmed = triggerArmed,
                     triggerId = triggerId?.ToString(),
+                    persisted = false,
+                    simulated = true,
+                    // Anonymous ingest stub: visibilityId/triggerId are simulated
+                    // receipts only — they arm nothing and evidence nothing.
+                    evidenceClass = "NONE_SIMULATED",
+                    authoritative = false,
                     ingestedAt = now
                 });
             }
@@ -217,26 +245,47 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Invalid KoreId format" });
                 }
 
+                // Report only persisted state — never a fabricated INITIATED
+                // skeleton for an unknown payment.
+                var transaction = await _dbContext.SettlementTransactions
+                    .Where(t => t.PaymentId == koreId)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (transaction == null)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        found = false,
+                        koreId = koreId,
+                        message = "No payment record found for the given KoreId"
+                    });
+                }
+
                 return Ok(new
                 {
                     success = true,
-                    paymentId = Guid.NewGuid().ToString(),
+                    found = true,
+                    paymentId = transaction.Id.ToString(),
                     koreId = koreId,
-                    currentState = "INITIATED",
-                    visibilityState = "UNKNOWN",
+                    currentState = transaction.Status,
+                    visibilityState = transaction.GlPosted ? "POSTED" : "PENDING",
                     isFrozen = false,
                     frozenAt = (DateTime?)null,
                     freezeReason = (string?)null,
                     rail = "SWIFT",
-                    amount = "0.00",
-                    currency = "USD",
+                    amount = transaction.Amount.ToString("F2"),
+                    currency = transaction.Currency,
                     senderInstitution = "",
-                    receiverInstitution = "",
-                    uetr = "",
+                    receiverInstitution = transaction.BankName ?? "",
+                    uetr = transaction.Uetr ?? "",
                     fedwireRef = "",
-                    lastEvidenceAt = (DateTime?)null,
+                    lastEvidenceAt = transaction.SettledAt,
                     slaDeadline = (DateTime?)null,
-                    escalationLevel = 0
+                    escalationLevel = 0,
+                    settled = transaction.SettledAt.HasValue,
+                    glPosted = transaction.GlPosted
                 });
             }
             catch (Exception ex)
@@ -295,7 +344,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{koreId}/rerun-request")]
-        [AllowAnonymous]
         public async Task<IActionResult> RequestRerun(string koreId, [FromBody] RerunRequest request, CancellationToken ct)
         {
             try
@@ -395,7 +443,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("~/api/sentinel/triggers/{triggerId}/resolve")]
-        [AllowAnonymous]
         public async Task<IActionResult> ResolveTrigger(string triggerId, [FromBody] ResolveTriggerRequest request, CancellationToken ct)
         {
             try
@@ -471,34 +518,39 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Invalid UETR format. Must be 32 or 36 characters." });
                 }
 
-                Guid? uetrGuid = null;
-                if (Guid.TryParse(uetr, out var parsed))
+                var transaction = await _dbContext.SettlementTransactions
+                    .Where(t => t.Uetr == uetr || t.Uetr == uetrNormalized)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (transaction == null)
                 {
-                    uetrGuid = parsed;
+                    return Ok(new
+                    {
+                        success = true,
+                        found = false,
+                        uetr = uetr,
+                        searchedAt = DateTime.UtcNow.ToString("O"),
+                        message = "No payment record found for the given UETR"
+                    });
                 }
 
+                // Report recorded state only — SETTLED requires bank/network
+                // evidence recorded on the transaction (SettledAt), never assumed.
+                var isSettled = transaction.SettledAt.HasValue;
                 return Ok(new
                 {
                     success = true,
                     found = true,
-                    uetr = uetr,
-                    uetrNormalized = uetrNormalized,
+                    uetr = transaction.Uetr,
                     paymentStatus = new
                     {
-                        currentState = "SETTLED",
-                        visibilityState = "VISIBLE",
+                        currentState = transaction.Status,
+                        visibilityState = transaction.GlPosted ? "POSTED" : "PENDING",
                         customerVisible = true,
-                        fundsAvailable = true,
-                        rail = "SWIFT",
-                        settlementStatus = "CONFIRMED",
-                        latestAckStatus = "ACK_RECEIVED"
-                    },
-                    receiverVisibility = new
-                    {
-                        permanentlyAvailable = true,
-                        searchableByUetr = true,
-                        visibleToReceiverBank = true,
-                        receiverCanVerify = true
+                        fundsAvailable = isSettled,
+                        settlementStatus = isSettled ? "SETTLED" : transaction.Status,
+                        settledAt = transaction.SettledAt?.ToString("O")
                     },
                     searchedAt = DateTime.UtcNow.ToString("O")
                 });
@@ -632,7 +684,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("~/api/sentinel/escalations/{escalationId}/acknowledge")]
-        [AllowAnonymous]
         public async Task<IActionResult> AcknowledgeEscalation(string escalationId, [FromBody] AcknowledgeEscalationRequest request, CancellationToken ct)
         {
             try
@@ -800,8 +851,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

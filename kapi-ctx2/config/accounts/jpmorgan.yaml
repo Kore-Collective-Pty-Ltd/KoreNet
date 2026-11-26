@@ -1,0 +1,18 @@
+# JPMorgan Chase - account profile (USD correspondent)
+bankCode: JPMORGAN
+bankName: "JPMorgan Chase Bank, N.A."
+swiftCode: "CHASUS33"
+baseCurrency: "USD"
+ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-jpmorgan-eastus
+accounts:
+  - accountId: "SOV-CHASUS33-595097828"
+    accountName: "JPMorgan Chase Treasury Corridor"
+    accountClass: "TREASURY"
+    currency: "USD"
+    corridorVaultId: "CHASUS33_CORRIDOR"
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"

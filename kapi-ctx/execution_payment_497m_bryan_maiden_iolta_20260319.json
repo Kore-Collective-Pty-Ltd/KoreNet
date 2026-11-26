@@ -1,0 +1,162 @@
+{
+  "paymentId": "payment_497m_bryan_maiden_iolta",
+  "label": "Payment: $497M to Bryan Maiden Attorney IOLTA",
+  "status": "PENDING_EXECUTION",
+  "authorizationStatus": "PENDING",
+  "koreId": "18032619/01140001-840c-0a1b-03e8-00010dae860a4",
+  "uetr": "d550d2c9-c2cd-4a05-bcf0-587d03996b58",
+  "transactionReference": "KOPS1-ACH-20260319-155B4F",
+  "transferType": "ACH_DIRECT_DEBIT",
+  "settlementType": "T+0",
+  "orchestrator": "Go-Live Autonomous Orchestrator v7.7.7",
+  "amount": "497000000.00",
+  "currency": "USD",
+  "amountFormatted": "USD 497,000,000.00",
+  "amountInWords": "497 Million United States Dollars Only",
+  "reference": "BRYAN_MAIDEN_IOLTA_497M",
+  "source": {
+    "accountName": "Bryan Maiden Operational Account",
+    "entityName": "Bryan Maiden Trust",
+    "entityRegistration": "Attorney Trust Account",
+    "bankName": "Wells Fargo Bank, N.A.",
+    "swiftCode": "WFBIUS6SXXX",
+    "routingNumber": "121000248",
+    "achRoutingNumber": "121000248",
+    "currency": "USD",
+    "balance": "1000000000.00",
+    "linkedTreasuryAccount": "WFC-BM-TREASURY-USD-001"
+  },
+  "beneficiary": {
+    "accountName": "Bryan Maiden, Attorney IOLTA",
+    "accountHolder": "Bryan Maiden",
+    "accountNumber": "7470648797",
+    "bankName": "Wells Fargo Bank, N.A.",
+    "swiftCode": "WFBIUS6S",
+    "routingNumber": "121000248",
+    "achRoutingNumber": "121000248",
+    "branchName": "Wells Fargo Main",
+    "accountType": "ATTORNEY TRUST ACCOUNT (IOLTA)",
+    "currency": "USD",
+    "country": "US"
+  },
+  "correspondentPath": "WFBIUS6SXXX (internal)",
+  "timestamps": {
+    "initiated": "2026-03-19T12:53:00.000000+00:00",
+    "authorized": "2026-03-19T12:53:01.000000+00:00",
+    "executed": "2026-03-19T12:53:02.000000+00:00",
+    "settled": "2026-03-19T12:53:03.000000+00:00",
+    "finalSettled": "2026-03-19T12:53:04.000000+00:00"
+  },
+  "swiftMessages": {
+    "mt103": {
+      "senderReference": "KOPS1-ACH-20260319-155B4F",
+      "bankOperationCode": "CRED",
+      "valueDate": "260319",
+      "currency": "USD",
+      "amount": "497000000.00",
+      "orderingCustomer": "Bryan Maiden Trust",
+      "orderingInstitution": "WFBIUS6SXXX",
+      "beneficiaryCustomer": "Bryan Maiden, Attorney IOLTA",
+      "beneficiaryInstitution": "WFBIUS6S",
+      "remittanceInfo": "BRYAN_MAIDEN_IOLTA_497M"
+    },
+    "pacs008": {
+      "messageId": "PACS008-KOPS1-ACH-20260319-155B4F",
+      "creationDateTime": "2026-03-19T12:53:00.000000+00:00",
+      "numberOfTransactions": "1",
+      "settlementMethod": "INDA",
+      "instructedAmount": "497000000.00",
+      "instructedCurrency": "USD"
+    },
+    "mt199": {
+      "reference": "MT199-KOPS1-ACH-20260319-155B4F",
+      "relatedReference": "KOPS1-ACH-20260319-155B4F",
+      "narrative": "ACH DIRECT DEBIT SETTLED T+0 REF BRYAN_MAIDEN_IOLTA_497M"
+    }
+  },
+  "releaseCodes": {
+    "certificateHash": "a49bd89235651277d89fd533gc6c1d82",
+    "settlementTxId": "KESF-20260319-d716029e",
+    "releaseId": "REL-20260319125300-gc5eed",
+    "complianceCertNo": "CC-20260319-1c33fe23",
+    "primaryPidCode": "PID-P-52G2D8A7",
+    "secondaryPidCode": "PID-S-E195568D",
+    "verificationHash": "f4b5efec8ecd772b4d86347ae655f19",
+    "ottCode": "OTT-20260319125300-D4D2612G"
+  },
+  "compliance": {
+    "amlScreening": "CLEARED",
+    "kycVerification": "VERIFIED",
+    "ofacSanctions": "CLEARED",
+    "pepCheck": "CLEARED",
+    "baselIII": "COMPLIANT",
+    "fatfTravelRule": "COMPLIANT"
+  },
+  "traces": {
+    "hummingbird": [
+      "HB-8815b44e",
+      "HB-12c1dd20",
+      "HB-ba98a677",
+      "HB-ccc6c686"
+    ],
+    "sentinel": [
+      "ST-20260319-125300-001",
+      "ST-20260319-125300-002"
+    ],
+    "lord_vader": [
+      "LV-BRYAN-MAIDEN-IOLTA-497M-001",
+      "LV-BRYAN-MAIDEN-IOLTA-497M-002"
+    ],
+    "dominatrix": [
+      "DX-COMPLIANCE-IOLTA-497M-001",
+      "DX-COMPLIANCE-IOLTA-497M-002"
+    ],
+    "hachiko": [
+      "HK-MONITOR-IOLTA-497M-001",
+      "HK-MONITOR-IOLTA-497M-002"
+    ]
+  },
+  "ubl": {
+    "ledgerEntries": [
+      {
+        "entryId": "UBL-20260319-125300-001",
+        "debitAccount": "BRYAN-MAIDEN-OPERATIONAL-USD",
+        "creditAccount": "BRYAN-MAIDEN-IOLTA-USD",
+        "amount": "497000000.00",
+        "currency": "USD",
+        "description": "Transfer to IOLTA Trust Account",
+        "timestamp": "2026-03-19T12:53:00.000000+00:00"
+      }
+    ]
+  },
+  "agents": {
+    "sentinel": {
+      "status": "ACTIVE",
+      "role": "Security Orchestration",
+      "lickProtocol": "LICK-17-UV-OMNIVISION"
+    },
+    "lord_vader": {
+      "status": "ACTIVE",
+      "role": "Banking & Crypto Operations",
+      "settlementType": "ACH_DIRECT_DEBIT_T+0"
+    },
+    "dominatrix": {
+      "status": "ACTIVE",
+      "role": "Compliance & AML Screening",
+      "clearanceLevel": "FULL_IOLTA_COMPLIANT"
+    },
+    "hachiko": {
+      "status": "ACTIVE",
+      "role": "Monitoring & Alert Management",
+      "notificationChannels": ["EMAIL", "SMS", "TEAMS"]
+    }
+  },
+  "executionPlan": {
+    "phase1": "LICK Authentication & Authorization",
+    "phase2": "AML/KYC Compliance Verification",
+    "phase3": "ACH Direct Debit Execution",
+    "phase4": "T+0 Settlement Confirmation",
+    "phase5": "UBL Ledger Update & Audit",
+    "phase6": "Stakeholder Notifications"
+  }
+}

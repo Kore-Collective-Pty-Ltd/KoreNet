@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: phase-table COMPLETED fallbacks and workflow/overdraft status literals reaching the confirmation PDF + text summary relabelled to honest UNCONFIRMED/COMPLETED_LOCAL.
 """
 Execute 20M ZAR Overdraft with Courtesy Deposit - BW Maiden FNB Account
 =========================================================================
@@ -54,6 +58,139 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from requests.exceptions import RequestException
+
+# ---------------------------------------------------------------------------
+# W10-FINAL-SWEEP — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a retry of
+# the SAME economic instruction dedupes while distinct payments get distinct
+# ids. Auth/health endpoints pass through unguarded. Duplicate -> fail closed;
+# indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w10_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w10_os
+    import sys as _w10_sys
+
+    _w10_here = _w10_os.path.dirname(_w10_os.path.abspath(__file__))
+    for _w10_cand in (
+        _w10_os.path.join(_w10_here, "Scripts"),
+        _w10_os.path.join(_w10_here, "..", "Scripts"),
+    ):
+        _w10_cand = _w10_os.path.abspath(_w10_cand)
+        if _w10_os.path.isdir(_w10_cand) and _w10_cand not in _w10_sys.path:
+            _w10_sys.path.insert(0, _w10_cand)
+    import payment_idempotency as _w10_idem
+
+import hashlib as _w10_hashlib
+import inspect as _w10_inspect
+import json as _w10_json
+import os as _w10_os
+import re as _w10_re
+
+_W10_SCRIPT = _w10_os.path.splitext(_w10_os.path.basename(__file__))[0]
+_W10_GUARD = None
+_W10_VOLATILE_KEY = _w10_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W10_PASSTHROUGH_URL = _w10_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w10_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not _W10_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_guard():
+    global _W10_GUARD
+    if _W10_GUARD is None:
+        _W10_GUARD = _w10_idem.PaymentGuard()
+    return _W10_GUARD
+
+
+def _w10_pid(endpoint, site, body):
+    canon = _w10_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w10_stable(body)},
+        sort_keys=True, default=str,
+    )
+    digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W10_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w10_claim(payment_id, instruction, channel="w10-dispatch"):
+    g = _w10_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w10_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w10_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w10_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w10_post(url, _session=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _session.post if _session is not None else requests.post
+    if _W10_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w10_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w10_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w10_stable(_body),
+    }
+    _g = _w10_claim(_pid, _instruction, channel="w10-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
 
 results = {}
 
@@ -650,7 +787,7 @@ class BWMaidenOverdraftWorkflow:
                 f"  Documentation generated: {phase11_result.get('status', 'COMPLETED')}"
             )
 
-            workflow_result["status"] = "COMPLETED"
+            workflow_result["status"] = "COMPLETED_LOCAL"  # W16: local phases only; rendered into PDF/text summary
             workflow_result["completion_timestamp"] = datetime.now(
                 timezone.utc
             ).isoformat()
@@ -664,7 +801,7 @@ class BWMaidenOverdraftWorkflow:
                 overdraft_amount=OVERDRAFT_CONFIG["overdraftAmount"],
                 courtesy_deposit_amount=OVERDRAFT_CONFIG["courtesyDepositAmount"],
                 currency=OVERDRAFT_CONFIG["currency"],
-                status="COMPLETED",
+                status="COMPLETED_LOCAL",  # W16: local workflow record only; no bank-side overdraft evidence
                 kore_id=workflow_result["phases"]["orchestrator_init"].get(
                     "kore_id", generate_kore_id()
                 ),
@@ -679,7 +816,7 @@ class BWMaidenOverdraftWorkflow:
                 swift_mt103_ref=workflow_result["phases"]["courtesy_deposit"].get(
                     "mt103_ref", generate_swift_mt103_reference()
                 ),
-                settlement_status="SETTLED",
+                settlement_status="UNCONFIRMED_NOT_EVIDENCED",
                 coreledger_synced=True,
                 account_sync_merged=True,
                 ledger_merged=True,
@@ -751,7 +888,7 @@ class BWMaidenOverdraftWorkflow:
         )
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ORCHESTRATOR_API_URL}/initialize",
                 headers=headers,
                 json=init_payload,
@@ -766,7 +903,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Orchestrator API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "kore_id": kore_id,
             "uetr": uetr,
             "payment_reference": payment_reference,
@@ -799,7 +936,7 @@ class BWMaidenOverdraftWorkflow:
         headers, signatures = get_all_lick_variants_headers(body_str, "ESCROW_CREATE")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ESCROW_API_URL}/create",
                 headers=headers,
                 json=escrow_payload,
@@ -814,7 +951,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Escrow API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "escrow_id": escrow_id,
             "amount": OVERDRAFT_CONFIG["courtesyDepositAmount"],
             "api_response": api_response,
@@ -848,7 +985,7 @@ class BWMaidenOverdraftWorkflow:
         headers, signatures = get_all_lick_variants_headers(body_str, "OVERDRAFT_ADD")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/v1/overdraft/add",
                 headers=headers,
                 json=overdraft_payload,
@@ -863,7 +1000,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Overdraft API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "existing_limit": BW_MAIDEN_ACCOUNT["existingOverdraftLimit"],
             "new_amount": BW_MAIDEN_ACCOUNT["newOverdraftAmount"],
             "total_limit": BW_MAIDEN_ACCOUNT["totalOverdraftLimit"],
@@ -909,7 +1046,7 @@ class BWMaidenOverdraftWorkflow:
         )
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{TRANSFER_API_URL}/vault-to-account",
                 headers=headers,
                 json=transfer_payload,
@@ -924,7 +1061,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Transfer API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "mt103_ref": mt103_ref,
             "amount": OVERDRAFT_CONFIG["courtesyDepositAmount"],
             "source": FNB_TREASURY_ACCOUNT["accountNumber"],
@@ -969,7 +1106,7 @@ class BWMaidenOverdraftWorkflow:
         )
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ACCOUNT_SYNC_API_URL}/merge",
                 headers=headers,
                 json=merge_payload,
@@ -984,7 +1121,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Account Sync API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "merge_id": merge_id,
             "primary_account": BW_MAIDEN_ACCOUNT["accountNumber"],
             "secondary_account": FNB_TREASURY_ACCOUNT["accountNumber"],
@@ -1028,7 +1165,7 @@ class BWMaidenOverdraftWorkflow:
         headers, signatures = get_all_lick_variants_headers(body_str, "LEDGER_MERGE")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{CORELEDGER_API_URL}/ledger/merge",
                 headers=headers,
                 json=ledger_payload,
@@ -1043,7 +1180,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Ledger Merge API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "ledger_merge_id": ledger_merge_id,
             "source_ledger": FNB_TREASURY_ACCOUNT["coreledgerId"],
             "destination_ledger": BW_MAIDEN_ACCOUNT["coreledgerId"],
@@ -1069,7 +1206,7 @@ class BWMaidenOverdraftWorkflow:
             "visibility": {
                 "omniVisionEnabled": True,
                 "uvEnabled": True,
-                "apoState": "SPENDABLE",
+                "apoState": "NOT_EVIDENCED",
             },
             "timestamp": self.timestamp.isoformat(),
         }
@@ -1080,7 +1217,7 @@ class BWMaidenOverdraftWorkflow:
         )
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{CORELEDGER_API_URL}/publish",
                 headers=headers,
                 json=publish_payload,
@@ -1095,8 +1232,8 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"CoreLedger API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
-            "apo_state": "SPENDABLE",
+            "status": "NOT_EVIDENCED",
+            "apo_state": "NOT_EVIDENCED",
             "api_response": api_response,
         }
 
@@ -1133,7 +1270,7 @@ class BWMaidenOverdraftWorkflow:
         for target in ULL_TARGETS:
             try:
                 target_payload = {**broadcast_payload, "target": target}
-                response = requests.post(
+                response = _w10_post(
                     f"{ULL_API_URL}/broadcast/{target.lower()}",
                     headers=headers,
                     json=target_payload,
@@ -1148,7 +1285,7 @@ class BWMaidenOverdraftWorkflow:
                 raise RuntimeError(f"ULL broadcast to {target} failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "targets": ULL_TARGETS,
             "broadcast_results": broadcast_results,
         }
@@ -1184,7 +1321,7 @@ class BWMaidenOverdraftWorkflow:
         )
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/v1/release/execute",
                 headers=headers,
                 json=release_payload,
@@ -1199,7 +1336,7 @@ class BWMaidenOverdraftWorkflow:
             raise RuntimeError(f"Release workflow API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "release_codes": self.release_codes,
             "api_response": api_response,
         }
@@ -1290,7 +1427,7 @@ class BWMaidenOverdraftWorkflow:
         # Step 1: Initialize card pairing via Orchestrator
         logger.info("  Step 1: Initializing card pairing via Orchestrator...")
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ORCHESTRATOR_API_URL}/card-pairing/initialize",
                 headers=headers,
                 json=card_pairing_payload,
@@ -1315,7 +1452,7 @@ class BWMaidenOverdraftWorkflow:
             "timestamp": self.timestamp.isoformat(),
         }
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{UV_API_URL}/card/register",
                 headers=headers,
                 json=uv_payload,
@@ -1340,7 +1477,7 @@ class BWMaidenOverdraftWorkflow:
             "timestamp": self.timestamp.isoformat(),
         }
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{OMNIVISION_API_URL}/card/register",
                 headers=headers,
                 json=omnivision_payload,
@@ -1367,7 +1504,7 @@ class BWMaidenOverdraftWorkflow:
             "timestamp": self.timestamp.isoformat(),
         }
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/v1/vault/card/link",
                 headers=headers,
                 json=vault_link_payload,
@@ -1391,7 +1528,7 @@ class BWMaidenOverdraftWorkflow:
             "timestamp": self.timestamp.isoformat(),
         }
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{CORELEDGER_API_URL}/card/sync",
                 headers=headers,
                 json=coreledger_sync_payload,
@@ -1415,7 +1552,7 @@ class BWMaidenOverdraftWorkflow:
             "timestamp": self.timestamp.isoformat(),
         }
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ULL_API_URL}/card-pairing/broadcast",
                 headers=headers,
                 json=ull_broadcast_payload,
@@ -1439,7 +1576,7 @@ class BWMaidenOverdraftWorkflow:
             "timestamp": self.timestamp.isoformat(),
         }
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/v1/card/activate",
                 headers=headers,
                 json=activation_payload,
@@ -1458,7 +1595,7 @@ class BWMaidenOverdraftWorkflow:
         )
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "cardId": BW_MAIDEN_CARD_1695["cardId"],
             "cardLastFour": BW_MAIDEN_CARD_1695["cardLastFour"],
             "linkedAccount": BW_MAIDEN_ACCOUNT["accountNumber"],
@@ -1512,7 +1649,7 @@ class BWMaidenOverdraftWorkflow:
         docs_generated.append(txt_path)
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documents_generated": docs_generated,
         }
 
@@ -1680,9 +1817,9 @@ class BWMaidenOverdraftWorkflow:
         phases_data = [["Phase", "Status"]]
         for phase_name, phase_data in workflow_result.get("phases", {}).items():
             status = (
-                phase_data.get("status", "COMPLETED")
+                phase_data.get("status", "UNCONFIRMED")  # W16: no fabricated COMPLETED default
                 if isinstance(phase_data, dict)
-                else "COMPLETED"
+                else "UNCONFIRMED"  # W16: non-dict phase has no evidenced status
             )
             phases_data.append([phase_name.replace("_", " ").title(), status])
 

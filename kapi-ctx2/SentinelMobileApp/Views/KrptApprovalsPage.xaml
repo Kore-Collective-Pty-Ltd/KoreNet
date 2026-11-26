@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SentinelMobileApp.Views.KrptApprovalsPage"
+             Title="KRPT Approvals">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20">
+
+            <StackLayout>
+                <Label Text="🔐 KRPT Trigger Approvals"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <Label Text="Review and approve pending KRPT triggers"
+                       FontSize="14"
+                       TextColor="Gray"
+                       HorizontalOptions="Center" />
+            </StackLayout>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <Frame Grid.Column="0" BackgroundColor="LightBlue" CornerRadius="10" Padding="15">
+                    <StackLayout>
+                        <Label Text="Pending" FontSize="12" TextColor="DarkBlue" HorizontalOptions="Center" />
+                        <Label Text="{Binding PendingCount}" FontSize="20" FontAttributes="Bold" 
+                               TextColor="DarkBlue" HorizontalOptions="Center" />
+                    </StackLayout>
+                </Frame>
+                <Frame Grid.Column="1" BackgroundColor="LightCoral" CornerRadius="10" Padding="15">
+                    <StackLayout>
+                        <Label Text="High Risk" FontSize="12" TextColor="DarkRed" HorizontalOptions="Center" />
+                        <Label Text="{Binding HighRiskCount}" FontSize="20" FontAttributes="Bold" 
+                               TextColor="DarkRed" HorizontalOptions="Center" />
+                    </StackLayout>
+                </Frame>
+                <Frame Grid.Column="2" BackgroundColor="LightGreen" CornerRadius="10" Padding="15">
+                    <StackLayout>
+                        <Label Text="Approved" FontSize="12" TextColor="DarkGreen" HorizontalOptions="Center" />
+                        <Label Text="{Binding ApprovedToday}" FontSize="20" FontAttributes="Bold" 
+                               TextColor="DarkGreen" HorizontalOptions="Center" />
+                    </StackLayout>
+                </Frame>
+            </Grid>
+
+            <Button Text="🔄 Refresh Approvals" 
+                    Command="{Binding RefreshCommand}"
+                    BackgroundColor="DodgerBlue"
+                    TextColor="White"
+                    CornerRadius="8" />
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}" 
+                               Color="DodgerBlue"
+                               HeightRequest="50" />
+
+            <Label Text="Pending Approvals" 
+                   FontSize="18" 
+                   FontAttributes="Bold"
+                   IsVisible="{Binding HasPendingApprovals}" />
+
+            <CollectionView ItemsSource="{Binding PendingApprovals}"
+                            IsVisible="{Binding HasPendingApprovals}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,5">
+                            <Frame BackgroundColor="White" 
+                                   CornerRadius="10" 
+                                   Padding="15"
+                                   HasShadow="True">
+                                <StackLayout Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Grid.Column="0" 
+                                               Text="{Binding TriggerType}" 
+                                               FontSize="16" 
+                                               FontAttributes="Bold" />
+                                        <Frame Grid.Column="1" 
+                                               BackgroundColor="{Binding RiskColor}"
+                                               CornerRadius="12"
+                                               Padding="8,4">
+                                            <Label Text="{Binding RiskLevel}" 
+                                                   FontSize="10" 
+                                                   TextColor="White"
+                                                   FontAttributes="Bold" />
+                                        </Frame>
+                                    </Grid>
+
+                                    <Label Text="{Binding ActionRequired}" 
+                                           FontSize="14" 
+                                           TextColor="Black" />
+                                    <Label Text="{Binding PayloadSummary}" 
+                                           FontSize="12" 
+                                           TextColor="Gray" />
+                                    <Label Text="{Binding Timestamp, StringFormat='Submitted: {0:MMM dd, HH:mm}'}" 
+                                           FontSize="11" 
+                                           TextColor="Gray" />
+
+                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                                        <Button Grid.Column="0" 
+                                                Text="✓ Approve" 
+                                                BackgroundColor="Green"
+                                                TextColor="White"
+                                                FontSize="12"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ApproveCommand}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Grid.Column="1" 
+                                                Text="✗ Reject" 
+                                                BackgroundColor="Red"
+                                                TextColor="White"
+                                                FontSize="12"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RejectCommand}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Grid.Column="2" 
+                                                Text="👁 Details" 
+                                                BackgroundColor="Gray"
+                                                TextColor="White"
+                                                FontSize="12"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ViewDetailsCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </StackLayout>
+                            </Frame>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <StackLayout IsVisible="{Binding HasNoPendingApprovals}" 
+                         HorizontalOptions="Center" 
+                         VerticalOptions="Center"
+                         Spacing="20">
+                <Label Text="✅" FontSize="60" HorizontalOptions="Center" />
+                <Label Text="No Pending Approvals" 
+                       FontSize="18" 
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+                <Label Text="All KRPT triggers have been processed." 
+                       FontSize="14" 
+                       TextColor="Gray"
+                       HorizontalOptions="Center" />
+            </StackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

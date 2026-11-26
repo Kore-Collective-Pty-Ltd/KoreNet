@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GLOBAL Unacknowledged Payments — ACK-or-Lose Demand Packs
 ==========================================================
@@ -282,7 +285,7 @@ def build_bank_pdf(bic, rows):
         "<b>Step 2 — Subscription schedule.</b> On receipt we issue an M1 subscription schedule "
         "against the acknowledged amount at the prevailing institutional rate, settling T+0 — the "
         "acknowledged funds are applied as consideration and the beneficiary leg is closed as "
-        "SETTLED-VIA-M1.<br/>"
+        "UNCONFIRMED-VIA-M1.<br/>"
         "<b>Step 3 — Token delivery.</b> M1 tokens are delivered to your designated custody wallet "
         "on KoreChain with the full LICK/UV provenance record and the underlying reserve evidence "
         "pack.<br/>"

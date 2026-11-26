@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "1.2.0",
+  "documentType": "banking_platform_handoff",
+  "employeeBankingHandoffId": "KOREBANK-EMPLOYEE-ONLINE-BANKING-20260919-001",
+  "platform": "korebank.korenet.cloud",
+  "implementationStatus": "CORE_VERIFIED_EXTERNALS_PENDING",
+  "employeeBanking": {
+    "implementationStatus": "NOT_VERIFIED",
+    "identityProvider": "Kore ID",
+    "activationRule": "All mandatory identity, employment, payroll, destination ownership, tax and provider onboarding checks must pass before activation.",
+    "requiredActivationChecks": [
+      "Kore ID identity verification",
+      "employment or approved workforce relationship confirmation",
+      "payroll enrollment confirmation",
+      "account ownership and destination verification",
+      "required tax and payroll records",
+      "required bank or payment-provider onboarding checks"
+    ],
+    "privacyPolicy": {
+      "payrollFundsAreEmployeeOwned": true,
+      "ordinaryPersonalSpendingEmployerAudit": false,
+      "employerTransactionVisibility": "NONE_BY_DEFAULT",
+      "employeeDataSharing": "MINIMUM_NECESSARY",
+      "payrollAccess": "Payroll amounts and payroll settlement status only; no subsequent personal spending.",
+      "treasuryAccess": "Aggregate funding and operational settlement data only; no personal spending details.",
+      "prohibitedEmployerUses": [
+        "routine monitoring of employee purchases",
+        "employee performance assessment based on personal transactions",
+        "sharing personal transaction details with managers or payroll staff",
+        "using personal spending for disciplinary, promotion or compensation decisions",
+        "retaining transaction-level data in general HR records"
+      ],
+      "retainedControls": [
+        "authentication and authorization",
+        "legally required bank, issuer, processor and payment-provider controls",
+        "fraud and account security",
+        "legally required sanctions screening",
+        "execution, settlement, reconciliation, returns, disputes and chargebacks",
+        "employee-requested support",
+        "binding legal process",
+        "documented, scoped and logged security investigations"
+      ],
+      "enforcementStatus": "NOT_VERIFIED"
+    },
+    "preSpendKyc": {
+      "requiredBeforeSpending": true,
+      "gate": "FAIL_CLOSED",
+      "implementationStatus": "IMPLEMENTED",
+      "deploymentVerification": "PENDING",
+      "providerCertification": "UNKNOWN",
+      "enforcement": {
+        "envFlag": "KOREBANK_REQUIRE_PRESPEND_KYC",
+        "deployedDefault": "disabled",
+        "decisionSources": ["KOREBANK_KYC_REGISTER", "KOREBANK_KYC_PATH"]
+      },
+      "minimumRequirement": {
+        "governmentIssuedIdentification": {
+          "required": true,
+          "minimumDocuments": 1,
+          "acceptedDocumentTypes": [
+            "passport",
+            "drivers_license",
+            "provincial_or_state_identity_card",
+            "national_identity_card",
+            "other_provider_approved_government_identification"
+          ]
+        },
+        "residentialAddress": {
+          "required": true,
+          "addressType": "home_or_primary_residential_address",
+          "verificationRequired": true
+        }
+      },
+      "states": ["PENDING", "APPROVED", "REJECTED", "EXPIRED", "REVIEW_REQUIRED"],
+      "reasonCodes": [
+        "KYC_PENDING",
+        "KYC_REJECTED",
+        "KYC_EXPIRED",
+        "KYC_REVIEW_REQUIRED",
+        "IDENTITY_DOCUMENT_MISSING",
+        "RESIDENTIAL_ADDRESS_MISSING",
+        "IDENTITY_DOCUMENT_VERIFICATION_FAILED",
+        "RESIDENTIAL_ADDRESS_VERIFICATION_FAILED"
+      ],
+      "spendingFunctionsBlockedUntilApproved": [
+        "card_usage",
+        "merchant_payment",
+        "cash_withdrawal",
+        "wallet_funding",
+        "wallet_transfer",
+        "bank_transfer",
+        "wire_transfer",
+        "SWIFT",
+        "Interac_e_Transfer",
+        "Wise",
+        "foreign_exchange",
+        "beneficiary_payment",
+        "scheduled_payment",
+        "recurring_payment",
+        "external_payment_rail_access"
+      ],
+      "nonSpendingFunctionsPermitted": [
+        "secure_sign_in",
+        "profile_completion",
+        "KYC_document_submission",
+        "KYC_status_view",
+        "support_contact",
+        "mandatory_disclosure_view"
+      ],
+      "gatedEndpoints": {
+        "transfer_submit": "bank_transfer",
+        "api_fx_convert": "foreign_exchange",
+        "api_cards_wallet_provision": "card_usage"
+      },
+      "endpoints": {
+        "decision": "/api/v1/kyc",
+        "status": "/api/v1/kyc/status"
+      },
+      "privacyControls": [
+        "identity documents are never stored by the portal",
+        "decision records carry verification results and receipt references only",
+        "privileged access to KYC records is logged",
+        "KYC records are segregated from general HR records"
+      ]
+    }
+  },
+  "verification": {
+    "status": "PARTIALLY_VERIFIED",
+    "verifiedAtUtc": "2026-09-23T09:36:46Z",
+    "release": {
+      "sourceCommit": "d282bc0897f87d062f8f0029c7915c92043675f9",
+      "imageDigest": "sha256:edee5cad6ae7459f47b42ddb85646855a0fe5b3beec1d0167874a6a3ee32ae2c",
+      "acrBuildId": "df6t3",
+      "rolloutRunId": "3b10939c-3705-4a67-aec2-d67488dd2aa4"
+    },
+    "evidenceSources": [
+      "https://korebank.korenet.cloud/health",
+      "https://korebank.korenet.cloud/health/site-capabilities",
+      "services/banking-portal/k8s.yaml",
+      "services/banking-portal/tests/test_korebank_contract.py",
+      "services/banking-portal/tests/test_korebank_views.py",
+      "services/banking-portal/tests/test_platform_handoff.py"
+    ],
+    "verifiedCapabilities": [
+      "accounts.read",
+      "transactions.read",
+      "cards.read",
+      "vaults.read",
+      "payment-rails.read",
+      "fx.read",
+      "payment-request.submit-for-review",
+      "payroll-readiness.read",
+      "pipeline-project.read",
+      "platform-handoff.read"
+    ],
+    "unresolvedExternalEvidence": [
+      "provider availability",
+      "commercial agreements",
+      "security assessment",
+      "network and card-scheme certification"
+    ]
+  },
+  "softwareChanges": {
+    "evidenceStatus": "PARTIALLY_VERIFIED",
+    "payments": {
+      "wise": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "applePay": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "googlePay": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "interac": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "venmo": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "cashApp": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "bankWire": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "types": ["domestic", "international", "SWIFT"]
+      }
+    },
+    "wallets": {
+      "multiCurrencyWallets": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "supportedFeatures": [
+          "hold_multiple_currencies",
+          "currency_conversion",
+          "cross_border_payments",
+          "real_time_balances",
+          "wallet_to_wallet_transfers"
+        ],
+        "supportedCurrencies": ["USD", "CAD", "EUR", "GBP", "ZAR", "USDT"]
+      }
+    },
+    "cards": {
+      "debitCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "physical": true,
+        "virtual": true,
+        "tokenization": true,
+        "applePay": true,
+        "googlePay": true,
+        "supportedNetworks": ["Visa", "Mastercard", "Interac"]
+      },
+      "creditCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "physical": true,
+        "virtual": true,
+        "tokenization": true,
+        "applePay": true,
+        "googlePay": true,
+        "supportedNetworks": ["Visa", "Mastercard", "American Express"]
+      },
+      "virtualCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "features": [
+          "single_use_cards",
+          "reloadable_cards",
+          "tokenized_payments",
+          "merchant_locked_cards",
+          "spending_limits"
+        ]
+      }
+    },
+    "fxExchange": {
+      "requested": true,
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "verifiedFeatures": [
+        "real_time_rates"
+      ],
+      "unverifiedRequestedFeatures": [
+        "multi_currency_conversion",
+        "cross_border_settlement",
+        "rate_lock",
+        "scheduled_conversions"
+      ]
+    },
+    "accountManagement": {
+      "requested": true,
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "verifiedFeatures": [
+        "account_overview",
+        "transaction_history",
+        "wallet_management",
+        "payment_request_review"
+      ],
+      "unverifiedRequestedFeatures": [
+        "profile_management",
+        "beneficiary_management",
+        "security_settings"
+      ]
+    },
+    "api": {
+      "implementationStatus": "PARTIALLY_VERIFIED",
+      "authentication": {
+        "required": true,
+        "methods": ["oauth2", "client_credentials", "mutual_tls"]
+      },
+      "idempotency": { "requiredForStateChangingRequests": true },
+      "verifiedEndpoints": {
+        "accounts": "/api/banking/accounts",
+        "transactions": "/api/banking/transactions",
+        "cards": "/api/banking/cards",
+        "paymentRails": "/api/payment-rails",
+        "fxRates": "/api/banking/fx/rates",
+        "transferReview": "/api/banking/transfers",
+        "platformHandoff": "/api/v1/platform-handoff"
+      },
+      "proposedEndpoints": {
+        "accounts": "/api/v1/accounts",
+        "wallets": "/api/v1/wallets",
+        "payments": "/api/v1/payments",
+        "wires": "/api/v1/wires",
+        "fx": "/api/v1/fx",
+        "cards": "/api/v1/cards",
+        "virtualCards": "/api/v1/cards/virtual",
+        "applePay": "/api/v1/payments/apple-pay",
+        "googlePay": "/api/v1/payments/google-pay",
+        "interac": "/api/v1/payments/interac",
+        "venmo": "/api/v1/payments/venmo",
+        "cashApp": "/api/v1/payments/cashapp",
+        "wise": "/api/v1/integrations/wise"
+      }
+    }
+  },
+  "agreementSupportMatrix": [
+    {
+      "id": "AGR-PAYMENT-PROVIDERS",
+      "category": "payment_provider",
+      "counterparties": ["Wise", "Apple Pay", "Google Pay", "Interac", "Venmo", "Cash App"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed commercial agreement", "production account approval", "territory and product availability confirmation", "pricing and settlement schedule"],
+      "supportRequirements": ["named provider support owner", "L2/L3 escalation contacts", "service hours and channels", "severity acknowledgement and resolution targets", "maintenance and outage notifications"],
+      "requiredReview": "vendor_and_network_certification"
+    },
+    {
+      "id": "AGR-WIRE-SWIFT",
+      "category": "banking_rail",
+      "counterparties": ["domestic wire sponsor", "international correspondent bank", "SWIFT service bureau or direct participant"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed sponsorship or participation agreement", "approved settlement accounts", "BIC and entitlement confirmation", "fee and cutoff schedule"],
+      "supportRequirements": ["operations owner", "payment investigation channel", "return and cancellation procedure", "reconciliation escalation", "business continuity contact"],
+      "requiredReview": "operations_and_support"
+    },
+    {
+      "id": "AGR-CARD-SCHEMES",
+      "category": "card_scheme",
+      "counterparties": ["Visa", "Mastercard", "American Express", "Interac"],
+      "status": "MISSING",
+      "requiredEvidence": ["issuer or program-manager agreement", "processor agreement", "scheme certification", "tokenization and wallet provisioning approval", "BIN or program identifier allocation"],
+      "supportRequirements": ["fraud and authorization escalation", "lost or compromised card support", "chargeback and dispute operations", "scheme incident channel", "processor continuity plan"],
+      "requiredReview": "vendor_and_network_certification"
+    },
+    {
+      "id": "AGR-FX-CUSTODY",
+      "category": "multi_currency_and_fx",
+      "counterparties": ["FX liquidity provider", "currency account or custody provider"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed liquidity or custody agreement", "supported currency schedule", "rate source and spread terms", "safeguarding and settlement terms"],
+      "supportRequirements": ["treasury support owner", "rate dispute process", "liquidity shortfall escalation", "settlement failure procedure", "market-hours support schedule"],
+      "requiredReview": "architecture"
+    },
+    {
+      "id": "AGR-SECURITY-OPERATIONS",
+      "category": "security_and_operations",
+      "counterparties": ["all production providers"],
+      "status": "MISSING",
+      "requiredEvidence": ["security assessment approval", "data processing and privacy terms", "penetration test acceptance", "production readiness sign-off"],
+      "supportRequirements": ["joint incident bridge", "security incident notification window", "evidence exchange and RCA process", "credential and certificate expiry notifications", "disaster recovery test schedule"],
+      "requiredReview": "information_security"
+    }
+  ],
+  "handoff": {
+    "requiredReviews": [
+      "architecture",
+      "information_security",
+      "vendor_and_network_certification",
+      "operations_and_support"
+    ],
+    "requiredChecks": {
+      "providerAvailability": "UNKNOWN",
+      "commercialAgreements": "UNKNOWN",
+      "securityAssessment": "UNKNOWN",
+      "networkCertification": "UNKNOWN",
+      "kycGoLive": "UNKNOWN",
+      "productionReadiness": "MISSING",
+      "employeePrivacy": "MISSING",
+      "activationEligibility": "MISSING",
+      "functionalAcceptance": "MISSING",
+      "operationsSupport": "MISSING",
+      "disasterRecovery": "MISSING",
+      "rollbackValidation": "MISSING"
+    },
+    "checkEvidence": {},
+    "acceptanceRule": "Every mandatory check must PASS with reviewed, release-bound, hash-verified evidence and a complete operator-approved production receipt. Configuration presence alone is not operational verification."
+  }
+}

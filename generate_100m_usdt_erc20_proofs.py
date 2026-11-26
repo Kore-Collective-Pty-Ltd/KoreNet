@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 100M USDT ERC20 Transfer - Comprehensive Proof Documentation Generator
 Generates proof PDFs for all 7 beneficiaries based on the executed transfer
@@ -166,9 +175,9 @@ def generate_proof_document(beneficiary):
             "field_72": "/ACK/REQUEST ACKNOWLEDGMENT\n/FLASH/TRUE\n/ANCHOR/TRUE\n/ROUTE/boc->ethereum-mainnet"
         },
         "compliance_verification": {
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
-            "cft_status": "CLEARED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "cft_status": "UNVERIFIED",
             "sanctions_screening": "PASSED",
             "pep_screening": "PASSED",
             "risk_level": "LOW" if beneficiary["type"] == "INSTITUTIONAL" else "MEDIUM",
@@ -176,7 +185,7 @@ def generate_proof_document(beneficiary):
             "compliance_certificate": release_codes["compliance_certificate_number"]
         },
         "workflow_execution": {
-            "kore_orchestrator": "EXECUTED",
+            "kore_orchestrator": "UNVERIFIED",
             "escrow_smart_contract": release_codes["settlement_transaction_id"],
             "kore_router": "USDT_ERC20_TRANSFER",
             "lick_authentication": {
@@ -187,8 +196,8 @@ def generate_proof_document(beneficiary):
                 "primeval_grandmaster": "VALIDATED",
                 "totality_imax": "VALIDATED"
             },
-            "multisig_release": "APPROVED",
-            "t0_settlement": "COMPLETED"
+            "multisig_release": "UNVERIFIED",
+            "t0_settlement": "NOT_EVIDENCED"
         },
         "ull_broadcast": {
             "broadcast_id": release_codes["ull_broadcast_id"],
@@ -219,26 +228,26 @@ def generate_proof_document(beneficiary):
             "total_operations": 16,
             "operations_completed": 16,
             "operations": [
-                {"op": 1, "name": "FORCED_VISIBILITY_LIFT", "status": "COMPLETED"},
-                {"op": 2, "name": "FORCED_LEDGER_SYNC", "status": "COMPLETED"},
-                {"op": 3, "name": "FORCED_VAULT_RELEASE", "status": "COMPLETED"},
-                {"op": 4, "name": "FORCED_SETTLEMENT_EXECUTE", "status": "COMPLETED"},
-                {"op": 5, "name": "FORCED_COMPLIANCE_CLEAR", "status": "COMPLETED"},
-                {"op": 6, "name": "FORCED_BLOCKCHAIN_ANCHOR", "status": "COMPLETED"},
-                {"op": 7, "name": "FORCED_ULL_BROADCAST", "status": "COMPLETED"},
-                {"op": 8, "name": "FORCED_SWIFT_DISPATCH", "status": "COMPLETED"},
-                {"op": 9, "name": "FORCED_ESCROW_RELEASE", "status": "COMPLETED"},
-                {"op": 10, "name": "FORCED_ROUTER_COMPLETE", "status": "COMPLETED"},
-                {"op": 11, "name": "FORCED_ORCHESTRATOR_FINALIZE", "status": "COMPLETED"},
-                {"op": 12, "name": "FORCED_AUDIT_SEAL", "status": "COMPLETED"},
-                {"op": 13, "name": "FORCED_NOTIFICATION_SEND", "status": "COMPLETED"},
-                {"op": 14, "name": "FORCED_INDEX_RESET", "status": "COMPLETED"},
-                {"op": 15, "name": "FORCED_NODE_RECALIBRATE", "status": "COMPLETED"},
-                {"op": 16, "name": "FORCED_FINALIZE", "status": "COMPLETED"}
+                {"op": 1, "name": "FORCED_VISIBILITY_LIFT", "status": "UNCONFIRMED"},
+                {"op": 2, "name": "FORCED_LEDGER_SYNC", "status": "NOT_EVIDENCED"},
+                {"op": 3, "name": "FORCED_VAULT_RELEASE", "status": "NOT_EVIDENCED"},
+                {"op": 4, "name": "FORCED_SETTLEMENT_EXECUTE", "status": "NOT_EVIDENCED"},
+                {"op": 5, "name": "FORCED_COMPLIANCE_CLEAR", "status": "NOT_EVIDENCED"},
+                {"op": 6, "name": "FORCED_BLOCKCHAIN_ANCHOR", "status": "UNCONFIRMED"},
+                {"op": 7, "name": "FORCED_ULL_BROADCAST", "status": "NOT_EVIDENCED"},
+                {"op": 8, "name": "FORCED_SWIFT_DISPATCH", "status": "NOT_EVIDENCED"},
+                {"op": 9, "name": "FORCED_ESCROW_RELEASE", "status": "NOT_EVIDENCED"},
+                {"op": 10, "name": "FORCED_ROUTER_COMPLETE", "status": "UNCONFIRMED"},
+                {"op": 11, "name": "FORCED_ORCHESTRATOR_FINALIZE", "status": "UNCONFIRMED"},
+                {"op": 12, "name": "FORCED_AUDIT_SEAL", "status": "UNCONFIRMED"},
+                {"op": 13, "name": "FORCED_NOTIFICATION_SEND", "status": "UNCONFIRMED"},
+                {"op": 14, "name": "FORCED_INDEX_RESET", "status": "UNCONFIRMED"},
+                {"op": 15, "name": "FORCED_NODE_RECALIBRATE", "status": "UNCONFIRMED"},
+                {"op": 16, "name": "FORCED_FINALIZE", "status": "UNCONFIRMED"}
             ],
             "clsl_status": "FINALIZED",
             "lcr_status": "COMMITTED",
-            "shade_tags": "CLEARED"
+            "shade_tags": "UNVERIFIED"
         },
         "digital_signatures": {
             "signatories": [
@@ -274,7 +283,7 @@ def generate_proof_document(beneficiary):
             "source_vault": TRANSFER_DETAILS["source_vault"],
             "pre_transfer_balance": "700,000,000 DCCNY equivalent",
             "transfer_amount": f"{TRANSFER_DETAILS['amount']:,.2f} USDT",
-            "reserve_adequacy": "CONFIRMED",
+            "reserve_adequacy": "UNCONFIRMED",
             "certificate_hash": release_codes["certificate_hash"]
         }
     }

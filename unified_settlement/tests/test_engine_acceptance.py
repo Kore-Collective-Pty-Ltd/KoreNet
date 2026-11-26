@@ -763,5 +763,101 @@ class TestLiveFireActivation(unittest.TestCase):
                             for e in engine.error_router.emitted))
 
 
+class TestProductionWiring(unittest.TestCase):
+    def test_coreledger_sync_requires_live_fire_actor(self):
+        from fastapi import HTTPException
+        from korenet_infrastructure.api.unified_settlement_router import (
+            ActorRequest, coreledger_sync)
+
+        with self.assertRaises(HTTPException) as ctx:
+            coreledger_sync(ActorRequest(actor="OPS_USER"))
+        self.assertEqual(ctx.exception.status_code, 403)
+
+    def test_coreledger_sync_uses_engine_ledger_and_persists_gate(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from korenet_infrastructure.api import unified_settlement_router as router
+
+        engine = SimpleNamespace(ledger=SimpleNamespace(record_entry=lambda e: None))
+        connector = SimpleNamespace(sync=lambda retry_blocked=False: {
+            "durable": True, "retry_blocked": retry_blocked})
+        old_connector = router._connector
+        try:
+            router._connector = None
+            with patch.object(router, "_engine_instance", return_value=engine), \
+                    patch("unified_settlement.korenet_wiring.CoreLedgerBankConnector") as factory:
+                factory.return_value = connector
+                self.assertIs(router._coreledger_connector(), connector)
+                factory.assert_called_once_with(ledger=engine.ledger, gateway=None)
+                out = router.coreledger_sync(
+                    router.ActorRequest(actor="BENJII_PRIME"), retry_blocked=True,
+                    x_kore_actor=None)
+            self.assertEqual(out, {"durable": True, "retry_blocked": True})
+        finally:
+            router._connector = old_connector
+
+    def test_dlt_hash_adoption_rejects_third_party_transaction(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from unified_settlement.korenet_wiring import KoreChainDLTGateway
+        from unified_settlement.routing import RouteCandidate
+
+        dest = "0x000000000000000000000000000000000000dEaD"
+        sender = "0x000000000000000000000000000000000000c0De"
+        attacker = "0x000000000000000000000000000000000000bAd"
+
+        class Eth:
+            chain_id = 7777
+
+            @staticmethod
+            def get_transaction_receipt(tx_hash):
+                return {"status": 1}
+
+            @staticmethod
+            def get_transaction(tx_hash):
+                return {"from": attacker, "to": dest,
+                        "value": 10 ** 18, "input": "0x"}
+
+        gateway = KoreChainDLTGateway()
+        gateway._w3 = SimpleNamespace(eth=Eth())
+        gateway._resolve_account = lambda: SimpleNamespace(
+            address=sender,
+            sign_transaction=lambda tx: self.fail("must not broadcast a duplicate"))
+        instruction = SettlementInstruction(
+            origin="DLT", payment_id="DLT-PAY-1",
+            dlt_destination_address=dest,
+            dlt_amount="1", dlt_transaction_hash="0xabc")
+        with patch.dict("os.environ", {"KORECHAIN_SETTLEMENT_TOKEN": ""}):
+            result = gateway.broadcast(
+                RouteCandidate(route_type="DLT_NATIVE"), instruction)
+
+        self.assertFalse(result["accepted"])
+        self.assertEqual(result["transaction_hash"], "0xabc")
+        self.assertIn("DLT_TX_ADOPTION_FAILED", result["error"])
+
+    def test_rail_dispatcher_rejects_synthetic_dispatch(self):
+        from korenet_infrastructure.banking_rails.base import (
+            PaymentResponse, PaymentStatus)
+        from unified_settlement.korenet_wiring import RailDispatcherBankGateway
+        from unified_settlement.routing import RouteCandidate
+
+        class Dispatcher:
+            def dispatch_payment(self, request):
+                return PaymentResponse(
+                    status=PaymentStatus.DISPATCHED,
+                    rail_reference="SYNTHETIC-RAIL-1",
+                    raw_response={"synthetic": True})
+
+        result = RailDispatcherBankGateway(dispatcher=Dispatcher()).submit(
+            RouteCandidate(route_type="SEPA", root_reference="ABNANL2AXXX"),
+            SettlementInstruction(
+                origin="ISO20022", payment_id="BANK-PAY-1",
+                expected_amount="10.00",
+                expected_currency_or_asset="EUR"))
+        self.assertFalse(result["accepted"])
+        self.assertIn("SYNTHETIC_DISPATCH_REJECTED", result["error"])
+
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -43,6 +43,8 @@ Before any live mutation:
 2. Capture the current chart-rendered `sentinel-dashboard` deployment spec.
 3. Confirm exactly which env entries are desired and which are drift.
 4. Ensure there is an operator-approved rollback path.
+   *(mandatory: recovery governance on a live mutation — role: approving
+   operator; resume automation: none.)*
 5. Treat this as a state-changing maintenance action under KoreNet operational controls.
 
 ## Precheck Commands
@@ -71,7 +73,9 @@ In practice that usually means removing only the extra env entries from the live
 
 1. Freeze a point-in-time backup of the live deployment YAML.
 2. Patch the live deployment to remove the out-of-band extra env entries from container `sentinel-dashboard`.
-3. Wait for rollout completion.
+3. Wait for rollout completion — automated: `kubectl rollout status
+   deployment/sentinel-dashboard -n korenet --timeout=180s`; timeout is a stop
+   condition, not a retry prompt.
 4. Re-run Argo application status and comparison checks.
 5. If comparison is clean, move immediately into the umbrella-host reassessment flow.
 

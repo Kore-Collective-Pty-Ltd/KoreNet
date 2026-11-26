@@ -1,0 +1,57 @@
+runbookId: RB-KOREVAULTS-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: KoreVaults MCP Immutable Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREVAULTS-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  reviewedManifestHashesRequired: true
+  rollbackOnFailure: true
+
+executionIntent:
+  runbookId: RB-KOREVAULTS-ROLLOUT-001
+  requestedAction: ROLLOUT_KOREVAULTS_MCP_IMMUTABLE_DIGEST
+  movesMoney: false
+
+requiredParameters:
+  - image
+  - certificateSha256
+  - deploymentSha256
+  - serviceSha256
+  - ingressSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+target:
+  namespace: korenet-copilot
+  deployment: mcp-korevaults
+  service: mcp-korevaults
+  certificate: deploy/k8s/mcp-korevaults/certificate.yaml
+  manifests:
+    - deploy/k8s/mcp-korevaults/deployment.yaml
+    - deploy/k8s/mcp-korevaults/service.yaml
+    - deploy/k8s/mcp-korevaults/ingress.yaml
+
+verification:
+  - serverSideDryRun
+  - certificateReady
+  - deploymentRollout
+  - readyReplicasEqualTwo
+  - serviceEndpoints
+  - ingressHost
+  - readyz
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_korevaults_rollout_001.py

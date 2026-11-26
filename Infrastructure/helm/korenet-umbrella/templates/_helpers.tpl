@@ -172,3 +172,18 @@ nginx.ingress.kubernetes.io/configuration-snippet: |
   more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors https://teams.microsoft.com";
   more_set_headers "X-Zero-Trust-Gateway: korenet-nginx-teams-embed";
 {{- end }}
+
+{{/*
+Secret value picker: prefers the live Secret's hydrated value so syncs never
+wipe out-of-band credentials; falls back to the configured value (b64-encoded)
+when the key is absent live. Args: dict "configured" <plaintext> "key" <name>
+"existing" <existingData dict>. Returns a base64 string.
+*/}}
+{{- define "korenet-umbrella.secretPick" -}}
+{{- $live := index .existing .key | default "" -}}
+{{- if $live -}}
+{{- $live -}}
+{{- else -}}
+{{- .configured | default "" | b64enc -}}
+{{- end -}}
+{{- end -}}

@@ -1,0 +1,133 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreGuard.Module.Protos";
+
+package koreguard;
+
+service KoreGuardService {
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+  rpc AnalyzeTransaction (TransactionAnalysisRequest) returns (TransactionAnalysisResponse);
+  rpc DetectAnomalies (AnomalyDetectionRequest) returns (AnomalyDetectionResponse);
+  rpc UpdateFraudModel (UpdateModelRequest) returns (UpdateModelResponse);
+  rpc GetThreatIntelligence (ThreatIntelligenceRequest) returns (ThreatIntelligenceResponse);
+  rpc AdaptToRegulatoryChanges (RegulatoryAdaptationRequest) returns (RegulatoryComplianceResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}
+
+message TransactionAnalysisRequest {
+  string transaction_kore_id = 1;
+  double amount = 2;
+  string user_kore_id = 3;
+  string timestamp = 4;
+  string country_code = 5;
+  string source_currency = 6;
+  string target_currency = 7;
+}
+
+message TransactionAnalysisResponse {
+  string transaction_kore_id = 1;
+  double fraud_score = 2;
+  string risk_level = 3;
+  bool requires_manual_review = 4;
+  string recommendation = 5;
+  repeated string detected_patterns = 6;
+  repeated string risk_factors = 7;
+}
+
+message AnomalyDetectionRequest {
+  string user_kore_id = 1;
+  repeated TransactionData recent_transactions = 2;
+  string detection_window = 3;
+}
+
+message AnomalyDetectionResponse {
+  string user_kore_id = 1;
+  double overall_risk_score = 2;
+  string recommendation = 3;
+  repeated AnomalyAlert anomalies = 4;
+}
+
+message TransactionData {
+  string transaction_id = 1;
+  double amount = 2;
+  string timestamp = 3;
+  string currency = 4;
+}
+
+message AnomalyAlert {
+  string anomaly_type = 1;
+  string description = 2;
+  double confidence = 3;
+  string severity = 4;
+  repeated string evidence = 5;
+}
+
+message UpdateModelRequest {
+  string model_type = 1;
+  repeated TrainingData training_data = 2;
+  string update_reason = 3;
+}
+
+message UpdateModelResponse {
+  bool success = 1;
+  string model_version = 2;
+  double accuracy_improvement = 3;
+  string update_message = 4;
+}
+
+message TrainingData {
+  string data_id = 1;
+  string features = 2;
+  string label = 3;
+}
+
+message ThreatIntelligenceRequest {
+  string account_kore_id = 1;
+  string ip_address = 2;
+  string country_code = 3;
+}
+
+message ThreatIntelligenceResponse {
+  double threat_score = 1;
+  string recommendation = 2;
+  repeated ThreatIndicator threats = 3;
+}
+
+message ThreatIndicator {
+  string threat_type = 1;
+  string description = 2;
+  string source = 3;
+  double confidence = 4;
+  string first_seen = 5;
+  string last_seen = 6;
+}
+
+message RegulatoryAdaptationRequest {
+  string adaptation_kore_id = 1;
+  string jurisdiction = 2;
+  string regulatory_framework = 3;
+  string change_type = 4;
+}
+
+message RegulatoryComplianceResponse {
+  string adaptation_kore_id = 1;
+  string compliance_status = 2;
+  repeated string adapted_rules = 3;
+  bool zk_proof_validation = 4;
+  string legal_arbitrage_resolution = 5;
+  SandboxValidation sandbox_test_results = 6;
+  string timestamp = 7;
+  repeated string compliance_checks = 8;
+}
+
+message SandboxValidation {
+  bool tests_passed = 1;
+  string validation_message = 2;
+}

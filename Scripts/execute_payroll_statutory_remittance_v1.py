@@ -39,6 +39,24 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
+# W6-PY-EXEC: durable per-leg remittance dedupe + outcome decisions. Each
+# statutory EFT is claimed on a stable (payment_id, instruction_hash) BEFORE
+# dispatch — a rerun never double-remits, and an ambiguous prior attempt
+# fails closed as INDETERMINATE.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_RUNBOOK_GUARD = None
+
+
+def _get_guard():
+    global _RUNBOOK_GUARD
+    if _RUNBOOK_GUARD is None:
+        _RUNBOOK_GUARD = PaymentGuard()
+    return _RUNBOOK_GUARD
+
 RUNBOOK_ID = "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1"
 CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 SPEC_PATH = "config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml"
@@ -336,13 +354,54 @@ def dispatch_eft(
     token = _jwt_token()
     if not token:
         raise RunbookGateError(f"{leg_name}: no API credential — cannot dispatch EFT")
+
+    # W6-PY-EXEC: durable claim BEFORE the bank-transfer dispatch.
+    payment_id = f"{RUNBOOK_ID}:{leg_key}:{reference}"
+    instruction = {
+        "runbook": RUNBOOK_ID, "leg": leg_name, "legKey": leg_key,
+        "authority": authority, "channel": channel, "reference": reference,
+        "amount": amount, "currency": currency,
+        "recipientCode": recipient_code, "fromVaultId": from_vault,
+    }
+    try:
+        claim = _get_guard().claim(payment_id, instruction,
+                                   channel="bank-transfer")
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        raise RunbookGateError(
+            f"{leg_name} IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+        ) from exc
+    if claim.status == "duplicate":
+        print(f"  SKIP {leg_name}: already dispatched and acknowledged — not resubmitted")
+        return {"leg": leg_name, "status": "ALREADY_DISPATCHED",
+                "dedupeSkipped": True}
+    if claim.status == "indeterminate":
+        raise RunbookGateError(
+            f"{leg_name} IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+            "attempt outcome unknown — reconcile, never auto-resubmit"
+        )
+
     result = _post_bank_transfer(payload, token, uetr)
+    _status = result.get("status_code")
+    if isinstance(_status, int) and 200 <= _status < 300:
+        _outcome = "acknowledged"
+    elif isinstance(_status, int) and 400 <= _status < 500:
+        _outcome = "rejected"
+    else:
+        _outcome = "indeterminate"
+    try:
+        _get_guard().finish(payment_id, instruction, _outcome,
+                            detail=f"HTTP {_status}")
+    except Exception:
+        pass
     if not result["ok"]:
         raise RunbookGateError(
             f"{leg_name} dispatch failed HTTP {result['status_code']}: {result['body']}"
         )
     print(f"  OK {leg_name}: submitted ref={reference} http={result['status_code']}")
-    return {"leg": leg_name, "status": "SUBMITTED", "apiResponse": result["body"]}
+    return {"leg": leg_name, "status": "SUBMITTED", "apiResponse": result["body"],
+            "canonicalEvidenceClass": None,
+            "truthNote": "bank-transfer submission is a transport/API "
+                         "attestation only — not settlement or credit evidence"}
 
 
 def run() -> int:
@@ -352,7 +411,9 @@ def run() -> int:
         .strip()
         or f"SARS-{uuid.uuid4().hex[:12].upper()}"
     )
-    dry_run = params.get("dryRun") is not False
+    # Owner directive (SCRIPTS remediation): live posture by default —
+    # parameters.dryRun===true is the only remaining dry-run path.
+    dry_run = params.get("dryRun") is True
 
     print("=" * 70)
     print(f" RUNBOOK: {RUNBOOK_ID}")
@@ -450,6 +511,18 @@ def run() -> int:
             },
         )
         print(f"  OK evidence sealed: {sealed.relative_to(REPO_ROOT)}")
+        if not dry_run:
+            record_script_decision(
+                scope=f"statutory-remittance:{correlation_id}",
+                decision="accept_for_purpose",
+                rule_id="STATUTORY_REMITTANCE_SUBMISSION",
+                evidence_ref=f"evidence:{sealed.name}",
+                next_authorised_action=(
+                    "verify statutory remittance acknowledgement before "
+                    "treating payroll liabilities as discharged"
+                ),
+                service=RUNBOOK_ID,
+            )
         print("\nDONE" if not dry_run else "\nDRY-RUN DONE — no remittance dispatched")
         return 0
 

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.PaymentPage"
+             x:DataType="viewmodel:PaymentViewModel"
+             Title="Payments">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="15" Padding="20">
+            
+            <Label Text="Create Payment" FontSize="24" FontAttributes="Bold" />
+
+            <Label Text="From Vault" />
+            <Picker ItemsSource="{Binding Vaults}" 
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedItem="{Binding SelectedVaultId}" />
+
+            <Label Text="To Address" />
+            <Entry Text="{Binding ToAddress}" Placeholder="Enter destination address" />
+
+            <Label Text="Amount" />
+            <Entry Text="{Binding Amount}" Keyboard="Numeric" Placeholder="0.00" />
+
+            <Label Text="Currency" />
+            <Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding SelectedCurrency}" />
+
+            <Label Text="Payment Type" />
+            <Picker ItemsSource="{Binding PaymentTypes}" SelectedItem="{Binding PaymentType}" />
+
+            <Button Text="Create Payment with KIP Pack" 
+                    Command="{Binding CreatePaymentCommand}" 
+                    BackgroundColor="#0066CC" 
+                    TextColor="White" 
+                    Margin="0,20,0,0" />
+
+            <Label Text="Recent Payments" FontSize="20" FontAttributes="Bold" Margin="0,30,0,0" />
+            
+            <CollectionView ItemsSource="{Binding Payments}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:Payment">
+                        <Frame Padding="15" Margin="5">
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                                <Label Grid.Row="0" Grid.Column="0" Text="{Binding Type}" FontAttributes="Bold" />
+                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding Status}" FontSize="12" />
+                                
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding KoreId}" FontSize="12" TextColor="Gray" />
+                                
+                                <Label Grid.Row="2" Grid.Column="0" Text="{Binding ToAddress}" FontSize="12" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2} {1}'}" FontAttributes="Bold" />
+                                
+                                <Button Grid.Row="3" Grid.ColumnSpan="2" Text="Download PDF" 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:PaymentViewModel}}, Path=DownloadPaymentPdfCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#00AA66" 
+                                        TextColor="White" 
+                                        Margin="0,10,0,0" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
