@@ -124,6 +124,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: JWT__SecretKey
+  - name: Entra__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__TenantId
+  - name: Entra__Audience
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__Audience
   - name: JwtValidation__Issuer
     value: korenet.cloud
   - name: JwtValidation__Audience

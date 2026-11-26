@@ -1,0 +1,17 @@
+{{- if .Values.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: usettl-control-plane
+  labels:
+    app.kubernetes.io/name: usettl-control-plane
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: usettl-control-plane
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: 8080
+      protocol: TCP
+{{- end }}

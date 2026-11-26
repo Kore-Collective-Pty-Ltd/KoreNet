@@ -121,29 +121,48 @@ jobs:
             echo "Deploying ${{ matrix.portal }} from $MANIFEST"
             kubectl apply -f "$MANIFEST" -n ${{ inputs.namespace }}
           else
-            echo "No k8s.yaml found for ${{ matrix.portal }} — skipping manifest apply"
+            echo "::error::Missing $MANIFEST"
+            exit 1
           fi
 
-      - name: Verify Deployment Rollout
+      - name: Verify Workload Rollout
         if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
         run: |
-          kubectl rollout status deployment/${{ matrix.portal }} \
+          MANIFEST="services/${{ matrix.portal }}/k8s.yaml"
+          WORKLOADS=$(kubectl get -f "$MANIFEST" -n ${{ inputs.namespace }} -o name \
+            | grep -E '^(deployment|statefulset)\.apps/${{ matrix.portal }}$' || true)
+          if [ "$(printf '%s\n' "$WORKLOADS" | grep -c .)" -ne 1 ]; then
+            echo "::error::Expected one Deployment or StatefulSet named ${{ matrix.portal }} in $MANIFEST, found: ${WORKLOADS:-none}"
+            exit 1
+          fi
+          echo "WORKLOAD=$WORKLOADS" >> "$GITHUB_ENV"
+          kubectl rollout status "$WORKLOADS" \
             --namespace ${{ inputs.namespace }} \
-            --timeout=180s || echo "Rollout status check completed (may not exist yet)"
+            --timeout=180s
 
-      - name: Apex Elite Health Check
+      - name: Readiness Endpoint Check
         if: inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal
         run: |
-          POD=$(kubectl get pods -n ${{ inputs.namespace }} \
-            -l app=${{ matrix.portal }} \
-            -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || true)
-          if [ -n "$POD" ]; then
-            kubectl exec -n ${{ inputs.namespace }} "$POD" -- \
-              curl -sf http://localhost:8080/api/apex-elite/master-dashboard || \
-              echo "WARNING: Apex Elite health check failed but pod is running"
-          else
-            echo "No pod found for ${{ matrix.portal }}"
+          PROBE='{.spec.template.spec.containers[?(@.name=="${{ matrix.portal }}")].readinessProbe.httpGet'
+          PROBE_PATH=$(kubectl get "$WORKLOAD" -n ${{ inputs.namespace }} -o jsonpath="$PROBE.path}")
+          PROBE_PORT=$(kubectl get "$WORKLOAD" -n ${{ inputs.namespace }} -o jsonpath="$PROBE.port}")
+          if [ -z "$PROBE_PATH" ] || [ -z "$PROBE_PORT" ]; then
+            echo "::error::$WORKLOAD has no httpGet readinessProbe on container ${{ matrix.portal }}"
+            exit 1
           fi
+          kubectl port-forward "$WORKLOAD" -n ${{ inputs.namespace }} "18080:$PROBE_PORT" >/tmp/port-forward.log 2>&1 &
+          PF_PID=$!
+          trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 15); do
+            if curl -sf --max-time 5 "http://127.0.0.1:18080$PROBE_PATH" >/dev/null; then
+              echo "$WORKLOAD ready at $PROBE_PATH (attempt $attempt)"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/port-forward.log
+          echo "::error::$WORKLOAD readiness endpoint $PROBE_PATH did not return success"
+          exit 1
 
       - name: Post Deployment Event to Teams
         if: success() && (inputs.portal_filter == 'all' || inputs.portal_filter == matrix.portal)
