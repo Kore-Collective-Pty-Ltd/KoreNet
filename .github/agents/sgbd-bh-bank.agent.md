@@ -3,7 +3,7 @@ name: SGBD BH Bank Agent
 description: Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) bank-account intelligence agent for KoreNet. Reports statement ingestion, common-ledger sync state, vault reconciliation and drift for the SGB beneficiary account, and watches UETR 480f3760-60a4-4e78-b2f3-66ab732fecc9 for inbound credit evidence. Never moves money and never corrects a balance.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreoracle-mcp/*', 'korevaults-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'reconciliation-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreoracle-mcp/*', 'korevaults-mcp/*', 'memory-mcp/*', 'reconciliation-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

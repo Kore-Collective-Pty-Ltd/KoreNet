@@ -8,6 +8,7 @@ using Sentinel.Core.Services;
 using SentinelWebApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Port configuration is handled by ASPNETCORE_URLS environment variable
@@ -189,20 +190,16 @@ else
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required.");
-if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase))
-    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be SQL Server format. PostgreSQL is expected - Npgsql may fail at runtime.");
+    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
+
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseNpgsql(connectionString,
-        npgsqlOptions =>
+    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
             npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
+                errorNumbersToAdd: null);
             npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
