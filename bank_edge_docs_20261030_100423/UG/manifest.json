@@ -1,0 +1,49 @@
+{
+  "country": "UG",
+  "banks": {
+    "BANK_OF_UGANDA": {
+      "bank_name": "Bank of Uganda",
+      "swift_code": "UGBAUGKA",
+      "accounts": 3,
+      "vaults": 4,
+      "documents": 15
+    },
+    "STANBIC_UGANDA": {
+      "bank_name": "Stanbic Bank Uganda Limited",
+      "swift_code": "SBICUGKX",
+      "accounts": 2,
+      "vaults": 3,
+      "documents": 11
+    },
+    "EQUITY_UGANDA": {
+      "bank_name": "Equity Bank Uganda Ltd",
+      "swift_code": "EQBLUGKA",
+      "accounts": 2,
+      "vaults": 1,
+      "documents": 7
+    },
+    "ABSA_UGANDA": {
+      "bank_name": "Absa Bank Uganda Limited",
+      "swift_code": "BARCUGKX",
+      "accounts": 2,
+      "vaults": 1,
+      "documents": 7
+    },
+    "DIAMOND_TRUST_UGANDA": {
+      "bank_name": "Diamond Trust Bank Uganda Limited",
+      "swift_code": "DTKEUGKA",
+      "accounts": 2,
+      "vaults": 1,
+      "documents": 7
+    },
+    "EXIM_UGANDA": {
+      "bank_name": "Exim Bank (Uganda) Limited",
+      "swift_code": "EXTNUGKA",
+      "accounts": 2,
+      "vaults": 1,
+      "documents": 7
+    }
+  },
+  "zip": "UG_Bank_Edge_Docs_20261030_100423.zip",
+  "total_documents": 54
+}

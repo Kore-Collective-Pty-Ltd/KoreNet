@@ -48,10 +48,10 @@ probeEndpoints:
     host: koreoracle.korenet.cloud
     path: /health
     fleetKey: koreoracle
-  mcpSql:
-    host: mcp-sql.korenet.cloud
+  mcpPostgres:
+    host: mcp-postgres.korenet.cloud
     path: /readyz
-    fleetKey: sql
+    fleetKey: postgres
   mcpRedis:
     host: mcp-redis.korenet.cloud
     path: /readyz

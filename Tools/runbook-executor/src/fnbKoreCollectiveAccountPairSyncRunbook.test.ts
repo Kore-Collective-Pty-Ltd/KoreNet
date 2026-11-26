@@ -39,13 +39,12 @@ describe('FNB Kore Collective account pair sync runbook', () => {
       path.resolve(process.cwd(), '../../Scripts/rb_fnb_kore_collective_account_pair_sync_001.py'),
       'utf8',
     );
-    expect(script).toContain('SELECT TOP (0) * FROM dbo."BankAccountPairings" WITH (TABLOCKX, HOLDLOCK)');
-    expect(script).toContain('SELECT TOP (0) * FROM dbo.linked_bank_accounts WITH (TABLOCKX, HOLDLOCK)');
-    expect(script).toContain('_sql_connect(');
-    expect(script).toContain('_sql_connstr');
-    expect(script).toContain('MERGE dbo."BankAccountPairings" WITH (HOLDLOCK)');
-    expect(script).toContain('MERGE dbo.linked_bank_accounts WITH (HOLDLOCK)');
-    expect(script).toContain("? AS vault_id, ? AS kore_id, 'TREASURY' AS role");
+    expect(script).toContain('LOCK TABLE public."BankAccountPairings", public.linked_bank_accounts');
+    expect(script).toContain('return psycopg2.connect(raw)');
+    expect(script).toContain('return psycopg2.connect(**parse_connection_string(raw))');
+    expect(script).toContain('ON CONFLICT ("Id") DO UPDATE');
+    expect(script).toContain('ON CONFLICT (id) DO UPDATE');
+    expect(script).toContain("VALUES (%s,%s,%s,'TREASURY'");
     const pairingId = script.match(/^PAIRING_ID = "([^"]+)"$/m)?.[1];
     expect(pairingId).toBe('PAIR-FNB-KC-63193789155');
     expect(pairingId?.length).toBeLessThanOrEqual(34);

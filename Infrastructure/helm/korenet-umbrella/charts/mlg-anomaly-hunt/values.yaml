@@ -261,9 +261,9 @@ env:
         name: mlg-anomaly-hunt-db-secret
         key: connectionString
 database:
-  host: korenet-sql-san-prod.database.windows.net
-  port: 1433
-  name: KoreNetProd
+  host: korenetprog.postgres.database.azure.com
+  port: 5432
+  name: mlg_anomaly_hunt
   sslMode: require
   connectionStringSecret: mlg-anomaly-hunt-db-secret
   connectionStringKey: connectionString

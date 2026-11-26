@@ -20,7 +20,7 @@ namespace KoreNet.API.Services
         private readonly IIPFSIALayerService _ipfsIaService;
 
         public KipPaymentService(
-            IConfiguration configuration, 
+            IConfiguration configuration,
             ILogger<KipPaymentService> logger,
             ISTP1LayerService stp1Service = null,
             IIPFSIALayerService ipfsIaService = null)
@@ -65,7 +65,7 @@ namespace KoreNet.API.Services
                     };
 
                     stp1Result = await _stp1Service.ProcessPaymentAsync(stp1Request);
-                    _logger.LogInformation("STP/1 Processing completed for KIP payment {PaymentId}: {Status}", 
+                    _logger.LogInformation("STP/1 Processing completed for KIP payment {PaymentId}: {Status}",
                         paymentId, stp1Result.Status);
 
                     if (!stp1Result.Success)
@@ -178,11 +178,11 @@ namespace KoreNet.API.Services
                     };
 
                     ipfsResult = await _ipfsIaService.ArchivePaymentDocumentAsync(archiveRequest);
-                    _logger.LogInformation("IPFS/IA Archive completed for KIP payment {PaymentId}: CID={IPFSCid}", 
+                    _logger.LogInformation("IPFS/IA Archive completed for KIP payment {PaymentId}: CID={IPFSCid}",
                         paymentId, ipfsResult.IPFSCid);
 
                     ipfsComplianceProof = await _ipfsIaService.GenerateComplianceProofAsync(paymentId);
-                    _logger.LogInformation("IPFS/IA Compliance proof generated for KIP payment {PaymentId}: {ProofId}", 
+                    _logger.LogInformation("IPFS/IA Compliance proof generated for KIP payment {PaymentId}: {ProofId}",
                         paymentId, ipfsComplianceProof.ProofId);
 
                     // Update payment record with IPFS/IA data
@@ -237,7 +237,7 @@ namespace KoreNet.API.Services
                 await conn.OpenAsync();
 
                 var payment = await conn.QueryFirstOrDefaultAsync<dynamic>(KoreDb.Sql(@"
-                    SELECT payment_id, status, amount, currency, beneficiary_name, 
+                    SELECT payment_id, status, amount, currency, beneficiary_name,
                            created_at, updated_at
                     FROM payments
                     WHERE payment_id = @PaymentId

@@ -84,7 +84,7 @@ test('dry run only patches server-side validation with pinned context and signed
   expect(patch[3].value.spec.serviceAccountName).toBe('fnb-agent-node');
   expect(patch[3].value.spec.containers[0].env).toEqual([
     { name: 'PRESERVED', value: 'yes' },
-    { name: 'FNB_LEDGER_REFERENCE', value: 'KoreNetProd:dbo.LedgerEntries' },
+    { name: 'FNB_LEDGER_REFERENCE', value: 'korenet_fabric:public.LedgerEntries' },
   ]);
   expect(patch[3].value.spec.containers[0].readinessProbe.exec.command).toEqual(['python', 'sync_worker.py', '--check-ready']);
 });

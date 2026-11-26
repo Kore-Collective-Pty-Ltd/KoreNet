@@ -81,6 +81,7 @@ def readyz() -> JSONResponse:
         content={
             "status": "ready" if ready else "not-ready",
             "credentialsPresent": ready,
+            "bankAccessChecked": False,
             "service": SERVICE,
         },
     )
@@ -90,18 +91,29 @@ def _handle(correlation_id: str, op: str, fn: Any) -> Dict[str, Any]:
     try:
         return {"correlationId": correlation_id, "data": fn()}
     except InvestecError as err:
-        _log(correlation_id, "HIGH", f"{op} failed", error=str(err), status=err.status)
+        _log(
+            correlation_id,
+            "HIGH",
+            f"{op} failed",
+            error=str(err),
+            status=err.status,
+            diagnostics=err.diagnostics,
+        )
         eventbus.publish_error(
             correlation_id,
             f"INVESTEC_{op.upper()}_FAILED",
             f"{op} failed: {err}",
-            context={"op": op, "status": err.status},
+            context={"op": op, "status": err.status, "diagnostics": err.diagnostics},
         )
         # 503 for auth/credential failures, 502 for upstream errors
         code = 503 if (err.status in (401, 403) or "credentials" in str(err)) else 502
         raise HTTPException(
             status_code=code,
-            detail={"error": str(err), "correlationId": correlation_id},
+            detail={
+                "error": str(err),
+                "correlationId": correlation_id,
+                "diagnostics": err.diagnostics,
+            },
         )
 
 

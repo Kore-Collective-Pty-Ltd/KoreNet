@@ -123,16 +123,10 @@ agents:
 
   - name: Orchestrator
     slug: orchestrator
-    role: >-
-      cross-agent orchestration authority with maximal autonomy and the arming
-      channel, reporting to Benjii Prime (owner directive 2026-10-01)
+    role: cross-agent orchestration coordinator (delegates to Benjii Prime authority)
     domainTopics: []
     consumes: [/api/v1/prime/orchestrate]
     delegatesTo: benjii-prime
-    reportsTo: benjii-prime
-    autonomy: maximal-within-machine-law   # fully autonomous on the non-destructive surface
-    arming: via-benjii-prime-signature     # drives arming to signature; PRIME signs every arm
-    stateChangeGate: inherited             # commit phrase + PNR preflight; arm != launch; kill-switch supreme
     status: registered
 
 # Build / deploy / worker-swarm tier: the engineering support agents that sit
@@ -144,18 +138,6 @@ agents:
 supportTier:
   supports: [frontliners, hardkore-team, korehq, the-commander, bunny]
   delegatedAuthorities: [copilot-prime, bob-the-builder, bryan-fury, emperor-satoshi, livinci-codex]
-  # Owner directive 2026-10-01: the dev / tech-support / triage tier is ARMED to
-  # auto-handle engineering + support + triage work without per-incident
-  # confirmation. Live deploys and financial/ledger/settlement/vault state
-  # changes remain gated (confirmation phrase + PNR preflight).
-  devTechSupportTriageTier:
-    armed: true
-    members: [copilot-prime, hardkore-team, bob-the-builder, bryan-fury]  # copilot-prime == KoreNet Prime
-    scope: [dev, tech-support, triage, hot-fix, diagnostics, build-fix-test]
-    reportsTo: benjii-prime
-    nonFinancialOnly: true
-    liveDeployGated: true                  # every rollout = gated runbook
-    everyActionAudited: true
   agents:
     - name: BuilderAgent
       slug: builder-agent

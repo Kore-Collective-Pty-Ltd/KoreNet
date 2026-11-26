@@ -1,0 +1,34 @@
+{
+  "country": "BZ",
+  "total_in_index": 14,
+  "generated": 5,
+  "banks": {
+    "CAYEBZBZ": {
+      "bank_name": "Caye International Bank Ltd.",
+      "swift": "CAYEBZBZ",
+      "accounts": 3
+    },
+    "CEBBBZBZ": {
+      "bank_name": "Central Bank Of Belize",
+      "swift": "CEBBBZBZ",
+      "accounts": 3
+    },
+    "PRVTBZBS": {
+      "bank_name": "Heritage International Bank And Trust Limited",
+      "swift": "PRVTBZBS",
+      "accounts": 3
+    },
+    "NBELBZBB": {
+      "bank_name": "National Bank Of Belize Limited",
+      "swift": "NBELBZBB",
+      "accounts": 3
+    },
+    "LIBABZBZ": {
+      "bank_name": "Atlantic Bank Limited",
+      "swift": "LIBABZBZ",
+      "accounts": 3
+    }
+  },
+  "zip": "BZ_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

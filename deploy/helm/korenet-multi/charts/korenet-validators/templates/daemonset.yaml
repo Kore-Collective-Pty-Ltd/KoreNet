@@ -41,6 +41,11 @@ spec:
               value: "{{ .Values.global.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
             - name: BUS__TOPICEVENTS
               value: "{{ .Values.global.env.BUS__TOPICEVENTS }}"
+            - name: DATA__POSTGRESCONNECTIONSTRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.secrets.postgresSecretName }}
+                  key: {{ .Values.global.secrets.postgresSecretKey }}
             - name: KEYVAULT__VAULTURI
               value: "{{ .Values.global.env.KEYVAULT__VAULTURI }}"
             - name: EXECUTION__ENABLED

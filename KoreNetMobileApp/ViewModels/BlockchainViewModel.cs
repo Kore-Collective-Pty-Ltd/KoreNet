@@ -82,9 +82,11 @@ public partial class BlockchainViewModel : ObservableObject
         await LoadTransactions();
     }
 
-    private static Task ShowAlert(string message)
+    private async Task ShowAlert(string message)
     {
-        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
-        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Blockchain", message, "OK");
+        if (Application.Current?.MainPage != null)
+        {
+            await Application.Current.MainPage.DisplayAlert("Blockchain", message, "OK");
+        }
     }
 }

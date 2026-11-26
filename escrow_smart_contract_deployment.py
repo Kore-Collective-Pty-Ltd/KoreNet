@@ -13,9 +13,6 @@ from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
-PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
-ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
-
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)
@@ -47,9 +44,8 @@ class EscrowSmartContractDeploymentService:
 
     async def deploy_escrow_contract(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Deploy escrow smart contract for a single vault"""
-        # Tolerant key reads: DB inventory uses snake_case, API uses camelCase
-        vault_id = str(vault.get("vaultId") or vault.get("vault_id") or "")
-        vault_type = str(vault.get("vaultType") or vault.get("vault_type") or "unknown")
+        vault_id = vault.get("vaultId", "")
+        vault_type = vault.get("vaultType", "unknown")
 
         print(
             f"\n📜 Deploying escrow contract for vault: {vault_id} (type: {vault_type})"

@@ -6,10 +6,11 @@ global:
   certificates:
     issuerRef: akv-issuer
   database:
-    host: korenet-sql-san-prod.database.windows.net
-    name: KoreNetProd
-    port: '1433'
+    host: korenetprog.postgres.database.azure.com
+    name: korenet_fabric
+    port: '5432'
     sslMode: Require
+    username: bryanadmin
   domains:
     api: api.korenet.cloud
     hooks: hooks.korenet.cloud

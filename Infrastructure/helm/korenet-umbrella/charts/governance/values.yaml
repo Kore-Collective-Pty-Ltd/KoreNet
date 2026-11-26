@@ -33,16 +33,10 @@ ingress:
         - governance.korenet.cloud
 
 env:
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-        optional: true
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:8080"
+    value: "http://+:8080"
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -66,7 +60,7 @@ livenessProbe: {}
 
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 15

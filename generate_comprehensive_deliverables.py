@@ -8,10 +8,6 @@ Generate comprehensive deliverables for all 33 Investec accounts:
 5. Test vault pairing endpoints
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import json
 import os
 import psycopg2

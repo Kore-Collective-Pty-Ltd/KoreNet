@@ -317,7 +317,7 @@ def verify_service() -> dict[str, Any]:
         not isinstance(workspace, dict)
         or workspace.get("writable") is not True
         or workspace.get("durable") is not True
-        or workspace.get("backend") != "sqlserver"
+        or workspace.get("backend") != "postgresql"
         or not isinstance(event_routing, dict)
         or event_routing.get("ready") is not True
         or not isinstance(rbac, dict)
@@ -409,7 +409,7 @@ def main() -> int:
         "workloadIdentityClientId": workload_identity_client_id,
         "tierOneHost": "trading.korenet.cloud",
         "koreTradeXHost": "koretradex.korenet.cloud",
-        "requiredWorkspaceBackend": "sqlserver",
+        "requiredWorkspaceBackend": "postgresql",
         "workspaceWritesRequired": True,
         "eventRoutingRequired": True,
         "rbacRequired": True,

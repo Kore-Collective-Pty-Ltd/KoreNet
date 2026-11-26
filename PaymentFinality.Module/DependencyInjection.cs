@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
-using StackExchange.Redis;
 using KoreNet.Common.Persistence;
+using StackExchange.Redis;
 
 namespace PaymentFinality.Module
 {
@@ -18,7 +18,7 @@ namespace PaymentFinality.Module
     /// All services use real external integrations.
     /// 
     /// Uses Azure managed services:
-    /// - Azure PostgreSQL for database
+    /// - Azure SQL for database
     /// - Azure Cache for Redis for caching
     /// - Azure Service Bus for messaging (no RabbitMQ)
     /// </summary>
@@ -31,22 +31,23 @@ namespace PaymentFinality.Module
         /// </summary>
         public static IServiceCollection AddPaymentFinalityModule(this IServiceCollection services, IConfiguration configuration)
         {
-            // Configure database context with Azure PostgreSQL (never in-cluster pods)
+            // Configure database context - SQL Server via KoreDb provider-neutral resolution.
+            // PostgreSQL is no longer an application persistence provider.
             var dbConnectionString = configuration.GetConnectionString("PaymentFinalityDb")
                 ?? configuration["PAYMENT_FINALITY_DB_CONNECTION_STRING"]
-                ?? configuration.GetConnectionString("FabricDb")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: PaymentFinality database connection string must be configured.");
+                ?? configuration.GetConnectionString("FabricDb");
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
-                options.UseKoreDb(dbConnectionString, configuration, sqlserver: sqlOptions =>
-                {
-                    sqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(60);
-                });
+                options.UseKoreDb(dbConnectionString, configuration, "PaymentFinalityDb",
+                    sqlserver =>
+                    {
+                        sqlserver.EnableRetryOnFailure(
+                            maxRetryCount: 5,
+                            maxRetryDelay: TimeSpan.FromSeconds(30),
+                            errorNumbersToAdd: null);
+                        sqlserver.CommandTimeout(60);
+                    });
             });
 
             // Configure Azure Cache for Redis (never in-cluster Redis pods)
@@ -97,12 +98,10 @@ namespace PaymentFinality.Module
             services.AddScoped<IPostingSentinelService, PostingSentinelService>();
             services.AddScoped<IBookingClassificationService, BookingClassificationService>();
             services.AddScoped<IReconciliationEngineService, ReconciliationEngineService>();
+            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
 
             // Register parallel processor service - "paralel 30" implementation
             services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();
-
-            // RTN two-ACK evidence -> payment_finalities projection
-            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
 
             return services;
         }

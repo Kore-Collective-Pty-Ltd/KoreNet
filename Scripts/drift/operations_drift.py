@@ -76,8 +76,14 @@ BUILD_FILE_SUFFIXES = (".yml", ".yaml", ".sh", ".ps1", ".bat", ".cmd", ".mk")
 
 
 def _masked_build_steps(root: Path, report: DriftReport) -> None:
-    candidates = list(iter_files(root, report=report, suffixes=BUILD_FILE_SUFFIXES,
-                                 names=("Dockerfile", "Makefile")))
+    candidates = list(
+        iter_files(
+            root,
+            report=report,
+            suffixes=BUILD_FILE_SUFFIXES,
+            names=("Dockerfile", "Makefile"),
+        )
+    )
     for path in candidates:
         rel = relpath(path, root)
         if is_self_excluded(rel):
@@ -96,28 +102,47 @@ def _masked_build_steps(root: Path, report: DriftReport) -> None:
         for index, line in enumerate(lines):
             command = BUILD_COMMAND.search(line)
             if command and MASK.search(line):
-                emit(command.group(0).split()[0].lower(),
-                     "build/test command with its failure suppressed inline")
+                emit(
+                    command.group(0).split()[0].lower(),
+                    "build/test command with its failure suppressed inline",
+                )
                 continue
             if _CONTINUE_ON_ERROR.match(line):
                 # A YAML step marked continue-on-error only matters when the
                 # step actually builds or tests something.
-                window = "\n".join(lines[max(0, index - 12): index + 12])
+                window = "\n".join(lines[max(0, index - 12) : index + 12])
                 found = BUILD_COMMAND.search(window)
                 if found:
-                    emit(found.group(0).split()[0].lower(),
-                         "continue-on-error: true on a build/test step")
+                    emit(
+                        found.group(0).split()[0].lower(),
+                        "continue-on-error: true on a build/test step",
+                    )
 
 
 # --------------------------------------------------------------------------
 # STUB_IMAGE_REFERENCE
 # --------------------------------------------------------------------------
 
-STUB_TAGS = {"latest", "stub", "placeholder", "dev", "local", "temp", "tmp",
-             "test", "todo", "main", "master", "7.7.7", "0.0.0", "0.0.1-stub"}
+STUB_TAGS = {
+    "latest",
+    "stub",
+    "placeholder",
+    "dev",
+    "local",
+    "temp",
+    "tmp",
+    "test",
+    "todo",
+    "main",
+    "master",
+    "7.7.7",
+    "0.0.0",
+    "0.0.1-stub",
+}
 _IMAGE_LINE = re.compile(r"^\s*-?\s*image:\s*[\"']?([^\"'\s]+)[\"']?\s*$")
 _IMAGE_TAG_FIELD = re.compile(r"^\s*tag:\s*[\"']?([A-Za-z0-9._\-]+)[\"']?\s*$")
 _TEMPLATED = re.compile(r"\{\{|\$\{|\$\(")
+_BLOCK_SCALAR = re.compile(r"^[>|][+-]?\d?$")
 DEPLOYABLE_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "CronJob", "Job", "Pod"}
 
 
@@ -139,7 +164,11 @@ def _stub_images(root: Path, report: DriftReport) -> None:
 
         for _, doc in yaml_documents(text):
             kind = yaml_scalar(doc, "kind")
-            deployable = is_values or (kind in DEPLOYABLE_KINDS) or ("image:" in doc and kind is None)
+            deployable = (
+                is_values
+                or (kind in DEPLOYABLE_KINDS)
+                or ("image:" in doc and kind is None)
+            )
             if not deployable:
                 continue
             for line in doc.splitlines():
@@ -148,11 +177,16 @@ def _stub_images(root: Path, report: DriftReport) -> None:
                     reference = image_match.group(1)
                     if _TEMPLATED.search(reference) or "@sha256:" in reference:
                         continue
+                    # ``image: >-`` / ``image: |`` opens a block scalar (prose), not a reference.
+                    if _BLOCK_SCALAR.match(reference):
+                        continue
                     _, _, tail = reference.rpartition("/")
                     repo, sep, tag = tail.partition(":")
                     tag = tag if sep else "latest"
                     if tag.lower() in STUB_TAGS:
-                        emit(f"{repo}:{tag}", "workload pinned to a mutable or stub tag")
+                        emit(
+                            f"{repo}:{tag}", "workload pinned to a mutable or stub tag"
+                        )
                     continue
                 tag_match = _IMAGE_TAG_FIELD.match(line)
                 if tag_match and is_values:
@@ -165,18 +199,47 @@ def _stub_images(root: Path, report: DriftReport) -> None:
 # UNCONDITIONAL_200_HEALTH
 # --------------------------------------------------------------------------
 
-HEALTH_ROUTE = re.compile(r"/?(health|healthz|ready|readyz|readiness|live|livez|liveness|ping|status)/?$",
-                          re.IGNORECASE)
-HEALTH_NAME = re.compile(r"^(get_?)?(health|healthz|ready|readyz|readiness|live|livez|liveness)(_?check)?$",
-                         re.IGNORECASE)
+HEALTH_ROUTE = re.compile(
+    r"/?(health|healthz|ready|readyz|readiness|live|livez|liveness|ping|status)/?$",
+    re.IGNORECASE,
+)
+HEALTH_NAME = re.compile(
+    r"^(get_?)?(health|healthz|ready|readyz|readiness|live|livez|liveness)(_?check)?$",
+    re.IGNORECASE,
+)
 
 # Construction and formatting. A handler that only calls these has checked
 # nothing, whatever its response body claims.
 INERT_CALLS = {
-    "jsonify", "dict", "list", "str", "int", "float", "bool", "len", "JSONResponse",
-    "Response", "PlainTextResponse", "isoformat", "now", "utcnow", "time",
-    "format", "join", "get", "items", "keys", "values", "getenv", "environ",
-    "uuid4", "dumps", "loads", "Ok", "make_response", "HTMLResponse",
+    "jsonify",
+    "dict",
+    "list",
+    "str",
+    "int",
+    "float",
+    "bool",
+    "len",
+    "JSONResponse",
+    "Response",
+    "PlainTextResponse",
+    "isoformat",
+    "now",
+    "utcnow",
+    "time",
+    "format",
+    "join",
+    "get",
+    "items",
+    "keys",
+    "values",
+    "getenv",
+    "environ",
+    "uuid4",
+    "dumps",
+    "loads",
+    "Ok",
+    "make_response",
+    "HTMLResponse",
 }
 
 
@@ -189,7 +252,9 @@ def _python_health(root: Path, report: DriftReport) -> None:
         if text is None:
             continue
         lowered = text.lower()
-        if not any(tok in lowered for tok in ("health", "readyz", "livez", "readiness")):
+        if not any(
+            tok in lowered for tok in ("health", "readyz", "livez", "readiness")
+        ):
             continue
         tree = parse_python(text, path, report, rel)
         if tree is None:
@@ -212,7 +277,10 @@ def _python_health(root: Path, report: DriftReport) -> None:
             ordinal = seen.get(node.name, 0)
             seen[node.name] = ordinal + 1
             report.add(
-                "UNCONDITIONAL_200_HEALTH", rel, node.name, ordinal,
+                "UNCONDITIONAL_200_HEALTH",
+                rel,
+                node.name,
+                ordinal,
                 detail="health handler returns success without checking a dependency",
             )
 
@@ -264,7 +332,10 @@ def _csharp_health(root: Path, report: DriftReport) -> None:
             ordinal = seen.get(route, 0)
             seen[route] = ordinal + 1
             report.add(
-                "UNCONDITIONAL_200_HEALTH", rel, route, ordinal,
+                "UNCONDITIONAL_200_HEALTH",
+                rel,
+                route,
+                ordinal,
                 detail="minimal-API health route returns a literal 200",
             )
 

@@ -132,7 +132,7 @@ SA_BANK_RAILS = {
         "ledger_layer": "SA_DOMESTIC",
     },
     "Tymebank": {
-        "swift_code": "TYMEZAJJ",
+        "swift_code": "CBZAZAJJ",
         "api_endpoint": "https://api.tymebank.co.za/v1",
         "connection_type": "PASA",
         "settlement_type": "T0",

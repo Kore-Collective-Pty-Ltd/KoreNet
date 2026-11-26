@@ -1,0 +1,58 @@
+# Universal M365 Approval Engine — deployment wiring patch.
+#
+# Applies the runtime configuration the new approval path needs:
+#   1. korenet-infrastructure-fastapi (api.korenet.cloud):
+#      - KORENET_AGENT_AUTH_KEY — the shared agent service key from
+#        korenet-secrets; primary credential the Teams engine validates.
+#      - KORENET_TEAMS_INTEGRATION_BASE_URL — cluster-internal route to the
+#        authoritative approval engine (avoids the public ingress round-trip).
+#      The client falls back to a KoreNet service JWT (KORENET_JWT_SECRET,
+#      already mounted) when no agent key is present.
+#   2. teams-integration (Teams.Integration.Module):
+#      - Teams__M365Approvals__AgentAuthKey — same korenet-secrets key.
+#      - Teams__M365Approvals__TeamId / ChannelId are OPTIONAL — the engine
+#        falls back to Teams:Graph:TeamId and ChannelRouting:OpsChannelId,
+#        both already loaded from Key Vault (teams-team-id / teams-ops-channel-id).
+#      - Teams__M365Approvals__ResumeSecret falls back to
+#        Teams:CardSecurity:HmacSecret (already loaded).
+#      - The DB connection comes from Key Vault (teams-database-connection-string)
+#        as today — no change needed.
+#
+# Prerequisite: korenet-secrets must contain KORENET_AGENT_AUTH_KEY
+# (provisioned 2026-10-31). Fail-closed — absent config returns 503.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-infrastructure-fastapi
+          env:
+            - name: KORENET_AGENT_AUTH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_AGENT_AUTH_KEY
+            - name: KORENET_TEAMS_INTEGRATION_BASE_URL
+              value: http://teams-integration-bridge.default.svc.cluster.local
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teams-integration
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: teams-integration
+          env:
+            - name: Teams__M365Approvals__AgentAuthKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_AGENT_AUTH_KEY

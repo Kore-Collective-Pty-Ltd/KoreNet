@@ -1,237 +1,446 @@
 {
-  "$schema": "https://json-schema.org/draft-07/schema#",
-  "type": "object",
-  "required": [
-    "replicaCount",
+ "$schema": "https://json-schema.org/draft-07/schema#",
+ "type": "object",
+ "required": [
+  "replicaCount",
+  "image",
+  "bank",
+  "bankServer",
+  "gateway",
+  "shadowMode",
+  "auth",
+  "edgeNode",
+  "autoscaling",
+  "serviceAccount",
+  "database"
+ ],
+ "properties": {
+  "replicaCount": {
+   "type": "integer",
+   "minimum": 2
+  },
+  "image": {
+   "type": "object",
+   "required": [
+    "repository",
+    "digest",
+    "pullPolicy"
+   ],
+   "properties": {
+    "repository": {
+     "const": "korenetsacr.azurecr.io/korenet-edge"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "pullPolicy": {
+     "enum": [
+      "Always",
+      "IfNotPresent"
+     ]
+    }
+   }
+  },
+  "shadowMode": {
+   "type": "object",
+   "required": [
+    "enabled"
+   ],
+   "properties": {
+    "enabled": {
+     "const": true
+    }
+   }
+  },
+  "auth": {
+   "type": "object",
+   "required": [
+    "authority",
+    "audience"
+   ],
+   "properties": {
+    "authority": {
+     "type": "string",
+     "pattern": "^https://login\\.microsoftonline\\.com/[0-9a-fA-F-]{36}/v2\\.0/?$"
+    },
+    "audience": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "bank": {
+   "type": "object",
+   "required": [
+    "slug",
+    "code",
+    "name",
+    "swiftBic",
+    "sarbLicense",
+    "tier"
+   ],
+   "properties": {
+    "slug": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,30}$"
+    },
+    "code": {
+     "type": "string",
+     "minLength": 2
+    },
+    "name": {
+     "type": "string",
+     "minLength": 3
+    },
+    "swiftBic": {
+     "type": "string",
+     "pattern": "^[A-Z0-9]{8}([A-Z0-9]{3})?$"
+    },
+    "sarbLicense": {
+     "type": "string",
+     "minLength": 1
+    },
+    "tier": {
+     "enum": [
+      "standard",
+      "premium"
+     ]
+    }
+   }
+  },
+  "bankServer": {
+   "type": "object",
+   "required": [
+    "enabled",
+    "replicas",
+    "workloadIdentityClientId",
     "image",
-    "bank",
-    "bankServer",
-    "gateway",
-    "shadowMode",
-    "auth",
-    "edgeNode",
-    "autoscaling",
-    "serviceAccount",
-    "database"
-  ],
-  "properties": {
-    "replicaCount": {
-      "type": "integer",
-      "minimum": 2
+    "backendUrl",
+    "apiTokenSecret",
+    "apiTokenSecretKey",
+    "serviceBusNamespaceFqdn"
+   ],
+   "properties": {
+    "enabled": {
+     "const": true
+    },
+    "replicas": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "workloadIdentityClientId": {
+     "type": "string",
+     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
     },
     "image": {
-      "type": "object",
-      "required": ["repository", "digest", "pullPolicy"],
-      "properties": {
-        "repository": {
-          "const": "korenetsacr.azurecr.io/korenet-edge"
-        },
-        "digest": {
-          "type": "string",
-          "pattern": "^sha256:[a-f0-9]{64}$"
-        },
-        "pullPolicy": {
-          "enum": ["Always", "IfNotPresent"]
-        }
+     "type": "object",
+     "required": [
+      "repository",
+      "digest",
+      "pullPolicy"
+     ],
+     "properties": {
+      "repository": {
+       "const": "korenetsacr.azurecr.io/mcp/bank"
+      },
+      "digest": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "pullPolicy": {
+       "enum": [
+        "Always",
+        "IfNotPresent"
+       ]
       }
+     }
     },
-    "shadowMode": {
-      "type": "object",
-      "required": ["enabled"],
-      "properties": {
-        "enabled": { "const": true }
-      }
+    "backendUrl": {
+     "type": "string",
+     "pattern": "^https://[A-Za-z0-9.-]+(?::[0-9]+)?$"
     },
-    "auth": {
-      "type": "object",
-      "required": ["authority", "audience"],
-      "properties": {
-        "authority": {
-          "type": "string",
-          "pattern": "^https://login\\.microsoftonline\\.com/[0-9a-fA-F-]{36}/v2\\.0/?$"
-        },
-        "audience": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
+    "apiTokenSecret": {
+     "type": "string",
+     "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
     },
-    "bank": {
-      "type": "object",
-      "required": ["slug", "code", "name", "swiftBic", "sarbLicense", "tier"],
-      "properties": {
-        "slug": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9-]{1,30}$"
-        },
-        "code": {
-          "type": "string",
-          "minLength": 2
-        },
-        "name": {
-          "type": "string",
-          "minLength": 3
-        },
-        "swiftBic": {
-          "type": "string",
-          "pattern": "^[A-Z0-9]{8}([A-Z0-9]{3})?$"
-        },
-        "sarbLicense": {
-          "type": "string",
-          "minLength": 1
-        },
-        "tier": {
-          "enum": ["standard", "premium"]
-        }
-      }
+    "apiTokenSecretKey": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9._-]+$"
     },
-    "bankServer": {
-      "type": "object",
-      "required": ["enabled", "replicas", "workloadIdentityClientId", "image", "backendUrl", "apiTokenSecret", "apiTokenSecretKey", "serviceBusNamespaceFqdn"],
-      "properties": {
-        "enabled": { "const": true },
-        "replicas": { "type": "integer", "minimum": 2 },
-        "workloadIdentityClientId": {
-          "type": "string",
-          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
-        },
-        "image": {
-          "type": "object",
-          "required": ["repository", "digest", "pullPolicy"],
-          "properties": {
-            "repository": { "const": "korenetsacr.azurecr.io/mcp/bank" },
-            "digest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "pullPolicy": { "enum": ["Always", "IfNotPresent"] }
-          }
-        },
-        "backendUrl": {
-          "type": "string",
-          "pattern": "^https://[A-Za-z0-9.-]+(?::[0-9]+)?$"
-        },
-        "apiTokenSecret": {
-          "type": "string",
-          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-        },
-        "apiTokenSecretKey": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9._-]+$"
-        },
-        "serviceBusNamespaceFqdn": {
-          "type": "string",
-          "pattern": "^[a-z0-9-]+\\.servicebus\\.windows\\.net$"
-        }
-      }
-    },
-    "gateway": {
-      "type": "object",
-      "required": ["enabled", "replicas", "image", "resources"],
-      "properties": {
-        "enabled": { "const": true },
-        "replicas": { "type": "integer", "minimum": 2 },
-        "image": {
-          "type": "object",
-          "required": ["repository", "digest", "pullPolicy"],
-          "properties": {
-            "repository": { "const": "korenetsacr.azurecr.io/korenet-edge-gateway" },
-            "digest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "pullPolicy": { "enum": ["Always", "IfNotPresent"] }
-          }
-        },
-        "resources": { "type": "object" }
-      }
-    },
-    "edgeNode": {
-      "type": "object",
-      "required": ["compliance", "dataSovereignty", "health"],
-      "properties": {
-        "compliance": {
-          "type": "object",
-          "required": ["sarbEnabled", "popiaEnabled"],
-          "properties": {
-            "sarbEnabled": { "const": true },
-            "popiaEnabled": { "const": true }
-          }
-        },
-        "dataSovereignty": {
-          "type": "object",
-          "required": ["crossBorderBlocked"],
-          "properties": {
-            "crossBorderBlocked": { "const": true }
-          }
-        },
-        "health": {
-          "type": "object",
-          "required": ["livenessPath", "readinessPath", "startupPath"],
-          "properties": {
-            "livenessPath": { "const": "/health/live" },
-            "readinessPath": { "const": "/health/ready" },
-            "startupPath": { "const": "/health/startup" }
-          }
-        }
-      }
-    },
-    "autoscaling": {
-      "type": "object",
-      "required": ["enabled", "minReplicas", "maxReplicas"],
-      "properties": {
-        "enabled": { "const": true },
-        "minReplicas": {
-          "type": "integer",
-          "minimum": 2
-        },
-        "maxReplicas": {
-          "type": "integer",
-          "minimum": 2
-        }
-      }
-    },
-    "serviceAccount": {
-      "type": "object",
-      "required": ["create", "automount", "annotations"],
-      "properties": {
-        "create": { "const": true },
-        "automount": { "const": true },
-        "annotations": {
-          "type": "object",
-          "required": ["azure.workload.identity/client-id"],
-          "properties": {
-            "azure.workload.identity/client-id": {
-              "type": "string",
-              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
-            }
-          }
-        }
-      }
-    },
-    "database": {
-      "type": "object",
-      "required": ["host", "port", "name", "username", "encrypt"],
-      "properties": {
-        "host": {
-          "type": "string",
-          "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+database\\.windows\\.net$"
-        },
-        "port": {
-          "const": 1433
-        },
-        "name": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{2,62}$"
-        },
-        "username": {
-          "type": "string",
-          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.@-]{1,127}$"
-        },
-        "encrypt": {
-          "const": "true"
-        }
-      }
+    "serviceBusNamespaceFqdn": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+\\.servicebus\\.windows\\.net$"
     }
+   }
+  },
+  "gateway": {
+   "type": "object",
+   "required": [
+    "enabled",
+    "replicas",
+    "image",
+    "resources",
+    "serviceType"
+   ],
+   "properties": {
+    "enabled": {
+     "const": true
+    },
+    "replicas": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "image": {
+     "type": "object",
+     "required": [
+      "repository",
+      "digest",
+      "pullPolicy"
+     ],
+     "properties": {
+      "repository": {
+       "const": "korenetsacr.azurecr.io/korenet-edge-gateway"
+      },
+      "digest": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "pullPolicy": {
+       "enum": [
+        "Always",
+        "IfNotPresent"
+       ]
+      }
+     }
+    },
+    "resources": {
+     "type": "object"
+    },
+    "serviceType": {
+     "enum": [
+      "ClusterIP",
+      "LoadBalancer"
+     ]
+    }
+   }
+  },
+  "edgeNode": {
+   "type": "object",
+   "required": [
+    "compliance",
+    "dataSovereignty",
+    "health"
+   ],
+   "properties": {
+    "compliance": {
+     "type": "object",
+     "required": [
+      "sarbEnabled",
+      "popiaEnabled"
+     ],
+     "properties": {
+      "sarbEnabled": {
+       "const": true
+      },
+      "popiaEnabled": {
+       "const": true
+      }
+     }
+    },
+    "dataSovereignty": {
+     "type": "object",
+     "required": [
+      "crossBorderBlocked"
+     ],
+     "properties": {
+      "crossBorderBlocked": {
+       "const": true
+      }
+     }
+    },
+    "health": {
+     "type": "object",
+     "required": [
+      "livenessPath",
+      "readinessPath",
+      "startupPath"
+     ],
+     "properties": {
+      "livenessPath": {
+       "const": "/health/live"
+      },
+      "readinessPath": {
+       "const": "/health/ready"
+      },
+      "startupPath": {
+       "const": "/health/startup"
+      }
+     }
+    }
+   }
+  },
+  "autoscaling": {
+   "type": "object",
+   "required": [
+    "enabled",
+    "minReplicas",
+    "maxReplicas"
+   ],
+   "properties": {
+    "enabled": {
+     "const": true
+    },
+    "minReplicas": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "maxReplicas": {
+     "type": "integer",
+     "minimum": 2
+    }
+   }
+  },
+  "serviceAccount": {
+   "type": "object",
+   "required": [
+    "create",
+    "automount",
+    "annotations"
+   ],
+   "properties": {
+    "create": {
+     "const": true
+    },
+    "automount": {
+     "const": true
+    },
+    "annotations": {
+     "type": "object",
+     "required": [
+      "azure.workload.identity/client-id"
+     ],
+     "properties": {
+      "azure.workload.identity/client-id": {
+       "type": "string",
+       "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+      }
+     }
+    }
+   }
+  },
+  "database": {
+   "type": "object",
+   "required": [
+    "host",
+    "port",
+    "name",
+    "username",
+    "encrypt"
+   ],
+   "properties": {
+    "host": {
+     "type": "string",
+     "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+database\\.windows\\.net$"
+    },
+    "port": {
+     "const": 1433
+    },
+    "name": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{2,62}$"
+    },
+    "username": {
+     "type": "string",
+     "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.@-]{1,127}$"
+    },
+    "encrypt": {
+     "const": "true"
+    }
+   }
+  },
+  "bankAgent": {
+   "type": "object",
+   "required": [
+    "enabled",
+    "replicas",
+    "image",
+    "ingestorUrl",
+    "ingestorSecret",
+    "ingestorSecretKey",
+    "resources"
+   ],
+   "properties": {
+    "enabled": {
+     "const": true
+    },
+    "replicas": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "image": {
+     "type": "object",
+     "required": [
+      "repository",
+      "digest",
+      "pullPolicy"
+     ],
+     "properties": {
+      "repository": {
+       "const": "korenetsacr.azurecr.io/bank-agent-node"
+      },
+      "digest": {
+       "type": "string",
+       "pattern": "^sha256:[a-f0-9]{64}$"
+      },
+      "pullPolicy": {
+       "enum": [
+        "Always",
+        "IfNotPresent"
+       ]
+      }
+     }
+    },
+    "ingestorUrl": {
+     "type": "string",
+     "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]+)?$"
+    },
+    "ingestorSecret": {
+     "type": "string",
+     "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+    },
+    "ingestorSecretKey": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "serviceBusConnectionSecret": {
+     "type": "string",
+     "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$|^$"
+    },
+    "serviceBusConnectionSecretKey": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "serviceBusTopic": {
+     "type": "string",
+     "minLength": 1
+    },
+    "universalSettlementUrl": {
+     "type": "string",
+     "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]+)?$"
+    },
+    "pairingManifestSecret": {
+     "type": "string",
+     "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$|^$"
+    },
+    "pairingManifestSecretKey": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "resources": {
+     "type": "object"
+    }
+   }
   }
+ }
 }

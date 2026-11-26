@@ -496,13 +496,12 @@ def test_operational_registration_and_sql_schema_compatibility():
     assert re.search(
         r"register_operational_forms\(\s*app,\s*_admin_request_submit", source
     )
+    schema = (ROOT / "migrations" / "001_main_sqlserver.sql").read_text(
+        encoding="utf-8"
+    )
+    cases = schema.split("CREATE TABLE crm.[crm_cases] (", 1)[1].split(");", 1)[0]
     for column in ("correlation_id", "source", "tags", "sla_due_at", "created_by"):
-        assert (
-            column
-            in source.split("CREATE TABLE IF NOT EXISTS crm_cases (", 1)[1].split(
-                ");", 1
-            )[0]
-        )
+        assert re.search(rf"^\s*{column} ", cases, re.MULTILINE)
     template = (ROOT / "templates/operational_forms.html").read_text(encoding="utf-8")
     assert "api('/admin-forms/requests'" in template
     assert "idempotencyKey:draft.key" in template

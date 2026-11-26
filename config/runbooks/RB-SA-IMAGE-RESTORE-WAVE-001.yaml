@@ -1,0 +1,111 @@
+runbookId: RB-SA-IMAGE-RESTORE-WAVE-001
+version: "1.0.0"
+title: SA Wave-1 Image Restore — lickcli, cryptohostservice-module, microsoftfabric-integration
+status: LOCAL_ACTIVATED_NOT_DEPLOYED
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-IMAGE-RESTORE-WAVE-001"
+targets:
+  lickcli:
+    context: aks-korenet-banks-southafricanorth
+    namespace: korenet
+    deployment: lickcli
+    container: lickcli
+    helmPinnedImage: korenetsacr.azurecr.io/lickcli:77.7.7
+    helmSource: Infrastructure/helm/korenet-umbrella/charts/lickcli/values.yaml
+  cryptohostservice-module:
+    context: aks-korenet-banks-southafricanorth
+    namespace: korenet
+    deployment: cryptohostservice-module
+    container: cryptohostservice-module
+    helmPinnedImage: korenetsacr.azurecr.io/cryptohostservice.module:77.7.7
+    helmSource: Infrastructure/helm/korenet-umbrella/charts/cryptohostservice-module/values.yaml
+  microsoftfabric-integration:
+    context: aks-korenet-banks-southafricanorth
+    namespace: korenet
+    deployment: korenet-umbrella-microsoftfabric-integration
+    container: microsoftfabric-integration
+    helmPinnedImage: korenetsacr.azurecr.io/korenet/microsoftfabric-integration:77.7.7@sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e
+    helmSource: Infrastructure/helm/korenet-umbrella/charts/microsoftfabric-integration/values.yaml
+requiredParameters: [tenantId, repairs, executionIntentObject]
+optionalParameters: [execute]
+parametersContract:
+  repairs: >-
+    Ordered list of {target, container, image, expectedDeploymentUid,
+    expectedResourceVersion, expectedSpecSha256} objects. `target` must be one
+    of the keys under `targets:` above. `image` must be the resolved immutable
+    digest reference (repo:77.7.7@sha256:<64-hex>) for that target's
+    helmPinnedImage — for targets whose Helm values pin only a tag, the
+    executor resolves the 77.7.7 manifest digest in-registry at plan time and
+    fails closed on any target that cannot be resolved; digests are never
+    guessed. Per-target UID/resourceVersion/spec-hash baselines are captured in
+    the same dry-run pass that resolves digests.
+executionIntent:
+  runbookId: RB-SA-IMAGE-RESTORE-WAVE-001
+  requestedAction: RESTORE_SA_WORKLOAD_IMAGES_WAVE1
+  movesMoney: false
+  enablesPaymentRails: false
+  changesPermissions: false
+  changesSecrets: false
+governance:
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  durableNonceRequired: true
+  changeFreezeApplies: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+connection:
+  implementation: Tools/runbook-executor/src/clusterWorkloadRepairRunbook.ts
+  credentialMode: Existing federated workload identity; no administrator credential requests
+  configuration: Temporary private per-invocation kubeconfig, deleted on completion or failure
+  tls: Pinned banks API endpoint with validated cluster CA; TLS bypass rejected
+  authorizationVerified: false
+  permissionExpansionIncluded: false
+allowedChanges:
+  - Re-pin each listed target container image to its helm-pinned immutable digest
+  - No other pod-template field is modified
+  - No ASPNETCORE_URLS / port / env edits — the correct 77.7.7 images carry the correct listen ports
+preserve:
+  - All other pod-template and Deployment spec fields on every target
+  - Replica counts and update strategies
+  - Secrets, service accounts, workload identity and RBAC
+  - ConfigMaps, Services and Ingresses
+  - Payment, settlement and H2H controls
+diagnosis: >-
+  All three workloads run korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35
+  with ASPNETCORE_URLS=http://+:80. The non-root container cannot bind :80
+  (SocketException 13 Permission denied) on lickcli and cryptohostservice-module;
+  microsoftfabric-integration additionally crashes publishing gRPC events to an
+  unreachable event bus. The helm values pin distinct 77.7.7 images that listen
+  on their designed ports.
+verification:
+  - Exact banks-cluster context must exist in the executor; never fall back to current cluster
+  - Signed deployment UID, resourceVersion and canonical spec hash per target
+  - Reject GitOps-owned or terminating deployment
+  - Every target image resolves to an immutable korenetsacr digest before any mutation; unresolvable targets fail closed and are skipped, never guessed
+  - Server-side dry-run must retain exact proposed spec per target
+  - Compare-and-swap patch with UID, resourceVersion and entire prior spec tests
+  - Observed generation and desired/updated/ready/available replica parity per target
+  - No CrashLoopBackOff / SocketException after rollout on lickcli and cryptohostservice-module
+  - microsoftfabric-integration reaches Ready without event-bus publish crash
+rollback:
+  onFailure: Restore each failed target's prior pod template only if UID and entire proposed spec still match
+  concurrency: Never overwrite a concurrent spec change or replacement deployment; a failed target does not block already-verified targets
+  healthRequired: true
+  auditFailureAfterVerifiedRollout: Report verification success with audit failure, never claim rollback
+implementation:
+  handler: Tools/runbook-executor/src/clusterWorkloadRepairRunbook.ts
+  tests: Tools/runbook-executor/src/clusterWorkloadRepairRunbook.test.ts
+  disableEnv: RUNBOOK_DISABLE_SA_IMAGE_RESTORE_WAVE
+  note: >-
+    Reuses the cluster workload repair pattern (named-target dispatch,
+    resource-version-guarded pod-template patch, immutable-digest image re-pin,
+    imagePullSecrets support, server dry-run, template-equality rollback) which
+    is the existing multi-target repair shape — one runbook covers the three
+    restores as ordered per-target repairs. The handler's fixed target table
+    declares these deployments as sa-lickcli, sa-cryptohostservice-module and
+    sa-microsoftfabric-integration and accepts the public keys under
+    `targets:` above as aliases scoped to this runbook only. The South Africa
+    banks context is not reachable from the in-cluster executor pod; runs
+    there fail closed with KUBE_CONTEXT_UNAVAILABLE before any kubectl call.
+liveRegistrationVerified: true
+financialExecution: false

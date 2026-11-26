@@ -1,69 +1,27 @@
-# Minimal Docker build context — mirror .acrignore + monorepo trim
 .git
-.venv
-**/node_modules
+.github
+.tmp
+.tmp-*
+.azure-*
+.wt-*
+_verify_main
+_publish
 **/bin
 **/obj
-bank_docs_output
-bank_packs_v777
-artifacts/**
-!artifacts/isin_registration_proof_20260424T121636Z.json
-_publish
-global_sovereign_binder_output
-whitepapers
-deployments
-!deployments/sovereign_evidence/
-!deployments/sovereign_evidence/**
-sovereign_evidence
-payroll_payslips
-.tmp
-# Scratch trees that no Dockerfile copies from; .tmp-* also keeps recovery
-# scratch (which can hold secret material) out of the uploaded build context.
-.tmp-*
-# Linked git worktrees / scratch checkouts — never part of a build context.
-.wt-*
-.wt-*/**
-.cutover-tmp
-.cutover-tmp/**
-kn-purge
-docker-deploy-*
-*-m365-*
-korenet-api-m365-deploy-*
-KoreNet.API.Tests
-korenet-fresh
-deliverables
-docs/
-**/__pycache__
-*.pdf
-Documentation
-frontend
-AdminPortal
-deploy/korenet-api/.acr-context
-deploy/korenet-api/.patch-context
-agent-transcripts
-.cursor
-# Python scripts and generated files not needed for .NET build
-*.py
-!korenet_infrastructure/
-!korenet_infrastructure/**
-!korenet_infrastructure/**/*.py
-!korenet_mtls_config.py
-!Scripts/pay_pack_v7_7_7_locked_template.py
-!Scripts/
-!Scripts/**
-!tests/
-!tests/**
-!execute_global_vault_sync_and_pairing_release.py
-!execute_fnb_treasury_observability_onboarding.py
-!execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
-!generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
-!kore_lick_key_shim.py
-!generate_superadmin_jwt_token.py
-_*.txt
-_*.json
-!_all_employees_extracted.json
-Complete_*
+**/node_modules
+**/*.pdf
+**/*.png
+**/*.jpg
+**/*.zip
+**/*.htm
+**/estate
+**/.copilot
+korenet-besu-fix
 welcome-packs
+Documentation
+**/*.txt
+!config/**/*.txt
+!**/requirements*.txt
 # Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
 !services/shared/
 !services/shared/**
@@ -307,6 +265,7 @@ korenet-fresh/**
 !deploy/k8s/tier-one-trading/
 !deploy/k8s/tier-one-trading/deployment.yaml
 !deploy/k8s/tygenpay-tenant.yaml
+!deploy/k8s/ttouch-tenant.yaml
 !infra/microsoft-fabric-integration/
 !infra/microsoft-fabric-integration/**
 !docs/
@@ -327,17 +286,6 @@ korenet-fresh/**
 !charts/cryptohostservice/**
 !charts/cryptohostservice-module/
 !charts/cryptohostservice-module/**
-
-# --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
-# above re-ignore these directories; dockerignore is last-match-wins) ---
-!artifacts/
-artifacts/*
-!artifacts/isin_registration_proof_20260424T121636Z.json
-!artifacts/virtual_card_readiness/
-artifacts/virtual_card_readiness/*
-!artifacts/virtual_card_readiness/2026-05/
-artifacts/virtual_card_readiness/2026-05/*
-!artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
 
 # --- Broken path + credential material: never in any build context ---
 ABN_AMRO_KORENET_BRANDED
@@ -405,3 +353,34 @@ ABN_AMRO_KORENET_BRANDED/**
 !RailSync.Contracts/**
 !Directory.Build.props
 !Directory.Build.targets
+
+# --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
+# above re-ignore these directories; dockerignore is last-match-wins) ---
+!artifacts/
+artifacts/*
+!artifacts/isin_registration_proof_20260424T121636Z.json
+!artifacts/virtual_card_readiness/
+artifacts/virtual_card_readiness/*
+!artifacts/virtual_card_readiness/2026-05/
+artifacts/virtual_card_readiness/2026-05/*
+!artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+!assets/branding/korenation_branding_full_transparent.png
+
+# Final exclusions: project re-inclusions must never reintroduce host build assets.
+KoreNet.Common/**/bin
+KoreNet.Common/**/obj
+KoreNet.Common/bin
+KoreNet.Common/obj
+services/sentinel-omniview/**/bin
+services/sentinel-omniview/**/obj
+
+# --- migration-runner image build context (last-match-wins) ---
+# Infrastructure/migration-runner bakes the repo into /app/korenet and runs
+# 'dotnet ef database update' for every registered DbContext plus the raw SQL
+# sources. It therefore needs (a) its own Dockerfile/entrypoint inside the
+# context and (b) Infrastructure/k8s/migrations, a declared SQL source that the
+# broad `Infrastructure/` + `Infrastructure/k8s/*` rules otherwise strip.
+!Infrastructure/migration-runner/
+!Infrastructure/migration-runner/**
+!Infrastructure/k8s/migrations/
+!Infrastructure/k8s/migrations/**

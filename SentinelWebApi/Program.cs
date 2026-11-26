@@ -7,8 +7,8 @@ using Sentinel.Core.Data;
 using Sentinel.Core.Services;
 using SentinelWebApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using KoreNet.Common.Persistence;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Port configuration is handled by ASPNETCORE_URLS environment variable
@@ -197,8 +197,6 @@ string connectionString;
 // Prefer explicit SQL Server connection string from environment
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
 
 if (!string.IsNullOrWhiteSpace(envConnectionString))
@@ -225,16 +223,16 @@ else
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] No database connection string available (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb for SQL Server).");
+    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
+    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
-            sqlOptions.EnableRetryOnFailure(
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            sqlOptions.MigrationsAssembly("SentinelWebApi");
+            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();

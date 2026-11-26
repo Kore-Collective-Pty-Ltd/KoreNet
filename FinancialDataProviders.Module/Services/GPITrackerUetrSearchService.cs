@@ -3,9 +3,9 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using System.Net.Http.Json;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
+using System.Data.Common;
+using System.Net.Http.Json;
 
 namespace FinancialDataProviders.Module.Services;
 
@@ -63,7 +63,7 @@ public class GPITrackerUetrSearchService : IGPITrackerUetrSearchService
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
@@ -180,10 +180,10 @@ public class GPITrackerUetrSearchService : IGPITrackerUetrSearchService
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId ORDER BY kore_id OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, "korenet_persistence");
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))

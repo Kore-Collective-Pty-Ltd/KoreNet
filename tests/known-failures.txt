@@ -1,16 +1,2 @@
-# Tests that already fail, quarantined so that new failures stand out.
-#
-# One pytest node id per line. Scripts/check_test_ratchet.py fails the build for
-# any failure NOT listed here, so this file can only shrink: fix a test, delete
-# its line. The ratchet reports entries that no longer fail, so pruning is
-# prompted rather than remembered.
-#
-# Seeded from the Linux CI run that first exercised the restored pull_request
-# trigger (run 34015083416, Python 3.11 and 3.12, both reporting the same 188).
-# Python 3.10 adds 11 more that 3.11 and 3.12 do not hit, mostly submodule
-# attribute access that resolves differently there.
-# Windows disagrees with the Linux runners about which tests fail, which is why
-# this had to come from CI rather than a developer machine.
-#
-# 0 entries — all 11 prior baseline entries were verified fixed in run
-# 37243908855 and pruned so the ratchet keeps tightening.
+# Verified on PR #8540, CI run 45432449285: all 22 quarantined tests passed.
+# No known failures remain. New failures must be fixed, not added here.

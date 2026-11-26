@@ -126,41 +126,6 @@ public static class StandardBankApiCredentialResolver
         "KORENET-AP-NUMBER",
     ];
 
-    // --- Cloudflare Access service token (bank-issued edge admission) ---
-    // Standard Bank fronts the H2H IdP and API with Cloudflare Access; a service token is
-    // required until/unless our egress ASN is admitted. Optional: absent means the request
-    // goes without CF headers and the bank edge decides.
-
-    private static readonly string[] CfAccessClientIdKeys =
-    [
-        "StandardBankApi:CfAccessClientId",
-        "StandardBankApi__CfAccessClientId",
-        "StandardBankApi:H2H:CfAccessClientId",
-        "StandardBankApi__H2H__CfAccessClientId",
-        "CF_ACCESS_CLIENT_ID",
-        "CF-ACCESS-CLIENT-ID",
-        "SBZAZAJJ_CF_ACCESS_CLIENT_ID",
-        "STANDARD_BANK_CF_ACCESS_CLIENT_ID",
-        "KORENET_BANK_CF_ACCESS_CLIENT_ID",
-        "STANDARD-BANK-CF-ACCESS-CLIENT-ID",
-        "bank-standardbank-cf-access-client-id",
-    ];
-
-    private static readonly string[] CfAccessClientSecretKeys =
-    [
-        "StandardBankApi:CfAccessClientSecret",
-        "StandardBankApi__CfAccessClientSecret",
-        "StandardBankApi:H2H:CfAccessClientSecret",
-        "StandardBankApi__H2H__CfAccessClientSecret",
-        "CF_ACCESS_CLIENT_SECRET",
-        "CF-ACCESS-CLIENT-SECRET",
-        "SBZAZAJJ_CF_ACCESS_CLIENT_SECRET",
-        "STANDARD_BANK_CF_ACCESS_CLIENT_SECRET",
-        "KORENET_BANK_CF_ACCESS_CLIENT_SECRET",
-        "STANDARD-BANK-CF-ACCESS-CLIENT-SECRET",
-        "bank-standardbank-cf-access-client-secret",
-    ];
-
     // --- Sandbox rail credential sets (independent from production) ---
 
     private static readonly string[] SandboxClientIdKeys =
@@ -386,12 +351,6 @@ public static class StandardBankApiCredentialResolver
     /// <summary>The bank's own reference for the trust decision, recorded for audit.</summary>
     public static string? ResolveTrustedTopologyReference(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyReferenceKeys));
-
-    public static string? ResolveCfAccessClientId(IConfiguration configuration) =>
-        FirstNonEmpty(ResolveFromConfiguration(configuration, CfAccessClientIdKeys));
-
-    public static string? ResolveCfAccessClientSecret(IConfiguration configuration) =>
-        FirstNonEmpty(ResolveFromConfiguration(configuration, CfAccessClientSecretKeys));
 
     /// <summary>
     /// True when Standard Bank has admitted KoreNet's topology to its network and authenticates

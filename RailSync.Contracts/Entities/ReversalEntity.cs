@@ -88,7 +88,7 @@ namespace RailSync.Module.Entities
         public DateTime? RecoveryConfirmedAt { get; set; }
 
         /// <summary>Evidence of recovery (statement line, credit advice, etc.)</summary>
-        [Column("recovery_evidence_json", TypeName = "nvarchar(max)")]
+        [Column("recovery_evidence_json", TypeName = "jsonb")]
         public string? RecoveryEvidenceJson { get; set; }
 
         /// <summary>External event ID that triggered the reversal</summary>
@@ -131,7 +131,7 @@ namespace RailSync.Module.Entities
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

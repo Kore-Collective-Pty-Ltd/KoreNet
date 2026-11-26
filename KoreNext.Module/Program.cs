@@ -1,7 +1,6 @@
 using Common.Fabric;
 using KoreNext.Module.Services;
 using Common.Fabric.Messaging;
-using KoreNet.Messaging.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,10 +30,6 @@ builder.Services.AddHttpClient();
 // injected as nullable params — absent when this Host runs standalone, which
 // is the sovereign-grade per-module deployment topology.
 builder.Services.AddScoped<IKoreNextUetrSearchService, KoreNextUetrSearchService>();
-
-// Remote KoreOrchestrator UETR search — resolves the optional
-// IKoreOrchestratorUetrSearchService cross-search dependency (KOREORCHESTRATOR_ENDPOINT).
-builder.Services.AddKoreOrchestratorUetrSearchClient(builder.Configuration);
 
 var app = builder.Build();
 

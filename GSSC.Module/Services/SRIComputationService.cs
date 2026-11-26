@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +10,7 @@ namespace GSSC.Module.Services;
 
 public sealed class SRIComputationService : ISRIComputationService
 {
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ISimulationContext _simCtx;
     private readonly ILogger<SRIComputationService> _logger;
 
@@ -21,7 +21,7 @@ public sealed class SRIComputationService : ISRIComputationService
     private const double WeightIdentityAnomaly = 0.15;
     private const double WeightSovereignConstraint = 0.15;
 
-    public SRIComputationService(GSSCDbContext db, ISimulationContext simCtx, ILogger<SRIComputationService> logger)
+    public SRIComputationService(FabricDbContext db, ISimulationContext simCtx, ILogger<SRIComputationService> logger)
     {
         _db = db;
         _simCtx = simCtx;
@@ -32,7 +32,7 @@ public sealed class SRIComputationService : ISRIComputationService
     {
         var windowStart = DateTime.UtcNow.AddHours(-1);
         var isSimulation = false;
-        var signals = await _db.SystemicSignals
+        var signals = await _db.GsscSystemicSignals
             .Where(s => s.Timestamp >= windowStart && !s.Deduplicated && s.IsSimulation == isSimulation)
             .ToListAsync();
 
@@ -85,7 +85,7 @@ public sealed class SRIComputationService : ISRIComputationService
             ComputedAt = DateTime.UtcNow
         };
 
-        _db.SystemicIndices.Add(indexEntity);
+        _db.GsscSystemicIndices.Add(indexEntity);
         await _db.SaveChangesAsync();
 
         _logger.LogInformation("Computed SRI={Score} tier={Tier} signals={Count}",
@@ -99,7 +99,7 @@ public sealed class SRIComputationService : ISRIComputationService
 
     public async Task<List<SRISnapshot>> GetSRITimelineAsync(DateTime since, int limit)
     {
-        var indices = await _db.SystemicIndices
+        var indices = await _db.GsscSystemicIndices
             .Where(i => i.ComputedAt >= since && !i.IsSimulation)
             .OrderByDescending(i => i.ComputedAt)
             .Take(limit)
@@ -116,7 +116,7 @@ public sealed class SRIComputationService : ISRIComputationService
     public async Task<SRISnapshot?> GetLatestSRIAsync()
     {
         var isSimulation = false;
-        var latest = await _db.SystemicIndices
+        var latest = await _db.GsscSystemicIndices
             .Where(i => i.IsSimulation == isSimulation)
             .OrderByDescending(i => i.ComputedAt)
             .FirstOrDefaultAsync();

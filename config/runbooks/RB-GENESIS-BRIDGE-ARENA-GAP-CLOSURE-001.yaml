@@ -246,7 +246,7 @@ requirementsIntake:
         sourcePath: Common.Fabric/Services/LedgerService.cs
         symbol: CreateLedgerEntryAsync
         classification: APPLICATION_FREEZE_NOT_PERMANENT_LOCK
-        persistenceSource: Fabric.Data/Migrations/20260508000001_AddAllInMemoryToEFPersistence.sql
+        persistenceSource: Fabric.Data/Migrations/EF/20260508000001_AddAllInMemoryToEFPersistence.cs
         entitySource: Fabric.Data/Entities/AuditAndLedgerEntities.cs
         freezeMethod: FreezeUpstreamMutationAsync
         unfreezeMethod: UnfreezeUpstreamMutationAsync
@@ -304,7 +304,7 @@ requirementsIntake:
           reviewedDate: "2026-09-14"
           server: korenetprog
           database: korenet_fabric
-          transport: https://mcp-sql.korenet.cloud/mcp
+          transport: https://mcp-postgres.korenet.cloud/mcp
           readOnly: true
           correlationIds:
             - b270eb46-0d7d-4f14-8a4b-b17860b64740

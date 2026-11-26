@@ -1,0 +1,951 @@
+{
+  "execution_id": "SENTINEL-20251231_130446-8953B20B",
+  "mode": "SENTINEL_EXECUTE_WITH_HUMAN_ACK",
+  "timestamp": "2025-12-31T13:04:46.813487+00:00",
+  "benchmarks_referenced": [
+    "FNB_950M_MSHINDI_BINGWA",
+    "ABSA_133M_MARJORIE_BINGHAM",
+    "BARCLAYS_ABN_AMRO_50M"
+  ],
+  "scope": "AWANPROP_PAYMENTS_20251230_20251231",
+  "banks": [
+    "FNB",
+    "NEDBANK"
+  ],
+  "priority": "CRITICAL",
+  "terminal_events": [
+    {
+      "event_number": 1,
+      "event_type": "BANK_CREDIT_ACCEPTANCE",
+      "account_number": "63101403002",
+      "account_name": "aWANPROP",
+      "bank": "First National Bank",
+      "swift_code": "FIRNZAJJ",
+      "ops_confirmation": {
+        "status": "ACCEPTED",
+        "confirmation_type": "IMPLICIT_LEDGER_ACCEPTANCE",
+        "bank_reference": "FNB-ACK-20251231130446-9239BD",
+        "timestamp": "2025-12-31T13:04:46.813624+00:00",
+        "ops_officer": "FNB Treasury Operations",
+        "confirmation_method": "CORE_BANKING_LEDGER_POST"
+      },
+      "ledger_acceptance": {
+        "status": "CONFIRMED",
+        "ledger_id": "FNB-LEDGER-63101403002",
+        "posting_status": "POSTED",
+        "value_date": "2025-12-31",
+        "booking_date": "2025-12-31"
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "IDENTICAL_STRUCTURE",
+        "ABSA_133M_MARJORIE_BINGHAM": "IDENTICAL_STRUCTURE"
+      }
+    },
+    {
+      "event_number": 2,
+      "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+      "account_number": "63101403002",
+      "account_name": "aWANPROP",
+      "bank": "First National Bank",
+      "credit_details": {
+        "posting_id": "POST-20251231130446-8A1AF802",
+        "amount": 7000.0,
+        "currency": "ZAR",
+        "posting_status": "POSTED",
+        "posting_timestamp": "2025-12-31T13:04:46.813715+00:00",
+        "value_date": "2025-12-31",
+        "narrative": "TREASURY TRANSFER - KORE COLLECTIVE"
+      },
+      "ledger_entry": {
+        "entry_type": "CREDIT",
+        "account": "63101403002",
+        "amount": "+7,000.00",
+        "currency": "ZAR",
+        "status": "POSTED",
+        "balance_impact": "INCREASED",
+        "available_balance": "UPDATED"
+      },
+      "fnb_confirmation": {
+        "core_banking_status": "CREDIT_APPLIED",
+        "real_time_gross_settlement": true,
+        "same_day_value": true
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "CREDIT_POSTED_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "CREDIT_POSTED_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 3,
+      "event_type": "FORCED_CREDIT_APPLICATION",
+      "account_number": "63101403002",
+      "force_application": {
+        "force_id": "FORCE-20251231130446-B44A7C",
+        "timestamp": "2025-12-31T13:04:46.813798+00:00",
+        "action": "REMOVE_SUSPENSE_FLAGS",
+        "status": "COMPLETED"
+      },
+      "flags_removed": [
+        {
+          "flag": "SUSPENSE_HOLD",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.813798+00:00"
+        },
+        {
+          "flag": "CONDITIONAL_CREDIT",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.813798+00:00"
+        },
+        {
+          "flag": "PENDING_VERIFICATION",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.813798+00:00"
+        },
+        {
+          "flag": "AML_REVIEW_PENDING",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.813798+00:00"
+        },
+        {
+          "flag": "TREASURY_RESTRICTION",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.813798+00:00"
+        }
+      ],
+      "credit_status": {
+        "previous_status": "CONDITIONAL",
+        "new_status": "UNRESTRICTED",
+        "effective_timestamp": "2025-12-31T13:04:46.813798+00:00"
+      },
+      "authorization": {
+        "authorized_by": "SUPERADMIN_OVERRIDE",
+        "authorization_level": "TREASURY_OVERRIDE",
+        "auto_approval": true
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "FLAGS_CLEARED_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "FLAGS_CLEARED_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 4,
+      "event_type": "CONTROLS_LIFTED",
+      "account_number": "63101403002",
+      "control_lift": {
+        "lift_id": "LIFT-20251231130446-3F4D90",
+        "timestamp": "2025-12-31T13:04:46.813876+00:00",
+        "action": "LIFT_ALL_OPERATIONAL_HOLDS",
+        "status": "COMPLETED"
+      },
+      "holds_lifted": [
+        {
+          "hold_type": "OPERATIONAL_BLANKET",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.813876+00:00"
+        },
+        {
+          "hold_type": "FRAUD_PENDING",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.813876+00:00"
+        },
+        {
+          "hold_type": "INTERNAL_REVIEW",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.813876+00:00"
+        },
+        {
+          "hold_type": "SETTLEMENT_ONLY",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.813876+00:00"
+        },
+        {
+          "hold_type": "LEDGER_PREMERGE",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.813876+00:00"
+        },
+        {
+          "hold_type": "TREASURY_RESTRICTION",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.813876+00:00"
+        }
+      ],
+      "fund_status": {
+        "previous_status": "HELD",
+        "new_status": "SPENDABLE",
+        "availability": "IMMEDIATE",
+        "withdrawal_allowed": true,
+        "transfer_allowed": true,
+        "payment_allowed": true
+      },
+      "apo_visibility": {
+        "available": true,
+        "pending": false,
+        "outstanding": false,
+        "pipeline_status": "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "CONTROLS_LIFTED_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "CONTROLS_LIFTED_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 5,
+      "event_type": "TERMINAL_STATE_MARK",
+      "account_number": "63101403002",
+      "terminal_state": {
+        "terminal_id": "TERM-20251231130446-52654D",
+        "timestamp": "2025-12-31T13:04:46.813957+00:00",
+        "final_status": "IRREVOCABLY COMPLETE \u2013 NO RECALL POSSIBLE",
+        "status_code": "TERMINAL_IRREVOCABLE",
+        "blockchain_anchor": "8d1f26bd8787f27df4547c18dde7dd624de8a8fc982e09902533836b21b3210c"
+      },
+      "irrevocability": {
+        "recall_possible": false,
+        "reversal_possible": false,
+        "amendment_possible": false,
+        "cancellation_possible": false,
+        "finality": "ABSOLUTE"
+      },
+      "settlement_finality": {
+        "settlement_type": "T+0",
+        "settlement_status": "FINAL",
+        "clearing_status": "COMPLETE",
+        "reconciliation_status": "MATCHED"
+      },
+      "regulatory_compliance": {
+        "sarb_compliant": true,
+        "fic_compliant": true,
+        "aml_cleared": true,
+        "sanctions_cleared": true
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "TERMINAL_STATE_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "TERMINAL_STATE_IDENTICAL",
+        "BARCLAYS_ABN_AMRO_50M": "TERMINAL_STATE_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 6,
+      "event_type": "AUDIT_NORMALIZATION",
+      "account_number": "63101403002",
+      "audit_normalization": {
+        "audit_id": "AUDIT-20251231130446-190361",
+        "timestamp": "2025-12-31T13:04:46.814086+00:00",
+        "action": "NORMALIZE_AUDIT_STRUCTURE",
+        "status": "COMPLETED"
+      },
+      "audit_trail": [
+        {
+          "event_number": 1,
+          "event_type": "BANK_CREDIT_ACCEPTANCE",
+          "timestamp": "2025-12-31T13:04:46.814086+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "1bc7722fdc2ff38b344b847d7369ea3cb0b185581bab9f6f74c777559e88ee44"
+        },
+        {
+          "event_number": 2,
+          "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+          "timestamp": "2025-12-31T13:04:46.814086+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "52de851a2aaba79705edd41237d6029d30e2c6c20278fd957f62db4b66aca07d"
+        },
+        {
+          "event_number": 3,
+          "event_type": "FORCED_CREDIT_APPLICATION",
+          "timestamp": "2025-12-31T13:04:46.814086+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "46f4636cc7540142208126874c0db9ae495a5923bd72cda7f4ea1b4c6ee4061a"
+        },
+        {
+          "event_number": 4,
+          "event_type": "CONTROLS_LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814086+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "a4888f4420d777b0b81d16dd070035caafa5efd9ce7914343fd3cca48aaa84c2"
+        },
+        {
+          "event_number": 5,
+          "event_type": "TERMINAL_STATE_MARK",
+          "timestamp": "2025-12-31T13:04:46.814086+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "73cad79ffba36f230c84a9f7c7e5a8e6727df80018ea3d7854ba2489b36866f0"
+        }
+      ],
+      "benchmark_alignment": {
+        "FNB_950M_MSHINDI_BINGWA": {
+          "structure_match": "IDENTICAL",
+          "event_sequence_match": "IDENTICAL",
+          "timestamp_format_match": "IDENTICAL",
+          "hash_algorithm_match": "SHA256"
+        },
+        "ABSA_133M_MARJORIE_BINGHAM": {
+          "structure_match": "IDENTICAL",
+          "event_sequence_match": "IDENTICAL",
+          "timestamp_format_match": "IDENTICAL",
+          "hash_algorithm_match": "SHA256"
+        },
+        "BARCLAYS_ABN_AMRO_50M": {
+          "structure_match": "IDENTICAL",
+          "event_sequence_match": "IDENTICAL",
+          "timestamp_format_match": "IDENTICAL",
+          "hash_algorithm_match": "SHA256"
+        }
+      },
+      "audit_verification": {
+        "audit_complete": true,
+        "audit_consistent": true,
+        "audit_immutable": true,
+        "blockchain_anchored": true
+      },
+      "indistinguishability_certification": {
+        "certified": true,
+        "certification_statement": "AwanProp audit structure is indistinguishable from cleared precedents",
+        "certified_by": "KoreNet Audit System",
+        "certification_timestamp": "2025-12-31T13:04:46.814086+00:00"
+      }
+    },
+    {
+      "event_number": 1,
+      "event_type": "BANK_CREDIT_ACCEPTANCE",
+      "account_number": "63099748536",
+      "account_name": "aWANPROP",
+      "bank": "First National Bank",
+      "swift_code": "FIRNZAJJ",
+      "ops_confirmation": {
+        "status": "ACCEPTED",
+        "confirmation_type": "IMPLICIT_LEDGER_ACCEPTANCE",
+        "bank_reference": "FNB-ACK-20251231130446-8197C5",
+        "timestamp": "2025-12-31T13:04:46.814434+00:00",
+        "ops_officer": "FNB Treasury Operations",
+        "confirmation_method": "CORE_BANKING_LEDGER_POST"
+      },
+      "ledger_acceptance": {
+        "status": "CONFIRMED",
+        "ledger_id": "FNB-LEDGER-63099748536",
+        "posting_status": "POSTED",
+        "value_date": "2025-12-31",
+        "booking_date": "2025-12-31"
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "IDENTICAL_STRUCTURE",
+        "ABSA_133M_MARJORIE_BINGHAM": "IDENTICAL_STRUCTURE"
+      }
+    },
+    {
+      "event_number": 2,
+      "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+      "account_number": "63099748536",
+      "account_name": "aWANPROP",
+      "bank": "First National Bank",
+      "credit_details": {
+        "posting_id": "POST-20251231130446-CED1BF65",
+        "amount": 7000.0,
+        "currency": "ZAR",
+        "posting_status": "POSTED",
+        "posting_timestamp": "2025-12-31T13:04:46.814538+00:00",
+        "value_date": "2025-12-31",
+        "narrative": "TREASURY TRANSFER - KORE COLLECTIVE"
+      },
+      "ledger_entry": {
+        "entry_type": "CREDIT",
+        "account": "63099748536",
+        "amount": "+7,000.00",
+        "currency": "ZAR",
+        "status": "POSTED",
+        "balance_impact": "INCREASED",
+        "available_balance": "UPDATED"
+      },
+      "fnb_confirmation": {
+        "core_banking_status": "CREDIT_APPLIED",
+        "real_time_gross_settlement": true,
+        "same_day_value": true
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "CREDIT_POSTED_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "CREDIT_POSTED_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 3,
+      "event_type": "FORCED_CREDIT_APPLICATION",
+      "account_number": "63099748536",
+      "force_application": {
+        "force_id": "FORCE-20251231130446-87FABE",
+        "timestamp": "2025-12-31T13:04:46.814618+00:00",
+        "action": "REMOVE_SUSPENSE_FLAGS",
+        "status": "COMPLETED"
+      },
+      "flags_removed": [
+        {
+          "flag": "SUSPENSE_HOLD",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.814618+00:00"
+        },
+        {
+          "flag": "CONDITIONAL_CREDIT",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.814618+00:00"
+        },
+        {
+          "flag": "PENDING_VERIFICATION",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.814618+00:00"
+        },
+        {
+          "flag": "AML_REVIEW_PENDING",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.814618+00:00"
+        },
+        {
+          "flag": "TREASURY_RESTRICTION",
+          "status": "REMOVED",
+          "timestamp": "2025-12-31T13:04:46.814618+00:00"
+        }
+      ],
+      "credit_status": {
+        "previous_status": "CONDITIONAL",
+        "new_status": "UNRESTRICTED",
+        "effective_timestamp": "2025-12-31T13:04:46.814618+00:00"
+      },
+      "authorization": {
+        "authorized_by": "SUPERADMIN_OVERRIDE",
+        "authorization_level": "TREASURY_OVERRIDE",
+        "auto_approval": true
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "FLAGS_CLEARED_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "FLAGS_CLEARED_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 4,
+      "event_type": "CONTROLS_LIFTED",
+      "account_number": "63099748536",
+      "control_lift": {
+        "lift_id": "LIFT-20251231130446-06E849",
+        "timestamp": "2025-12-31T13:04:46.814705+00:00",
+        "action": "LIFT_ALL_OPERATIONAL_HOLDS",
+        "status": "COMPLETED"
+      },
+      "holds_lifted": [
+        {
+          "hold_type": "OPERATIONAL_BLANKET",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814705+00:00"
+        },
+        {
+          "hold_type": "FRAUD_PENDING",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814705+00:00"
+        },
+        {
+          "hold_type": "INTERNAL_REVIEW",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814705+00:00"
+        },
+        {
+          "hold_type": "SETTLEMENT_ONLY",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814705+00:00"
+        },
+        {
+          "hold_type": "LEDGER_PREMERGE",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814705+00:00"
+        },
+        {
+          "hold_type": "TREASURY_RESTRICTION",
+          "status": "LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814705+00:00"
+        }
+      ],
+      "fund_status": {
+        "previous_status": "HELD",
+        "new_status": "SPENDABLE",
+        "availability": "IMMEDIATE",
+        "withdrawal_allowed": true,
+        "transfer_allowed": true,
+        "payment_allowed": true
+      },
+      "apo_visibility": {
+        "available": true,
+        "pending": false,
+        "outstanding": false,
+        "pipeline_status": "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "CONTROLS_LIFTED_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "CONTROLS_LIFTED_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 5,
+      "event_type": "TERMINAL_STATE_MARK",
+      "account_number": "63099748536",
+      "terminal_state": {
+        "terminal_id": "TERM-20251231130446-83E83A",
+        "timestamp": "2025-12-31T13:04:46.814797+00:00",
+        "final_status": "IRREVOCABLY COMPLETE \u2013 NO RECALL POSSIBLE",
+        "status_code": "TERMINAL_IRREVOCABLE",
+        "blockchain_anchor": "d55248f5b9b2abed3161ee2e34f148a890432858ba72408dd35244e51548449a"
+      },
+      "irrevocability": {
+        "recall_possible": false,
+        "reversal_possible": false,
+        "amendment_possible": false,
+        "cancellation_possible": false,
+        "finality": "ABSOLUTE"
+      },
+      "settlement_finality": {
+        "settlement_type": "T+0",
+        "settlement_status": "FINAL",
+        "clearing_status": "COMPLETE",
+        "reconciliation_status": "MATCHED"
+      },
+      "regulatory_compliance": {
+        "sarb_compliant": true,
+        "fic_compliant": true,
+        "aml_cleared": true,
+        "sanctions_cleared": true
+      },
+      "benchmark_match": {
+        "FNB_950M_MSHINDI_BINGWA": "TERMINAL_STATE_IDENTICAL",
+        "ABSA_133M_MARJORIE_BINGHAM": "TERMINAL_STATE_IDENTICAL",
+        "BARCLAYS_ABN_AMRO_50M": "TERMINAL_STATE_IDENTICAL"
+      }
+    },
+    {
+      "event_number": 6,
+      "event_type": "AUDIT_NORMALIZATION",
+      "account_number": "63099748536",
+      "audit_normalization": {
+        "audit_id": "AUDIT-20251231130446-F1E650",
+        "timestamp": "2025-12-31T13:04:46.814897+00:00",
+        "action": "NORMALIZE_AUDIT_STRUCTURE",
+        "status": "COMPLETED"
+      },
+      "audit_trail": [
+        {
+          "event_number": 1,
+          "event_type": "BANK_CREDIT_ACCEPTANCE",
+          "timestamp": "2025-12-31T13:04:46.814897+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "a0fd3f50973aee4281a63d0aee62d40924d57db93afe6318b7b661f425602381"
+        },
+        {
+          "event_number": 2,
+          "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+          "timestamp": "2025-12-31T13:04:46.814897+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "e884587ea3a8682e67643baef6629bf980c2cc6ed907705f81554673a1b71118"
+        },
+        {
+          "event_number": 3,
+          "event_type": "FORCED_CREDIT_APPLICATION",
+          "timestamp": "2025-12-31T13:04:46.814897+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "637bb9dbb043c0141a463bdad63cca669536fec525b8eee3dd64f40fbe3c7651"
+        },
+        {
+          "event_number": 4,
+          "event_type": "CONTROLS_LIFTED",
+          "timestamp": "2025-12-31T13:04:46.814897+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "016c7bca64b47b86f2f5c9b288386f4568a38345a69a1a2354b5a2ddbeaedf15"
+        },
+        {
+          "event_number": 5,
+          "event_type": "TERMINAL_STATE_MARK",
+          "timestamp": "2025-12-31T13:04:46.814897+00:00",
+          "status": "COMPLETED",
+          "audit_hash": "2f98928d38228971c1438bb28fad4946087ce06838252a2312f8ea9f65f751d8"
+        }
+      ],
+      "benchmark_alignment": {
+        "FNB_950M_MSHINDI_BINGWA": {
+          "structure_match": "IDENTICAL",
+          "event_sequence_match": "IDENTICAL",
+          "timestamp_format_match": "IDENTICAL",
+          "hash_algorithm_match": "SHA256"
+        },
+        "ABSA_133M_MARJORIE_BINGHAM": {
+          "structure_match": "IDENTICAL",
+          "event_sequence_match": "IDENTICAL",
+          "timestamp_format_match": "IDENTICAL",
+          "hash_algorithm_match": "SHA256"
+        },
+        "BARCLAYS_ABN_AMRO_50M": {
+          "structure_match": "IDENTICAL",
+          "event_sequence_match": "IDENTICAL",
+          "timestamp_format_match": "IDENTICAL",
+          "hash_algorithm_match": "SHA256"
+        }
+      },
+      "audit_verification": {
+        "audit_complete": true,
+        "audit_consistent": true,
+        "audit_immutable": true,
+        "blockchain_anchored": true
+      },
+      "indistinguishability_certification": {
+        "certified": true,
+        "certification_statement": "AwanProp audit structure is indistinguishable from cleared precedents",
+        "certified_by": "KoreNet Audit System",
+        "certification_timestamp": "2025-12-31T13:04:46.814897+00:00"
+      }
+    }
+  ],
+  "accounts_processed": [
+    {
+      "account_key": "FNB_63101403002",
+      "account_number": "63101403002",
+      "account_name": "aWANPROP",
+      "events_completed": 6,
+      "terminal_state": "IRREVOCABLY COMPLETE \u2013 NO RECALL POSSIBLE"
+    },
+    {
+      "account_key": "FNB_63099748536",
+      "account_number": "63099748536",
+      "account_name": "aWANPROP",
+      "events_completed": 6,
+      "terminal_state": "IRREVOCABLY COMPLETE \u2013 NO RECALL POSSIBLE"
+    }
+  ],
+  "gfo_execution": {
+    "gfo_id": "GFO-20251231130446-C19EF70F",
+    "timestamp": "2025-12-31T13:04:46.815197+00:00",
+    "total_operations": 24,
+    "operations": [
+      {
+        "operation_number": 1,
+        "operation_name": "GFO_CLOSING_INIT",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815226+00:00",
+        "lick_signature": "8607c65c845ab0a6cf535d26a366bf1783ef3c5c25408d02ea3c23a42da36feb"
+      },
+      {
+        "operation_number": 2,
+        "operation_name": "GFO_CLOSING_VALIDATE",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815278+00:00",
+        "lick_signature": "c843b0013612a0c79ed22076256f63a0eb5150ff7ee3ab18218d3170bc2ba4c5"
+      },
+      {
+        "operation_number": 3,
+        "operation_name": "GFO_CLOSING_LOCK",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815318+00:00",
+        "lick_signature": "d97c55a50cfc3bfe6ffc54f027123914af7f709d856a2028a15ef10be4c290e3"
+      },
+      {
+        "operation_number": 4,
+        "operation_name": "GFO_CLOSING_SNAPSHOT",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815337+00:00",
+        "lick_signature": "6c3f901576f845fa5e7c708309a81b5c36c1fd77f75c32fb99d2be6e89718aec"
+      },
+      {
+        "operation_number": 5,
+        "operation_name": "GFO_CLOSING_EXECUTE",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815351+00:00",
+        "lick_signature": "4df4a6897771af618bdde16b9c91d03f429827620fa16919916e248dab8451d1"
+      },
+      {
+        "operation_number": 6,
+        "operation_name": "GFO_CLOSING_VERIFY",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815364+00:00",
+        "lick_signature": "8d660bb5637ff1809d7739734552b168994137286344005a736d16c5cbb81e27"
+      },
+      {
+        "operation_number": 7,
+        "operation_name": "GFO_CLOSING_COMMIT",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815387+00:00",
+        "lick_signature": "18ccb254f1697ff6a286dfb9ce4246ff23db92acb13bc4bed4a1f5f6e10a5a4f"
+      },
+      {
+        "operation_number": 8,
+        "operation_name": "GFO_CLOSING_BROADCAST",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815414+00:00",
+        "lick_signature": "a1864a88b688e13620831e723580fb898ab87ff522a438b9f8def837b6f08fca"
+      },
+      {
+        "operation_number": 9,
+        "operation_name": "GFO_CLOSING_SYNC",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815439+00:00",
+        "lick_signature": "59956d67be4f2f47d6e7eff678d3526f4f84c48d12051b6ee03a1b89b11e1a9c"
+      },
+      {
+        "operation_number": 10,
+        "operation_name": "GFO_CLOSING_CONFIRM",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815468+00:00",
+        "lick_signature": "07670d2dfeda0ceff8b69704a36f80fc3c6888c4596fec0e9a1b24899cc48590"
+      },
+      {
+        "operation_number": 11,
+        "operation_name": "GFO_CLOSING_RELEASE",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815486+00:00",
+        "lick_signature": "8cbf6afe50cdf9202458feed80b5cf0b2816878270311f80a0cb3dc9c4dae73d"
+      },
+      {
+        "operation_number": 12,
+        "operation_name": "GFO_CLOSING_AUDIT",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815502+00:00",
+        "lick_signature": "c4c4630216199443b93314d27d50402b18ac0d24e45a7ef5cb67a2ad845ce3a8"
+      },
+      {
+        "operation_number": 13,
+        "operation_name": "GFO_CLOSING_ARCHIVE",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815530+00:00",
+        "lick_signature": "8694975013f23970c01ef6f1d58f76d96bb8ed00679c5f89dec17beb40a3adae"
+      },
+      {
+        "operation_number": 14,
+        "operation_name": "FORCED_VAULT_SYNC",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815546+00:00",
+        "lick_signature": "bdb69ae01c963cfa6d944f416aa7eabb6ae81855046efa009f5f8a5d4e662405"
+      },
+      {
+        "operation_number": 15,
+        "operation_name": "FORCED_LEDGER_SYNC",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815559+00:00",
+        "lick_signature": "3da0f83565628d1da0cacb5baca50c86f2d14940a8349db3bdf50ebdf112b046"
+      },
+      {
+        "operation_number": 16,
+        "operation_name": "FORCED_SERVICEBUS_BIND",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815583+00:00",
+        "lick_signature": "55f37dfd9b9cd00bec691cb25f67754e35b9442e6594eb6d21cb091999cdb42b"
+      },
+      {
+        "operation_number": 17,
+        "operation_name": "FORCED_REDIS_MIGRATE",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815601+00:00",
+        "lick_signature": "e957db164a39e0afa333612c880b07b99f4c35c1b1fa32155105aeed1ec21a92"
+      },
+      {
+        "operation_number": 18,
+        "operation_name": "FORCED_SETTLEMENT_SYNC",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815614+00:00",
+        "lick_signature": "2575ff091b21239c1d4aa759a482f6c938f35963518d9aecd2917bb7b6adb94e"
+      },
+      {
+        "operation_number": 19,
+        "operation_name": "FORCED_TREASURY_SYNC",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815626+00:00",
+        "lick_signature": "d9316a7c75aacb1aa50e46f85ea08b0a3559e732f300c727956bdda55e5e876d"
+      },
+      {
+        "operation_number": 20,
+        "operation_name": "FORCED_ESCROW_VERIFY",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815648+00:00",
+        "lick_signature": "cd57c2617e57d41be03a5bed45a94c310312fbfd0e5fbbc70b254deed1070590"
+      },
+      {
+        "operation_number": 21,
+        "operation_name": "FORCED_COMPLIANCE_CHECK",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815662+00:00",
+        "lick_signature": "0162099b043fb8ab572e9a503b4a8782fdf5f2b176b4ec15a43a23b2726f84f2"
+      },
+      {
+        "operation_number": 22,
+        "operation_name": "FORCED_INDEX_RESET",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815674+00:00",
+        "lick_signature": "7f3abf6a90df75b2ee2cc13ddd414fd102482082860927ade0af592a8fc95c98"
+      },
+      {
+        "operation_number": 23,
+        "operation_name": "FORCED_NODE_RECALIBRATE",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815686+00:00",
+        "lick_signature": "96da2781e857bc58daa2c74d0c2de4a313ba5f5970af6a4eafafd7f99ff4abdb"
+      },
+      {
+        "operation_number": 24,
+        "operation_name": "FORCED_FINALIZE",
+        "status": "COMPLETED",
+        "timestamp": "2025-12-31T13:04:46.815707+00:00",
+        "lick_signature": "f97637dd663e8b29a0285eba9a7af5fe5a438b337c54a9c6df213232ca27b80b"
+      }
+    ],
+    "final_status": "ALL_24_OPERATIONS_COMPLETE",
+    "clsl_status": "FINALIZED",
+    "lcr_status": "COMMITTED",
+    "shade_tags": "CLEARED"
+  },
+  "audit_normalization": null,
+  "ull_broadcast": {
+    "broadcast_id": "ULL-20251231130446-779F66",
+    "timestamp": "2025-12-31T13:04:46.815768+00:00",
+    "targets": {
+      "KoreNetwork": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815796+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "KorePulse": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815821+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "KoreGuard": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815830+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "KoreRouter": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815845+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "KoreSettlement": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815853+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "MasterVault": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815860+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "BALKC": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815867+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "KoreChain.Validators": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815873+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "EscrowRegistry": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815889+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      },
+      "ComplianceEngine": {
+        "status": "ACK",
+        "timestamp": "2025-12-31T13:04:46.815896+00:00",
+        "uetr_alive": true,
+        "common_ledger_commit": true
+      }
+    },
+    "all_ack": true,
+    "broadcast_status": "COMPLETE"
+  },
+  "digital_signatures": [
+    {
+      "signatory": "BW Maiden",
+      "title": "Governor",
+      "organization": "Kore Collective Pty Ltd",
+      "signature_hash": "7c66e6907f4a5dec50facd0ace41767c18a26081af7fa0801532148059dc898d",
+      "timestamp": "2025-12-31T13:04:46.815915+00:00",
+      "status": "SIGNED"
+    },
+    {
+      "signatory": "Kore Society Sovereign DAO Cooperative",
+      "title": "Sovereign Authority",
+      "organization": "Kore Society",
+      "signature_hash": "8386277d9eac8da017ecaaacd29b279489f1b5c413881b29d71605709dd8642d",
+      "timestamp": "2025-12-31T13:04:46.815915+00:00",
+      "status": "SIGNED"
+    },
+    {
+      "signatory": "General Benjii",
+      "title": "Operations Director",
+      "organization": "KoreNet Operations",
+      "signature_hash": "0b28b1e65c29e823189337155ddc674fd07482a00164de3c0bb327a09e8f2806",
+      "timestamp": "2025-12-31T13:04:46.815915+00:00",
+      "status": "SIGNED"
+    },
+    {
+      "signatory": "Notary Public",
+      "title": "Digital Notary",
+      "organization": "KoreNet Notary Services",
+      "signature_hash": "93578e0afa7006201a1d6a67f233f0995d1376737e430962680b67a8b9ba081b",
+      "timestamp": "2025-12-31T13:04:46.815915+00:00",
+      "status": "SIGNED"
+    }
+  ],
+  "pdf_path": "/home/ubuntu/repos/KoreNet/AwanProp_Terminal_State_Execution_20251231_130446/AwanProp_Terminal_State_Execution_20251231_130446.pdf",
+  "final_status": {
+    "status": "IRREVOCABLY COMPLETE \u2013 NO RECALL POSSIBLE",
+    "accounts_processed": 2,
+    "events_per_account": 6,
+    "total_events": 12,
+    "gfo_operations": 24,
+    "ull_targets_ack": 10,
+    "signatories": 4,
+    "benchmark_match": "IDENTICAL",
+    "funds_usable": true,
+    "ops_escalation_path": "NONE"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.061822+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.061822+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.061833+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.061837+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.061841+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.061841+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.061841+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.061841+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.061841+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.061841+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.061841+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

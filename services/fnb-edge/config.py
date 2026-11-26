@@ -63,7 +63,10 @@ class FnbEdgeConfig:
 
     @property
     def trusted_topology_configured(self) -> bool:
-        return self.trusted_topology and bool(self.ap_number)
+        """FNB's allowlist binds the egress origin (egress IP), confirmed by the
+        bank 2026-10-08 — the flag alone is the gate. ap_number stays optional:
+        when present it is sent as the X-KoreNet-AP-Number header only."""
+        return self.trusted_topology
 
     @property
     def transport_configured(self) -> bool:
@@ -81,8 +84,8 @@ class FnbEdgeConfig:
             gaps.append(
                 "transport authentication not provisioned: supply the FNB-issued "
                 "client certificate as base64 PKCS#12 (FNB-TRANSPORT-CERT-PFX with "
-                "FNB-TRANSPORT-CERT-PASSWORD), or set FNB_TRUSTED_TOPOLOGY=true with "
-                "the KORENET_AP_NUMBER that FNB allowlisted"
+                "FNB-TRANSPORT-CERT-PASSWORD), or set FNB_TRUSTED_TOPOLOGY=true "
+                "(egress origin must be FNB-allowlisted)"
             )
         if not self.oauth_credentials_present:
             gaps.append("OAuth client credentials not provisioned (FNB_CLIENT_ID/FNB_CLIENT_SECRET)")

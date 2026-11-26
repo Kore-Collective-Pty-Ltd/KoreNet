@@ -2,11 +2,6 @@
 Comprehensive instrument registration script.
 Adds ISIN/CUSIP/CINS/Bloomberg/Euroclear/Clearstream/OKX/smart-contract columns
 and upserts all 34 bank vault instruments with valid identifiers.
-
-# RETIRED (PostgreSQL): ad-hoc probe against the decommissioned
-# korenetprog estate. KoreNetProd (Azure SQL) is authoritative; this file is
-# provenance only.
-raise RuntimeError("RETIRED: PostgreSQL-era ad-hoc tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 """
 import asyncio, asyncpg, os, hashlib, datetime
 

@@ -298,7 +298,6 @@ public sealed class LedgerRouteTests
             "AFRICAN_BANK",
             "ANZ",
             "BANK_OF_CHINA",
-            "BANK_OF_UGANDA",
             "BARCLAYS",
             "BDO",
             "BNY_MELLON",
@@ -308,13 +307,10 @@ public sealed class LedgerRouteTests
             "DISCOVERY_BANK",
             "EMIRATES_NBD",
             "EML_MUTUAL_BANK",
-            "GOLDMAN_SACHS",
             "GRINDROD_BANK",
             "HSBC_HK",
             "HSBC_UK",
             "ING",
-            "INVESTEC_NL",
-            "INVESTEC_UK",
             "ITHALA",
             "LLOYDS",
             "MERCANTILE_BANK",
@@ -323,10 +319,8 @@ public sealed class LedgerRouteTests
             "MUFG",
             "RBC",
             "RMB",
-            "SARB",
             "SASFIN_BANK",
             "SMBC",
-            "SNB",
             "STANDARD_BANK",
             "STANLIB",
             "TD_BANK",
@@ -345,7 +339,7 @@ public sealed class LedgerRouteTests
             institutions.Select(item => item.GetProperty("institutionKey").GetString()!).ToHashSet(StringComparer.Ordinal));
         Assert.Equal("SHADOW_READY", root.GetProperty("fabricLedgerStatus").GetString());
         Assert.Equal("EXTERNAL_VALIDATION_REQUIRED", root.GetProperty("trustedTopologyStatus").GetString());
-        Assert.Equal(57, root.GetProperty("externalValidationRequiredCount").GetInt32());
+        Assert.Equal(51, root.GetProperty("externalValidationRequiredCount").GetInt32());
         Assert.Equal(3, root.GetProperty("identityConflictCount").GetInt32());
         Assert.False(root.GetProperty("movementExecuted").GetBoolean());
         Assert.All(institutions, institution =>
@@ -402,7 +396,7 @@ public sealed class LedgerRouteTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("NOT_READY", json.RootElement.GetProperty("fabricLedgerStatus").GetString());
-        Assert.Equal(56, json.RootElement.GetProperty("institutionCount").GetInt32());
+        Assert.Equal(50, json.RootElement.GetProperty("institutionCount").GetInt32());
         Assert.False(json.RootElement.GetProperty("movementExecuted").GetBoolean());
     }
 

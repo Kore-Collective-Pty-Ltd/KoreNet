@@ -22,22 +22,21 @@ RUN curl -sSL "https://github.com/grpc-ecosystem/grpc-health-probe/releases/down
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-# Fabric.Host is the service entry point; Fabric.Data is the data library it hosts.
-COPY ["Fabric.Host/Fabric.Host.csproj", "Fabric.Host/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreCardGateway.Module/KoreCardGateway.Module.csproj", "KoreCardGateway.Module/"]
-COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
-RUN dotnet restore "Fabric.Host/Fabric.Host.csproj"
+COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
+RUN dotnet restore "Fabric.Data/Fabric.Data.csproj"
 COPY . .
-WORKDIR "/src/Fabric.Host"
-RUN dotnet build "Fabric.Host.csproj" -c Release -o /app/build -p:TreatWarningsAsErrors=false
+WORKDIR "/src/Fabric.Data"
+RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build -p:TreatWarningsAsErrors=false
 
 FROM build AS publish
-RUN dotnet publish "Fabric.Host.csproj" -c Release -o /app/publish /p:PublishTrimmed=false -p:TreatWarningsAsErrors=false
+RUN dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish /p:PublishTrimmed=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "Fabric.Host.dll"]
+ENTRYPOINT ["dotnet", "Fabric.Data.dll"]

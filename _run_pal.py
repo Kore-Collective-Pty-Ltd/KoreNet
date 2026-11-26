@@ -1,4 +1,4 @@
-import sys, json, os
+﻿import sys, json, os
 sys.path.insert(0, r'c:\Code\KoreNet\KoreNet')
 
 print("=== LAUNCHER 1: ProductionActivationLauncher ===")

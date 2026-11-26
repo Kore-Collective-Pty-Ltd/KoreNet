@@ -2,6 +2,7 @@ using KoreToggles.Core.Interfaces;
 using KoreToggles.Core.Models;
 using KoreToggles.Core.Services;
 using KoreToggles.Infrastructure;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
@@ -18,16 +19,10 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 
-// PRODUCTION ENFORCEMENT: IToggleStore requires a managed database — no in-memory fallback.
-// Azure SQL only — PostgreSQL is no longer a supported provider.
-var toggleDbCs = builder.Configuration.GetConnectionString("FabricSqlDb")
-    ?? builder.Configuration.GetConnectionString("SqlServer")
-    ?? builder.Configuration.GetConnectionString("TogglesDb")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
+// PRODUCTION ENFORCEMENT: IToggleStore requires SQL Server — no in-memory fallback.
+var toggleDbCs = KoreDb.ResolveConnectionString(builder.Configuration, "TogglesDb")
     ?? throw new InvalidOperationException(
-        "[PRODUCTION ENFORCEMENT] A database connection string is required for KoreToggles. No in-memory fallback allowed.");
+        "[PRODUCTION ENFORCEMENT] FabricSqlDb / KORENET_SQL_CONNECTION_STRING is required for KoreToggles. No in-memory fallback allowed.");
 
 builder.Services.AddSingleton<IToggleStore>(new SqlToggleStore(toggleDbCs));
 builder.Services.AddSingleton<ToggleHierarchyResolver>();

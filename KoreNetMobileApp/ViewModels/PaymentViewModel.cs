@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KoreNetMobileApp.Models;
 using KoreNetMobileApp.Services;
-using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.ViewModels;
 
@@ -14,15 +13,11 @@ public partial class PaymentViewModel : ObservableObject
     private readonly IAuthenticationService _authService;
     private readonly IPdfGenerationService _pdfService;
 
-    // Stable per composer session: the idempotency scope derives from it, so a
-    // retry, double-tap or process restart cannot duplicate the instruction.
-    private PaymentDraft _draft = new();
-
     [ObservableProperty]
     private bool _isBusy;
 
     [ObservableProperty]
-    private Vault? _selectedVault;
+    private Guid _selectedVaultId;
 
     [ObservableProperty]
     private string _toAddress = string.Empty;
@@ -44,8 +39,7 @@ public partial class PaymentViewModel : ObservableObject
     public ObservableCollection<string> Currencies { get; } = new() { "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
     public ObservableCollection<string> PaymentTypes { get; } = new() { "Transfer", "Payment", "Withdrawal", "Deposit" };
 
-    public PaymentViewModel(IPaymentService paymentService, IVaultService vaultService,
-        IAuthenticationService authService, IPdfGenerationService pdfService)
+    public PaymentViewModel(IPaymentService paymentService, IVaultService vaultService, IAuthenticationService authService, IPdfGenerationService pdfService)
     {
         _paymentService = paymentService;
         _vaultService = vaultService;
@@ -65,16 +59,23 @@ public partial class PaymentViewModel : ObservableObject
             IsSuperAdmin = user?.IsSuperAdmin ?? false;
 
             var payments = await _paymentService.GetAllPaymentsAsync();
+
             Payments.Clear();
-            foreach (var payment in payments) Payments.Add(payment);
+            foreach (var payment in payments)
+            {
+                Payments.Add(payment);
+            }
 
             var vaults = await _vaultService.GetAllVaultsAsync();
             Vaults.Clear();
-            foreach (var vault in vaults) Vaults.Add(vault);
+            foreach (var vault in vaults)
+            {
+                Vaults.Add(vault);
+            }
         }
         catch (Exception ex)
         {
-            await ShowAlert($"Could not load payments: {ex.Message}");
+            await ShowAlert($"Error loading payments: {ex.Message}");
         }
         finally
         {
@@ -85,56 +86,53 @@ public partial class PaymentViewModel : ObservableObject
     [RelayCommand]
     private async Task CreatePayment()
     {
-        if (SelectedVault is null || string.IsNullOrWhiteSpace(ToAddress) || Amount <= 0)
+        if (SelectedVaultId == Guid.Empty || string.IsNullOrWhiteSpace(ToAddress) || Amount <= 0)
         {
             await ShowAlert("Please fill in all required fields");
             return;
         }
 
-        // Review-before-submit: show exactly what will be sent before signing.
-        var vaultName = SelectedVault.Name;
-        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
-        if (page is null) return;
-        var confirmed = await page.DisplayAlertAsync(
-            "Review payment",
-            $"From: {vaultName}\nTo: {ToAddress}\nAmount: {Amount:N2} {SelectedCurrency}\nType: {PaymentType}\n\nSubmitting creates an instruction the backend will process. Approvals may still be required.",
-            "Submit", "Cancel");
-        if (!confirmed) return;
-
         IsBusy = true;
         try
         {
-            _draft = _draft with
+            var payment = await _paymentService.CreatePaymentAsync(
+                SelectedVaultId,
+                ToAddress,
+                Amount,
+                SelectedCurrency,
+                PaymentType
+            );
+
+            if (payment != null)
             {
-                FromVaultId = SelectedVault.VaultId,
-                ToAddress = ToAddress,
-                Amount = Amount,
-                Currency = SelectedCurrency,
-                PaymentType = PaymentType
-            };
+                Payments.Insert(0, payment);
 
-            var result = await _paymentService.CreatePaymentAsync(_draft);
+                var kipPath = await _pdfService.GenerateComprehensiveKipPackAsync(payment);
+                if (!string.IsNullOrEmpty(kipPath))
+                {
+                    await ShowAlert($"Payment created with KIP pack: {Path.GetFileName(kipPath)}");
+                    await Share.RequestAsync(new ShareFileRequest
+                    {
+                        Title = "Share KIP Pack",
+                        File = new ShareFile(kipPath)
+                    });
+                }
+                else
+                {
+                    await ShowAlert("Payment created successfully");
+                }
 
-            if (result.Success && result.Data != null)
-            {
-                Payments.Insert(0, result.Data);
-                await ShowAlert("Payment submitted. Status will update as the backend confirms each stage.");
-
-                // Fresh draft identity for the next payment — previous scope is done.
-                _draft = new PaymentDraft();
                 ToAddress = string.Empty;
                 Amount = 0;
             }
-            else if (result.Error?.Kind == ApiErrorKind.Indeterminate)
-            {
-                // The instruction may already exist server-side. Resubmitting
-                // the same draft scope is safe; a NEW scope would duplicate it.
-                await ShowAlert(result.Error.UserMessage + $"\n\nReference: {result.Error.ReferenceId}");
-            }
             else
             {
-                await ShowAlert(result.Error?.UserMessage ?? "Payment could not be submitted.");
+                await ShowAlert("Failed to create payment");
             }
+        }
+        catch (Exception ex)
+        {
+            await ShowAlert($"Error creating payment: {ex.Message}");
         }
         finally
         {
@@ -143,24 +141,26 @@ public partial class PaymentViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DownloadPaymentRecord(Payment payment)
+    private async Task DownloadPaymentPdf(Payment payment)
     {
+        if (string.IsNullOrEmpty(payment.PdfUrl)) return;
+
         IsBusy = true;
         try
         {
-            var pdfPath = await _pdfService.GeneratePaymentSummaryPdfAsync(payment);
+            var pdfPath = await _pdfService.GeneratePaymentProofPdfAsync(payment);
             if (!string.IsNullOrEmpty(pdfPath))
             {
                 await Share.RequestAsync(new ShareFileRequest
                 {
-                    Title = "Share payment record (internal copy)",
+                    Title = "Share Payment Proof",
                     File = new ShareFile(pdfPath)
                 });
             }
-            else
-            {
-                await ShowAlert("Record could not be generated.");
-            }
+        }
+        catch (Exception ex)
+        {
+            await ShowAlert($"Error downloading PDF: {ex.Message}");
         }
         finally
         {
@@ -169,18 +169,16 @@ public partial class PaymentViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task RefreshPayments() => await LoadPayments();
-
-    [RelayCommand]
-    private async Task ViewDetails(Payment payment)
+    private async Task RefreshPayments()
     {
-        if (payment is null) return;
-        await Shell.Current.GoToAsync($"paymentdetail?paymentId={payment.Id}");
+        await LoadPayments();
     }
 
-    private static Task ShowAlert(string message)
+    private async Task ShowAlert(string message)
     {
-        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
-        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Payments", message, "OK");
+        if (Application.Current?.MainPage != null)
+        {
+            await Application.Current.MainPage.DisplayAlert("Payments", message, "OK");
+        }
     }
 }

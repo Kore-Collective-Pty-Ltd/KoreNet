@@ -19,9 +19,9 @@
 !server/verification.mjs
 !server/verification-cases.mjs
 !server/operations.mjs
-!scripts/
-!scripts/build-zlib-runtime.sh
-!scripts/zlib-regression.c
-!scripts/native/
-!scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz
-!scripts/native/sharp-zlib-ng-provenance.json
+!Scripts/
+!Scripts/build-zlib-runtime.sh
+!Scripts/zlib-regression.c
+!Scripts/native/
+!Scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz
+!Scripts/native/sharp-zlib-ng-provenance.json

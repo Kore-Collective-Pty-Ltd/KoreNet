@@ -2,7 +2,7 @@ using Common.Fabric.Messaging;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
-using Escrow.Module.Data;
+using Fabric.Data;
 using Escrow.Module.Services;
 using Common.Fabric;
 using Common.Fabric.Audit;
@@ -11,7 +11,6 @@ using Common.Fabric.Logging;
 using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out)
@@ -65,13 +64,8 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Fabric
 }
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 
-// Escrow persistence (Azure SQL via EF Core) — durable replacement for the former in-memory stores.
-var escrowConnectionString = builder.Configuration.GetConnectionString("EscrowDb")
-    ?? Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
-builder.Services.AddDbContext<EscrowDbContext>(options =>
-    options.UseKoreDb(escrowConnectionString, builder.Configuration, sqlserver: sqlOptions =>
-        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
+// Escrow persistence — all data access via the Fabric data layer (SQL Server).
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddScoped<IEscrowService, EscrowService>();
 
@@ -166,17 +160,13 @@ var app = builder.Build();
 // Ensure the escrow schema exists on startup (mirrors the GSSC module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<EscrowDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await db.Database.MigrateAsync();
 }
 
-// Fail-closed: swagger is off in Production unless KORENET_SWAGGER_ENABLED=true.
-if (!app.Environment.IsProduction()
-    || string.Equals(Environment.GetEnvironmentVariable("KORENET_SWAGGER_ENABLED"), "true", StringComparison.OrdinalIgnoreCase))
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// Swagger enabled in all environments for API documentation
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
@@ -189,8 +179,8 @@ app.MapGrpcService<EscrowGrpcService>();
 // Liveness: process is up.
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Escrow", version = "7.7.7" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Escrow", version = "7.7.7" }));
-// Readiness: truthful — only ready when the durable PostgreSQL store is reachable.
-app.MapGet("/health/ready", async (EscrowDbContext db) =>
+// Readiness: truthful — only ready when the durable SQL Server store is reachable.
+app.MapGet("/health/ready", async (Fabric.Data.Data.FabricDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
     return dbOk

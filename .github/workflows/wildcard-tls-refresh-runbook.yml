@@ -45,10 +45,14 @@ env:
 
 jobs:
   refresh:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           ref: ${{ inputs.sourceCommit }}
 
       - name: Validate immutable request
@@ -168,9 +172,8 @@ jobs:
           done < "${TARGETS}"
 
           while read -r namespace secret; do
-            kubectl -n "${namespace}" get secret "${secret}" -o jsonpath='{.data.tls\.crt}' \
-              | base64 -d > "${WORK}/target.crt"
-            target_sha="$(openssl x509 -in "${WORK}/target.crt" -outform DER | sha256sum | awk '{print $1}')"
+            target_sha="$(kubectl -n "${namespace}" get secret "${secret}" -o jsonpath='{.data.tls\.crt}' \
+              | base64 -d | openssl x509 -outform DER | sha256sum | awk '{print $1}')"
             test "${target_sha}" = "${EXPECTED_SHA256}"
           done < "${TARGETS}"
 
@@ -182,9 +185,8 @@ jobs:
             attempt=$((attempt + 1))
             pending=()
             for host in "${sni_hosts[@]}"; do
-              timeout 10 openssl s_client -connect "${host}:443" -servername "${host}" </dev/null \
-                > "${WORK}/sni.pem" 2>/dev/null || true
-              served_sha="$(openssl x509 -in "${WORK}/sni.pem" -outform DER 2>/dev/null | sha256sum | awk '{print $1}')"
+              served_sha="$(timeout 10 openssl s_client -connect "${host}:443" -servername "${host}" </dev/null 2>/dev/null \
+                | openssl x509 -outform DER 2>/dev/null | sha256sum | awk '{print $1}')"
               printf 'SNI_CHECK host=%s attempt=%s sha256=%s\n' "${host}" "${attempt}" "${served_sha:-unavailable}"
               [ "${served_sha}" = "${EXPECTED_SHA256}" ] || pending+=("${host}")
             done

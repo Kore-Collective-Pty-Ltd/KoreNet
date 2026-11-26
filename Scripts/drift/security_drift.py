@@ -268,9 +268,12 @@ def _manifest_secrets(root: Path, report: DriftReport) -> None:
                 continue
             value_match = _ENV_VALUE.match(line)
             if not value_match:
+                # An env entry's value follows its name directly. Any other
+                # content (valueFrom, metadata, imagePullSecrets) ends the
+                # pairing, so a later unrelated ``value:`` (e.g. a toleration)
+                # is never attributed to it.
                 if line.strip() and not line.lstrip().startswith("#"):
-                    if "valueFrom" in line or "secretKeyRef" in line:
-                        pending_name = None
+                    pending_name = None
                 continue
             if not pending_name or not _SECRET_KEY_NAME.search(pending_name):
                 pending_name = None

@@ -70,8 +70,14 @@ def test_bitcoin_node_uses_dedicated_digest_aware_image_and_rpc_contract():
         )
     )
     bitcoin_production = production_values["bitcoin-node"]
-    assert "korenetsacr.azurecr.io/korebtc-node" in values
-    assert "digest:" in values
+    # e28706c552 retired the purged korebtc-node image for upstream
+    # bitcoin/bitcoin:27.0; the tag stays pinned and the chart stays digest-aware.
+    image = yaml.safe_load(values)["image"]
+    assert image["repository"] == "bitcoin/bitcoin"
+    assert image["tag"] and image["tag"] != "latest"
+    assert "digest" in image
+    assert bitcoin_production["image"]["repository"] == image["repository"]
+    assert bitcoin_production["image"]["tag"] == image["tag"]
     assert "@{{ .Values.image.digest }}" in text
     assert "bitcoin.rpcCredentialsSecret is required" in text
     assert "bitcoin.rpcUserKey is required" in text

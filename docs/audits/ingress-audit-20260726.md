@@ -295,7 +295,7 @@ Full per-host table (all columns): `docs\audits\ingress-audit-20260726.csv`
 | https://mcp-onekore.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | korenet-copilot/mcp-onekore |
 | https://mcp-payments.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | korenet-copilot/mcp-payments |
 | https://mcp-pnr.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | korenet-copilot/mcp-pnr |
-| https://mcp-sql.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | korenet-copilot/mcp-postgres |
+| https://mcp-postgres.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | korenet-copilot/mcp-postgres |
 | https://mcp-presence.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | korenet-copilot/mcp-presence |
 | https://mcp-railsync.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | korenet-copilot/mcp-railsync |
 | https://mcp-recon-intelligence.korenet.cloud/ | 404 | 4xx:404 | no | valid | no | default/mcp-recon-intelligence |
@@ -866,7 +866,7 @@ Full per-host table (all columns): `docs\audits\ingress-audit-20260726.csv`
 | mcp-onekore.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |
 | mcp-payments.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |
 | mcp-pnr.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |
-| mcp-sql.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | azure |
+| mcp-postgres.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | azure |
 | mcp-presence.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |
 | mcp-railsync.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |
 | mcp-recon-intelligence.korenet.cloud | 404 | 4xx:404 | no | no | no | yes | no | no | n/a | - | no | no | no | unknown |

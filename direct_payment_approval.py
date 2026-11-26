@@ -3,8 +3,6 @@
 Direct payment approval using PostgreSQL database access
 Bypasses API layer to approve payments directly in the database
 """
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import os
 import json

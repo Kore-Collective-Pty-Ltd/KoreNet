@@ -25,29 +25,6 @@ namespace KoreNet.API.Messaging
             "sentinel-events"
         };
 
-        /// <summary>
-        /// Real Service Bus topic names that resolve to themselves rather than the
-        /// default queue. Without this list a publish to e.g. "rail-events" (the
-        /// Universal Settlement delivery topic consumed by every bank agent) was
-        /// silently normalized onto "korenet.events", so bank-facing instructions
-        /// could never reach the bank-agent subscriptions.
-        /// </summary>
-        private static readonly HashSet<string> DirectTopicNames = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "rail-events", "settlement-events", "payment-finality", "pasa-events",
-            "uetr-events", "vault-events", "nostro-events", "ledger-events",
-            "ull-events", "toggle-events", "corridor-events", "connector-events",
-            "agent-fleet-events", "operations-events", "global-mesh-events",
-            "quantum-satellite-mesh-events", "omega777-mesh-events",
-            "infinity-vortex-events", "global-infinity-mesh-events",
-            "grpc-events", "sentinel-events", "control-plane-events",
-            "korenet-registry-events", "korenet-graph-events",
-            "korenet-github-events", "institution-bpm-events",
-            "bank-escalation-events", "quest-decision-log",
-            "quest-campaign-events", "royal-vault-events",
-            "corporate-vault-events", "sovereign-vault-events"
-        };
-
         private readonly ILogger<ServiceBusEventPublisher> _logger;
         private readonly ServiceBusClient? _signalClient;
         private readonly ServiceBusClient? _bondClient;
@@ -187,9 +164,6 @@ namespace KoreNet.API.Messaging
         private string ResolveDestination(string topic)
         {
             if (ServiceBusTopics.Contains(topic))
-                return topic;
-
-            if (DirectTopicNames.Contains(topic))
                 return topic;
 
             if (topic.StartsWith("korenet-", StringComparison.OrdinalIgnoreCase) ||

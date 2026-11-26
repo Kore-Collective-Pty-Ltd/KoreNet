@@ -279,6 +279,9 @@ def run_pipeline(
         "orphans": coverage["meta"]["orphans"],
         "qa_passed": qa["passed"],
         "qa_failed_checks": [c["check"] for c in qa["checks"] if c["status"] != "PASS"],
+        "qa_failed_details": {
+            c["check"]: c["detail"] for c in qa["checks"] if c["status"] != "PASS"
+        },
         "drift": {k: (len(v) if isinstance(v, list) else v) for k, v in drift.items()},
         "outputs": paths if write else {},
     }

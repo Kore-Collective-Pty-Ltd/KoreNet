@@ -1,5 +1,5 @@
-using EternalDragon.Module.Data;
-using EternalDragon.Module.Models;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -15,13 +15,13 @@ public interface IDoctrineService
 
 public sealed class DoctrineService : IDoctrineService
 {
-    private readonly EternalDragonDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly IChronicleService _chronicle;
     private readonly ICustodianSigningService _custodianSigning;
     private readonly ILogger<DoctrineService> _logger;
 
     public DoctrineService(
-        EternalDragonDbContext db,
+        FabricDbContext db,
         IChronicleService chronicle,
         ICustodianSigningService custodianSigning,
         ILogger<DoctrineService> logger)
@@ -45,7 +45,7 @@ public sealed class DoctrineService : IDoctrineService
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
 
         // Determine version number
-        var latestVersion = await _db.Doctrines
+        var latestVersion = await _db.EternalDragonDoctrines
             .Where(d => d.DoctrineKey == doctrineKey)
             .MaxAsync(d => (int?)d.Version, ct) ?? 0;
 
@@ -67,7 +67,7 @@ public sealed class DoctrineService : IDoctrineService
             SigningCustodianId = custodianId,
         };
 
-        _db.Doctrines.Add(doctrine);
+        _db.EternalDragonDoctrines.Add(doctrine);
         await _db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
@@ -91,7 +91,7 @@ public sealed class DoctrineService : IDoctrineService
 
     public async Task<DoctrineDocument?> GetActiveAsync(string doctrineKey, CancellationToken ct = default)
     {
-        return await _db.Doctrines.AsNoTracking()
+        return await _db.EternalDragonDoctrines.AsNoTracking()
             .Where(d => d.DoctrineKey == doctrineKey && d.Status == "ACTIVE")
             .OrderByDescending(d => d.Version)
             .FirstOrDefaultAsync(ct);
@@ -99,7 +99,7 @@ public sealed class DoctrineService : IDoctrineService
 
     public async Task<DoctrineDocument?> GetByIdAsync(Guid doctrineId, CancellationToken ct = default)
     {
-        return await _db.Doctrines.AsNoTracking()
+        return await _db.EternalDragonDoctrines.AsNoTracking()
             .FirstOrDefaultAsync(d => d.DoctrineId == doctrineId, ct);
     }
 
@@ -109,7 +109,7 @@ public sealed class DoctrineService : IDoctrineService
     {
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
 
-        var active = await _db.Doctrines
+        var active = await _db.EternalDragonDoctrines
             .Where(d => d.DoctrineKey == doctrineKey && d.Status == "ACTIVE")
             .OrderByDescending(d => d.Version)
             .FirstOrDefaultAsync(ct)
@@ -117,7 +117,7 @@ public sealed class DoctrineService : IDoctrineService
 
         // Mark previous as superseded — use raw SQL update to avoid EF tracking the immutable entity
         await _db.Database.ExecuteSqlRawAsync(
-            "UPDATE \"Doctrines\" SET \"Status\" = 'SUPERSEDED' WHERE \"DoctrineId\" = {0}", active.DoctrineId);
+            "UPDATE [Doctrines] SET [Status] = 'SUPERSEDED' WHERE [DoctrineId] = {0}", active.DoctrineId);
 
         var hash = Convert.ToHexString(
             System.Security.Cryptography.SHA256.HashData(
@@ -138,7 +138,7 @@ public sealed class DoctrineService : IDoctrineService
             PreviousVersionId = active.DoctrineId
         };
 
-        _db.Doctrines.Add(successor);
+        _db.EternalDragonDoctrines.Add(successor);
         await _db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 

@@ -8,9 +8,10 @@ global:
   imagePullSecrets:
     - name: korenetsacr-secret
   database:
-    host: "korenet-sql-san-prod.database.windows.net"
-    port: "1433"
-    name: "KoreNetProd"
+    host: "korenetprog.postgres.database.azure.com"
+    port: "5432"
+    name: "korenet_fabric"
+    username: "bryanadmin"
     sslMode: "Require"
   messageBus:
     type: "azureServiceBus"
@@ -518,8 +519,8 @@ bitcoin-node:
 kbtcnode:
   enabled: true
   image:
-    repository: bitcoin/bitcoin
-    tag: "27.0"
+    repository: korenetsacr.azurecr.io/korebtc-node
+    tag: "77.7.7@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
   network: signet
   rpcCredentialsSecret: kbtcnode-rpc-credentials
   rpcUserKey: KOREBTC_RPC_USER

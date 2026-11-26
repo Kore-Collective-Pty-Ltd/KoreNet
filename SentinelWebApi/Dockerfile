@@ -10,9 +10,6 @@ WORKDIR /src
 COPY ["SentinelWebApi/SentinelWebApi.csproj", "SentinelWebApi/"]
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 
 # Restore dependencies
 RUN dotnet restore "SentinelWebApi/SentinelWebApi.csproj"

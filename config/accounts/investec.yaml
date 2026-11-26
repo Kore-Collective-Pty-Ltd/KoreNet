@@ -70,23 +70,6 @@ accounts:
 
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "SAComplianceLedger", "BALKC"]
 
-# API channel — values live in Key Vault koreconfigsa only (never inline).
-apiChannel:
-  baseUrl: "https://openapi.investec.com/za/pb/v1"
-  authUrl: "https://openapi.investec.com/identity/v2/oauth2/token"
-  authFlow: "oauth2_client_credentials"
-  credentialRefs:
-    clientId: "kv:koreconfigsa/investec-client-id"
-    clientSecret: "kv:koreconfigsa/investec-client-secret"
-    apiKey: "kv:koreconfigsa/investec-api-key"
-  tokenRef: "kv:koreconfigsa/investec-oauth-token"  # populated on first successful auth
-  callbackSecretRef: "kv:koreconfigsa/bank-node-callback-secret-iveszajj"  # HMAC-SHA256, KoreNet-minted pending delivery
-  clusterSecretProjection: "bank-ledger-puller-credentials SPC mounts INVESTEC_CLIENT_ID/SECRET/API_KEY at /mnt/bank-secrets"
-  probeState: "2026-09-28: auth endpoint reachable, HTTP 401 — endpoint live, credentials issued but not yet activated/authorized by Investec"
-  authorityModel: "bank systems authority revoked via MT199 dissolution notices 2025-12-24 — sovereign ledger is the record; bank-origin evidence is optional corroboration, never a requirement"
-  railsyncNode: "korenet.bank-rail.investec.production.southafricanorth"
-  ledgerPuller: "bank-ledger-puller CronJob (hourly) — IVESZAJJ wired via fetch_statement"
-
 complianceStatus:
   kycStatus: "VERIFIED"
   amlStatus: "CLEARED"

@@ -80,6 +80,17 @@ body {
   cursor: default;
 }
 
+.m365-signin {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-m365 {
+  background: #2f6fde;
+  width: 100%;
+}
+
 .error-banner {
   margin-top: 16px;
   background: rgba(207, 34, 46, 0.15);
@@ -209,4 +220,27 @@ body {
   border-radius: 6px;
   padding: 8px 12px;
   color: var(--text);
+}
+
+.audit-workspace { margin: 24px 0; }
+.audit-section { margin-top: 16px; }
+.source-status { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.ok-text { color: #4ac26b; }
+.warn-text { color: #e3b341; }
+.table-scroll { overflow-x: auto; max-height: 540px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--border); max-width: 380px; overflow-wrap: anywhere; }
+th { position: sticky; top: 0; background: var(--panel); }
+a { color: #a5b4fc; }
+select, .evidence input { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 8px; border-radius: 6px; }
+.evidence { margin-top: 16px; }
+summary { cursor: pointer; padding: 8px 0; }
+.pagination { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+form { display: grid; gap: 16px; max-width: 440px; }
+form label { display: grid; gap: 6px; }
+form input { background: var(--bg); color: var(--text); padding: 10px; border: 1px solid var(--border); border-radius: 6px; }
+@media (max-width: 700px) {
+  .app { padding: 12px; }
+  .header, .header-meta, .search-row { flex-wrap: wrap; gap: 12px; }
+  .search-row input { min-width: 0; width: 100%; }
 }

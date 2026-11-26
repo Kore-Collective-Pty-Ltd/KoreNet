@@ -73,7 +73,7 @@ public class BankCaseEntity
     /// JSONB column containing the full BankCase payload including all nested objects.
     /// This allows storing complex objects without normalizing into many tables.
     /// </summary>
-    [Column("payload_json", TypeName = "nvarchar(max)")]
+    [Column("payload_json", TypeName = "jsonb")]
     public string PayloadJson { get; set; } = "{}";
 }
 

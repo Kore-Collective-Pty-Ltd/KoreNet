@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  repository: korenetsacr.azurecr.io/omegaomega-korenet-portal
+  tag: "77.7.8"
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -14,7 +14,7 @@ serviceAccount:
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
-  prometheus.io/path: /healthz
+  prometheus.io/path: /health/live
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
@@ -83,6 +83,8 @@ env:
         key: UNIVERSAL_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
+  - name: ASPNETCORE_URLS
+    value: http://+:8080
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS
@@ -269,10 +271,15 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

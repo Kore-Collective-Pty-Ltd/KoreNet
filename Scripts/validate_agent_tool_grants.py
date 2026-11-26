@@ -79,17 +79,6 @@ EXTENSION_CONTRIBUTED = frozenset(
     }
 )
 
-# Hub ids retired in place with a declared successor (c092527a8c retired
-# mcp-postgres/mcp-postgres-crm in favour of the SQL MCP fleet; PG remains
-# quarantine/evidence only and config/fleet/mcp-hub.json keeps the 'postgres'
-# key marked deployed:false). Manifests still granting the retired id resolve
-# through the successor, so they are not dead grants - but the successor must
-# itself be registered in the hub or the grant resolves nothing.
-RETIRED_SERVER_SUCCESSORS: dict[str, str] = {
-    "postgres-mcp": "sql-mcp",
-    "postgres-crm-mcp": "sql-crm-mcp",
-}
-
 
 class Surface:
     """A gated write surface: the hub server that exposes it and its AGENTS.md list."""
@@ -156,6 +145,17 @@ GATED_SURFACES = (
 UNGOVERNED_GATED_SERVERS = ("runbook-mcp",)
 
 NON_GATED_EXPLICIT_TOOLS = {
+    "kalef-mcp": frozenset(
+        {
+            "omega50_get_programme_status",
+            "omega50_get_blockers",
+            "omega50_get_certification_status",
+            "kpaef_get_worker_health",
+        }
+    ),
+    "mqsga-mcp": frozenset(
+        {"mqsga_get_audit_status", "mqsga_get_certification_evidence"}
+    ),
     "eventbus-mcp": frozenset({"eventbus_peek", "eventbus_publish"}),
     "graph-mcp": frozenset({"msgraph_listSubscriptions", "msgraph_postTeamsMessage"}),
 }
@@ -357,7 +357,8 @@ DRIFT_BASELINE: dict[str, frozenset[str]] = {
 
 # Holder census for the gated servers AGENTS.md publishes no list for. RATCHET:
 # may only shrink.
-UNGOVERNED_HOLDER_BASELINE: dict[str, int] = {"runbook-mcp": 53}
+# 54: K-ALEF runbook-mcp grant authorised by the owner on 2026-11-17.
+UNGOVERNED_HOLDER_BASELINE: dict[str, int] = {"runbook-mcp": 54}
 
 
 def parse_tools(text: str) -> list[str] | None:
@@ -547,7 +548,6 @@ def main() -> int:
             if s not in hub_servers
             and s not in BUILTIN_TOOLS
             and s not in EXTENSION_CONTRIBUTED
-            and RETIRED_SERVER_SUCCESSORS.get(s) not in hub_servers
         )
         if dead:
             failures.append(

@@ -12,7 +12,7 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c => {
+builder.Services.AddSwaggerGen(c => { 
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -55,7 +55,7 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
     });
-
+    
     // gRPC port - HTTP/2 only
     options.ListenAnyIP(50051, listenOptions =>
     {
@@ -80,27 +80,27 @@ app.MapControllers();
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new {
-    status = "healthy",
-    module = "KoreDoctor",
+app.MapGet("/health", () => Results.Ok(new { 
+    status = "healthy", 
+    module = "KoreDoctor", 
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new {
-    status = "ready",
-    module = "KoreDoctor",
+app.MapGet("/health/ready", () => Results.Ok(new { 
+    status = "ready", 
+    module = "KoreDoctor", 
     version = "7.7.7",
     quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new {
-    status = "live",
-    module = "KoreDoctor",
+app.MapGet("/health/live", () => Results.Ok(new { 
+    status = "live", 
+    module = "KoreDoctor", 
     version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new {
-    status = "omniversal",
-    module = "KoreDoctor",
+app.MapGet("/health/omniversal", () => Results.Ok(new { 
+    status = "omniversal", 
+    module = "KoreDoctor", 
     version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
@@ -189,12 +189,12 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-
+    
     context.Response.Headers["x-sentinel-trace"] = traceId;
-
+    
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-
+    
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -202,7 +202,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-
+            
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -219,7 +219,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-
+    
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
@@ -268,3 +268,4 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
 });
 
 app.Run();
+

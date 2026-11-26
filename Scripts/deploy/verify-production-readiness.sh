@@ -2,7 +2,7 @@
 # verify-production-readiness.sh - Pre-deploy readiness check for all services.
 #
 # Validates:
-#   1. MCP servers (18): k8s manifests, ingresses, health endpoints
+#   1. MCP servers (17): k8s manifests, ingresses, health endpoints
 #   2. Elite/Apex/Mesh (5): Helm charts, values, ingress config
 #   3. Teams apps (2): Helm charts, manifest packages, ingress config
 #   4. Umbrella chart wiring: all dependencies present
@@ -44,14 +44,12 @@ echo "========================================"
 # 1. MCP Servers
 # ---------------------------------------------------------------
 echo ""
-echo ">> 1. MCP Server Fleet (18 servers)"
+echo ">> 1. MCP Server Fleet (17 servers)"
 
-# Canonical names per deploy/k8s/mcp-*/ and pipelines/go-live-mcp-fleet.yml.
-# The postgres fleet member was renamed: mcp-sql + mcp-sql-crm.
 MCP_SERVERS=(
   korenet graph eventbus runbook-executor
   atomic-settlement control-plane payments settlement
-  ull koreoracle sql sql-crm redis fabric-proxy
+  ull koreoracle postgres redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
 )
 
@@ -101,16 +99,9 @@ MCP_INGRESS_MANIFESTS=(
   "deploy/k8s/mcp-life-os.yaml"
   "deploy/k8s/mcp-skills-testing.yaml"
   "deploy/k8s/mcp-golive-ingress.yaml"
-  # mcp-sql-crm has no standalone ingress.yaml — its ingress lives inside
-  # deploy/k8s/mcp-ingresses.yaml (checked above). Standalone per-server
-  # ingress manifests that DO exist are listed here:
+  "deploy/k8s/mcp-postgres-crm/ingress.yaml"
   "deploy/k8s/mcp-eventbus/ingress.yaml"
-  "deploy/k8s/mcp-bob/ingress.yaml"
-  "deploy/k8s/mcp-korevaults/ingress.yaml"
 )
-
-# Windows Git Bash ships `python`, not `python3`; resolve whichever exists.
-PYTHON_BIN="$(command -v python3 || command -v python || command -v py || true)"
 
 for REL in "${MCP_INGRESS_MANIFESTS[@]}"; do
   FILE="${REPO_ROOT}/${REL}"
@@ -119,12 +110,7 @@ for REL in "${MCP_INGRESS_MANIFESTS[@]}"; do
     continue
   fi
 
-  if [ -z "${PYTHON_BIN}" ]; then
-    warn "no python interpreter found; cannot verify mTLS annotations in ${REL}"
-    continue
-  fi
-
-  if "${PYTHON_BIN}" - "${FILE}" <<'PY'
+  if python3 - "${FILE}" <<'PY'
 import sys
 import yaml
 
@@ -226,34 +212,19 @@ for SVC in "${TEAMS_SERVICES[@]}"; do
   fi
 done
 
-# Teams manifest packages. Prefer the CI staging tree when present
-# (_publish_msteams_tmp); fall back to the canonical source locations —
-# bot app packages are emitted by MSTeamsNotification.Module/Build-TeamsAppPackages.ps1
-# into TeamsAppPackages/, and production agent packages live in
-# TeamsAgentManifests/production_zips/.
+# Teams manifest packages
 MANIFEST_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
-[ -d "${MANIFEST_DIR}" ] || MANIFEST_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAppPackages"
 if [ -d "${MANIFEST_DIR}" ]; then
   ZIP_COUNT=$(find "${MANIFEST_DIR}" -name "*.zip" | wc -l)
-  pass "TeamsAppPackages (${MANIFEST_DIR#"${REPO_ROOT}"/}): ${ZIP_COUNT} zip package(s)"
+  pass "TeamsAppPackages: ${ZIP_COUNT} zip package(s)"
 else
   warn "TeamsAppPackages directory not found"
 fi
 
-AGENT_ZIP_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
-if [ -d "${AGENT_ZIP_DIR}" ]; then
-  AGENT_ZIP_COUNT=$(find "${AGENT_ZIP_DIR}" -maxdepth 1 -name "*.zip" | wc -l)
-  pass "Agent production_zips: ${AGENT_ZIP_COUNT} agent zip package(s)"
-else
-  warn "Agent production_zips directory not found"
-fi
-
 AGENT_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAgentManifests"
-[ -d "${AGENT_DIR}" ] || AGENT_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAgentManifests"
 if [ -d "${AGENT_DIR}" ]; then
-  AGENT_COUNT=$(find "${AGENT_DIR}" -maxdepth 1 -mindepth 1 -type d \
-    ! -name production_zips ! -name "_sigil_masters" | wc -l)
-  pass "TeamsAgentManifests (${AGENT_DIR#"${REPO_ROOT}"/}): ${AGENT_COUNT} agent manifest(s)"
+  AGENT_COUNT=$(find "${AGENT_DIR}" -maxdepth 1 -mindepth 1 -type d | wc -l)
+  pass "TeamsAgentManifests: ${AGENT_COUNT} agent manifest(s)"
 else
   warn "TeamsAgentManifests directory not found"
 fi

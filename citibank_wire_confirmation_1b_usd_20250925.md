@@ -176,3 +176,4 @@ If you want, I can populate this pack further and produce a single PDF confirmat
 - Option B — Produce a bank-acknowledged confirmation (what you asked as "valid"): I will need either the bank-signed MT910/MT103 or the KoreNet SWIFT/Fedwire settlement references. Provide the MT910/MT103 PDFs (Citibank or beneficiary bank) or authorize me to call the KoreNet API (provide KORENET_PROD_TOKEN) to fetch MT103/settlement messages.
 
 Please confirm which path you want me to take. If you intended a Citibank-originated USD 1B transaction instead, point me to the correct transferId or the bank-supplied artefacts and I'll re-populate and produce the final PDF.
+

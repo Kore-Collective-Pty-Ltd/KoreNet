@@ -12,7 +12,7 @@
  *   - Every call carries a correlationId.
  *   - Every state-changing call requires causationId + JWT bearer + LICK/HMAC
  *     signed headers, and passes a PNR preflight.
- *   - Reads route ONLY through the postgres MCP server (no direct DB access).
+ *   - Reads route ONLY through the mcp-sql server (no direct DB access).
  *   - Writes route ONLY through the fabric-proxy MCP server (no direct DB
  *     mutation). This server never moves money.
  *   - Every unsuccessful / blocked call publishes an error event.
@@ -54,7 +54,7 @@ const LICK_HMAC_KEY_ENV = process.env['KORE_LICK_HMAC_KEY'];
 const KORENET_API_BASE_URL = (process.env['KORENET_API_URL'] ?? process.env['KORENET_API_BASE_URL'] ?? '').replace(/\/+$/, '');
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? (KORENET_API_BASE_URL ? `${KORENET_API_BASE_URL}/.default` : '');
 
-const POSTGRES_MCP_URL = process.env['POSTGRES_MCP_URL'];
+const SQL_MCP_URL = process.env['SQL_MCP_URL'] ?? process.env['POSTGRES_MCP_URL'];
 const FABRIC_PROXY_MCP_URL = process.env['FABRIC_PROXY_MCP_URL'];
 
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
@@ -265,7 +265,7 @@ async function korenetApi(method: 'GET' | 'POST', path: string, body: Record<str
 }
 
 // ---------------------------------------------------------------------------
-// Read via sql-mcp ONLY; write via fabric-proxy-mcp ONLY
+// Read via mcp-sql ONLY; write via fabric-proxy-mcp ONLY
 // ---------------------------------------------------------------------------
 const FORBIDDEN_SQL = /\b(INSERT|UPDATE|DELETE|MERGE|UPSERT|DROP|ALTER|CREATE|TRUNCATE|GRANT|REVOKE|COMMENT|CALL|DO|COPY|VACUUM|ANALYZE|REINDEX|REFRESH|LOCK|SET|RESET|PREPARE|EXECUTE|DEALLOCATE|LISTEN|NOTIFY|SECURITY|FUNCTION|PROCEDURE)\b/i;
 
@@ -280,12 +280,12 @@ function assertReadOnlySql(sql: string): string {
 }
 
 async function postgresReadViaMcp(sql: string, params: unknown[], maxRows: number, correlationId: string): Promise<unknown> {
-  if (!POSTGRES_MCP_URL) throw new Error('POSTGRES_MCP_URL not configured — reads route through sql-mcp only (fail-closed)');
+  if (!SQL_MCP_URL) throw new Error('SQL_MCP_URL not configured — reads route through mcp-sql only (fail-closed)');
   const safeSql = assertReadOnlySql(sql);
   return mcpToolCall({
-    baseUrl: POSTGRES_MCP_URL,
-    toolName: 'postgres_query',
-    args: { sql: safeSql, parameters: params, maxRows, correlationId },
+    baseUrl: SQL_MCP_URL,
+    toolName: 'sql.query',
+    args: { sql: safeSql, params, maxRows, correlationId },
     correlationId,
     timeoutMs: REQUEST_TIMEOUT_MS,
   });
@@ -975,7 +975,7 @@ function createMcpServer(): McpServer {
   // ======================= 6. Data access =======================
   tool(
     'postgresRead',
-    'Read-only operational state check via sql-mcp ONLY. Rejects any mutation/DDL statement. Body: { sql, parameters, maxRows }. READ-ONLY.',
+    'Read-only operational state check via mcp-sql ONLY. Rejects any mutation/DDL statement. Body: { sql, parameters, maxRows }. READ-ONLY.',
     {
       queryEnvelope: z.object({
         sql: z.string().min(1),
@@ -988,7 +988,7 @@ function createMcpServer(): McpServer {
       const { sql, parameters, maxRows, correlationId } = queryEnvelope;
       return runTool('postgresRead', correlationId, undefined, 'korenet-infrastructure-errors', async () => {
         const rows = await postgresReadViaMcp(sql, parameters, maxRows, correlationId);
-        return { status: 'PASS', extra: { routedVia: 'sql-mcp', result: rows } };
+        return { status: 'PASS', extra: { routedVia: 'mcp-sql', result: rows } };
       });
     },
   );
@@ -1113,7 +1113,7 @@ app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: '
 app.get('/readyz', (_req, res) => {
   const missing: string[] = [];
   if (!KORENET_API_BASE_URL) missing.push('KORENET_API_BASE_URL');
-  if (!POSTGRES_MCP_URL) missing.push('POSTGRES_MCP_URL');
+  if (!SQL_MCP_URL) missing.push('SQL_MCP_URL');
   if (!FABRIC_PROXY_MCP_URL) missing.push('FABRIC_PROXY_MCP_URL');
   if (missing.length > 0) return res.status(503).json({ status: 'not ready', reason: `missing config: ${missing.join(', ')}` });
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME, lickKeyLoaded: Boolean(lickKey) });

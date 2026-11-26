@@ -1,8 +1,0 @@
-{
-  "execute": true,
-  "executionIntentObject": {
-    "runbookId": "RB-BANK-VAULT-SEEDING-001",
-    "requestedAction": "EXECUTE_BANK_VAULT_SEEDING",
-    "movesMoney": true
-  }
-}

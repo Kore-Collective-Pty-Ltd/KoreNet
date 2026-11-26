@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# RETIRED (PostgreSQL retirement): PG-era ops tooling targeting a decommissioned
-# in-cluster PostgreSQL. KoreNetProd (Azure SQL) is authoritative; provenance only - do not run.
-echo "RETIRED: PostgreSQL-era tool - provenance only, cannot run." >&2
-exit 13
 
 set -euo pipefail
 
@@ -84,7 +80,32 @@ fi
 
 
 
-: "${KV_DB_DSN:=postgresql://user:pass@host:5432/korevault}"
+# Secrets come from Azure Key Vault when KEYVAULT_NAME is set (az login first),
+# otherwise from the environment / .env file. Never hard-coded.
+kv_secret() {
+  local var="$1" name="$2" val
+  if [[ -z "${!var:-}" && -n "${KEYVAULT_NAME:-}" ]]; then
+    val="$(az keyvault secret show --vault-name "$KEYVAULT_NAME" --name "$name" --query value -o tsv)" \
+      || die "Key Vault read failed: $KEYVAULT_NAME/$name"
+    printf -v "$var" '%s' "$val"
+    export "${var?}"
+  fi
+}
+[[ -z "${KEYVAULT_NAME:-}" ]] || need az
+kv_secret KV_DB_DSN korevault-db-dsn
+kv_secret KV_JWT_SECRET_B64 korevault-jwt-secret-b64
+kv_secret KV_HMAC_KEY_B64 korevault-hmac-key-b64
+kv_secret RABBITMQ_PASSWORD korevault-rabbitmq-password
+kv_secret RABBITMQ_ERLANG_COOKIE korevault-rabbitmq-erlang-cookie
+kv_secret REDIS_PASSWORD korevault-redis-password
+: "${KV_DB_DSN:?KV_DB_DSN is required (Azure SQL connection string)}"
+case "$KV_DB_DSN" in
+  *[Ss]erver=tcp:*.database.windows.net*) ;;
+  *) die "KV_DB_DSN must be an Azure SQL (KoreNetProd) connection string (Epic #7978)" ;;
+esac
+: "${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD is required}"
+: "${RABBITMQ_ERLANG_COOKIE:?RABBITMQ_ERLANG_COOKIE is required}"
+: "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
 
 : "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault:7.7.7-api:7.7.7}"
 
@@ -163,95 +184,9 @@ fi
 
 
 backup_db() {
-
-  log "Starting DB backup (logical) via in-cluster job (uses KV_DB_DSN)"
-
-  JOB_NAME="korevault-db-backup-${TIMESTAMP}"
-
-  cat <<YAML > "$LOG_DIR/backup_job.yaml"
-
-apiVersion: batch/v1
-
-kind: Job
-
-metadata:
-
-  name: ${JOB_NAME}
-
-  namespace: ${NS}
-
-spec:
-
-  ttlSecondsAfterFinished: 300
-
-  template:
-
-    spec:
-
-      restartPolicy: Never
-
-      containers:
-
-      - name: pgdump
-
-        image: bitnami/postgres:14
-
-        env:
-
-        - name: PGPASSWORD
-
-          valueFrom:
-
-            secretKeyRef:
-
-              name: postgres-secret
-
-              key: password
-
-        command: ["sh","-c"]
-
-        args:
-
-          - |
-
-            mkdir -p /out && pg_dump --format=custom --file=/out/korevault_${TIMESTAMP}.dump "$KV_DB_DSN" && tar -czf /out/korevault_${TIMESTAMP}.tgz /out/korevault_${TIMESTAMP}.dump
-
-        volumeMounts:
-
-        - name: out
-
-          mountPath: /out
-
-      volumes:
-
-      - name: out
-
-        emptyDir: {}
-
-YAML
-
-
-
-  if [[ "$DRY_RUN" == "true" ]]; then
-
-    log "DRY_RUN: would create backup job: $JOB_NAME"
-
-  else
-
-    kubectl apply -f "$LOG_DIR/backup_job.yaml"
-
-    kubectl -n "$NS" wait --for=condition=complete job/"$JOB_NAME" --timeout=300s || die "Backup job failed or timed out"
-
-    POD=$(kubectl -n "$NS" get pods -l job-name="$JOB_NAME" -o jsonpath='{.items[0].metadata.name}')
-
-    kubectl -n "$NS" cp "${POD}:/out/korevault_${TIMESTAMP}.tgz" "${BACKUP_DIR}/korevault_${TIMESTAMP}.tgz"
-
-    log "DB backup saved to ${BACKUP_DIR}/korevault_${TIMESTAMP}.tgz"
-
-    kubectl -n "$NS" delete job "$JOB_NAME" --wait
-
-  fi
-
+  # Azure SQL (KoreNetProd) keeps automated point-in-time-restore backups;
+  # there is no in-cluster dump job.
+  log "DB backup: covered by Azure SQL automated backups (PITR)"
 }
 
 
@@ -284,7 +219,8 @@ SECRET_NAME="korevault-signing"
 
 
 
-render_secret_manifest() {
+render_secret_manifest() (
+  umask 077
 
   cat <<YAML > "$LOG_DIR/korevault_signing_secret.yaml"
 
@@ -309,10 +245,10 @@ data:
   jwt_kid: $(printf "%s" "${KV_JWT_KID}" | base64 -w0)
 
   hmac_kid: $(printf "%s" "${KV_HMAC_KID}" | base64 -w0)
+  db_dsn: $(printf "%s" "${KV_DB_DSN}" | base64 -w0)
 
 YAML
-
-}
+)
 
 
 
@@ -432,7 +368,13 @@ spec:
 
         - name: KV_DB_DSN
 
-          value: "${KV_DB_DSN}"
+          valueFrom:
+
+            secretKeyRef:
+
+              name: ${SECRET_NAME}
+
+              key: db_dsn
 
         - name: JWT_SECRET
 
@@ -554,7 +496,13 @@ spec:
 
         - name: KV_DB_DSN
 
-          value: "${KV_DB_DSN}"
+          valueFrom:
+
+            secretKeyRef:
+
+              name: ${SECRET_NAME}
+
+              key: db_dsn
 
         - name: JWT_SECRET
 
@@ -660,35 +608,23 @@ else
 
   helm dependency update
 
+  SECRET_VALUES="$(mktemp)"
+  trap 'rm -f "$SECRET_VALUES"' EXIT
+  # Signing keys are NOT passed to Helm (would persist in release history);
+  # pods read them from the korevault-signing Secret.
+  export RABBITMQ_PASSWORD RABBITMQ_ERLANG_COOKIE REDIS_PASSWORD
+  jq -n '{rabbitmq: {auth: {password: env.RABBITMQ_PASSWORD, erlangCookie: env.RABBITMQ_ERLANG_COOKIE}},
+          redis: {auth: {password: env.REDIS_PASSWORD}}}' > "$SECRET_VALUES"
   helm upgrade --install korenet . \
-
     --namespace "$NS" \
-
     --create-namespace \
-
     --set korevault.enabled=true \
-
     --set korevault.api.image.tag="${KV_API_IMAGE##*:}" \
-
     --set korevault.worker.image.tag="${KV_WORKER_IMAGE##*:}" \
-
     --set korevault.migration.image.tag="${KV_MIGRATION_IMAGE##*:}" \
-
-    --set global.korevault.jwtSecret="$(echo -n "$KV_JWT_SECRET_B64" | base64 -d)" \
-
-    --set global.korevault.hmacKey="$(echo -n "$KV_HMAC_KEY_B64" | base64 -d)" \
-
-    --set rabbitmq.auth.password="$RABBITMQ_PASSWORD" \
-
-    --set rabbitmq.auth.erlangCookie="KoreVault-RabbitMQ-Erlang-Cookie-2024" \
-
-    --set global.postgresql.auth.postgresPassword="$POSTGRES_PASSWORD" \
-
-    --set global.postgresql.auth.password="$POSTGRES_PASSWORD" \
-
-    --set redis.auth.password="KoreVault-Redis-Production-2024" \
-
+    -f "$SECRET_VALUES" \
     --wait --timeout=600s
+  rm -f "$SECRET_VALUES"
 
   cd "$ROOT"
 
@@ -792,7 +728,13 @@ spec:
 
         - name: KV_DB_DSN
 
-          value: "${KV_DB_DSN}"
+          valueFrom:
+
+            secretKeyRef:
+
+              name: ${SECRET_NAME}
+
+              key: db_dsn
 
 YAML
 
@@ -891,12 +833,10 @@ if [[ -n "${PROC_API_BASE:-}" && -n "${PROC_API_KEY:-}" ]]; then
   else
 
     curl -sS -X POST "${PROC_API_BASE}/webhooks/ensure" \
-
       -H "Authorization: Bearer ${PROC_API_KEY}" \
-
       -H "Content-Type: application/json" \
-
-      -d "{\"url\":\"${PROC_WEBHOOK_URL}\",\"secret\":\"${PROC_WEBHOOK_SECRET}\",\"events\":[\"payment.auth\",\"payment.capture\",\"refund.created\"]}" | jq '.' || true
+      -d "{\"url\":\"${PROC_WEBHOOK_URL}\",\"secret\":\"${PROC_WEBHOOK_SECRET}\",\"events\":[\"payment.auth\",\"payment.capture\",\"refund.created\"]}" \
+      | jq '.' || true
 
     log "Processor webhook upserted (best-effort)"
 
@@ -941,11 +881,8 @@ run_e2e() {
 
 
   PI_JSON=$(kubectl -n "${NS}" exec -it deployment/korenet-korevault-api --\
-
     curl -sS -X POST "http://${API_SVC}/payments/intents" \
-
     -H "Content-Type: application/json" \
-
     -d "{\"amount_minor\": ${KV_TEST_AMOUNT_MINOR}, \"currency\":\"${KV_TEST_CURRENCY}\"}" || true)
 
 
@@ -971,11 +908,8 @@ run_e2e() {
 
 
   CONF=$(kubectl -n "${NS}" exec -it deployment/korevault-api -- \
-
     curl -sS -X POST "http://${API_SVC}/payments/intents/${PI_ID}/confirm" \
-
       -H "Content-Type: application/json" \
-
       -d "{\"card\": {\"pan\": \"${KV_TEST_CARD}\",\"exp\":\"${KV_TEST_EXP}\",\"cvv\":\"${KV_TEST_CVV}\"}}" || true)
 
 
@@ -997,7 +931,6 @@ run_e2e() {
   if [[ "$status" == "authorized" ]]; then
 
     CAP=$(kubectl -n "${NS}" exec -it deployment/korevault-api -- \
-
       curl -sS -X POST "http://${API_SVC}/payments/intents/${PI_ID}/capture" -H "Content-Type: application/json" || true)
 
     log "E2E capture response: $CAP"
@@ -1009,9 +942,7 @@ run_e2e() {
   if [[ "${KV_TEST_REFUND}" == "true" ]]; then
 
     REF=$(kubectl -n "${NS}" exec -it deployment/korevault-api -- \
-
       curl -sS -X POST "http://${API_SVC}/refunds" -H "Content-Type: application/json" \
-
       -d "{\"payment_intent_id\":\"${PI_ID}\",\"amount_minor\":${KV_TEST_AMOUNT_MINOR}}" || true)
 
     log "E2E refund response: $REF"

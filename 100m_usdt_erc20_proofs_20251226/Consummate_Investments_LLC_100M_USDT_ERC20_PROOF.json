@@ -1,0 +1,239 @@
+{
+  "proof_document": {
+    "document_type": "100M USDT ERC20 TRANSFER PROOF",
+    "document_id": "PROOF-20251226-450E4DF7",
+    "generated_at": "2025-12-26T11:18:14.735233+00:00",
+    "generated_by": "KoreNet Comprehensive Settlement System",
+    "kore_collective_registration": "2020/118214/07"
+  },
+  "transfer_summary": {
+    "transfer_id": "931781fc-4c43-4ea2-be49-524dc7d90388",
+    "kore_id": "KORE-TXN-20251226-5F8AB417",
+    "provider_reference": "USDT_ERC20-20251226-EE59AF1E",
+    "uetr": "1f746355-fa23-415b-ab2d-0dab23af773e",
+    "amount": 100000000.0,
+    "currency": "USDT",
+    "network": "ERC20",
+    "destination_address": "0x189e68461cde198755291c35933a2191ac7915d0",
+    "source_vault": "BOC_VALE_LIQUIDITY_BRIDGE",
+    "source_bridge": "vale-boc-liquidity-bridge",
+    "payout_route": "boc->ethereum-mainnet",
+    "transfer_type": "USDT_ERC20",
+    "settlement_type": "T+0",
+    "flash_settlement": true,
+    "blockchain_anchoring": true,
+    "signers": [
+      "bryan-maiden",
+      "general-benjii"
+    ],
+    "execution_timestamp": "2025-12-26T11:10:14.973Z",
+    "beneficiary_name": "Consummate Investments LLC",
+    "beneficiary_account": "828221611",
+    "beneficiary_bank": "JPM Chase Private",
+    "beneficiary_swift": "CHASUS33",
+    "beneficiary_region": "US",
+    "beneficiary_type": "CORPORATE",
+    "risk_classification": "international"
+  },
+  "release_codes": {
+    "release_id": "REL-20251226-725B349D",
+    "settlement_transaction_id": "KESF-20251226-ab9fe6df-4701-4d70-8736-c39006ead161",
+    "compliance_certificate_number": "CC-20251226-96ea8d6a-7457-471b-9ee9-2e72b3583a3e",
+    "pid_primary": "PID-8875ADC86D63",
+    "pid_secondary": "PID-9B77508B56C0",
+    "certificate_hash": "34b414cf4d4cf988605aa26f8532b5b92772374bc5893ff71a2d9c70dcc9f8f8",
+    "verification_hash": "e4417b1baa97667fb996f53bb5583c2b0686d4867a2cd059a81de48cb0f5f649",
+    "ull_broadcast_id": "ULL-20251226-A1412CFF",
+    "blockchain_anchor": "0x3e8b9edcfb404a01af99b8d2ccc001526b09058b75a1417dae499bdaff8834cd"
+  },
+  "swift_mt103": {
+    "message_type": "MT103",
+    "message_reference": "USDT_ERC20-20251226-EE59AF1E",
+    "kore_id": "KORE-TXN-20251226-5F8AB417",
+    "field_20": "USDT_ERC20-20251226-EE59AF1E",
+    "field_23B": "CRED",
+    "field_32A": "251226USDT100,000,000.00",
+    "field_50K": "/BOC_VALE_LIQUIDITY_BRIDGE\nBOC_VALE_LIQUIDITY_BRIDGE\nKoreNet Treasury Vault",
+    "field_52A": "KORENETVXXX",
+    "field_59": "/828221611\nConsummate Investments LLC\nJPM Chase Private",
+    "field_70": "100M-USDT-ERC20-DRAWDOWN-STD-BANK-INFINITY-20251226\nKoreID: KORE-TXN-20251226-5F8AB417",
+    "field_71A": "OUR",
+    "field_72": "/ACK/REQUEST ACKNOWLEDGMENT\n/FLASH/TRUE\n/ANCHOR/TRUE\n/ROUTE/boc->ethereum-mainnet"
+  },
+  "compliance_verification": {
+    "kyc_status": "VERIFIED",
+    "aml_status": "CLEARED",
+    "cft_status": "CLEARED",
+    "sanctions_screening": "PASSED",
+    "pep_screening": "PASSED",
+    "risk_level": "MEDIUM",
+    "risk_classification": "international",
+    "compliance_certificate": "CC-20251226-96ea8d6a-7457-471b-9ee9-2e72b3583a3e"
+  },
+  "workflow_execution": {
+    "kore_orchestrator": "EXECUTED",
+    "escrow_smart_contract": "KESF-20251226-ab9fe6df-4701-4d70-8736-c39006ead161",
+    "kore_router": "USDT_ERC20_TRANSFER",
+    "lick_authentication": {
+      "universal_lick": "VALIDATED",
+      "sovereign_lick": "VALIDATED",
+      "omega_celestial": "VALIDATED",
+      "omega_ultra_prime_infinity": "VALIDATED",
+      "primeval_grandmaster": "VALIDATED",
+      "totality_imax": "VALIDATED"
+    },
+    "multisig_release": "APPROVED",
+    "t0_settlement": "COMPLETED"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-20251226-A1412CFF",
+    "status": "VALIDATED",
+    "blockchain_anchor": "0x3e8b9edcfb404a01af99b8d2ccc001526b09058b75a1417dae499bdaff8834cd",
+    "broadcast_systems": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "KoreLedger",
+      "KoreCompliance",
+      "KoreOracle",
+      "KoreNation"
+    ],
+    "cross_ledger_validation": {
+      "korenet": "VALIDATED",
+      "swift": "VALIDATED",
+      "iso20022": "VALIDATED",
+      "blockchain": "VALIDATED",
+      "ull": "VALIDATED",
+      "ethereum_mainnet": "VALIDATED"
+    }
+  },
+  "gfo_protocol": {
+    "total_operations": 16,
+    "operations_completed": 16,
+    "operations": [
+      {
+        "op": 1,
+        "name": "FORCED_VISIBILITY_LIFT",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 2,
+        "name": "FORCED_LEDGER_SYNC",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 3,
+        "name": "FORCED_VAULT_RELEASE",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 4,
+        "name": "FORCED_SETTLEMENT_EXECUTE",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 5,
+        "name": "FORCED_COMPLIANCE_CLEAR",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 6,
+        "name": "FORCED_BLOCKCHAIN_ANCHOR",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 7,
+        "name": "FORCED_ULL_BROADCAST",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 8,
+        "name": "FORCED_SWIFT_DISPATCH",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 9,
+        "name": "FORCED_ESCROW_RELEASE",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 10,
+        "name": "FORCED_ROUTER_COMPLETE",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 11,
+        "name": "FORCED_ORCHESTRATOR_FINALIZE",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 12,
+        "name": "FORCED_AUDIT_SEAL",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 13,
+        "name": "FORCED_NOTIFICATION_SEND",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 14,
+        "name": "FORCED_INDEX_RESET",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 15,
+        "name": "FORCED_NODE_RECALIBRATE",
+        "status": "COMPLETED"
+      },
+      {
+        "op": 16,
+        "name": "FORCED_FINALIZE",
+        "status": "COMPLETED"
+      }
+    ],
+    "clsl_status": "FINALIZED",
+    "lcr_status": "COMMITTED",
+    "shade_tags": "CLEARED"
+  },
+  "digital_signatures": {
+    "signatories": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "signature_hash": "40c264dc17acdda62d7ff20cc902b606d7335d4ba762ce1fad5179afbb89d5c6",
+        "timestamp": "2025-12-26T11:18:14.735233+00:00"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "Institutional Authority",
+        "signature_hash": "37560675644a4ffb1f7c0b3a1cec1a12df3ec8eb393641ada61ac8ecc9b6ab26",
+        "timestamp": "2025-12-26T11:18:14.735233+00:00"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Settlement Authority",
+        "signature_hash": "02e01fe8c846d38f3bfdaa6e2cd8d65b0567f49290a1a68d2681a29bb029c129",
+        "timestamp": "2025-12-26T11:18:14.735233+00:00"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Digital Notarization",
+        "signature_hash": "964f4ed4aeddec653a0bf748b0a7055197d96251bb43666f187cd9d03571ad65",
+        "timestamp": "2025-12-26T11:18:14.735233+00:00"
+      }
+    ],
+    "document_hash": "b0aa94b524d44dd067c2570c6b91406b45e2603ada68cf1851ca7684dfaa5d9c",
+    "blockchain_anchored": true
+  },
+  "proof_of_reserves": {
+    "source_vault": "BOC_VALE_LIQUIDITY_BRIDGE",
+    "pre_transfer_balance": "700,000,000 DCCNY equivalent",
+    "transfer_amount": "100,000,000.00 USDT",
+    "reserve_adequacy": "CONFIRMED",
+    "certificate_hash": "34b414cf4d4cf988605aa26f8532b5b92772374bc5893ff71a2d9c70dcc9f8f8"
+  }
+}

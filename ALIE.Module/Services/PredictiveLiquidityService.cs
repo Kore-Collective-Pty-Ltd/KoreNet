@@ -1,4 +1,5 @@
 using ALIE.Module.Models;
+using Fabric.Data.Data.Models;
 using Common.Fabric.Audit;
 
 namespace ALIE.Module.Services;

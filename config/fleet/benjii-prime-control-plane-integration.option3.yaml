@@ -192,7 +192,7 @@ dataAndExecution:
       - audit_reference_required
   writes:
     source: fabric-proxy-mcp
-    endpoint: https://fabric-proxy-mcp.korenet.cloud
+    endpoint: https://mcp-fabric-proxy.korenet.cloud/mcp
     mode: controlled_gateway
     rules:
       - signed_requests_only
@@ -208,7 +208,8 @@ dataAndExecution:
 fleet:
   discovery:
     service: queryFleet
-    expectedAgents: 53
+    # Source-registry entry count only; not proof of enrolled or running agents.
+    expectedAgents: 56
     requirements:
       - verify_agent_visibility
       - verify_persona_assignment

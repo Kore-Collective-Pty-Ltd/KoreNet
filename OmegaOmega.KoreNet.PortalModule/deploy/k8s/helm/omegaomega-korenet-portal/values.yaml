@@ -17,7 +17,10 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
-  tls: []
+  tls:
+    - secretName: omega-portal-korenet-cloud-tls
+      hosts:
+        - omega-portal.korenet.cloud
 
 resources: {}
 nodeSelector: {}

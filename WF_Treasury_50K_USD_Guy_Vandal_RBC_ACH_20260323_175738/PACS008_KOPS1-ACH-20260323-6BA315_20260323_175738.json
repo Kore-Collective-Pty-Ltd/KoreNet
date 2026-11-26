@@ -1,0 +1,94 @@
+{
+  "messageType": "pacs.008.001.08",
+  "groupHeader": {
+    "messageId": "MSG-F26EA44175",
+    "creationDateTime": "2026-03-23T17:57:40.163Z",
+    "numberOfTransactions": 1,
+    "settlementInformation": {
+      "settlementMethod": "CLRG",
+      "clearingSystem": "ACH"
+    },
+    "instructingAgent": "WFBIUS6S",
+    "instructedAgent": "ROYCCAT2"
+  },
+  "creditTransferTransactionInformation": {
+    "paymentId": {
+      "instructionId": "INSTR-7C11F5E29C",
+      "endToEndId": "144a652c-07a4-40ae-894b-6a2f5d6e386a",
+      "uetr": "144a652c-07a4-40ae-894b-6a2f5d6e386a",
+      "transactionId": "KOPS1-ACH-20260323-6BA315"
+    },
+    "interbankSettlementAmount": {
+      "currency": "USD",
+      "amount": "50000.00"
+    },
+    "interbankSettlementDate": "2026-03-23",
+    "chargeBearer": "DEBT",
+    "instructingAgent": {
+      "financialInstitutionId": {
+        "bicfi": "WFBIUS6SXXX",
+        "name": "Wells Fargo Bank, N.A.",
+        "clearingSystemMemberId": "121000248"
+      }
+    },
+    "instructedAgent": {
+      "financialInstitutionId": {
+        "bicfi": "ROYCCAT2XXX",
+        "name": "Royal Bank of Canada",
+        "clearingSystemMemberId": "00308577"
+      }
+    },
+    "debtor": {
+      "name": "Kore Collective Pty Ltd",
+      "postalAddress": {
+        "country": "US",
+        "addressLine": "420 Montgomery Street, San Francisco, CA 94104, USA"
+      }
+    },
+    "debtorAccount": {
+      "id": "1301599765",
+      "currency": "USD"
+    },
+    "debtorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "WFBIUS6SXXX",
+        "name": "Wells Fargo Bank, N.A."
+      }
+    },
+    "creditor": {
+      "name": "Guy Vandal",
+      "postalAddress": {
+        "country": "CA",
+        "addressLine": "Royal Bank Plaza, 200 Bay Street, Toronto, ON M5J 2J5, Canada"
+      }
+    },
+    "creditorAccount": {
+      "id": "4523395",
+      "transitNumber": "08577",
+      "institutionNumber": "003"
+    },
+    "creditorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "ROYCCAT2XXX",
+        "name": "Royal Bank of Canada"
+      }
+    },
+    "remittanceInformation": {
+      "unstructured": [
+        "$50K ACH DIRECT DEBIT - Kore Collective",
+        "Source: Bryan Maiden Operational -> Guy Vandal (4523395)",
+        "KoreID: 23032602/01140001-840c-0a1b-03e8-00010dae0faf9",
+        "UETR: 144a652c-07a4-40ae-894b-6a2f5d6e386a",
+        "/ACK/REQUEST ACKNOWLEDGMENT"
+      ]
+    }
+  },
+  "koreNetMetadata": {
+    "koreId": "23032602/01140001-840c-0a1b-03e8-00010dae0faf9",
+    "uetr": "144a652c-07a4-40ae-894b-6a2f5d6e386a",
+    "trn": "KOPS1-ACH-20260323-6BA315",
+    "reference": "Kore Collective",
+    "settlementType": "T+0",
+    "generatedAt": "2026-03-23T17:57:40.163Z"
+  }
+}

@@ -79,6 +79,7 @@ public sealed class MicrosoftFabricLedgerServiceTests
         Assert.Contains("ledger.ledger_entries", FabricLedgerReader.ReconciliationQuery);
         Assert.Contains("ledger.ledger_accounts", FabricLedgerReader.ReconciliationQuery);
         Assert.DoesNotContain("sys.database_ledger", FabricLedgerReader.ReconciliationQuery);
+        Assert.DoesNotContain("COUNT(*)", FabricLedgerReader.ReconciliationQuery);
     }
 
     private static MicrosoftFabricLedgerService CreateService(FabricLedgerSnapshot snapshot)

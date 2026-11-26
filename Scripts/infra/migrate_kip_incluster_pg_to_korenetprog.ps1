@@ -18,9 +18,6 @@
 .PARAMETER DryRun
   Print steps only.
 #>
-
-# RETIRED (PostgreSQL): pre-consolidation ops tool. KoreNetProd (Azure SQL) is authoritative.
-throw "RETIRED: PostgreSQL-era tool - provenance only, cannot run."
 param(
     [string]$Context = "akskoreneet",
     [string]$TargetDatabase = "korenet",

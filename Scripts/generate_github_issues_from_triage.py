@@ -8,8 +8,8 @@ Usage:
 
 import argparse
 import csv
-from datetime import datetime, timezone
 from pathlib import Path
+from datetime import datetime, timezone
 
 
 def load_triage(path: Path):

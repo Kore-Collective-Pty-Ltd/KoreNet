@@ -7,7 +7,7 @@ module "region_platform" {
   subnet_prefixes                 = var.subnet_prefixes
   aks                             = var.aks
   key_vault                       = var.key_vault
-  sqlserver                       = var.sqlserver
+  postgresql                      = var.postgresql
   log_analytics_workspace_id      = var.log_analytics_workspace_id
   tags                            = var.tags
   key_vault_deployer_ip_overrides = var.key_vault_deployer_ip_overrides

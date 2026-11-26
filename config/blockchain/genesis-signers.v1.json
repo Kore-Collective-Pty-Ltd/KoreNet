@@ -31,9 +31,9 @@
     {
       "name": "FloatOps",
       "role": "ECONOMY_FLOAT_HOLDER",
-      "address": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
-      "keyVaultKeyRef": null,
-      "note": "Canonical on-chain ECONOMY_FLOAT holder per genesis-role-mapping.v1 and m1-issuance-entries.v2 (holds 0.5Q). Prior doc value 0xB3a2783fC828eeDd59dd5D547AB97019c4deEB2b was stale; KV key korechain-genesis-ops-float derives 0xdd4d110b6b40d9f03f439c364c242161c8f69195 and does NOT control this address - custody reconciliation pending owner decision."
+      "address": "0xB3a2783fC828eeDd59dd5D547AB97019c4deEB2b",
+      "keyVaultKeyRef": "korechain-genesis-ops-float",
+      "note": "Holds the 0.5Q economy/pair-formation float at genesis - owner confirmed new KV-generated ops address"
     },
     {
       "name": "Superadmin",
@@ -89,7 +89,7 @@
       "korechain-genesis-signer-zaheer": "clique signer Zaheer Sheikh",
       "korechain-genesis-signer-bryan": "clique signer Bryan Maiden",
       "korechain-genesis-signer-guy": "clique signer Guy",
-      "korechain-genesis-ops-float": "derives 0xdd4d110b6b40d9f03f439c364c242161c8f69195 - NOT the on-chain float holder (0x72Daff41...)",
+      "korechain-genesis-ops-float": "FloatOps economy-float holder",
       "korechain-genesis-superadmin": "contract superadmin"
     },
     "note": "Imported keys: HSM-protected P-256K. Non-exportable enforcement for signing ceremonies should use HSM-NATIVE keys (EC-HSM) on the ceremony co-signer keys (korechain-ceremony-*) which are created in-vault at arm time."

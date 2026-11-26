@@ -1,15 +1,15 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.Audit
 {
     /// <summary>
-    /// Persists encrypted audit entries to the Azure SQL audit_trail table.
-    /// Schema (fabric.audit_trail): id, action, entity_id,
-    ///          details, module, timestamp — shared with the
-    ///          Python infrastructure writers (korenet_infrastructure).
+    /// Persists encrypted audit entries to the SQL Server audit_trail table —
+    /// the SqlServer implementation of <see cref="IAuditPersistence"/>.
+    /// Schema: id UNIQUEIDENTIFIER DEFAULT NEWID(), action NVARCHAR(MAX),
+    ///         encrypted_payload NVARCHAR(MAX), trace_id NVARCHAR(MAX),
+    ///         created_at DATETIMEOFFSET DEFAULT SYSDATETIMEOFFSET()
     /// </summary>
     public sealed class SqlAuditPersistence : IAuditPersistence
     {
@@ -17,34 +17,29 @@ namespace Common.Fabric.Audit
         private readonly ILogger<SqlAuditPersistence> _logger;
 
         public SqlAuditPersistence(IConfiguration configuration,
-                                      ILogger<SqlAuditPersistence> logger)
+                                   ILogger<SqlAuditPersistence> logger)
         {
-            _connectionString = KoreDb.ResolveConnectionString(configuration, "FabricDb")
+            _connectionString = configuration.GetConnectionString("FabricDb")
                 ?? throw new InvalidOperationException(
-                    "A FabricDb connection string for the active provider is required for audit " +
-                    "persistence (ConnectionStrings:FabricDb / ConnectionStrings:FabricSqlDb / " +
-                    "KORENET_SQL_CONNECTION_STRING).");
+                    "ConnectionStrings:FabricDb is required for audit persistence.");
             _logger = logger;
         }
 
         public async Task PersistAsync(string action, string encryptedPayload, string traceId)
         {
             const string sql = """
-                INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
-                VALUES (@id, @action, @entityId, @details, @module, @timestamp)
+                INSERT INTO audit_trail (action, encrypted_payload, trace_id)
+                VALUES (@action, @payload, @traceId)
                 """;
 
             try
             {
-                await using var conn = KoreDb.Create(_connectionString);
+                await using var conn = new SqlConnection(_connectionString);
                 await conn.OpenAsync();
-                await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-                cmd.AddParam("@id", Guid.NewGuid().ToString());
-                cmd.AddParam("@action", action);
-                cmd.AddParam("@entityId", traceId);
-                cmd.AddParam("@details", encryptedPayload);
-                cmd.AddParam("@module", "common-fabric");
-                cmd.AddParam("@timestamp", DateTime.UtcNow.ToString("O"));
+                await using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@action", action);
+                cmd.Parameters.AddWithValue("@payload", encryptedPayload);
+                cmd.Parameters.AddWithValue("@traceId", traceId);
                 await cmd.ExecuteNonQueryAsync();
             }
             catch (Exception ex)

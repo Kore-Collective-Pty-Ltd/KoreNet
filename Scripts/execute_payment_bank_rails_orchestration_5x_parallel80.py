@@ -152,7 +152,7 @@ SA_BANK_RAILS = {
         "samos_participant": True,
     },
     "Tymebank": {
-        "swift_code": "TYMEZAJJ",
+        "swift_code": "CBZAZAJJ",
         "api_endpoint": "https://api.tymebank.co.za/v1",
         "connection_type": "PASA",
         "settlement_type": "T0",

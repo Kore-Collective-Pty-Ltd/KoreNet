@@ -69,7 +69,8 @@ public sealed class TeamsDecisionIdentityTests
             Mock.Of<ICaseService>(), approvals ?? Mock.Of<IApprovalService>(), Mock.Of<IAuditWriter>(),
             signer.Object, rbac ?? Mock.Of<IRbacEvaluator>(), Mock.Of<ITeamsClient>(),
             Mock.Of<ITeamsMessageComposer>(), new AdaptiveCardFactory(NullLogger<AdaptiveCardFactory>.Instance),
-            Mock.Of<ICaseStateMachine>(), Mock.Of<ILickSignatureVerifier>(), Mock.Of<IAgentMemoryStore>())
+            Mock.Of<ICaseStateMachine>(), Mock.Of<ILickSignatureVerifier>(), Mock.Of<IAgentMemoryStore>(),
+            Mock.Of<IM365ApprovalService>())
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = user } }
         };

@@ -91,6 +91,29 @@ public interface IAdaptiveCardFactory
     string CreateSuccessCard(string message, Guid? caseId, string? details = null);
 
     /// <summary>
+    /// Creates an actionable Universal M365 approval card for a stage.
+    /// </summary>
+    /// <param name="request">Approval request data</param>
+    /// <param name="stage">Active stage data</param>
+    /// <param name="cardToken">Signed card token bound to the request</param>
+    /// <returns>Adaptive Card JSON</returns>
+    string CreateM365ApprovalCard(
+        M365ApprovalRequestDto request,
+        M365ApprovalStageDto stage,
+        string cardToken);
+
+    /// <summary>
+    /// Creates a status card reflecting the current workflow state
+    /// (used as the invoke refresh card after a decision).
+    /// </summary>
+    /// <param name="request">Approval request data</param>
+    /// <param name="cardToken">Signed card token bound to the request</param>
+    /// <returns>Adaptive Card JSON</returns>
+    string CreateM365StatusCard(
+        M365ApprovalRequestDto request,
+        string cardToken);
+
+    /// <summary>
     /// Validates an Adaptive Card JSON.
     /// </summary>
     /// <param name="cardJson">Card JSON to validate</param>

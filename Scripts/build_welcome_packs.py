@@ -146,9 +146,7 @@ Welcome to the KoreNet sovereign stack.
     return body
 
 
-def build_one(
-    slug: str, out_dir: Path, *, country_iso: str | None = None
-) -> Optional[Path]:
+def build_one(slug: str, out_dir: Path, *, country_iso: str | None = None) -> Optional[Path]:
     """Build the welcome-pack ZIP for ``slug``.
 
     Returns the path to the resulting ZIP, or ``None`` if the slug is not
@@ -161,22 +159,15 @@ def build_one(
 
     if country_iso is None:
         try:
-            from korenet_infrastructure.sovereign.pack_country_registry import (
-                resolve_country_iso,
-            )
+            from korenet_infrastructure.sovereign.pack_country_registry import resolve_country_iso
 
             cfg_text = (meta_dir / "client_config.yaml").read_text(encoding="utf-8")
             jurisdiction = _read_credentials(slug).get("jurisdiction")
-            country_iso = resolve_country_iso(
-                slug=slug, cfg_text=cfg_text, jurisdiction=jurisdiction
-            )
+            country_iso = resolve_country_iso(slug=slug, cfg_text=cfg_text, jurisdiction=jurisdiction)
         except Exception:
             country_iso = "ZA"
 
-    from korenet_infrastructure.sovereign.pack_country_registry import (
-        country_folder,
-        pack_zip_name,
-    )
+    from korenet_infrastructure.sovereign.pack_country_registry import country_folder, pack_zip_name
 
     target_dir = out_dir / country_folder(country_iso)
     target_dir.mkdir(parents=True, exist_ok=True)

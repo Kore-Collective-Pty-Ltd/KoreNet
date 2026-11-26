@@ -29,10 +29,6 @@ const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BAS
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-payment-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
-// A dead upstream (API stall or unreachable Service Bus) must never hang a read
-// tool: bound both the backend fetch and the error-routing publish.
-const KORENET_GET_TIMEOUT_MS = 15_000;
-const ERROR_ROUTE_TIMEOUT_MS = 5_000;
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -88,7 +84,6 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
 
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
-    signal: AbortSignal.timeout(KORENET_GET_TIMEOUT_MS),
     headers: {
       Authorization: `Bearer ${tokenResponse.token}`,
       'x-correlation-id': correlationId,
@@ -117,14 +112,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
-    try {
-      await Promise.race([
-        routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context),
-        new Promise<void>((resolve) => setTimeout(resolve, ERROR_ROUTE_TIMEOUT_MS)),
-      ]);
-    } catch {
-      // Error routing must never block or break the tool response.
-    }
+    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
     return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }

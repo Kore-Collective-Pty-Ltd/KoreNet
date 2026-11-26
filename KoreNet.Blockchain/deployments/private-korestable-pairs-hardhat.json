@@ -380,8 +380,5 @@
     }
   ],
   "skippedPairs": [],
-  "timestamp": "2026-04-25T08:21:19.774Z",
-  "deploymentScope": "hardhat-local-simulated",
-  "liveOnChain7777": false,
-  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+  "timestamp": "2026-04-25T08:21:19.774Z"
 }

@@ -8,7 +8,7 @@ namespace Fabric.Data.Data.Models
     public class CardVaultPairing
     {
         [Key]
-        [Column("Id", TypeName = "uuid")]
+        [Column("Id", TypeName = "uniqueidentifier")]
         public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]

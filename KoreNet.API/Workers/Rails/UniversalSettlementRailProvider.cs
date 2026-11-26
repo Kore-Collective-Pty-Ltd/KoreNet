@@ -1,6 +1,7 @@
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Messaging;
+using KoreNet.API.Services;
 using Microsoft.EntityFrameworkCore;
 using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Models;
@@ -53,6 +54,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
     private readonly IPaymentFinalityService _finality;
     private readonly IHttpClientFactory _httpFactory;
     private readonly IConfiguration _configuration;
+    private readonly ISettlementLedgerPostingService _ledgerPostings;
     private readonly ILogger<UniversalSettlementRailProvider> _logger;
 
     public string ProviderKey => "UNIVERSAL_SETTLEMENT";
@@ -63,6 +65,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         IPaymentFinalityService finality,
         IHttpClientFactory httpFactory,
         IConfiguration configuration,
+        ISettlementLedgerPostingService ledgerPostings,
         ILogger<UniversalSettlementRailProvider> logger)
     {
         _context = context;
@@ -70,6 +73,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         _finality = finality;
         _httpFactory = httpFactory;
         _configuration = configuration;
+        _ledgerPostings = ledgerPostings;
         _logger = logger;
     }
 
@@ -120,6 +124,23 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
             : transfer.Uetr!;
         var instructionId = $"INSTR-US-{transfer.TransferId}";
 
+        // DEFECT-20261027 fix — reserve the source funds BEFORE the cheque is
+        // minted. A failed reservation blocks dispatch entirely: no unfunded
+        // instruction may exist. Idempotent on USETLE-DISPATCH:{transferId}, so
+        // dispatch retries reuse the same reservation rather than double-locking.
+        var reservation = await _ledgerPostings.EnsureDispatchReservationAsync(transfer, ct);
+        if (!reservation.Success || reservation.ReservationId is null)
+        {
+            return new RailDispatchResult
+            {
+                Success = false,
+                SafeToRetry = reservation.Retryable,
+                Provider = ProviderKey,
+                Rail = "UNIVERSAL_SETTLEMENT",
+                Error = reservation.Error ?? "Dispatch funding reservation failed."
+            };
+        }
+
         var mint = await MintInstructionAsync(
             transfer, recipient, creditorBic, uetr, instructionId, ct);
         if (!mint.Success)
@@ -135,12 +156,37 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         }
         uetr = mint.Uetr;
 
+        // DEFECT-20261027 fix — commit the reservation (funds leave the vault)
+        // and post the DR nostro-in-transit / CR vault ledger pair + nostro leg
+        // before delivery. Idempotent on LE-{instructionId}-*, so a post-mint
+        // failure retries the posting without a second instruction or debit.
+        var funded = await _ledgerPostings.CommitDispatchFundingAsync(
+            transfer, reservation.ReservationId, reservation.AlreadyCommitted,
+            instructionId, uetr, creditorBic, ct);
+        if (!funded.Success)
+        {
+            return new RailDispatchResult
+            {
+                Success = false,
+                SafeToRetry = funded.Retryable,
+                Provider = ProviderKey,
+                Rail = "UNIVERSAL_SETTLEMENT",
+                Error = funded.Error ?? "Dispatch funding commit failed."
+            };
+        }
+
         // The finality row is what the settlement/posting sentinels monitor. Mint
         // it alongside the cheque so every dispatched instruction enters the
         // armed post-settlement window (SLA deadline -> 6-tier escalation).
         // Failure here does NOT recall the already-minted instruction — delivery
         // proceeds and the gap is surfaced as an explicit ops error event.
         await EnsureFinalityLifecycleAsync(transfer, recipient, creditorBic, uetr, instructionId, ct);
+
+        // ledger_finality.transactions row (INITIATED) — the finality-mesh view
+        // of this instruction. Fail-soft inside the service.
+        await _ledgerPostings.EnsureLedgerFinalityTransactionAsync(
+            transfer, instructionId, uetr, creditorBic,
+            ReadMetadata(transfer.Metadata, "koreId"), ct);
 
         if (postboxDelivery)
         {

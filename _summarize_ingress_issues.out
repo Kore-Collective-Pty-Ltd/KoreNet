@@ -1,7 +1,7 @@
 ---MISSING_SERVICE---
 
 namespace ingress                        host                         path serv
-                                                                           ice
+                                                                           ice 
 --------- -------                        ----                         ---- ----
 korenet   korenet-akskoreneet-compliance compliance.korenet.cloud     /    k...
 korenet   korenet-akskoreneet-korehq     korehq-backend.korenet.cloud /    k...
@@ -12,8 +12,8 @@ korenet   pay-recon                      reconciliation.korenet.cloud /    http
 
 ---MISSING_ENDPOINTS_OBJECT---
 
-namespace ingress               host                    path service
---------- -------               ----                    ---- -------
+namespace ingress               host                    path service           
+--------- -------               ----                    ---- -------           
 default   etherscan             etherscan.korenet.cloud /    etherscan-explo...
 default   korenet-comms-koreops koreops.korenet.cloud   /    korenet-comms-k...
 
@@ -52,3 +52,5 @@ korenet-smartcontracts                1
 korenet-smartcity                     1
 korenet-smart-contract-deployment     1
 korenet-ual                           1
+
+

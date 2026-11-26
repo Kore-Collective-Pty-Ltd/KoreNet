@@ -16,8 +16,9 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 import pandas as pd
-from sqlalchemy import bindparam, create_engine, text
-from sqlalchemy.engine import URL
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from sqlalchemy import create_engine, text
 from dotenv import load_dotenv
 import structlog
 
@@ -77,22 +78,11 @@ class OmniViewAnalytics:
     """Analytics engine for OmniView transaction data."""
 
     def __init__(self, connection_string: Optional[str] = None):
-        """Initialize the analytics engine against Azure SQL (KoreNetProd)."""
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            format_pyodbc_connstr,
-            resolve_sql_connection_string,
-        )
-
-        self.connection_string = (
-            connection_string
-            or os.getenv("OMNIVIEW_DB_CONNECTION")
-            or resolve_sql_connection_string()
-        )
+        """Initialize the analytics engine."""
+        self.connection_string = connection_string or os.getenv("OMNIVIEW_DB_CONNECTION")
         self.engine = None
         if self.connection_string:
-            odbc = format_pyodbc_connstr(self.connection_string)
-            url = URL.create("mssql+pyodbc", query={"odbc_connect": odbc})
-            self.engine = create_engine(url)
+            self.engine = create_engine(self.connection_string)
         logger.info("OmniView Analytics initialized", version="7.7.77.7")
 
     def get_transaction_summary(
@@ -127,18 +117,8 @@ class OmniViewAnalytics:
                     SUM(CASE WHEN visibility_state >= 3 THEN 1 ELSE 0 END) as available_count,
                     SUM(CASE WHEN visibility_state >= 4 THEN 1 ELSE 0 END) as spendable_count,
                     COUNT(DISTINCT COALESCE(sender_account_id, receiver_account_id)) as unique_accounts,
-                    (SELECT STRING_AGG(c, ',') FROM (
-                        SELECT DISTINCT CONVERT(NVARCHAR(8), currency) AS c
-                        FROM omniview_transactions
-                        WHERE created_at >= :date_from AND created_at <= :date_to
-                          AND currency IS NOT NULL
-                    ) AS currencies_src) as currencies,
-                    (SELECT STRING_AGG(s, ',') FROM (
-                        SELECT DISTINCT CONVERT(NVARCHAR(128), ss.[value]) AS s
-                        FROM omniview_transactions t
-                        CROSS APPLY OPENJSON(t.source_systems) ss
-                        WHERE t.created_at >= :date_from AND t.created_at <= :date_to
-                    ) AS sources_src) as sources
+                    ARRAY_AGG(DISTINCT currency) as currencies,
+                    ARRAY_AGG(DISTINCT unnest(source_systems)) as sources
                 FROM omniview_transactions
                 WHERE created_at >= :date_from AND created_at <= :date_to
             """)
@@ -156,12 +136,8 @@ class OmniViewAnalytics:
                     summary.available_count = row.available_count or 0
                     summary.spendable_count = row.spendable_count or 0
                     summary.unique_accounts = row.unique_accounts or 0
-                    summary.unique_currencies = (
-                        row.currencies.split(",") if row.currencies else []
-                    )
-                    summary.source_systems = (
-                        row.sources.split(",") if row.sources else []
-                    )
+                    summary.unique_currencies = row.currencies or []
+                    summary.source_systems = row.sources or []
 
         except Exception as e:
             logger.error("Failed to get transaction summary", error=str(e))
@@ -303,15 +279,14 @@ class OmniViewAnalytics:
 
         try:
             query = text("""
-                SELECT
-                    ss.[value] as source_system,
+                SELECT 
+                    unnest(source_systems) as source_system,
                     COUNT(*) as transaction_count,
-                    SUM(t.amount) as total_amount,
-                    AVG(t.amount) as avg_amount
-                FROM omniview_transactions t
-                CROSS APPLY OPENJSON(t.source_systems) ss
-                WHERE t.created_at >= :date_from AND t.created_at <= :date_to
-                GROUP BY ss.[value]
+                    SUM(amount) as total_amount,
+                    AVG(amount) as avg_amount
+                FROM omniview_transactions
+                WHERE created_at >= :date_from AND created_at <= :date_to
+                GROUP BY unnest(source_systems)
                 ORDER BY transaction_count DESC
             """)
 
@@ -359,8 +334,7 @@ class OmniViewAnalytics:
                     source_conflicts
                 FROM omniview_transactions
                 WHERE created_at >= :date_from AND created_at <= :date_to
-                AND ISJSON(source_conflicts) = 1
-                AND (SELECT COUNT(*) FROM OPENJSON(omniview_transactions.source_conflicts)) > 0
+                AND array_length(source_conflicts, 1) > 0
                 ORDER BY created_at DESC
             """)
 
@@ -403,19 +377,16 @@ class OmniViewAnalytics:
             query = """
                 SELECT *
                 FROM omniview_transactions
-                WHERE created_at >= :date_from AND created_at <= :date_to
+                WHERE created_at >= %(date_from)s AND created_at <= %(date_to)s
             """
 
-            stmt = text(query)
             params = {"date_from": date_from, "date_to": date_to}
 
             if account_filter:
-                stmt = text(
-                    query + " AND (sender_account_id IN :accounts OR receiver_account_id IN :accounts)"
-                ).bindparams(bindparam("accounts", expanding=True))
+                query += " AND (sender_account_id = ANY(%(accounts)s) OR receiver_account_id = ANY(%(accounts)s))"
                 params["accounts"] = account_filter
 
-            df = pd.read_sql(stmt, self.engine, params=params)
+            df = pd.read_sql(query, self.engine, params=params)
             logger.info("Exported transactions to DataFrame", row_count=len(df))
             return df
 

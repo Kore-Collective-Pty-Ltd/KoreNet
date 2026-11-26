@@ -1,17 +1,17 @@
 # KoreVeritas.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06655 |
+| Module ID | KORE-MOD-06795 |
 | Kind | test-project |
 | Category | test |
 | Family | KoreNet |
 | Path | `KoreVeritas.Module.Tests` |
-| Files / size | 3 / 57492 B |
+| Files / size | 3 / 52770 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | koreveritas.module |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `KoreVeritas.Module.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06655` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06795` for the full
 evidence map backing every truth state above.
