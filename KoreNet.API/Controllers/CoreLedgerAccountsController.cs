@@ -638,6 +638,7 @@ namespace KoreNet.API.Controllers
         public string? InternetBankingUserId { get; set; }
         public string[]? Features { get; set; }
         public BankOfficerConfig? BankOfficer { get; set; }
+        public Dictionary<string, string>? Metadata { get; set; }
     }
 
     /// <summary>
