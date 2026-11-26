@@ -7,6 +7,23 @@ on:
       - 'devin/**'
     paths:
       - 'services/sentinel-omniview/**'
+      - 'KoreNet.Common/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'config/supernodes/**'
+      - 'Scripts/build_supernode_command_center.py'
+      - 'tests/test_build_supernode_command_center.py'
+      - '.github/workflows/sentinel-omniview-console-ci.yml'
+  pull_request:
+    paths:
+      - 'services/sentinel-omniview/**'
+      - 'KoreNet.Common/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'global.json'
       - 'config/supernodes/**'
       - 'Scripts/build_supernode_command_center.py'
       - 'tests/test_build_supernode_command_center.py'

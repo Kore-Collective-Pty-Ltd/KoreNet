@@ -71,7 +71,8 @@ jobs:
           test -f FX.Module/FX.Module.csproj
           test -f FX.Module/packages.lock.json
           test -f Infrastructure/helm/korenet-umbrella/charts/fx/Chart.yaml
-          grep -Fq 'RB-FX-IMAGE-BUILD-001' Tools/runbook-executor/src/index.ts
+          grep -Fq "'RB-FX-IMAGE-BUILD-001': 'Scripts/rb_fx_image_build_001.py'" Tools/runbook-executor/src/scriptRunbookRegistry.ts
+          test -f Scripts/rb_fx_image_build_001.py
 
       - uses: actions/setup-dotnet@v4
         with:

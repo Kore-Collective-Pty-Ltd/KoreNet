@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Sentinel.Worker.Data;
 
@@ -9,8 +10,8 @@ public class DesignTimeSentinelDbContextFactory : IDesignTimeDbContextFactory<Se
     {
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_WORKER_DB_CONNECTION")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseNpgsql(connectionString);
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseKoreDb(connectionString);
         return new SentinelDbContext(optionsBuilder.Options);
     }
 }
