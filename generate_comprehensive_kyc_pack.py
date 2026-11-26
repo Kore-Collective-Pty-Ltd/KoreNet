@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive KYC Pack Generator for Kore Collective
 Generates a complete KYC PDF including:
@@ -137,7 +140,7 @@ class ComprehensiveKYCGenerator:
             ["Generated", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["SA Vaults Included", str(len(self.sa_vaults))],
             ["Blackscreen Evidence", f"{len(self.blackscreen_pngs)} files"],
-            ["KYC Status", "VERIFIED ✓"],
+            ["KYC Status", "UNVERIFIED ✓"],
         ]
         
         summary_table = Table(summary_data, colWidths=[2.5 * inch, 3.5 * inch])

@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Services;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 
 namespace Treasury.Module.Services;
@@ -80,10 +81,40 @@ public class TreasuryService : ITreasuryService
         var operationId = $"RESV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("Transferring {Amount} {Currency} to reserve {ReserveType}", request.Amount, request.Currency, request.ReserveType);
 
+        // TRUTH CONTROL: payment-identity dedupe — the same reserve-transfer
+        // instruction (source treasury + reserve type + amount + currency +
+        // justification + signers) can never execute twice across retries,
+        // concurrent callers, delayed callbacks or failover.
+        var reservePaymentId = $"RESV|{request.SourceTreasuryId}|{request.ReserveType}";
+        var reserveHash = TreasuryTruthGuards.InstructionHash(
+            $"trs-resv|{request.SourceTreasuryId}|{request.ReserveType}|{request.Amount}|{request.Currency}|" +
+            $"{request.Justification}|{string.Join(",", request.AuthorizedSigners ?? Array.Empty<string>())}");
+        var reserveExecutionId = $"TRS-RESV-{Guid.NewGuid():N}";
+        var reserveGate = await TreasuryTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(reservePaymentId, reserveHash),
+            reserveExecutionId, "TREASURY-MODULE", cancellationToken);
+        if (!reserveGate.Granted)
+        {
+            _logger.LogWarning(
+                "Reserve transfer blocked for {PaymentId} by duplicate-execution guard: {Code} — {Detail}",
+                reservePaymentId, reserveGate.Code, reserveGate.Detail);
+            await _auditTrail.LogAsync("Treasury.TransferToReserve.Blocked", new
+            {
+                operationId,
+                reservePaymentId,
+                guardCode = reserveGate.Code,
+                guardDetail = reserveGate.Detail
+            });
+            return new TreasuryOperationResult(false, operationId,
+                $"Duplicate execution blocked: {reserveGate.Code}", 0, request.Currency,
+                DateTime.UtcNow, new Dictionary<string, object>());
+        }
+
         try
         {
             if (request.AuthorizedSigners == null || request.AuthorizedSigners.Length < 2)
             {
+                await TreasuryTruthGuards.DuplicateExecutions.MarkFailedAsync(reserveExecutionId, cancellationToken);
                 return new TreasuryOperationResult(false, operationId, "Minimum 2 authorized signers required", 0, request.Currency, DateTime.UtcNow, new Dictionary<string, object>());
             }
 
@@ -91,10 +122,35 @@ public class TreasuryService : ITreasuryService
 
             await _visibilityService.BroadcastOperationAsync("RESERVE_TRANSFER", new Dictionary<string, object> { ["operationId"] = operationId, ["sourceTreasuryId"] = request.SourceTreasuryId, ["reserveType"] = request.ReserveType, ["amount"] = request.Amount, ["currency"] = request.Currency });
 
+            // TRUTH CONTROL: "Transfer to reserve completed" is an internal
+            // outcome claim — it requires a durable internal-outcome
+            // decision. Absent/conflicting/ambiguous authority fails closed.
+            var reserveVerdict = await TreasuryTruthGuards.AuthorizeInternalOutcomeAsync(
+                reservePaymentId, "Treasury.ReserveTransfer.Completed",
+                ProposedInternalOutcome.InternallySettled, operationId,
+                "TREASURY-MODULE", "CONFIRM_RESERVE_TRANSFER", cancellationToken);
+            if (!reserveVerdict.Allowed)
+            {
+                _logger.LogWarning(
+                    "Reserve-transfer completion denied for {PaymentId} by settlement-truth guard: {Code} — {Detail}",
+                    reservePaymentId, reserveVerdict.Code, reserveVerdict.Detail);
+                await TreasuryTruthGuards.DuplicateExecutions.MarkFailedAsync(reserveExecutionId, cancellationToken);
+                return new TreasuryOperationResult(false, operationId,
+                    $"Completion claim denied by settlement-truth guard: {reserveVerdict.Code}",
+                    0, request.Currency, DateTime.UtcNow, new Dictionary<string, object>());
+            }
+
+            await TreasuryTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                reserveExecutionId, operationId, cancellationToken);
             return new TreasuryOperationResult(true, operationId, "Transfer to reserve completed", request.Amount, request.Currency, DateTime.UtcNow, new Dictionary<string, object> { ["reserveType"] = request.ReserveType, ["justification"] = request.Justification });
         }
         catch (Exception ex)
         {
+            // Ambiguous outcome (audit/visibility transport failure after a
+            // possible commit) → indeterminate: blocks resubmission until
+            // resolved with evidence.
+            await TreasuryTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                reserveExecutionId, CancellationToken.None);
             _logger.LogError(ex, "Error transferring to reserve {ReserveType}", request.ReserveType);
             return new TreasuryOperationResult(false, operationId, ex.Message, 0, request.Currency, DateTime.UtcNow, new Dictionary<string, object>());
         }

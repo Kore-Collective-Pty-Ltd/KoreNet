@@ -1,3 +1,13 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 import requests
 
 #!/usr/bin/env python3
@@ -807,7 +817,7 @@ BENEFICIARY NAME
             signed_at=now.isoformat(),
             signer_id="omega-prime-infinity",
             signature_algorithm="HMAC-SHA256",
-            is_verified=True,
+            is_verified=False,
         )
 
     def _generate_esc_anchor(self, txn: IngestedTransaction) -> EscAnchor:
@@ -883,35 +893,35 @@ BENEFICIARY NAME
                 "node_type": "Vault",
                 "node_id": txn.vault_id,
                 "node_name": f"{txn.provider} Origin Vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 2,
                 "node_type": "Nostro",
                 "node_id": f"NOSTRO-{txn.provider}-{uuid.uuid4().hex[:8]}",
                 "node_name": f"{txn.provider} Nostro Account",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 3,
                 "node_type": "Settlement",
                 "node_id": f"SETTLE-POOL-{uuid.uuid4().hex[:8]}",
                 "node_name": "KoreNet Settlement Pool",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 4,
                 "node_type": "CommonAccount",
                 "node_id": "KORENET-COMMON-ACCOUNT",
                 "node_name": "KoreNet Common Account",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "hop_number": 5,
                 "node_type": "Beneficiary",
                 "node_id": txn.destination_account,
                 "node_name": txn.beneficiary_name,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -955,20 +965,20 @@ BENEFICIARY NAME
             esc_ull_map={
                 "esc_anchor_id": apo_record.esc_anchor_id if apo_record else "",
                 "ull_rid": apo_record.ull_rid_broadcast_id if apo_record else "",
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
             },
             transformation_record={
                 "from_state": "INVISIBLE",
-                "to_state": apo_record.current_state if apo_record else "SPENDABLE",
+                "to_state": apo_record.current_state if apo_record else "NOT_EVIDENCED",
                 "transformation_method": "OMEGA_PRIME_INFINITY_APO",
             },
             compliance={
                 "compliance_certificate_number": f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-                "aml_cleared": True,
-                "kyc_verified": True,
-                "sanctions_cleared": True,
+                "aml_cleared": False,
+                "kyc_verified": False,
+                "sanctions_cleared": False,
                 "basel_compliance_level": "TIER_1",
-                "fatf_compliance_status": "COMPLIANT",
+                "fatf_compliance_status": "UNVERIFIED",
                 "pid_codes": [
                     f"PID-PRIMARY-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
                     f"PID-SECONDARY-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
@@ -1233,7 +1243,7 @@ BENEFICIARY NAME
                 "currency": txn.currency,
                 "beneficiary_name": txn.beneficiary_name,
                 "beneficiary_account": txn.destination_account,
-                "posting_instructions": f"Post to Common Account and mark as SPENDABLE. UETR: {txn.uetr}",
+                "posting_instructions": f"Post to Common Account and mark as NOT_EVIDENCED. UETR: {txn.uetr}",
                 "lick_signature": apo_record.lick_chain_signature if apo_record else "",
             },
             visibility_confirm={
@@ -1267,7 +1277,7 @@ BENEFICIARY NAME
                 "total_hops": len(hb777_pack.hop_pathway) if hb777_pack else 0,
                 "origin_vault": txn.vault_id,
                 "final_destination": txn.destination_account,
-                "compliance_status": "FULLY_COMPLIANT",
+                "compliance_status": "UNVERIFIED",
             },
             spendability_cert={
                 "certificate_id": f"SPEND-CERT-{uuid.uuid4().hex[:8].upper()}",
@@ -1275,7 +1285,7 @@ BENEFICIARY NAME
                 "transaction_id": txn.transaction_id,
                 "amount": txn.amount,
                 "currency": txn.currency,
-                "is_spendable": True,
+                "is_spendable": False,
                 "certified_at": now.isoformat(),
                 "certified_by": "Omega Prime Infinity++ Certification Authority",
                 "lick_signature": apo_record.lick_chain_signature if apo_record else "",

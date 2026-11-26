@@ -1,6 +1,6 @@
 id: RB-BENJII-SIGNING-CERTIFICATE-ENABLE-001
 title: Enable Benjii Signing Certificate Runbook Settings
-version: 1
+version: "1.1.0"
 classification: HIGH
 description: >-
   Set the two executor settings that make RB-BENJII-SIGNING-CERTIFICATE-001
@@ -8,7 +8,9 @@ description: >-
   executor. It does not issue a certificate, change the image, RBAC,
   secrets or trust, or move money.
 dispatcher: Tools/runbook-executor/src/benjiiCertificateEnablementRunbook.ts
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 liveRegistrationVerified: false
 target:
   namespace: korenet-copilot

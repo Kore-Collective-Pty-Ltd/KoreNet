@@ -1,15 +1,13 @@
 using Fabric.Data.Data;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
-
 namespace KoreNet.API.Services.Settlement;
-
 public interface ISettlementRailEligibilityService
 {
     Task<bool> IsEligibleAsync(string railId, string currency, string? beneficiaryBic, CancellationToken ct);
 }
-
 public sealed class SettlementRailEligibilityService(FabricDbContext db) : ISettlementRailEligibilityService
 {
     public async Task<bool> IsEligibleAsync(
@@ -38,7 +36,6 @@ public sealed class SettlementRailEligibilityService(FabricDbContext db) : ISett
             command.AddParam($"corridor{i}", corridors[i]);
         return Convert.ToInt32(await command.ExecuteScalarAsync(ct)) == 1;
     }
-
     private static string[] EligibleCorridors(string currency, string? beneficiaryBic)
     {
         var normalizedCurrency = currency.Trim().ToUpperInvariant();
@@ -53,19 +50,16 @@ public sealed class SettlementRailEligibilityService(FabricDbContext db) : ISett
         return corridors.Select(value => value.ToLowerInvariant()).ToArray();
     }
 }
-
 public enum ForcedSettlementClaimStatus
 {
     Claimed,
     AttemptNotFound,
     AlreadyClaimed
 }
-
 public interface IForcedSettlementExecutionGuard
 {
     Task<ForcedSettlementClaimStatus> TryClaimAsync(string idempotencyKey, string correlationId, CancellationToken ct);
 }
-
 public sealed class ForcedSettlementExecutionGuard(FabricDbContext db) : IForcedSettlementExecutionGuard
 {
     public async Task<ForcedSettlementClaimStatus> TryClaimAsync(
@@ -89,7 +83,6 @@ public sealed class ForcedSettlementExecutionGuard(FabricDbContext db) : IForced
         command.AddParam("correlation_id", correlationId);
         if (await command.ExecuteScalarAsync(ct) is not null)
             return ForcedSettlementClaimStatus.Claimed;
-
         await using var statusCommand = connection.Command(KoreDb.Sql("""
             SELECT status
             FROM koreid_control.forced_settlement_attempts

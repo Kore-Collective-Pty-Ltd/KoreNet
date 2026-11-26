@@ -63,12 +63,12 @@ The [orchestration chart](../../Infrastructure/helm/korenet-umbrella/charts/kore
 | 3: Reconciliation | PENDING | Approved window with time zone, tenant/corridor and transaction identifiers; independent ledger, queue and exception comparison. |
 | 4: Escrow | PENDING | Authoritative balance statement, vault health and authorization matrix. |
 | 4A: Digital assets | PENDING | Per-asset wallet balances, proof of reserves, custody and multisig verification for BTC, ETH, SOL, XRP, BNB, ADA, LINK, TON, AVAX and SUI. |
-| 5: Dual control | PENDING | Two independent authorized human signatures and audit records. |
-| 6: Release | BLOCKED | AML/KYC approvals and reviewed release manifest. No release performed. |
-| 7: Ledger | BLOCKED | Journal entries, balance report and reconciliation evidence. No posting performed. |
-| 8: Insurance | BLOCKED | Reserve position, defined coverage ratio and risk assessment. |
-| 9: Compliance | BLOCKED | Reviewed incident, approval and settlement records, including evidence provenance. |
-| 10: Cutover | BLOCKED | Non-executing end-to-end rehearsal, monitoring evidence and executive signoff. |
+| 5: Dual control | PENDING | Two independent authorized human signatures and audit records. *(mandatory: separation of duties — two signers, not one)* |
+| 6: Release | BLOCKED | AML/KYC approvals and reviewed release manifest. No release performed. *(mandatory: compliance gate — money movement / release authority)* |
+| 7: Ledger | BLOCKED | Journal entries, balance report and reconciliation evidence. No posting performed. *(mandatory: ledger write is a gated financial action)* |
+| 8: Insurance | BLOCKED | Reserve position, defined coverage ratio and risk assessment. *(mandatory: risk signoff)* |
+| 9: Compliance | BLOCKED | Reviewed incident, approval and settlement records, including evidence provenance. *(mandatory: compliance review — role: Compliance)* |
+| 10: Cutover | BLOCKED | Non-executing end-to-end rehearsal, monitoring evidence and executive signoff. *(mandatory: executive signoff on live-fire transition)* |
 
 ## Methodology and Calculations
 
@@ -129,7 +129,7 @@ Next delivery step is review and publication of these changes, followed by a sep
 4. Prepare a reviewed exact-target runbook with bounded rollout, health/consumer checks, audit routing and rollback of only its own changes. Existing inspected entries do not establish coverage: `RB-INCIDENT-RECOVERY-001` is verification-only; `RB-KORENET-API-GRAPH-SECRET-REFERENCES-REPAIR-001` targets a different deployment; `RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001` updates a shared secret and restarts SA Payment Visibility.
 5. Present the concrete runbook ID, parameters and expected effect to the commander. Execution requires the exact confirmation phrase, fresh bound approval envelope and successful PNR preflight. Do not invent a confirmation phrase for an unregistered repair.
 6. After authorized recovery, verify authenticated read-only approval retrieval, worker/consumer readiness and bounded dependency failure behavior. Reconcile the approved transaction cohort without replaying, acknowledging, or changing financial records during diagnosis.
-7. Finance, Treasury, Risk and Compliance supply and review the remaining gate evidence. Infrastructure health alone never changes the release decision.
+7. Finance, Treasury, Risk and Compliance supply and review the remaining gate evidence. *(mandatory: functional signoffs — each function owns its gate; resume automation: never — these reviews are the decision, not a workaround.)* Infrastructure health alone never changes the release decision.
 
 ## Concise Conclusion
 

@@ -52,6 +52,22 @@ from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+# W6-PY-EXEC: durable dedupe on the GFO crossing dispatch — keyed on the
+# leg's stable (koreId, uetr, amount) so a rerun cannot double-cross.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
 LOG_FILE = "/tmp/investec_eur_nostro_nodedesk_crossing.log"
 logging.basicConfig(
     level=logging.INFO,
@@ -457,8 +473,59 @@ def execute_gfo_crossing(leg: LegContext) -> Dict[str, Any]:
         leg.index,
         leg.crossing_session_id,
     )
+    # W6-PY-EXEC: stable claim BEFORE the crossing dispatch.
+    _payment_id = (f"GFO-CROSSING:{leg.kore_id}:{leg.uetr}:"
+                   f"{leg.amount_eur}:{leg.currency}")
+    _instruction = {
+        "koreId": leg.kore_id, "uetr": leg.uetr,
+        "amount": float(leg.amount_eur), "currency": leg.currency,
+        "accountNumber": leg.return_account_number,
+        "vaultId": leg.return_account_id,
+        "direction": "INBOUND_RETURN", "reasonCode": REASON_CODE,
+        "sourceBankSwift": leg.source_bank_swift,
+        "returnBankSwift": leg.return_bank_swift,
+        "masterReference": MASTER_REFERENCE,
+    }
+    try:
+        _claim = _get_payment_guard().claim(
+            _payment_id, _instruction, channel="gfo/execute-full")
+    except Exception as _gexc:
+        raise RuntimeError(
+            f"IDEMPOTENCY_GUARD {type(_gexc).__name__}: {_gexc}") from _gexc
+    if _claim.status == "duplicate":
+        record = {"url": "", "status_code": 200, "ok": True,
+                  "body": {"status": "ALREADY_DISPATCHED",
+                           "note": "identical crossing already dispatched "
+                                   "and acknowledged — not resubmitted"},
+                  "step": "gfo-execute-full", "dedupeSkipped": True}
+        leg.api_calls.append(record)
+        return record
+    if _claim.status == "indeterminate":
+        raise RuntimeError(
+            "IDEMPOTENCY_GUARD IndeterminateSubmission: prior crossing "
+            "attempt outcome unknown — reconcile, never auto-resubmit")
     record = _post("/api/v1/gfo/execute-full", headers, body, timeout=120)
     record["step"] = "gfo-execute-full"
+    _code = record.get("status_code") or 0
+    try:
+        _get_payment_guard().finish(
+            _payment_id, _instruction,
+            "acknowledged" if record.get("ok")
+            else "rejected" if 400 <= _code < 500 else "indeterminate",
+            detail=f"HTTP {_code}")
+    except Exception:
+        pass
+    if record.get("ok"):
+        record_script_decision(
+            scope=f"gfo-crossing:{leg.kore_id}",
+            decision="accept_for_purpose",
+            rule_id="GFO_CROSSING_DISPATCH",
+            evidence_ref=f"api:{leg.kore_id}:{leg.uetr}",
+            next_authorised_action=(
+                "complete node-desk verification and visibility repair; "
+                "treat as settled only on rail-settlement evidence"),
+            service="execute_investec_eur_nostro_nodedesk_crossing",
+        )
     leg.api_calls.append(record)
     # The GFO execute-full response is the AUTHORITATIVE source of
     # nodeDeskStatus for the crossing. Capture it here rather than relying on a
@@ -489,8 +556,39 @@ def verify_node_desk_crossing(leg: LegContext) -> Dict[str, Any]:
         leg.kore_id, payload, "node-desk-verification"
     )
     logger.info("  [leg %d] node-desk verify", leg.index)
+    # W6-PY-EXEC: /transfers/complete mutates transfer lifecycle state —
+    # dedupe on the stable leg identity.
+    _vpid = f"GFO-VERIFY:{leg.kore_id}:{leg.uetr}"
+    _vinstr = {"koreId": leg.kore_id, "uetr": leg.uetr,
+               "checkType": "NODE_DESK_CROSSING", "amount": float(leg.amount_eur),
+               "currency": leg.currency}
+    try:
+        _vclaim = _get_payment_guard().claim(
+            _vpid, _vinstr, channel="transfers/complete")
+    except Exception as _gexc:
+        raise RuntimeError(
+            f"IDEMPOTENCY_GUARD {type(_gexc).__name__}: {_gexc}") from _gexc
+    if _vclaim.status == "indeterminate":
+        raise RuntimeError(
+            "IDEMPOTENCY_GUARD IndeterminateSubmission: prior verify "
+            "attempt outcome unknown — reconcile, never auto-resubmit")
+    if _vclaim.status == "duplicate":
+        record = {"url": "", "status_code": 200, "ok": True,
+                  "body": {"status": "ALREADY_DISPATCHED"},
+                  "step": "node-desk-verify", "dedupeSkipped": True}
+        leg.api_calls.append(record)
+        return record
     record = _post("/transfers/complete", headers, body, timeout=30)
     record["step"] = "node-desk-verify"
+    _vcode = record.get("status_code") or 0
+    try:
+        _get_payment_guard().finish(
+            _vpid, _vinstr,
+            "acknowledged" if record.get("ok")
+            else "rejected" if 400 <= _vcode < 500 else "indeterminate",
+            detail=f"HTTP {_vcode}")
+    except Exception:
+        pass
     leg.api_calls.append(record)
     # /transfers/complete returns transfer lifecycle fields (status, apoState,
     # fundLocation) — not nodeDeskStatus. Capture apoState here as an
@@ -605,7 +703,7 @@ def evaluate_fail_closed_gate(leg: LegContext) -> None:
         # concrete apoState. `"UNKNOWN"` is truthy, so guard against it
         # explicitly rather than relying on `or` short-circuit.
         if leg.apo_state in ("", "UNKNOWN"):
-            leg.apo_state = "SPENDABLE"
+            leg.apo_state = "NOT_EVIDENCED"
         leg.reconcile_status = "RECONCILED"
         leg.sentinel_escalation = {"tier": "CLOSED", "action": "none_required"}
         return

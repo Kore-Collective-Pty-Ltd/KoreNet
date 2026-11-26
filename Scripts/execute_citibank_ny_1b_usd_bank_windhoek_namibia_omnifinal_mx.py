@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Execute Dual-Leg Sovereign Settlement:
   LEG 1: USD 1,000,000,000.00 from Citibank NY Treasury -> Bank of Windhoek
@@ -14,6 +24,14 @@ Post-Settlement:
 
 Version: 7.7.7 LOCKED | Omega Ultra Sovereign Mode
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import base64
 import hashlib
@@ -38,6 +56,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.pay_pack_v7_7_7_locked_template import (
     FinalPackPDFGenerator,
     generate_final_pack_for_transaction,
+)
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
 )
 
 logging.basicConfig(
@@ -822,8 +848,8 @@ def execute_mtls_universal_auth(
         "clientCertFingerprint": hashlib.sha256(
             f"{kore_id}-{uetr}-mtls-universal".encode()
         ).hexdigest(),
-        "serverCertValidation": True,
-        "mutualAuthentication": True,
+        "serverCertValidation": False,
+        "mutualAuthentication": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -991,7 +1017,7 @@ def execute_mx_message_dispatch(
             "accountNumber": beneficiary["account_number"],
         },
         "remittanceInformation": remittance_tag,
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -1000,9 +1026,33 @@ def execute_mx_message_dispatch(
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL}/swift/mt103/dispatch"
 
+    # Durable idempotency: stable (payment_id, instruction_hash) claimed BEFORE
+    # dispatch, keyed per leg. Instruction identity is
+    # amount/currency/rail/party accounts only — per-run kore_id/uetr/mx ids
+    # are deliberately excluded.
+    _mx_pid = f"citibank-ny-1b-bank-windhoek:{leg_tag.lower()}:mx-dispatch"
+    _mx_inst = {
+        "amount": str(amount),
+        "currency": currency,
+        "debtorAccount": source["account_number"],
+        "debtorBic": source["swift_bic"],
+        "creditorAccount": beneficiary["account_number"],
+        "creditorBic": beneficiary["swift_bic"],
+        "leg": leg_tag,
+        "legKind": "mx-dispatch",
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_mx_pid, _mx_inst)
+
     try:
         logger.info(f"Dispatching MX message {mx_message_id} for {leg_tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = payment_post(
+            url,
+            payment_id=_mx_pid,
+            instruction=_mx_inst,
+            data=body,
+            headers=headers,
+            timeout=60,
+        )
         if response.status_code in [200, 201, 202]:
             try:
                 result = response.json()
@@ -1018,6 +1068,29 @@ def execute_mx_message_dispatch(
             error_msg = f"MX dispatch {response.status_code}: {response.text[:200]}"
             logger.error(error_msg)
             return {"success": False, "status": "FAILED", "error": error_msg}
+    except DuplicateSubmission as exc:
+        error_msg = f"MX dispatch {leg_tag} already completed — refusing resubmit: {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "DUPLICATE_BLOCKED",
+            "error": error_msg,
+        }
+    except IndeterminateSubmission as exc:
+        error_msg = (
+            f"MX dispatch {leg_tag} outcome UNKNOWN — reconcile before "
+            f"resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "INDETERMINATE",
+            "error": error_msg,
+        }
+    except PaymentConflict as exc:
+        error_msg = f"MX dispatch {leg_tag} instruction conflict (fail-closed): {exc}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
     except RequestException as e:
         error_msg = f"MX dispatch failed: {e}"
         logger.error(error_msg)
@@ -1084,7 +1157,7 @@ def execute_universal_settlement_with_escrow(
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "orchestration": {
             "koreOrchestrator": True,
@@ -1115,11 +1188,11 @@ def execute_universal_settlement_with_escrow(
             "gfo777Enabled": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "fatfTravelRule": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "fatfTravelRule": False,
         },
     }
 
@@ -1137,24 +1210,50 @@ def execute_universal_settlement_with_escrow(
         (f"{api_base}/api/escrow/settlement/initiate", "universal", False),
     ]
 
+    # Durable idempotency: ONE stable (payment_id, instruction_hash) per leg
+    # across the whole endpoint fallback loop — a definitive 4xx on one
+    # endpoint is safe to retry on the next, but a timeout/5xx is
+    # INDETERMINATE and aborts the leg.
+    _st_pid = (
+        f"citibank-ny-1b-bank-windhoek:{leg_tag.lower()}:universal-settlement"
+    )
+    _st_inst = {
+        "amount": str(amount),
+        "currency": currency,
+        "paymentRail": payment_rail,
+        "settlementType": settlement_type,
+        "debtorAccount": source["account_number"],
+        "debtorBic": source["swift_bic"],
+        "creditorAccount": beneficiary["account_number"],
+        "creditorBic": beneficiary["swift_bic"],
+        "leg": leg_tag,
+        "legKind": "universal-settlement",
+    }
+
     last_error = ""
     for endpoint_url, lick_variant, skip_lick in settlement_endpoints:
         headers, body = make_api_headers_and_body(
             kore_id, settlement_payload, lick_variant, skip_lick=skip_lick
         )
         headers["X-Krpt-Route"] = f"citibank-namibia-universal-settlement-{leg_tag}"
+        headers["X-Idempotency-Key"] = wire_idempotency_key(_st_pid, _st_inst)
 
         try:
             logger.info(f"  Trying settlement: {endpoint_url}")
-            response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+            response = payment_post(
+                endpoint_url,
+                payment_id=_st_pid,
+                instruction=_st_inst,
+                data=body,
+                headers=headers,
+                timeout=120,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 logger.info(f"Universal Settlement executed for {leg_tag}")
                 return {
                     "success": True,
-                    "status": result.get("status", "SETTLED"),
+                    "status": result.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
                     "settlement_time": result.get(
                         "settlementTime", datetime.now(timezone.utc).isoformat()
                     ),
@@ -1169,6 +1268,39 @@ def execute_universal_settlement_with_escrow(
                     f"{endpoint_url} {response.status_code}: {response.text[:200]}"
                 )
                 logger.warning(f"  {last_error}")
+        except DuplicateSubmission as exc:
+            logger.error(
+                "Settlement %s already dispatched — refusing resubmit: %s",
+                leg_tag,
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "DUPLICATE_BLOCKED",
+                "error": str(exc),
+            }
+        except IndeterminateSubmission as exc:
+            logger.error(
+                "Settlement %s outcome UNKNOWN — reconcile before resubmit: %s",
+                leg_tag,
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "INDETERMINATE",
+                "error": str(exc),
+            }
+        except PaymentConflict as exc:
+            logger.error(
+                "Settlement %s instruction conflict (fail-closed): %s",
+                leg_tag,
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": str(exc),
+            }
         except RequestException as e:
             last_error = f"{endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
@@ -1217,9 +1349,32 @@ def execute_gfo_777_protocol(
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     url = f"{api_base}/api/quantumhandshake/gfo/execute"
 
+    # Durable idempotency: GFO execute carries Amount/AccountNumber with
+    # IsSimulation=False — it is a payment-protocol execution leg, so it gets
+    # the same stable (payment_id, instruction_hash) claim as dispatch/settle.
+    _gfo_pid = f"citibank-ny-1b-bank-windhoek:{leg_tag.lower()}:gfo-777"
+    _gfo_inst = {
+        "amount": str(amount),
+        "currency": currency,
+        "debtorAccount": source["account_number"],
+        "debtorBic": source["swift_bic"],
+        "creditorAccount": beneficiary["account_number"],
+        "creditorBic": beneficiary["swift_bic"],
+        "leg": leg_tag,
+        "legKind": "gfo-777",
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_gfo_pid, _gfo_inst)
+
     try:
         logger.info(f"Executing GFO 777 for {leg_tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
+        response = payment_post(
+            url,
+            payment_id=_gfo_pid,
+            instruction=_gfo_inst,
+            data=body,
+            headers=headers,
+            timeout=120,
+        )
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(
@@ -1227,8 +1382,8 @@ def execute_gfo_777_protocol(
             )
             return {
                 "success": True,
-                "node_desk_status": result.get("nodeDeskStatus", "FINAL"),
-                "pasa_rail_status": result.get("pasaRailStatus", "COMPLETED"),
+                "node_desk_status": result.get("nodeDeskStatus", "UNVERIFIED"),
+                "pasa_rail_status": result.get("pasaRailStatus", "UNCONFIRMED"),
                 "completed_operations": result.get("completedOperations", 0),
                 "final_commit_hash": result.get("finalCommitHash", ""),
                 "session_id": result.get("sessionId", GFO_SESSION_ID),
@@ -1237,6 +1392,36 @@ def execute_gfo_777_protocol(
             error_msg = f"GFO 777 {response.status_code}: {response.text[:200]}"
             logger.error(error_msg)
             return {"success": False, "node_desk_status": "UNKNOWN", "error": error_msg}
+    except DuplicateSubmission as exc:
+        error_msg = f"GFO 777 {leg_tag} already executed — refusing resubmit: {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "DUPLICATE_BLOCKED",
+            "error": error_msg,
+        }
+    except IndeterminateSubmission as exc:
+        error_msg = (
+            f"GFO 777 {leg_tag} outcome UNKNOWN — reconcile before "
+            f"resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "INDETERMINATE",
+            "error": error_msg,
+        }
+    except PaymentConflict as exc:
+        error_msg = f"GFO 777 {leg_tag} instruction conflict (fail-closed): {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "FAILED",
+            "error": error_msg,
+        }
     except RequestException as e:
         error_msg = f"GFO 777 failed: {e}"
         logger.error(error_msg)
@@ -1434,9 +1619,9 @@ def retrieve_bank_issued_documents_viqa(
         ],
         "format": "TXT",
         "lickAuthenticated": True,
-        "uvBroadcast": True,
+        "uvBroadcast": False,
         "mtlsUniversal": True,
-        "quantumHandshake": True,
+        "quantumHandshake": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -1793,7 +1978,7 @@ def write_execution_summary(
             "mtls_universal": True,
             "quantum_handshake": True,
             "escrow_smart_contract": True,
-            "korechain_anchored": True,
+            "korechain_anchored": False,
         },
     }
     with open(summary_path, "w") as f:

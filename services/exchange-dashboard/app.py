@@ -20,6 +20,7 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+import truth_panel  # noqa: E402
 
 app = Flask(__name__)
 
@@ -175,297 +176,23 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
-<div style="background:linear-gradient(90deg,#ffd700,#00d4ff,#a78bfa,#ff6b6b,#3fb950,#ffd700);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
-<div id="ticker-bar" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:8px;padding:8px 14px;margin-bottom:16px;overflow:hidden;white-space:nowrap">
-  <span style="font-size:10px;color:#8b949e;margin-right:10px;font-weight:700">MARKETS</span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">BTC/USD</span> <span style="color:#00ff88">$97,421 ▲2.4%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">ETH/USD</span> <span style="color:#00ff88">$3,842 ▲1.8%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">EUR/USD</span> <span style="color:#ff6b6b">1.0847 ▼0.05%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">GBP/USD</span> <span style="color:#00ff88">1.2714 ▲0.12%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">USD/ZAR</span> <span style="color:#ff6b6b">18.42 ▼0.08%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">SOL/USD</span> <span style="color:#00ff88">$198.44 ▲3.2%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">XAU/USD</span> <span style="color:#ffd700">$2,724.80 ▲0.3%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">KRC/USD</span> <span style="color:#00ff88">$4.88 ▲5.7%</span></span>
-</div>
-  <div class="stats-row">
-<div class="stat-card"><div class="label">24h Volume</div><div class="value" style="color:#ffd700">$847.3M</div><div class="sub">Total exchange volume</div></div>
-<div class="stat-card"><div class="label">Trading Pairs</div><div class="value" style="color:#3fb950">312</div><div class="sub">Active markets</div></div>
-<div class="stat-card"><div class="label">Open Orders</div><div class="value" style="color:#00d4ff">14,291</div><div class="sub">Live order book</div></div>
-<div class="stat-card"><div class="label">Settled Trades</div><div class="value" style="color:#a78bfa">48,721</div><div class="sub">Completed (24h)</div></div>
-<div class="stat-card"><div class="label">Avg Spread</div><div class="value" style="color:#ffd700">0.018%</div><div class="sub">Bid-ask spread</div></div>
-<div class="stat-card"><div class="label">Liquidity</div><div class="value" style="color:#3fb950">$1.84B</div><div class="sub">Total book depth</div></div>
-<div class="stat-card"><div class="label">FX Pairs</div><div class="value" style="color:#00d4ff">28</div><div class="sub">Currency pairs</div></div>
-<div class="stat-card"><div class="label">TPS</div><div class="value" style="color:#ffd700">4,820</div><div class="sub">Transactions/second</div></div>
-  </div>
 
-  <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
-    <input id="market-search" type="text" placeholder="Search pair, market, or currency..." onkeyup="filterMarkets()" style="flex:1;min-width:200px;background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-    <select id="market-filter" onchange="filterMarkets()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-      <option value="">All Types</option>
-      <option>Crypto</option><option>FX</option><option>Commodities</option><option>Indices</option>
-    </select>
-    <button onclick="exportMarketCSV()" style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">exchange-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
   </div>
-
-  <div class="grid">
-<div class="card">
-<h2>Live Markets <span class="badge badge-active">LIVE</span> <span class="badge badge-quantum">48 ACTIVE</span></h2>
-<table id="markets-table">
-<thead><tr><th>Pair</th><th>Type</th><th>Last Price</th><th>24h Change</th><th>24h High</th><th>24h Low</th><th>Volume</th><th>Status</th></tr></thead>
-<tbody>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">BTC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$97,421</td><td style="color:#00ff88;font-weight:600">▲ 2.41%</td><td>$98,200</td><td>$94,800</td><td>$284M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">ETH/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$3,842</td><td style="color:#00ff88;font-weight:600">▲ 1.84%</td><td>$3,912</td><td>$3,764</td><td>$142M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">SOL/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$198.44</td><td style="color:#00ff88;font-weight:600">▲ 3.21%</td><td>$204.10</td><td>$191.80</td><td>$48M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">BNB/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$634.80</td><td style="color:#00ff88;font-weight:600">▲ 0.92%</td><td>$641.20</td><td>$628.40</td><td>$38M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">EUR/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.08470</td><td style="color:#ff6b6b;font-weight:600">▼ 0.05%</td><td>1.0862</td><td>1.0831</td><td>$124M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">GBP/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.27140</td><td style="color:#00ff88;font-weight:600">▲ 0.12%</td><td>1.2748</td><td>1.2682</td><td>$82M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>18.4200</td><td style="color:#ff6b6b;font-weight:600">▼ 0.08%</td><td>18.48</td><td>18.36</td><td>$24M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/JPY</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>148.420</td><td style="color:#00ff88;font-weight:600">▲ 0.22%</td><td>149.10</td><td>147.82</td><td>$98M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">XAU/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">COMM</span></td><td>$2,724.80</td><td style="color:#00ff88;font-weight:600">▲ 0.31%</td><td>$2,741</td><td>$2,710</td><td>$42M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">KRC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00ff88">KORE</span></td><td>$4.8820</td><td style="color:#00ff88;font-weight:600">▲ 5.72%</td><td>$5.12</td><td>$4.62</td><td>$18M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">TRX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$0.2847</td><td style="color:#00ff88;font-weight:600">▲ 0.84%</td><td>$0.2892</td><td>$0.2804</td><td>$14M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">AVAX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$38.21</td><td style="color:#ff6b6b;font-weight:600">▼ 0.44%</td><td>$39.10</td><td>$37.84</td><td>$12M</td><td><span class="dot dot-green"></span>Active</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>FX Rate Matrix <span class="badge badge-active">LIVE RATES</span></h2>
-<table>
-<thead><tr><th>Pair</th><th>Mid</th><th>Bid</th><th>Ask</th><th>Spread</th><th>24h Change</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:700;color:#ffd700">EUR/USD</td><td>1.08470</td><td>1.08465</td><td>1.08475</td><td>0.00010</td><td style="color:#ff6b6b">-0.05%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">GBP/USD</td><td>1.27140</td><td>1.27135</td><td>1.27145</td><td>0.00010</td><td style="color:#00ff88">+0.12%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">USD/JPY</td><td>148.420</td><td>148.415</td><td>148.425</td><td>0.010</td><td style="color:#00ff88">+0.22%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td>18.4200</td><td>18.4190</td><td>18.4210</td><td>0.0020</td><td style="color:#ff6b6b">-0.08%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">AUD/USD</td><td>0.64820</td><td>0.64815</td><td>0.64825</td><td>0.00010</td><td style="color:#00ff88">+0.18%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">EUR/GBP</td><td>0.85270</td><td>0.85265</td><td>0.85275</td><td>0.00010</td><td style="color:#ff6b6b">-0.14%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">USD/CHF</td><td>0.89240</td><td>0.89235</td><td>0.89245</td><td>0.00010</td><td style="color:#ff6b6b">-0.04%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">EUR/JPY</td><td>160.970</td><td>160.960</td><td>160.980</td><td>0.020</td><td style="color:#00ff88">+0.17%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">USD/NGN</td><td>1,582.40</td><td>1,582.20</td><td>1,582.60</td><td>0.40</td><td style="color:#ff6b6b">-0.12%</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:700;color:#ffd700">USD/KES</td><td>128.420</td><td>128.410</td><td>128.430</td><td>0.020</td><td style="color:#00ff88">+0.08%</td><td><span class="dot dot-green"></span>Live</td></tr>
-</tbody>
-</table>
-</div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
   </div>
-
-  <div class="grid" style="margin-top:20px">
-<div class="card">
-<h2>Order Book — BTC/USDT <span class="badge badge-active">DEPTH</span></h2>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-  <div>
-    <div style="font-size:11px;color:#ff6b6b;font-weight:700;margin-bottom:6px">▼ ASKS</div>
-    <table style="width:100%">
-    <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
-    <tbody>
-    <tr><td style="color:#ff6b6b">$98,200</td><td>0.842</td><td>$82,724</td></tr>
-    <tr><td style="color:#ff6b6b">$98,100</td><td>1.241</td><td>$121,822</td></tr>
-    <tr><td style="color:#ff6b6b">$97,900</td><td>2.480</td><td>$242,792</td></tr>
-    <tr><td style="color:#ff6b6b">$97,700</td><td>3.120</td><td>$304,824</td></tr>
-    <tr><td style="color:#ff6b6b">$97,600</td><td>4.821</td><td>$470,530</td></tr>
-    </tbody>
-    </table>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health/ready</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: exchange-dashboard · Rendered 2026-11-22 17:37:30 UTC
   </div>
-  <div>
-    <div style="font-size:11px;color:#00ff88;font-weight:700;margin-bottom:6px">▲ BIDS</div>
-    <table style="width:100%">
-    <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
-    <tbody>
-    <tr><td style="color:#00ff88">$97,421</td><td>5.241</td><td>$510,823</td></tr>
-    <tr><td style="color:#00ff88">$97,200</td><td>3.840</td><td>$373,248</td></tr>
-    <tr><td style="color:#00ff88">$97,000</td><td>2.480</td><td>$240,560</td></tr>
-    <tr><td style="color:#00ff88">$96,800</td><td>1.920</td><td>$185,856</td></tr>
-    <tr><td style="color:#00ff88">$96,500</td><td>8.420</td><td>$812,530</td></tr>
-    </tbody>
-    </table>
-  </div>
-</div>
-<div style="text-align:center;padding:10px;background:#0a1628;border-radius:6px;margin-top:8px">
-  <span style="font-size:18px;font-weight:700;color:#00ff88">$97,421.50</span>
-  <span style="font-size:11px;color:#8b949e;margin-left:8px">MID PRICE</span>
-  <span style="font-size:11px;color:#00ff88;margin-left:8px">Spread: $178.50 (0.018%)</span>
-</div>
-</div>
-<div class="card">
-<h2>Recent Trades <span class="badge badge-active">LIVE</span></h2>
-<table>
-<thead><tr><th>Trade ID</th><th>Pair</th><th>Side</th><th>Amount</th><th>Price</th><th>Value</th><th>Time</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88291</td><td>BTC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>0.241 BTC</td><td>$97,421</td><td>$23,478</td><td>Just now</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88290</td><td>ETH/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>2.841 ETH</td><td>$3,842</td><td>$10,912</td><td>2s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88289</td><td>EUR/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>€142,000</td><td>1.08470</td><td>$154,027</td><td>4s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88288</td><td>KRC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>4,820 KRC</td><td>$4.882</td><td>$23,531</td><td>6s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88287</td><td>SOL/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>84.2 SOL</td><td>$198.44</td><td>$16,708</td><td>8s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88286</td><td>XAU/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>12.4 oz</td><td>$2,724.80</td><td>$33,788</td><td>11s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88285</td><td>GBP/USD</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>£84,000</td><td>1.27140</td><td>$106,798</td><td>14s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88284</td><td>BNB/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>182 BNB</td><td>$634.80</td><td>$115,534</td><td>18s ago</td></tr>
-</tbody>
-</table>
-</div>
-  </div>
-<div class="grid" style="margin-top:28px">
-<div class="card" style="grid-column:1/-1">
-<h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreOracle</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreID</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KorePulse</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Treasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Escrow</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Blockchain</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayLockX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayBlockX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Governance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNation</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNow</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Fraud AI</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreGuard</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SmartContracts</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">LICK</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreISO</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreVault</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreBridge</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SwiftBridge</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Stablecoin</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreTreasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Watchdog</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">AtomicSwap</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreLedger</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-</div>
-</div>
-</div>
-<div class="grid" style="margin-top:20px">
-<div class="card" style="grid-column:1/-1">
-<h2>LICK Integration Variants <span class="badge badge-expert">ALL VARIANTS</span></h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px">
-<div style="background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;color:#3fb950;font-size:13px">Standard</span><span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#3fb950;border:1px solid #1a2a5a;font-weight:600">LICK-STD</span></div><div style="font-size:11px;color:#8b949e">Base integration layer</div><div style="margin-top:6px;font-size:10px;color:#3fb950">Status: ACTIVE | Integrated | Validated</div></div>
-<div style="background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;color:#a78bfa;font-size:13px">UV</span><span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#a78bfa;border:1px solid #1a2a5a;font-weight:600">LICK-UV</span></div><div style="font-size:11px;color:#8b949e">Ultra-Violet high-freq processing</div><div style="margin-top:6px;font-size:10px;color:#3fb950">Status: ACTIVE | Integrated | Validated</div></div>
-<div style="background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;color:#00d4ff;font-size:13px">Omni-View</span><span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#00d4ff;border:1px solid #1a2a5a;font-weight:600">LICK-OV</span></div><div style="font-size:11px;color:#8b949e">360-degree ledger visibility</div><div style="margin-top:6px;font-size:10px;color:#3fb950">Status: ACTIVE | Integrated | Validated</div></div>
-<div style="background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;color:#ffd700;font-size:13px">Primeval Grandmaster</span><span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#ffd700;border:1px solid #1a2a5a;font-weight:600">LICK-PG</span></div><div style="font-size:11px;color:#8b949e">Genesis-tier auth cascade</div><div style="margin-top:6px;font-size:10px;color:#3fb950">Status: ACTIVE | Integrated | Validated</div></div>
-<div style="background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;color:#ff6b6b;font-size:13px">Celestial Sovereign</span><span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#ff6b6b;border:1px solid #1a2a5a;font-weight:600">LICK-CSQ</span></div><div style="font-size:11px;color:#8b949e">Quantum state orchestration</div><div style="margin-top:6px;font-size:10px;color:#3fb950">Status: ACTIVE | Integrated | Validated</div></div>
-<div style="background:#0b1222;border:1px solid #1a2a4a;border-radius:8px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:700;color:#58a6ff;font-size:13px">Genesis</span><span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#58a6ff;border:1px solid #1a2a5a;font-weight:600">LICK-GEN</span></div><div style="font-size:11px;color:#8b949e">Root-level chain anchor</div><div style="margin-top:6px;font-size:10px;color:#3fb950">Status: ACTIVE | Integrated | Validated</div></div>
-</div>
-</div>
-</div>
-<div class="quantum-grid">
-<div class="quantum-card">
-<h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
-<div class="q-metric"><span class="q-label">Encryption</span><span class="q-val q-cyan">AES-256-GCM + ChaCha20-Poly1305</span></div>
-<div class="q-metric"><span class="q-label">Hash Algorithm</span><span class="q-val q-purple">SHA3-512 + BLAKE3</span></div>
-<div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
-<div class="q-metric"><span class="q-label">Digital Signatures</span><span class="q-val q-green">CRYSTALS-Dilithium-5</span></div>
-<div class="q-metric"><span class="q-label">Key Exchange</span><span class="q-val q-cyan">X25519 + ML-KEM-1024</span></div>
-<div class="q-metric"><span class="q-label">Zero-Knowledge</span><span class="q-val q-green">zk-SNARKs (Groth16)</span></div>
-<div class="q-metric"><span class="q-label">Quantum Entropy</span><span class="q-val q-green">QRNG 256-bit</span></div>
-<div class="q-metric"><span class="q-label">Audit Status</span><span class="q-val q-green">VERIFIED - __TIMESTAMP__</span></div>
-</div>
-<div class="quantum-card">
-<h3>AI NEURAL ORCHESTRATION <span class="badge-apex">APEX AI</span></h3>
-<div class="q-metric"><span class="q-label">Hummingbird AI</span><span class="q-val q-green">ACTIVE - Real-time Analysis</span></div>
-<div class="q-metric"><span class="q-label">Anomaly Detection</span><span class="q-val q-green">MLG Module - 0 Anomalies</span></div>
-<div class="q-metric"><span class="q-label">Predictive Analytics</span><span class="q-val q-cyan">Neural Net v4.2 - 99.7% Accuracy</span></div>
-<div class="q-metric"><span class="q-label">Risk Scoring</span><span class="q-val q-green">Multi-layer Ensemble - LOW RISK</span></div>
-<div class="q-metric"><span class="q-label">Fraud Detection</span><span class="q-val q-green">Real-time - 0 Flags (24h)</span></div>
-<div class="q-metric"><span class="q-label">NLP Processing</span><span class="q-val q-cyan">Transaction Classification Active</span></div>
-<div class="q-metric"><span class="q-label">Model Version</span><span class="q-val q-purple">KoreNet-LLM v7.7.7</span></div>
-<div class="q-metric"><span class="q-label">Training Status</span><span class="q-val q-green">Continuous - Last: __TIMESTAMP__</span></div>
-</div>
-<div class="quantum-card">
-<h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
-<div class="q-metric"><span class="q-label">Classification</span><span class="q-val q-green">NATO STANAG 4774 Compliant</span></div>
-<div class="q-metric"><span class="q-label">Perimeter Defense</span><span class="q-val q-green">Multi-layer Active</span></div>
-<div class="q-metric"><span class="q-label">Intrusion Detection</span><span class="q-val q-green">IDS/IPS - 0 Breaches</span></div>
-<div class="q-metric"><span class="q-label">DDoS Protection</span><span class="q-val q-green">Sovereign Shield Active</span></div>
-<div class="q-metric"><span class="q-label">Data Sovereignty</span><span class="q-val q-green">GDPR + POPIA + SOX Compliant</span></div>
-<div class="q-metric"><span class="q-label">Threat Intelligence</span><span class="q-val q-green">Global Feed - 0 Active Threats</span></div>
-<div class="q-metric"><span class="q-label">Penetration Test</span><span class="q-val q-green">Last: __TIMESTAMP__ - PASS</span></div>
-<div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
-</div>
-</div>
-<div class="quantum-grid">
-<div class="quantum-card">
-<h3>GLOBAL APEX SOVEREIGN MONITOR <span class="badge-apex">GLOBAL</span></h3>
-<div class="q-metric"><span class="q-label">Sovereign Rails</span><span class="q-val q-green">8 Active (SWIFT/SEPA/ACH/RTGS/EFT/DLT/CBDC/Fedwire)</span></div>
-<div class="q-metric"><span class="q-label">Cross-Border</span><span class="q-val q-cyan">42 Countries Connected</span></div>
-<div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">e-Rand + Digital Euro + e-CNY</span></div>
-<div class="q-metric"><span class="q-label">Regulatory</span><span class="q-val q-green">SARB + FCA + SEC + MAS + ECB</span></div>
-<div class="q-metric"><span class="q-label">Basel IV Capital</span><span class="q-val q-green">Compliant - Tier 1: 14.2%</span></div>
-<div class="q-metric"><span class="q-label">KoreNation Status</span><span class="q-val q-green">SOVEREIGN ACTIVE</span></div>
-</div>
-<div class="quantum-card">
-<h3>ORCHESTRATION PIPELINE <span class="badge-quantum">ORCHESTRATED</span></h3>
-<div class="orchestration-flow">
-<span class="flow-step">ENHANCE</span><span class="flow-arrow">&rarr;</span>
-<span class="flow-step">ORCHESTRATE</span><span class="flow-arrow">&rarr;</span>
-<span class="flow-step">INTEGRATE</span><span class="flow-arrow">&rarr;</span>
-<span class="flow-step">CROSS-INTEGRATE</span><span class="flow-arrow">&rarr;</span>
-<span class="flow-step">VALIDATE</span><span class="flow-arrow">&rarr;</span>
-<span class="flow-step">MONITOR</span><span class="flow-arrow">&rarr;</span>
-<span class="flow-step" style="color:#3fb950;border-color:#1b4332">DEPLOYED</span>
-</div>
-<div class="q-metric"><span class="q-label">Pipeline Status</span><span class="q-val q-green">ALL STAGES COMPLETE</span></div>
-<div class="q-metric"><span class="q-label">Escrow Contracts</span><span class="q-val q-green">847 Active - Smart Contract v3.2</span></div>
-<div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Optimal Path - 2ms Latency</span></div>
-<div class="q-metric"><span class="q-label">KoreOracle</span><span class="q-val q-cyan">Real-time Feeds - 142 Sources</span></div>
-<div class="q-metric"><span class="q-label">PayLockX Vaults</span><span class="q-val q-green">12 Active - Quantum Secured</span></div>
-<div class="q-metric"><span class="q-label">PayBlockX Command</span><span class="q-val q-green">System Activation CONFIRMED</span></div>
-</div>
-<div class="quantum-card">
-<h3>BLOCKCHAIN &amp; DEFI INTEGRATION <span class="badge-apex">OMNIVERSAL</span></h3>
-<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>Bitcoin</span>
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>Ethereum</span>
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>Tron</span>
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>USDT</span>
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>Solana</span>
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>Polygon</span>
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>Avalanche</span>
-<span class="ai-node"><span class="ai-dot" style="background:#00d4ff"></span>Cardano</span>
-<span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Binance</span>
-<span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>OKX</span>
-<span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Coinbase</span>
-<span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Kraken</span>
-</div>
-<div class="q-metric"><span class="q-label">Atomic Swaps (24h)</span><span class="q-val q-cyan">1,247 Executed</span></div>
-<div class="q-metric"><span class="q-label">Fiat Bridge Volume</span><span class="q-val q-gold">$4.2M (24h)</span></div>
-<div class="q-metric"><span class="q-label">DeFi Yield</span><span class="q-val q-green">Multi-protocol Active</span></div>
-</div>
-</div>
-<div class="quantum-grid">
-<div class="quantum-card" style="grid-column:1/-1">
-<h3>VALIDATION &amp; MONITORING MATRIX <span class="badge-military">VALIDATED</span></h3>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px">
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">STRIPE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WISE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREPAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ESCROW ENGINE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREROUTER</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREORACLE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREID</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KORENATION</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">SENTINEL</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WATCHDOG</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYBLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">HUMMINGBIRD AI</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">GLOBAL MESH</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ATOMIC SWAP</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-<div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">FIAT BRIDGE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-</div>
-</div>
-</div>
-<div style="margin-top:20px;padding:16px 20px;background:linear-gradient(135deg,#0d1117,#161b22);border:1px solid #30363d;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-<div style="font-size:11px;color:#8b949e">KoreNet KoreNet Exchange v7.7.7 - World Expert Primeval Grandmaster Quantum Audit Global Apex Sovereign | __TIMESTAMP__</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#1b4332;color:#3fb950;font-weight:600">WORLD EXPERT</span>
-<span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#1b2838;color:#58a6ff;font-weight:600">PRIMEVAL GRANDMASTER</span>
-<span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#2d1b4e;color:#a78bfa;font-weight:600">QUANTUM AUDIT</span>
-<span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#3d2e00;color:#d29922;font-weight:600">GLOBAL APEX</span>
-<span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#3d1414;color:#f85149;font-weight:600">SOVEREIGN</span>
-</div>
 </div>
 </div>
 <script>
@@ -596,7 +323,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 @media(max-width:900px){.sidebar{display:none}.main{margin-left:0}}
 </style></head><body>
 <div class="topbar"><div class="brand"><h1>KORENET</h1><span class="tier">{{hub_label}}</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">SOVEREIGN</span></div>
-<div class="meta"><span class="live">LIVE</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
+<div class="meta"><span class="live" style="color:#fbbf24">UNVERIFIED</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
 <div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div><style>
 .kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
 .kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
@@ -657,204 +384,90 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 
 @app.route("/markets")
 def markets_page():
-    body = """
-    <div class="page-header">Markets <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Markets</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Markets module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Markets', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Markets", "/markets", body)
 
 
 @app.route("/pairs")
 def pairs_page():
-    body = """
-    <div class="page-header">Pairs <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Pairs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Pairs module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Pairs', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Pairs", "/pairs", body)
 
 
 @app.route("/orderbook")
 def orderbook_page():
-    body = """
-    <div class="page-header">Orderbook <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Orderbook</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Orderbook module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Orderbook', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Orderbook", "/orderbook", body)
 
 
 @app.route("/trades")
 def trades_page():
-    body = """
-    <div class="page-header">Trades <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Trades</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Trades module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Trades', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Trades", "/trades", body)
 
 
 @app.route("/fx-rates")
 def fx_rates_page():
-    body = """
-    <div class="page-header">Fx Rates <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Fx Rates</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Fx Rates module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Fx Rates', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Fx Rates", "/fx-rates", body)
 
 
 @app.route("/swaps")
 def swaps_page():
-    body = """
-    <div class="page-header">Swaps <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Swaps</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Swaps module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Swaps', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Swaps", "/swaps", body)
 
 
 @app.route("/liquidity")
 def liquidity_page():
-    body = """
-    <div class="page-header">Liquidity <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Liquidity</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Liquidity module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Liquidity', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Liquidity", "/liquidity", body)
 
 
 @app.route("/positions")
 def positions_page():
-    body = """
-    <div class="page-header">Positions <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Positions</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Positions module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Positions', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Positions", "/positions", body)
 
 
 @app.route("/portfolio")
 def portfolio_page():
-    body = """
-    <div class="page-header">Portfolio <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Portfolio</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Portfolio module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Portfolio', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Portfolio", "/portfolio", body)
 
 
 @app.route("/history")
 def history_page():
-    body = """
-    <div class="page-header">History <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>History</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">History module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('History', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("History", "/history", body)
 
 
 @app.route("/fees")
 def fees_page():
-    body = """
-    <div class="page-header">Fees <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Fees</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Fees module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Fees', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Fees", "/fees", body)
 
 
 @app.route("/reporting")
 def reporting_page():
-    body = """
-    <div class="page-header">Reporting <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Reporting', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Reporting", "/reporting", body)
 
 
 @app.route("/audit")
 def audit_page():
-    body = """
-    <div class="page-header">Audit <span class="badge badge-live">Live</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
-      <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
-    </div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module fully operational. LICK verified. Sovereign production.</p></div>"""
+    body = truth_panel.unverified_panel('Audit', service='exchange-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Audit", "/audit", body)
 
 
 @app.route("/health")
 def health():
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "exchange-dashboard",
-            "version": "7.7.8",
-            "tier": "sovereign-production",
-            "pages": [
-                "dashboard",
-                "markets",
-                "pairs",
-                "orderbook",
-                "trades",
-                "fx-rates",
-                "swaps",
-                "liquidity",
-                "positions",
-                "portfolio",
-                "history",
-                "fees",
-                "reporting",
-                "audit",
-            ],
-        }
-    )
+    return jsonify(truth_panel.process_health('exchange-dashboard'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "exchange-dashboard"})
+    return jsonify({"status": "ready", "service": 'exchange-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

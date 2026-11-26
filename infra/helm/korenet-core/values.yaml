@@ -16,9 +16,16 @@ image:
   pullPolicy: Always
   tag: "7.7.7"
 
+# ─── HELM-SCALE policy ─────────────────────────────────────────────────────
+# Scaled up by default; scale-down requires authenticated human instruction.
+# Approved floors: korenetApi/fabricData/treasury = 3 (chart's own HPA
+# minReplicas target), lick = 3 (signing role), all other services = 2.
+# Deployment templates clamp `replicas` to that floor and carry
+# korenet.io/approved-replicas + korenet.io/scale-down-requires annotations.
+
 korenetApi:
   enabled: true
-  replicaCount: 1
+  replicaCount: 3
   image:
     repository: korenet-api
     tag: "7.7.7"
@@ -107,7 +114,7 @@ korenetApi:
 
 fabricData:
   enabled: true
-  replicaCount: 1
+  replicaCount: 3
   image:
     repository: fabric-data
     tag: "7.7.7"
@@ -151,7 +158,7 @@ fabricData:
 
 treasury:
   enabled: true
-  replicaCount: 1
+  replicaCount: 3
   image:
     repository: treasury
     tag: "7.7.7"
@@ -193,7 +200,7 @@ treasury:
 
 koreid:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: koreid
     tag: "7.7.7"
@@ -213,7 +220,7 @@ koreid:
 
 korevalues:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: korevalues
     tag: "7.7.7"
@@ -233,7 +240,7 @@ korevalues:
 
 korepulse:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: korepulse
     tag: "7.7.7"
@@ -253,7 +260,7 @@ korepulse:
 
 lick:
   enabled: true
-  replicaCount: 1
+  replicaCount: 3
   image:
     repository: lick
     tag: "7.7.7"
@@ -279,7 +286,7 @@ lick:
 
 sentinel:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: sentinel
     tag: "7.7.7"
@@ -339,7 +346,7 @@ sentinel:
 
 governance:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: governance
     tag: "7.7.7"
@@ -379,7 +386,7 @@ governance:
 
 compliance:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: compliance
     tag: "7.7.7"
@@ -413,7 +420,7 @@ compliance:
 
 stablecoin:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: stablecoin
     tag: "7.7.7"
@@ -439,7 +446,7 @@ stablecoin:
 
 genesis:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: genesis
     tag: "7.7.7"
@@ -487,7 +494,7 @@ genesis:
 
 posting:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: posting
     tag: "7.7.7"
@@ -529,7 +536,7 @@ posting:
 
 activation:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: activation
     tag: "7.7.7"
@@ -566,7 +573,7 @@ activation:
 
 recognition:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: recognition
     tag: "7.7.7"
@@ -619,7 +626,7 @@ recognition:
 
 artifacts:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: artifacts
     tag: "7.7.7"
@@ -665,7 +672,7 @@ artifacts:
 
 forensics:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: forensics
     tag: "7.7.7"

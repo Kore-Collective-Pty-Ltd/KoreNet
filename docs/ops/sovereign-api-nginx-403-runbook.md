@@ -61,6 +61,11 @@ kubectl describe ingress -n default <release>-korenet-api-sovereign-external
 
 ## Operator workaround - port-forward `18081`
 
+*(mandatory: operator cluster access — port-forward requires VPN + prod kubeconfig,
+credentials an agent session does not hold ambiently; role: operator; resume
+automation: retire this workaround once the `*-sovereign-external` ingress above
+is enabled — external runners then call the API directly with optional mTLS.)*
+
 Bypass nginx entirely; hit the ClusterIP service. Requires VPN + kubectl context to the prod cluster.
 
 ```powershell

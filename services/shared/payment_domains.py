@@ -31,12 +31,59 @@ Doctrine honoured:
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import Enum
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import koreid
+
+# Canonical payment-truth controls (services/shared, optional import): every
+# domain-policy verdict on a proposed money move is recorded as an
+# InternalOutcomeDecision — allowed moves are scoped accepts citing the
+# policy evaluation, blocked moves are fail_closed. Policy verdicts are
+# internal opinions, never settlement or beneficiary-credit evidence.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "payment-domains",
+        log_path=os.environ.get("PAYMENT_DOMAINS_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:shared-payment-domains",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks the policy evaluation."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the policy engine
+        pass
 
 __all__ = [
     "PaymentDomainError",
@@ -380,6 +427,19 @@ class PaymentDomainPolicy:
             move_type=mtype,
             legs=(MoveLeg(src.kore_id, dst.kore_id, amt, sequence=0),),
         )
+        _record_decision(
+            scope=(
+                f"payment-domain:{mtype.value}:"
+                f"{src.kore_id}->{dst.kore_id}"
+            ),
+            decision="accept_for_purpose",
+            rule_id="payment_domain_policy.evaluate",
+            evidence_ref=(
+                f"PaymentDomainPolicy:{mtype.value}:"
+                f"{src.domain.value}->{dst.domain.value}"
+            ),
+            next_action="execute returned clearing-routed legs via ledger/settlement path",
+        )
         self._emit(
             "payment.domain.move.allowed",
             {
@@ -428,6 +488,12 @@ class PaymentDomainPolicy:
         return legs
 
     def _block(self, move_type: MoveType, reason: str) -> Decision:
+        _record_decision(
+            scope=f"payment-domain:{move_type.value}:blocked",
+            decision="fail_closed",
+            rule_id="payment_domain_policy.evaluate",
+            next_action="do not execute the proposed move; remediate policy breach",
+        )
         self._emit(
             "payment.domain.move.blocked",
             {"moveType": move_type.value, "reason": reason},

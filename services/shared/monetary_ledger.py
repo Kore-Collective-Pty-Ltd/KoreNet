@@ -16,6 +16,7 @@ Pure standard library, deterministic, offline-testable.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import ROUND_DOWN, Decimal, getcontext
@@ -25,6 +26,52 @@ try:
     import koreid  # services/shared on sys.path (tests + runtime)
 except ImportError:  # pragma: no cover - package-style import fallback
     from . import koreid  # type: ignore[no-redef]
+
+# Canonical payment-truth controls (services/shared, optional import): every
+# committed journal entry is an internal ledger outcome, so it is recorded as
+# an InternalOutcomeDecision and journal entries carry
+# canonicalEvidenceClass=None — an internal posting is NEVER
+# beneficiary_credit / end_to_end evidence.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "monetary-ledger",
+        log_path=os.environ.get("MONETARY_LEDGER_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:shared-monetary-ledger",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks the ledger operation."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the ledger
+        pass
 
 __all__ = [
     "LedgerError",
@@ -86,6 +133,13 @@ class JournalEntry:
             "parent": self.parent,
             "at": self.at.isoformat(),
             "memo": self.memo,
+            # Canonical truth label: an internal journal posting carries no
+            # counterparty/settlement evidence class.
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "internal ledger posting — not rail-settlement, "
+                "destination-posting, or beneficiary-credit evidence"
+            ),
         }
 
 
@@ -211,6 +265,15 @@ class MonetaryLedger:
             )
         self._journal.append(entry)
         self._emit(f"ledger.{kind}", entry.as_dict())
+        # Durable internal-outcome decision: the committed entry is an internal
+        # book outcome only — never settlement or beneficiary-credit evidence.
+        _record_decision(
+            scope=f"monetary-ledger:{self._unit}:{correlation_id}",
+            decision="accept_for_purpose",
+            rule_id=f"monetary_ledger.{kind}",
+            evidence_ref=entry.id,
+            next_action="consume journal entry via downstream settlement/ledger path",
+        )
         return entry
 
     # ---- operations ------------------------------------------------------

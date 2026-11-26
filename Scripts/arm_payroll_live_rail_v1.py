@@ -29,7 +29,24 @@ STATUTORY_RUNBOOK = "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1"
 STATUTORY_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {STATUTORY_RUNBOOK}"
 DEFAULT_EVIDENCE_ROOT = REPO / "evidence" / "customer-visible-go-live"
 ARTIFACTS = REPO / "artifacts" / "payroll-live-rail-arming"
-DEFAULT_BALANCE_ZAR = 1_000_000_000
+# W8-DELEGATORS: no fabricated default balance — the caller must supply
+# --balance-zar or a funding attestation that resolves one, otherwise the arm
+# fails closed rather than attesting an invented ZAR 1bn vault balance.
+DEFAULT_BALANCE_ZAR = None
+
+# W8-DELEGATORS: durable run-level idempotency for the delegated arm
+# (corridor ACK record + statutory live remittance leg + readiness probe).
+# The statutory leaf self-guards via PaymentIdempotency; this claim fences
+# the whole arm operation against accidental double-execution.
+sys.path.insert(0, str(REPO / "Scripts"))
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - fail closed at runtime
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
 
 
 def _utcnow() -> str:
@@ -64,7 +81,11 @@ def _load_credit_line_bank_ref() -> str:
             bank_ref = str(data.get("bankConfirmation", {}).get("bankReference") or "")
         if bank_ref.startswith("BK-REF-"):
             return bank_ref.replace("BK-REF-", "MT199-ACK-", 1)
-    return "MT199-ACK-A2825A685F71"
+    # W8-DELEGATORS: the previous fallback returned a hardcoded
+    # "MT199-ACK-A2825A685F71" — a fabricated bank acknowledgement that would
+    # have been written into PAYROLL_CORRIDOR_BANK_ACK as if real. No evidence
+    # file => no ack reference; the caller must supply --ack-reference.
+    return ""
 
 
 def _latest_blocked_runbook(evidence_root: Path) -> str | None:
@@ -125,7 +146,9 @@ def _execute_statutory_live(correlation_id: str, period: str) -> dict:
     )
 
     os.environ["PAYROLL_STATUTORY_LIVE_RAIL"] = "true"
-    os.environ.setdefault("EMP201_PRN", "PRN-202606-65BF145D")
+    # W8-DELEGATORS: removed fabricated EMP201_PRN default — the statutory
+    # leaf derives the PRN deterministically from period+employee or requires
+    # a real operator-supplied PRN; it must never invent one.
     return execute_statutory_remittance(
         correlation_id=correlation_id,
         confirmation_phrase=STATUTORY_CONFIRMATION,
@@ -156,12 +179,82 @@ def arm_payroll_live_rail(
     period: str,
     ack_reference: str,
     acknowledged_by: str,
-    balance_zar: int,
+    balance_zar: int | None,
     evidence_root: Path,
     runbook_id: str | None,
     skip_statutory: bool,
     skip_readiness: bool,
 ) -> dict:
+    # Resolve the corridor-ack target up front so the idempotency claim covers
+    # the real (period, target runbook) pair rather than a volatile correlation.
+    target_runbook = runbook_id or _latest_blocked_runbook(evidence_root)
+
+    arm_instruction = {
+        "runbook": "arm-payroll-live-rail-v1",
+        "period": period,
+        "targetRunbook": target_runbook or "",
+        "ackReference": ack_reference,
+        "acknowledgedBy": acknowledged_by,
+        "balanceZar": balance_zar,
+        "skipStatutory": skip_statutory,
+        "skipReadiness": skip_readiness,
+    }
+    guard = None
+    if PaymentGuard is None:
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": "arm-payroll-live-rail-v1",
+            "executedAt": _utcnow(),
+            "blockedReason": (
+                "payment_idempotency unavailable — refusing payroll live-rail "
+                "arm without durable run-level idempotency (fail-closed)"
+            ),
+        }
+    guard = PaymentGuard()
+    try:
+        claim = guard.claim(
+            f"PAYROLL-LIVE-RAIL-ARM:{period}:{target_runbook or 'no-target'}",
+            arm_instruction,
+            channel="payroll-live-rail-arm",
+        )
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": "arm-payroll-live-rail-v1",
+            "executedAt": _utcnow(),
+            "blockedReason": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+        }
+    if claim.status == "duplicate":
+        return {
+            "ok": True,
+            "status": "ALREADY_ARMED_DEDUPE",
+            "correlationId": correlation_id,
+            "runbookId": "arm-payroll-live-rail-v1",
+            "executedAt": _utcnow(),
+            "targetRunbookId": target_runbook,
+            "idempotency": {"status": "duplicate", "detail": claim.detail},
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "identical arm already acknowledged on a prior run — no "
+                "env/corridor/statutory writes repeated"
+            ),
+        }
+    if claim.status == "indeterminate":
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": "arm-payroll-live-rail-v1",
+            "executedAt": _utcnow(),
+            "status": "INDETERMINATE",
+            "blockedReason": (
+                "prior identical arm outcome unknown — reconcile the "
+                "original attempt, never auto-resubmit"
+            ),
+            "idempotency": {"status": "indeterminate", "detail": claim.detail},
+        }
+
     _resolve_lick_key()
 
     from korenet_infrastructure.sovereign.payroll_funding_attestation import attest_payroll_funding
@@ -171,6 +264,14 @@ def arm_payroll_live_rail(
         update_env=True,
     )
     if not funding.ok:
+        try:
+            guard.finish(
+                f"PAYROLL-LIVE-RAIL-ARM:{period}:{target_runbook or 'no-target'}",
+                arm_instruction, "rejected",
+                detail="funding attestation failed — no arm applied",
+            )
+        except Exception:
+            pass
         return {
             "ok": False,
             "correlationId": correlation_id,
@@ -179,8 +280,29 @@ def arm_payroll_live_rail(
             "fundingAttestation": {"evidencePath": funding.evidence_path},
         }
 
-    target_runbook = runbook_id or _latest_blocked_runbook(evidence_root)
-    zar_attested = max(balance_zar, int(funding.env_updates.get("PAYROLL_VAULT_BALANCE_ZAR", "0")))
+    zar_attested = max(
+        balance_zar if balance_zar is not None else 0,
+        int(funding.env_updates.get("PAYROLL_VAULT_BALANCE_ZAR", "0") or 0),
+    )
+    if zar_attested <= 0:
+        try:
+            guard.finish(
+                f"PAYROLL-LIVE-RAIL-ARM:{period}:{target_runbook or 'no-target'}",
+                arm_instruction, "rejected",
+                detail="no payroll balance supplied or attested — refusing "
+                       "to arm with a fabricated vault balance",
+            )
+        except Exception:
+            pass
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": "arm-payroll-live-rail-v1",
+            "blockedReason": (
+                "PAYROLL_VAULT_BALANCE_ZAR unresolved — pass --balance-zar or "
+                "a funding attestation that supplies one (fail-closed)"
+            ),
+        }
     env_updates = dict(funding.env_updates)
     env_updates.update({
         "PAYROLL_VAULT_BALANCE_ZAR": str(zar_attested),
@@ -235,6 +357,32 @@ def arm_payroll_live_rail(
     if not skip_readiness:
         report["readinessProbe"] = _run_readiness_probe()
 
+    # W8-DELEGATORS: honest run-level outcome. All known failure paths are
+    # pre-dispatch or replay-blocked (statutory leaf self-guards), so a
+    # failed arm is "rejected" (safe to retry once fixed); an exception
+    # mid-arm is "indeterminate".
+    _statutory_blocked = (
+        not skip_statutory
+        and not (report.get("statutoryRemittance") or {}).get("ok")
+    )
+    try:
+        guard.finish(
+            f"PAYROLL-LIVE-RAIL-ARM:{period}:{target_runbook or 'no-target'}",
+            arm_instruction,
+            "acknowledged" if report.get("ok") else "rejected",
+            detail=(
+                f"ok={report.get('ok')} statutoryBlocked={_statutory_blocked} "
+                f"targetRunbook={target_runbook}"
+            ),
+        )
+    except Exception:
+        pass
+    report["canonicalEvidenceClass"] = None
+    report["truthNote"] = (
+        "arm evidence only — corridor ACK + env attestation + delegated "
+        "statutory remittance status; no beneficiary credit asserted"
+    )
+
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     out_path = ARTIFACTS / f"live-rail-armed-{correlation_id[:8]}.json"
     out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -242,6 +390,21 @@ def arm_payroll_live_rail(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
     report["artifactPath"] = str(out_path)
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"arm-payroll-live-rail-v1:{period}:{target_runbook or 'no-target'}",
+            decision="accept_for_purpose" if report.get("ok") else "fail_closed",
+            rule_id="PAYROLL_LIVE_RAIL_ARM",
+            evidence_ref=report.get("artifactPath") or "",
+            next_authorised_action=(
+                "verify corridor ACK evidence and statutory remittance "
+                "receipt before treating the rail as live"
+                if report.get("ok")
+                else "fix reported failures and re-arm; the statutory leaf "
+                "remains idempotent per period/run"
+            ),
+            service="arm-payroll-live-rail-v1",
+        )
     return report
 
 
@@ -263,6 +426,25 @@ def main() -> int:
     args = parser.parse_args()
 
     ack_reference = (args.ack_reference or _load_credit_line_bank_ref()).strip()
+    if not ack_reference:
+        # W8-DELEGATORS: fail closed — a corridor bank ACK must come from
+        # real bank evidence (--ack-reference or the credit-line evidence
+        # file); there is no fabricated fallback.
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "runbookId": "arm-payroll-live-rail-v1",
+                    "blockedReason": (
+                        "no corridor bank ACK reference — pass --ack-reference "
+                        "or provide the sovereign credit-line bank confirmation "
+                        "evidence file (fail-closed)"
+                    ),
+                },
+                indent=2,
+            )
+        )
+        return 2
     report = arm_payroll_live_rail(
         correlation_id=args.correlation_id,
         period=args.period,

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Sentinel.Escalation.Module.Config;
-using Sentinel.Escalation.Module.Data;
+using Fabric.Data.Data;
 
 namespace Sentinel.Escalation.Module.Controllers;
 
@@ -15,12 +15,12 @@ namespace Sentinel.Escalation.Module.Controllers;
 public class SentinelHealthController : ControllerBase
 {
     private readonly ILogger<SentinelHealthController> _logger;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly SentinelConfigBundle _config;
 
     public SentinelHealthController(
         ILogger<SentinelHealthController> logger,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         SentinelConfigBundle config)
     {
         _logger = logger;
@@ -60,9 +60,9 @@ public class SentinelHealthController : ControllerBase
         // Get case counts
         try
         {
-            health.ActiveCases = await _dbContext.Cases
+            health.ActiveCases = await _dbContext.SentinelCases
                 .CountAsync(c => !c.IsTerminal, cancellationToken);
-            health.PendingTimers = await _dbContext.Timers
+            health.PendingTimers = await _dbContext.SentinelTimers
                 .CountAsync(t => !t.IsProcessed && !t.IsCancelled, cancellationToken);
         }
         catch (Exception ex)
@@ -73,7 +73,7 @@ public class SentinelHealthController : ControllerBase
         // Get tier distribution
         try
         {
-            health.TierDistribution = await _dbContext.Cases
+            health.TierDistribution = await _dbContext.SentinelCases
                 .Where(c => !c.IsTerminal)
                 .GroupBy(c => c.CurrentTier)
                 .Select(g => new { Tier = g.Key, Count = g.Count() })

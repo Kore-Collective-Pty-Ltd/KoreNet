@@ -1,0 +1,130 @@
+# ChatGPT tool policy for the KoreNet MCP Entra edge (OMEGA777 Workstream F).
+#
+# The edge (services/mcp-entra-edge) is the only ChatGPT-facing entry point:
+# ChatGPT -> Entra OAuth -> this edge -> mcp-sovereign-gateway. The upstream
+# gateway serves every tool to every caller; this policy decides which of them
+# ChatGPT may see and call. It is enforced at the edge, fail-closed:
+#   * a missing or invalid policy makes /mcp return 503 (no pass-through);
+#   * tools/list responses are filtered to tools in an exposed tier;
+#   * tools/call for anything else, including unclassified (new) tools, is
+#     denied before it reaches the upstream;
+#   * JSON-RPC methods outside allowedMethods are denied.
+# Prohibited tiers can never be exposed; the loader rejects a policy that
+# tries (rule XX.12: no financial execution through ChatGPT).
+#
+# This file moves no money and grants no authority. Opening a closed tier
+# (exposed: false -> true) widens what ChatGPT may do and is an owner decision.
+schema: korenet.chatgpt-tool-policy/v1
+version: "1.0.0"
+mode: FAIL_CLOSED
+upstream:
+  service: mcp-sovereign-gateway
+  source: Tools/mcp-sovereign-gateway-server/src/index.ts
+
+allowedMethods:
+  - initialize
+  - ping
+  - tools/list
+  - tools/call
+  - notifications/initialized
+  - notifications/cancelled
+
+tiers:
+  READ:
+    exposed: true
+    prohibited: false
+    description: Read-only status, discovery and evidence lookups. No state change.
+  READ_SENSITIVE:
+    exposed: false
+    prohibited: false
+    description: Account-level transaction data. Needs an owner DLP decision before ChatGPT sees it.
+  MEMORY_READ:
+    exposed: false
+    prohibited: false
+    description: Agent memory retrieval. Needs an explicit memory grant for ChatGPT (Part VI).
+  FEDERATION_QUERY:
+    exposed: false
+    prohibited: false
+    description: Sends ChatGPT prompts to an external agent. Stays closed until that agent's identity is verified.
+  WORKFLOW_INITIATION:
+    exposed: false
+    prohibited: false
+    description: Starts orchestration. Needs owner approval and a ChatGPT confirmation flow.
+  UNBOUNDED_PROXY:
+    exposed: false
+    prohibited: true
+    description: Generic pass-through to any fleet MCP server or tool, including write-gated ones.
+  FINANCIAL_EXECUTION:
+    exposed: false
+    prohibited: true
+    description: Payments, settlement, ledger, vault or bank instructions (rule XX.12).
+
+# Every tool the upstream gateway registers must be classified here; the test
+# suite fails when the gateway gains a tool this policy does not name.
+tools:
+  korenet.discover: READ
+  korenet.system_status: READ
+  korenet.service_health: READ
+  agents.discover: READ
+  treasury.transaction_status: READ
+  treasury.settlement_totals: READ
+  treasury.settlement_pending: READ
+  treasury.reconciliation: READ
+  treasury.exceptions: READ
+  treasury.sla_status: READ
+  treasury.liquidity_snapshot: READ
+  treasury.liquidity_system_status: READ
+  bank.overview: READ
+  bank.list_banks: READ
+  bank.connectivity: READ
+  bank.nostro_coverage: READ
+  governance.pnr_status: READ
+  global_benjii.identify: READ
+  global_benjii.status: READ
+  benjii.identify: READ
+  benjii.status: READ
+  bank.recent_transactions: READ_SENSITIVE
+  agents.memory_search: MEMORY_READ
+  benjii.memory_records: MEMORY_READ
+  global_benjii.ask: FEDERATION_QUERY
+  benjii.ask: WORKFLOW_INITIATION
+  korenet.mcp_invoke: UNBOUNDED_PROXY
+  korenet.mcp_call: UNBOUNDED_PROXY
+  # caller-supplied `server` is interpolated into the fleet MCP URL unvalidated
+  korenet.mcp_tools: UNBOUNDED_PROXY
+  # --- node-desk / agent-fabric surface (added by sovereign-gateway merge) ---
+  agents.ask: WORKFLOW_INITIATION
+  agents.inbox: READ_SENSITIVE
+  agents.memory_get: MEMORY_READ
+  agents.memory_lineage: MEMORY_READ
+  agents.memory_recent: MEMORY_READ
+  agents.memory_stats: MEMORY_READ
+  agents.presence: READ
+  development.issues: READ
+  development.pull_requests: READ
+  development.repo_status: READ
+  development.workflow_runs: READ
+  eventbus.deadletter: READ_SENSITIVE
+  eventbus.peek: READ_SENSITIVE
+  global_benjii.command_history: READ
+  global_benjii.command_status: READ
+  identity.passport: READ_SENSITIVE
+  knowledge.get_node: READ
+  knowledge.neighbors: READ
+  knowledge.query: READ
+  knowledge.stats: READ
+  knowledge.traverse: READ
+  memory.shared: MEMORY_READ
+  memory.write: WORKFLOW_INITIATION
+  nodedesk.status: READ
+  nodedesk.usettl_members: READ
+  nodedesk.usettl_member: READ
+  nodedesk.usettl_admit: WORKFLOW_INITIATION
+  nodedesk.crossing_create: WORKFLOW_INITIATION
+  nodedesk.crossing_status: READ
+  nodedesk.crossings_list: READ
+  nodedesk.sovereign_status: READ
+  nodedesk.sovereign_call: UNBOUNDED_PROXY
+  nodedesk.controlplane_call: UNBOUNDED_PROXY
+  nodedesk.teams_notify: WORKFLOW_INITIATION
+  teams.notify: WORKFLOW_INITIATION
