@@ -27,9 +27,9 @@
     "Omega"
   ],
   "summary": {
-    "nodes": 32,
+    "nodes": 33,
     "byCertification": {
-      "NOT_CERTIFIED": 32
+      "NOT_CERTIFIED": 33
     }
   },
   "nodes": [
@@ -80,6 +80,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-FNB",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -132,6 +167,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-INVESTEC",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -184,6 +254,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-STANDARDBANK",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -236,6 +341,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-US-CITI",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -288,6 +428,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-ABSA",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -340,6 +515,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-CAPITEC",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -392,6 +602,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-CAPITEC-BUSINESS",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -444,6 +689,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-NEDBANK",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -496,6 +776,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-AFRICANBANK",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -548,6 +863,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-BIDVEST",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -600,6 +950,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-ITHALA",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -652,6 +1037,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-TYMEBANK",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -704,6 +1124,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-ZA-BANKZERO",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -756,6 +1211,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-SK-CSOB",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -808,6 +1298,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-LU-EFG",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -860,6 +1385,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-BANK-BH-SGBD",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -909,6 +1469,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CORE-KOREID",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -958,6 +1553,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CORE-OMNIVIEW",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1008,6 +1638,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CORE-SENTINEL",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1057,6 +1722,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CORE-KOREORACLE",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1106,6 +1806,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CHAIN-KORECHAIN",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1156,6 +1891,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-TREASURY-KOREVAULTS",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1207,6 +1977,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-SETTLE-PCF",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1257,6 +2062,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CORE-OMEGAPRIME",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1307,6 +2147,125 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CORE-KOREMESH",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
+      }
+    },
+    {
+      "id": "SN-CORE-OMEGA-ENDSTATE",
+      "displayName": "OmegaOmega end-state evaluator (Omega capability host)",
+      "category": "GLOBAL_SOVEREIGN",
+      "hosting": "KORENET_HOSTED",
+      "status": "LIVE_HTTP",
+      "federationGroup": null,
+      "bic": null,
+      "certification": "NOT_CERTIFIED",
+      "outstandingDimensions": [
+        "Enrollment",
+        "Security",
+        "Networking",
+        "Trust",
+        "Services",
+        "Data",
+        "Events",
+        "Audit",
+        "Observability",
+        "Resilience",
+        "Governance",
+        "Production",
+        "Omega"
+      ],
+      "dimensions": {
+        "Discovery": "PASS",
+        "Identity": "PASS",
+        "Ownership": "PASS",
+        "Registration": "PASS",
+        "Enrollment": "NOT_EVIDENCED",
+        "Security": "NOT_EVIDENCED",
+        "Networking": "PARTIAL",
+        "Trust": "NOT_EVIDENCED",
+        "Federation": "N/A",
+        "Services": "PARTIAL",
+        "Data": "NOT_EVIDENCED",
+        "Events": "NOT_EVIDENCED",
+        "AI": "N/A",
+        "Memory": "N/A",
+        "Banking": "N/A",
+        "Settlement": "N/A",
+        "Audit": "NOT_EVIDENCED",
+        "Observability": "PARTIAL",
+        "Resilience": "NOT_EVIDENCED",
+        "Governance": "NOT_EVIDENCED",
+        "Production": "NOT_EVIDENCED",
+        "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-CORE-OMEGA-ENDSTATE",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1359,6 +2318,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-AI-BENJII-PRIME",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1413,6 +2407,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-AI-BENJII-MIRROR",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1465,6 +2494,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-AI-INSPECTOR-GADGET",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1517,6 +2581,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-AI-VECTORMESH",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1572,6 +2671,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-AI-GENERAL-BENJII-EXTERNAL",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1626,6 +2760,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-AI-CHATGPT",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     },
     {
@@ -1680,6 +2849,41 @@
         "Governance": "NOT_EVIDENCED",
         "Production": "NOT_EVIDENCED",
         "Omega": "FAIL"
+      },
+      "mqsga": {
+        "subjectId": "SN-AI-COPILOT-TEAMS",
+        "status": "NOT_EVIDENCED",
+        "auditId": null,
+        "outcome": null,
+        "auditComplete": false,
+        "sealVerified": false,
+        "independentAuditorVerified": false,
+        "deployedDigestVerified": false,
+        "persistenceVerified": false,
+        "requiredKinds": [
+          "PreDeployment",
+          "PostDeployment"
+        ],
+        "requiredGateCount": 16,
+        "gateVerdicts": {
+          "BUILD": "NOT_RUN",
+          "UNIT": "NOT_RUN",
+          "INTEGRATION": "NOT_RUN",
+          "SECURITY": "NOT_RUN",
+          "CRYPTO": "NOT_RUN",
+          "POLICY": "NOT_RUN",
+          "AUTHORIZATION": "NOT_RUN",
+          "RECONCILIATION": "NOT_RUN",
+          "FAILURE": "NOT_RUN",
+          "CHAOS": "NOT_RUN",
+          "RECOVERY": "NOT_RUN",
+          "SBOM": "NOT_RUN",
+          "CONTAINER_SCAN": "NOT_RUN",
+          "DEPLOYMENT": "NOT_RUN",
+          "POST_DEPLOYMENT": "NOT_RUN",
+          "AUDIT": "NOT_RUN"
+        },
+        "acceptance": "Verify all 16 gates with independently authenticated source receipts, auditor != owner/implementer/signers, durable immutable MQSGA record, seal verification and exact deployed digest; require ControlsVerified and independently signed production acceptance."
       }
     }
   ],
@@ -1765,6 +2969,11 @@
       "requirement": "SWIFT channel and statement evidence"
     },
     {
+      "node": "SN-CORE-OMEGA-ENDSTATE",
+      "owner": "KoreNet platform engineering",
+      "requirement": "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers"
+    },
+    {
       "node": "SN-AI-BENJII-MIRROR",
       "owner": "Engineering",
       "requirement": "Deploy an ingress rule and workload, or retire the name"
@@ -1780,9 +2989,958 @@
       "requirement": "Decide on integration; OpenAI workspace + app registration, read-only tool scopes"
     },
     {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Bryan (owner)",
+      "requirement": "Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI"
+    },
+    {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Entra admin (Kore Collective tenant)",
+      "requirement": "Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered"
+    },
+    {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Platform engineering",
+      "requirement": "Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence"
+    },
+    {
+      "node": "SN-AI-CHATGPT",
+      "owner": "Bryan (owner)",
+      "requirement": "Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then"
+    },
+    {
       "node": "SN-AI-COPILOT-TEAMS",
       "owner": "Engineering",
       "requirement": "Read tenant app catalog via Graph; generate manifests for 14 agents without one"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md)"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key"
+    },
+    {
+      "node": "SN-AI-COPILOT-TEAMS",
+      "owner": "Kore Collective Power Platform admin (Bryan Maiden)",
+      "requirement": "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced"
     }
-  ]
+  ],
+  "remediation": {
+    "mode": "EVIDENCE_ONLY",
+    "acceptance": "INDEPENDENT_REVIEW_REQUIRED",
+    "summary": {
+      "pending": 33,
+      "internal": 30,
+      "externalOperator": 3
+    },
+    "nodes": [
+      {
+        "id": "SN-BANK-ZA-FNB",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "FNB"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-INVESTEC",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Investec"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-STANDARDBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Standard Bank access admin"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-US-CITI",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Citibank onboarding"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-ABSA",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Absa"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-CAPITEC",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Capitec"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-CAPITEC-BUSINESS",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Capitec"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-NEDBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Nedbank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-AFRICANBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "African Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-BIDVEST",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Bidvest Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-ITHALA",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Ithala"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-TYMEBANK",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "TymeBank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-ZA-BANKZERO",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Bank Zero"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-SK-CSOB",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "ČSOB"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-LU-EFG",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "EFG Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-BANK-BH-SGBD",
+        "track": "BANK_FACING",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Banking",
+          "Settlement"
+        ],
+        "blockerOwners": [
+          "Singapore Gulf Bank"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-KOREID",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-OMNIVIEW",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-SENTINEL",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-KOREORACLE",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CHAIN-KORECHAIN",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-TREASURY-KOREVAULTS",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Settlement"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-SETTLE-PCF",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Settlement"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-OMEGAPRIME",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-KOREMESH",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-CORE-OMEGA-ENDSTATE",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [],
+        "blockerOwners": [
+          "KoreNet platform engineering"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-BENJII-PRIME",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-BENJII-MIRROR",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation",
+          "Identity"
+        ],
+        "blockerOwners": [
+          "Engineering"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-INSPECTOR-GADGET",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-VECTORMESH",
+        "track": "KORENET_INTERNAL",
+        "engineeringEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Enrollment",
+          "Events",
+          "Governance",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "independentEvidenceDimensions": [
+          "Federation"
+        ],
+        "blockerOwners": [],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-GENERAL-BENJII-EXTERNAL",
+        "track": "EXTERNAL_OPERATOR",
+        "engineeringEvidenceDimensions": [],
+        "independentEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Federation",
+          "Governance",
+          "Identity",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Ownership",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "blockerOwners": [
+          "Bryan (owner) / original Kore.ai operator"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-CHATGPT",
+        "track": "EXTERNAL_OPERATOR",
+        "engineeringEvidenceDimensions": [],
+        "independentEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Federation",
+          "Governance",
+          "Identity",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "blockerOwners": [
+          "Bryan (owner)",
+          "Entra admin (Kore Collective tenant)",
+          "Platform engineering"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      },
+      {
+        "id": "SN-AI-COPILOT-TEAMS",
+        "track": "EXTERNAL_OPERATOR",
+        "engineeringEvidenceDimensions": [],
+        "independentEvidenceDimensions": [
+          "AI",
+          "Audit",
+          "Data",
+          "Discovery",
+          "Enrollment",
+          "Events",
+          "Federation",
+          "Governance",
+          "Identity",
+          "Memory",
+          "Networking",
+          "Observability",
+          "Omega",
+          "Production",
+          "Resilience",
+          "Security",
+          "Services",
+          "Trust"
+        ],
+        "blockerOwners": [
+          "Engineering",
+          "Kore Collective M365 tenant admin (Bryan Maiden)",
+          "Kore Collective Power Platform admin (Bryan Maiden)"
+        ],
+        "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
+      }
+    ]
+  },
+  "mqsga": {
+    "schema": "korenet.supernode-mqsga-requirements/v1",
+    "gates": [
+      "BUILD",
+      "UNIT",
+      "INTEGRATION",
+      "SECURITY",
+      "CRYPTO",
+      "POLICY",
+      "AUTHORIZATION",
+      "RECONCILIATION",
+      "FAILURE",
+      "CHAOS",
+      "RECOVERY",
+      "SBOM",
+      "CONTAINER_SCAN",
+      "DEPLOYMENT",
+      "POST_DEPLOYMENT",
+      "AUDIT"
+    ],
+    "summary": {
+      "required": 33,
+      "notEvidenced": 33,
+      "independentlyVerified": 0
+    },
+    "authoritativeSource": "KoreNet.OmegaEngine/Mqsga/IMqsgaAuditStore.cs; KoreNet.OmegaEngine/Mqsga/MqsgaAuditEngine.cs",
+    "offlineVerification": "NOT_POSSIBLE: requires authenticated durable audit store"
+  }
 }

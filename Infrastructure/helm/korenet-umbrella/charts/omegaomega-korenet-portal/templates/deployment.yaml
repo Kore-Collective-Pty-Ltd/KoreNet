@@ -28,17 +28,6 @@ spec:
           ports:
             - containerPort: 8080
           env:
-            - name: ConnectionStrings__KoreNetDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: ConnectionStrings__SqlServerConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
-
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: Omega__SqlServer
@@ -49,7 +38,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: aad-sql-connection-string
+                  key: KORENET_MSSQL_SP_CONNECTION_STRING
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -127,22 +116,13 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: korenet-secrets
+                  key: database-connection-string
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
-            - name: ConnectionStrings__FabricSqlDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: KORE_DB_PROVIDER
-              value: sqlserver
-            - name: FABRIC_DB_PROVIDER
-              value: sqlserver
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

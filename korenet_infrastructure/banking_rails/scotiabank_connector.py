@@ -16,6 +16,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.Scotiabank")
@@ -39,8 +40,10 @@ BNS_CHANNELS = {
 }
 
 
-class ScotiabankConnector(InternationalConnector):
+class ScotiabankConnector(H2HStatementMixin, InternationalConnector):
     """The Bank of Nova Scotia (Scotiabank) connector — Lynx / ACSS / Interac + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "SCOTIABANK"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.LYNX) -> None:
         super().__init__(

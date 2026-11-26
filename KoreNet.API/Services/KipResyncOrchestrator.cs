@@ -26,7 +26,7 @@ namespace KoreNet.API.Services
     /// <summary>
     /// KIP Resync Orchestrator - Executes KIP resync workflows with PASA rail crossing
     /// and generates Final Pack PDFs with Universal Settlement and MX (ISO 20022) messaging.
-    /// 
+    ///
     /// Workflow Stages (8 stages):
     /// 1. INITIATION - Payment initiated
     /// 2. COMPLIANCE - KYC/AML/Sanctions checks
@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
     /// 6. SETTLEMENT - Settlement confirmation
     /// 7. POSTING - Credit posting to beneficiary
     /// 8. PROTECTIONS - Final protections and audit
-    /// 
+    ///
     /// The PASA_RAIL_CROSSING stage is CRITICAL - it prevents false positives where
     /// "funds is there and all credit and posted, when the PASA Rails haven't cross the node desk"
     /// </summary>
@@ -237,10 +237,10 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Phase {Phase} failed", phase);
-                
+
                 phaseResult.Status = "failed";
                 phaseResult.Details = $"Phase {phase} failed: {ex.Message}";
-                
+
                 return phaseResult;
             }
         }
@@ -349,7 +349,7 @@ namespace KoreNet.API.Services
                         SwiftCode = request.DestinationBic ?? "FIRNZAJJ"
                     }
                 }, swiftKoreId, ct);
-            var swiftMessageId = $"KORE-INT-MT103-{swiftKoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var swiftMessageId = _koreIdService.GenerateSpecialKoreId("INT-MT103", $"{swiftKoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
             await _auditTrail.LogAsync("KipResync_DispatchPhase", new
             {
@@ -481,21 +481,21 @@ namespace KoreNet.API.Services
         private async Task ExecutePasaRailCrossingPhaseAsync(KipResyncRequest request, CancellationToken ct)
         {
             _logger.LogDebug("Executing PASA rail crossing phase for resync: {ResyncId}", request.ResyncId);
-            
-            var koreId = !string.IsNullOrEmpty(request.KoreId) 
-                ? request.KoreId 
+
+            var koreId = !string.IsNullOrEmpty(request.KoreId)
+                ? request.KoreId
                 : _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             var uetr = request.Uetrs?.FirstOrDefault() ?? request.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
-            
+
             if (!nodeDeskStatus.Found || nodeDeskStatus.Status < NodeDeskStatus.VERIFIED)
             {
                 _logger.LogWarning(
                     "PASA_RAIL_CROSSING: Node desk crossing incomplete for KoreId: {KoreId}, Status: {Status}. " +
                     "Cannot mark as CREDITED/POSTED until PASA rails cross the node desk.",
                     koreId, nodeDeskStatus.Status);
-                
+
                 var crossingRequest = new PasaRailCrossingRequest
                 {
                     KoreId = koreId,
@@ -508,9 +508,9 @@ namespace KoreNet.API.Services
                     BeneficiaryAccount = request.DestinationAccount ?? "",
                     BeneficiaryName = request.BeneficiaryName ?? ""
                 };
-                
+
                 var crossingResult = await _pasaRailExecution.ExecuteRailCrossingAsync(crossingRequest, ct);
-                
+
                 if (!crossingResult.Success)
                 {
                     _logger.LogError(
@@ -520,7 +520,7 @@ namespace KoreNet.API.Services
                         $"PASA rail crossing failed for KoreId '{koreId}': {crossingResult.ErrorMessage}. " +
                         "Cannot proceed with CREDITED/POSTED status until PASA rails cross the node desk.");
                 }
-                
+
                 _logger.LogInformation(
                     "PASA_RAIL_CROSSING: Successfully executed PASA rail crossing for KoreId: {KoreId}, " +
                     "Rail: {Rail}, NodeDeskCrossed: {Status}",
@@ -532,7 +532,7 @@ namespace KoreNet.API.Services
                     "PASA_RAIL_CROSSING: Node desk already crossed for KoreId: {KoreId}, Status: {Status}",
                     koreId, nodeDeskStatus.Status);
             }
-            
+
             await _auditTrail.LogAsync("KipResyncPasaRailCrossing", new
             {
                 resyncId = request.ResyncId,
@@ -572,7 +572,7 @@ namespace KoreNet.API.Services
             }
 
             var firstRef = request.TransactionReferences.First();
-            
+
             var exists = await _dbContext.StagedTransactions
                 .AnyAsync(t => t.MetadataJson != null && t.MetadataJson.Contains(firstRef) && t.MetadataJson.Contains(stage), ct);
 
@@ -605,10 +605,10 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating reconciliation report for resync: {ResyncId}", request.ResyncId);
 
-            var koreId = !string.IsNullOrEmpty(request.KoreId) 
-                ? request.KoreId 
+            var koreId = !string.IsNullOrEmpty(request.KoreId)
+                ? request.KoreId
                 : _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            
+
             var nodeDeskStatus = await _nodeDeskVerification.GetNodeDeskStatusAsync(koreId, ct);
             var canBeCredited = await _nodeDeskVerification.CanMarkAsCreditedAsync(koreId, ct);
             var canBePosted = await _nodeDeskVerification.CanMarkAsPostedAsync(koreId, ct);
@@ -689,15 +689,15 @@ Universal Settlement: T+0 | MX (ISO 20022): Supported | Final Pack PDF: Enabled
             _logger.LogInformation("Anchoring KIP resync to ULL: {ResyncId}", request.ResyncId);
 
             // Use provided KoreId or generate a new one
-            var koreId = !string.IsNullOrEmpty(request.KoreId) 
-                ? request.KoreId 
+            var koreId = !string.IsNullOrEmpty(request.KoreId)
+                ? request.KoreId
                 : _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            
+
             // Support both singular Uetr and plural Uetrs fields
-            var uetr = request.Uetrs?.FirstOrDefault() 
-                ?? request.Uetr 
+            var uetr = request.Uetrs?.FirstOrDefault()
+                ?? request.Uetr
                 ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            
+
             var pid = !string.IsNullOrEmpty(request.Pid) ? request.Pid : request.ResyncId;
 
             var artifacts = result.ArtifactsGenerated

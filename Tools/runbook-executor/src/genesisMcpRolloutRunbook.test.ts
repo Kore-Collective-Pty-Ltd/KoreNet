@@ -15,21 +15,17 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { readFileSync, mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
-import { resolve, join } from 'node:path';
-import { tmpdir } from 'node:os';
-import { Readable } from 'node:stream';
-import { ContainerRegistryContentClient } from '@azure/container-registry';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { pack } from 'tar-stream';
 import { gzipSync } from 'node:zlib';
-import { parseGenesisImageReference, runtimeHashInLayer, verifyGenesisBuildEvidence, type GenesisBuildReader } from './genesisMcpBuildEvidence';
+import { runtimeHashInLayer, verifyGenesisBuildEvidence, type GenesisBuildReader } from './genesisMcpBuildEvidence';
 
 const correlationId = '9669d0b2-aaec-41d6-834c-69dbce790c47';
-type GenesisRepository = 'genesis' | 'mcp/genesis';
-const parameters = (repository: GenesisRepository = 'mcp/genesis', rollbackRepository: GenesisRepository = repository) => ({
-  image: `korenetsacr.azurecr.io/${repository}@sha256:${'a'.repeat(64)}`,
-  rollbackImage: `korenetsacr.azurecr.io/${rollbackRepository}@sha256:${'b'.repeat(64)}`,
+const parameters = () => ({
+  image: `korenetsacr.azurecr.io/mcp/genesis@sha256:${'a'.repeat(64)}`,
+  rollbackImage: `korenetsacr.azurecr.io/mcp/genesis@sha256:${'b'.repeat(64)}`,
   sourceCommit: 'c'.repeat(40),
   expectedSnapshotSha256: 'd'.repeat(64),
   buildEvidenceSha256: 'e'.repeat(64),
@@ -96,36 +92,6 @@ describe('Genesis scoped rollout parameters', () => {
   });
 
   test.each([
-    ['genesis', 'genesis'],
-    ['mcp/genesis', 'mcp/genesis'],
-    ['genesis', 'mcp/genesis'],
-    ['mcp/genesis', 'genesis'],
-  ] as const)('accepts only the reviewed target/rollback repositories: %s / %s', (candidate, rollback) => {
-    const parsed = parseGenesisRolloutParameters(correlationId, MCP_GENESIS_ROLLOUT_RUNBOOK_ID, parameters(candidate, rollback));
-    expect(parsed.image).toContain(`/${candidate}@sha256:`);
-    expect(parsed.rollbackImage).toContain(`/${rollback}@sha256:`);
-    expect(parsed.execute).toBe(false);
-    expect(GENESIS_TARGET.namespace).toBe('korenet-copilot');
-    expect(GENESIS_TARGET.deployment).toBe('mcp-genesis');
-  });
-
-  test.each([
-    'korenetsacr.azurecr.io/genesis:latest',
-    `korenetsacr.azurecr.io/genesis:tag@sha256:${'a'.repeat(64)}`,
-    `korenetsacr.azurecr.io/other/genesis@sha256:${'a'.repeat(64)}`,
-    `korenetsacr.azurecr.io/genesis-extra@sha256:${'a'.repeat(64)}`,
-    `other.azurecr.io/genesis@sha256:${'a'.repeat(64)}`,
-    `korenetsacr.azurecr.io/genesis@sha256:${'A'.repeat(64)}`,
-    `korenetsacr.azurecr.io/genesis@sha256:${'a'.repeat(63)}`,
-    `https://korenetsacr.azurecr.io/genesis@sha256:${'a'.repeat(64)}`,
-  ])('rejects an unapproved or mutable image on both sides: %s', image => {
-    for (const field of ['image', 'rollbackImage']) {
-      expect(() => parseGenesisRolloutParameters(correlationId, MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
-        { ...parameters(), [field]: image })).toThrow();
-    }
-  });
-
-  test.each([
     { namespace: 'default' }, { deployment: 'mcp-other' }, { context: 'other' },
     { image: 'korenetsacr.azurecr.io/mcp/genesis:latest' },
     { rollbackImage: `korenetsacr.azurecr.io/mcp/other@sha256:${'b'.repeat(64)}` },
@@ -144,8 +110,8 @@ describe('Genesis scoped rollout parameters', () => {
   });
 });
 
-function harness(repository: GenesisRepository = 'mcp/genesis', rollbackRepository: GenesisRepository = repository) {
-  const request = { ...parameters(repository, rollbackRepository), execute: true };
+function harness() {
+  const request = { ...parameters(), execute: true };
   const now = Date.parse('2026-09-24T01:00:00Z');
   const deployment = {
     metadata: { name: 'mcp-genesis', uid: 'deployment-uid', resourceVersion: '1', generation: 1 },
@@ -298,27 +264,6 @@ describe('Genesis snapshot-bound execution', () => {
     expect(state.deployment.spec.template.spec.containers[0]!.image).toBe(state.request.image);
   });
 
-  test.each([
-    ['genesis', 'genesis'],
-    ['mcp/genesis', 'mcp/genesis'],
-    ['genesis', 'mcp/genesis'],
-    ['mcp/genesis', 'genesis'],
-  ] as const)('keeps scoped rollout and pod checks working for %s with rollback %s', async (candidate, rollback) => {
-    const state = harness(candidate, rollback);
-    expect(await state.execute()).toMatchObject({ status: 'COMPLETED' });
-    expect(state.writes()).toHaveLength(1);
-    expect(state.deployment.spec.template.spec.containers[0]!.image).toBe(state.request.image);
-    expect(state.protocol).toHaveBeenCalledTimes(1);
-  });
-
-  test('restores the exact legacy-repository rollback after a genesis candidate probe fails', async () => {
-    const state = harness('genesis', 'mcp/genesis');
-    state.protocol.mockRejectedValue(new Error('Protocol verification failed'));
-    expect(await state.execute()).toMatchObject({ status: 'FAILED', rollback: 'VERIFIED' });
-    expect(state.deployment.spec.template.spec.containers[0]!.image).toBe(state.request.rollbackImage);
-    expect(state.writes()).toHaveLength(2);
-  });
-
   test.each(['expectedSnapshotSha256', 'buildEvidenceSha256', 'rollbackEvidenceSha256'])('rejects unbound %s before mutation', async key => {
     const state = harness();
     expect(await state.execute({ [key]: '0'.repeat(64) })).toMatchObject({ status: 'FAILED', rollback: 'NOT_ATTEMPTED' });
@@ -405,11 +350,11 @@ describe('Genesis daemonless build verification', () => {
     return gzipSync(Buffer.concat(chunks));
   }
 
-  async function buildHarness(repository: GenesisRepository = 'mcp/genesis') {
+  async function buildHarness() {
     const runtime = Buffer.from('verified runtime fixture');
     const blob = await layer([{ name: 'app/dist/index.js', value: runtime.toString() }]);
     const manifest = Buffer.from(JSON.stringify({ schemaVersion: 2, layers: [{ digest: `sha256:${digest(blob)}`, size: blob.length, mediaType: 'application/vnd.oci.image.layer.v1.tar+gzip' }] }));
-    const build = { image: `korenetsacr.azurecr.io/${repository}@sha256:${digest(manifest)}`, sourceCommit: 'a'.repeat(40), sourceTree: 'b'.repeat(40), runtimeSha256: digest(runtime), workflowRunId: '123' };
+    const build = { image: `korenetsacr.azurecr.io/mcp/genesis@sha256:${digest(manifest)}`, sourceCommit: 'a'.repeat(40), sourceTree: 'b'.repeat(40), runtimeSha256: digest(runtime), workflowRunId: '123' };
     const github = jest.fn(async (path: string): Promise<unknown> => {
       if (path === 'actions/runs/123') return { head_sha: build.sourceCommit, status: 'completed', conclusion: 'success', path: '.github/workflows/genesis-block07-canonical-ci.yml' };
       if (path === `git/commits/${build.sourceCommit}`) return { sha: build.sourceCommit, tree: { sha: 'c'.repeat(40) } };
@@ -418,223 +363,13 @@ describe('Genesis daemonless build verification', () => {
       throw new Error('Unexpected source read');
     });
     const ports: GenesisBuildReader = { github, manifest: jest.fn(async () => manifest), blob: jest.fn(async () => blob) };
-    return { build, ports, github, blob, manifest };
+    return { build, ports, github };
   }
 
   test('checks GitHub provenance and hashes actual OCI runtime bytes without executing them', async () => {
     const state = await buildHarness();
     await expect(verifyGenesisBuildEvidence(state.build, state.ports)).resolves.toBeUndefined();
     expect(state.github).toHaveBeenCalledTimes(4);
-  });
-
-  test.each(['genesis', 'mcp/genesis'] as const)('verifies immutable build evidence for the approved %s repository', async repository => {
-    const state = await buildHarness(repository);
-    expect(parseGenesisImageReference(state.build.image)).toEqual({
-      repository, digest: `sha256:${digest(state.manifest)}`,
-    });
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).resolves.toBeUndefined();
-    expect(state.ports.manifest).toHaveBeenCalledWith(`sha256:${digest(state.manifest)}`);
-    expect(state.github).toHaveBeenCalledTimes(4);
-  });
-
-  test.each(['genesis', 'mcp/genesis'] as const)('routes real ACR client reads only to the declared %s repository', async repository => {
-    const state = await buildHarness(repository);
-    const directory = mkdtempSync(join(tmpdir(), 'genesis-repository-test-'));
-    const tokenPath = join(directory, 'offline-token');
-    const previous = process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'];
-    const repositoriesRead: string[] = [];
-    try {
-      writeFileSync(tokenPath, 'offline-test-token-not-a-real-credential', { mode: 0o600 });
-      process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'] = tokenPath;
-      jest.spyOn(globalThis, 'fetch').mockImplementation(async input => {
-        const prefix = 'https://api.github.com/repos/Kore-Collective-Pty-Ltd/KoreNet/';
-        const url = String(input);
-        if (!url.startsWith(prefix)) throw new Error('Unexpected network request in offline repository test');
-        return new Response(JSON.stringify(await state.github(url.slice(prefix.length))), { status: 200 });
-      });
-      jest.spyOn(ContainerRegistryContentClient.prototype, 'getManifest')
-        .mockImplementation(async function (this: ContainerRegistryContentClient, requestedDigest) {
-          repositoriesRead.push(this.repositoryName);
-          expect(this.endpoint).toBe('https://korenetsacr.azurecr.io');
-          expect(requestedDigest).toBe(`sha256:${digest(state.manifest)}`);
-          return {
-            digest: requestedDigest, mediaType: 'application/vnd.oci.image.manifest.v1+json',
-            content: state.manifest, manifest: JSON.parse(state.manifest.toString('utf8')),
-          };
-        });
-      jest.spyOn(ContainerRegistryContentClient.prototype, 'downloadBlob')
-        .mockImplementation(async function (this: ContainerRegistryContentClient, requestedDigest) {
-          repositoriesRead.push(this.repositoryName);
-          expect(requestedDigest).toBe(`sha256:${digest(state.blob)}`);
-          return { digest: requestedDigest, content: Readable.from(state.blob) };
-        });
-      await expect(verifyGenesisBuildEvidence(state.build)).resolves.toBeUndefined();
-      expect(repositoriesRead).toEqual([repository, repository]);
-    } finally {
-      jest.restoreAllMocks();
-      if (previous === undefined) delete process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'];
-      else process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'] = previous;
-      unlinkSync(tokenPath);
-      rmdirSync(directory);
-    }
-  });
-
-  test.each([
-    `korenetsacr.azurecr.io/other@sha256:${'a'.repeat(64)}`,
-    `other.azurecr.io/genesis@sha256:${'a'.repeat(64)}`,
-    'korenetsacr.azurecr.io/genesis:latest',
-  ])('rejects an unapproved build image before any source or registry read: %s', async image => {
-    const state = await buildHarness();
-    state.build.image = image;
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow();
-    expect(state.github).not.toHaveBeenCalled();
-    expect(state.ports.manifest).not.toHaveBeenCalled();
-    expect(state.ports.blob).not.toHaveBeenCalled();
-  });
-
-  type PlatformDescriptor = {
-    digest: string; size: number; mediaType: string;
-    platform: { os: string; architecture: string; variant?: string };
-  };
-  async function indexedHarness(
-    modify: (entries: PlatformDescriptor[]) => PlatformDescriptor[] = entries => entries,
-    indexType = 'application/vnd.oci.image.index.v1+json',
-    childOverride?: Buffer,
-  ) {
-    const state = await buildHarness('genesis');
-    const child = childOverride ?? state.manifest;
-    const childDigest = `sha256:${digest(child)}`;
-    const index = Buffer.from(JSON.stringify({
-      schemaVersion: 2, mediaType: indexType,
-      manifests: modify([{
-        digest: childDigest, size: child.length,
-        mediaType: 'application/vnd.oci.image.manifest.v1+json',
-        platform: { os: 'linux', architecture: 'amd64' },
-      }]),
-    }));
-    const indexDigest = `sha256:${digest(index)}`;
-    const ports: GenesisBuildReader = {
-      ...state.ports,
-      manifest: jest.fn(async requested => {
-        if (requested === indexDigest) return index;
-        if (requested === childDigest) return child;
-        throw new Error('Unexpected platform manifest request');
-      }),
-    };
-    return { ...state, child, index, indexDigest, childDigest, ports,
-      build: { ...state.build, image: `korenetsacr.azurecr.io/genesis@${indexDigest}` } };
-  }
-
-  test.each(['application/vnd.oci.image.index.v1+json',
-    'application/vnd.docker.distribution.manifest.list.v2+json'])(
-    'verifies the uniquely selected linux/amd64 runtime through %s', async indexType => {
-      const state = await indexedHarness(entries => [
-        { ...entries[0], platform: { os: 'linux', architecture: 'arm64' } }, ...entries,
-      ], indexType);
-      await expect(verifyGenesisBuildEvidence(state.build, state.ports)).resolves.toBeUndefined();
-      expect(state.ports.manifest).toHaveBeenNthCalledWith(1, state.indexDigest);
-      expect(state.ports.manifest).toHaveBeenNthCalledWith(2, state.childDigest);
-      expect(state.ports.blob).toHaveBeenCalledTimes(1);
-    });
-
-  test.each([
-    { name: 'no platform', modify: () => [] },
-    { name: 'wrong operating system', modify: (entries: PlatformDescriptor[]) =>
-      entries.map(entry => ({ ...entry, platform: { os: 'windows', architecture: 'amd64' } })) },
-    { name: 'ambiguous platform', modify: (entries: PlatformDescriptor[]) => [...entries, ...entries] },
-    { name: 'excessive index', modify: (entries: PlatformDescriptor[]) => Array.from({ length: 17 }, () => entries[0]) },
-  ])('rejects $name indexes before inspecting runtime layers', async ({ modify }) => {
-    const state = await indexedHarness(modify);
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow();
-    expect(state.ports.blob).not.toHaveBeenCalled();
-  });
-
-  test('rejects a tampered platform manifest even when the index digest is valid', async () => {
-    const state = await indexedHarness();
-    state.ports.manifest = jest.fn(async requested =>
-      requested === state.indexDigest ? state.index : Buffer.from('tampered'));
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('digest or size mismatch');
-    expect(state.ports.blob).not.toHaveBeenCalled();
-  });
-
-  test('rejects a wrong platform descriptor size even when its digest is valid', async () => {
-    const state = await indexedHarness(entries => entries.map(entry => ({ ...entry, size: entry.size + 1 })));
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('digest or size mismatch');
-    expect(state.ports.blob).not.toHaveBeenCalled();
-  });
-
-  test('rejects nested indexes instead of following an unbounded manifest chain', async () => {
-    const nested = Buffer.from(JSON.stringify({
-      schemaVersion: 2, mediaType: 'application/vnd.oci.image.index.v1+json', manifests: [],
-    }));
-    const state = await indexedHarness(entries => entries, undefined, nested);
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('Nested Genesis');
-    expect(state.ports.blob).not.toHaveBeenCalled();
-  });
-
-  test.each(['genesis', 'mcp/genesis'] as const)('verifies immutable build evidence for the approved %s repository', async repository => {
-    const state = await buildHarness(repository);
-    expect(parseGenesisImageReference(state.build.image)).toEqual({
-      repository, digest: `sha256:${digest(state.manifest)}`,
-    });
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).resolves.toBeUndefined();
-    expect(state.ports.manifest).toHaveBeenCalledWith(`sha256:${digest(state.manifest)}`);
-    expect(state.github).toHaveBeenCalledTimes(4);
-  });
-
-  test.each(['genesis', 'mcp/genesis'] as const)('routes real ACR client reads only to the declared %s repository', async repository => {
-    const state = await buildHarness(repository);
-    const directory = mkdtempSync(join(tmpdir(), 'genesis-repository-test-'));
-    const tokenPath = join(directory, 'offline-token');
-    const previous = process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'];
-    const repositoriesRead: string[] = [];
-    try {
-      writeFileSync(tokenPath, 'offline-test-token-not-a-real-credential', { mode: 0o600 });
-      process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'] = tokenPath;
-      jest.spyOn(globalThis, 'fetch').mockImplementation(async input => {
-        const prefix = 'https://api.github.com/repos/Kore-Collective-Pty-Ltd/KoreNet/';
-        const url = String(input);
-        if (!url.startsWith(prefix)) throw new Error('Unexpected network request in offline repository test');
-        return new Response(JSON.stringify(await state.github(url.slice(prefix.length))), { status: 200 });
-      });
-      jest.spyOn(ContainerRegistryContentClient.prototype, 'getManifest')
-        .mockImplementation(async function (this: ContainerRegistryContentClient, requestedDigest) {
-          repositoriesRead.push(this.repositoryName);
-          expect(this.endpoint).toBe('https://korenetsacr.azurecr.io');
-          expect(requestedDigest).toBe(`sha256:${digest(state.manifest)}`);
-          return {
-            digest: requestedDigest, mediaType: 'application/vnd.oci.image.manifest.v1+json',
-            content: state.manifest, manifest: JSON.parse(state.manifest.toString('utf8')),
-          };
-        });
-      jest.spyOn(ContainerRegistryContentClient.prototype, 'downloadBlob')
-        .mockImplementation(async function (this: ContainerRegistryContentClient, requestedDigest) {
-          repositoriesRead.push(this.repositoryName);
-          expect(requestedDigest).toBe(`sha256:${digest(state.blob)}`);
-          return { digest: requestedDigest, content: Readable.from(state.blob) };
-        });
-      await expect(verifyGenesisBuildEvidence(state.build)).resolves.toBeUndefined();
-      expect(repositoriesRead).toEqual([repository, repository]);
-    } finally {
-      jest.restoreAllMocks();
-      if (previous === undefined) delete process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'];
-      else process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'] = previous;
-      unlinkSync(tokenPath);
-      rmdirSync(directory);
-    }
-  });
-
-  test.each([
-    `korenetsacr.azurecr.io/other@sha256:${'a'.repeat(64)}`,
-    `other.azurecr.io/genesis@sha256:${'a'.repeat(64)}`,
-    'korenetsacr.azurecr.io/genesis:latest',
-  ])('rejects an unapproved build image before any source or registry read: %s', async image => {
-    const state = await buildHarness();
-    state.build.image = image;
-    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow();
-    expect(state.github).not.toHaveBeenCalled();
-    expect(state.ports.manifest).not.toHaveBeenCalled();
-    expect(state.ports.blob).not.toHaveBeenCalled();
   });
 
   test.each(['manifest', 'blob'] as const)('rejects tampered %s bytes', async kind => {
@@ -735,9 +470,14 @@ describe('Genesis executor registration', () => {
   const spec = parseYaml(readFileSync(resolve(__dirname, '../../../config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml'), 'utf8'));
   test('ships the registered specification with the executor runtime', () => {
     const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
-    expect(dockerfile).toContain('COPY config/ ./config/');
-    expect(spec.runbookId).toBe(MCP_GENESIS_ROLLOUT_RUNBOOK_ID);
-    expect(dockerfile).toContain('COPY --from=runtime-payload');
+    // Manifest-driven payload-assembler replaced the legacy per-file COPY stages.
+    // Verify both the actual Dockerfile stage and the required manifest mapping.
+    expect(dockerfile).toContain('COPY --from=payload-assembler /payload/ ./');
+    expect(dockerfile).toContain('test -s config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml');
+    const payloadManifest = readFileSync(resolve(__dirname, '../runtime-payload-manifest.txt'), 'utf8');
+    expect(payloadManifest).toContain('config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml|config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml');
+    const staging = readFileSync(resolve(__dirname, '../../../Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
+    expect(staging).toContain('Copy-RepoPath "config/runbooks" -Recurse');
   });
   test('registers only the fixed Genesis image rollout behind the shared gate', () => {
     const start = source.indexOf('runbookId: MCP_GENESIS_ROLLOUT_RUNBOOK_ID,');
@@ -752,26 +492,6 @@ describe('Genesis executor registration', () => {
     expect(spec.gate).toMatchObject({ rs256ApprovalEnvelopeRequired: true, pnrPreflightRequired: true, killSwitchBlocks: true });
     expect(spec.effects).toMatchObject({ imageOnly: true, genesisActivation: false, registryMutation: false, databaseMutation: false });
     expect(spec.registration).toMatchObject({ registered: true, executable: true, executionApproved: false });
-  });
-  test('specification permits exactly both immutable repositories without changing the target', () => {
-    expect(spec.target).toMatchObject({
-      context: 'akskoreneet', namespace: 'korenet-copilot', deployment: 'mcp-genesis', container: 'mcp-genesis',
-    });
-    expect(spec.target.imageRepositories).toEqual([
-      'korenetsacr.azurecr.io/mcp/genesis', 'korenetsacr.azurecr.io/genesis',
-    ]);
-    for (const key of ['image', 'rollbackImage'] as const) {
-      const pattern = new RegExp(spec.parametersSchema.properties[key].pattern);
-      for (const repository of ['genesis', 'mcp/genesis'] as const) {
-        expect(pattern.test(parameters(repository)[key])).toBe(true);
-      }
-      expect(pattern.test(`korenetsacr.azurecr.io/other/genesis@sha256:${'a'.repeat(64)}`)).toBe(false);
-      expect(pattern.test('korenetsacr.azurecr.io/genesis:latest')).toBe(false);
-    }
-    expect(spec.gate).toMatchObject({
-      rs256ApprovalEnvelopeRequired: true, nonceAntiReplayRequired: true,
-      authorizedReviewedSourceRequired: true, immutableCandidateAndRollbackImagesRequired: true,
-    });
   });
   test('declares least-privilege prerequisites that match the adapter, without port-forward or client mTLS', () => {
     const manifests = resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor');

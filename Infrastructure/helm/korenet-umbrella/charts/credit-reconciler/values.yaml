@@ -43,7 +43,7 @@ cronJob:
   command:
   - /bin/sh
   - -c
-  - "curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/health/ready -o /dev/null"
+  - "curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/health/live -o /dev/null"
   resources:
     limits:
       cpu: 2000m
@@ -305,32 +305,18 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
+        name: korenet-secrets
         key: ConnectionStrings__FabricDb
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: database-connection-string
+        key: ConnectionStrings__FabricDb
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: postgres-connection-string
-  - name: ConnectionStrings__FabricSqlDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
-  - name: KORE_DB_PROVIDER
-    value: sqlserver
-  - name: FABRIC_DB_PROVIDER
-    value: sqlserver
 creditReconciliation:
   enabled: true
   dualPosting: true

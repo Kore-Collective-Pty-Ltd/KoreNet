@@ -234,7 +234,7 @@ public sealed class KrptSchemaMigrationAdapter : IKrptTriggerHandler
         var root = document.RootElement;
         CheckObject(root);
         if (Text(root, "status") != "PARSED_ONLY" || Text(root, "eventType") != "migration.batch.result" ||
-            Text(root, "source") != "korenet-postgres-migrations" || Text(root, "severity") != "LOW" ||
+            Text(root, "source") != "korenet-sql-migrations" || Text(root, "severity") != "LOW" ||
             !root.TryGetProperty("databaseAccessed", out var database) || database.ValueKind != JsonValueKind.False ||
             !root.TryGetProperty("dataParityVerified", out var parity) || parity.ValueKind != JsonValueKind.False ||
             !Guid.TryParse(Text(root, "correlationId"), out _) ||
@@ -282,7 +282,7 @@ public sealed class KrptSchemaMigrationAdapter : IKrptTriggerHandler
         var root = document.RootElement;
         CheckObject(root);
         if (Text(root, "status") != "FAILED" || Text(root, "eventType") != "migration.batch.failed" ||
-            Text(root, "source") != "korenet-postgres-migrations" || Text(root, "severity") != "HIGH" ||
+            Text(root, "source") != "korenet-sql-migrations" || Text(root, "severity") != "HIGH" ||
             !root.TryGetProperty("dataParityVerified", out var parity) || parity.ValueKind != JsonValueKind.False ||
             !Guid.TryParse(Text(root, "correlationId"), out _) ||
             Text(root, "causationId") != Text(root, "correlationId") ||

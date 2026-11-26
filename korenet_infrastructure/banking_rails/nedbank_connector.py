@@ -27,6 +27,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .sa_rail_connector import SARailConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.Nedbank")
@@ -61,7 +62,7 @@ NEDBANK_PAYMENT_TYPES = {
 }
 
 
-class NedbankConnector(SARailConnector):
+class NedbankConnector(H2HStatementMixin, SARailConnector):
     """
     Nedbank Limited banking rail connector.
 
@@ -71,6 +72,8 @@ class NedbankConnector(SARailConnector):
     - Real-time status polling and confirmation slip capture
     - Beneficiary validation against the Nedbank directory
     """
+
+    STATEMENT_ENV_PREFIX = "NEDBANK"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.SAMOS_RTGS) -> None:
         super().__init__(

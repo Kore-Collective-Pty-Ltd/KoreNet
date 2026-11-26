@@ -104,9 +104,10 @@ implementation:
     imagePullSecrets support, server dry-run, template-equality rollback) which
     is the existing multi-target repair shape — one runbook covers the three
     restores as ordered per-target repairs. The handler's fixed target table
-    does not yet declare these deployments; sa-lickcli,
-    sa-cryptohostservice-module and sa-microsoftfabric-integration target
-    entries plus the runbookId binding must be registered before this artifact
-    is executable. This file is a proposal — it does not execute anything.
+    declares these deployments as sa-lickcli, sa-cryptohostservice-module and
+    sa-microsoftfabric-integration and accepts the public keys under
+    `targets:` above as aliases scoped to this runbook only. The South Africa
+    banks context is not reachable from the in-cluster executor pod; runs
+    there fail closed with KUBE_CONTEXT_UNAVAILABLE before any kubectl call.
 liveRegistrationVerified: true
 financialExecution: false

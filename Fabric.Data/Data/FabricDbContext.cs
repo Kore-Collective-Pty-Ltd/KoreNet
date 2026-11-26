@@ -1,4 +1,4 @@
-using Fabric.Data.Entities;
+﻿using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
@@ -435,17 +435,11 @@ namespace Fabric.Data.Data
         public DbSet<AfricanRailCrossingStateEntity> AfricanRailCrossingStates { get; set; }
         public DbSet<GatewayOverrideEntity> GatewayOverrides { get; set; }
 
-        // ── Escrow domain (migrated from Escrow.Module private schema) ────────
-        public DbSet<EscrowEntity> Escrows { get; set; }
 
         // QGM durable identity — canonical KoreIDs, scoped facets, pseudonymous
         // aliases (spec §2/§3/§29). Entities carry [Table] attributes.
         public DbSet<Entities.QgmKoreIdFacetEntity> QgmKoreIdFacets { get; set; }
         public DbSet<Entities.QgmKoreIdAliasEntity> QgmKoreIdAliases { get; set; }
-        public DbSet<ConditionEntity> Conditions { get; set; }
-        public DbSet<SignatureEntity> Signatures { get; set; }
-        public DbSet<DisputeEntity> Disputes { get; set; }
-        public DbSet<AnchorEntity> Anchors { get; set; }
         public DbSet<LiquiditySourceRegistryEntity> LiquiditySourceRegistries { get; set; }
         public DbSet<QgmKoreIdEntity> QgmKoreIds { get; set; }
 

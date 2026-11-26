@@ -3,9 +3,14 @@ import {
   bobReadinessRunner,
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  KORENET_API_ROLLOUT_RUNBOOK_ID,
+  KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+  MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+  WATCHDOG_ROLLOUT_RUNBOOK_ID,
+  WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
   type CommandResult,
 } from './omegaFinalRolloutRunbook';
 
@@ -26,7 +31,17 @@ function parameters(runbookId: string, image: string, rollbackImage: string) {
         ? 'ROLLOUT_FASTAPI_AUTONOMY_OMEGAFINAL'
         : runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
           ? 'ROLLOUT_MCP_GITHUB'
-          : 'ROLLOUT_MCP_GOLIVE_SCOPE_REPAIR',
+          : runbookId === MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID
+            ? 'ROLLOUT_MCP_SETTLEMENT'
+            : runbookId === WATCHDOG_ROLLOUT_RUNBOOK_ID
+              ? 'ROLLOUT_WATCHDOG'
+              : runbookId === WISE_PORTAL_ROLLOUT_RUNBOOK_ID
+                ? 'ROLLOUT_WISE_PORTAL'
+                : runbookId === KORENET_API_ROLLOUT_RUNBOOK_ID
+                  ? 'ROLLOUT_KORENET_API'
+                  : runbookId === KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID
+                    ? 'ROLLOUT_KORENET_AKSKORNEET_WISE'
+                    : 'ROLLOUT_MCP_GOLIVE_SCOPE_REPAIR',
       verificationOnly: false,
       movesMoney: false,
     },
@@ -236,14 +251,25 @@ describe('OmegaFinal exact-target rollouts', () => {
     ],
     [MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID, 'mcp/golive', 'mcp-golive'],
     [MCP_GITHUB_ROLLOUT_RUNBOOK_ID, 'mcp/github', 'mcp-github'],
+    [MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID, 'mcp/settlement', 'mcp-settlement'],
+    [WATCHDOG_ROLLOUT_RUNBOOK_ID, 'watchdog', 'watchdog'],
+    [WISE_PORTAL_ROLLOUT_RUNBOOK_ID, 'wise-portal', 'wise'],
+    [KORENET_API_ROLLOUT_RUNBOOK_ID, 'korenet-api', 'korenet-api'],
+    [KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID, 'wise-portal', 'wise'],
   ])('accepts a valid immutable dry-run for %s', (runbookId, repo, container) => {
     const image = digest(repo, 'a');
     const rollbackImage = digest(repo, 'b');
+    const http: (url: string) => CommandResult = () => ({
+      status: 0,
+      stdout: '{"status":"ready","service":"wise-portal"}',
+      stderr: '',
+    });
     const result = dispatchOmegaFinalRolloutRunbook(
       'corr',
       runbookId,
       parameters(runbookId, image, rollbackImage),
       runnerFor(container, rollbackImage),
+      http,
     );
     expect(result.status).toBe('COMPLETED');
     expect(result.stdoutTail).toContain('DRY_RUN');

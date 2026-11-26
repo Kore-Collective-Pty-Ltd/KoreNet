@@ -222,3 +222,10 @@ resources:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+# Guard defaults restored — templates reference these keys; disabled by default.
+autoscaling:
+  enabled: false
+
+workloadIdentity:
+  enabled: false

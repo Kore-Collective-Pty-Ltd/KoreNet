@@ -64,6 +64,35 @@ public static partial class KoreDb
     {
         provider ??= Provider(cfg);
         _ = IsSqlServer(provider);
+
+        if (IsSqlServer(provider))
+        {
+            // SQL Server (Azure SQL) is the system of record: prefer the explicit
+            // SQL env vars and never return a PostgreSQL/Npgsql connection string —
+            // legacy ConnectionStrings:* slots may still point at Postgres.
+            var envCs =
+                Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING");
+            if (!string.IsNullOrWhiteSpace(envCs) && !LooksLikeNpgsql(envCs))
+                return envCs;
+
+            foreach (var candidate in new[]
+                     {
+                         cfg?.GetConnectionString(csName ?? "FabricSqlDb"),
+                         cfg?.GetConnectionString("FabricSqlDb"),
+                         cfg?.GetConnectionString("SqlServer"),
+                         cfg?.GetConnectionString("FabricDbSqlServer"),
+                         cfg?.GetConnectionString(csName ?? "FabricDb"),
+                     })
+            {
+                if (!string.IsNullOrWhiteSpace(candidate) && !LooksLikeNpgsql(candidate))
+                    return candidate;
+            }
+            return null;
+        }
+
         return cfg?.GetConnectionString(csName ?? "FabricSqlDb")
                    ?? cfg?.GetConnectionString("FabricSqlDb")
                    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
@@ -73,6 +102,17 @@ public static partial class KoreDb
                    ?? cfg?.GetConnectionString("SqlServer")
                    ?? cfg?.GetConnectionString("FabricDbSqlServer")
                    ?? cfg?.GetConnectionString(csName ?? "FabricDb");
+    }
+
+    /// <summary>
+    /// Heuristic: an Npgsql connection string carries Host=/Username= and no
+    /// Server= token. Used to keep PostgreSQL strings out of the SQL Server path.
+    /// </summary>
+    private static bool LooksLikeNpgsql(string connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString)) return false;
+        return connectionString.IndexOf("Host=", StringComparison.OrdinalIgnoreCase) >= 0
+               && connectionString.IndexOf("Server=", StringComparison.OrdinalIgnoreCase) < 0;
     }
 
     /// <summary>Creates a closed <see cref="DbConnection"/> for the active provider.</summary>
@@ -246,6 +286,36 @@ public static partial class KoreDb
             "WHERE table_name = @t AND (@s IS NULL OR table_schema = @s) " +
             "AND table_schema NOT IN ('pg_catalog', 'information_schema')", tx);
         cmd.AddParam("@t", table);
+        cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
+        var result = await cmd.ExecuteScalarAsync(ct);
+        var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        if (tx is null)
+        {
+            CacheSchemaCheck(cacheKey, exists);
+        }
+        return exists;
+    }
+
+    /// <summary>
+    /// Provider-neutral column-existence check against information_schema, cached
+    /// like <see cref="RelationExistsAsync"/>.
+    /// </summary>
+    public static async Task<bool> ColumnExistsAsync(
+        DbConnection conn, string? schema, string table, string column, CancellationToken ct = default,
+        DbTransaction? tx = null)
+    {
+        var cacheKey = $"{conn.Database}|col|{schema ?? "*"}|{table}|{column}";
+        if (tx is null && TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
+        await using var cmd = conn.Command(
+            "SELECT COUNT(*) FROM information_schema.columns " +
+            "WHERE table_name = @t AND column_name = @c AND (@s IS NULL OR table_schema = @s) " +
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')", tx);
+        cmd.AddParam("@t", table);
+        cmd.AddParam("@c", column);
         cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
         var result = await cmd.ExecuteScalarAsync(ct);
         var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;

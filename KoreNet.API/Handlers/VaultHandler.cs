@@ -594,7 +594,7 @@ namespace KoreNet.API.Handlers
         public async Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode)
         {
             var transactionId = _koreIdService.GenerateTransactionKoreId();
-            
+
             await _auditTrail.LogAsync("DubaiVaultPaymentInitiated", new
             {
                 transactionId,
@@ -609,7 +609,7 @@ namespace KoreNet.API.Handlers
 
             // Process Dubai vault payment through SWIFT network
             var mt103Reference = $"KOREID{transactionId.Replace("/", "").Substring(0, Math.Min(16, transactionId.Replace("/", "").Length))}";
-            
+
             await _auditTrail.LogAsync("DubaiVaultPaymentProcessed", new
             {
                 transactionId,
@@ -863,13 +863,13 @@ namespace KoreNet.API.Handlers
                     paymentMethod = "PACS.008_ISO20022"
                 });
 
-                var iso20022Service = _serviceProvider.GetService(typeof(KoreNet.API.Services.IISO20022OrchestratorService)) 
+                var iso20022Service = _serviceProvider.GetService(typeof(KoreNet.API.Services.IISO20022OrchestratorService))
                     as KoreNet.API.Services.IISO20022OrchestratorService;
 
                 if (iso20022Service == null)
                 {
                     await _auditTrail.LogAsync("FNBBankTransferServiceUnavailable", new { transactionId, reason = "ISO20022 service not registered or configured" });
-                    
+
                     return new BankTransferResult
                     {
                         Success = false,
@@ -892,7 +892,7 @@ namespace KoreNet.API.Handlers
                     Currency = currency,
                     UETR = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     RemittanceInformation = $"FNB Bank Transfer - {beneficiaryName}",
-                    
+
                     Debtor = new KoreNet.API.Models.ISO20022.PartyDetails
                     {
                         Name = "KoreNet INF-01-SOV Vault Custody",
@@ -901,7 +901,7 @@ namespace KoreNet.API.Handlers
                         BIC = "IVESZAJJXXX",
                         Country = "ZA"
                     },
-                    
+
                     Creditor = new KoreNet.API.Models.ISO20022.PartyDetails
                     {
                         Name = beneficiaryName,
@@ -1344,7 +1344,7 @@ namespace KoreNet.API.Handlers
                 var koreId = _koreIdService.GenerateCertificateKoreId();
                 var certificateId = $"GC-{certificateType.ToUpper()}-{koreId}";
                 var certificateNumber = $"GOLD-CERT-{DateTime.UtcNow:yyyyMMdd}-{certificateId[..8]}";
-                
+
                 var blockchainNodeUrl = Environment.GetEnvironmentVariable("KORECHAIN_NODE_URL");
                 if (string.IsNullOrEmpty(blockchainNodeUrl))
                 {
@@ -1679,12 +1679,12 @@ namespace KoreNet.API.Handlers
 
             var pairedWallets = vault.PairedWallets.ToList();
             var walletEntry = $"BTC:{bitcoinAddress}";
-            
+
             if (enableLedgerSync)
             {
                 walletEntry += ":LedgerNano";
             }
-            
+
             if (enableExodusSync)
             {
                 walletEntry += ":Exodus";
@@ -1719,7 +1719,7 @@ namespace KoreNet.API.Handlers
         private string GenerateUniversalLICKSignature(string payload)
         {
             // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured - no default key allowed
-            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
             using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)))
             {
@@ -1731,9 +1731,9 @@ namespace KoreNet.API.Handlers
         private string CalculateIBANCheckDigits(string countryCode, string bankCode, string sortCode, string accountNumber)
         {
             var bban = $"{bankCode}{sortCode}{accountNumber}";
-            
+
             var rearranged = $"{bban}{countryCode}00";
-            
+
             var numericString = "";
             foreach (char c in rearranged)
             {
@@ -1746,13 +1746,13 @@ namespace KoreNet.API.Handlers
                     numericString += c;
                 }
             }
-            
+
             var remainder = 0;
             foreach (char digit in numericString)
             {
                 remainder = (remainder * 10 + (digit - '0')) % 97;
             }
-            
+
             var checkDigits = 98 - remainder;
             return checkDigits.ToString("D2");
         }
@@ -1760,7 +1760,7 @@ namespace KoreNet.API.Handlers
         private (string sortCode, string accountNumber, string iban) GenerateValidUKAccountNumber(string bankCode)
         {
             var sortCode = "400516"; // HSBC UK London Main Branch
-            var accountNumber = "00000000"; 
+            var accountNumber = "00000000";
             var checkDigits = CalculateIBANCheckDigits("GB", bankCode, sortCode, accountNumber);
             var iban = $"GB{checkDigits}{bankCode}{sortCode}{accountNumber}";
             return (sortCode, accountNumber, iban);
@@ -1941,7 +1941,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                
+
                 var vaultConfig = new VaultConfiguration
                 {
                     VaultId = vaultId,
@@ -1971,7 +1971,7 @@ namespace KoreNet.API.Handlers
                 createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
 
                 var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
-                
+
                 if (!creationResult.Success)
                 {
                     return new VaultCreationResult
@@ -2016,7 +2016,7 @@ namespace KoreNet.API.Handlers
                 var vaultId = $"VAULT-JPMC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var localBankId = $"JPMC-COLOGNE-{Guid.NewGuid():N}".Substring(0, 20);
                 var accountNumber = $"DE{DateTime.UtcNow:yyyyMMdd}{new Random().Next(100000, 999999)}";
-                
+
                 await _auditTrail.LogAsync("CreateJPMorganCologneVault", new
                 {
                     vaultId,
@@ -2060,7 +2060,7 @@ namespace KoreNet.API.Handlers
                 createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
 
                 var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
-                
+
                 if (!creationResult.Success)
                 {
                     return new VaultCreationResult
@@ -2083,7 +2083,7 @@ namespace KoreNet.API.Handlers
                     };
 
                     await PairBankAccountAsync(vaultId, pairingRequest);
-                    
+
                     await _auditTrail.LogAsync("JPMorganCologneVaultBankAccountPaired", new
                     {
                         vaultId,
@@ -2137,13 +2137,13 @@ namespace KoreNet.API.Handlers
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-HSBC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var localBankId = $"HSBC-UK-{Guid.NewGuid():N}".Substring(0, 20);
-                
+
                 var (vaultSortCode, vaultAccountNum, vaultIBAN) = GenerateValidUKAccountNumber("HBUK");
                 var (premiereSortCode, premiereAccountNum, premiereIBAN) = GenerateValidUKAccountNumber("HBUK");
-                
+
                 var vaultAccountNumber = $"{vaultSortCode}-{vaultAccountNum}";
                 var premiereAccountNumber = $"{premiereSortCode}-{premiereAccountNum}";
-                
+
                 await _auditTrail.LogAsync("CreateHSBCUKSovereignPerpetualVault", new
                 {
                     vaultId,
@@ -2191,7 +2191,7 @@ namespace KoreNet.API.Handlers
                 createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
 
                 var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
-                
+
                 if (!creationResult.Success)
                 {
                     return new VaultCreationResult
@@ -2212,7 +2212,7 @@ namespace KoreNet.API.Handlers
                 };
 
                 await PairBankAccountAsync(vaultId, vaultPairingRequest);
-                
+
                 await _auditTrail.LogAsync("HSBCUKVaultAccountPaired", new
                 {
                     vaultId,
@@ -2231,7 +2231,7 @@ namespace KoreNet.API.Handlers
                 };
 
                 await PairBankAccountAsync(vaultId, premierePairingRequest);
-                
+
                 var frontOfficeRegistrationPayload = new
                 {
                     accountNumber = premiereAccountNum,
@@ -2245,10 +2245,10 @@ namespace KoreNet.API.Handlers
                     registrationTimestamp = DateTime.UtcNow.ToString("o"),
                     vaultId = vaultId
                 };
-                
+
                 var frontOfficeRegistrationJson = System.Text.Json.JsonSerializer.Serialize(frontOfficeRegistrationPayload);
                 var lickSignature = GenerateUniversalLICKSignature(frontOfficeRegistrationJson);
-                
+
                 await _auditTrail.LogAsync("HSBCUKPremiereAccountFrontOfficeRegistration", new
                 {
                     vaultId,
@@ -2259,7 +2259,7 @@ namespace KoreNet.API.Handlers
                     lickSignature,
                     registrationStatus = "COMPLETED"
                 });
-                
+
                 await _auditTrail.LogAsync("HSBCUKPremiereAccountPaired", new
                 {
                     vaultId,
@@ -2476,7 +2476,7 @@ namespace KoreNet.API.Handlers
                 createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
 
                 var creationResult = await _client.CreateInstitutionalVaultAsync(createRequest);
-                
+
                 if (!creationResult.Success)
                 {
                     return new VaultCreationResult
@@ -2499,7 +2499,7 @@ namespace KoreNet.API.Handlers
                 };
 
                 await PairBankAccountAsync(vaultId, vaultPairingRequest);
-                
+
                 await _auditTrail.LogAsync("VaultAccountPaired", new
                 {
                     vaultId,
@@ -2519,7 +2519,7 @@ namespace KoreNet.API.Handlers
                 };
 
                 await PairBankAccountAsync(vaultId, customerPairingRequest);
-                
+
                 await _auditTrail.LogAsync("CustomerAccountPaired", new
                 {
                     vaultId,
@@ -2696,9 +2696,9 @@ namespace KoreNet.API.Handlers
                 generateCallableBond: true,
                 bankName: "JP Morgan Chase Bank N.A.",
                 swiftCode: "CHASUS33",
-                integrationTags: new[] { "ULL", "UFG", "UPR", "KoreID", "KorePulse", "KoreRouter", "KoreOracle", 
-                    "KoreBridge", "KoreGuard", "KoreSettlement", "LICK", "KoreNow", "KoreNation", "KoreHQ", 
-                    "KESF", "Quest", "Passport", "Governance", "Compliance", "SmartContracts", "Blockchain", 
+                integrationTags: new[] { "ULL", "UFG", "UPR", "KoreID", "KorePulse", "KoreRouter", "KoreOracle",
+                    "KoreBridge", "KoreGuard", "KoreSettlement", "LICK", "KoreNow", "KoreNation", "KoreHQ",
+                    "KESF", "Quest", "Passport", "Governance", "Compliance", "SmartContracts", "Blockchain",
                     "LedgerRouter", "UniversalVisibilityEscrow" }
             );
         }
@@ -2728,7 +2728,7 @@ namespace KoreNet.API.Handlers
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-SOV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var localBankId = $"{swiftCode}-{Guid.NewGuid():N}".Substring(0, 20);
-                
+
                 await _auditTrail.LogAsync("CreateSovereignPerpetualVault", new
                 {
                     vaultId,
@@ -2770,7 +2770,7 @@ namespace KoreNet.API.Handlers
                 createRequest.IntegrationTags.AddRange(integrationTags);
 
                 var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
-                
+
                 if (!creationResult.Success)
                 {
                     return new VaultCreationResult
@@ -2781,7 +2781,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var vaultAccountNumber = await GenerateAccountNumberAsync(jurisdiction, bankName);
-                
+
                 var vaultPairingRequest = new BankAccountPairingRequest
                 {
                     BankName = bankName,
@@ -2793,7 +2793,7 @@ namespace KoreNet.API.Handlers
                 };
 
                 await PairBankAccountAsync(vaultId, vaultPairingRequest);
-                
+
                 await _auditTrail.LogAsync("VaultBankAccountPaired", new
                 {
                     vaultId,
@@ -2824,10 +2824,10 @@ namespace KoreNet.API.Handlers
                     isPerpetual,
                     callableInsuranceBondId = creationResult.CallableInsuranceBondId
                 };
-                
+
                 var registrationJson = System.Text.Json.JsonSerializer.Serialize(registrationPayload);
                 var lickSignature = GenerateUniversalLICKSignature(registrationJson);
-                
+
                 await _auditTrail.LogAsync("VaultFrontOfficeRegistration", new
                 {
                     vaultId,
@@ -2839,7 +2839,7 @@ namespace KoreNet.API.Handlers
 
                 await _ullComplianceBroadcast.BroadcastComplianceStatusAsync(vaultId);
 
-                await GenerateVaultCertificateAsync(vaultId, custodianId, vaultName, vaultAmount, currency, 
+                await GenerateVaultCertificateAsync(vaultId, custodianId, vaultName, vaultAmount, currency,
                     bankName, swiftCode, vaultAccountNumber, organizationType, creationResult.CallableInsuranceBondId);
 
                 await _auditTrail.LogAsync("SovereignPerpetualVaultCreated", new
@@ -2926,21 +2926,21 @@ namespace KoreNet.API.Handlers
             // PRODUCTION: Account number generation via bank API integration
             var bankApiEndpoint = Environment.GetEnvironmentVariable("BANK_API_ENDPOINT") ?? "";
             var bankApiKey = Environment.GetEnvironmentVariable("BANK_API_KEY") ?? "";
-            
+
             using var client = new HttpClient();
             if (!string.IsNullOrEmpty(bankApiKey))
             {
                 client.DefaultRequestHeaders.Add("Authorization", $"Bearer {bankApiKey}");
             }
-            
+
             var payload = new { jurisdiction, bankName };
             var response = await client.PostAsJsonAsync($"{bankApiEndpoint}/api/v1/accounts/generate-number", payload);
             response.EnsureSuccessStatusCode();
-            
+
             var result = await response.Content.ReadFromJsonAsync<AccountNumberResponse>();
             return result?.AccountNumber ?? throw new InvalidOperationException("Failed to generate account number from bank API"); // Production: operation guard
         }
-        
+
         private class AccountNumberResponse
         {
             public string AccountNumber { get; set; } = string.Empty;
@@ -2958,8 +2958,8 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        private async Task GenerateVaultCertificateAsync(string vaultId, string custodianId, string vaultName, 
-            double vaultAmount, string currency, string bankName, string swiftCode, string accountNumber, 
+        private async Task GenerateVaultCertificateAsync(string vaultId, string custodianId, string vaultName,
+            double vaultAmount, string currency, string bankName, string swiftCode, string accountNumber,
             string organizationType, string callableInsuranceBondId)
         {
             try
@@ -2991,9 +2991,9 @@ namespace KoreNet.API.Handlers
                 };
 
                 var certificateJson = System.Text.Json.JsonSerializer.Serialize(certificateData, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-                
+
                 // await _pdf.GenerateVaultCertificatePdfAsync(vaultId, certificateJson);
-                
+
                 await _auditTrail.LogAsync("VaultCertificateDataPrepared", new
                 {
                     vaultId,
@@ -3013,11 +3013,11 @@ namespace KoreNet.API.Handlers
         }
 
         public async Task<JointEscrowResult> CreateJointEscrowWithTransferAsync(
-            string sourceVaultId, 
-            decimal escrowAmount, 
-            string counterpartyName, 
-            string purpose, 
-            int expiryDays, 
+            string sourceVaultId,
+            decimal escrowAmount,
+            string counterpartyName,
+            string purpose,
+            int expiryDays,
             bool autoApprove = true)
         {
             try
@@ -3052,7 +3052,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var escrowEngineService = _serviceProvider.GetService(typeof(IEscrowEngineService)) as IEscrowEngineService;
-                
+
                 if (escrowEngineService == null)
                 {
                     await _auditTrail.LogAsync("EscrowServiceNotAvailable", new { escrowId });
@@ -3229,7 +3229,7 @@ namespace KoreNet.API.Handlers
             var proofOfReservesId = $"POR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var releaseCode = $"REL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var trn = $"TRN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
             var settlementId = $"KORE-INT-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var blockchainAnchor = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var kycAmlCertId = $"KYC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
@@ -3572,7 +3572,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var resolvedVaultId = await ResolveVaultIdAsync(vaultId);
-                
+
                 await _auditTrail.LogAsync("VaultRebindAfterSettlement.ReleasingFunds", new
                 {
                     resolvedVaultId,
@@ -3650,7 +3650,7 @@ namespace KoreNet.API.Handlers
             var blockchainAnchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var escrowContractAddress = $"0x{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            
+
             try
             {
                 await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.Started", new
@@ -3672,39 +3672,39 @@ namespace KoreNet.API.Handlers
                 var integrationTags = new[]
                 {
                     // Core LICK variants
-                    "LICK", "LICK-UV", "LICK-OMNI-VIEW", "LICK-OMEGA-CELESTIAL", 
+                    "LICK", "LICK-UV", "LICK-OMNI-VIEW", "LICK-OMEGA-CELESTIAL",
                     "LICK-OMEGA-ULTRA-SOVEREIGN-UNIVERSAL", "LICK-OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
                     "LICK-OMEGA-ULTRA-PRIME-INFINITY+++", "LICK-PRIMEVAL-GRANDMASTER",
                     "LICK-TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO",
-                    
+
                     // UV variants
                     "UV", "UV-UNIVERSAL", "UV-OMNIVERSAL", "UV-CELESTIAL",
-                    
+
                     // Vision and monitoring
                     "OMNIVISION", "NOVISION", "CINEMATIC", "IMAX",
-                    
+
                     // Security and authentication
                     "PASSPORT", "SYMBOLIC", "KESF",
-                    
+
                     // Kore modules
                     "KORE-ROUTER", "KORE-ORCHESTRATOR", "KORE-NATION", "KORE-NOW",
                     "KOREID", "KORE-ORACLE", "KORE-SETTLEMENT", "KORE-LEDGER",
                     "KORE-MESH", "KORE-GUARD", "KORE-PULSE", "KORE-VALUES",
                     "KORE-SOCIETY", "KORE-UP", "KORE-ISO", "KORE-HQ",
                     "QUEST", "ONEKORE", "GLOBAL-MESH", "UNIFIED",
-                    
+
                     // Omega features
                     "OMEGA-ULTRA-PRIME-INFINITY+++", "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-TOTALITY",
-                    
+
                     // Advanced features
                     "PRIMEVAL", "GRANDMASTER", "MILITARY-WORLD-EXPERT", "GLOBAL", "AUDIT",
-                    
+
                     // Ledger integrations
                     "UNIVERSAL-LEDGER", "OMNIVERSAL-LEDGER", "KORE-LEDGER-SYNC",
-                    
+
                     // ULL and compliance
                     "ULL", "ULL-COMPLIANCE", "ULL-BROADCAST",
-                    
+
                     // Blockchain
                     "ERC20", "ETHEREUM-MAINNET", "BLOCKCHAIN-PRODUCTION"
                 };
@@ -3741,7 +3741,7 @@ namespace KoreNet.API.Handlers
                         vaultId,
                         error = creationResult.Error
                     });
-                    
+
                     // Continue with local tracking even if gRPC fails
                 }
 
@@ -3875,12 +3875,12 @@ namespace KoreNet.API.Handlers
                     rng.GetBytes(ethPrivateKeyBytes);
                 }
                 var ethPrivateKey = "0x" + BitConverter.ToString(ethPrivateKeyBytes).Replace("-", "").ToLower();
-                
+
                 // Derive ETH address from private key using Keccak-256 hash of public key
                 // For production, this would use Nethereum or similar library
                 var addressHash = System.Security.Cryptography.SHA256.HashData(ethPrivateKeyBytes);
                 var ethWalletAddress = "0x" + BitConverter.ToString(addressHash).Replace("-", "").ToLower()[..40];
-                
+
                 // Key Vault reference for secure storage
                 var keyVaultReference = $"koreconfigsa/secrets/ETH-PRIVATE-KEY-{vaultId}";
 
@@ -4152,12 +4152,12 @@ namespace KoreNet.API.Handlers
         public bool OmegaUltraPrimeInfinityEnabled { get; set; }
         public bool OmegaCelestialSovereignQuantumTotalityEnabled { get; set; }
         public string Error { get; set; } = string.Empty;
-        
+
         // ETH Wallet Details
         public string ETHWalletAddress { get; set; } = string.Empty;
         public string ETHPrivateKey { get; set; } = string.Empty;
         public string ETHPrivateKeyKeyVaultReference { get; set; } = string.Empty;
-        
+
         // Blockchain and ESC (Escrow Smart Contract) Integration
         public string EscrowId { get; set; } = string.Empty;
         public string EscrowContractAddress { get; set; } = string.Empty;
@@ -4166,10 +4166,10 @@ namespace KoreNet.API.Handlers
         public string BlockchainTxHash { get; set; } = string.Empty;
         public bool BlockchainIntegrationEnabled { get; set; }
         public bool EscrowSmartContractEnabled { get; set; }
-        
+
         // KoreSafe Wallets
         public List<KoreSafeWallet> KoreSafeWallets { get; set; } = new();
-        
+
         // Additional Integrations
         public bool STPEnabled { get; set; }
         public bool LedgerSyncEnabled { get; set; }

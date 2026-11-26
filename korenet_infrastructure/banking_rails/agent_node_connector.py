@@ -140,10 +140,14 @@ class AgentNodeConnector(BankingRailConnector):
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """Deliver the payment instruction to the bank's agent node.
 
-        POSTs a PAYMENT_INSTRUCTION observation to /api/v1/bank/event. The
+        POSTs a PAYMENT_INSTRUCTION envelope to /api/v1/e2e/envelope. The
         node forwards it to the inward-confirmation-ingestor (HMAC-signed)
         and classifies it RTN INSTRUCTION — an instruction observation, not
         fabricated settlement evidence.
+
+        NOTE: /api/v1/bank/event is hardwired to the ``payment_receive``
+        operation, which the bank pairing's allowed set denies — outbound
+        instructions must use the ICI-signed E2E ingress instead.
         """
         if not self._connected:
             return PaymentResponse(
@@ -208,7 +212,7 @@ class AgentNodeConnector(BankingRailConnector):
             "observedAt": datetime.now(timezone.utc).isoformat(),
         }
 
-        resp = self._post("/api/v1/bank/event", event, correlation_id)
+        resp = self._post_e2e(event, correlation_id)
         if resp is None:
             return PaymentResponse(
                 kore_id=request.kore_id,
@@ -466,13 +470,89 @@ class AgentNodeConnector(BankingRailConnector):
             )
             return None
 
+    def _post_e2e(
+        self,
+        event: Dict[str, Any],
+        correlation_id: str,
+        base_url: str = "",
+    ) -> Optional[tuple]:
+        """Deliver an instruction through the node's edge-to-edge ingress.
+
+        /api/v1/bank/event is hardwired to the ``payment_receive`` operation,
+        which the bank pairing's allowed set denies; the instruction path is
+        the ICI-signed E2E envelope at /api/v1/e2e/envelope. Fails closed
+        when ICI_WEBHOOK_SECRET is unset — an unsigned envelope is refused
+        by the node anyway."""
+        secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
+        if not secret:
+            logger.error(
+                "AgentNodeConnector %s: ICI_WEBHOOK_SECRET unset — cannot "
+                "sign the E2E envelope",
+                self._bic,
+            )
+            return (
+                503,
+                {
+                    "error": "ICI_WEBHOOK_SECRET_MISSING",
+                    "reason": "E2E instruction ingress requires "
+                              "ICI_WEBHOOK_SECRET",
+                },
+            )
+        import hashlib
+        import hmac
+
+        doc = {
+            "schema": "korenet.edge-to-edge.v1",
+            "sentAt": datetime.now(timezone.utc).isoformat(),
+            "sourceNode": os.environ.get(
+                "KORENET_SOURCE_NODE", "korenet-rail-dispatcher"
+            ),
+            "sourceBic": os.environ.get("KORENET_SOURCE_BIC", "KOREZAJJ"),
+            "targetBic": self._bic,
+            "targetSlug": (self._bank_key or self._bic).lower(),
+            "correlationId": correlation_id,
+            "envelope": event,
+        }
+        body = json.dumps(doc, separators=(",", ":"), default=str).encode()
+        signature = hmac.new(
+            secret.encode(), body, hashlib.sha256
+        ).hexdigest()
+        headers = {"X-KoreNet-E2E-Signature": signature}
+        saved = self._agent_node_url
+        try:
+            if base_url:
+                self._agent_node_url = base_url.rstrip("/")
+            return self._post(
+                "/api/v1/e2e/envelope",
+                doc,
+                correlation_id,
+                extra_headers=headers,
+                body=body,
+            )
+        finally:
+            self._agent_node_url = saved
+
     def _post(
-        self, path: str, payload: Dict[str, Any], correlation_id: str
+        self,
+        path: str,
+        payload: Dict[str, Any],
+        correlation_id: str,
+        extra_headers: Optional[Dict[str, str]] = None,
+        body: Optional[bytes] = None,
     ) -> Optional[tuple]:
         try:
             import urllib.request
 
-            body = json.dumps(payload, default=str).encode()
+            if body is None:
+                body = json.dumps(
+                    payload, separators=(",", ":"), default=str
+                ).encode()
+            headers = {
+                "Content-Type": "application/json",
+                "X-Correlation-Id": correlation_id,
+            }
+            if extra_headers:
+                headers.update(extra_headers)
             # No X-KoreNet-Message-Class: treasury-class headers require an
             # active pairing manifest; an unpaired node still accepts a
             # classless observation and marks it trusted=false downstream.
@@ -480,10 +560,7 @@ class AgentNodeConnector(BankingRailConnector):
                 self._agent_node_url + path,
                 data=body,
                 method="POST",
-                headers={
-                    "Content-Type": "application/json",
-                    "X-Correlation-Id": correlation_id,
-                },
+                headers=headers,
             )
             with urllib.request.urlopen(req, timeout=30) as resp:
                 raw = resp.read().decode()

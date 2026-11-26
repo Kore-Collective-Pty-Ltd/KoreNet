@@ -948,7 +948,15 @@ class ESCAnchorService:
         quantum_handshake: QuantumHandshakeResult,
     ) -> ESCAnchor:
         timestamp = datetime.now(timezone.utc).isoformat()
-        tx_id = transaction.get("transaction_id", str(uuid.uuid4()))
+        # The transaction id must come from the transaction record itself.
+        # Minting a UUID in its place produces a value that is
+        # indistinguishable downstream from a real identifier - fail closed.
+        tx_id = transaction.get("transaction_id")
+        if not tx_id:
+            raise ValueError(
+                "transaction_id is required for the ESC anchor; refusing to "
+                "synthesise one"
+            )
 
         settlement_data = json.dumps(
             {
