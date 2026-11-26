@@ -36,13 +36,6 @@ tests/test_ledgergraph_mssql_runbook.py::test_executor_registers_discovers_dispa
 tests/test_multi_vault_currency_allocation_runbook.py::test_registration_is_unsigned_and_catalog_entry_remains_non_executable
 tests/test_ncd_portal_html.py::test_portal_html_script_has_no_bare_newlines_inside_strings
 tests/test_ncd_portal_html.py::test_registry_failures_are_unavailable_not_verified_zero[app.py]
-tests/test_ncd_portal_html.py::test_repair_visible_in_register_and_edit_dialog[False]
-tests/test_ncd_portal_html.py::test_repair_visible_in_register_and_edit_dialog[True]
-tests/test_no_synthesised_transaction_hashes.py::test_baseline_has_no_stale_entries
-tests/test_no_synthesised_transaction_hashes.py::test_no_new_synthesised_transaction_hash
-tests/test_omega_certification.py::test_openapi_middleware_is_registered_before_other_request_handlers
-tests/test_rb_pcf_state_schema_prepare.py::test_schema_handler_registration_spec_and_packaging
-tests/test_unified_orch_live_enable_registration.py::test_unified_orchestrator_is_registered_but_not_executable
 # Quarantined 2026-11-22: fails on origin/main since 921dc3b5b4 (deploy lock-holder
 # annotation added to the bootstrap rollout emitter). The extracted emitter now needs
 # DEPLOY_HOLDER in os.environ and emits a third "add" patch op the test does not
