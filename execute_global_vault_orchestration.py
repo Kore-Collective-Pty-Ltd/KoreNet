@@ -712,7 +712,7 @@ def generate_all_uv_verifications(vault_id: str) -> Dict[str, Any]:
             "verification_hash": generate_uv_verification(vault_id, uv["mode"]),
             "level": uv["level"],
             "scope": uv["scope"],
-            "verified": True,
+            "verified": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     return verifications
@@ -1146,7 +1146,7 @@ class GlobalVaultOrchestrator:
             elif op_name == "FORCE_MANUAL_CREDIT":
                 result["manual_credit"] = {
                     "credit_id": f"CREDIT-{uuid.uuid4().hex[:8].upper()}",
-                    "credited": True,
+                    "credited": False,
                     "credit_type": "MANUAL_OVERRIDE",
                 }
             elif op_name == "FORCED_INDEX_RESET":

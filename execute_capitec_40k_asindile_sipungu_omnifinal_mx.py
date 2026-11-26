@@ -1197,7 +1197,7 @@ def execute_payment() -> PaymentResult:
 
     # Phase 5: VALIDATE - Validate settlement
     logger.info("Phase 5: VALIDATE - Validating settlement...")
-    pasa_rail_crossed = True
+    pasa_rail_crossed = False
     node_desk_status = "UNVERIFIED"
     visibility_state = "NOT_EVIDENCED"
     phases_completed.append("VALIDATE")

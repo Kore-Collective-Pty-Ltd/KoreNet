@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/threat-defense")]
+    [Authorize]
     public class ThreatDefenseController : ControllerBase
     {
         private readonly IThreatDefenseService _service;

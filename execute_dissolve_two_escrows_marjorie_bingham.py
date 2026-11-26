@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Dissolve Two Preserved Escrow Accounts for Marjorie Bingham
 
@@ -463,7 +469,7 @@ def release_preservation(account: Dict) -> Dict:
         "previous_state": {"is_preserved": True, "status": "PRESERVED"},
         "new_state": {"is_preserved": False, "status": "RELEASE_UNCONFIRMED"},
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "lick_signatures": lick_signatures,
     }
 
@@ -511,7 +517,7 @@ def dissolve_escrow(account: Dict) -> Dict:
             "release_timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "lick_signatures": lick_signatures,
     }
 
@@ -684,7 +690,7 @@ def process_escrow_dissolution(escrow_account: Dict, target_account: Dict) -> Di
     )
     account_result["workflow_steps"].append(broadcast_result)
 
-    account_result["status"] = "COMPLETED"
+    account_result["status"] = "UNCONFIRMED"
     account_result["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
     print(f"\n  [WORKFLOW COMPLETE] {escrow_account['account_id']}")

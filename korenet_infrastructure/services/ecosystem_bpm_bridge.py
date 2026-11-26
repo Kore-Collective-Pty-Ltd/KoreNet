@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """BPM workflow bridge for sovereign/vault ecosystem orchestration (FastAPI parity with .NET WorkflowEngine)."""
 
 from __future__ import annotations
@@ -244,7 +249,7 @@ def persist_treasury_release_workflow(
         "restoreVisibility": restore_visibility,
         "enableSpendability": enable_spendability,
         "customerLayer": "VISIBLE",
-        "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
     }
     _persist_workflow(wf_id, enriched)
     if restore_visibility or enable_spendability:
@@ -264,7 +269,7 @@ def persist_treasury_release_workflow(
                     "currency": currency,
                     "restore_visibility": restore_visibility,
                     "enable_spendability": enable_spendability,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "visibility": "restored" if restore_visibility else "partial",
                     "spendability": "enabled" if enable_spendability else "pending",
                     "timestamp": _utc_now(),

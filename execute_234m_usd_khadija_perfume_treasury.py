@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Treasury Transfer: $234M USD from Emirates Islamic Bank to Khadija Perfume
 T+0 Settlement with ALL LICK, ALL UV, Omnivision, Genesis, Primeval Grandmaster
@@ -682,7 +688,7 @@ def main():
             "entry_by": "Muzi Mavuso",
             "entry_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "note": "Released to beneficiary ledger - Treasury to Treasury T+0 Settlement - $234,000,000.00 USD",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
     }
 

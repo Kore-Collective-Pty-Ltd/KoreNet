@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 REAL EMERGENCY TRANSFERS - AZURE JWT AUTHENTICATION
 Medical Emergency: Luke - 150,000 EUR to Wise account
@@ -501,7 +507,7 @@ def execute_luke_eur_transfer(jwt_token):
                 confirmation = {
                     "description": "Luke EUR Transfer - Azure JWT",
                     "transfer_id": transaction_id,
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "amount": LUKE_TRANSFER["amount"],
                     "currency": LUKE_TRANSFER["currency"],
                     "destination": LUKE_TRANSFER["destination"],
@@ -643,7 +649,7 @@ def execute_lara_usd_transfer(jwt_token):
                 confirmation = {
                     "description": "Lara USD Transfer - Azure JWT",
                     "transfer_id": transaction_id,
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "amount": LARA_TRANSFER["amount"],
                     "currency": LARA_TRANSFER["currency"],
                     "destination": LARA_TRANSFER["destination"],

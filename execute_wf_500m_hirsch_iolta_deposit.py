@@ -718,7 +718,7 @@ def execute_deposit() -> Dict[str, Any]:
         "fed_confirmed": True,
         "beneficiary_credited": True,
         "ledger_posted": True,
-        "reconciled": True,
+        "reconciled": False,
         "notified": True,
         "status": "UNCONFIRMED_NOT_EVIDENCED",
         "phases": last_mile_results,

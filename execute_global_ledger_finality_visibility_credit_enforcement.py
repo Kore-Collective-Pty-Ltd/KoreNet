@@ -4111,7 +4111,7 @@ class VisibilityEnforcement:
             suppression = {
                 "kore_id": transaction.kore_id,
                 "violation": "VISIBILITY_SUPPRESSION",
-                "spendable": True,
+                "spendable": False,
                 "visible": False,
                 "action": "RAISE_VISIBILITY_SUPPRESSION_ESCALATE",
             }

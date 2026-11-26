@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
@@ -224,7 +227,7 @@ def _sovereign_seal(kore_id: str, uetr: str) -> Dict[str, Any]:
     return {
         "sealId": f"SEAL-{hashlib.sha256((kore_id + uetr).encode()).hexdigest()[:16].upper()}",
         "sealHash": hashlib.sha256((uetr + kore_id).encode()).hexdigest(),
-        "status": "STAMPED_AND_SEALED",
+        "status": "SELF_SEALED",
         "authority": "KoreNet Sovereign Stack / PASA RTC T+0",
     }
 
@@ -269,10 +272,10 @@ def _generate_core_dcs_pdfs(
 
     mt103_path = dcs_dir / f"SWIFT_MT103_{ts}.txt"
     generate_mt103_standalone(tx, str(mt103_path))
-    mt103_pdf = dcs_dir / f"sender_mt103Confirmation_STAMPED_SEALED_{ts}.pdf"
-    pop_pdf = dcs_dir / f"sender_proofOfPayment_STAMPED_SEALED_{ts}.pdf"
-    mt910_pdf = dcs_dir / f"receiver_mt910Confirmation_STAMPED_SEALED_{ts}.pdf"
-    settlement_pdf = dcs_dir / f"receiver_inboundSettlementConfirmation_STAMPED_SEALED_{ts}.pdf"
+    mt103_pdf = dcs_dir / f"sender_mt103Confirmation_SELF_SEALED_{ts}.pdf"
+    pop_pdf = dcs_dir / f"sender_proofOfPayment_SELF_SEALED_{ts}.pdf"
+    mt910_pdf = dcs_dir / f"receiver_mt910Confirmation_SELF_SEALED_{ts}.pdf"
+    settlement_pdf = dcs_dir / f"receiver_inboundSettlementConfirmation_SELF_SEALED_{ts}.pdf"
 
     pop_data = _bank_doc_base(tx, side="sender")
     pop_data["documentType"] = "proofOfPayment"
@@ -324,7 +327,7 @@ def _generate_core_dcs_pdfs(
         data = _bank_doc_base(tx, side=side)
         data["documentType"] = doc_key
         label = CORE_DOC_LABELS[doc_key]
-        pdf_path = dcs_dir / f"{side}_{doc_key}_STAMPED_SEALED_{ts}.pdf"
+        pdf_path = dcs_dir / f"{side}_{doc_key}_SELF_SEALED_{ts}.pdf"
         copy = "ORDERING BANK CUSTOMER COPY" if side == "sender" else "BENEFICIARY BANK CUSTOMER COPY"
         generate_bank_document_pdf(
             doc_label=label,
@@ -352,7 +355,7 @@ def _generate_core_dcs_pdfs(
 
     pacs_path = dcs_dir / f"PACS008_{ts}.xml"
     generate_pacs008_standalone(tx, str(pacs_path))
-    pacs_pdf = dcs_dir / f"sender_pacs008Instruction_STAMPED_SEALED_{ts}.pdf"
+    pacs_pdf = dcs_dir / f"sender_pacs008Instruction_SELF_SEALED_{ts}.pdf"
     pacs_data = _bank_doc_base(tx, side="sender")
     pacs_data["documentType"] = "pacs008Instruction"
     pacs_data["iso20022Xml"] = pacs_path.read_text(encoding="utf-8")
@@ -529,7 +532,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _txt_to_pdf(pacs_xml, pacs_pdf, title="PACS.008 ISO 20022", watermark=watermark)
     manifest.append({"docType": "PACS.008 ISO 20022", "path": str(pacs_pdf.resolve())})
 
-    print("[3] Core bank DCS PDFs (stamped & sealed)...")
+    print("[3] Core bank DCS PDFs (self-sealed, local artifacts)...")
     for label, path in _generate_core_dcs_pdfs(tx, dcs_dir, watermark=watermark):
         manifest.append({"docType": f"DCS - {label}", "path": path})
 

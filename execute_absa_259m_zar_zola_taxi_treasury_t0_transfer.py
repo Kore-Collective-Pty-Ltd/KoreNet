@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - unevidenced money-rail claims relabelled
+# UNCONFIRMED; outbound-payload status fields left intact. Labels assert
+# local completion or unconfirmed rail state only.
 """
 ABSA Treasury T+0 Transfer - R259M ZAR to ZOLA TAXI SALES (PTY) LTD
 OmniFinal MX (ISO 20022 pacs.008) with Post-Transfer Completion Workflow
@@ -1565,7 +1569,7 @@ def post_transfer_completion_workflow(
         results["kip_resync"] = {"error": str(exc)}
 
     return {
-        "workflow_status": "COMPLETED",
+        "workflow_status": "UNCONFIRMED",
         "results": results,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

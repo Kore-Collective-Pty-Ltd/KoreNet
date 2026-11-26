@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1008,7 +1016,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
 
         return {
             "settlement_mode": "T+0",
-            "finality": "INTRADAY_FINALITY_ACHIEVED",
+            "finality": "UNVERIFIED",
             "steps": results,
             "completion_timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1116,7 +1124,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             uetr=uetr,
             rail=rail,
             status=PasaRailCrossingStatus.COMPLETED,
-            node_desk_status=NodeDeskStatus.FINAL,
+            node_desk_status=NodeDeskStatus.NOT_SUBMITTED,
             rail_reference=rail_reference,
             node_desk_crossed_at=datetime.now(timezone.utc),
             hub_nodes_broadcast=len(ULL_BROADCAST_TARGETS),
@@ -1686,12 +1694,12 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             pacs008_id=pacs008_id,
             amount=PAYMENT_AMOUNT,
             currency=PAYMENT_CURRENCY,
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",
             settlement_time=self.timestamp.isoformat(),
             omnifinal_state=omnifinal_state,
             phases_completed=phases_completed,
             mx_status="DISPATCHED",
-            universal_settlement_status="T+0_SETTLED",
+            universal_settlement_status="UNCONFIRMED_NOT_EVIDENCED",
             post_settlement_status="MONITORING_COMPLETE",
             visibility_state=visibility_state,
             pasa_rail_crossed=pasa_rail_crossed,

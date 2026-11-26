@@ -3,6 +3,11 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """UETR Tracker — Production-grade Universal End-to-End Transaction Reference tracking.
 
 UETRs are UUID4 in two formats:
@@ -53,7 +58,7 @@ class UETRRecord:
     value_date: str = field(
         default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d")
     )
-    status: str = "SETTLED"
+    status: str = "UNCONFIRMED"
     settlement_method: str = "RTGS_T0"
     claimable: bool = True
     globally_searchable: bool = True

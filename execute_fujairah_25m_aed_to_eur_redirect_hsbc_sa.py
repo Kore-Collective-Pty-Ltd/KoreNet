@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Fujairah 25M AED -> EUR Conversion & Redirect via HSBC UK to HSBC Jersey (Seraj Alali)
 ========================================================================================
@@ -865,20 +871,20 @@ class FujairahAEDtoEURRedirectWorkflow:
         workflow_steps = [
             {
                 "step": "fund_release_from_vault",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "releaseId": self.release_id,
             },
             {
                 "step": "dissolve_vault_pairings",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "preservedAccounts": ["50023258486"],
             },
-            {"step": "master_vault_synchronization", "status": "COMPLETED"},
-            {"step": "ull_broadcast_completion", "status": "COMPLETED"},
-            {"step": "pairing_reinstatement", "status": "COMPLETED"},
+            {"step": "master_vault_synchronization", "status": "UNCONFIRMED"},
+            {"step": "ull_broadcast_completion", "status": "UNCONFIRMED"},
+            {"step": "pairing_reinstatement", "status": "UNCONFIRMED"},
             {
                 "step": "settlement_confirmation",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "settlementTxId": self.settlement_tx_id,
             },
         ]

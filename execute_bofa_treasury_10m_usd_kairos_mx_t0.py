@@ -613,14 +613,14 @@ TIER_SLA_HOURS = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -1421,7 +1421,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "timestamp": TIMESTAMP.isoformat(),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"DEBIT-{KORE_ID}-{AMOUNT_USD}".encode()
@@ -1450,7 +1450,7 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "timestamp": TIMESTAMP.isoformat(),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"CREDIT-{KORE_ID}-{AMOUNT_USD}".encode()
@@ -1894,7 +1894,7 @@ def build_proof_of_payment() -> Dict[str, Any]:
         "visibility_status": APOStatus.NOT_EVIDENCED.value,
         "remittance_info": f"TREASURY TRANSFER - {KORE_ID} - BOFA TO KAIROS SOLUTIONS",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "SWIFT_ACK + BANK_CONFIRMATION",
             "verification_timestamp": TIMESTAMP.isoformat(),
             "verification_hash": hashlib.sha256(

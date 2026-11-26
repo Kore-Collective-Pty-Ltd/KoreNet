@@ -998,7 +998,7 @@ def perform_nostro_reconciliation(
         closing_balance=closing_balance,
         reconciliation_timestamp=TIMESTAMP.isoformat(),
         reconciliation_hash=reconciliation_hash,
-        status="RECONCILED",
+        status="UNVERIFIED",
     )
 
     logger.info(f"  Nostro Reconciliation for {currency}:")
@@ -1456,7 +1456,7 @@ def build_digital_notarization(
                 "signature_id": signatory["signature_id"],
                 "digital_signature": signature,
                 "timestamp": TIMESTAMP.isoformat(),
-                "verified": True,
+                "verified": False,
             }
         )
 

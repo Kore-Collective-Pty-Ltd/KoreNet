@@ -19,6 +19,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/clearstream")]
     [ApiExplorerSettings(GroupName = "clearstream")]
+    [Authorize]
     public partial class ClearstreamController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
@@ -96,7 +97,6 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("register-isin")]
-        [AllowAnonymous]
         public IActionResult RegisterIsin([FromBody] IsinRegistrationRequest request)
         {
             return ProductionEndpointUnavailable("register_clearstream_isin");
@@ -154,7 +154,6 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("register-bulk")]
-        [AllowAnonymous]
         public IActionResult RegisterBulk([FromBody] BulkIsinRegistrationRequest request)
         {
             return ProductionEndpointUnavailable("register_bulk_clearstream_isins");

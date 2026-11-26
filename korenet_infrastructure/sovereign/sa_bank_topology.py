@@ -3,6 +3,11 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """SA Bank Topology Deployer — deploys topology to all 18 SA banks,
 hydrates vaults, syncs and merges all ledgers and subledgers,
 and broadcasts over ULL.
@@ -184,7 +189,7 @@ class LedgerEntry:
     credit: float = 0.0
     currency: str = "ZAR"
     description: str = ""
-    status: str = "POSTED"
+    status: str = "NOT_POSTED"
     created_at: str = field(default_factory=_utcnow)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -212,7 +217,7 @@ class ULLBroadcast:
     target_banks: int = 0
     payload_hash: str = ""
     latency_ms: int = 0
-    status: str = "DELIVERED"
+    status: str = "UNVERIFIED"
     created_at: str = field(default_factory=_utcnow)
 
     def to_dict(self) -> Dict[str, Any]:
