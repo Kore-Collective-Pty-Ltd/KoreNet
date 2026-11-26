@@ -100,9 +100,12 @@ LICK_HMAC_SECRET = os.getenv(
 )
 if not LICK_HMAC_SECRET:
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     LICK_HMAC_SECRET = _lick_shim()
     if not LICK_HMAC_SECRET:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to proceed."
+        )
 VAULT_URL = f"{API_BASE_URL}/vault"
 INSTITUTIONAL_VAULT_URL = f"{API_BASE_URL}/institutional-vault"
 TRANSFER_URL = f"{API_BASE_URL}/transfer"
@@ -2478,14 +2481,15 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+
     lick_key = _lick_shim()
     if not lick_key:
-        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        raise RuntimeError(
+            "LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+        )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key, canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key, canonical.encode(), hashlib.sha256).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -2513,7 +2517,9 @@ def submit_to_production_rail(payload):
 def main():
     # This legacy entry point lacks verified institutional and exchange receipts.
     # Stop before any treasury operation or financial state mutation.
-    raise RuntimeError("Legacy treasury execution disabled pending independent verification.")
+    raise RuntimeError(
+        "Legacy treasury execution disabled pending independent verification."
+    )
 
     logger.info("=" * 90)
     logger.info("ROYAL SIKHOMO KINGDOM SOVEREIGN PERPETUAL TREASURY - FULL DEPLOYMENT")
