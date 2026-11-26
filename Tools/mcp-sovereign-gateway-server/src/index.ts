@@ -42,7 +42,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 
-type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 /**
@@ -775,12 +774,6 @@ function createMcpServer(): McpServer {
 // Transport + health (shared fleet pattern)
 // ---------------------------------------------------------------------------
 
-function isInitializeRequestBody(body: unknown): boolean {
-  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
-  if (body === null || typeof body !== 'object') return false;
-  return (body as { method?: unknown }).method === 'initialize';
-}
-
 /**
  * Interim inbound-auth guard: when SOVEREIGN_MCP_AUTH_TOKEN is configured the
  * /mcp endpoint requires `Authorization: Bearer <token>`. OAuth 2.1 + PKCE via
@@ -794,45 +787,31 @@ function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextF
   res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' }, id: null });
 }
 
-async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: ExpressRequest, res: ExpressResponse): Promise<void> {
-  const sessionId = req.header('mcp-session-id');
-  let session: StatefulMcpSession | undefined;
-
-  if (sessionId) {
-    session = sessions.get(sessionId);
-    if (!session) {
-      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
-      return;
-    }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
-    const server = createMcpServer();
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => uuidv4(),
-      onsessioninitialized: (newSessionId) => {
-        sessions.set(newSessionId, { server, transport });
-      },
-      onsessionclosed: (closedSessionId) => {
-        sessions.delete(closedSessionId);
-      },
-    });
-    transport.onclose = () => {
-      if (transport.sessionId) sessions.delete(transport.sessionId);
-    };
-    session = { server, transport };
-    try {
-      await server.connect(transport);
-    } catch {
-      sessions.delete(transport.sessionId ?? '');
-      await transport.close().catch(() => undefined);
-      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
-      return;
-    }
-  } else {
-    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
+/**
+ * Stateless streamable-HTTP: a fresh server + transport per POST and no
+ * Mcp-Session-Id, so any replica can serve any request (the gateway runs >1
+ * replica behind a non-sticky Service/ingress). No tool depends on session
+ * state; GET (standalone SSE) and DELETE (session close) are not offered.
+ */
+async function handleMcpHttpRequest(req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    res.status(405).set('Allow', 'POST').json({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: stateless MCP endpoint accepts POST only' }, id: null });
     return;
   }
-
-  await session.transport.handleRequest(req, res, req.body);
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  res.on('close', () => {
+    void transport.close().catch(() => undefined);
+    void server.close().catch(() => undefined);
+  });
+  try {
+    await server.connect(transport);
+  } catch {
+    await transport.close().catch(() => undefined);
+    res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
+    return;
+  }
+  await transport.handleRequest(req, res, req.body);
 }
 
 const app = express();
@@ -856,10 +835,9 @@ async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    const sessions = new Map<string, StatefulMcpSession>();
     app.all('/mcp', inboundAuthGuard, async (req, res, next) => {
       try {
-        await handleMcpHttpRequest(sessions, req, res);
+        await handleMcpHttpRequest(req, res);
       } catch (err: unknown) {
         next(err);
       }

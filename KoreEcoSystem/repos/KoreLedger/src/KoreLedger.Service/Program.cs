@@ -1,22 +1,22 @@
-using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 using KoreLedger.Core;
 using KoreLedger.Core.Services;
 
 // ── Fail-gate: require DB connection string ──────────────────────────────────
-var connectionString = Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-    ?? throw new InvalidOperationException(
-        "[LEDGER-FATAL] DATABASE_CONNECTION_STRING is required. No in-memory fallback.");
-
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = KoreDb.ResolveConnectionString(builder.Configuration, "LedgerDb")
+    ?? throw new InvalidOperationException(
+        "[LEDGER-FATAL] KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb is required. No in-memory fallback.");
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
-// ── Npgsql data source ───────────────────────────────────────────────────────
-var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
-var dataSource = dataSourceBuilder.Build();
+// ── SQL Server data source ───────────────────────────────────────────────────
+var dataSource = KoreDb.CreateDataSource(connectionString);
 builder.Services.AddSingleton(dataSource);
 builder.Services.AddSingleton<LedgerService>(sp =>
-    new LedgerService(sp.GetRequiredService<NpgsqlDataSource>(),
+    new LedgerService(sp.GetRequiredService<DbDataSource>(),
                       sp.GetRequiredService<ILogger<LedgerService>>()));
 builder.Services.AddSingleton<ParityEngine>();
 
@@ -36,7 +36,7 @@ catch (Exception ex)
 }
 
 // ── Health endpoint ───────────────────────────────────────────────────────────
-app.MapGet("/health", async (NpgsqlDataSource ds) =>
+app.MapGet("/health", async (DbDataSource ds) =>
 {
     try
     {
