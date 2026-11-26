@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -121,7 +127,7 @@ NBC_BENEFICIARY = {
     "country": "CA",
     "city": "Montreal",
     "address": "National Bank Tower, 600 De La Gauchetiere Street West, Montreal, QC H3B 4L2, Canada",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
 }
 
@@ -705,7 +711,7 @@ def build_sniffsniff_trace(
         "networkSniffing": {
             "packetsAnalyzed": 1024 * level,
             "protocolsDetected": ["SWIFT-FIN", "ISO20022", "HTTPS"],
-            "encryptionVerified": True,
+            "encryptionVerified": False,
             "integrityCheck": "PASSED",
         },
         "downstreamAnalysis": {
@@ -1006,9 +1012,9 @@ def build_proof_of_payment(
         },
         "releaseCodes": release_codes,
         "compliance": {
-            "amlCleared": True,
-            "kycVerified": True,
-            "sanctionsCleared": True,
+            "amlCleared": False,
+            "kycVerified": False,
+            "sanctionsCleared": False,
         },
         "verificationHash": hashlib.sha256(
             f"POP:{transfer_id}:{amount}".encode()
@@ -1122,7 +1128,7 @@ def build_all_acks(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
             {
                 "ackId": f"ACK-COMP-{uuid.uuid4().hex[:8].upper()}",
                 "type": "COMPLIANCE_ACK",
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "source": "Compliance Engine",
                 "timestamp": timestamp,
                 "message": "All compliance checks passed",

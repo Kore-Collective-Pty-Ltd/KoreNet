@@ -10,6 +10,10 @@ from generate_korenation_paypack_and_finality_cert import generate_finality_cert
 # generation inputs only. finality_hash is NOT minted here — it must be supplied
 # via FINALITY_HASH env from real settlement/finality evidence, else the
 # certificate honestly reports UNVERIFIED-NOT-EVIDENCED.
+# W21-MICRO truthNote: settlement_time_utc, blockchain_anchor and uetr are
+# evidence-claim fields of the same class — the referenced paypack evidence
+# file is not present in this tree, so they are env-gated and default to
+# UNVERIFIED-NOT-EVIDENCED rather than asserting unevidenced values.
 
 
 def main() -> None:
@@ -23,8 +27,12 @@ def main() -> None:
         "runbook_id": runbook_id,
         "exec_id": f"{runbook_id}:{beneficiary_id}",
         "correlation_id": audit_reference,
-        "settlement_time_utc": "2026-06-08T13:38:29.2639390Z",
-        "blockchain_anchor": "0x2e2042a76e4010a142b4372f39606098c3bd153711b9e031e4f5fe47a3f65fe3",
+        "settlement_time_utc": os.environ.get(
+            "SETTLEMENT_TIME_UTC", "UNVERIFIED-NOT-EVIDENCED"
+        ),
+        "blockchain_anchor": os.environ.get(
+            "BLOCKCHAIN_ANCHOR", "UNVERIFIED-NOT-EVIDENCED"
+        ),
         # W20-RESIDUAL: was hardcoded "ACCC-928b7513-..." — a fabricated finality
         # identifier. Now evidence-derived: env-supplied or honest UNVERIFIED.
         "finality_hash": os.environ.get(
@@ -39,7 +47,7 @@ def main() -> None:
         "beneficiary_account_type": "Payroll Account",
         "formatted_amount": "$52,300.00 USD",
         "currency": "USD",
-        "uetr": "928b7513-a851-4dd7-b79b-23c25cdd297d",
+        "uetr": os.environ.get("UETR", "UNVERIFIED-NOT-EVIDENCED"),
         "kore_id": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-494692",
     }
 

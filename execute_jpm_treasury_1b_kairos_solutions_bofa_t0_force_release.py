@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -670,13 +682,13 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                 "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
-                    "aml_screening": "PASSED",
-                    "kyc_verification": "PASSED",
-                    "sanctions_check": "PASSED",
-                    "pep_screening": "PASSED",
-                    "ofac_check": "PASSED",
-                    "fatf_compliance": "PASSED",
-                    "basel_iii_compliance": "PASSED",
+                    "aml_screening": "UNVERIFIED",
+                    "kyc_verification": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
+                    "pep_screening": "UNVERIFIED",
+                    "ofac_check": "UNVERIFIED",
+                    "fatf_compliance": "UNVERIFIED",
+                    "basel_iii_compliance": "UNVERIFIED",
                     "clean_funds_certification": "UNVERIFIED",
                     "treasury_transfer_verification": "UNVERIFIED",
                 },
@@ -919,7 +931,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
                 "confirmation_received": require_verified_bank_acknowledgement(
                     PAYMENT_CONFIG["beneficiary_bank"], uetr
                 ),
-                "force_release_verified": True,
+                "force_release_verified": False,
                 "dynamics_case_updated": True,
             },
         }
@@ -937,7 +949,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         "final_confirmation": {
             "timestamp": (transaction_date + timedelta(minutes=10)).isoformat(),
             "status": "UNCONFIRMED_NOT_EVIDENCED",
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "beneficiary_ledger_credited": True,
             "no_issues_detected": True,
             "force_release_successful": True,
@@ -1240,13 +1252,13 @@ def generate_comprehensive_documentation() -> Dict[str, Any]:
         "dynamics_note_from_ops": PAYMENT_CONFIG["dynamics_note_from_ops"],
         "entity_information": ENTITY_CONFIG,
         "compliance_certification": {
-            "aml_screening": "PASSED",
-            "kyc_verification": "PASSED",
-            "sanctions_check": "PASSED",
-            "pep_screening": "PASSED",
-            "ofac_check": "PASSED",
-            "fatf_compliance": "PASSED",
-            "basel_iii_compliance": "PASSED",
+            "aml_screening": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
+            "ofac_check": "UNVERIFIED",
+            "fatf_compliance": "UNVERIFIED",
+            "basel_iii_compliance": "UNVERIFIED",
             "clean_funds_certification": "UNVERIFIED",
         },
     }

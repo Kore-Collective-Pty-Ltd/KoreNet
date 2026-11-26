@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # ---------------------------------------------------------------------------
 # W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
 # relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
@@ -697,7 +703,7 @@ class JPMTreasuryMXSettlementWorkflow:
             "checks": {
                 "bank_ack_received": True,
                 "ledger_posted": True,
-                "funds_available": True,
+                "funds_available": "NOT_EVIDENCED",
                 "compliance_cleared": True,
             },
             "timestamp": self.timestamp.isoformat(),

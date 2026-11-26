@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -194,16 +206,16 @@ class MediaLawGroupEscrowSettlement:
             "timestamp": self.timestamp.isoformat(),
             "validations": {
                 "kyc_clearance": {
-                    "status": "PASSED",
-                    "beneficiary_verified": True,
-                    "iolta_account_verified": True,
+                    "status": "UNVERIFIED",
+                    "beneficiary_verified": False,
+                    "iolta_account_verified": False,
                     "attorney_authorization": "UNCONFIRMED",
                 },
                 "aml_screening": {
-                    "status": "PASSED",
+                    "status": "UNVERIFIED",
                     "risk_level": "LOW",
-                    "sanctions_check": "CLEAR",
-                    "pep_check": "CLEAR",
+                    "sanctions_check": "UNVERIFIED",
+                    "pep_check": "UNVERIFIED",
                 },
                 "source_of_funds": {
                     "status": "DOCUMENTED",
@@ -550,8 +562,8 @@ class MediaLawGroupEscrowSettlement:
                 },
             ],
             "release_status": "RELEASE_UNCONFIRMED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "client_portal_ref": f"CPR-{uuid.uuid4().hex[:8].upper()}",
         }
 
@@ -968,9 +980,9 @@ class MediaLawGroupEscrowSettlement:
                 "iolta_compliance": "UNVERIFIED",
             },
             "compliance_package": {
-                "aml_screening": "PASSED",
+                "aml_screening": "UNVERIFIED",
                 "kyc_verification": "UNVERIFIED",
-                "sanctions_check": "CLEAR",
+                "sanctions_check": "UNVERIFIED",
                 "iolta_compliance": "UNVERIFIED",
                 "attorney_verification": "UNCONFIRMED",
                 "state_bar_compliance": "CALIFORNIA_COMPLIANT",
@@ -980,8 +992,8 @@ class MediaLawGroupEscrowSettlement:
                 "settlement_type": "T+0 ESCROW SETTLEMENT",
                 "escrow_concluded": True,
                 "funds_released": True,
-                "funds_visible": True,
-                "funds_spendable": True,
+                "funds_visible": "NOT_EVIDENCED",
+                "funds_spendable": "NOT_EVIDENCED",
                 "digital_notarization": {
                     "notarized_by": NOTARIZATION_SIGNATORIES,
                     "notarization_timestamp": self.timestamp.isoformat(),

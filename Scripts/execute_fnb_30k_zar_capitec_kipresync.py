@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 """
 Execute R30,000 ZAR Payment to FNB BW Maiden from Capitec T+0
 with KipResync Orchestrator
@@ -390,7 +394,7 @@ def execute_kipresync_transfer() -> KipResyncResult:
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/KIPRESYNC/TRANSFER",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "kipResyncConfig": {
             "enabled": True,
@@ -399,11 +403,11 @@ def execute_kipresync_transfer() -> KipResyncResult:
             "pasaRailCrossed": pasa_rail_crossed
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "sarbCompliance": True
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "sarbCompliance": False
         },
         "domesticEftConfig": {
             "clearingSystem": "SAMOS",

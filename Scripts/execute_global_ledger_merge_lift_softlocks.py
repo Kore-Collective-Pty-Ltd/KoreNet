@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
@@ -444,7 +451,7 @@ class GlobalLedgerMerge:
             "timestamp": timestamp,
             "timestamp_iso": datetime.now(timezone.utc).isoformat(),
             "validated": True,
-            "compliance_level": "CELESTIAL_APEX_SOVEREIGN_QUANTUM",
+            "compliance_level": "UNVERIFIED",
         }
 
         self.lick_signatures[variant] = signature

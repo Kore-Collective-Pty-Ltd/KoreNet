@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 E Swart 10M EUR ABN AMRO Comprehensive KIP Resync
 """
@@ -459,7 +465,7 @@ def submit_to_production_rail(self, payload):
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
                 "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"E-SWART-KIP-{timestamp}",
-                "compliance_level": "COMPREHENSIVE_9_SECTION",
+                "compliance_level": "UNVERIFIED",
             },
             "section_1_transaction_core": {
                 "transaction_id": payment_result.get("transaction_id", None),
@@ -511,32 +517,32 @@ def submit_to_production_rail(self, payload):
             },
             "section_4_compliance_approvals": {
                 "aml_screening_result": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "screening_id": f"AML-ES-{timestamp}",
-                    "risk_score": "LOW",
-                    "sanctions_check": "PASSED",
+                    "risk_score": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
                 },
                 "kyc_verification": {
-                    "beneficiary_kyc_status": "VERIFIED",
+                    "beneficiary_kyc_status": "UNVERIFIED",
                     "kyc_reference": f"KYC-EM-SWART-{timestamp}",
-                    "verification_level": "ENHANCED_DUE_DILIGENCE",
+                    "verification_level": "UNVERIFIED",
                 },
                 "eu_regulatory_compliance": {
                     "dnb_license": "DNB-2024-KORE-COLLECTIVE",
                     "eu_banking_directive": "2013/36/EU",
-                    "basel_iii_compliance": True,
-                    "sepa_compliance": "VERIFIED",
+                    "basel_iii_compliance": False,
+                    "sepa_compliance": "UNVERIFIED",
                 },
                 "regulatory_approvals": [
                     {
                         "authority": "De Nederlandsche Bank (DNB)",
                         "approval_reference": f"DNB-APPROVAL-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "authority": "European Central Bank",
                         "approval_reference": f"ECB-APPROVAL-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                 ],
                 "authorized_signatories": [
@@ -657,7 +663,7 @@ def submit_to_production_rail(self, payload):
                     "fraud_protection": "ACTIVE",
                 },
                 "eu_compliance_protection": {
-                    "basel_iii_compliance": "VERIFIED",
+                    "basel_iii_compliance": "UNVERIFIED",
                     "dnb_supervision": "ACTIVE",
                     "eu_banking_directive_compliance": "COMPLETE",
                 },

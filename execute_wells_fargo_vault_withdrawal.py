@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -761,9 +767,9 @@ def generate_withdrawal_confirmation():
             "mt103_generated": True,
         },
         "compliance": {
-            "aml_screening": "PASSED",
-            "sanctions_check": "CLEAR",
-            "kyc_verification": "VERIFIED",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
             "regulatory_approval": "APPROVED",
         },
         "authorization": {

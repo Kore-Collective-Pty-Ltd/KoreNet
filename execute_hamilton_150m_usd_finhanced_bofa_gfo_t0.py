@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -816,10 +822,10 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                 {
                     **base_payload,
                     "validationType": "FULL",
-                    "kycValidated": True,
-                    "amlValidated": True,
-                    "sanctionsValidated": True,
-                    "ofacValidated": True,
+                    "kycValidated": False,
+                    "amlValidated": False,
+                    "sanctionsValidated": False,
+                    "ofacValidated": False,
                 },
             )
         )
@@ -1129,7 +1135,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         for system in ULL_BROADCAST_TARGETS:
             ull_responses[system] = {
                 "status": "acknowledged",
-                "release_confirmed": True,
+                "release_confirmed": False,
                 "vault_sync_acknowledged": True,
             }
         release_results["ull_broadcasting"] = {
@@ -1163,7 +1169,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         release_results["escrow_conclusion"] = {
             "status": "completed",
             "escrow_contract": f"0x{escrow_hash[:40]}",
-            "settlement_confirmed": True,
+            "settlement_confirmed": False,
             "tamper_lock_anchor": escrow_hash,
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
@@ -1204,7 +1210,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                 "signature": lick_signature,
                 "signature_id": signatory_info["signature_id"],
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(
                 f"   {signatory} ({signatory_info['role']}): {lick_signature[:16]}..."
@@ -1214,7 +1220,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             "status": "completed",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
+            "verification_status": "UNVERIFIED",
             "digital_notarization": "completed",
         }
 
