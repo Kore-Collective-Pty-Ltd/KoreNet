@@ -31,6 +31,66 @@ sources:
   discoveryReport: docs/omegafinal/SUPERNODE-DISCOVERY-2026-11-03.md
 writeGate: mcp-fabric-proxy/pnr-preflight
 
+# Scope of the evidence-backlog queue, not evidence of deployment, access or
+# certification. Runtime statuses and evidence are independently sourced.
+# This policy feeds the Part XXI matrix and the SuperNode AutoOps proposal-only
+# controller. Bank settlement, external federation and acceptance permissions
+# cannot be created by a registry change or an internal health probe.
+remediationPolicy:
+  mode: EVIDENCE_ONLY
+  acceptance: INDEPENDENT_REVIEW_REQUIRED
+  engineeringEvidenceDimensions:
+    - Discovery
+    - Enrollment
+    - Security
+    - Networking
+    - Trust
+    - Services
+    - Data
+    - Events
+    - AI
+    - Memory
+    - Audit
+    - Observability
+    - Resilience
+    - Governance
+    - Production
+    - Omega
+  authorityGatedDimensions:
+    - Identity
+    - Ownership
+    - Registration
+    - Federation
+    - Banking
+    - Settlement
+  # These are never satisfied by KoreNet ledger, mirror, vault or Swagger data.
+  bankAuthoritativeEvidence: [INSTITUTION_AGREEMENT, SETTLEMENT_FINALITY, BANK_STATEMENT]
+  externalAiRequiresOperatorIdentity: true
+  noAutomaticFinancialExecution: true
+  noAutomaticProductionAcceptance: true
+  # MQSGA is an independent audit, not a status toggle. The generator cannot
+  # authenticate to the audit store and therefore never assumes a passing audit.
+  # Real verdicts must be retrieved from the durable MQSGA audit store, checked
+  # against the exact node identity and deployed digest, independently seal-
+  # verified and bound to the approver and deployment acceptance.
+  mqsga:
+    required: true
+    mode: INDEPENDENT_AUDIT_REQUIRED
+    auditKind: PreDeployment
+    afterDeploymentAuditKind: PostDeployment
+    gates: [BUILD, UNIT, INTEGRATION, SECURITY, CRYPTO, POLICY,
+            AUTHORIZATION, RECONCILIATION, FAILURE, CHAOS, RECOVERY,
+            SBOM, CONTAINER_SCAN, DEPLOYMENT, POST_DEPLOYMENT, AUDIT]
+    successfulOutcome: ControlsVerified
+    requireAllGatesPass: true
+    requireAuditComplete: true
+    requireSealVerification: true
+    requireIndependentAuditor: true
+    requireDurableAuditStore: true
+    requiredPersistenceMode: "mssql:omega_mqsga"
+    requireDeployedDigestBinding: true
+    preventSelfCertification: true
+
 defaults: &bankCaps
   statementRead: READ
   balanceRead: READ

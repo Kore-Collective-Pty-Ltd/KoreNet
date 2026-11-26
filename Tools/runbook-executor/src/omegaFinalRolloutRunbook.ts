@@ -18,6 +18,12 @@ export const MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-TREASURY-OPS-ROLLOUT-001';
 export const WISE_PORTAL_ROLLOUT_RUNBOOK_ID =
   'RB-WISE-PORTAL-ROLLOUT-001';
+export const KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-NS-FASTAPI-ROLLOUT-001';
+export const KORENET_API_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-API-ROLLOUT-001';
+export const KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID =
+  'RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -43,6 +49,7 @@ type RolloutDefinition = {
   deployment: string;
   container: string;
   context?: string;
+  podSelector?: string;
   verifyPodImages?: boolean;
   imagePattern: RegExp;
   verificationUrl: string;
@@ -89,6 +96,23 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
         && payload['signingConfigured'] === true
         ? null
         : 'autonomy health must report success=true, status=READY, and signingConfigured=true';
+    },
+  },
+  [KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_NS_FASTAPI',
+    namespace: 'korenet',
+    deployment: 'korenet-infrastructure-fastapi',
+    container: 'korenet-infrastructure-fastapi',
+    imagePattern:
+      /^korenetsacr\.azurecr\.io\/korenet\/korenet-infrastructure-fastapi@sha256:[a-f0-9]{64}$/,
+    verificationUrl:
+      'http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000/api/v1/health',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'OPERATIONAL'
+        ? null
+        : 'korenet-ns fastapi health must report status=OPERATIONAL';
     },
   },
   [MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID]: {
@@ -196,6 +220,35 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
     deployment: 'wise',
     container: 'wise',
     verifyPodImages: true,
+    imagePattern: /^korenetsacr\.azurecr\.io\/wise-portal@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://wise.korenet.cloud/health/ready',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['service'] === 'wise-portal'
+        ? null
+        : 'wise portal readiness must report status=ready and service=wise-portal';
+    },
+  },
+  [KORENET_API_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_API_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_API',
+    namespace: 'default',
+    deployment: 'korenet-api',
+    container: 'korenet-api',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'http://korenet-api.default.svc.cluster.local:8080/health/ready',
+    verify: (body) =>
+      body.trim() === 'Healthy'
+        ? null
+        : 'korenet-api readiness must return Healthy',
+  },
+  [KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_AKSKORNEET_WISE',
+    namespace: 'korenet',
+    deployment: 'korenet-akskoreneet-wise',
+    container: 'wise',
+    podSelector: 'app.kubernetes.io/name=wise,app.kubernetes.io/instance=korenet-akskoreneet',
     imagePattern: /^korenetsacr\.azurecr\.io\/wise-portal@sha256:[a-f0-9]{64}$/,
     verificationUrl: 'https://wise.korenet.cloud/health/ready',
     verify: (body) => {
@@ -340,6 +393,10 @@ function validateParameters(
   return null;
 }
 
+function podSelectorFor(definition: RolloutDefinition): string {
+  return definition.podSelector ?? `app=${definition.deployment}`;
+}
+
 function readCurrentImage(
   definition: RolloutDefinition,
   runner: KubectlRunner,
@@ -430,7 +487,7 @@ export function dispatchOmegaFinalRolloutRunbook(
   const image = parameters['image'] as string;
   const rollbackImage = parameters['rollbackImage'] as string;
   const pods = kubectl([
-    '-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json',
+    '-n', definition.namespace, 'get', 'pods', '-l', podSelectorFor(definition), '-o', 'json',
   ]);
   if (pods.status !== 0) return failed('ready pod query failed', pods.stderr, pods.status ?? 1);
   try {
@@ -493,7 +550,7 @@ export function dispatchOmegaFinalRolloutRunbook(
       throw new Error('target image verification failed');
     }
     if (definition.verifyPodImages) {
-      const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json']);
+      const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', podSelectorFor(definition), '-o', 'json']);
       if (observedPods.status !== 0 || !readyPodAttestsImage(JSON.parse(observedPods.stdout), definition, image)) {
         throw new Error('target digest is not attested by a Ready Bob pod');
       }
@@ -516,7 +573,7 @@ export function dispatchOmegaFinalRolloutRunbook(
           const restored = setImage(definition, kubectl, rollbackImage);
           const settled = waitForRollout(definition, kubectl);
           const observed = readCurrentImage(definition, kubectl);
-          const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json']);
+          const observedPods = kubectl(['-n', definition.namespace, 'get', 'pods', '-l', podSelectorFor(definition), '-o', 'json']);
           output.push(restored.stdout, restored.stderr, settled.stdout, settled.stderr);
           if (restored.status === 0 && settled.status === 0 && observed.status === 0
             && observed.stdout.trim() === rollbackImage && observedPods.status === 0
