@@ -3744,7 +3744,6 @@
           "AI",
           "Audit",
           "Data",
-          "Discovery",
           "Enrollment",
           "Events",
           "Governance",
@@ -3759,12 +3758,9 @@
           "Trust"
         ],
         "independentEvidenceDimensions": [
-          "Federation",
-          "Identity"
+          "Federation"
         ],
-        "blockerOwners": [
-          "Engineering"
-        ],
+        "blockerOwners": [],
         "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"
       },
       {
@@ -3845,6 +3841,7 @@
           "Trust"
         ],
         "blockerOwners": [
+          "Bryan (owner)",
           "Bryan (owner) / original Kore.ai operator"
         ],
         "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION"

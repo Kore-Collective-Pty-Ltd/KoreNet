@@ -11,8 +11,8 @@
     "active": 0,
     "byCurrentStage": {
       "CLASSIFICATION": 19,
-      "NOT_STARTED": 2,
-      "REGISTRATION": 12
+      "NOT_STARTED": 1,
+      "REGISTRATION": 13
     }
   },
   "nodes": [
@@ -4526,19 +4526,19 @@
       "class": "I",
       "category": "AI_FEDERATION",
       "hosting": "KORENET_HOSTED",
-      "status": "UNCLAIMED",
+      "status": "LIVE_HTTP",
       "deployableByFactory": true,
-      "currentStage": "NOT_STARTED",
-      "nextStage": "DISCOVERY",
+      "currentStage": "REGISTRATION",
+      "nextStage": "IDENTITY_ISSUANCE",
       "waitingOn": {
-        "owner": "Engineering",
-        "detail": "registry status UNCLAIMED"
+        "owner": "Engineering (KoreID / Entra workload identity)",
+        "detail": "needs ENROLLMENT"
       },
       "onboarding": [
         {
           "stage": "DISCOVERY",
-          "result": "FAIL",
-          "detail": "registry status UNCLAIMED",
+          "result": "PASS",
+          "detail": "",
           "missing": [],
           "owner": "Engineering"
         },
@@ -4551,8 +4551,8 @@
         },
         {
           "stage": "PROVISIONING",
-          "result": "NOT_EVIDENCED",
-          "detail": "no observed workload, probe or bank data",
+          "result": "PASS",
+          "detail": "public HTTP probe OK",
           "missing": [],
           "owner": "Engineering"
         },
