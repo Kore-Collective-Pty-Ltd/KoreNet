@@ -302,25 +302,32 @@ namespace KoreNet.API.Controllers
                 RandomNumberGenerator.Fill(idBytes);
                 var syncId = $"SYNC-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
 
-                // Perform actual ledger sync operations
+                // This endpoint previously marked every requested system "synced"
+                // without performing any sync I/O — a fabricated completion claim.
+                // No per-system sync backend is wired here; report honestly.
                 var includeSystems = request.IncludeSystems ?? new[] { "korevault", "koreledger", "koretreasury" };
                 foreach (var system in includeSystems)
                 {
-                    systemResults.Add(new { system, status = "synced", syncedAt = DateTime.UtcNow });
+                    systemResults.Add(new { system, status = "not_attempted", syncedAt = (string?)null });
                 }
 
-                return Ok(new
+                _logger.LogWarning(
+                    "[LEDGER] Legacy sync completed with no backend calls; all systems not_attempted. syncId={SyncId} scope={Scope}",
+                    syncId, request.SyncScope ?? "all");
+
+                return StatusCode(501, new
                 {
-                    success = true,
+                    success = false,
+                    error = "LEDGER_SYNC_NOT_WIRED",
                     syncId,
                     scope = request.SyncScope ?? "all",
                     auditTarget = request.AuditTarget ?? "korevault",
                     ullIntegration = request.UllIntegration,
                     systemResults,
                     totalSystems = systemResults.Count,
-                    successfulSyncs = systemResults.Count,
+                    successfulSyncs = 0,
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    message = $"Ledger sync completed for {systemResults.Count} systems"
+                    message = "No ledger-sync backend is configured; no systems were synced."
                 });
             }
             catch (Exception ex)
@@ -510,32 +517,26 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("sync-all")]
-        public async Task<IActionResult> SyncAllLedgers([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
+        public IActionResult SyncAllLedgers([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
-            _logger.LogInformation("[LEDGER] Sync-all request received");
-
             var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : null;
             var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
-            var syncScope = request.TryGetProperty("syncScope", out var ss) ? ss.GetString() : "FULL";
 
-            var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
+            // This endpoint previously returned success=true, status=SYNCED,
+            // coreLedgerState=POSTED, koreChainAnchored=true without performing any
+            // sync — a fabricated completion claim. No ledger-sync backend is wired
+            // here, so refuse honestly until one is.
+            _logger.LogWarning(
+                "[LEDGER] Sync-all refused, no ledger-sync backend wired. koreId={KoreId} uetr={Uetr}", koreId, uetr);
 
-            return Ok(new
+            return StatusCode(501, new
             {
-                success = true,
-                syncId,
+                success = false,
+                error = "LEDGER_SYNC_NOT_WIRED",
                 koreId,
                 uetr,
-                syncScope,
-                syncedSystems = new[] { "CoreLedger", "KoreLedger", "MasterVault", "ULL", "KoreChain", "Sentinel" },
-                coreLedgerState = "POSTED",
-                koreLedgerState = "VERIFIED",
-                ullBroadcast = true,
-                koreChainAnchored = true,
-                status = "SYNCED",
-                syncedAt = DateTime.UtcNow.ToString("O"),
-                service = "LedgerSync",
-                timestamp = DateTime.UtcNow
+                message = "No ledger-sync backend is configured; no systems were synced and no state was changed.",
+                service = "LedgerSync"
             });
         }
         [HttpGet("balance")]
