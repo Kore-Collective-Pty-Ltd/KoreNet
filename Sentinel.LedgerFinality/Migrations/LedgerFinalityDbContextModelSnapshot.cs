@@ -754,11 +754,11 @@ namespace Sentinel.LedgerFinality.Migrations
                     b.Property<int>("RiskWeight")
                         .HasColumnType("int");
 
-                    b.Property<TimeSpan?>("TimeOfDayEnd")
-                        .HasColumnType("time");
+                    b.Property<string>("TimeOfDayEnd")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<TimeSpan?>("TimeOfDayStart")
-                        .HasColumnType("time");
+                    b.Property<string>("TimeOfDayStart")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");

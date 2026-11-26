@@ -573,6 +573,12 @@ spec:
           value: /tmp/sovereign-evidence
         - name: KORENET_DB_FABRIC
           value: KoreNetProd
+        - name: OMEGAFINAL_READ_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: omegafinal-read-token
+              key: token
+              optional: true
         - name: OMEGAFINAL_SQL_SERVER
           value: koresql0001.database.windows.net
         - name: OMEGAFINAL_SQL_DATABASE

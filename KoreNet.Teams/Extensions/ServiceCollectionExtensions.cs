@@ -99,8 +99,7 @@ public static class ServiceCollectionExtensions
         => configuration.GetConnectionString("FabricSqlDb")
             ?? configuration.GetConnectionString("FabricDb")
             ?? configuration["FABRIC_DB_CONNECTION_STRING"]
-            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
-            ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"];
 
     // The notification sink requires BOTH a Service Bus namespace and an HTTPS Teams
     // webhook (the platform delivers approvals via Graph, so a connector webhook may
@@ -152,10 +151,7 @@ public static class ServiceCollectionExtensions
         if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
             throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb connection");
         TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
-        if (TeamsApprovalDatabaseTarget.IsSqlServerFormat(connection))
-            options.UseSqlServer(connection);
-        else
-            options.UseNpgsql(connection);
+        options.UseSqlServer(connection);
     }
 
     /// <summary>

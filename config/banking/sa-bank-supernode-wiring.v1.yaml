@@ -80,7 +80,7 @@ nodes:
     nodes: [korenet.bank-rail.nedbank, bankface.nedbank, edge.nedbank]
     ledgerAccount: LEDGER-NEDSZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: NEDSZAJJ
-    connector: MISSING — pending integration (KV placeholders NEDBANK-* created, PENDING)
+    connector: PARTIAL — NedbankConnector (H2H SFTP statement reader, registered); fails closed until Nedbank issues NEDBANK_STATEMENT_SFTP_* + host key (KV placeholders NEDBANK-* PENDING)
     subscription: nedbank-supernode
     status: PENDING_INTEGRATION
   capitec:
@@ -124,18 +124,18 @@ nodes:
     subscription: ithala-supernode
     status: PENDING_INTEGRATION
   tyme_bank:
-    vault: OMEGA777-NOSTRO-TYMEZAJJ-ZAR (no account on file � PENDING)
+    vault: OMEGA777-NOSTRO-CBZAZAJJ-ZAR (no account on file � PENDING)
     nodes: [korenet.bank-rail.tymebank, bankface.tymebank, edge.tymebank]
-    ledgerAccount: LEDGER-TYMEZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
+    ledgerAccount: LEDGER-CBZAZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: CBZAZAJJ
-    connector: MISSING (KV placeholders TYME-BANK-* created, PENDING)
+    connector: PARTIAL — TymeBankConnector (H2H SFTP statement reader, registered); fails closed until TymeBank issues TYME_BANK_STATEMENT_SFTP_* + host key (KV placeholders TYME-BANK-* PENDING)
     subscription: tymebank-supernode
     status: PENDING_INTEGRATION
   bank_zero:
-    vault: OMEGA777-NOSTRO-ZERBZAJJ-ZAR (no account on file � PENDING)
+    vault: OMEGA777-NOSTRO-ZERMZAJJ-ZAR (no account on file � PENDING)
     nodes: [korenet.bank-rail.bankzero, bankface.bankzero, edge.bankzero]
-    ledgerAccount: LEDGER-ZERBZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
+    ledgerAccount: LEDGER-ZERMZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR
     bic: ZERMZAJJ
-    connector: MISSING (KV placeholders BANK-ZERO-* created, PENDING)
+    connector: PARTIAL — BankZeroConnector (H2H SFTP statement reader, registered); fails closed until Bank Zero issues BANK_ZERO_STATEMENT_SFTP_* + host key (KV placeholders BANK-ZERO-* PENDING)
     subscription: bankzero-supernode
     status: PENDING_INTEGRATION
