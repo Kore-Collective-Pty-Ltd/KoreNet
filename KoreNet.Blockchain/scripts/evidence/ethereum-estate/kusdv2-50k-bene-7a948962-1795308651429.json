@@ -1,0 +1,59 @@
+{
+  "at": "2026-11-22T00:49:53.521Z",
+  "dryRun": false,
+  "destination": {
+    "address": "0x7a94896247daB0ec307DC74764b30661C8D2E59D",
+    "code": "EOA"
+  },
+  "pacs008": {
+    "msgId": "PACS008-20261122-C1E37FBE965",
+    "file": "C:\\Code\\KoreNetFinal\\KoreNet\\kusdv2_50k_eth_pacs008_20261122_004411\\PACS008-20261122-C1E37FBE965.xml",
+    "keccak256OnChain": "0x4cb3b009ff1a7a6e3b6599f1f149e9d564d17456a57a0a896ee8a017ce207d3d"
+  },
+  "chainId": 1,
+  "chainHead": 26467172,
+  "multisig": {
+    "address": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "owners": [
+      "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+    ],
+    "required": 2,
+    "transactionCount": 12
+  },
+  "balances": {
+    "multisigKusdv2Before": "9940034883.965734",
+    "destKusdv2Before": "0.0",
+    "multisigKusdv2After": "9939984883.965734",
+    "destKusdv2After": "50000.0",
+    "destDelta": "50000.0"
+  },
+  "exec": {
+    "submitter": {
+      "address": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "eth": "0.004004335185525223"
+    },
+    "confirmer": {
+      "address": "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "eth": "0.00367432757005786"
+    },
+    "txs": [
+      {
+        "leg": "KUSDV2-50000-ETH-MAINNET",
+        "txId": 12,
+        "submitTx": "0x611625bbc5410861e63cc192680e7221a2c347336abbd72938e98a5952b328d7",
+        "confirmTx": "0x0173df4b3abedb495c980bcb2e879d2f3015debda85096324142658d241ce432"
+      }
+    ]
+  },
+  "leg": {
+    "leg": "KUSDV2-50000-ETH-MAINNET",
+    "amountUnits": "50000000000",
+    "amountFormatted": "50000.0",
+    "calldata": "0xa9059cbb0000000000000000000000007a94896247dab0ec307dc74764b30661c8d2e59d0000000000000000000000000000000000000000000000000000000ba43b74004cb3b009ff1a7a6e3b6599f1f149e9d564d17456a57a0a896ee8a017ce207d3d",
+    "submitTx": "0x611625bbc5410861e63cc192680e7221a2c347336abbd72938e98a5952b328d7",
+    "txId": 12,
+    "confirmTx": "0x0173df4b3abedb495c980bcb2e879d2f3015debda85096324142658d241ce432"
+  }
+}

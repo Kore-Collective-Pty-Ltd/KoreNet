@@ -905,10 +905,10 @@ def _consume(  # pragma: no cover - live Azure
     topic: str,
     subscription: str,
 ) -> None:
-    from azure.identity import DefaultAzureCredential
     from azure.servicebus import ServiceBusClient
+    from eventbus import service_bus_credential
 
-    client = ServiceBusClient(config.service_bus_namespace, DefaultAzureCredential())
+    client = ServiceBusClient(config.service_bus_namespace, service_bus_credential())
     with client:
         receiver = client.get_subscription_receiver(
             topic_name=topic, subscription_name=subscription, max_wait_time=30
