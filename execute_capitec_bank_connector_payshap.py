@@ -401,14 +401,19 @@ BENEFICIARY = {
     "branch": "250655",
 }
 
-# LICK key — read from running pod env: LICK__HmacKey=KoreVault-HMAC-Key-2024-Production
-# LickKeyService.cs: tries base64.decode first, falls back to UTF8.GetBytes
-# "KoreVault-HMAC-Key-2024-Production" is not valid base64 → used as raw UTF-8 bytes
+# W26 credential scrub: LICK key comes from env / Key Vault / pod env only —
+# no literal fallback. Fail closed when every source is empty.
 LICK_SECRET = (
     os.getenv("LICK_HMAC_SECRET")
-    or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()or "KoreVault-HMAC-Key-2024-Production"
+    or os.getenv("KORE_LICK_HMAC_KEY")
+    or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 )
-LICK_SECRET_FALLBACK = "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="
+if not LICK_SECRET:
+    raise RuntimeError(
+        "LICK_HMAC_SECRET / KORE_LICK_HMAC_KEY env var or Key Vault lookup "
+        "is required (W26 — no hardcoded LICK fallback)"
+    )
+LICK_SECRET_FALLBACK = os.getenv("UNIVERSAL_LICK_HMAC_KEY") or os.getenv("LICK_SECRET_KEY")
 
 JWT_SECRET = (
     os.environ["JWT_SECRET"]
@@ -556,10 +561,10 @@ def call(
 
     # LICK key candidates: production key first (from running pod env LICK__HmacKey)
     lick_candidates = [
-        LICK_SECRET,  # "KoreVault-HMAC-Key-2024-Production" (pod env)
-        LICK_SECRET_FALLBACK,  # "A8FspHKr..." (K8s secret decoded)
-        "REDACTED_ROTATED_USE_KEYVAULT",  # configure-secrets.sh
-        "kore-lick-hmac-production-key-2024",  # run_production_transfer.sh
+        k for k in (
+            LICK_SECRET,  # pod env / Key Vault
+            LICK_SECRET_FALLBACK,  # UNIVERSAL_LICK_HMAC_KEY / LICK_SECRET_KEY env
+        ) if k
     ]
 
     tag = label or f"{method} {path}"
