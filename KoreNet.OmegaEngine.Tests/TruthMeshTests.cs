@@ -70,4 +70,21 @@ public class TruthMeshTests
         var act = () => contested.Promote(TruthClass.SettlementFinal, "x");
         act.Should().Throw<InvalidOperationException>();
     }
+
+    [Fact]
+    public void Json_round_trip_preserves_the_record_and_its_commitment()
+    {
+        // SqlTruthStore persists object_json and reloads it on startup — the
+        // deserialised record must re-verify against its own commitment.
+        var t = Sample().Promote(TruthClass.Observed, "stmt-ingest");
+        var json = System.Text.Json.JsonSerializer.Serialize(t);
+        var back = System.Text.Json.JsonSerializer.Deserialize<TruthObject>(json)!;
+
+        back.EventId.Should().Be(t.EventId);
+        back.Version.Should().Be(t.Version);
+        back.Classification.Should().Be(t.Classification);
+        back.Finality.Should().Be(t.Finality);
+        back.EvidenceRefs.Should().Equal(t.EvidenceRefs);
+        TruthObjectCommitment.Of(back).Should().Be(TruthObjectCommitment.Of(t));
+    }
 }

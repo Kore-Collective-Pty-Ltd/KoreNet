@@ -233,6 +233,18 @@ import {
   dispatchDefaultKoreNetApiRolloutRunbook,
 } from './defaultKoreNetApiRolloutRunbook';
 import {
+  DEFAULT_APP_KORENET_API_ROLLOUT_RUNBOOK_ID,
+  dispatchDefaultAppKoreNetApiRolloutRunbook,
+} from './defaultAppKoreNetApiRolloutRunbook';
+import {
+  TREASURY_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
+  dispatchTreasuryControlPlaneRolloutRunbook,
+} from './treasuryControlPlaneRolloutRunbook';
+import {
+  UNIVERSAL_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+  dispatchUniversalSettlementRolloutRunbook,
+} from './universalSettlementRolloutRunbook';
+import {
   dispatchInfrastructureFastApiRolloutRunbook,
   INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
 } from './infrastructureFastApiRolloutRunbook';
@@ -602,6 +614,10 @@ const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
 // Verification-only EMP-001 payroll runbook. CANNOT move money or set
 // customer-visible state. Always dispatched with forced dry-run.
 const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
+// Readiness-verification-only KCM1 payroll control block. Emits a PASS/BLOCKED
+// readiness verdict + audit receipt. CANNOT execute payroll, move money, or
+// change any state. Always dispatched with forced dry-run.
+const KCM1_PAYROLL_READINESS_RUNBOOK_ID = 'RB-KCM1-PAYROLL-READINESS-001';
 // Continuity-Governance migration runbook (DRAFT). REGISTRATION-ONLY: no
 // executable script is bound, it is disabled for execution, and it moves no
 // money / sets no customer-visible state. Step-9 import stays Tier-2
@@ -2881,6 +2897,46 @@ function dispatchEmp001PayrollVerify(
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 600_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_DRY_RUN: '1',
+      KORENET_VERIFICATION_ONLY: '1',
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_RUNBOOK_CORRELATION_ID: correlationId,
+    },
+  });
+  const stdout = proc.stdout ?? '';
+  const stderr = proc.stderr ?? '';
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: stdout.slice(-8000),
+    stderrTail: stderr.slice(-3000),
+  };
+}
+
+/**
+ * Dispatch the KCM1 payroll READINESS-VERIFICATION runbook.
+ *
+ * This path is intentionally incapable of executing payroll or moving money.
+ * It ALWAYS forces KORENET_DRY_RUN=1 and KORENET_VERIFICATION_ONLY=1 (no caller
+ * parameter can disable this). The script performs read-only probes of the KCM1
+ * health endpoint and the CRM payroll API and emits a PASS/BLOCKED readiness
+ * verdict plus an audit receipt. There is deliberately no "live" counterpart
+ * wired here — actual payroll execution remains solely under the existing
+ * approved payroll workflow controls.
+ */
+function dispatchKcm1PayrollReadiness(
+  runbookId: string,
+  correlationId: string
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_kcm1_payroll_readiness_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 300_000,
     env: {
       ...process.env,
       REPO_ROOT,
@@ -7042,6 +7098,63 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Restricts mutation to default/korenet-korenet-api and container korenet-korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
+  },
+  {
+    runbookId: DEFAULT_APP_KORENET_API_ROLLOUT_RUNBOOK_ID,
+    title: 'Default App KoreNet API Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DEFAULT_APP_KORENET_API_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: ['image', 'rollbackImage', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Restricts mutation to default/korenet-api and container korenet-api (the deployment backing korenet-api.default.svc), requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
+  },
+  {
+    runbookId: TREASURY_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
+    title: 'Treasury Token Control Plane Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_TREASURY_CONTROL_PLANE_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: ['image', 'rollbackImage', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Restricts mutation to default/treasury-token-control-plane and container control-plane, requires immutable target and Ready-pod-attested rollback digests, verifies rollout plus /healthz liveness, and restores the attested rollback image on any failure. Image-only patch: no env, probe or volume mutation.',
+  },
+  {
+    runbookId: UNIVERSAL_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
+    title: 'Universal Settlement Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UNIVERSAL_SETTLEMENT_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: ['image', 'rollbackImage', 'executionIntentObject'],
+    optionalParams: ['execute', 'namespace'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Restricts mutation to universal-settlement/universal-settlement in the korenet or default namespace only (allowlist, default korenet), requires immutable target and Ready-pod-attested rollback digests, verifies rollout plus in-cluster service /health, and restores the attested rollback image on any failure. Image-only patch: no env, probe, volume or service-account mutation.',
   },
   {
     runbookId: INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
@@ -12198,6 +12311,30 @@ function createMcpServer(): McpServer {
                 + 'ASSUMED_FULL_BANK_CREDIT never satisfy this.',
             },
             {
+              runbookId: KCM1_PAYROLL_READINESS_RUNBOOK_ID,
+              title: 'KCM1 Payroll Readiness Control Block — readiness verification & stop-condition gate (kcm1.korenet.cloud)',
+              executable: true,
+              verificationOnly: true,
+              forcedDryRun: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_kcm1_payroll_readiness_001.py',
+              specPath: 'docs/runbooks/RB-KCM1-PAYROLL-READINESS-001.yaml',
+              registrationStatus: 'ACTIVE',
+              implementationStatus: 'READY',
+              risk: 'LOW',
+              note: 'READINESS VERIFICATION ONLY — emits a PASS/BLOCKED verdict and audit '
+                + 'receipt; performs NO payroll execution, NO money movement, NO tax '
+                + 'settlement, NO Kore ID issuance, NO transaction authorization. '
+                + 'Evaluates the runbook readinessDependencies (KCM1 health stop '
+                + 'condition, CRM payroll probes, employee records, benefits links, '
+                + 'insurance signal, mailer readiness, audit/receipt chain) with '
+                + 'fail-closed BLOCKED semantics; BLOCKED verdicts publish to '
+                + 'korenet-compliance-errors. Actual payroll remains solely under the '
+                + 'existing approved payroll workflow controls.',
+            },
+            {
               runbookId: KRN_CONT_MIGRATION_RUNBOOK_ID,
               title: 'Continuity-Governance Migration (DRAFT) — read-only inventory/extract/map; step-9 import Tier-2 human-gated',
               registered: true,
@@ -15217,6 +15354,99 @@ function createMcpServer(): McpServer {
           + (verdicts ? ` Gate verdicts: ${verdicts}` : '')
         );
       }
+    } else if (runbookId === DEFAULT_APP_KORENET_API_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchDefaultAppKoreNetApiRolloutRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(DEFAULT_APP_KORENET_API_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        const verdicts = /verification=(\{.*?\})/.exec(dispatched.stdoutTail ?? '')?.[1];
+        throw new Error(
+          `[RUNBOOK] ${DEFAULT_APP_KORENET_API_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
+          + 'Review exact-target rollout, service health, public health, and rollback diagnostics.'
+          + (verdicts ? ` Gate verdicts: ${verdicts}` : '')
+        );
+      }
+    } else if (runbookId === TREASURY_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchTreasuryControlPlaneRolloutRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(TREASURY_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        const verdicts = /verification=(\{.*?\})/.exec(dispatched.stdoutTail ?? '')?.[1];
+        throw new Error(
+          `[RUNBOOK] ${TREASURY_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
+          + 'Review exact-target rollout, service health, and rollback diagnostics.'
+          + (verdicts ? ` Gate verdicts: ${verdicts}` : '')
+        );
+      }
+    } else if (runbookId === UNIVERSAL_SETTLEMENT_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchUniversalSettlementRolloutRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(UNIVERSAL_SETTLEMENT_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        const verdicts = /verification=(\{.*?\})/.exec(dispatched.stdoutTail ?? '')?.[1];
+        throw new Error(
+          `[RUNBOOK] ${UNIVERSAL_SETTLEMENT_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
+          + 'Review exact-target rollout, service health, and rollback diagnostics.'
+          + (verdicts ? ` Gate verdicts: ${verdicts}` : '')
+        );
+      }
     } else if (runbookId === INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID) {
       const dispatched = await dispatchInfrastructureFastApiRolloutRunbook(
         corrId,
@@ -17617,6 +17847,31 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated Investec rollout and rollback diagnostics`);
+      }
+    } else if (runbookId === KCM1_PAYROLL_READINESS_RUNBOOK_ID) {
+      // Readiness-verification only: evaluates dependency probes and emits a
+      // PASS/BLOCKED verdict + receipt. Never executes payroll or moves money.
+      const dispatched = dispatchKcm1PayrollReadiness(runbookId, corrId);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} readiness verification failed (exit ${dispatched.exitCode}). ` +
+            `This runbook moves no money; review script stderr/stdout and the readiness receipt.`
+        );
       }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const liveWorkflow = scriptRunbookLiveWorkflow(runbookId);
