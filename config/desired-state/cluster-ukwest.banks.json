@@ -7,12 +7,14 @@
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
-  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — 4 bank-* namespaces on aks-korenet-banks-ukwest, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. bank-trwigb22 (Triodos, BIC TRWIGB22) has no USETTL member — unregistered desk, owner decision, not declared here",
+  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — 4 bank-* namespaces on aks-korenet-banks-ukwest, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. bank-trwigb22 (Triodos, BIC TRWIGB22) has no USETTL member — unregistered desk, owner decision, not declared here; RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
   "edgeNamespaces": [],
   "edgeAbsentNamespaces": [
    "bank-barcgb22",
+   "bank-bceygb2l",
    "bank-hbukgb4b",
-   "bank-loydgb2l"
+   "bank-loydgb2l",
+   "bank-midlgb22"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
   "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"

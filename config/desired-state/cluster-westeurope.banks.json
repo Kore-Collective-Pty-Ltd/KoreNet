@@ -7,13 +7,20 @@
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
-  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — bank-* namespaces on aks-korenet-banks-westeurope, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. W6 re-verify 2026-11-24: bank-ubswchzh live 1/1 bank-agent-node:1.1.7 (UBS Group AG, UBSWCHZH — documentary USETTL founder, not a member-bank-roots member) admitted as desk; bank-cekoskbx holds only a suspended CSOB SK statement-collector CronJob + network-contract ConfigMap (rail artifact, not a desk); bank-bnghnl2g, bank-bunqnl2a, bank-flornl2a, bank-fvlbnl22, bank-nwabnl2g, bank-snsbnl2a, bank-trionl2u are empty namespace shells (kube-root-ca.crt only, ~185d, zero workloads) — retired candidates, owner decision",
+  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — bank-* namespaces on aks-korenet-banks-westeurope, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. W6 re-verify 2026-11-24: bank-ubswchzh live 1/1 bank-agent-node:1.1.7 (UBS Group AG, UBSWCHZH — documentary USETTL founder, not a member-bank-roots member) admitted as desk; bank-cekoskbx holds only a suspended CSOB SK statement-collector CronJob + network-contract ConfigMap (rail artifact, not a desk); bank-bnghnl2g, bank-bunqnl2a, bank-fvlbnl22, bank-nwabnl2g, bank-snsbnl2a, bank-trionl2u are empty namespace shells (kube-root-ca.crt only, ~185d, zero workloads) — retired candidates, owner decision; wave-3 2026-11-25: bank-clrbnl2a, bank-flornl2a (was empty shell, now de-nederlandse-bank desk), bank-revonl22, bank-markdeff, bank-ecbfdeff agent-node desks added on bank-agent-node:1.1.7",
   "edgeNamespaces": [],
   "edgeAbsentNamespaces": [
    "bank-abnanl2a",
+   "bank-clrbnl2a",
+   "bank-deutdedb",
    "bank-deutdeff",
+   "bank-ecbfdeff",
+   "bank-flornl2a",
    "bank-ingbnl2a",
+   "bank-lgtbli22",
+   "bank-markdeff",
    "bank-rabonl2u",
+   "bank-revonl22",
    "bank-ubswchzh",
    "bank-zkbkchzz"
   ],
