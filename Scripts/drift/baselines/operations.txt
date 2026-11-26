@@ -24,7 +24,6 @@ MASKED_BUILD_STEP|.github/workflows/jpm-genesis-ci-cd.yml|dotnet#1
 MASKED_BUILD_STEP|.github/workflows/jpm-primeval-source-deploy.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/korenet-bump-pr.yml|helm#0
 MASKED_BUILD_STEP|.github/workflows/korenet-bump-pr.yml|helm#1
-MASKED_BUILD_STEP|.github/workflows/omegaomega-korenet-portal.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/omniview-api-ci.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/sentinel-inbound-worker-deploy.yml|dotnet#0
 MASKED_BUILD_STEP|.github/workflows/sentinel-krpt-api-ci.yml|dotnet#0
@@ -375,7 +374,6 @@ STUB_IMAGE_REFERENCE|Infrastructure/kubernetes/fabric-db-init-job.yaml|korenet:7
 STUB_IMAGE_REFERENCE|Infrastructure/kubernetes/payment-integrity-cronjob.yaml|curl:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/kubernetes/payment-security-lock-job.yaml|kubectl:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/kubernetes/toolbox-pod.yaml|curl:7.7.7#0
-STUB_IMAGE_REFERENCE|Infrastructure/migration-runner/deployment.yaml|migration-runner:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/monitoring/bitcoin-monitor-deployment.yaml|bitcoin-monitor:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/qhs-production/2-qhs-api-deployment.yaml|api:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/qhs-production/3-qpm-deployment.yaml|api:7.7.7#0
@@ -1722,3 +1720,4 @@ UNCONDITIONAL_200_HEALTH|tests/runbooks/test_argo_appset_release.py|health#0
 UNCONDITIONAL_200_HEALTH|tests/test_mcp_golive_preflight_config_repair_runbook.py|ready#0
 UNCONDITIONAL_200_HEALTH|v13api/app/korenet_v13_service_integration.py|get_compliance_status#0
 UNCONDITIONAL_200_HEALTH|v13api/app/korenet_v13_service_integration.py|health_check#0
+STUB_IMAGE_REFERENCE|.github/workflows/ci.yml|wise-portal:latest#0

@@ -1,4 +1,4 @@
-{{- if and .Values.persistence.enabled (not .Values.persistence.existingClaim) }}
+{{- if and .Values.persistence.enabled (not .Values.persistence.existingClaim) (.Values.node | default dict).enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

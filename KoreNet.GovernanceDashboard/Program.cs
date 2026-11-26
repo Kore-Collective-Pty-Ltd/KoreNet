@@ -1,6 +1,7 @@
 using KoreNet.GovernanceDashboard.Components;
 using KoreNet.GovernanceDashboard.Hubs;
 using KoreNet.GovernanceDashboard.Services;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,8 +9,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddSignalR();
 
-var postgresConnectionString = builder.Configuration.GetConnectionString("GovernanceDb")
-    ?? throw new InvalidOperationException("Connection string 'GovernanceDb' is not configured. Set ConnectionStrings__GovernanceDb or add it to appsettings.json.");
+var postgresConnectionString = KoreDb.ResolveConnectionString(builder.Configuration, "GovernanceDb")
+    ?? throw new InvalidOperationException("Connection string 'GovernanceDb' is not configured. Set ConnectionStrings__GovernanceDb, KORENET_SQL_CONNECTION_STRING or ConnectionStrings__FabricSqlDb.");
 
 builder.Services.AddSingleton(sp =>
     new GovernanceDashboardDataService(
