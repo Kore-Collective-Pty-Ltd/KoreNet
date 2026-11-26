@@ -12,7 +12,8 @@ omniversal_bridge:
       chain_id: 1
       rpc_url: http://bitcoin-validator:8332
       rpc_user: validator
-      rpc_password: S!exy123!@#
+      # W26: inject via env/secret — no hardcoded credential.
+      rpc_password: "${BITCOIN_RPC_PASSWORD}"
       confirmations_required: 6
       gas_multiplier: 1.0
     

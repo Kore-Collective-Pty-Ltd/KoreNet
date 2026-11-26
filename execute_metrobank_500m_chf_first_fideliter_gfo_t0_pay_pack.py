@@ -401,7 +401,7 @@ SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
 METROBANK_API_URL = os.getenv("METROBANK_API_URL", "https://api.metrobank.com.ph")
 # Production JWT secret from helm prod-values-akskoreneet.yaml
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )

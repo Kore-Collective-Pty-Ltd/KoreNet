@@ -41,7 +41,7 @@ JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-LICK_HMAC_KEY = "KoreNet-LICK-Universal-Key-2024"
+LICK_HMAC_KEY = os.environ["KORE_LICK_HMAC_KEY"]
 
 LEDGER_ID = "KV-LEDGER-20170628-001"
 TRANSACTION_ID = "17-0628-789-US-1"

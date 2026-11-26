@@ -1414,7 +1414,7 @@ def _resolve_payroll_lick_key(env: Dict[str, str]) -> str:
         from korenet_infrastructure.sovereign.payroll_letterhead_pdf import _load_lick_key
 
         return _load_lick_key()
-    return (env.get("KORENET_SIGNING_KEY") or "dev-lick-key-payroll-pack").strip()
+    return (env.get("KORENET_SIGNING_KEY") or os.environ["KORE_LICK_HMAC_KEY"]).strip()
 
 
 def _employee_payroll_tokens(emp: Dict[str, Any], uetr: str) -> List[Dict[str, str]]:

@@ -1,8 +1,26 @@
-import asyncio, asyncpg, hashlib, hmac, json, time, uuid
+import asyncio, asyncpg, hashlib, hmac, json, os, time, uuid
 from datetime import datetime, timezone
 
-PG = "postgresql://bryanadmin:S!exy!%40%2312345@korenetprog.postgres.database.azure.com:5432/korenet_fabric?sslmode=require"
-LICK_KEY = b"korenet-sovereign-lick-hmac-2026"
+# W26 credential scrub: DSN + LICK HMAC must come from env / Key Vault — fail closed.
+PG = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
+    "KORENET_PG_DSN"
+) or os.environ.get("KORENET_FABRIC_PG_DSN")
+if not PG:
+    raise RuntimeError(
+        "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
+        "env var is required — no hardcoded DSN fallback permitted (W26)."
+    )
+_LICK_RAW = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET") or os.environ.get("LICK_HMAC_KEY")
+if not _LICK_RAW:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET / LICK_HMAC_KEY) env var is required — "
+        "no hardcoded LICK key fallback permitted (W26)."
+    )
+try:
+    import base64 as _b64
+    LICK_KEY = _b64.b64decode(_LICK_RAW)
+except Exception:
+    LICK_KEY = _LICK_RAW.encode("utf-8")
 
 def now_iso(): return datetime.now(timezone.utc).isoformat()
 def cid(): return str(uuid.uuid4())
