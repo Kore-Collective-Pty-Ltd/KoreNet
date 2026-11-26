@@ -32,7 +32,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Pieter Jansen",
         "bank_officer": "Anneke Bakker",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ING-TREASURY-USD-RESERVE",
@@ -50,7 +50,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Pieter Jansen",
         "bank_officer": "Anneke Bakker",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -71,7 +71,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Pieter Jansen",
         "bank_officer": "Anneke Bakker",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 

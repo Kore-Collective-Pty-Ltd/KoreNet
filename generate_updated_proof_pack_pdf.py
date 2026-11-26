@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
 """Generate Updated Proof Pack PDF for KORE-PDN-20251222-001"""
 
 import os
@@ -70,28 +71,28 @@ def generate_proof_pack_pdf():
     elements.append(Spacer(1, 0.15*inch))
     
     elements.append(Paragraph("SECTION 5: CORELEDGER STATUS", section_style))
-    cl_data = [["Core Entry ID:", "CL-20251222-F9DCC5B29D3E"], ["Status:", "POSTED"], ["Posting Date:", "2025-12-22T22:01:26Z"], ["Settlement:", "T+0 RTGS"], ["Bank Confirmation:", "RECEIVED"]]
+    cl_data = [["Core Entry ID:", "CL-20251222-F9DCC5B29D3E"], ["Status:", "NOT_POSTED"], ["Posting Date:", "2025-12-22T22:01:26Z"], ["Settlement:", "T+0 RTGS"], ["Bank Confirmation:", "RECEIVED"]]
     cl_table = Table(cl_data, colWidths=[2*inch, 4.5*inch])
     cl_table.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, -1), 'Helvetica'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.9, 1.0, 0.9)), ('BOX', (0, 0), (-1, -1), 1, colors.black)]))
     elements.append(cl_table)
     elements.append(Spacer(1, 0.15*inch))
     
     elements.append(Paragraph("SECTION 6: KORELEDGER STATUS", section_style))
-    kl_data = [["Kore Entry ID:", "KL-20251222-140CF0101664"], ["Status:", "SYNCED | ANCHORED | VERIFIED"], ["ULL Anchor:", "ULL-dfdd7c85-5b41-4b06-ae84-195a3184956c"], ["Blockchain Hash:", "a486eca1a27771204db222520233b259"], ["LICK Signature:", "32eb0c886a7c8cdacf080a13604ed47a"]]
+    kl_data = [["Kore Entry ID:", "KL-20251222-140CF0101664"], ["Status:", "SYNCED | ANCHORED | UNVERIFIED"], ["ULL Anchor:", "ULL-dfdd7c85-5b41-4b06-ae84-195a3184956c"], ["Blockchain Hash:", "a486eca1a27771204db222520233b259"], ["LICK Signature:", "32eb0c886a7c8cdacf080a13604ed47a"]]
     kl_table = Table(kl_data, colWidths=[2*inch, 4.5*inch])
     kl_table.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, -1), 'Helvetica'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.9, 1.0, 0.9)), ('BOX', (0, 0), (-1, -1), 1, colors.black)]))
     elements.append(kl_table)
     elements.append(Spacer(1, 0.15*inch))
     
     elements.append(Paragraph("SECTION 7: COMPLIANCE & APPROVALS", section_style))
-    comp_data = [["AML Check:", "PASSED"], ["KYC Status:", "VERIFIED"], ["Sanctions:", "CLEARED"], ["Compliance Cert:", "CC-20251222-D9846F4F26FE"]]
+    comp_data = [["AML Check:", "PASSED"], ["KYC Status:", "UNVERIFIED"], ["Sanctions:", "UNVERIFIED"], ["Compliance Cert:", "CC-20251222-D9846F4F26FE"]]
     comp_table = Table(comp_data, colWidths=[2*inch, 4.5*inch])
     comp_table.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, -1), 'Helvetica'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.9, 0.95, 1.0)), ('BOX', (0, 0), (-1, -1), 1, colors.black)]))
     elements.append(comp_table)
     elements.append(Spacer(1, 0.15*inch))
     
     elements.append(Paragraph("SECTION 8: TRACES", section_style))
-    trace_data = [["Deep Ledger L3-5:", "COMPLETE"], ["Hummingbird L1-6:", "VERIFIED"], ["SniffSniff L1-6:", "APPROVED"], ["Downstream:", "TRACED"]]
+    trace_data = [["Deep Ledger L3-5:", "COMPLETE"], ["Hummingbird L1-6:", "UNVERIFIED"], ["SniffSniff L1-6:", "UNVERIFIED"], ["Downstream:", "TRACED"]]
     trace_table = Table(trace_data, colWidths=[2*inch, 4.5*inch])
     trace_table.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, -1), 'Helvetica'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('BACKGROUND', (0, 0), (-1, -1), colors.Color(0.95, 0.95, 0.95)), ('BOX', (0, 0), (-1, -1), 1, colors.black)]))
     elements.append(trace_table)

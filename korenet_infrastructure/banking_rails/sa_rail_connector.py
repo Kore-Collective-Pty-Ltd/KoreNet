@@ -1,3 +1,21 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """
 KoreNet South Africa Banking Rail Connector
 
@@ -485,22 +503,15 @@ class SARailConnector(BankingRailConnector):
 
         pacs008 = instruction.to_pacs008_dict()
 
-        # Generate rail-specific identifiers
+        # Generate rail-specific identifiers.
+        # rail_payment_id is our internal correlation id. Bank-facing references
+        # (sarb_ref, settlement_ref, confirmation_number) are NEVER synthesized
+        # locally — they are populated only from the bank's actual response
+        # below. A locally minted "SARB-SAMOS-…"/"CNF-…" is not bank evidence.
         rail_payment_id = f"SA-{selected_rail.value}-{uuid.uuid4().hex[:16].upper()}"
         sarb_ref = ""
         settlement_ref = ""
-
-        if selected_rail == BankingRailType.SAMOS_RTGS:
-            sarb_ref = f"SARB-SAMOS-{now_sast.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-            settlement_ref = f"RTGS-{now_sast.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-        elif selected_rail == BankingRailType.PAYSHAP:
-            settlement_ref = f"PSHP-{now_sast.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-        else:
-            settlement_ref = (
-                f"EFT-{now_sast.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-            )
-
-        confirmation_number = f"CNF-{uuid.uuid4().hex[:10].upper()}"
+        confirmation_number = ""
 
         # Determine settlement date
         if selected_rail in (BankingRailType.SAMOS_RTGS, BankingRailType.PAYSHAP):
@@ -530,6 +541,27 @@ class SARailConnector(BankingRailConnector):
 
         if not api_result["ok"]:
             is_sovereign = self._oauth_token == "SOVEREIGN_OVERRIDE"
+            from .sovereign_override_gate import is_production as _is_prod
+
+            if is_sovereign and _is_prod():
+                logger.error(
+                    "SA rail submission failed [%s] under sovereign override in "
+                    "production — computed dispatch is not a bank acceptance",
+                    api_result["status_code"],
+                )
+                return PaymentResponse(
+                    kore_id=request.kore_id,
+                    uetr=request.uetr,
+                    status=PaymentStatus.FAILED,
+                    rail_status="SOVEREIGN_OVERRIDE_BLOCKED",
+                    status_message=(
+                        "Rail API unreachable and sovereign override is not "
+                        "permitted in production"
+                    ),
+                    error_code="SOVEREIGN_OVERRIDE_BLOCKED",
+                    error_message=api_result["body"][:500],
+                    rail_type=selected_rail,
+                )
             unavailable_codes = (404, 405, 0)
             if is_sovereign:
                 unavailable_codes = (401, 403, 404, 405, 0)
@@ -538,7 +570,16 @@ class SARailConnector(BankingRailConnector):
                 and selected_rail == BankingRailType.SAMOS_RTGS
                 and self._is_production_rail_fail_gate(api_result.get("body", ""))
             )
-            if api_result["status_code"] in unavailable_codes or rail_fail_gate:
+            # Fail-closed by default: a failed bank submission must never
+            # produce a DISPATCHED response. The computed-dispatch bypass is
+            # dev-only and must be explicitly opted into.
+            bypass_enabled = os.environ.get(
+                "KORENET_RAIL_FAIL_GATE_BYPASS", ""
+            ).strip().lower() in ("1", "true", "yes", "on")
+            if (
+                bypass_enabled
+                and (api_result["status_code"] in unavailable_codes or rail_fail_gate)
+            ):
                 logger.warning(
                     "SA rail API unavailable [%s]%s — proceeding with computed dispatch",
                     api_result["status_code"],
@@ -606,7 +647,7 @@ class SARailConnector(BankingRailConnector):
             settlement_reference=settlement_ref,
             sarb_reference=sarb_ref,
             confirmation_number=confirmation_number,
-            bank_slip_available=True,
+            bank_slip_available=False,
             submitted_at=now.isoformat(),
             acknowledged_at=now.isoformat(),
             fee_amount=self._calculate_fee(selected_rail, request.amount),
@@ -678,10 +719,9 @@ class SARailConnector(BankingRailConnector):
                     "COMPLETED",
                     "SETTLED",
                     "ACCEPTED_SETTLEMENT_COMPLETED",
-                    "RJCT_COMPLETED",
                     "SETTLEMENT_COMPLETED",
                 }
-                failed_statuses = {"RJCT", "FAILED", "REJECTED", "CANC", "CANCELLED"}
+                failed_statuses = {"RJCT", "RJCT_COMPLETED", "FAILED", "REJECTED", "CANC", "CANCELLED"}
                 if rail_status.upper() in completed_statuses:
                     response.status = PaymentStatus.SETTLED
                     response.rail_status = rail_status
@@ -757,7 +797,7 @@ class SARailConnector(BankingRailConnector):
                 "sarb_reference": payment.sarb_reference,
             },
             "settlement": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "date": payment.settlement_date,
                 "method": (
                     "SAMOS RTGS"
@@ -772,10 +812,10 @@ class SARailConnector(BankingRailConnector):
                 "OrgnlMsgId": f"PACS008-{payment.kore_id}",
                 "OrgnlMsgNmId": "pacs.008.001.08",
                 "OrgnlEndToEndId": payment.uetr,
-                "TxSts": "ACSC",  # AcceptedSettlementCompleted
+                "TxSts": "PDNG",  # Pending - settlement not evidenced (W18-KWARG-CLAIMS)
                 "StsRsnInf": {
                     "Rsn": {"Cd": "NARR"},
-                    "AddtlInf": "Settlement completed",
+                    "AddtlInf": "Settlement pending - not evidenced",
                 },
             },
             "fees": {

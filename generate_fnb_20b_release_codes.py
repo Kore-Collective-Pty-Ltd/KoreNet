@@ -39,7 +39,7 @@ def generate_release_codes():
             "swift_routing_id": str(uuid.uuid4()),
             "amount": "ZAR 20,000,000,000.00",
             "currency": "ZAR",
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
         },
         "authentication_codes": {
             "authorization_code": f"AUTH_{uuid.uuid4().hex[:12].upper()}",

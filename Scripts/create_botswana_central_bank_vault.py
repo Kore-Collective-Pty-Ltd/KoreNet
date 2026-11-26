@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Create Botswana Central Bank Sovereign Perpetual Vault
 Comprehensive automation script for vault creation, fund transfer from Investec nostro,
@@ -23,6 +29,23 @@ import os
 import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, List
+
+# W6-PY-EXEC: durable dedupe on the nostro-to-vault dispatch + truthful
+# outcome labelling. A rerun of this script must not submit the same
+# 100B USD vault-funding instruction twice.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 
 VAULT_CAPACITY_USD = 100_000_000_000  # 100B USD
 RESERVE_AMOUNT_USD = 10_000_000_000  # 10B USD
@@ -117,11 +140,11 @@ def create_vault_record(vault_id: str, account_number: str) -> Dict[str, Any]:
         "status": "ACTIVE",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "compliance": {
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
-            "ofac_status": "CLEARED",
-            "fica_status": "SUPPLIED_VIA_ULL",
-            "universal_lick": "SIGNED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "ofac_status": "UNVERIFIED",
+            "fica_status": "UNVERIFIED",
+            "universal_lick": "NOT_EVIDENCED",
         },
     }
 
@@ -187,6 +210,33 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
     headers["x-lick-ts"] = timestamp
     headers["x-lick-sig"] = generate_lick_signature(transfer_payload)
 
+    # W6-PY-EXEC: stable claim BEFORE dispatch — vault_id/operation_id are
+    # freshly generated per run, so identity keys on the fixed instruction.
+    _payment_id = (
+        f"BOB-VAULT-FUNDING:{SWIFT_CODE}:{INVESTEC_NOSTRO_ACCOUNT}:"
+        f"{VAULT_CAPACITY_USD}:{PRODUCTION_UETR}")
+    _instruction = {
+        "type": "NOSTRO_TO_VAULT", "amount": VAULT_CAPACITY_USD,
+        "currency": "USD", "sourceAccount": INVESTEC_NOSTRO_ACCOUNT,
+        "sourceSwift": INVESTEC_SWIFT, "destinationBank": BANK_NAME,
+        "destinationSwift": SWIFT_CODE, "vaultId": vault_id,
+        "uetr": uetr,
+    }
+    try:
+        _claim = _get_payment_guard().claim(
+            _payment_id, _instruction, channel="transfer/nostro-to-vault")
+    except Exception as _gexc:
+        raise RuntimeError(
+            f"IDEMPOTENCY_GUARD {type(_gexc).__name__}: {_gexc}") from _gexc
+    if _claim.status == "duplicate":
+        raise RuntimeError(
+            "IDEMPOTENCY_GUARD: identical vault-funding instruction already "
+            "dispatched and acknowledged — not resubmitted")
+    if _claim.status == "indeterminate":
+        raise RuntimeError(
+            "IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+            "outcome unknown — reconcile, never auto-resubmit")
+
     try:
         print("[INFO] Executing nostro-to-vault transfer via KoreNet API...")
         response = requests.post(
@@ -197,6 +247,7 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
         )
         response.raise_for_status()
         api_result = response.json()
+        _http_code = response.status_code
 
         transfer_record = {
             "operation_id": operation_id,
@@ -213,19 +264,27 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
             "amount": VAULT_CAPACITY_USD,
             "currency": "USD",
             "transfer_type": "NOSTRO_TO_VAULT",
-            "status": api_result.get("status", "COMPLETED"),
-            "settlement_status": api_result.get("settlementStatus", "T+0_SETTLED"),
-            "ull_broadcast": api_result.get("ullBroadcast", "COMPLETED"),
-            "mt103_generated": api_result.get("mt103Generated", True),
-            "pacs008_generated": api_result.get("pacs008Generated", True),
-            "kip_pack_generated": api_result.get("kipPackGenerated", True),
+            # W6-PY-EXEC: never default to settled/confirmed — an absent
+            # API field is UNKNOWN, not COMPLETED/T+0_SETTLED/True.
+            "status": api_result.get("status", "SUBMITTED_UNCONFIRMED"),
+            "settlement_status": api_result.get("settlementStatus", "UNCONFIRMED"),
+            "ull_broadcast": api_result.get("ullBroadcast", "UNCONFIRMED"),
+            "mt103_generated": api_result.get("mt103Generated"),
+            "pacs008_generated": api_result.get("pacs008Generated"),
+            "kip_pack_generated": api_result.get("kipPackGenerated"),
+            "canonicalEvidenceClass": "transport_ack",
+            "truthNote": (
+                "API acknowledgement only — settlement, MT103/pacs.008 "
+                "generation and vault credit require rail/destination "
+                "evidence; absent API fields are recorded UNCONFIRMED, "
+                "never assumed settled"),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "risk_classification": "INTERNATIONAL",
             "compliance": {
-                "aml_screening": "PASSED",
-                "sanctions_check": "PASSED",
-                "kyc_verification": "VERIFIED",
+                "aml_screening": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
+                "kyc_verification": "UNVERIFIED",
                 "regulatory_compliance": "PACS.008.001.08",
             },
             "api_response": api_result,
@@ -236,10 +295,42 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
         mt103_data = f"{transaction_id}{INVESTEC_SWIFT}{SWIFT_CODE}{VAULT_CAPACITY_USD}"
         transfer_record["mt103_hash"] = hashlib.sha256(mt103_data.encode()).hexdigest()
 
+        # W6-PY-EXEC: settle the durable claim, then record the outcome
+        # decision. accept_for_purpose covers transport acknowledgement
+        # only — never settlement/credit.
+        try:
+            _get_payment_guard().finish(
+                _payment_id, _instruction, "acknowledged",
+                detail=f"HTTP {_http_code}")
+        except Exception:
+            pass
+        record_script_decision(
+            scope=f"bob-vault-funding:{vault_id}",
+            decision="accept_for_purpose",
+            rule_id="NOSTRO_TO_VAULT_DISPATCH",
+            evidence_ref=f"api:{transaction_id}",
+            next_authorised_action=(
+                "verify nostro debit and vault credit posting evidence "
+                "before treating the 100B USD vault funding as settled"
+            ),
+            service="create_botswana_central_bank_vault",
+        )
+
         print(f"[SUCCESS] Transfer executed successfully via API")
         return transfer_record
 
     except RequestException as e:
+        # Transport/HTTP failure — claim stays indeterminate unless the
+        # server definitively rejected (4xx). Never auto-resubmit.
+        _code = getattr(getattr(e, "response", None), "status_code", None)
+        try:
+            _get_payment_guard().finish(
+                _payment_id, _instruction,
+                "rejected" if isinstance(_code, int) and 400 <= _code < 500
+                else "indeterminate",
+                detail=f"RequestException {_code or type(e).__name__}")
+        except Exception:
+            pass
         raise RuntimeError(
             f"Failed to execute Investec transfer via API: {e}. "
             "Check API connectivity and authentication."

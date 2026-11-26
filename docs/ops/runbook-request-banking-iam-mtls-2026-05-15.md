@@ -33,7 +33,9 @@ Provision all active employees as users of banking.korenet.cloud with least-priv
 ### Preconditions
 - Source identity dataset is signed/approved and current (<= 24h old)
 - Duplicates and suspended/terminated users excluded
-- Role mapping policy approved by security/compliance
+- Role mapping policy approved by security/compliance *(mandatory: privilege
+  policy signoff — bulk identity grants may not self-approve; role:
+  security/compliance approver; resume automation: never)*
 - Break-glass accounts excluded from bulk overwrite
 
 ### Execution Outline
@@ -147,5 +149,7 @@ Use the runbook listing endpoint/tool and confirm both IDs are present:
 - RB-BANKING-MTLS-SUPERADMIN-CERT-001
 
 ## Operator Confirmation Strings (exact)
+*(mandatory: AGENTS.md confirmation gate — bulk identity writes and superadmin
+cert issuance; role: authorized operator; resume automation: never.)*
 - CONFIRM RUNBOOK EXECUTION: RB-BANKING-USERS-BULK-ONBOARD-001
 - CONFIRM RUNBOOK EXECUTION: RB-BANKING-MTLS-SUPERADMIN-CERT-001

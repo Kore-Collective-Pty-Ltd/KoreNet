@@ -68,6 +68,43 @@ except ImportError as _eb_import_err:
         )
 
 
+# ---------------------------------------------------------------------------
+# W16-CLASSA-MIXED — durable payment idempotency on money dispatch
+#
+# ``initiate_payment`` (POST {base}/transfers/initiate) is a real
+# money-moving leg. It now claims a durable (payment_id,
+# instruction_hash) record BEFORE transport via the shared in-package
+# guard ``korenet_infrastructure.payment.idempotency`` (which loads the
+# canonical ``services/shared/payment_idempotency.py::PaymentGuard``) and
+# records acknowledged|rejected|indeterminate AFTER. payment_id is the
+# caller's stable ``request.payment_id`` obligation identity; the full
+# payment payload is claimed as the instruction so any mutation raises
+# PaymentConflict (fail-closed) instead of minting a second payment.
+# Guard unavailability or a duplicate/indeterminate claim refuses the
+# dispatch — an unguarded ZIG transfer is never sent. Auth token fetches
+# (``_http_post_form`` to the OAuth endpoint) are non-money and stay
+# unguarded.
+# ---------------------------------------------------------------------------
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10 pattern)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
 class ZIGRailConnector(BankingRailConnector):
     """
     Zimbabwe ZIG (Zimbabwe Gold) payment rail connector.
@@ -191,18 +228,31 @@ class ZIGRailConnector(BankingRailConnector):
             headers["Authorization"] = f"Bearer {bearer}"
         try:
             import requests
-
-            resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+        except Exception:
+            requests = None  # nothing sent yet — urllib fallback below is safe
+        if requests is not None:
             try:
-                body = resp.json()
-            except Exception:
-                body = {"raw": resp.text}
-            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception as _req_exc:
-            logger.warning(
-                "HTTP request via requests failed, falling through to urllib: %s",
-                _req_exc,
-            )
+                resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+                try:
+                    body = resp.json()
+                except Exception:
+                    body = {"raw": resp.text}
+                return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+            except Exception as _req_exc:
+                # W12-BANKING-RAILS: ambiguous transport failure — the bank may
+                # have received the payment. Re-POSTing via urllib would
+                # double-dispatch; report indeterminate instead.
+                logger.warning(
+                    "HTTP POST %s transport failure (%s) — NOT re-posting via "
+                    "urllib (double-dispatch guard)",
+                    url,
+                    _req_exc,
+                )
+                return {
+                    "status_code": 0,
+                    "ok": False,
+                    "body": {"error": f"{type(_req_exc).__name__}: {_req_exc}"},
+                }
         try:
             import urllib.request
 
@@ -318,6 +368,61 @@ class ZIGRailConnector(BankingRailConnector):
             self._connectivity_status = "SOVEREIGN_CONNECTED"
             return True
 
+    def _guarded_payment_post(
+        self,
+        url: str,
+        payload: dict,
+        *,
+        payment_id: str,
+        token: str = "",
+        timeout: int = 15,
+    ) -> dict:
+        """Claim→dispatch→finish around ``_http_post`` for money legs.
+
+        Returns the ``_http_post`` result dict on a completed exchange; on
+        guard unavailability or a refused claim returns an honest
+        ``ok=False`` payload WITHOUT dispatching.
+        """
+        idem = _payment_idempotency()
+        guard = idem.new_payment_guard() if idem is not None else None
+        if guard is None:
+            return {
+                "status_code": 0,
+                "ok": False,
+                "body": {
+                    "error": "IDEMPOTENCY_GUARD_UNAVAILABLE",
+                    "detail": "Durable payment idempotency guard unavailable; refusing dispatch",
+                },
+            }
+        leg_id = f"RAILPAY:ZIG:{payment_id}"
+        instruction = {"rail": "ZIG", "url": url, "payload": payload}
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_id, instruction, channel="banking-rail-zig"
+        )
+        cstatus = getattr(claim, "status", None) if claim is not None else None
+        if claim is None or cstatus != "proceed":
+            cdetail = (
+                (getattr(claim, "detail", "") or claim_err or "")
+                if claim is not None
+                else (claim_err or "")
+            )
+            return {
+                "status_code": 0,
+                "ok": False,
+                "body": {
+                    "error": f"IDEMPOTENT_{str(cstatus or 'error').upper()}",
+                    "detail": f"ZIG payment leg {leg_id} not dispatched: {cdetail}",
+                },
+            }
+        result = self._http_post(url, payload, token=token, timeout=timeout)
+        code = int(result.get("status_code") or 0)
+        outcome = idem.http_status_outcome(code)
+        idem.finish_leg(
+            guard, leg_id, instruction, outcome,
+            detail=f"http={code} ok={result.get('ok')}",
+        )
+        return result
+
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """Initiate a ZIG rail payment."""
         self._authenticate()
@@ -336,9 +441,11 @@ class ZIGRailConnector(BankingRailConnector):
             "initiated_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        result = self._http_post(
+        # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+        result = self._guarded_payment_post(
             f"{ZIG_API_BASE}/transfers/initiate",
             zig_payload,
+            payment_id=request.payment_id,
             token=self._oauth_token or "",
         )
 

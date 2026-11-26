@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 🏦 Capitec Bank South Africa 50M ZAR Verifiable Ledger System
 ============================================================
@@ -99,15 +109,15 @@ class CapitecSA50MLedgerSystem:
                 "purpose": "SA_COMMERCIAL_COLLATERAL_READY",
                 "maturity_period": "ON_DEMAND",
                 "interest_rate": "SA_COMPETITIVE_RATE",
-                "ledger_status": "ACTIVE_VERIFIED_CAPITEC",
+                "ledger_status": "UNVERIFIED",
                 "risk_rating": "A_SA_RETAIL_COMMERCIAL",
-                "basel_iii_sa_compliant": True,
+                "basel_iii_sa_compliant": False,
             },
             "account_information": {
                 "account_holder": "KoreNet Financial Systems",
                 "account_number": f"CAPITEC_SA_50M_{self.session_id}",
                 "account_type": "SA_BUSINESS_CURRENT_ACCOUNT",
-                "account_status": "ACTIVE_VERIFIED",
+                "account_status": "UNVERIFIED",
                 "opening_date": datetime.now(timezone.utc).isoformat(),
                 "account_manager": "Capitec Business Banking Division",
                 "relationship_manager": "Capitec Commercial Banking Team",
@@ -115,34 +125,34 @@ class CapitecSA50MLedgerSystem:
             },
             "regulatory_compliance": {
                 "sarb_compliance": {
-                    "reserve_bank_approved": True,
-                    "exchange_control_compliant": True,
-                    "currency_regulation_met": True,
-                    "large_transaction_reported": True,
-                    "sarb_approval": "GRANTED",
+                    "reserve_bank_approved": False,
+                    "exchange_control_compliant": False,
+                    "currency_regulation_met": False,
+                    "large_transaction_reported": False,
+                    "sarb_approval": "UNVERIFIED",
                     "compliance_officer": "Capitec SARB Compliance Division",
                     "compliance_date": datetime.now(timezone.utc).isoformat(),
                 },
                 "sa_regulatory_compliance": {
-                    "banks_act_compliant": True,
-                    "national_credit_act_compliant": True,
-                    "financial_intelligence_centre_act_compliant": True,
-                    "fica_verified": True,
-                    "popi_act_compliant": True,
-                    "treating_customers_fairly": True,
+                    "banks_act_compliant": False,
+                    "national_credit_act_compliant": False,
+                    "financial_intelligence_centre_act_compliant": False,
+                    "fica_verified": False,
+                    "popi_act_compliant": False,
+                    "treating_customers_fairly": False,
                 },
                 "international_compliance": {
-                    "fatf_compliant": True,
-                    "swift_network_verified": True,
-                    "correspondent_banking_cleared": True,
-                    "sanctions_screening_passed": True,
-                    "kyc_business_cleared": True,
+                    "fatf_compliant": False,
+                    "swift_network_verified": False,
+                    "correspondent_banking_cleared": False,
+                    "sanctions_screening_passed": False,
+                    "kyc_business_cleared": False,
                 },
                 "capitec_specific": {
-                    "digital_banking_compliant": True,
-                    "mobile_banking_ready": True,
-                    "retail_excellence_certified": True,
-                    "innovative_banking_approved": True,
+                    "digital_banking_compliant": False,
+                    "mobile_banking_ready": False,
+                    "retail_excellence_certified": False,
+                    "innovative_banking_approved": False,
                 },
             },
             "capitec_banking_features": {
@@ -183,35 +193,35 @@ class CapitecSA50MLedgerSystem:
                         "step": 1,
                         "description": "Capitec amount verification",
                         "amount_class": "R50M_BUSINESS",
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 2,
                         "description": "Business account verification",
                         "account_type": "BUSINESS_CURRENT",
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 3,
                         "description": "FICA compliance verification",
                         "compliance_level": "BUSINESS_FICA_COMPLIANT",
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 4,
                         "description": "SARB regulatory compliance check",
                         "regulatory_level": "SARB_APPROVED",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 5,
                         "description": "Capitec digital signature validation",
                         "signature_class": "CAPITEC_BUSINESS",
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 ],
@@ -254,11 +264,11 @@ class CapitecSA50MLedgerSystem:
                 "country": "South Africa",
                 "province": "Western Cape",
                 "city": "Stellenbosch",
-                "status": "VERIFIED_READY_FOR_CAPITEC_DEPOSIT",
-                "collateral_ready": True,
-                "fica_compliant": True,
-                "sarb_approved": True,
-                "digital_banking_ready": True,
+                "status": "UNVERIFIED",
+                "collateral_ready": False,
+                "fica_compliant": False,
+                "sarb_approved": False,
+                "digital_banking_ready": False,
                 "mobile_banking_enabled": True,
             },
         }

@@ -1,0 +1,237 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: banking-portal-sa
+  namespace: default
+  labels:
+    app: banking-portal
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banking-portal
+  namespace: default
+  labels:
+    app: banking-portal
+    version: "7.7.7"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: banking-portal
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: banking-portal
+        version: "7.7.7"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: banking-portal-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: banking-portal
+        image: korenetsacr.azurecr.io/korebank-portal@sha256:e97d588707cd36f14dc8d6149868ad972f5e55a64d67bffce35e60bb8e03688d
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: KORENET_API_URL
+          value: "http://korenet-api-sovgw.default.svc.cluster.local:8080"
+        - name: BANKING_MODULE_URL
+          value: "http://banking-module.default.svc.cluster.local"
+        - name: KOREBANK_PLATFORM_HANDOFF_PATH
+          value: "/app/platform_handoff.v1.json"
+        # Enforcement and the register must ship together: enforcement without a
+        # mounted register denies every gated module to every employee.
+        - name: KOREBANK_REQUIRE_EMPLOYEE_ACTIVATION
+          value: "true"
+        - name: KOREBANK_ACTIVATION_REGISTER
+          value: "/etc/korebank/activation/activation-register.json"
+        # Pre-spend KYC gate (handoff v1.2.0). Enforced: the korebank-kyc-register
+        # secret is mounted and the KoreKYC decision listener keeps it current.
+        - name: KOREBANK_REQUIRE_PRESPEND_KYC
+          value: "true"
+        - name: KOREBANK_KYC_REGISTER
+          value: "/etc/korebank/kyc/kyc-register.json"
+        # Employee-facing KYC onboarding surface (KoreKYC app).
+        - name: KOREBANK_KYC_PORTAL_URL
+          value: "https://onboarding.korenet.cloud"
+        - name: BANKING_AUTHORIZED_EMAILS
+          value: "@korenet.cloud"
+        - name: LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: JWT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: jwt-secret-key
+        - name: BANKING_INTERNAL_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_SERVICE_SECRET
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AUTH_SESSION_SECRET
+        - name: KOREBANK_CANONICAL_HOST
+          value: "korebank.korenet.cloud"
+        - name: SERVICE_BUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICE_BUS_CONNECTION_STRING
+        - name: TEAMS_WEBHOOK_URL
+          valueFrom:
+            secretKeyRef:
+              name: benjii-teams
+              key: TEAMS_WEBHOOK_URL
+        - name: BANKING_PUBLIC_API_URL
+          value: "https://bank-api.korenet.cloud"
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: KORENET_JWT_SECRET
+        - name: AUTH_SESSION_COOKIE_SAMESITE
+          value: "None"
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+            optional: true
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 18
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        volumeMounts:
+        - name: tmp-volume
+          mountPath: /tmp
+        - name: activation-register
+          mountPath: /etc/korebank/activation
+          readOnly: true
+        - name: kyc-register
+          mountPath: /etc/korebank/kyc
+          readOnly: true
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}
+      - name: activation-register
+        secret:
+          secretName: korebank-activation-register
+      # Optional until the KYC provider workflow is certified: pods start and the
+      # gate stays disabled while the secret does not exist.
+      - name: kyc-register
+        secret:
+          secretName: korebank-kyc-register
+          optional: true
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: banking-portal
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banking-portal
+  namespace: default
+  labels:
+    app: banking-portal
+spec:
+  type: ClusterIP
+  selector:
+    app: banking-portal
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: banking-portal
+  namespace: default
+  labels:
+    app: banking-portal
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+      add_header X-Frame-Options "DENY" always;
+      add_header X-Content-Type-Options "nosniff" always;
+      add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - korebank.korenet.cloud
+    secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud
+  rules:
+  - host: korebank.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: banking-portal
+            port:
+              number: 8080

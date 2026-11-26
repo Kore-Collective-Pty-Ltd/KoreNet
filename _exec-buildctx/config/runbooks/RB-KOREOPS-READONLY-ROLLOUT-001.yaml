@@ -1,0 +1,114 @@
+runbookId: RB-KOREOPS-READONLY-ROLLOUT-001
+title: KoreOps Internal PostgreSQL Backend and MCP Rollout
+version: "1.2.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREOPS-READONLY-ROLLOUT-001"
+implementation: Tools/runbook-executor/src/koreopsReadonlyRunbook.ts
+parameterSchema: koreopsReadonlyParametersSchema
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  exactConfirmationPhrase: required
+  executionIntent: required
+  singleUseNonce: required
+  changeFreezeEvaluation: required
+target:
+  context: akskoreneet
+  namespace: korenet-copilot
+  backend: koreops-readonly
+  mcp: mcp-koreops
+parameters:
+  phase:
+    enum: [bindings, backend, mcp]
+  bindingReferences:
+    shape: Exactly {issuanceId, jwtVersion, aesVersion, bearerId, bearerVersion}; 32 lowercase hexadecimal characters each
+    rule: Required for bindings phase or mountCredentialBindings; forbidden otherwise; canonical manifests generated internally
+  execute:
+    type: boolean
+    default: false
+  mountCredentialBindings:
+    type: boolean
+    default: false
+    rule: Validate existing dedicated SecretProviderClasses and mount backend keys separately from MCP bearer; CSI-mirrored secrets become available only after mount
+  sourceCommit:
+    pattern: '^[a-f0-9]{40}$'
+    rule: Reviewed source revision bound into the signed parameters; runtime annotation is provenance metadata, not independent image provenance verification
+  expectedMcpImage:
+    rule: Exact observed mcp/koreops baseline image, tag or digest. Required for backend and mcp phases; forbidden for bindings
+  backendImage:
+    pattern: '^korenetsacr\.azurecr\.io/koreops-module@sha256:[a-f0-9]{64}$'
+    rule: Required for backend and mcp phases; forbidden for bindings, which creates no workload
+  mcpImage:
+    pattern: '^korenetsacr\.azurecr\.io/mcp/koreops@sha256:[a-f0-9]{64}$'
+    rule: Required for backend and mcp phases; forbidden for bindings, which creates no workload
+  serviceAccountName:
+    const: mcp-readonly-sa
+  credentials:
+    required: [postgres, jwt, serviceBus, encryption, bearer]
+    shape: Each entry is exactly {name, key}, referencing an existing namespace Secret
+    rawValues: forbidden
+    creation: forbidden
+    validation: Only nonempty key presence; no values decoded, printed or returned
+  executionIntentObject:
+    exact:
+      runbookId: RB-KOREOPS-READONLY-ROLLOUT-001
+      requestedAction: DEPLOY_INTERNAL_KOREOPS
+      movesMoney: false
+bindingsPhase:
+  resources: Two canonical SecretProviderClasses; backend JWT/AES and MCP bearer only
+  images: forbidden; this phase creates no workload and must not depend on unpublished application digests
+  identity: Fixed existing mcp-readonly-sa client identity, koreconfigsa vault and tenant
+  versions: All Key Vault object names, aliases, versions and mirror keys bound to signed parameters
+  creation: Server dry-run all missing objects before create; verify full specs afterward
+  retries: Exact preexisting specs accepted; mismatches or deleting objects refuse before writes; never patch or delete
+  partialFailure: Report attempted names; reconcile before retry; no automatic deletion
+  validation: Does not read credentials or prove Key Vault access, expiry or successful CSI mirroring
+backendPhase:
+  createOrder: [NetworkPolicy, Service, Deployment]
+  name: koreops-readonly
+  preexistingObjects: refuse
+  network: ClusterIP only; ingress restricted to same-namespace app=mcp-koreops pods on TCP 8080
+  identity: existing mcp-readonly-sa with Workload Identity annotation
+  postgres: Npgsql Azure PostgreSQL only, verified TLS, read-only query sessions
+  probes: Startup/liveness use /health/live; readiness uses /health/ready; startup does not depend on database availability
+  verification: expected resource specs, source annotation, observed generation and ready updated replicas
+  partialFailure: Report attempted resources for operator reconciliation; never delete on ambiguous creation failure
+mcpPhase:
+  prerequisite: Dedicated backend exact expected specs and readiness
+  allowedResources: [Deployment/mcp-koreops, Service/mcp-koreops]
+  allowedFields: [container.image, container.env.KOREOPS_API_URL, container.env.HTTP_TIMEOUT_MS, container.env.API_TOKEN, container.readinessProbe, container.startupProbe, service.sessionAffinity, service.sessionAffinityConfig, dedicatedCredentialVolume, dedicatedCredentialVolumeMount]
+  credentials: API_TOKEN comes from credentials.bearer; backend JWT issuer/audience/expiry compatibility must be independently verified
+  renewal: Existing dedicated mount may change only when it exactly matches the prior bearer reference and is not shared with another container; full template guards and rollback remain
+  concurrency: JSON Patch tests of UID and resourceVersion, plus previous deployment template
+  dryRun: Server-side create or JSON Patch validation; no live mutation
+  rollback: Restore original full template and affinity only while resource UID and entire candidate spec still match; independently report conflicts and recovery requirements
+  rollbackHealth: Original specs restored does not prove the previously degraded baseline healthy
+releasePrerequisites:
+  - Verify ACR image existence, digest and source provenance independently
+  - Verify PostgreSQL database identity, schema, read privileges and credential ownership
+  - Verify JWT signing-key and bearer-token compatibility, expiry and rotation
+  - Verify valid existing encryption key and Azure Service Bus permission and audit delivery
+  - Verify network policy enforcement, tenant access boundary and authenticated end-to-end lookup
+  - Verify executor Kubernetes permissions before live execution
+permissions:
+  namespace: korenet-copilot
+  reads:
+    - Existing service account mcp-readonly-sa
+    - Only operator-selected credential Secret names; output restricted to presence boolean
+    - Deployment, Service and NetworkPolicy koreops-readonly
+    - Deployment and Service mcp-koreops
+  writes:
+    - Create canonical version-pinned KoreOps SecretProviderClasses only in bindings phase
+    - Create Deployment, Service and NetworkPolicy koreops-readonly
+    - Patch Deployment and Service mcp-koreops
+  rbacApplied: false
+  limitation: Kubernetes RBAC cannot name-restrict create; any new create grant requires reviewed admission enforcement and explicit approval, not a blanket role
+safetyBoundary:
+  movesMoney: false
+  forbidden: [public API changes, ingress changes, SQL writes, secret creation, secret mutation, raw credentials, arbitrary manifests, arbitrary namespace, arbitrary context, pod exec, shell commands, financial execution]
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: true
+  routing: Existing HIGH-severity executor audit and Teams handling
+  noBankClaims: Readiness or runbook completion is not bank posting evidence

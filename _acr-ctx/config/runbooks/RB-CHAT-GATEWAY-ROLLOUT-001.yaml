@@ -1,0 +1,63 @@
+runbookId: RB-CHAT-GATEWAY-ROLLOUT-001
+version: "1.0.0"
+status: CANDIDATE
+title: Fixed-target Chat gateway audit web application rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CHAT-GATEWAY-ROLLOUT-001"
+contract:
+  registered: false
+  executable: false
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  executionIntentRequired: true
+target:
+  namespace: korenet-copilot
+  deployment: chat-gateway
+  container: chat-gateway
+  host: chat.korenet.cloud
+  approvedImage: korenetsacr.azurecr.io/chat-gateway@sha256:35f172d5ba5807b3eb6423cef08beab7577348602d59bb5dc9f290f68c09ea1a
+requiredParameters:
+  - image
+  - expectedCurrentImage
+  - expectedDeploymentUid
+  - expectedDeploymentSpecSha256
+  - executionIntentObject
+optionalParameters: [execute]
+executionIntent:
+  requestedAction: ROLLOUT_CHAT_GATEWAY_IMAGE
+  movesMoney: false
+  setsCustomerVisible: true
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_chat_gateway_rollout_001.py
+  dependencies: [Scripts/rb_gadget_portal_rollout_001.py]
+verification:
+  - full-spec SHA-256, UID and resourceVersion compare-and-swap
+  - refuse GitOps and Helm ownership
+  - real EventBus and Teams preflight delivery
+  - ready, updated and available replicas and observed generation
+  - correct Chat health identity and complete delegated auth config
+  - public web page and actual audit JavaScript bundle
+  - anonymous audit access denied
+  - full-spec guarded rollback and ambiguous-result recovery
+prerequisites:
+  - reviewed executor registration and image deployment
+  - exact operator confirmation and signed approval envelope
+  - passing PNR preflight and clear kill switch
+  - existing executor RBAC for this exact deployment
+  - operator-authenticated production acceptance after rollout
+forbiddenMutations:
+  - ingress
+  - rbac
+  - secrets
+  - authenticationConfiguration
+  - sessions
+  - files
+  - connectors
+  - otherWorkloads
+  - financialState

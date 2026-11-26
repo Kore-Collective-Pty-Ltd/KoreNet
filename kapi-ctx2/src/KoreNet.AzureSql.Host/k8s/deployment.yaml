@@ -1,0 +1,145 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: azuresql-host-sa
+  namespace: default
+  annotations:
+    azure.workload.identity/client-id: 2fd1eb8d-d4a4-4689-984e-e4e296c823bc
+  labels:
+    app: korenet-azuresql-host
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-azuresql-host
+  namespace: default
+  labels:
+    app: korenet-azuresql-host
+spec:
+  type: ClusterIP
+  selector:
+    app: korenet-azuresql-host
+  ports:
+    - name: health
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: grpc
+      port: 8081
+      targetPort: 8081
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-azuresql-host
+  namespace: default
+  labels:
+    app: korenet-azuresql-host
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korenet-azuresql-host
+  template:
+    metadata:
+      labels:
+        app: korenet-azuresql-host
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: azuresql-host-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: host
+          # Digest-pinned: a moving tag is not a deployable identity.
+          image: korenetsacr.azurecr.io/korenet-azuresql-host@sha256:f1fc78c02e6e47ae798ce4c42bb22491557491ff1a3c75a130bee3a08d8c3630
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: health
+              containerPort: 8080
+            - name: grpc
+              containerPort: 8081
+          env:
+            # No secret: Entra workload identity, so the string carries no password.
+            - name: KORENET_SQL_CONNECTION_STRING
+              value: >-
+                Server=tcp:korenet-sql-san-prod.database.windows.net,1433;
+                Database=KoreNetProd;
+                Authentication=Active Directory Default;
+                Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            # Certification + MQSGA attestation signers: sourced from
+            # kip-vault-seal via the CSI SecretProviderClass — never inline.
+            - name: OMEGA_SEAL_SIGNER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: OMEGA_SEAL_SIGNER_ID
+            - name: OMEGA_SEAL_KEY_B64
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: OMEGA_SEAL_KEY_B64
+            - name: MQSGA_SIGNER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: MQSGA_SIGNER_ID
+            - name: MQSGA_SEAL_KEY_B64
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: MQSGA_SEAL_KEY_B64
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 45
+            periodSeconds: 30
+            # Default is 1s, which cancels the request mid-flight and restarts a
+            # healthy pod. /healthz deliberately excludes the database.
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            # Entra token acquisition plus TLS and SQL login exceeds 1s on a cold start.
+            timeoutSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            # The mount is what triggers the CSI sync — without it the synced
+            # Secret (and therefore the env vars) never materialises.
+            - name: omega-signers
+              mountPath: /var/run/omega-signers
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: omega-signers
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega-certification-signers-spc

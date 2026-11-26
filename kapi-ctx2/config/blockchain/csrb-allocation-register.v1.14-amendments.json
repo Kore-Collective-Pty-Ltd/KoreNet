@@ -1,0 +1,45 @@
+{
+    "amendmentVersion": "1.14.0",
+    "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+    "note": "v1.14 per owner directive 2026-10-10: ALLOC-095 (\"Robert and Melanie\", USD 500,000,000 posted) is SPLIT into two separate individual allocations \u2014 Robert Duran (ALLOC-095-RD) and Melanie Wagner (ALLOC-095-MW), USD 500,000,000 each. They are NOT a joint beneficiary. Register v1.1 declared amountEach 500M / totalEffective 1B; the 2026-10-05 EXECUTE run posted one joint 500M leg to vault CSRB-USD-ALLOC-095 (JPMorgan Chase, CHASUS33-PAIRED-ALLOC-095). The per-beneficiary paired-vault legs remain pending governed execution.",
+    "amendments": [
+        {
+            "amendsAllocation": "ALLOC-095",
+            "field": "status",
+            "value": "SUPERSEDED-SPLIT \u2014 replaced by separate allocations ALLOC-095-RD (Robert Duran) and ALLOC-095-MW (Melanie Wagner), USD 500,000,000 each, per owner directive 2026-10-10"
+        },
+        {
+            "amendsAllocation": "ALLOC-095",
+            "field": "notes",
+            "value": "Joint posting of USD 500,000,000 executed 2026-10-05 to CSRB-USD-ALLOC-095 (JPMorgan Chase) under RB-CSRB-DISBURSEMENT-001. Split into two separate allocations; second 500M leg + per-beneficiary vault split pending governed disbursement."
+        }
+    ],
+    "allocations": [
+        {
+            "id": "ALLOC-095-RD",
+            "beneficiary": "Robert Duran",
+            "amount": "500000000",
+            "currency": "USD",
+            "source": "CSRB",
+            "purpose": "sovereign allocation per owner directive \u2014 separate allocation split from joint entry ALLOC-095",
+            "notes": "Split leg of ALLOC-095 (Robert and Melanie). Joint USD 500,000,000 leg posted 2026-10-05 to CSRB-USD-ALLOC-095 (JPMorgan Chase, CHASUS33-PAIRED-ALLOC-095); individual vault split pending.",
+            "splitFrom": "ALLOC-095"
+        },
+        {
+            "id": "ALLOC-095-MW",
+            "beneficiary": "Melanie Wagner",
+            "amount": "500000000",
+            "currency": "USD",
+            "source": "CSRB",
+            "purpose": "sovereign allocation per owner directive \u2014 separate allocation split from joint entry ALLOC-095",
+            "notes": "Split leg of ALLOC-095 (Robert and Melanie). Register intent: USD 500,000,000 each (totalEffective 1B); individual leg pending governed disbursement \u2014 joint posting covered a single 500M leg.",
+            "splitFrom": "ALLOC-095"
+        }
+    ],
+    "seal": {
+        "version": "v1.14",
+        "status": "SEALED",
+        "note": "sealed per owner directive 2026-10-10 - ALLOC-095 split into ALLOC-095-RD (Robert Duran) / ALLOC-095-MW (Melanie Wagner); sha256 over canonical JSON of all fields except seal",
+        "sha256": "06ab85ce14eb36924d93c396d968c8bee4f5d7ef3c14bdc377eda914c85ec8e9"
+    }
+}

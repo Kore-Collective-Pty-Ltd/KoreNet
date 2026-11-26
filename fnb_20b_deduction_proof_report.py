@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB 20B ZAR Deduction Proof Report Generator
 Comprehensive proof that FNB deductions are under 10M ZAR (actually only 2M ZAR)
@@ -130,12 +133,12 @@ class FNBDeductionProofGenerator:
                     summary.get("bankAccountId", "N/A"),
                     summary.get("beneficiary", "N/A"),
                     transfer.get("payment_slip", {}).get("koreid", "N/A"),
-                    "✅ VERIFIED",
+                    "✅ UNVERIFIED",
                 ]
             )
 
         table_data.append(
-            ["TOTAL", "", f"{total_amount:,.2f}", "", "", "", "✅ VERIFIED"]
+            ["TOTAL", "", f"{total_amount:,.2f}", "", "", "", "✅ UNVERIFIED"]
         )
 
         fnb_table = Table(
@@ -275,25 +278,25 @@ class FNBDeductionProofGenerator:
             ["Compliance Check", "Status", "Details"],
             [
                 "Multi-Signature Authorization",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "Bryan Maiden authorization confirmed",
             ],
             [
                 "Vault Balance Confirmation",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "Sufficient funds confirmed before transfer",
             ],
             [
                 "SWIFT Network Processing",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "MT103 messages generated and processed",
             ],
-            ["KYC/AML Screening", "✅ VERIFIED", "All beneficiaries cleared"],
-            ["Regulatory Compliance", "✅ VERIFIED", "PACS.008.001.08 compliant"],
-            ["Audit Trail Generation", "✅ VERIFIED", "Complete blockchain anchoring"],
+            ["KYC/AML Screening", "✅ UNVERIFIED", "All beneficiaries cleared"],
+            ["Regulatory Compliance", "✅ UNVERIFIED", "PACS.008.001.08 compliant"],
+            ["Audit Trail Generation", "✅ UNVERIFIED", "Complete blockchain anchoring"],
             [
                 "Total Amount Verification",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "2M ZAR confirmed (8M under 10M threshold)",
             ],
         ]

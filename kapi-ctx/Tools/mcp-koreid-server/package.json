@@ -1,0 +1,25 @@
+{
+  "name": "mcp-koreid-server",
+  "version": "1.0.0",
+  "description": "KoreNet KoreID MCP server — read-only sovereign identity registry: DID resolution, identity lookup/list, audit trail, verifiable-credential verification and revocation status",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.10.2",
+    "express": "^4.19.2",
+    "uuid": "^10.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.10",
+    "@types/uuid": "^10.0.0",
+    "typescript": "^5.5.3"
+  },
+  "engines": { "node": ">=20" }
+}

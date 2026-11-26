@@ -1,0 +1,47 @@
+using Microsoft.Extensions.Logging;
+
+namespace CoreBankingAdapters.Core.Adapters;
+
+/// <summary>
+/// RabbitMQ AMQP message broker adapter
+/// Category: Messaging
+/// FAIL CLOSED unless configured with official endpoints/credentials.
+/// </summary>
+public sealed class RabbitMQAdapter : ICoreAdapter
+{
+    private readonly ILogger<RabbitMQAdapter> _logger;
+
+    public string AdapterName => "RabbitMQ";
+    public bool IsConfigured => false; // Must be explicitly configured with real credentials
+
+    public RabbitMQAdapter(ILogger<RabbitMQAdapter> logger) => _logger = logger;
+
+    public Task<AdapterHealthResult> HealthCheckAsync(CancellationToken ct = default)
+    {
+        if (!IsConfigured)
+            return Task.FromResult(new AdapterHealthResult(false, AdapterName,
+                "Not configured. Fail closed - requires official RabbitMQ endpoints/credentials."));
+        return Task.FromResult(new AdapterHealthResult(true, AdapterName, null));
+    }
+
+    public Task<PostingResult> PostTransactionAsync(PostingRequest request, CancellationToken ct = default)
+    {
+        if (!IsConfigured)
+            throw new InvalidOperationException($"{AdapterName} adapter not configured. Fail closed.");
+        throw new AdapterFailGateException(AdapterName, "real implementation not connected. Fail closed.");
+    }
+
+    public Task<BalanceResult> GetBalanceAsync(string accountId, CancellationToken ct = default)
+    {
+        if (!IsConfigured)
+            throw new InvalidOperationException($"{AdapterName} adapter not configured. Fail closed.");
+        throw new AdapterFailGateException(AdapterName, "balance unavailable - real implementation not connected. Fail closed.");
+    }
+
+    public Task<GLEntryResult> GetGLEntryAsync(string transactionId, CancellationToken ct = default)
+    {
+        if (!IsConfigured)
+            throw new InvalidOperationException($"{AdapterName} adapter not configured. Fail closed.");
+        throw new AdapterFailGateException(AdapterName, "GL entry unavailable - real implementation not connected. Fail closed.");
+    }
+}

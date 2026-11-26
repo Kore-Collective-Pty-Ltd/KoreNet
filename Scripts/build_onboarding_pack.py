@@ -71,10 +71,11 @@ def main() -> None:
         capture_output=True, text=True, shell=True,
     ).stdout
     pw = re.search(r"Password=([^;]+)", cs).group(1)
+    pg_user = re.search(r"Username=([^;]+)", cs)
 
     conn = psycopg2.connect(
         host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user="bryanadmin", password=pw, sslmode="require", connect_timeout=30,
+        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
     )
     cur = conn.cursor()
     cur.execute(

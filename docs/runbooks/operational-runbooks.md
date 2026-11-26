@@ -35,7 +35,10 @@ bridge liveness probe failing.
 2. `GET /api/v1/bridge/nodes/catalog` — node status.
 3. If `KORENET_HOSTED` → check the KoreNet-side workload; if `BANK_HOSTED` →
    escalate to bank contact (Arena `escalate-exception`), do not attempt
-   remote remediation.
+   remote remediation. *(mandatory: hosting-class separation of duties —
+   BANK_HOSTED infrastructure is the institution's responsibility; role:
+   bank ops contact via Arena escalation; resume automation: none —
+   remote remediation of bank-hosted nodes is outside KoreNet authority.)*
 4. Emit `bridge.connector.degraded` correlation via heartbeat resync.
 5. If a payment depends on the agent, mark the corridor DEGRADED in Arena —
    never reroute by editing state; use `POST /routes/decide` for a new
@@ -54,7 +57,9 @@ bridge liveness probe failing.
 
 1. Determine hosting class — `BANK_HOSTED` nodes are the institution's
    responsibility; KoreNet can only observe + escalate.
-2. Open incident; notify bank ops channel via the escalation path.
+2. Open incident; notify bank ops channel via the Arena `escalate-exception`
+   path (same mechanism as RB-BANK-AGENT-DOWN step 3 — the escalation record
+   and notification are emitted by the workflow, not a manual message).
 3. Mark dependent routes degraded in Arena (routes decide *around* the node
    via the policy engine — no manual state edit).
 
@@ -92,7 +97,14 @@ ledger lag climbing.
    force matches).
 3. Inspect `reconciliation.ReconciliationItems` with state `UNMATCHED` /
    `PROPOSED` — proposals need human review, never auto-accept.
+   *(mandatory: evidence-gated match rule — no match may be accepted without
+   an evidence record; role: reconciliation analyst; resume automation when a
+   deterministic re-match rule exists with evidence + reason, per
+   RB-PAYMENT-UNMATCHED step 4.)*
 4. Persistent mismatch → `assign-investigation` to reconciliation analyst.
+   *(mandatory: separation of duties — investigator is not the proposer;
+   role: reconciliation analyst; resume automation: none — investigation
+   assignment is the exception path itself.)*
 
 ## RB-NOSTRO-BREAK — Nostro Break
 
@@ -103,6 +115,9 @@ ledger lag climbing.
    vs REPORTED without EXPECTED (bank shows something we didn't expect).
 3. Check value-date windows first — timing differences are the common case.
 4. Real breaks (not timing): escalate to treasury ops; do not net them away.
+   *(mandatory: financial judgement on non-timing nostro variance — netting or
+   write-off is a treasury decision, never an agent action; role: treasury ops;
+   resume automation: none within this runbook — escalation IS the control.)*
 5. Materiality threshold is configured per account — verify before declaring
    a breach.
 
@@ -138,6 +153,9 @@ ledger lag climbing.
 3. The decision keeps the *proved* state; conflicts block finality.
 4. `assign-investigation`; document resolution — resolution writes a new
    decision superseding the conflicted one, never edits history.
+   *(mandatory: conflict resolution is judgement on divergent evidence —
+   role: investigator via Arena `assign-investigation`; resume automation:
+   none — automated conflict resolution would silently pick a source of truth.)*
 
 ## RB-SERVICE-BUS-FAILURE — Service Bus Failure
 

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>IFICH.Module</RootNamespace>
+    <AssemblyName>IFICH.Module</AssemblyName>
+    <Version>7.7.7</Version>
+    <AssemblyVersion>7.7.7</AssemblyVersion>
+    <FileVersion>7.7.7</FileVersion>
+    <Authors>Kore Collective (Pty) Ltd</Authors>
+    <Company>Kore Collective (Pty) Ltd</Company>
+    <Product>IFICH - Financial &amp; Information Clearing House</Product>
+    <Description>IFICH sovereign-grade clearing host (Recognition Authority, Settlement Finality, Netting Engine, Capital Impact, Evidence Registry, Legal Replay, Risk Assessment, Message Notarisation).</Description>
+    <Copyright>Copyright © 2026 Kore Collective (Pty) Ltd. Registration Number: 2020/118214/07</Copyright>
+    <PackageTags>IFICH;Clearing;Settlement;Recognition;KoreNet;Financial;Sovereign</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
+  </ItemGroup>
+
+</Project>

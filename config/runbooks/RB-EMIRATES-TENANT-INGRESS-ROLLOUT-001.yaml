@@ -1,5 +1,5 @@
 runbookId: RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Emirates Tenant Ingress Rollout
 risk: HIGH
@@ -19,7 +19,9 @@ contract:
   idempotent: true
   additiveOnly: true
   preservesUnrelatedLiveIngressState: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   automaticExactSnapshotRollback: true
 

@@ -35,6 +35,9 @@ korenet-signer.exe sign ^
 - On success the tool writes **`<your-signer-id>.sig.json`** in the folder.
 - **Email or upload that `.sig.json` file back to the administrator.** It contains
   only your public signature — never your private key.
+  *(automation-gap: signature return could be a watcher/shared drop-folder or a
+  `--submit` flag that posts the `.sig.json` to the quorum collector — blocked
+  on a quorum-collection endpoint; email return is the interim path.)*
 
 The tool checks that the public key derived from your Key Vault key matches the
 public key published for you in the request. If they differ, it refuses to sign.
@@ -74,9 +77,16 @@ korenet-signer.exe sign ^
 
 ## Administrator: collecting signatures
 
+*(The signing act itself is `mandatory: quorum signature — only the named human
+signer's own key can sign; role: each authorized signer; resume automation:
+never. Steps 2–3 below are mechanical merge+verify and carry an automation-gap.)*
+
 1. Each signer returns their `<signer>.sig.json`.
 2. Merge each entry into the `signatures` array of
    `QUORUM_REQUEST_RB-MASTER-SOVEREIGN-ARMED-V1.json`.
+   *(automation-gap: `korenet-signer.exe merge --request ... --dir <sigs>` —
+   blocked on a merge subcommand in the signer tool; until then the
+   administrator merges the `.sig.json` entries manually.)*
 3. Run `korenet-signer.exe verify --request ...` — once **3 of 5** valid
    signatures are present, `quorum reached : True`.
 4. The armed execution gate then verifies the same signatures from the

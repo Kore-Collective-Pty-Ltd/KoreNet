@@ -19,7 +19,12 @@ handler as if it could change Argo policy.
 - Observed `ignoreApplicationDifferences` and ApplicationSet `syncPolicy`: absent.
 - Recorded target revision: `d36902f1e390def973bbde9dcd995c333d05f77c`.
 - Proposed maximum maintenance duration: 20 minutes from the first policy write.
-  An operator must supervise the whole window. At the deadline stop new repair
+  An operator must supervise the whole window. *(mandatory: bounded-window
+  supervision — leaving reconciliation paused unattended is the failure mode;
+  role: authorized operator; resume automation: automation-gap — an executor
+  deadline watchdog that auto-restores on expiry is blocked on a durable
+  timer/recovery service in the runbook-executor; until then human supervision
+  is the deadline control.)* At the deadline stop new repair
   actions and execute the reviewed restoration or escalate any restoration conflict.
   This document supplies no automatic timer or recovery service.
 
@@ -69,7 +74,9 @@ stop and revise the plan rather than disabling a controller or widening scope.
 ### Repair and exit
 
 After a successful dry-run, present its result for the operator's separately signed
-`execute:true` request. Do not change PNR, kill-switch, confirmation, approval, replay,
+`execute:true` request. *(mandatory: fresh signature per intent change — the
+dry-run envelope never carries to execute; role: signing operator; resume
+automation: never.)* Do not change PNR, kill-switch, confirmation, approval, replay,
 credential validation, or concurrent-write guards. Do not reuse either previous
 failed dry-run envelope or another runbook's approval.
 

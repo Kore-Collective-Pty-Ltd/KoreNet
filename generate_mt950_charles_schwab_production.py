@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: generate_uv_visibility minted active=True /
+# access_granted=True / visibility_level=FULL for all 30 UV variants
+# with no evidence - relabelled False / NONE (fail-safe).
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Production MT950 Charles Schwab Account Statement Generator
 ============================================================
@@ -127,7 +134,7 @@ class LICKAuthenticator:
                 "signature": sig,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED"
+                "status": "UNVERIFIED"
             }
         
         return signatures
@@ -156,7 +163,7 @@ class KoreNetLedgerClient:
                 raise ValueError(f"Unsupported HTTP method: {method}")
             
             response.raise_for_status()
-            result = response.json() if response.content else {"status": "success"}
+            result = response.json() if response.content else {"status": "UNVERIFIED", "error": "empty response body"}
             self.api_responses.append({
                 "url": url,
                 "method": method,
@@ -240,11 +247,15 @@ class ProductionMT950Generator:
         visibility = {}
         
         for variant in UV_VARIANTS:
+            # W20-BOOL truthNote: was active/access_granted True +
+            # visibility_level "FULL" for all 30 variants unconditionally —
+            # no UV visibility/access evidence exists. Fail-safe: not
+            # active, no access granted, no visibility level claimed.
             visibility[variant] = {
                 "mode": variant,
-                "active": True,
-                "visibility_level": "FULL",
-                "access_granted": True,
+                "active": False,
+                "visibility_level": "NONE",
+                "access_granted": False,
                 "timestamp": self.timestamp.isoformat()
             }
         

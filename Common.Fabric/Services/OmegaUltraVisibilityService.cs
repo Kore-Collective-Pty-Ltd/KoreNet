@@ -467,7 +467,10 @@ namespace Common.Fabric.Services
             // This would use gRPC calls to Fabric.Data services
             var positions = new List<OmegaUltraPosition>();
 
-            // Sample positions representing KoreNet ecosystem
+            // W23-NONPY truthNote: the tuples below are hardcoded SAMPLE
+            // positions, not queried ledger/vault state. Their claim fields
+            // are UNCONFIRMED — no spendable/visible-reconciled/broadcast
+            // evidence exists for these synthetic rows.
             var samplePositions = new[]
             {
                 // Fiat positions
@@ -502,12 +505,12 @@ namespace Common.Fabric.Services
                     Amount = amount,
                     AvailableBalance = amount,
                     PendingBalance = 0m,
-                    ApoState = "SPENDABLE",
-                    VisibilityStatus = "VISIBLE_RECONCILED",
+                    ApoState = "UNCONFIRMED",
+                    VisibilityStatus = "UNCONFIRMED",
                     RequiresAction = false,
                     LastUpdated = DateTime.UtcNow,
                     LastReconciled = DateTime.UtcNow.AddHours(-1),
-                    UllBroadcastStatus = "BROADCASTED",
+                    UllBroadcastStatus = "UNCONFIRMED",
                     Metadata = new Dictionary<string, string>
                     {
                         ["tier"] = "Omega Ultra",
@@ -610,7 +613,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             _logger.LogInformation(
-                "Starting Omega Ultra FINAL visibility sweep - transitioning all positions to SPENDABLE. CorrelationId: {CorrelationId}",
+                "Starting Omega Ultra FINAL visibility sweep - attempting SPENDABLE transitions (evidence-gated; unevidenced positions become NOT_EVIDENCED). CorrelationId: {CorrelationId}",
                 request.CorrelationId);
 
             // Force ACTIVE mode for final sweep
@@ -650,11 +653,20 @@ namespace Common.Fabric.Services
 
                 report.Positions = transitionedPositions;
 
+                // W24 remediation: completion/certification labels are derived
+                // from actual evidenced transitions — positions without
+                // settlement evidence stay NOT_EVIDENCED and the sweep must
+                // not claim FINAL_VISIBILITY_COMPLETE / CERTIFIED.
+                var allSpendable = transitionedPositions.All(p => p.ApoState == "SPENDABLE");
+                var finalStatusLabel = allSpendable
+                    ? "FINAL_VISIBILITY_COMPLETE"
+                    : "EVIDENCE_OUTSTANDING";
+
                 // Get bank summaries with updated status
                 var bankSummaries = await GetBankSummariesAsync(ct);
                 foreach (var bank in bankSummaries)
                 {
-                    bank.OverallStatus = "FINAL_VISIBILITY_COMPLETE";
+                    bank.OverallStatus = finalStatusLabel;
                 }
                 report.BankSummaries = bankSummaries;
 
@@ -662,19 +674,33 @@ namespace Common.Fabric.Services
                 var chainSummaries = await GetChainSummariesAsync(ct);
                 foreach (var chain in chainSummaries)
                 {
-                    chain.SyncStatus = "FINAL_VISIBILITY_COMPLETE";
+                    chain.SyncStatus = finalStatusLabel;
                 }
                 report.ChainSummaries = chainSummaries;
 
-                // No required actions after final sweep - all positions are SPENDABLE
-                report.RequiredActions = new List<OmegaUltraRequiredAction>();
+                // Positions lacking evidence remain flagged for action.
+                var requiredActions = await IdentifyRequiredActionsAsync(transitionedPositions, ct);
+                requiredActions.AddRange(transitionedPositions
+                    .Where(p => p.ApoState != "SPENDABLE")
+                    .Select(p => new OmegaUltraRequiredAction
+                    {
+                        ActionType = p.RequiredActionType ?? "SETTLEMENT_EVIDENCE_REQUIRED",
+                        Priority = "HIGH",
+                        Description = p.RequiredActionDescription ?? "Position lacks evidence for SPENDABLE transition",
+                        AffectedEntityType = "POSITION",
+                        AffectedEntityId = p.PositionId,
+                        AssignedTo = "SETTLEMENT_OPERATIONS"
+                    }));
+                report.RequiredActions = requiredActions;
 
                 // Calculate summary
                 report.Summary = CalculateSummary(transitionedPositions, bankSummaries, chainSummaries);
 
                 // Get compliance status
                 report.ComplianceStatus = await GetComplianceStatusAsync(ct);
-                report.ComplianceStatus.Status = "FINAL_VISIBILITY_CERTIFIED";
+                report.ComplianceStatus.Status = allSpendable
+                    ? "FINAL_VISIBILITY_CERTIFIED"
+                    : "NOT_CERTIFIED_EVIDENCE_OUTSTANDING";
 
                 // Add audit trail entries for the final sweep
                 report.AuditTrail.Add(new OmegaUltraAuditEntry
@@ -685,7 +711,8 @@ namespace Common.Fabric.Services
                     Details = new Dictionary<string, object>
                     {
                         ["totalPositions"] = positions.Count,
-                        ["targetState"] = "SPENDABLE"
+                        ["targetState"] = "SPENDABLE",
+                        ["evidenceGate"] = "positions without anchor/broadcast/reconciliation evidence transition to NOT_EVIDENCED"
                     }
                 });
 
@@ -697,7 +724,8 @@ namespace Common.Fabric.Services
                     Details = new Dictionary<string, object>
                     {
                         ["transitionsCompleted"] = transitionedPositions.Count,
-                        ["allPositionsSpendable"] = transitionedPositions.All(p => p.ApoState == "SPENDABLE")
+                        ["allPositionsSpendable"] = allSpendable,
+                        ["positionsNotEvidenced"] = transitionedPositions.Count(p => p.ApoState != "SPENDABLE")
                     }
                 });
 
@@ -711,8 +739,8 @@ namespace Common.Fabric.Services
                         ["totalPositions"] = transitionedPositions.Count,
                         ["totalBanks"] = bankSummaries.Count,
                         ["totalChains"] = chainSummaries.Count,
-                        ["finalState"] = "SPENDABLE",
-                        ["certificationStatus"] = "FINAL_VISIBILITY_CERTIFIED"
+                        ["finalState"] = allSpendable ? "SPENDABLE" : "NOT_EVIDENCED",
+                        ["certificationStatus"] = report.ComplianceStatus.Status
                     }
                 });
 
@@ -720,13 +748,13 @@ namespace Common.Fabric.Services
                 {
                     report.ReportId,
                     totalPositions = transitionedPositions.Count,
-                    allSpendable = transitionedPositions.All(p => p.ApoState == "SPENDABLE"),
+                    allSpendable,
                     timestamp = DateTime.UtcNow
                 });
 
                 _logger.LogInformation(
-                    "Omega Ultra FINAL visibility sweep completed. ReportId: {ReportId}, All positions now SPENDABLE: {Count}",
-                    report.ReportId, transitionedPositions.Count);
+                    "Omega Ultra FINAL visibility sweep completed. ReportId: {ReportId}, All positions SPENDABLE (evidenced): {AllSpendable}, Positions: {Count}",
+                    report.ReportId, allSpendable, transitionedPositions.Count);
 
                 return report;
             }
@@ -746,13 +774,62 @@ namespace Common.Fabric.Services
             }
         }
 
+        // W24 remediation: SPENDABLE is a money-claim and may only be asserted
+        // when the position carries settlement/anchor/broadcast evidence.
+        // Positions without evidence are labelled NOT_EVIDENCED — balances are
+        // left untouched and an evidence-required action is flagged.
+        private static bool HasFinalStateEvidence(OmegaUltraPosition position)
+        {
+            var broadcastComplete = position.UllBroadcastStatus is
+                "BROADCAST_COMPLETE" or "FINAL_BROADCAST_COMPLETE" or "BROADCASTED";
+
+            return !string.IsNullOrWhiteSpace(position.BlockchainAnchor)
+                && broadcastComplete
+                && position.LastReconciled.HasValue;
+        }
+
         public async Task<OmegaUltraPosition> TransitionToFinalStateAsync(
             OmegaUltraPosition position,
             CancellationToken ct = default)
         {
+            var evidenced = HasFinalStateEvidence(position);
+
             _logger.LogInformation(
-                "Transitioning position {PositionId} to final SPENDABLE state. Current state: {CurrentState}",
-                position.PositionId, position.ApoState);
+                "Transitioning position {PositionId} to final state. Current state: {CurrentState}, EvidencePresent: {Evidenced}",
+                position.PositionId, position.ApoState, evidenced);
+
+            if (!evidenced)
+            {
+                // NOT_EVIDENCED path: never claim SPENDABLE without evidence.
+                await _auditTrail.LogAsync("OmegaUltraPositionStateTransition", new
+                {
+                    position.PositionId,
+                    position.VaultId,
+                    position.AccountId,
+                    position.ChainId,
+                    previousState = position.ApoState,
+                    newState = "NOT_EVIDENCED",
+                    transitionPath = $"{position.ApoState} -> NOT_EVIDENCED",
+                    evidencePresent = false,
+                    timestamp = DateTime.UtcNow
+                });
+
+                position.VisibilityStatus = "NOT_EVIDENCED";
+                position.RequiresAction = true;
+                position.RequiredActionType = "SETTLEMENT_EVIDENCE_REQUIRED";
+                position.RequiredActionDescription =
+                    "Position cannot transition to SPENDABLE: no blockchain anchor, completed ULL broadcast or reconciliation evidence present.";
+                position.LastUpdated = DateTime.UtcNow;
+                position.UllBroadcastStatus = position.UllBroadcastStatus ?? "UNCONFIRMED";
+
+                position.Metadata["evidenceStatus"] = "NOT_EVIDENCED";
+                position.Metadata["finalVisibilityTimestamp"] = DateTime.UtcNow.ToString("O");
+                position.Metadata["certifiedBy"] = "OmegaUltraVisibilityService";
+                position.Metadata["transitionPath"] = $"{position.ApoState} -> NOT_EVIDENCED";
+                position.Metadata["evidenceNote"] = "No settlement/anchor/broadcast evidence — SPENDABLE claim withheld (W24 remediation)";
+
+                return position;
+            }
 
             // APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
             var apoStates = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" };
@@ -783,6 +860,7 @@ namespace Common.Fabric.Services
                 previousState = position.ApoState,
                 newState = "SPENDABLE",
                 transitionPath = string.Join(" -> ", transitionPath),
+                evidencePresent = true,
                 timestamp = DateTime.UtcNow
             });
 
@@ -802,6 +880,7 @@ namespace Common.Fabric.Services
             position.Metadata["certifiedBy"] = "OmegaUltraVisibilityService";
             position.Metadata["tier"] = "Omega Ultra";
             position.Metadata["mode"] = "Military Sovereign";
+            position.Metadata["evidenceStatus"] = "EVIDENCED";
 
             // Make full balance available and spendable
             position.AvailableBalance = position.Amount;

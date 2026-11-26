@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 First National Bank (FNB) — Branded & Verifiable Bank Statements
 =================================================================
@@ -439,7 +442,7 @@ def generate_quantum_handshake(account_number: str, vault_id: str) -> Dict[str, 
             "phase_4_seal": {"handshake_seal": seal},
         },
         "shared_secret": shared_secret,
-        "status": "VERIFIED — 4-phase handshake complete",
+        "status": "UNVERIFIED — 4-phase handshake complete",
     }
 
 
@@ -502,7 +505,7 @@ def generate_sovereign_authority_seal(account_number: str) -> Dict[str, Any]:
         "threshold": "ALL SIGNERS REQUIRED",
         "signers": ["General Benjii", "BW Maiden"],
         "seal_hash": seal_hash,
-        "status": "SEALED — MULTI-SIGNATURE VERIFIED",
+        "status": "SEALED — MULTI-SIGNATURE UNVERIFIED",
     }
 
 
@@ -1157,8 +1160,8 @@ class FNBBrandedStatementPDF:
                 "ZA-DOMESTIC-INTERNAL-FNB",
             ],
             ["Settlement Type:", "T+0 (Same Day Settlement)"],
-            ["Settlement Status:", "SETTLED — FINAL"],
-            ["GFO Stage:", "GFO777 COMPLETED"],
+            ["Settlement Status:", "UNCONFIRMED — FINAL"],
+            ["GFO Stage:", "GFO777 NOT_EVIDENCED"],
             [
                 "Value Date:",
                 TIMESTAMP.strftime("%Y-%m-%d"),

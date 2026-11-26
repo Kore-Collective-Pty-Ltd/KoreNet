@@ -29,7 +29,7 @@ API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud")
 TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 # LICK HMAC key
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "GENERAL_BENJII_LICK_AUTH_2025")
+LICK_HMAC_KEY = os.environ["LICK_HMAC_KEY"]
 
 # Investec SWIFT BIC
 INVESTEC_SWIFT = "IVESZAJJ"  # Investec Bank Limited South Africa

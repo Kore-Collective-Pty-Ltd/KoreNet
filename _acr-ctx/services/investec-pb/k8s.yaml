@@ -1,0 +1,189 @@
+# Investec Programmable Banking integration — read-only observability API.
+# Investec is the licensed issuer; this service never issues cards, moves money,
+# or fabricates balances. Investec API credentials are projected by the Key Vault
+# CSI driver into env (never inline) and the service fails closed without them.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: investec-pb
+  namespace: default
+  labels:
+    azure.workload.identity/use: "true"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: investec-pb
+  namespace: default
+  labels:
+    app: investec-pb
+    version: "1.0.0"
+    layer: "integrations"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # /readyz intentionally fails until real Investec credentials exist.
+      # Allow dormant-mode revisions to replace unavailable predecessors
+      # without accumulating a permanent surge pod.
+      maxSurge: 0
+      maxUnavailable: 100%
+  selector:
+    matchLabels:
+      app: investec-pb
+  template:
+    metadata:
+      labels:
+        app: investec-pb
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: investec-pb
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: investec-pb
+      containers:
+        - name: investec-pb
+          image: korenetsacr.azurecr.io/investec-pb:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            # Investec API credentials — projected from Key Vault, never inline.
+            - name: INVESTEC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: investec-pb-secrets
+                  key: clientId
+                  optional: true
+            - name: INVESTEC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: investec-pb-secrets
+                  key: clientSecret
+                  optional: true
+            - name: INVESTEC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: investec-pb-secrets
+                  key: apiKey
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          # NOTE: the SecretProviderClass below is deliberately NOT mounted yet.
+          # An Azure CSI mount fails hard when a referenced Key Vault object is
+          # missing, so mounting it before the credentials exist prevents the pod
+          # from ever starting. See the operator precondition at the bottom.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: investec-pb
+  namespace: default
+  labels:
+    app: investec-pb
+spec:
+  selector:
+    app: investec-pb
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+---
+# Key Vault -> k8s Secret sync for the Investec Programmable Banking integration.
+#
+# Projects the three Investec API credentials from Azure Key Vault (koreconfigsa)
+# into the Secret `investec-pb-secrets`, whose keys (clientId / clientSecret /
+# apiKey) are consumed by the deployment env above. The service fails closed
+# (/readyz -> 503) until they are present.
+#
+# This SecretProviderClass is currently DORMANT: an SPC only syncs `secretObjects`
+# while a pod mounts it, and the deployment above intentionally does not, because
+# the Key Vault objects below do not exist yet. Mounting an SPC whose objects are
+# missing makes the mount fail, which blocks the pod from starting at all — a hard
+# outage in place of the intended soft fail-closed.
+#
+# TO ACTIVATE (operator, in this order):
+#   1. Create the three secret objects named below in the `koreconfigsa` Key Vault
+#      with the REAL Investec credentials, obtained from Investec Online ->
+#      Programmable Banking -> API. These values never appear in this repo, an
+#      image, or a ConfigMap.
+#   2. Restore the volume + volumeMount on the deployment above, referencing
+#      secretProviderClass `investec-pb-spc` with driver `secrets-store.csi.k8s.io`.
+#      Only then will `investec-pb-secrets` materialize and /readyz turn 200.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: investec-pb-spc
+  namespace: default
+  labels:
+    app: investec-pb
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    objects: |
+      array:
+        - |
+          objectName: investec-client-id
+          objectType: secret
+        - |
+          objectName: investec-client-secret
+          objectType: secret
+        - |
+          objectName: investec-api-key
+          objectType: secret
+  secretObjects:
+    - secretName: investec-pb-secrets
+      type: Opaque
+      data:
+        - key: clientId
+          objectName: investec-client-id
+        - key: clientSecret
+          objectName: investec-client-secret
+        - key: apiKey
+          objectName: investec-api-key

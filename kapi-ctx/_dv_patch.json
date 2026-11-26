@@ -1,0 +1,17 @@
+[
+  {"op": "replace", "path": "/spec/template/spec/containers/0/image",
+   "value": "korenetsacr.azurecr.io/korenet/devinai-integration:real-20260801-0502"},
+  {"op": "remove", "path": "/spec/template/spec/containers/0/command"},
+  {"op": "remove", "path": "/spec/template/spec/containers/0/args"},
+  {"op": "add", "path": "/spec/template/spec/containers/0/ports",
+   "value": [{"containerPort": 8080, "name": "http", "protocol": "TCP"}]},
+  {"op": "add", "path": "/spec/template/spec/containers/0/envFrom",
+   "value": [{"secretRef": {"name": "korenet-secrets", "optional": true}}]},
+  {"op": "add", "path": "/spec/template/spec/containers/0/readinessProbe",
+   "value": {"httpGet": {"path": "/health", "port": 8080}, "initialDelaySeconds": 15,
+             "periodSeconds": 10, "timeoutSeconds": 5, "failureThreshold": 3}},
+  {"op": "add", "path": "/spec/template/spec/containers/0/livenessProbe",
+   "value": {"httpGet": {"path": "/health", "port": 8080}, "initialDelaySeconds": 45,
+             "periodSeconds": 30, "timeoutSeconds": 5, "failureThreshold": 3}},
+  {"op": "replace", "path": "/spec/strategy/rollingUpdate/maxUnavailable", "value": 0}
+]

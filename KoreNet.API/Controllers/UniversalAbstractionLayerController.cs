@@ -20,6 +20,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Route("api/ual")]
+    [Authorize]
     public partial class UniversalAbstractionLayerController : ControllerBase
     {
         private readonly IUniversalAbstractionLayer _ual;
@@ -51,7 +52,6 @@ namespace KoreNet.API.Controllers
         /// Execute a single UAL operation
         /// </summary>
         [HttpPost("operations/execute")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteOperation([FromBody] UALOperationRequest request, CancellationToken ct)
         {
             try
@@ -82,7 +82,6 @@ namespace KoreNet.API.Controllers
         /// Execute batch UAL operations
         /// </summary>
         [HttpPost("operations/batch")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteBatchOperations([FromBody] List<UALOperationRequest> requests, CancellationToken ct)
         {
             try
@@ -117,7 +116,6 @@ namespace KoreNet.API.Controllers
         /// Process a payment through UAL
         /// </summary>
         [HttpPost("payments/process")]
-        [AllowAnonymous]
         public async Task<IActionResult> ProcessPayment([FromBody] UALPaymentRequest request, CancellationToken ct)
         {
             try
@@ -174,7 +172,6 @@ namespace KoreNet.API.Controllers
         /// Initiate a settlement through UAL
         /// </summary>
         [HttpPost("settlements/initiate")]
-        [AllowAnonymous]
         public async Task<IActionResult> InitiateSettlement([FromBody] UALSettlementRequest request, CancellationToken ct)
         {
             try
@@ -230,7 +227,6 @@ namespace KoreNet.API.Controllers
         /// Create an escrow through UAL
         /// </summary>
         [HttpPost("escrow/create")]
-        [AllowAnonymous]
         public async Task<IActionResult> CreateEscrow([FromBody] UALEscrowRequest request, CancellationToken ct)
         {
             try
@@ -264,7 +260,6 @@ namespace KoreNet.API.Controllers
         /// Release an escrow through UAL
         /// </summary>
         [HttpPost("escrow/{escrowId}/release")]
-        [AllowAnonymous]
         public async Task<IActionResult> ReleaseEscrow(string escrowId, [FromBody] UALEscrowReleaseRequest request, CancellationToken ct)
         {
             try
@@ -471,7 +466,6 @@ namespace KoreNet.API.Controllers
         /// Reconcile an entity through UAL
         /// </summary>
         [HttpPost("reconciliation/reconcile")]
-        [AllowAnonymous]
         public async Task<IActionResult> Reconcile([FromBody] UALReconcileRequest request, CancellationToken ct)
         {
             try
@@ -503,7 +497,6 @@ namespace KoreNet.API.Controllers
         /// Batch reconcile entities through UAL
         /// </summary>
         [HttpPost("reconciliation/batch")]
-        [AllowAnonymous]
         public async Task<IActionResult> ReconcileBatch([FromBody] UALBatchReconcileRequest request, CancellationToken ct)
         {
             try
@@ -531,7 +524,6 @@ namespace KoreNet.API.Controllers
         /// Broadcast to ULL through UAL
         /// </summary>
         [HttpPost("ull/broadcast")]
-        [AllowAnonymous]
         public async Task<IActionResult> BroadcastToULL([FromBody] UALBroadcastRequest request, CancellationToken ct)
         {
             try
@@ -567,7 +559,6 @@ namespace KoreNet.API.Controllers
         /// Orchestrate a workflow through UAL
         /// </summary>
         [HttpPost("orchestration/workflow")]
-        [AllowAnonymous]
         public async Task<IActionResult> OrchestrateWorkflow([FromBody] UALWorkflowRequest request, CancellationToken ct)
         {
             try
@@ -657,8 +648,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
