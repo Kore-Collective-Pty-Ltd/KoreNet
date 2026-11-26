@@ -1184,6 +1184,21 @@ builder.Services.AddOmegaEngine(serviceBusAuthentication.ConnectionString, servi
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();
 
+// KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer hold management.
+// Holds persist in FabricDbContext (SqlServer settlement schema); facts are derived
+// live from settlement transactions, beneficiaries, recipients and vault balances;
+// resume publishes transfer.hold.cleared on the korenet-transfer-events topic;
+// a hosted sweep revalidates stale holds on the configured cadence.
+builder.Services.Configure<KoreNet.TransactionGate.Holds.TransferHoldManagementOptions>(
+    builder.Configuration.GetSection(KoreNet.TransactionGate.Holds.TransferHoldManagementOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferHoldRepository,
+    KoreNet.API.Services.Holds.FabricTransferHoldRepository>();
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferFactsProvider,
+    KoreNet.API.Services.Holds.FabricTransferFactsProvider>();
+builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferResumeHandler,
+    KoreNet.API.Services.Holds.ServiceBusTransferResumeHandler>();
+builder.Services.AddHostedService<KoreNet.API.Services.Holds.TransferHoldSweepHostedService>();
+
 // GovernanceEnforcementMiddleware — wraps money-moving operations
 builder.Services.AddSingleton<KoreNet.TransactionGate.GovernanceEnforcementMiddleware>();
 
@@ -2117,6 +2132,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService>(sp => sp.G
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentGateway, global::Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
 // builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>(); // WisePaymentsAdapter excluded (WiseBeneficiaryRequest missing fields)
+builder.Services.AddHttpClient("AkoPay");
+builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.AkoPay.IAkoPayPaymentsPort, global::Common.Fabric.Payments.Adapters.AkoPay.AkoPayPaymentsPort>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentService, global::Common.Fabric.Payments.PaymentService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalCryptoExchangeService, KoreNet.API.Services.UniversalCryptoExchangeService>();
