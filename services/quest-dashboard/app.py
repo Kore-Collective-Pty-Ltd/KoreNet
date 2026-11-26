@@ -7,7 +7,15 @@ from datetime import datetime, timezone
 
 import jwt as _pyjwt
 import requests as _api_requests
-from flask import Flask, jsonify, redirect, render_template_string, request, session, url_for
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template_string,
+    request,
+    session,
+    url_for,
+)
 from flask_cors import CORS
 
 logging.basicConfig(
@@ -30,6 +38,7 @@ app = Flask(__name__)
 # UX enhancement layer (fail-safe; injected by patch_portals_ux)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="QUEST Dashboard")
 except Exception:
     pass
@@ -50,6 +59,7 @@ except Exception:
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
     _apex_cp = register_apex_elite(app, "quest")
 except Exception:  # pragma: no cover
     pass
@@ -60,6 +70,7 @@ _QUEST_BASE = "/api/v1/quest-hyperledger"
 
 
 # ─────────── KoreNet.API client (fail-closed, no fabricated data) ────────
+
 
 def _service_token() -> str:
     secret = os.getenv("KORENET_JWT_SECRET") or os.getenv("KORENET_SIGNING_KEY") or ""
@@ -90,7 +101,9 @@ def _api_get(path: str) -> dict:
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
-        resp = _api_requests.get(f"{api_base}{_QUEST_BASE}{path}", headers=headers, timeout=8)
+        resp = _api_requests.get(
+            f"{api_base}{_QUEST_BASE}{path}", headers=headers, timeout=8
+        )
     except Exception as exc:  # noqa: BLE001 - surfaced, not swallowed
         return {"ok": False, "error": str(exc)[:300]}
     body = None
@@ -110,7 +123,9 @@ def _api_post(path: str, payload: dict) -> dict:
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
-        resp = _api_requests.post(f"{api_base}{_QUEST_BASE}{path}", json=payload, headers=headers, timeout=15)
+        resp = _api_requests.post(
+            f"{api_base}{_QUEST_BASE}{path}", json=payload, headers=headers, timeout=15
+        )
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
     try:
@@ -179,7 +194,11 @@ button{background:#238636;color:#fff;border:none;padding:10px 20px;border-radius
 
 
 def _rows_from_mapping(mapping: dict, skip_keys=("note",)) -> list:
-    return [(k, json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in mapping.items() if k not in skip_keys]
+    return [
+        (k, json.dumps(v) if isinstance(v, (dict, list)) else v)
+        for k, v in mapping.items()
+        if k not in skip_keys
+    ]
 
 
 @app.route("/")
@@ -209,7 +228,9 @@ def dashboard():
             }
         )
     if not any(s["ok"] for s in sections):
-        spec_error = (diagnostics.get("error") or "All quest-hyperledger endpoints unavailable")
+        spec_error = (
+            diagnostics.get("error") or "All quest-hyperledger endpoints unavailable"
+        )
 
     return render_template_string(
         _PAGE,
@@ -221,6 +242,7 @@ def dashboard():
 
 
 # ─────────── JSON API (WEB/MOBILE/API/BANK_INTEGRATION access surface) ───
+
 
 @app.route("/api/state")
 def api_state():
@@ -269,7 +291,15 @@ a{color:#58a6ff;font-size:13px}</style></head><body>
 @app.route("/convert", methods=["GET", "POST"])
 def convert():
     if request.method == "GET":
-        return render_template_string(_CONVERT_FORM, error=None, result=None, unavailable=None, from_asset=None, to_asset=None, amount=None)
+        return render_template_string(
+            _CONVERT_FORM,
+            error=None,
+            result=None,
+            unavailable=None,
+            from_asset=None,
+            to_asset=None,
+            amount=None,
+        )
 
     from_asset = (request.form.get("from") or "").strip()
     to_asset = (request.form.get("to") or "").strip()
@@ -282,9 +312,39 @@ def convert():
     body = resp.get("body") or {}
     if not resp.get("ok"):
         if body.get("status") == "RATE_FEED_UNAVAILABLE":
-            return render_template_string(_CONVERT_FORM, error=None, result=None, unavailable=body.get("reason"), from_asset=from_asset, to_asset=to_asset, amount=amount)
-        return render_template_string(_CONVERT_FORM, error=body.get("message") or body.get("reason") or resp.get("error") or f"HTTP {resp.get('http_status')}", result=None, unavailable=None, from_asset=from_asset, to_asset=to_asset, amount=amount), 502
-    return render_template_string(_CONVERT_FORM, error=None, result=body, unavailable=None, from_asset=from_asset, to_asset=to_asset, amount=amount)
+            return render_template_string(
+                _CONVERT_FORM,
+                error=None,
+                result=None,
+                unavailable=body.get("reason"),
+                from_asset=from_asset,
+                to_asset=to_asset,
+                amount=amount,
+            )
+        return (
+            render_template_string(
+                _CONVERT_FORM,
+                error=body.get("message")
+                or body.get("reason")
+                or resp.get("error")
+                or f"HTTP {resp.get('http_status')}",
+                result=None,
+                unavailable=None,
+                from_asset=from_asset,
+                to_asset=to_asset,
+                amount=amount,
+            ),
+            502,
+        )
+    return render_template_string(
+        _CONVERT_FORM,
+        error=None,
+        result=body,
+        unavailable=None,
+        from_asset=from_asset,
+        to_asset=to_asset,
+        amount=amount,
+    )
 
 
 @app.route("/api/convert", methods=["POST"])
@@ -322,11 +382,25 @@ a{color:#58a6ff;font-size:13px}</style></head><body>
 def settlement_slip():
     identity = session.get("user")
     if not identity:
-        return redirect(url_for("korenet_auth.login_page", error="Please sign in to generate a settlement slip"))
+        return redirect(
+            url_for(
+                "korenet_auth.login_page",
+                error="Please sign in to generate a settlement slip",
+            )
+        )
 
-    empty = {"originator": None, "beneficiary": None, "amount": None, "currency": None, "rail": None, "reference": None}
+    empty = {
+        "originator": None,
+        "beneficiary": None,
+        "amount": None,
+        "currency": None,
+        "rail": None,
+        "reference": None,
+    }
     if request.method == "GET":
-        return render_template_string(_SLIP_FORM, error=None, result=None, result_json=None, f=empty)
+        return render_template_string(
+            _SLIP_FORM, error=None, result=None, result_json=None, f=empty
+        )
 
     form = {k: (request.form.get(k) or "").strip() for k in empty}
     try:
@@ -349,13 +423,32 @@ def settlement_slip():
     if not resp.get("ok"):
         detail = body.get("detail") or {}
         if isinstance(detail, dict):
-            error = detail.get("message") or detail.get("reason") or json.dumps(detail)[:300]
+            error = (
+                detail.get("message")
+                or detail.get("reason")
+                or json.dumps(detail)[:300]
+            )
         else:
-            error = body.get("message") or resp.get("error") or f"HTTP {resp.get('http_status')}"
+            error = (
+                body.get("message")
+                or resp.get("error")
+                or f"HTTP {resp.get('http_status')}"
+            )
         # A PNR gate refusal is a real outcome — surface it, don't hide it.
-        return render_template_string(_SLIP_FORM, error=error, result=None, result_json=None, f=form), 502
+        return (
+            render_template_string(
+                _SLIP_FORM, error=error, result=None, result_json=None, f=form
+            ),
+            502,
+        )
 
-    return render_template_string(_SLIP_FORM, error=None, result=body, result_json=json.dumps(body, indent=2)[:8000], f=form)
+    return render_template_string(
+        _SLIP_FORM,
+        error=None,
+        result=body,
+        result_json=json.dumps(body, indent=2)[:8000],
+        f=form,
+    )
 
 
 @app.route("/api/settlement-slip/<slip_id>")
@@ -365,6 +458,7 @@ def api_get_slip(slip_id):
 
 # ─────────── Health & housekeeping ──────────────────────────────────────
 
+
 @app.route("/health")
 def health():
     return jsonify({"status": "healthy", "service": "quest-dashboard"})
@@ -372,6 +466,16 @@ def health():
 
 @app.route("/ready")
 def ready():
+    missing = [
+        name
+        for name, value in (
+            ("KORENET_API_URL", os.getenv("KORENET_API_URL", "").strip()),
+            ("KORENET_JWT_SECRET", _service_token()),
+        )
+        if not value
+    ]
+    if missing:
+        return jsonify({"status": "not-ready", "missing": missing}), 503
     return jsonify({"status": "ready"})
 
 

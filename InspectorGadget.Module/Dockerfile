@@ -15,11 +15,13 @@ COPY Sentinel.Core/Sentinel.Core.csproj Sentinel.Core/
 COPY Fabric.Data/Fabric.Data.csproj Fabric.Data/
 COPY KoreCardGateway.Module/KoreCardGateway.Module.csproj KoreCardGateway.Module/
 COPY RailSync.Module/RailSync.Module.csproj RailSync.Module/
+COPY RailSync.Contracts/RailSync.Contracts.csproj RailSync.Contracts/
 COPY KoreNet.Common/KoreNet.Common.csproj KoreNet.Common/
 COPY src/KoreNet.Messaging/KoreNet.Messaging.csproj src/KoreNet.Messaging/
 
 # Copy proto files needed by Common.Fabric
 COPY Fabric.Data/Protos/ Fabric.Data/Protos/
+COPY src/KoreNet.AzureSql/Protos/ src/KoreNet.AzureSql/Protos/
 
 # Restore dependencies - use net10.0 framework only (skip android)
 RUN dotnet restore InspectorGadget.Module/InspectorGadget.Module.csproj -p:TargetFramework=net10.0
@@ -32,6 +34,7 @@ COPY Sentinel.Core/ Sentinel.Core/
 COPY Fabric.Data/ Fabric.Data/
 COPY KoreCardGateway.Module/ KoreCardGateway.Module/
 COPY RailSync.Module/ RailSync.Module/
+COPY RailSync.Contracts/ RailSync.Contracts/
 COPY src/KoreNet.Messaging/ src/KoreNet.Messaging/
 
 # Build and publish - explicitly target net10.0 to skip android

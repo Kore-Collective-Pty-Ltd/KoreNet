@@ -73,7 +73,7 @@ public sealed class PaymentFinalityVectorClient(HttpClient http, ILogger<Payment
     : IPaymentFinalityVectorClient
 {
     public const string ConfigurationKey = "PaymentConfirmationFabric:BaseUrl";
-    public const string DefaultBaseUrl = "http://payment-confirmation-fabric.default.svc.cluster.local";
+    public const string DefaultBaseUrl = "http://payment-confirmation-fabric.default.svc.cluster.local:8080";
 
     public async Task<PaymentFinalityLookup> GetAsync(string paymentId, CancellationToken cancellationToken = default)
     {

@@ -44,18 +44,24 @@ class RunbookError(RuntimeError):
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
-    print(json.dumps({
-        "eventType": "audit.topic.capacity.repair",
-        "timestampUtc": datetime.now(timezone.utc).isoformat(),
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "causationId": correlation_id,
-        "status": status,
-        "reason": reason,
-        "movesMoney": False,
-        "setsCustomerVisible": False,
-        **extra,
-    }, indent=2), flush=True)
+    print(
+        json.dumps(
+            {
+                "eventType": "audit.topic.capacity.repair",
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "causationId": correlation_id,
+                "status": status,
+                "reason": reason,
+                "movesMoney": False,
+                "setsCustomerVisible": False,
+                **extra,
+            },
+            indent=2,
+        ),
+        flush=True,
+    )
 
 
 def arm_json(method: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -80,7 +86,9 @@ def arm_json(method: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
             result = json.loads(decoded) if decoded else {}
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")[-1500:]
-        raise RunbookError(f"Azure ARM operation failed ({error.code}): {detail}") from error
+        raise RunbookError(
+            f"Azure ARM operation failed ({error.code}): {detail}"
+        ) from error
     except urllib.error.URLError as error:
         raise RunbookError(f"Azure ARM operation failed: {error.reason}") from error
     if not isinstance(result, dict):
@@ -124,6 +132,20 @@ def get_topic() -> dict[str, Any]:
     return {"name": resource.get("name"), **properties}
 
 
+def verify_capacity_headroom(topic: dict[str, Any], max_size_mib: int) -> int:
+    current_size = topic.get("sizeInBytes")
+    if type(current_size) is not int or current_size < 0:
+        raise RunbookError("Canonical audit topic size is missing or invalid")
+    headroom = max_size_mib * 1024 * 1024 - current_size
+    if headroom <= 0:
+        raise RunbookError(
+            "Canonical audit topic has no capacity headroom; increasing to its "
+            "existing maximum cannot repair publication. Reconcile durable consumer "
+            "receipts through an approved recovery; do not purge queued evidence."
+        )
+    return headroom
+
+
 def verify_topic(topic: dict[str, Any], expected_max_mib: int) -> dict[str, Any]:
     if topic.get("status") != "Active":
         raise RunbookError("Canonical audit topic is not Active")
@@ -132,11 +154,13 @@ def verify_topic(topic: dict[str, Any], expected_max_mib: int) -> dict[str, Any]
         raise RunbookError(
             f"Canonical audit topic max size is {actual_max} MiB, expected {expected_max_mib} MiB"
         )
+    headroom = verify_capacity_headroom(topic, actual_max)
     return {
         "name": topic.get("name"),
         "status": topic.get("status"),
-        "sizeInBytes": int(topic.get("sizeInBytes", 0)),
+        "sizeInBytes": topic["sizeInBytes"],
         "maxSizeInMegabytes": actual_max,
+        "headroomInBytes": headroom,
     }
 
 
@@ -159,7 +183,8 @@ def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
     if topic.get("status") != "Active":
         raise RunbookError("Canonical audit topic is not Active")
     original_max = int(topic.get("maxSizeInMegabytes", 0))
-    current_size = int(topic.get("sizeInBytes", 0))
+    verify_capacity_headroom(topic, TARGET_MAX_SIZE_MIB)
+    current_size = topic["sizeInBytes"]
     if original_max not in {1024, TARGET_MAX_SIZE_MIB}:
         raise RunbookError(f"Unexpected existing topic max size: {original_max} MiB")
     plan = {
@@ -175,7 +200,12 @@ def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
     if not apply:
         return {"mode": "DRY_RUN", "plan": plan}
     if original_max == TARGET_MAX_SIZE_MIB:
-        return {"mode": "EXECUTE", "changed": False, "topic": verify_topic(topic, TARGET_MAX_SIZE_MIB), "plan": plan}
+        return {
+            "mode": "EXECUTE",
+            "changed": False,
+            "topic": verify_topic(topic, TARGET_MAX_SIZE_MIB),
+            "plan": plan,
+        }
 
     updated = False
     try:
