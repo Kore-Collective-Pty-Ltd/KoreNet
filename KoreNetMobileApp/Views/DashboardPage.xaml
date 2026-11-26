@@ -8,26 +8,26 @@
              Title="Dashboard">
 
     <Grid RowDefinitions="Auto,*" Padding="10">
-
+        
+        <!-- Header -->
         <VerticalStackLayout Grid.Row="0" Spacing="10" Padding="10">
-            <Label Text="KoreNet" FontSize="24" FontAttributes="Bold" />
-
+            <Label Text="KoreNet Dashboard" FontSize="24" FontAttributes="Bold" />
+            
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <Frame Grid.Column="0" BackgroundColor="#0066CC" Padding="15">
                     <VerticalStackLayout>
-                        <Label Text="Ledger Balance" TextColor="White" FontSize="12" />
+                        <Label Text="Total Balance" TextColor="White" FontSize="12" />
                         <Label Text="{Binding TotalBalance, StringFormat='{0:N2}'}" TextColor="White" FontSize="20" FontAttributes="Bold" />
-                        <Label Text="KoreNet ledger" TextColor="#CFE3F7" FontSize="10" />
                     </VerticalStackLayout>
                 </Frame>
-
+                
                 <Frame Grid.Column="1" BackgroundColor="#00AA66" Padding="15">
                     <VerticalStackLayout>
                         <Label Text="Vaults" TextColor="White" FontSize="12" />
                         <Label Text="{Binding VaultCount}" TextColor="White" FontSize="20" FontAttributes="Bold" />
                     </VerticalStackLayout>
                 </Frame>
-
+                
                 <Frame Grid.Column="2" BackgroundColor="#FF6600" Padding="15">
                     <VerticalStackLayout>
                         <Label Text="Payments" TextColor="White" FontSize="12" />
@@ -36,56 +36,24 @@
                 </Frame>
             </Grid>
 
-            <!-- Operational overview: counts where available, unavailable where not -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Frame Padding="12" BorderColor="#FF6600">
-                    <VerticalStackLayout>
-                        <Label Text="Pending approvals" FontSize="12" TextColor="Gray" />
-                        <Label Text="{Binding PendingApprovalCount, StringFormat='{0}', FallbackValue='—', TargetNullValue='—'}"
-                               FontSize="18" FontAttributes="Bold" />
-                    </VerticalStackLayout>
-                </Frame>
-                <Frame Grid.Column="1" Padding="12" BorderColor="#B00020">
-                    <VerticalStackLayout>
-                        <Label Text="Recon exceptions" FontSize="12" TextColor="Gray" />
-                        <Label Text="{Binding ReconExceptionCount, StringFormat='{0}', FallbackValue='—', TargetNullValue='—'}"
-                               FontSize="18" FontAttributes="Bold" />
-                    </VerticalStackLayout>
-                </Frame>
-            </Grid>
-            <Label Text="{Binding OpsNote}" TextColor="#B00020" FontSize="11"
-                   IsVisible="{Binding OpsNote, Converter={StaticResource StringNotEmpty}}" />
-
-            <!-- Quick actions -->
-            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                <Button Text="Pay" Command="{Binding NavigateCommand}" CommandParameter="payments"
-                        BackgroundColor="#0066CC" TextColor="White" FontSize="13" />
-                <Button Grid.Column="1" Text="Approvals" Command="{Binding NavigateCommand}" CommandParameter="approvals"
-                        BackgroundColor="#FF6600" TextColor="White" FontSize="13" />
-                <Button Grid.Column="2" Text="Ledger" Command="{Binding NavigateCommand}" CommandParameter="ledger"
-                        BackgroundColor="#404040" TextColor="White" FontSize="13" />
-                <Button Grid.Column="3" Text="Recon" Command="{Binding NavigateCommand}" CommandParameter="reconciliation"
-                        BackgroundColor="#404040" TextColor="White" FontSize="13" />
-            </Grid>
-
             <Button Text="Refresh" Command="{Binding RefreshDashboardCommand}" BackgroundColor="#0066CC" TextColor="White" />
         </VerticalStackLayout>
 
+        <!-- Content -->
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Spacing="20" Padding="10">
-
+                
                 <Label Text="Recent Vaults" FontSize="18" FontAttributes="Bold" />
                 <CollectionView ItemsSource="{Binding RecentVaults}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="model:Vault">
                             <Frame Padding="10" Margin="5">
-                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                                    <VerticalStackLayout Grid.Column="0" Grid.Row="0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Grid.Column="0">
                                         <Label Text="{Binding Name}" FontAttributes="Bold" />
                                         <Label Text="{Binding Currency}" FontSize="12" />
                                     </VerticalStackLayout>
-                                    <Label Grid.Column="1" Grid.Row="0" Text="{Binding Balance, StringFormat='{0:N2}'}" FontAttributes="Bold" VerticalOptions="Center" />
-                                    <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding ProvenanceLabel}" FontSize="11" TextColor="#0066CC" />
+                                    <Label Grid.Column="1" Text="{Binding Balance, StringFormat='{0:N2}'}" FontAttributes="Bold" VerticalOptions="Center" />
                                 </Grid>
                             </Frame>
                         </DataTemplate>
@@ -101,9 +69,9 @@
                                     <VerticalStackLayout Grid.Column="0">
                                         <Label Text="{Binding Type}" FontAttributes="Bold" />
                                         <Label Text="{Binding ToAddress}" FontSize="12" />
-                                        <Label Text="{Binding StatusInfo.DisplayName}" FontSize="12" TextColor="#0066CC" />
+                                        <Label Text="{Binding Status}" FontSize="12" />
                                     </VerticalStackLayout>
-                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" FontAttributes="Bold" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{}{0:N2}'}" FontAttributes="Bold" VerticalOptions="Center" />
                                 </Grid>
                             </Frame>
                         </DataTemplate>

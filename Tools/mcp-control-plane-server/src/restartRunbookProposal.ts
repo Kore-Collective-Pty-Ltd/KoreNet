@@ -1,16 +1,5 @@
 export const BITCOIN_HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
 export const BITCOIN_HEALTH_RESTART_SERVICE_ID = 'korenet-akskoreneet-bitcoin-node';
-export const SVC_ROLLOUT_RESTART_RUNBOOK_ID = 'RB-SVC-ROLLOUT-RESTART-001';
-
-// Services with a registered governed restart path via RB-SVC-ROLLOUT-RESTART-001.
-// Allowlist lives in config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml; this map
-// only decides which serviceIds may produce a proposal.
-export const SVC_RESTART_ALLOWED_SERVICE_IDS: ReadonlySet<string> = new Set([
-  'fabric-data',
-  'mcp-fabric-proxy',
-  'koreid',
-  'hummingbird',
-]);
 
 type ProposalProvenance = {
   registered: false;
@@ -26,9 +15,7 @@ type ProposalProvenance = {
 export type RestartRunbookProposal = ProposalProvenance & (
   | {
       status: 'PROPOSED';
-      runbookId:
-        | typeof BITCOIN_HEALTH_RESTART_RUNBOOK_ID
-        | typeof SVC_ROLLOUT_RESTART_RUNBOOK_ID;
+      runbookId: typeof BITCOIN_HEALTH_RESTART_RUNBOOK_ID;
       parameters: { serviceId: string; reason: string };
       expectedOutcome: string;
       confirmationPhrase: string;
@@ -110,20 +97,6 @@ export function buildRestartRunbookProposal(
       ],
       stateChanged: false,
       note: 'KorePulse is not eligible for the Bitcoin restart runbook. Build and roll out an immutable KorePulse image through its dedicated governed runbooks.',
-      correlationId,
-    };
-  }
-
-  if (SVC_RESTART_ALLOWED_SERVICE_IDS.has(serviceId)) {
-    return {
-      ...metadata,
-      status: 'PROPOSED',
-      runbookId: SVC_ROLLOUT_RESTART_RUNBOOK_ID,
-      parameters: { serviceId, reason: normalizedReason },
-      expectedOutcome: `Governed rollout-restart of the allowlisted deployments backing ${serviceId}; readiness verified via kubectl rollout status`,
-      confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${SVC_ROLLOUT_RESTART_RUNBOOK_ID}`,
-      executionTool: 'runbooks_execute',
-      note: 'Allowlisted governed restart (RB-SVC-ROLLOUT-RESTART-001). This control-plane MCP server never restarts workloads directly.',
       correlationId,
     };
   }

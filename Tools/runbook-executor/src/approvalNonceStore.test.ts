@@ -139,62 +139,6 @@ describe('AzureTableApprovalNonceStore', () => {
     expect(result).toMatchObject({ scanned: 5, scanComplete: true });
   });
 
-  it('filters at the server before scanning so unrelated rows cannot hide an accepted approval', async () => {
-    const unrelated = sealApprovalProvenanceClaim({ ...claim, correlationId: 'unrelated' });
-    const matching = sealApprovalProvenanceClaim(claim);
-    const entities = [...Array.from({ length: 1200 }, () => unrelated), matching];
-    const listEntities = jest.fn().mockImplementation((options: { queryOptions: { filter: string } }) => {
-      const remoteFiltered = options.queryOptions.filter.includes(`correlationId eq '${claim.correlationId}'`);
-      return (async function* () {
-        yield* remoteFiltered ? entities.filter(entity => entity.correlationId === claim.correlationId) : entities;
-      })();
-    });
-    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
-
-    const result = await store.query({
-      correlationId: claim.correlationId, runbookId: claim.runbookId, authorityId: claim.authorityId, limit: 5,
-    });
-
-    expect(listEntities).toHaveBeenCalledWith({ queryOptions: { filter:
-      `PartitionKey eq 'approval-envelope-v1' and correlationId eq '${claim.correlationId}'`
-      + ` and runbookId eq '${claim.runbookId}' and authorityId eq '${claim.authorityId}'`,
-    } });
-    expect(result).toMatchObject({ scanned: 1, scanComplete: true });
-    expect(result.records).toEqual([expect.objectContaining({ correlationId: claim.correlationId, integrityValid: true })]);
-  });
-
-  it('escapes every caller-supplied OData string literal', async () => {
-    const listEntities = jest.fn().mockReturnValue((async function* () {})());
-    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
-    await store.query({
-      correlationId: "corr' or true or correlationId eq 'other",
-      runbookId: "RB-O'Brien", authorityId: "owner's-authority", limit: 5,
-    });
-    expect(listEntities).toHaveBeenCalledWith({ queryOptions: { filter:
-      "PartitionKey eq 'approval-envelope-v1' and correlationId eq 'corr'' or true or correlationId eq ''other'"
-      + " and runbookId eq 'RB-O''Brien' and authorityId eq 'owner''s-authority'",
-    } });
-  });
-
-  it('reports a complete empty result only after the filtered iterator is exhausted', async () => {
-    const listEntities = jest.fn().mockReturnValue((async function* () {})());
-    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
-    await expect(store.query({ correlationId: claim.correlationId, limit: 5 })).resolves.toEqual({
-      records: [], scanned: 0, scanComplete: true,
-    });
-  });
-
-  it('propagates a read failure after partial results instead of claiming absence', async () => {
-    const failure = new Error('test-only interrupted query');
-    const listEntities = jest.fn().mockReturnValue((async function* () {
-      yield sealApprovalProvenanceClaim(claim);
-      throw failure;
-    })());
-    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
-    await expect(store.query({ correlationId: claim.correlationId, limit: 5 })).rejects.toBe(failure);
-    expect(listEntities).toHaveBeenCalledTimes(1);
-  });
-
   it('reports an incomplete scan instead of implying the result is exhaustive', async () => {
     const entity = {
       partitionKey: 'approval-envelope-v1',

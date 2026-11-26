@@ -10,9 +10,7 @@ public class DesignTimeMLGAnomalyHuntDbContextFactory : IDesignTimeDbContextFact
     {
         var optionsBuilder = new DbContextOptionsBuilder<MLGAnomalyHuntDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("MLG_ANOMALY_HUNT_DB_CONNECTION")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseKoreDb(connectionString);
         return new MLGAnomalyHuntDbContext(optionsBuilder.Options);
     }

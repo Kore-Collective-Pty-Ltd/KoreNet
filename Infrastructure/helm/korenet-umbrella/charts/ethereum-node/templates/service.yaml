@@ -6,24 +6,12 @@ metadata:
 spec:
   type: {{ .Values.service.type }}
   ports:
-    - port: {{ .Values.service.httpRpc.port }}
-      targetPort: http
+    - port: {{ .Values.service.http.port }}
+      targetPort: {{ .Values.service.http.targetPort }}
       protocol: TCP
-      name: http-rpc
-    - port: {{ .Values.service.wsRpc.port }}
-      targetPort: ws
+      name: http
+    - port: {{ .Values.service.grpc.port }}
+      targetPort: {{ .Values.service.grpc.targetPort }}
       protocol: TCP
-      name: ws-rpc
-    - port: {{ .Values.service.engine.port }}
-      targetPort: authrpc
-      protocol: TCP
-      name: engine
-    - port: {{ .Values.service.p2p.port }}
-      targetPort: p2p
-      protocol: TCP
-      name: p2p
-    - port: {{ .Values.service.metrics.port }}
-      targetPort: metrics
-      protocol: TCP
-      name: metrics
+      name: grpc
   selector: {{ include "ethereum-node.selectorLabels" . | nindent 4 }}

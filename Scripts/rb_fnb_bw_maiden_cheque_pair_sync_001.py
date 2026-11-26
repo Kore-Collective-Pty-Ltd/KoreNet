@@ -10,13 +10,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001"
 VAULT_ID = "FNB-ZAR-VAULT-BW-MAIDEN-631431"
@@ -42,22 +36,31 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def connect_db(raw: str):
-    if "=" not in raw:
-        fail("SQL connection string is not in ADO/ODBC key=value form")
-    return _sql_connect(raw)
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
 
 
-# T-SQL has no regexp_replace; strip the separators banks commonly embed in
-# account numbers so digit-equivalent values still match.
-_DIGIT_STRIP = (
-    "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE("
-    "COALESCE({col}, ''), ' ', ''), '-', ''), '/', ''), '.', ''), '(', ''), ')', '')"
-)
-
-
-def _digits_only(col: str) -> str:
-    return _DIGIT_STRIP.format(col=col)
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def main() -> None:
@@ -88,20 +91,22 @@ def main() -> None:
     if parameters.get("routingNumber", "") != "" or parameters.get("iban", "") != "":
         fail("routingNumber and iban must remain empty until bank-issued values are supplied")
 
-    raw_connection = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     now = datetime.now(timezone.utc)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    with connect_db(raw_connection) as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute('SELECT TOP (0) * FROM dbo."BankAccountPairings" WITH (TABLOCKX, HOLDLOCK)')
-            cursor.execute('SELECT TOP (0) * FROM dbo.linked_bank_accounts WITH (TABLOCKX, HOLDLOCK)')
+            cursor.execute(
+                'LOCK TABLE public."BankAccountPairings", public.linked_bank_accounts '
+                'IN SHARE ROW EXCLUSIVE MODE'
+            )
 
             cursor.execute(
-                'SELECT "Currency", "IsLocked", "Balance" FROM dbo."Vaults" WITH (UPDLOCK, HOLDLOCK) WHERE "Id" = ?',
+                'SELECT "Currency", "IsLocked", "Balance" FROM public."Vaults" WHERE "Id" = %s FOR SHARE',
                 (VAULT_ID,),
             )
             vault = cursor.fetchone()
@@ -110,8 +115,8 @@ def main() -> None:
             balance_before = vault[2]
 
             cursor.execute(
-                'SELECT "Id", "VaultId" FROM dbo."BankAccountPairings" '
-                'WHERE ' + _digits_only('"AccountNumber"') + ' = ?',
+                'SELECT "Id", "VaultId" FROM public."BankAccountPairings" '
+                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s',
                 (ACCOUNT_NUMBER,),
             )
             existing = cursor.fetchall()
@@ -122,23 +127,22 @@ def main() -> None:
             placeholder_ids = [row[0] for row in existing if row[1] == PLACEHOLDER_VAULT_ID]
             if placeholder_ids:
                 cursor.execute(
-                    'SELECT "Currency", "IsLocked", "Balance" FROM dbo."Vaults" WITH (UPDLOCK, HOLDLOCK) WHERE "Id" = ?',
+                    'SELECT "Currency", "IsLocked", "Balance" FROM public."Vaults" WHERE "Id" = %s FOR SHARE',
                     (PLACEHOLDER_VAULT_ID,),
                 )
                 placeholder = cursor.fetchone()
                 if not placeholder or placeholder[0] != PLACEHOLDER_CURRENCY \
                         or placeholder[1] is not True or float(placeholder[2]) != 0.0:
                     fail("placeholder vault does not match the expected empty-placeholder shape")
-                in_marks = ", ".join("?" for _ in placeholder_ids)
                 cursor.execute(
-                    'UPDATE dbo."BankAccountPairings" SET "IsActive" = 0, "LastModified" = ? '
-                    f'WHERE "Id" IN ({in_marks})',
-                    (now.replace(tzinfo=None), *placeholder_ids),
+                    'UPDATE public."BankAccountPairings" SET "IsActive" = false, "LastModified" = %s '
+                    'WHERE "Id" = ANY(%s)',
+                    (now.replace(tzinfo=None), placeholder_ids),
                 )
 
             cursor.execute(
-                "SELECT vault_id FROM dbo.linked_bank_accounts "
-                "WHERE " + _digits_only("account_number") + " = ?",
+                "SELECT vault_id FROM public.linked_bank_accounts "
+                "WHERE regexp_replace(COALESCE(account_number, ''), '\\D', '', 'g') = %s",
                 (ACCOUNT_NUMBER,),
             )
             conflicting_links = {row[0] for row in cursor.fetchall()} - {VAULT_ID}
@@ -146,45 +150,33 @@ def main() -> None:
                 fail("account is already linked to a different vault")
 
             cursor.execute(
-                '''MERGE dbo."BankAccountPairings" WITH (HOLDLOCK) AS tgt
-                   USING (SELECT ? AS "Id", ? AS "VaultId", ? AS "BankName", ? AS "SwiftCode",
-                                 '' AS "RoutingNumber", '' AS "IBAN", ? AS "AccountNumber",
-                                 ? AS "AuthorizedSigners", ? AS "Jurisdiction",
-                                 CAST(1 AS bit) AS "IsActive", ? AS "CreatedAt", ? AS "LastModified") AS src
-                   ON tgt."Id" = src."Id"
-                   WHEN MATCHED THEN UPDATE SET "VaultId"=src."VaultId","BankName"=src."BankName","SwiftCode"=src."SwiftCode","AccountNumber"=src."AccountNumber","AuthorizedSigners"=src."AuthorizedSigners","Jurisdiction"=src."Jurisdiction","IsActive"=1,"LastModified"=src."LastModified","LedgerSyncEnabled"=1,"IsClientFacing"=1
-                   WHEN NOT MATCHED THEN INSERT
+                '''INSERT INTO public."BankAccountPairings"
                    ("Id","VaultId","BankName","SwiftCode","RoutingNumber","IBAN","AccountNumber","AuthorizedSigners","Jurisdiction","IsActive","CreatedAt","LastModified","IsGlobalCollateralAccount","IsNostroAccount","IsInfinityAccount","CollateralAccountType","NostroAccountReference","EscrowEnabled","LedgerSyncEnabled","STPEnabled","MoneyCreationEnabled","GoldCertificatesEnabled","IsClientFacing")
-                   VALUES (src."Id",src."VaultId",src."BankName",src."SwiftCode",src."RoutingNumber",src."IBAN",src."AccountNumber",src."AuthorizedSigners",src."Jurisdiction",src."IsActive",src."CreatedAt",src."LastModified",0,0,0,'CHEQUE_ACCOUNT','',0,1,0,0,0,1);''',
+                   VALUES (%s,%s,%s,%s,'','',%s,%s,%s,true,%s,%s,false,false,false,'CHEQUE_ACCOUNT','',false,true,false,false,false,true)
+                   ON CONFLICT ("Id") DO UPDATE SET "VaultId"=EXCLUDED."VaultId","BankName"=EXCLUDED."BankName","SwiftCode"=EXCLUDED."SwiftCode","AccountNumber"=EXCLUDED."AccountNumber","AuthorizedSigners"=EXCLUDED."AuthorizedSigners","Jurisdiction"=EXCLUDED."Jurisdiction","IsActive"=true,"LastModified"=EXCLUDED."LastModified","LedgerSyncEnabled"=true,"IsClientFacing"=true''',
                 (PAIRING_ID, VAULT_ID, BANK_NAME, SWIFT_CODE, ACCOUNT_NUMBER,
                  'bryan@korenet.cloud', JURISDICTION,
                  now.replace(tzinfo=None), now.replace(tzinfo=None)),
             )
             cursor.execute(
-                '''MERGE dbo.linked_bank_accounts WITH (HOLDLOCK) AS tgt
-                   USING (SELECT ? AS id, ? AS vault_id, ? AS kore_id, ? AS role,
-                                 ? AS account_name, ? AS bank_name, ? AS swift_code,
-                                 ? AS account_number, ? AS currency, ? AS jurisdiction,
-                                 ? AS linked_at, ? AS linked_by) AS src
-                   ON tgt.id = src.id
-                   WHEN MATCHED THEN UPDATE SET vault_id=src.vault_id,kore_id=src.kore_id,role=src.role,account_name=src.account_name,bank_name=src.bank_name,swift_code=src.swift_code,account_number=src.account_number,currency=src.currency,jurisdiction=src.jurisdiction,linked_at=src.linked_at,linked_by=src.linked_by
-                   WHEN NOT MATCHED THEN INSERT
+                '''INSERT INTO public.linked_bank_accounts
                    (id,vault_id,kore_id,role,account_name,bank_name,swift_code,account_number,currency,jurisdiction,available_balance,pending_balance,is_reconciled,linked_at,linked_by)
-                   VALUES (src.id,src.vault_id,src.kore_id,src.role,src.account_name,src.bank_name,src.swift_code,src.account_number,src.currency,src.jurisdiction,0,0,0,src.linked_at,src.linked_by);''',
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,false,%s,%s)
+                   ON CONFLICT (id) DO UPDATE SET vault_id=EXCLUDED.vault_id,kore_id=EXCLUDED.kore_id,role=EXCLUDED.role,account_name=EXCLUDED.account_name,bank_name=EXCLUDED.bank_name,swift_code=EXCLUDED.swift_code,account_number=EXCLUDED.account_number,currency=EXCLUDED.currency,jurisdiction=EXCLUDED.jurisdiction,linked_at=EXCLUDED.linked_at,linked_by=EXCLUDED.linked_by''',
                 (LINK_ID, VAULT_ID, KORE_ID, ROLE, ACCOUNT_HOLDER, BANK_NAME, SWIFT_CODE,
                  ACCOUNT_NUMBER, CURRENCY, JURISDICTION, now, 'bryan@korenet.cloud'),
             )
 
             cursor.execute(
                 'SELECT "Id","VaultId","SwiftCode",right("AccountNumber",4),"IsActive","LedgerSyncEnabled" '
-                'FROM dbo."BankAccountPairings" WHERE "Id"=?',
+                'FROM public."BankAccountPairings" WHERE "Id"=%s',
                 (PAIRING_ID,),
             )
             pairing = cursor.fetchone()
             cursor.execute(
                 'SELECT id,vault_id,kore_id,swift_code,right(account_number,4),currency,'
-                'CONVERT(NVARCHAR(MAX), available_balance),CONVERT(NVARCHAR(MAX), pending_balance),is_reconciled '
-                'FROM dbo.linked_bank_accounts WHERE id=?',
+                'available_balance::text,pending_balance::text,is_reconciled '
+                'FROM public.linked_bank_accounts WHERE id=%s',
                 (LINK_ID,),
             )
             link = cursor.fetchone()
@@ -194,13 +186,13 @@ def main() -> None:
             if link[6] != '0' or link[7] != '0' or link[8] is not False:
                 fail("link row must carry zero balances and remain unreconciled")
 
-            cursor.execute('SELECT "Balance" FROM dbo."Vaults" WHERE "Id" = ?', (VAULT_ID,))
+            cursor.execute('SELECT "Balance" FROM public."Vaults" WHERE "Id" = %s', (VAULT_ID,))
             if cursor.fetchone()[0] != balance_before:
                 fail("vault balance changed; aborting")
 
             cursor.execute(
-                'SELECT count(*) FROM dbo."BankAccountPairings" '
-                'WHERE "VaultId" = ? AND "IsActive" = 1',
+                'SELECT count(*) FROM public."BankAccountPairings" '
+                'WHERE "VaultId" = %s AND "IsActive" = true',
                 (PLACEHOLDER_VAULT_ID,),
             )
             if cursor.fetchone()[0] != 0:

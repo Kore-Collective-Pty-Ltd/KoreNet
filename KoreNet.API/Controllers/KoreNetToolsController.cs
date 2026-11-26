@@ -171,7 +171,7 @@ namespace KoreNet.API.Controllers
                            COUNT(*)     AS account_count,
                            MAX(last_activity_at) AS last_activity
                     FROM bank_accounts
-                    WHERE is_active = true
+                    WHERE is_active = 1
                           AND (@corridor IS NULL OR corridor = @corridor)
                     GROUP BY bank_name, corridor, currency
                     ORDER BY total_balance DESC
@@ -205,7 +205,7 @@ namespace KoreNet.API.Controllers
                            iban_masked, currency, balance, is_active, corridor, account_type,
                            last_activity_at
                     FROM bank_accounts
-                    WHERE is_active = true
+                    WHERE is_active = 1
                     ORDER BY bank_name, currency
                     """;
 
@@ -272,16 +272,17 @@ namespace KoreNet.API.Controllers
                 // Shape follows the overdraft system-of-record (migration v006), not the
                 // legacy overdraft_amount/corridor/overdue_days columns, which never existed.
                 var sql = """
-                    SELECT id, facility_ref, account_id, client_name, bank_name, currency,
+                    SELECT TOP 200 id, facility_ref, account_id, client_name, bank_name, currency,
                            limit_amount, drawn_amount,
                            (limit_amount - drawn_amount) AS available_amount,
                            interest_rate, risk_rating, status, expiry_date,
-                           GREATEST(0, (CURRENT_DATE - expiry_date))::int AS overdue_days,
+                           CASE WHEN expiry_date < CAST(SYSUTCDATETIME() AS date)
+                                THEN DATEDIFF(day, expiry_date, CAST(SYSUTCDATETIME() AS date))
+                                ELSE 0 END AS overdue_days,
                            created_at
                     FROM overdraft_facilities
                     WHERE lower(status) IN ('active','overdue')
                     ORDER BY drawn_amount DESC, limit_amount DESC
-                    LIMIT 200
                     """;
 
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
@@ -308,9 +309,9 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = BuildConnection();
 
-                var userCountSql   = "SELECT COUNT(*) FROM admin_users WHERE is_active = true";
-                var pendingSql     = "SELECT COUNT(*) FROM admin_tasks WHERE status = 'pending'";
-                var configSql      = "SELECT key, value, updated_at FROM system_config ORDER BY updated_at DESC LIMIT 20";
+                var userCountSql   = "SELECT COUNT_BIG(*) FROM admin_users WHERE is_active = 1";
+                var pendingSql     = "SELECT COUNT_BIG(*) FROM admin_tasks WHERE status = 'pending'";
+                var configSql      = "SELECT TOP 20 [key], [value], updated_at FROM system_config ORDER BY updated_at DESC";
 
                 var userCount  = await conn.ExecuteScalarAsync<long>(userCountSql);
                 var pendingCnt = await conn.ExecuteScalarAsync<long>(pendingSql);
@@ -345,12 +346,11 @@ namespace KoreNet.API.Controllers
             {
                 await using var conn = BuildConnection();
                 var sql = """
-                    SELECT instrument_code, issuer, currency, face_value, maturity_date,
+                    SELECT TOP 200 instrument_code, issuer, currency, face_value, maturity_date,
                            coupon_rate, status, balance, last_revalued_at
                     FROM ncd_instruments
                     WHERE status != 'matured'
                     ORDER BY maturity_date ASC
-                    LIMIT 200
                     """;
 
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);

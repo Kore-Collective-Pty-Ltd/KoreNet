@@ -124,7 +124,7 @@ implementation:
   seedScript: KoreNet.Blockchain/scripts/seed-univ3-usdt-pool.js
   evidenceDir: KoreNet.Blockchain/evidence/ethereum-estate
   priorEvidence:
-    - evidence/ethereum-estate/m1-holder-distribution-20261020.json
+    - path: evidence/ethereum-estate/m1-holder-distribution-20261020.json
       sha256: 1ba8635a4de07ad0a6acb44e2e4798bb1dced168479d3c307bff0c35dafed0d9
 
 errorRouting:

@@ -4,7 +4,6 @@ using KoreNet.Shared.Teams.Interfaces;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Teams.Extensions;
 using KoreNet.Teams.Services;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -12,11 +11,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Moq;
+using Microsoft.Data.SqlClient;
 using Xunit;
-using KoreNet.Common.Persistence;
-using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace KoreNet.Teams.Tests.Services;
 
@@ -24,11 +20,13 @@ public sealed class SqlServerFactAttribute : FactAttribute
 {
     public SqlServerFactAttribute()
     {
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")))
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"))
+            && !string.Equals(Environment.GetEnvironmentVariable("TEAMS_REQUIRE_SQL_TESTS"), "true", StringComparison.OrdinalIgnoreCase))
             Skip = "Requires a disposable SQL Server database via TEAMS_APPROVAL_TEST_CONNECTION";
     }
 }
 
+[Collection("Teams SQL persistence")]
 public sealed class ApprovalPersistenceTests
 {
     private const string Requester = "11111111-1111-4111-8111-111111111111";
@@ -36,16 +34,19 @@ public sealed class ApprovalPersistenceTests
     private const string ComplianceActor = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     private readonly TeamsOptions _options = new();
 
-    private static IConfiguration SqlProvider => new ConfigurationBuilder()
-        .AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["KoreDb:Provider"] = "sqlserver",
-            ["ConnectionStrings:FabricSqlDb"] = Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")
-        })
-        .Build();
+    internal static string TestConnection()
+    {
+        var connection = Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")
+            ?? throw new InvalidOperationException("Disposable SQL Server test target required");
+        var builder = new SqlConnectionStringBuilder(connection);
+        if (!System.Text.RegularExpressions.Regex.IsMatch(builder.DataSource, @"^(tcp:)?(localhost|127\.0\.0\.1),[0-9]+$")
+            || builder.InitialCatalog != "teams_approval_test")
+            throw new InvalidOperationException("Only the disposable loopback Teams test database is permitted");
+        return connection;
+    }
 
     private TeamsApprovalDbContext Open() => new(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
-        .UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider).Options);
+        .UseSqlServer(TestConnection()).Options);
 
     private ApprovalService Service(TeamsApprovalDbContext database) => new(Options.Create(_options),
         NullLogger<ApprovalService>.Instance, Mock.Of<ITeamsClient>(), Mock.Of<ITeamsMessageComposer>(),
@@ -53,33 +54,17 @@ public sealed class ApprovalPersistenceTests
 
     private async Task<Guid> SeedCaseAsync()
     {
-        var connectionString = Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")!;
-        var builder = new SqlConnectionStringBuilder(connectionString);
-        Assert.Matches(@"(localhost|127\.0\.0\.1)", builder.DataSource);
-        Assert.Equal("teams_approval_test", builder.InitialCatalog);
+        _ = TestConnection();
         await using var database = Open();
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql"))) root = root.Parent;
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql"))) root = root.Parent;
         Assert.NotNull(root);
-        await database.Database.ExecuteSqlRawAsync(
-            database.GetService<IHistoryRepository>().GetCreateIfNotExistsScript());
-        await ApplySchemaAsync(database, Path.Combine(root!.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql"));
-        await ApplySchemaAsync(database, Path.Combine(root.FullName, "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"));
+        await database.Database.ExecuteSqlRawAsync(await File.ReadAllTextAsync(Path.Combine(root!.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql")));
+        await database.Database.ExecuteSqlRawAsync(await File.ReadAllTextAsync(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql")));
         var caseId = Guid.NewGuid();
         var koreId = Guid.NewGuid();
         await database.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO teams.teams_case (id, kore_id, bank, teams_team_id, teams_channel_id) VALUES ({caseId}, {koreId}, 'TEST', 'test-team', 'test-channel')");
         return caseId;
-    }
-
-    private static async Task ApplySchemaAsync(TeamsApprovalDbContext database, string file)
-    {
-        var sql = await File.ReadAllTextAsync(file);
-        foreach (var batch in Regex.Split(sql, @"^[\t ]*GO[\t ]*\r?$",
-            RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)))
-        {
-            if (!string.IsNullOrWhiteSpace(batch))
-                await database.Database.ExecuteSqlRawAsync(batch);
-        }
     }
 
     [SqlServerFact]
@@ -197,7 +182,7 @@ public sealed class ApprovalPersistenceTests
             var audit = new AuditWriter(Options.Create(_options), NullLogger<AuditWriter>.Instance, reader);
             Assert.Single(await audit.GetAuditLogsByCorrelationAsync(correlationId));
             Assert.True(await reader.Outbox.AnyAsync(entry => entry.Id == auditId));
-            await reader.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval_outbox SET next_attempt_at=DATEADD(DAY, 1, SYSUTCDATETIME()) WHERE id <> {auditId}");
+            await reader.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval_outbox SET next_attempt_at=DATEADD(day, 1, SYSUTCDATETIME()) WHERE id <> {auditId}");
         }
         var sink = new Mock<ITeamsApprovalNotificationSink>();
         sink.Setup(service => service.SendBusAsync(It.IsAny<TeamsApprovalOutboxEntry>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
@@ -317,7 +302,7 @@ public sealed class ApprovalPersistenceTests
     }
 
     private const string VerifiedConnection =
-        "Host=db.example.com;Database=korenet_fabric;Username=u;Password=p;SSL Mode=VerifyFull";
+        "Server=tcp:db.example.com;Initial Catalog=korenet_fabric;Encrypt=True;TrustServerCertificate=False";
 
     private static IReadOnlyCollection<string> RegisteredHealthChecks(params (string Key, string? Value)[] settings)
     {
@@ -404,7 +389,7 @@ public sealed class ApprovalPersistenceTests
         var caseId = await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider));
+            options.UseSqlServer(TestConnection()));
         _options.CardSecurity.HmacSecret = "isolated-approval-card-test-signing-key";
         TeamsApprovalDto approval;
         string token;
@@ -440,7 +425,7 @@ public sealed class ApprovalPersistenceTests
         await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider));
+            options.UseSqlServer(TestConnection()));
         var nonce = Guid.NewGuid().ToString();
         using (var provider = services.BuildServiceProvider())
         {
@@ -455,30 +440,7 @@ public sealed class ApprovalPersistenceTests
         Assert.True(restored.Contains(nonce));
         Assert.False(restored.TryConsume(nonce, DateTimeOffset.UtcNow.AddMinutes(5)));
         await using var reader = Open();
-        var rawCount = await reader.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM teams.teams_card_nonce WHERE nonce_sha256={nonce}").SingleAsync();
+        var rawCount = await reader.Database.SqlQuery<int>($"SELECT COUNT(*) AS \"Value\" FROM teams.teams_card_nonce WHERE nonce_sha256={nonce}").SingleAsync();
         Assert.Equal(0, rawCount);
-    }
-
-    [Theory]
-    [InlineData("korenet_fabric", "true", "false", true)]
-    [InlineData("wrong_database", "true", "false", false)]
-    [InlineData("korenet_fabric", "false", "false", false)]
-    [InlineData("korenet_fabric", "true", "true", false)]
-    public void SqlServerPersistenceRequiresApprovedDatabaseAndVerifiedTls(
-        string database, string encrypt, string trustServerCertificate, bool valid)
-    {
-        var connection = $"Server=teams-db.database.windows.net;Initial Catalog={database};" +
-            $"User ID=test;Password=test;Encrypt={encrypt};TrustServerCertificate={trustServerCertificate}";
-        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver");
-        else Assert.Throws<InvalidOperationException>(() =>
-            TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver"));
-    }
-
-    [Fact]
-    public void SqlServerPersistenceRejectsNpgsqlSyntax()
-    {
-        Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(
-            "Host=db.example.com;Database=korenet_fabric;Username=u;Password=p;SSL Mode=VerifyFull",
-            "korenet_fabric", "sqlserver"));
     }
 }

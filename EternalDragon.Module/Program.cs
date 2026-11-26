@@ -1,11 +1,9 @@
 using Azure.Messaging.ServiceBus;
 using Common.Fabric;
 using Common.Fabric.Security;
-using EternalDragon.Module.Data;
 using EternalDragon.Module.Services;
-using Microsoft.EntityFrameworkCore;
+using Fabric.Data;
 using Common.Fabric.Messaging;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,17 +15,10 @@ builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementM
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// Database
-builder.Services.AddDbContext<EternalDragonDbContext>(options =>
-{
-    var connectionString =
-        builder.Configuration.GetConnectionString("EternalDragonDb")
-        ?? Environment.GetEnvironmentVariable("ETERNAL_DRAGON_DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[ETERNAL DRAGON] EternalDragonDb connection string is required. " +
-            "Set ConnectionStrings:EternalDragonDb or ETERNAL_DRAGON_DB_CONNECTION_STRING.");
-    options.UseKoreDb(connectionString, builder.Configuration);
-});
+// Persistence — all data access via the Fabric data layer (SQL Server).
+// Connection resolves via ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING.
+builder.Services.AddFabricData(builder.Configuration);
 
 // Azure Service Bus
 var sbConnection = builder.Configuration["ServiceBus:ConnectionString"]
@@ -47,7 +38,7 @@ builder.Services.AddScoped<IChronicleService, ChronicleService>();
 builder.Services.AddScoped<IDoctrineService, DoctrineService>();
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<EternalDragonDbContext>("eternal-dragon-db");
+    .AddDbContextCheck<Fabric.Data.Data.FabricDbContext>("eternal-dragon-db");
 
 var app = builder.Build();
 

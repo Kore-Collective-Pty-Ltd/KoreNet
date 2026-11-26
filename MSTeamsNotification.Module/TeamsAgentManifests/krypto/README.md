@@ -1,6 +1,6 @@
 ﻿# Krypto  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `dc26128c-8652-449b-8ae0-c8a96da59f10`
 **Folder**: `krypto`
 **Generated from**: `infra/agent-registry/agents.yaml`

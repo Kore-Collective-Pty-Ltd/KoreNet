@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import re
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -179,6 +183,44 @@ def _api_root() -> str:
     return base
 
 
+def _service_jwt() -> str | None:
+    """Mint a short-lived service token for upstream KoreNet.API reads.
+
+    KoreNet.API validates HS256 tokens with iss=korenet.cloud and
+    aud=korenet-sovereign / api.korenet.cloud, signed with the shared
+    KORENET_JWT_SECRET. Browser sessions carry no Bearer token, so without
+    this every upstream fetch returns 401 and pages render empty.
+    """
+    secret = (
+        os.getenv("KORENET_JWT_SECRET")
+        or os.getenv("KORENET_SIGNING_KEY")
+        or os.getenv("JWT_SECRET")
+        or ""
+    ).strip()
+    if not secret:
+        return None
+    now = int(time.time())
+    header = base64.urlsafe_b64encode(
+        json.dumps({"alg": "HS256", "typ": "JWT"}).encode()
+    ).rstrip(b"=")
+    payload = base64.urlsafe_b64encode(
+        json.dumps(
+            {
+                "iss": "korenet.cloud",
+                "aud": "korenet-sovereign",
+                "sub": "superadmin-dashboard",
+                "iat": now,
+                "exp": now + 300,
+                "role": "service",
+            }
+        ).encode()
+    ).rstrip(b"=")
+    signature = base64.urlsafe_b64encode(
+        hmac.new(secret.encode(), header + b"." + payload, hashlib.sha256).digest()
+    ).rstrip(b"=")
+    return (header + b"." + payload + b"." + signature).decode()
+
+
 def _headers(correlation_id: str) -> dict[str, str]:
     headers = {
         "Accept": "application/json",
@@ -188,6 +230,10 @@ def _headers(correlation_id: str) -> dict[str, str]:
     incoming = request.headers.get("Authorization", "").strip()
     if incoming.startswith("Bearer "):
         headers["Authorization"] = incoming
+    else:
+        service_token = _service_jwt()
+        if service_token:
+            headers["Authorization"] = f"Bearer {service_token}"
     service_key = os.getenv("KORENET_SERVICE_SECRET", "").strip()
     if service_key:
         headers["X-KoreNet-Service-Key"] = service_key

@@ -37,12 +37,6 @@ spec:
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
         env:
-          - name: LICK__HmacKey
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: UNIVERSAL_LICK_HMAC_KEY
-                optional: true
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -88,16 +82,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: ConnectionStrings__FabricDb
-          - name: ConnectionStrings__KoreNetDb
+          - name: ConnectionStrings__PostgresConnection
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: sql-connection-string
-          - name: KORENET_SQL_CONNECTION_STRING
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: sql-connection-string
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

@@ -18,7 +18,7 @@ public sealed record HealthcareClaim
     public string CorrelationId { get; init; } = string.Empty;
     public DateTimeOffset SubmittedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? ProcessedAt { get; init; }
-    public string SqlRef { get; init; } = string.Empty;
+    public string PostgresRef { get; init; } = string.Empty;
 }
 
 /// <summary>Sovereign healthcare provider registration.</summary>

@@ -1,4 +1,4 @@
-"""Apply the bank-rail Agent.Node migration to KoreNetProd (Azure SQL).
+"""Apply the bank-rail Agent.Node migration to korenet_fabric.
 
 Structural and idempotent. Creates no rows, moves no data, touches no existing
 table. Prints a before/after object inventory so the change is evidenced rather
@@ -13,18 +13,18 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _sql_env import connect, try_sql_connection_string  # noqa: E402
+import psycopg2
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = (
     REPO_ROOT / "Fabric.Data" / "Migrations" / "20260914000001_AddBankRailAgentNode.sql"
 )
-DATABASE = "KoreNetProd"
+DATABASE = "korenet_fabric"
 
 OBJECTS = (
     "railsync.bank_agent_node",
@@ -37,9 +37,6 @@ OBJECTS = (
 
 
 def connection_string() -> str:
-    env = try_sql_connection_string()
-    if env:
-        return env
     raw = subprocess.run(
         [
             "kubectl",
@@ -49,50 +46,34 @@ def connection_string() -> str:
             "korenet-copilot",
             "get",
             "secret",
-            "korenet-sql-connection",
+            "mcp-postgres-db",
             "-o",
-            "jsonpath={.data.KORENET_SQL_CONNECTION_STRING}",
+            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
         ],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
-    return base64.b64decode(raw).decode()
+    conn = base64.b64decode(raw).decode()
+    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", conn, count=1)
 
 
 def inventory(cur) -> dict:
     out = {}
     for obj in OBJECTS:
-        cur.execute("SELECT CASE WHEN OBJECT_ID(?, 'U') IS NULL THEN 0 ELSE 1 END", (obj,))
+        cur.execute("SELECT to_regclass(%s) IS NOT NULL", (obj,))
         out[obj] = bool(cur.fetchone()[0])
     cur.execute(
-        "SELECT ix.name FROM sys.indexes ix "
-        "JOIN sys.tables t ON ix.object_id = t.object_id "
-        "JOIN sys.schemas s ON t.schema_id = s.schema_id "
-        "WHERE s.name='railsync' AND ix.name='bank_ledger_sync_single_posting_uq'"
+        "SELECT indexname FROM pg_indexes WHERE schemaname='railsync' "
+        "AND indexname='bank_ledger_sync_single_posting_uq'"
     )
     out["index:bank_ledger_sync_single_posting_uq"] = cur.fetchone() is not None
     cur.execute(
-        "SELECT tr.name FROM sys.triggers tr "
-        "JOIN sys.tables t ON tr.parent_id = t.object_id "
-        "JOIN sys.schemas s ON t.schema_id = s.schema_id "
-        "WHERE s.name='railsync' AND tr.name IN "
-        "('bank_shadow_ledger_no_delete','bank_shadow_ledger_immutable_observation','bank_vault_binding_perm_guard')"
+        "SELECT tgname FROM pg_trigger WHERE tgname IN "
+        "('bank_shadow_ledger_no_delete','bank_shadow_ledger_immutable_observation')"
     )
     out["triggers"] = sorted(r[0] for r in cur.fetchall())
     return out
-
-
-def _batches(sql: str):
-    for chunk in re_split_go(sql):
-        if chunk.strip():
-            yield chunk
-
-
-def re_split_go(sql: str):
-    import re
-
-    return re.split(r"(?im)^\s*GO\s*$", sql)
 
 
 def main() -> int:
@@ -105,7 +86,7 @@ def main() -> int:
 
     conn_string = connection_string()
 
-    with connect(conn_string, database=DATABASE) as conn, conn.cursor() as cur:
+    with psycopg2.connect(conn_string) as conn, conn.cursor() as cur:
         before = inventory(cur)
     print("BEFORE:", json.dumps(before, indent=2))
 
@@ -113,11 +94,11 @@ def main() -> int:
         return 0
 
     sql = MIGRATION.read_text(encoding="utf-8")
-    with connect(conn_string, database=DATABASE, autocommit=True) as conn:
-        for batch in _batches(sql):
-            conn.cursor().execute(batch).close()
+    with psycopg2.connect(conn_string) as conn, conn.cursor() as cur:
+        cur.execute(sql)
+        conn.commit()
 
-    with connect(conn_string, database=DATABASE) as conn, conn.cursor() as cur:
+    with psycopg2.connect(conn_string) as conn, conn.cursor() as cur:
         after = inventory(cur)
     print("AFTER:", json.dumps(after, indent=2))
 

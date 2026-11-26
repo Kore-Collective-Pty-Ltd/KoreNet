@@ -1,5 +1,5 @@
 {
- "version": "2.0.0",
+ "version": "2.0.1",
  "sequenceId": "RB-GENESIS-MASTER-SEQUENCE-001",
  "chainId": 7777,
  "genesisBlockHash": "0xaef706e7d48c4f1ac8909abb35fbdcb3545a19384a3947819e194cea9aa4d07b",
@@ -113,8 +113,14 @@
    "supply": {
     "status": "VERIFIED_ON_CHAIN",
     "expectedBaseUnits": "0",
+    "baselineBlockNumber": 5,
     "expectedTokens": 0,
-    "note": "M2 token supply is issued/retired through MonetaryLayerV2.mintM2/burnM2 under OPERATOR_ROLE; genesis state is zero supply."
+    "note": "M2 token supply is issued/retired through MonetaryLayerV2.mintM2/burnM2 under OPERATOR_ROLE; genesis state is zero supply.",
+    "currentSupplyObservation": {
+      "expectedBaseUnits": "50750000000000",
+      "expectedTokens": 50750000,
+      "note": "M2 KSOVv2 observed totalSupply 50,750,000 (chain 7777): mints \u2014 500,000 to 0xa513e6e4 (block 29), 50,250,000 to 0xf20c7a7e (block 30), 50,250,000 to treasury 0xfe0Df97e (block 92); 50,250,000 burned from 0xa5ab4c65 (block 96). Verified via Transfer event enumeration 2026-10-25."
+    }
    }
   },
   {

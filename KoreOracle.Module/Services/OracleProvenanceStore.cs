@@ -21,17 +21,14 @@ public sealed class SqlOracleProvenanceStore(IConfiguration configuration) : IOr
         if (string.IsNullOrWhiteSpace(dataId)) throw new ArgumentException("dataId is required", nameof(dataId));
         var connectionString = configuration.GetConnectionString("GenesisDb")
             ?? configuration.GetConnectionString("FabricSqlDb")
-            ?? configuration.GetConnectionString("FabricSqlDb")
             ?? configuration["KORENET_SQL_CONNECTION_STRING"]
-            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
-            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
-            ?? configuration["KORENET_SQL_CONNECTION_STRING"];
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"];
         if (string.IsNullOrWhiteSpace(connectionString)) throw new OracleProviderException("Genesis provenance database is not configured");
 
         await using var connection = KoreDb.CreateResolved(connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = KoreDb.Sql("SELECT epoch_id, state, anchored_at_utc, anchor_json FROM genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100", null, null);
+        command.CommandText = KoreDb.Sql("SELECT epoch_id, state, anchored_at_utc, anchor_json FROM ledger.genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100", null, null);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {

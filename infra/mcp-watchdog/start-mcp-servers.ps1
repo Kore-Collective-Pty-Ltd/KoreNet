@@ -7,14 +7,31 @@
     start script in sync with the watchdog config automatically.
     PID file is written to logs/mcp-servers.pids for the watchdog.
 .PARAMETER KillExisting
-    Kill any process already occupying the server ports before starting.
+    Restart only listeners previously started and recorded by this script.
 .EXAMPLE
-    .\start-mcp-servers.ps1 -KillExisting
+    .\start-mcp-servers.ps1
 #>
 param(
     [switch]$KillExisting
 )
 
+$startupMutex = New-Object System.Threading.Mutex($false, 'Global\KoreNetMcpStartup')
+try {
+    $startupLockAcquired = $startupMutex.WaitOne(0)
+}
+catch [System.Threading.AbandonedMutexException] {
+    $startupMutex.ReleaseMutex()
+    $startupMutex.Dispose()
+    Write-Error 'A previous MCP startup abandoned its lock; review it before retrying.'
+    exit 1
+}
+if (-not $startupLockAcquired) {
+    $startupMutex.Dispose()
+    Write-Error 'Another MCP startup is in progress; no startup was performed.'
+    exit 1
+}
+
+try {
 $ErrorActionPreference = 'Stop'
 $NodeExe = 'C:\Program Files\nodejs\node.exe'
 $ScriptDir = $PSScriptRoot
@@ -22,6 +39,8 @@ $ServersDir = Join-Path $ScriptDir 'servers'
 $LogDir = Join-Path $ScriptDir 'logs'
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir '..\..')).Path
 $DotEnvPath = Join-Path $RepoRoot '.env'
+. (Join-Path $ScriptDir 'mcp-health.ps1')
+. (Join-Path $ScriptDir 'mcp-process.ps1')
 
 if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force | Out-Null }
 
@@ -155,212 +174,6 @@ function Set-ProcessEnv-IfUnsetLike {
 
     return $false
 }
-
-function Resolve-AzExecutable {
-    $azCmd = Get-Command az -ErrorAction SilentlyContinue
-    if ($azCmd) { return $azCmd.Source }
-
-    $candidates = @(
-        'C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd',
-        'C:\Program Files (x86)\Microsoft SDKs\Azure\CLI2\wbin\az.cmd'
-    )
-
-    foreach ($candidate in $candidates) {
-        if (Test-Path $candidate) { return $candidate }
-    }
-
-    return $null
-}
-
-function Invoke-AzQuiet {
-    param(
-        [string]$AzPath,
-        [string[]]$Arguments
-    )
-
-    if ([string]::IsNullOrWhiteSpace($AzPath)) {
-        return @{ ExitCode = 1; StdOut = ''; StdErr = 'az path missing' }
-    }
-
-    $quotedArgs = @()
-    foreach ($arg in $Arguments) {
-        if ($null -eq $arg) { continue }
-        if ($arg -match '[\s"]') {
-            $escaped = $arg -replace '"', '\\"'
-            $quotedArgs += '"' + $escaped + '"'
-        } else {
-            $quotedArgs += $arg
-        }
-    }
-
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $AzPath
-    $psi.Arguments = ($quotedArgs -join ' ')
-    $psi.UseShellExecute = $false
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
-    $psi.CreateNoWindow = $true
-
-    $proc = New-Object System.Diagnostics.Process
-    $proc.StartInfo = $psi
-    $null = $proc.Start()
-    $stdout = $proc.StandardOutput.ReadToEnd()
-    $stderr = $proc.StandardError.ReadToEnd()
-    $proc.WaitForExit()
-
-    return @{
-        ExitCode = $proc.ExitCode
-        StdOut = ($stdout | Out-String).Trim()
-        StdErr = ($stderr | Out-String).Trim()
-    }
-}
-
-function Get-KeyVaultSecretValue {
-    param(
-        [string]$VaultName,
-        [string]$SecretName
-    )
-
-    $az = Resolve-AzExecutable
-    if (-not $az) { return $null }
-
-    $result = Invoke-AzQuiet -AzPath $az -Arguments @(
-        'keyvault', 'secret', 'show',
-        '--vault-name', $VaultName,
-        '--name', $SecretName,
-        '--query', 'value',
-        '-o', 'tsv',
-        '--only-show-errors'
-    )
-    if ($result.ExitCode -ne 0) { return $null }
-
-    $resolved = ($result.StdOut | Out-String).Trim()
-    if ([string]::IsNullOrWhiteSpace($resolved) -or $resolved -eq 'null') {
-        return $null
-    }
-
-    return $resolved
-}
-
-function Resolve-FirstSecretValue {
-    param(
-        [string]$VaultName,
-        [string[]]$SecretCandidates
-    )
-
-    foreach ($secretName in $SecretCandidates) {
-        $value = Get-KeyVaultSecretValue -VaultName $VaultName -SecretName $secretName
-        if (-not (Is-UnsetLike $value)) {
-            Write-Log 'INFO' "Resolved key vault secret: $secretName"
-            return $value
-        }
-    }
-
-    return $null
-}
-
-function Bootstrap-FoundryFromKoreConfigSa {
-    $vaultName = [Environment]::GetEnvironmentVariable('KORENET_KEYVAULT_NAME', 'Process')
-    if ([string]::IsNullOrWhiteSpace($vaultName)) { $vaultName = 'koreconfigsa' }
-
-    $az = Resolve-AzExecutable
-    if (-not $az) {
-        Write-Log 'WARN' 'Azure CLI not found; skipping koreconfigsa Foundry bootstrap'
-        return
-    }
-
-    $accountResult = Invoke-AzQuiet -AzPath $az -Arguments @('account', 'show', '--query', 'id', '-o', 'tsv', '--only-show-errors')
-    $accountCheck = $accountResult.StdOut
-    if ($accountResult.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace(($accountCheck | Out-String).Trim())) {
-        Write-Log 'WARN' 'Azure CLI is not authenticated; skipping koreconfigsa Foundry bootstrap'
-        return
-    }
-
-    $foundryEndpoint = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'AZURE-AI-FOUNDRY-ENDPOINT',
-        'AZURE_AI_FOUNDRY_ENDPOINT',
-        'AZURE-OPENAI-ENDPOINT',
-        'AZURE_OPENAI_ENDPOINT',
-        'Azure-OpenAI-Endpoint'
-    )
-
-    $foundryApiKey = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'AZURE-AI-FOUNDRY-API-KEY',
-        'AZURE_AI_FOUNDRY_API_KEY',
-        'AZURE-OPENAI-API-KEY',
-        'AZURE_OPENAI_API_KEY',
-        'Azure-OpenAI-ApiKey',
-        'api-key'
-    )
-
-    $openAiEndpoint = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'AZURE-OPENAI-ENDPOINT',
-        'AZURE_OPENAI_ENDPOINT',
-        'Azure-OpenAI-Endpoint',
-        'AZURE-AI-FOUNDRY-ENDPOINT',
-        'AZURE_AI_FOUNDRY_ENDPOINT'
-    )
-
-    $openAiApiKey = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'AZURE-OPENAI-API-KEY',
-        'AZURE_OPENAI_API_KEY',
-        'Azure-OpenAI-ApiKey',
-        'AZURE-AI-FOUNDRY-API-KEY',
-        'AZURE_AI_FOUNDRY_API_KEY',
-        'api-key'
-    )
-
-    $openAiApiVersion = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'AZURE-OPENAI-API-VERSION',
-        'AZURE_OPENAI_API_VERSION',
-        'Azure-OpenAI-ApiVersion'
-    )
-
-    $openAiDefaultDeployment = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'OPENAI-DEFAULT-DEPLOYMENT',
-        'OPENAI_DEFAULT_DEPLOYMENT',
-        'AZURE-OPENAI-DEPLOYMENT',
-        'AZURE_OPENAI_DEPLOYMENT'
-    )
-
-    $foundryEndpointMode = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'FOUNDRY-ENDPOINT-MODE',
-        'FOUNDRY_ENDPOINT_MODE',
-        'AZURE-AI-FOUNDRY-MODE',
-        'AZURE_AI_FOUNDRY_MODE'
-    )
-
-    $projectApiVersion = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @(
-        'AZURE-AI-PROJECT-API-VERSION',
-        'AZURE_AI_PROJECT_API_VERSION'
-    )
-
-    Set-ProcessEnv-IfUnsetLike -Name 'AZURE_AI_FOUNDRY_ENDPOINT' -Value $foundryEndpoint -Source "keyvault:$vaultName" | Out-Null
-    Set-ProcessEnv-IfUnsetLike -Name 'AZURE_AI_FOUNDRY_API_KEY' -Value $foundryApiKey -Source "keyvault:$vaultName" | Out-Null
-    Set-ProcessEnv-IfUnsetLike -Name 'AZURE_OPENAI_ENDPOINT' -Value $openAiEndpoint -Source "keyvault:$vaultName" | Out-Null
-    Set-ProcessEnv-IfUnsetLike -Name 'AZURE_OPENAI_API_KEY' -Value $openAiApiKey -Source "keyvault:$vaultName" | Out-Null
-
-    if (-not (Is-UnsetLike $openAiApiVersion)) {
-        [Environment]::SetEnvironmentVariable('AZURE_OPENAI_API_VERSION', $openAiApiVersion, 'Process')
-        Write-Log 'INFO' "Set AZURE_OPENAI_API_VERSION from keyvault:$vaultName (override)"
-    }
-
-    if (-not (Is-UnsetLike $openAiDefaultDeployment)) {
-        [Environment]::SetEnvironmentVariable('OPENAI_DEFAULT_DEPLOYMENT', $openAiDefaultDeployment, 'Process')
-        Write-Log 'INFO' "Set OPENAI_DEFAULT_DEPLOYMENT from keyvault:$vaultName (override)"
-    }
-
-    if (-not (Is-UnsetLike $foundryEndpointMode)) {
-        [Environment]::SetEnvironmentVariable('FOUNDRY_ENDPOINT_MODE', $foundryEndpointMode, 'Process')
-        Write-Log 'INFO' "Set FOUNDRY_ENDPOINT_MODE from keyvault:$vaultName (override)"
-    }
-
-    if (-not (Is-UnsetLike $projectApiVersion)) {
-        [Environment]::SetEnvironmentVariable('AZURE_AI_PROJECT_API_VERSION', $projectApiVersion, 'Process')
-        Write-Log 'INFO' "Set AZURE_AI_PROJECT_API_VERSION from keyvault:$vaultName (override)"
-    }
-}
-
 function Normalize-FoundryOpenAIEnvironment {
     $foundryEndpoint = [Environment]::GetEnvironmentVariable('AZURE_AI_FOUNDRY_ENDPOINT', 'Process')
     $foundryApiKey = [Environment]::GetEnvironmentVariable('AZURE_AI_FOUNDRY_API_KEY', 'Process')
@@ -382,187 +195,61 @@ function Normalize-FoundryOpenAIEnvironment {
     }
 
 }
-
-function Resolve-KubectlExecutable {
-    $candidate = 'C:\Users\BryanMaiden\.kube\kubectl.exe'
-    if (Test-Path $candidate) { return $candidate }
-
-    $kubectlCmd = Get-Command kubectl -ErrorAction SilentlyContinue
-    if ($kubectlCmd) { return $kubectlCmd.Source }
-
-    return $null
-}
-
-function Sync-FoundrySecretsToAksSecret {
-    $kubectl = Resolve-KubectlExecutable
-    if (-not $kubectl) {
-        Write-Log 'WARN' 'kubectl not found; skipping AKS secret sync'
-        return
-    }
-
-    $secretName = [Environment]::GetEnvironmentVariable('KORENET_AKS_SECRET_NAME', 'Process')
-    if ([string]::IsNullOrWhiteSpace($secretName)) { $secretName = 'kore-secrets' }
-
-    $namespace = [Environment]::GetEnvironmentVariable('KORENET_AKS_SECRET_NAMESPACE', 'Process')
-    if ([string]::IsNullOrWhiteSpace($namespace)) { $namespace = 'default' }
-
-    $context = [Environment]::GetEnvironmentVariable('KORENET_AKS_CONTEXT', 'Process')
-    $contextArgs = @()
-    if (-not [string]::IsNullOrWhiteSpace($context)) {
-        $contextArgs = @('--context', $context)
-    }
-
-    $secretMap = [ordered]@{
-        'AZURE_AI_FOUNDRY_ENDPOINT' = [Environment]::GetEnvironmentVariable('AZURE_AI_FOUNDRY_ENDPOINT', 'Process')
-        'AZURE_AI_FOUNDRY_API_KEY' = [Environment]::GetEnvironmentVariable('AZURE_AI_FOUNDRY_API_KEY', 'Process')
-        'AZURE_OPENAI_ENDPOINT' = [Environment]::GetEnvironmentVariable('AZURE_OPENAI_ENDPOINT', 'Process')
-        'AZURE_OPENAI_API_KEY' = [Environment]::GetEnvironmentVariable('AZURE_OPENAI_API_KEY', 'Process')
-        'AZURE_OPENAI_API_VERSION' = [Environment]::GetEnvironmentVariable('AZURE_OPENAI_API_VERSION', 'Process')
-        'AZURE_AI_PROJECT_API_VERSION' = [Environment]::GetEnvironmentVariable('AZURE_AI_PROJECT_API_VERSION', 'Process')
-        'FOUNDRY_ENDPOINT_MODE' = [Environment]::GetEnvironmentVariable('FOUNDRY_ENDPOINT_MODE', 'Process')
-        'OPENAI_DEFAULT_DEPLOYMENT' = [Environment]::GetEnvironmentVariable('OPENAI_DEFAULT_DEPLOYMENT', 'Process')
-    }
-
-    $resolvedEntries = [ordered]@{}
-    foreach ($key in $secretMap.Keys) {
-        $value = [string]$secretMap[$key]
-        if (-not (Is-UnsetLike $value)) {
-            $resolvedEntries[$key] = $value
-        }
-    }
-
-    if ($resolvedEntries.Count -eq 0) {
-        Write-Log 'WARN' "No resolved Foundry/OpenAI values available; skipping AKS secret sync for $secretName"
-        return
-    }
-
-    $secretExists = & $kubectl @contextArgs get secret $secretName -n $namespace --ignore-not-found -o name 2>$null
-    $secretExists = ($secretExists | Out-String).Trim()
-
-    if ([string]::IsNullOrWhiteSpace($secretExists)) {
-        $createArgs = @('create', 'secret', 'generic', $secretName, '-n', $namespace)
-        foreach ($key in $resolvedEntries.Keys) {
-            $createArgs += "--from-literal=$key=$($resolvedEntries[$key])"
-        }
-        & $kubectl @contextArgs @createArgs 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            Write-Log 'INFO' "Created AKS secret $secretName with keys: $($resolvedEntries.Keys -join ', ')"
-        } else {
-            Write-Log 'WARN' "Failed to create AKS secret $secretName"
-        }
-        return
-    }
-
-    $dataPatch = [ordered]@{}
-    foreach ($key in $resolvedEntries.Keys) {
-        $dataPatch[$key] = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes([string]$resolvedEntries[$key]))
-    }
-
-    $patchObject = @{ data = $dataPatch }
-    $patchJson = $patchObject | ConvertTo-Json -Compress
-    $tmpPatch = [System.IO.Path]::GetTempFileName()
-
-    try {
-        [System.IO.File]::WriteAllText($tmpPatch, $patchJson)
-        & $kubectl @contextArgs patch secret $secretName -n $namespace --type=merge --patch-file $tmpPatch 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            Write-Log 'INFO' "Patched AKS secret $secretName with keys: $($resolvedEntries.Keys -join ', ')"
-        } else {
-            Write-Log 'WARN' "Failed to patch AKS secret $secretName"
-        }
-    }
-    finally {
-        if (Test-Path $tmpPatch) { Remove-Item $tmpPatch -Force -ErrorAction SilentlyContinue }
-    }
-}
-
 function Get-PidOnPort {
     param([int]$Port)
-    $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
-    if ($conn) { return $conn.OwningProcess }
+    $owners = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty OwningProcess -Unique)
+    if ($owners.Count -gt 1) { throw "Port $Port has multiple listener owners; refusing startup." }
+    if ($owners.Count -eq 1) { return [int]$owners[0] }
     return $null
 }
 
 function Sync-KoreNetAuthEnvironment {
-    # The process env is inherited from whatever launched the supervisor (logon
-    # Run key, IDE parent, stale shell) and may carry an outdated or non-JWT
-    # bearer (e.g. a raw HS256 signing secret, which produces 403s). Canonical
-    # order: an existing real JWT in the process env wins -> User-scope env ->
-    # Key Vault fleet superadmin JWT. Non-JWT values are treated as stale.
-    $vaultName = [Environment]::GetEnvironmentVariable('KORENET_KEYVAULT_NAME', 'Process')
-    if ([string]::IsNullOrWhiteSpace($vaultName)) { $vaultName = 'koreconfigsa' }
-
     $bearerVars = @('KORENET_MCP_JWT', 'KORENET_API_TOKEN', 'KORENET_BEARER_TOKEN')
     $isJwt = { param($v) (-not (Is-UnsetLike $v)) -and ($v.Trim().Split('.').Count -eq 3) }
 
     $resolved = $null
     $source = $null
-    foreach ($n in $bearerVars) {
-        $u = [Environment]::GetEnvironmentVariable($n, 'User')
-        if (& $isJwt $u) { $resolved = $u; $source = "env:User/$n"; break }
-    }
-    if (-not $resolved) {
-        $resolved = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @('fleet-korenet-fleet-jwt-superadmin', 'JWT-API-KEY')
-        if (& $isJwt $resolved) { $source = "keyvault:$vaultName" } else { $resolved = $null }
+    foreach ($scope in @('Process', 'User')) {
+        foreach ($name in $bearerVars) {
+            $candidate = [Environment]::GetEnvironmentVariable($name, $scope)
+            if (& $isJwt $candidate) {
+                $resolved = $candidate
+                $source = "env:$scope/$name"
+                break
+            }
+        }
+        if ($resolved) { break }
     }
     if (-not $resolved) {
         Write-Log 'WARN' 'No KoreNet fleet JWT available; API-calling servers will fail closed (403)'
-        return
     }
-    foreach ($n in $bearerVars) {
-        $current = [Environment]::GetEnvironmentVariable($n, 'Process')
-        if (-not (& $isJwt $current) -or $current -ne $resolved) {
-            [Environment]::SetEnvironmentVariable($n, $resolved, 'Process')
+    else {
+        foreach ($name in $bearerVars) {
+            $current = [Environment]::GetEnvironmentVariable($name, 'Process')
+            if (-not (& $isJwt $current)) {
+                [Environment]::SetEnvironmentVariable($name, $resolved, 'Process')
+            }
         }
-    }
-    Write-Log 'INFO' "KoreNet bearer envs synced from $source"
-
-    # HS256 fleet signing secret for clients that mint per-request tokens.
-    if (Is-UnsetLike ([Environment]::GetEnvironmentVariable('KORENET_JWT_SECRET', 'Process'))) {
-        $s = [Environment]::GetEnvironmentVariable('KORENET_JWT_SECRET', 'User')
-        if (Is-UnsetLike $s) { $s = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @('KORENET-JWT-SECRET', 'JWT-SECRET-KEY') }
-        if (-not (Is-UnsetLike $s)) {
-            [Environment]::SetEnvironmentVariable('KORENET_JWT_SECRET', $s, 'Process')
-            Write-Log 'INFO' 'Set KORENET_JWT_SECRET'
-        }
+        Write-Log 'INFO' "KoreNet bearer envs populated from $source"
     }
 
-    # Teams/Graph env for graph-mcp: refresh User-scope values into the process
-    # env so respawned children always carry the provisioned set.
-    foreach ($n in @('GRAPH_TENANT_ID','GRAPH_CLIENT_ID','GRAPH_CLIENT_SECRET','TEAMS_TEAM_ID','TEAMS_CHANNEL_ID','TEAMS_WEBHOOK_URL')) {
-        if (Is-UnsetLike ([Environment]::GetEnvironmentVariable($n, 'Process'))) {
-            $u = [Environment]::GetEnvironmentVariable($n, 'User')
-            if (-not (Is-UnsetLike $u)) { [Environment]::SetEnvironmentVariable($n, $u, 'Process') }
-        }
-    }
-
-    # M365 agent-plugin key for /api/v1/fleet/* calls (foundry.evalStatus etc).
-    # Canonical source is the cluster secret korenet-agent-auth-key; fall back to
-    # the User-scope env the provisioning script captured at logon.
-    if (Is-UnsetLike ([Environment]::GetEnvironmentVariable('KORENET_AGENT_AUTH_KEY', 'Process'))) {
-        $k = [Environment]::GetEnvironmentVariable('KORENET_AGENT_AUTH_KEY', 'User')
-        if (-not (Is-UnsetLike $k)) {
-            [Environment]::SetEnvironmentVariable('KORENET_AGENT_AUTH_KEY', $k, 'Process')
-            Write-Log 'INFO' 'Set KORENET_AGENT_AUTH_KEY from env:User'
+    foreach ($name in @(
+        'KORENET_JWT_SECRET', 'GRAPH_TENANT_ID', 'GRAPH_CLIENT_ID', 'GRAPH_CLIENT_SECRET',
+        'TEAMS_TEAM_ID', 'TEAMS_CHANNEL_ID', 'TEAMS_WEBHOOK_URL', 'KORENET_AGENT_AUTH_KEY'
+    )) {
+        if (Is-UnsetLike ([Environment]::GetEnvironmentVariable($name, 'Process'))) {
+            $candidate = [Environment]::GetEnvironmentVariable($name, 'User')
+            if (-not (Is-UnsetLike $candidate)) {
+                [Environment]::SetEnvironmentVariable($name, $candidate, 'Process')
+            }
         }
     }
 }
 
 Load-DotEnv -Path $DotEnvPath
-# Foundry/OpenAI bootstrap + optional AKS secret sync are best-effort: a missing
-# Key Vault, unreachable cluster, or kubectl error must NEVER block starting the
-# local MCP servers. Each step is isolated so the fleet always comes up.
-$prevEap = $ErrorActionPreference
-$ErrorActionPreference = 'Continue'
-foreach ($bootstrapStep in @('Sync-KoreNetAuthEnvironment', 'Bootstrap-FoundryFromKoreConfigSa', 'Normalize-FoundryOpenAIEnvironment', 'Sync-FoundrySecretsToAksSecret')) {
-    try {
-        & $bootstrapStep
-    }
-    catch {
-        Write-Log 'WARN' "Bootstrap step '$bootstrapStep' failed (non-fatal): $($_.Exception.Message)"
-    }
-}
-$ErrorActionPreference = $prevEap
+Sync-KoreNetAuthEnvironment
+Normalize-FoundryOpenAIEnvironment
 
 # KoreNet API base URL for the local servers that proxy api.korenet.cloud.
 # Default only - an explicit env value always wins (servers still fail closed
@@ -574,36 +261,57 @@ foreach ($apiUrlVar in @('KORENET_API_URL', 'KORENET_API_BASE_URL')) {
     }
 }
 
-# Kill existing if requested or if port is busy
-foreach ($srv in $Servers) {
-    $existingPid = Get-PidOnPort $srv.port
-    if ($existingPid) {
-        if ($KillExisting) {
-            Write-Log 'WARN' "Port $($srv.port) occupied by PID $existingPid - killing" $srv.name
-            Stop-Process -Id $existingPid -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Milliseconds 500
-        } else {
-            Write-Log 'WARN' "Port $($srv.port) already occupied by PID $existingPid - skipping $($srv.name). Use -KillExisting to restart." $srv.name
-            continue
+$ownershipFile = Join-Path $LogDir 'mcp-servers-owned.json'
+$previousOwnership = @{}
+if (Test-Path -LiteralPath $ownershipFile -PathType Leaf) {
+    try {
+        $records = Get-Content -LiteralPath $ownershipFile -Raw | ConvertFrom-Json -ErrorAction Stop
+        foreach ($property in $records.PSObject.Properties) {
+            $previousOwnership[$property.Name] = $property.Value
         }
     }
+    catch {
+        Write-Log 'ERROR' 'MCP ownership records are unreadable; refusing startup'
+        throw
+    }
 }
-
 $PidMap = @{}
+$ownershipMap = @{}
+$startupError = $false
 
 foreach ($srv in $Servers) {
     $existingPid = Get-PidOnPort $srv.port
-    if ($existingPid -and -not $KillExisting) {
-        Write-Log 'INFO' "Port $($srv.port) already listening (PID $existingPid) - skipping" $srv.name
-        $PidMap[$srv.name] = $existingPid
-        continue
-    }
-
     $scriptPath = Join-Path $ServersDir $srv.script
     $workDir = $ServersDir
     if (-not (Test-Path $scriptPath)) {
         Write-Log 'ERROR' "Server script not found: $scriptPath" $srv.name
+        $startupError = $true
         continue
+    }
+
+    if ($existingPid) {
+        $ownership = Test-McpOwnedListener -Record $previousOwnership[$srv.name] -ListenerPid $existingPid `
+            -ExpectedScript $scriptPath -ExpectedExecutable $NodeExe
+        if (-not $KillExisting) {
+            Write-Log 'INFO' "Port $($srv.port) already listening (PID $existingPid) - skipping" $srv.name
+            $PidMap[$srv.name] = $existingPid
+            if ($ownership.Owned) { $ownershipMap[$srv.name] = $previousOwnership[$srv.name] }
+            continue
+        }
+        if (-not $ownership.Owned -or (Get-PidOnPort $srv.port) -ne $existingPid) {
+            Write-Log 'ERROR' "Refusing to stop unverified listener on port $($srv.port) ($($ownership.Reason))" $srv.name
+            $startupError = $true
+            $PidMap[$srv.name] = $existingPid
+            continue
+        }
+        Write-Log 'WARN' "Stopping verified MCP listener PID $existingPid" $srv.name
+        Stop-Process -Id $existingPid -Force -ErrorAction Stop
+        Start-Sleep -Milliseconds 500
+        if (Get-PidOnPort $srv.port) {
+            Write-Log 'ERROR' "Port $($srv.port) remains occupied after stopping the verified listener" $srv.name
+            $startupError = $true
+            continue
+        }
     }
 
     $logFile = Join-Path $LogDir "$($srv.name).log"
@@ -617,17 +325,20 @@ foreach ($srv in $Servers) {
         -NoNewWindow -PassThru
 
     $PidMap[$srv.name] = $proc.Id
+    $ownershipMap[$srv.name] = @{
+        pid = $proc.Id
+        startedUtc = $proc.StartTime.ToUniversalTime().ToString("o")
+        scriptPath = $scriptPath
+    }
     Write-Log 'INFO' "Started PID $($proc.Id)" $srv.name
 }
 
 # Write PID file
 $pidFile = Join-Path $LogDir 'mcp-servers.pids'
 $PidMap | ConvertTo-Json | Set-Content -Path $pidFile -Encoding UTF8
+$ownershipMap | ConvertTo-Json -Depth 4 | Set-Content -Path $ownershipFile -Encoding UTF8
 Write-Log 'INFO' "PID file written to $pidFile"
 
-# Health check after short delay. Each server is polled with retries so a
-# still-starting Node process is not falsely reported down; connection errors
-# are caught (never abort the run) and surfaced as structured WARN messages.
 Start-Sleep -Seconds 2
 Write-Log 'INFO' 'Running health checks...'
 $allHealthy = $true
@@ -635,22 +346,13 @@ foreach ($srv in $Servers) {
     $healthOk = $false
     $uri = "http://127.0.0.1:$($srv.port)/health"
     for ($attempt = 1; $attempt -le 5 -and -not $healthOk; $attempt++) {
-        try {
-            $wc = New-Object System.Net.WebClient
-            $wc.Headers.Add('Accept','application/json')
-            $body = $wc.DownloadString($uri)
-            if ($body -match '"healthy"') {
-                Write-Log 'INFO' "Health OK (attempt $attempt)" $srv.name
-                $healthOk = $true
-            } else {
-                Write-Log 'INFO' "Health endpoint responded but not yet healthy (attempt $attempt)" $srv.name
-            }
+        $result = Test-McpHealth -Name $srv.name -HealthUrl $uri -McpUrl '' -TimeoutSeconds 5
+        if ($result.Healthy) {
+            Write-Log 'INFO' "Health OK (attempt $attempt)" $srv.name
+            $healthOk = $true
         }
-        catch {
-            Write-Log 'INFO' "Not ready yet on port $($srv.port) (attempt $attempt): $($_.Exception.Message)" $srv.name
-        }
-        finally {
-            if ($wc) { $wc.Dispose() }
+        else {
+            Write-Log 'WARN' "Health not ready (attempt $attempt, reason $($result.Reason), HTTP $($result.StatusCode))" $srv.name
         }
         if (-not $healthOk) { Start-Sleep -Seconds 2 }
     }
@@ -660,8 +362,15 @@ foreach ($srv in $Servers) {
     }
 }
 
-if ($allHealthy) {
+if ($allHealthy -and -not $startupError) {
     Write-Log 'INFO' "All $($Servers.Count) KoreNet MCP servers started and healthy"
+    exit 0
 } else {
-    Write-Log 'WARN' 'Some servers may not be ready yet - check logs in infra/mcp-watchdog/logs/'
+    Write-Log 'ERROR' 'Some servers could not be started or verified - check watchdog logs'
+    exit 1
+}
+}
+finally {
+    $startupMutex.ReleaseMutex()
+    $startupMutex.Dispose()
 }

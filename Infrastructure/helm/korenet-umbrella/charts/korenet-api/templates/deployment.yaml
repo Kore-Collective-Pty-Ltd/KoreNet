@@ -123,10 +123,6 @@ spec:
               value: "http://0.0.0.0:8080"
             - name: ZeroTrust__Enabled
               value: {{ .Values.zeroTrust.enabled | quote }}
-            {{- if .Values.pnrGoLiveState.enabled }}
-            - name: PNR_GOLIVE_STATE_PATH
-              value: {{ .Values.pnrGoLiveState.mountPath }}/golive-state.json
-            {{- end }}
             - name: Fleet__ManifestsRoot
               value: "/app/MSTeamsNotification.Module/TeamsAgentManifests"
             - name: KORE_LICK_HMAC_KEY
@@ -134,68 +130,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORE_LICK_HMAC_KEY
-            # FabricDb carries an MSSQL DSN: FABRIC_DB_PROVIDER=sqlserver routes
-            # it into SqlClient, which crashes on the legacy "Host=" format
-            # (Keyword not supported: 'host') in VaultTransactionsController,
-            # TreasuryTransferService and the Movement* workers. PG paths use
-            # ConnectionStrings__KoreNetDb / *_SQL_CONNECTION_STRING.
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-sql-connection
-                  key: ConnectionStrings__FabricSqlDb
-                  optional: true
-            # SentinelEscalationModule resolves SentinelDb -> FabricDb ->
-            # FabricSqlDb and refuses "Server=" DSNs. With FabricDb now MSSQL,
-            # SentinelDb must carry the Postgres DSN explicitly or startup
-            # throws "[DB-CONNECTION] PostgreSQL connection string is required
-            # for Sentinel escalation."
-            - name: ConnectionStrings__SentinelDb
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-                  optional: true
-            # MSSQL flip — provider flag + Azure SQL system-of-record binding.
-            - name: KORENET_DB_PROVIDER
-              value: "sqlserver"
-            - name: KORE_DB_PROVIDER
-              value: "sqlserver"
-            - name: FABRIC_DB_PROVIDER
-              value: "sqlserver"
-            - name: KORENET_SQL_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-sql-connection
-                  key: KORENET_SQL_CONNECTION_STRING
-            - name: ConnectionStrings__FabricSqlDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-sql-connection
-                  key: ConnectionStrings__FabricSqlDb
-            - name: ConnectionStrings__OmegaFinalSql
-              value: "Server=tcp:koresql0001.database.windows.net,1433;Database=KoreNetLedgerDb;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60"
-            # Stage B dual-serve gate — keep false until owner signs stage B
-            - name: OmegaFinal__DualServe
-              value: {{ .Values.omegaFinal.dualServe | default false | quote }}
-            # Stage C dual-write gate — mirrors VaultRecord saves to omegafinal.vault_pair
-            - name: OmegaFinal__DualWrite
-              value: {{ .Values.omegaFinal.dualWrite | default false | quote }}
-            # Stage D demote gate — omegafinal.vault_pair authoritative for vault
-            # reads. Set true only by RB-OMEGAFINAL-VAULT-DEMOTE-001 via gitops
-            # (owner envelope + all demote gates green). Rollback = false.
-            - name: OmegaFinal__VaultAuthoritative
-              value: {{ .Values.omegaFinal.vaultAuthoritative | default false | quote }}
-            - name: ConnectionStrings__KoreNetDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__Default
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: KORENET_SERVICE_SECRET
               valueFrom:
                 secretKeyRef:
@@ -206,16 +155,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SERVICE_SECRET
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
             - name: ConnectionStrings__GenesisDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: GENESIS_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -247,6 +206,8 @@ spec:
                   name: korenet-secrets
                   key: servicebus-connection-string
             - name: Events__ServiceBus__TopicName
+              value: "korenet-events"
+            - name: Events__ServiceBus__DefaultQueue
               value: "korenet-events"
             # Sovereign corridor (USDT / Kraken / Web3) — secret-backed, non-overridable
             - name: REDIS_CONNECTION_STRING
@@ -473,14 +434,6 @@ spec:
               value: {{ .Values.standardBankCredentials.trustedTopology.reference | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.capitecBankCredentials.trustedTopology.enabled }}
-            - name: CapitecApi__TrustedTopology
-              value: "true"
-            {{- if .Values.capitecBankCredentials.trustedTopology.reference }}
-            - name: CapitecApi__TrustedTopologyReference
-              value: {{ .Values.capitecBankCredentials.trustedTopology.reference | quote }}
-            {{- end }}
-            {{- end }}
             {{- if .Values.bankTopology.apNumber }}
             - name: KORENET_AP_NUMBER
               value: {{ .Values.bankTopology.apNumber | quote }}
@@ -698,18 +651,6 @@ spec:
                   name: {{ .Values.swiftGpi.secretName }}
                   key: {{ .Values.swiftGpi.apiKeySecretKey }}
                   optional: {{ .Values.swiftGpi.optional | default true }}
-            - name: SwiftGpi__ApiSecret
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.swiftGpi.secretName }}
-                  key: {{ .Values.swiftGpi.apiSecretSecretKey | default "swift-gpi-api-secret" }}
-                  optional: true
-            - name: SWIFT_GPI_API_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.swiftGpi.secretName }}
-                  key: {{ .Values.swiftGpi.apiSecretSecretKey | default "swift-gpi-api-secret" }}
-                  optional: true
             {{- end }}
             - name: FnbApi__ClientId
               valueFrom:
@@ -761,10 +702,6 @@ spec:
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
-            {{- if .Values.pnrGoLiveState.enabled }}
-            - name: pnr-golive-state
-              mountPath: {{ .Values.pnrGoLiveState.mountPath }}
-            {{- end }}
             {{- if .Values.sentinel.enabled }}
             - name: sentinel-apk-storage
               mountPath: /app/wwwroot/mobile
@@ -825,11 +762,6 @@ spec:
           emptyDir: {}
         - name: var-log
           emptyDir: {}
-        {{- if .Values.pnrGoLiveState.enabled }}
-        - name: pnr-golive-state
-          persistentVolumeClaim:
-            claimName: {{ include "korenet-api.fullname" . }}-pnr-state
-        {{- end }}
         {{- if .Values.sentinel.enabled }}
         - name: sentinel-apk-storage
           {{- if .Values.sentinel.useEmptyDir }}

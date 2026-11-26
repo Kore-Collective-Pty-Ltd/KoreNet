@@ -5,13 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreNet.Teams.Services;
 
-public interface ITeamsCardNonceStore
-{
-    bool TryConsume(string nonce, DateTimeOffset expiresAt);
-    bool Contains(string nonce);
-    Task<int> CleanupAsync(CancellationToken cancellationToken);
-}
-
 public sealed class SqlCardNonceStore(IServiceScopeFactory scopes) : ITeamsCardNonceStore
 {
     private static string Hash(string nonce)

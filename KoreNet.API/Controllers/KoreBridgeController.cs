@@ -182,14 +182,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new
-        {
-            service = "KoreBridge",
-            version = "7.7.7",
-            uptime = "operational",
-            sovereignStack = "omega-ultra-prime-infinity",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KoreBridge");
 
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)

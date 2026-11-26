@@ -214,16 +214,7 @@ public class UllBroadcastController : ControllerBase
     /// </summary>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new
-    {
-        service = "UllHubBroadcast",
-        version = "7.7.7",
-        uptime = "operational",
-        requestCount = 0,
-        errorCount = 0,
-        averageLatencyMs = 0,
-        timestamp = DateTime.UtcNow.ToString("O")
-    });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "UllHubBroadcast");
     /// <summary>
     /// Orchestrator Execute — route orchestration command through LICK-signed ULL channel.
     /// </summary>

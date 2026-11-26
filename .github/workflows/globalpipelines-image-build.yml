@@ -34,17 +34,14 @@ env:
 
 jobs:
   build-only:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
-
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
 
       - name: Validate source SHA and caller boundary
@@ -150,7 +147,6 @@ jobs:
             "${GLOBALPIPELINES_CONTEXT}/services/shared" \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05"
           cp requirements.txt "${GLOBALPIPELINES_CONTEXT}/requirements.txt"
-          cp korenet_mtls_config.py "${GLOBALPIPELINES_CONTEXT}/korenet_mtls_config.py"
           cp -R korenet_infrastructure "${GLOBALPIPELINES_CONTEXT}/korenet_infrastructure"
           cp config/pipeline-project-domain-map.yaml \
             "${GLOBALPIPELINES_CONTEXT}/config/pipeline-project-domain-map.yaml"
@@ -168,6 +164,10 @@ jobs:
             "${GLOBALPIPELINES_CONTEXT}/config/treasury/treasury-accounts-global.yaml"
           cp deploy/globalpipelines/Dockerfile \
             "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/Dockerfile"
+          cp deploy/globalpipelines/requirements.txt \
+            "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/requirements.txt"
+          cp korenet_mtls_config.py \
+            "${GLOBALPIPELINES_CONTEXT}/korenet_mtls_config.py"
           cp artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json"
 

@@ -146,9 +146,9 @@ public class SystemValidationService : ISystemValidationService
         }
 
         var database = await SqlHealthProbe.CheckAsync(
-            KoreDb.ResolveConnectionString(null, "FabricSqlDb"),
+            KoreDb.ResolveConnectionString(_config, "GoLiveDb"),
             _logger, ct);
-        infrastructure["AzureSql"] = new InfrastructureHealth("AzureSql", "Azure SQL",
+        infrastructure["SqlServer"] = new InfrastructureHealth("SqlServer", "SqlServer",
             database.IsHealthy, database.Status, DateTime.UtcNow, database.ErrorMessage);
 
         var allHealthy = components.All(c => c.Value.IsHealthy) && infrastructure.All(i => i.Value.IsHealthy);

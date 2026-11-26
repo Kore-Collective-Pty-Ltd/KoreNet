@@ -18,7 +18,6 @@
 .EXAMPLE
   ./Scripts/unify-api-postgres-aliases.ps1 -Apply -ConfirmationPhrase "CONFIRM API POSTGRES UNIFICATION"
 #>
-
 param(
   [string[]]$Namespaces = @("default", "korenet"),
   [string]$SecretName = "korenet-secrets",
@@ -36,10 +35,7 @@ param(
   [string]$ConfirmationPhrase = ""
 )
 
-# RETIRED (PostgreSQL): pre-consolidation ops tool. KoreNetProd (Azure SQL) is authoritative.
-throw "RETIRED: PostgreSQL-era tool - provenance only, cannot run."
-
- = "Stop"
+$ErrorActionPreference = "Stop"
 $RequiredConfirmation = "CONFIRM API POSTGRES UNIFICATION"
 
 function Get-Kubectl {

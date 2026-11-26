@@ -54,7 +54,7 @@ onofframp                            77.7.11     TAG_MISSING  7.7.7, 7.7.7
 payblockx                            77.7.11     TAG_MISSING  7.7.7, 7.7.7
 paymentreconciliation                77.7.11     TAG_MISSING  7.7.7, 7.7.7
 payments                             77.7.11     TAG_MISSING  7.7.7, 7.7.7
-prometheus                           7.7.7      TAG_MISSING
+prometheus                           7.7.7      TAG_MISSING  
 quantum-handshake                    77.7.11     TAG_MISSING  7.7.7, 7.7.7
 rails-provisioning                   77.7.11     TAG_MISSING  7.7.7, 7.7.7
 razorpay                             7.7.7      REPO_MISSING N/A
@@ -71,3 +71,4 @@ ucc                                  77.7.11     TAG_MISSING  7.7.7, 7.7.7
 ull                                  77.7.11     TAG_MISSING  7.7.7, 7.7.7
 vip-portal-frontend                  77.7.11     TAG_MISSING  7.7.7, 7.7.7
 wise                                 77.7.11     TAG_MISSING  7.7.7, 7.7.7
+

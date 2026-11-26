@@ -43,7 +43,6 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
 
-import base64
 import hashlib
 import hmac
 import json
@@ -827,42 +826,22 @@ def generate_jwt_token() -> str:
 
 
 def generate_lick_signature(
-    payload: dict, variant: str = "universal", signer_id: str = "bryan-maiden"
-) -> Tuple[str, str, str]:
-    """Generate universal LICK HMAC-SHA256 signature.
-
-    Uses the legacy universal form verified by
-    LickKeyService.ValidateUniversalLickSignatureAsync:
-    base64(HMAC-SHA256(key, UTF8(rawBody + "|" + ts + "|" + nonce + "|" + signerId))).
-    The raw body is the exact string ``requests`` transmits for ``json=payload``
-    (``json.dumps`` default separators), which keeps the signature deterministic
-    client-side regardless of server canonicalization. The key is base64-decoded
-    when it is valid base64, otherwise used as raw UTF-8 bytes (mirrors
-    LickKeyService.DecodeKey). Returns (signature_b64, timestamp, nonce).
-    """
+    payload: dict, variant: str = "universal"
+) -> Tuple[str, str]:
+    """Generate LICK HMAC-SHA256 signature."""
     if not LICK_HMAC_KEY:
         logger.warning("KORE_LICK_HMAC_KEY not set - using JWT_BEARER for auth only")
-        return "LICK_DEFERRED_TO_JWT", str(int(time.time())), ""
+        return "LICK_DEFERRED_TO_JWT", str(int(time.time()))
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    nonce = str(uuid.uuid4())
-    # Canonical form verified by LickKeyService for EVERY variant (the universal
-    # path tries it first): hex(HMAC-SHA256(key, UTF8(canonical + "\n" + ts)))
-    # where canonical is the compact-serialized JSON body. The key is
-    # base64-decoded when it is valid base64, else used as raw UTF-8 bytes
-    # (mirrors LickKeyService.DecodeKey).
-    canonical = json.dumps(payload, separators=(",", ":"), ensure_ascii=True)
-    signing_input = canonical + "\n" + timestamp
-    try:
-        key_bytes = base64.b64decode(LICK_HMAC_KEY, validate=True)
-    except Exception:
-        key_bytes = LICK_HMAC_KEY.encode()
+    payload_json = json.dumps(payload, separators=(",", ":"))
+    canonical_string = payload_json + "\n" + timestamp + "\n" + variant
 
     signature = hmac.new(
-        key_bytes, signing_input.encode("utf-8"), hashlib.sha256
+        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
 
-    return signature, timestamp, nonce
+    return signature, timestamp
 
 
 def get_auth_headers(
@@ -902,11 +881,10 @@ def get_auth_headers(
         headers["x-api-key"] = gateway_api_key
 
     if payload:
-        sig, ts, nonce = generate_lick_signature(payload, variant)
+        sig, ts = generate_lick_signature(payload, variant)
         headers["x-lick-ts"] = ts
         headers["x-lick-sig"] = sig
         headers["x-lick-variant"] = variant
-        headers["x-lick-nonce"] = nonce
 
     return headers
 
@@ -1090,7 +1068,7 @@ def apply_all_lick_signatures(payload: dict) -> List[Dict[str, Any]]:
     """Apply all 85 LICK variant signatures to a payload."""
     signatures = []
     for variant in LICK_VARIANTS:
-        sig, ts, _nonce = generate_lick_signature(payload, variant)
+        sig, ts = generate_lick_signature(payload, variant)
         signatures.append(
             {
                 "variant": variant,

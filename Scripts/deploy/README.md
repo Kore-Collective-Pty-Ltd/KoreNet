@@ -1,7 +1,7 @@
 # Go-live deployment
 
 Production deploys use **Azure DevOps Pipelines** reading YAML from this **GitHub repo**.
-Do not mirror code into Azure Repos ÔøΩ register pipelines against GitHub directly.
+Do not mirror code into Azure Repos ù register pipelines against GitHub directly.
 
 See [.azure/pipelines/README.md](../../.azure/pipelines/README.md) for ADO setup.
 
@@ -33,12 +33,10 @@ chmod +x Scripts/deploy/*.sh
 | `apply-gateway-ingress.sh` | Ingress manifest apply |
 | `verify-api-compat-routes.sh` | Post-deploy health probes |
 | `deploy-fastapi-aks.sh` | Full FastAPI deploy (when upstream enabled) |
-| `deploy-runbook-executor.ps1` | Build + rollout mcp/runbook-executor |
-| `deploy_runbook_executor.py` | Lease-guarded executor deployer ‚Äî digest pin + atomic patch (the only path that may mutate `mcp-runbook-executor`) |
 
 ## GitHub Actions
 
-Deploy workflows are **disabled** ÔøΩ use ADO Pipelines or local scripts:
+Deploy workflows are **disabled** ù use ADO Pipelines or local scripts:
 
 - `.github/workflows/go-live-korenet-api-deploy.yml`
 - `.github/workflows/korenet-infrastructure-fastapi-deploy.yml`

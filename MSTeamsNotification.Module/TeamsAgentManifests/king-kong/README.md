@@ -1,6 +1,6 @@
 ﻿# King Kong  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `2d8aff90-9a6d-4392-96d9-64a1a1a90f5e`
 **Folder**: `king-kong`
 **Generated from**: `infra/agent-registry/agents.yaml`

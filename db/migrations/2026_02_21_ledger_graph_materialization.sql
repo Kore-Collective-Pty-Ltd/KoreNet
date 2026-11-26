@@ -1,10 +1,3 @@
--- RETIRED (PostgreSQL): this script is the historical PostgreSQL DDL evidence
--- for the pre-consolidation estate. KoreNetProd (Azure SQL) is authoritative;
--- the T-SQL equivalents live in the module EF migrations and
--- korenet_infrastructure/persistence/migrations. Do not execute against
--- Azure SQL -- syntax is PostgreSQL-only and preserved for provenance.
--- ---------------------------------------------------------------------
-
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS korenet_graph;

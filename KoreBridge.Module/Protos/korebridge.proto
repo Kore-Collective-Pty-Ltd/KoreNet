@@ -6,7 +6,6 @@ package korebridge;
 
 service KoreBridgeService {
   rpc GetHealth (HealthRequest) returns (HealthResponse);
-  rpc GetBridgeStatus (BridgeStatusRequest) returns (BridgeStatusResponse);
 }
 
 message HealthRequest {}
@@ -15,21 +14,4 @@ message HealthResponse {
   bool is_healthy = 1;
   string version = 2;
   string timestamp = 3;
-}
-
-message BridgeStatusRequest {
-  // KoreNet transfer/reference id to corroborate
-  string transfer_kore_id = 1;
-}
-
-message BridgeStatusResponse {
-  // initiated | pending | completed | confirmed | failed | not_found
-  string status = 1;
-  string transfer_id = 2;
-  string source_tx_hash = 3;
-  string target_tx_hash = 4;
-  string from_asset = 5;
-  string to_asset = 6;
-  double amount = 7;
-  string updated_at = 8;
 }

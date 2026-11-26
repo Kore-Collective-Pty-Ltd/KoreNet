@@ -88,8 +88,15 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricDb
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -124,16 +131,16 @@ spec:
                   key: jwt-secret
             - name: AUTH_ALLOWED_M365_DOMAINS
               value: "korenet.cloud,korenet.vip,korechain.cloud"
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: ConnectionStrings__KoreNetDb
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

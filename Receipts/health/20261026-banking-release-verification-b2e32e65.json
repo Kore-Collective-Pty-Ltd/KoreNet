@@ -1,0 +1,86 @@
+{
+  "timestampUtc": "2026-10-26T21:23:54Z",
+  "correlationId": "b2e32e65-c11b-41b3-addc-043776243281",
+  "source": "github-copilot-banking-release-verification",
+  "severity": "INFO",
+  "status": "VERIFIED_NOT_DEPLOYED_APPROVAL_REQUIRED",
+  "sourceVerification": {
+    "pullRequest": 8073,
+    "mergeCommit": "5893e7b0cc78942940004cdec1925f30f3c65950",
+    "mergedAt": "2026-10-26T10:49:41Z",
+    "focusedTestsPassed": 336,
+    "focusedTestsFailed": 0,
+    "mainCommitsBehindAtCheck": 23,
+    "maximumMainCommitsBehind": 25,
+    "freshnessMustBeRecheckedBeforeExecution": true,
+    "premergeChecks": "CANCELLED_NOT_SUCCESS",
+    "allRequiredCiChecksVerified": false,
+    "verificationWorktree": "C:/Code/KoreNetFinal/BankingDeployVerify20261026",
+    "sparseFixtureOmissionsResolvedWithoutSourceChanges": true
+  },
+  "deployments": [
+    {
+      "host": "korebank.korenet.cloud",
+      "namespace": "default",
+      "deployment": "banking-portal",
+      "ready": 2,
+      "desired": 2,
+      "image": "korenetsacr.azurecr.io/korebank-portal:77.7.7@sha256:edee5cad6ae7459f47b42ddb85646855a0fe5b3beec1d0167874a6a3ee32ae2c",
+      "readinessHttpStatus": 200,
+      "m365LoginHttpStatus": 302,
+      "m365RedirectHost": "login.microsoftonline.com"
+    },
+    {
+      "host": "banking.korenet.cloud",
+      "namespace": "korenet",
+      "deployment": "korenet-akskoreneet-banking",
+      "ready": 10,
+      "desired": 10,
+      "image": "korenetsacr.azurecr.io/banking-portal@sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703",
+      "readinessHttpStatus": 200,
+      "m365LoginHttpStatus": 302,
+      "m365RedirectHost": "login.microsoftonline.com"
+    }
+  ],
+  "executor": {
+    "namespace": "korenet-copilot",
+    "deployment": "mcp-runbook-executor",
+    "ready": 6,
+    "desired": 6,
+    "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:e767bc7176da65cbe4e442024aa248bf3b9392ddaf791827370132ffa299a5d5",
+    "catalogListsExecutable": [
+      "RB-SELFHOSTED-IMAGE-BUILD-001",
+      "RB-KOREBANK-PAYROLL-IMAGES-BUILD-001",
+      "RB-KOREBANK-SITE-ROLLOUT-001"
+    ],
+    "liveBankingBuildScopeParameterPresent": true,
+    "liveTwoSiteRolloutScopeAndChartHashParametersPresent": true,
+    "catalogEligibilityIsNotExecutionAuthorization": true
+  },
+  "nextGatedSteps": {
+    "buildRunbookId": "RB-KOREBANK-PAYROLL-IMAGES-BUILD-001",
+    "imageScope": "banking",
+    "buildConfirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-KOREBANK-PAYROLL-IMAGES-BUILD-001",
+    "rolloutRunbookId": "RB-KOREBANK-SITE-ROLLOUT-001",
+    "rolloutScope": "both-sites-images",
+    "requirements": [
+      "Required release CI evidence",
+      "Reviewed source within freshness limit",
+      "Exact confirmation per runbook",
+      "Fresh signed parameter-bound approval envelope",
+      "Approved scope-bound execution intent",
+      "PNR preflight and clear kill-switch",
+      "Immutable build receipt before digest-bound rollout approval"
+    ]
+  },
+  "liveActions": {
+    "imageBuildDispatched": false,
+    "rolloutSubmitted": false,
+    "infrastructureModified": false,
+    "financialExecutionInitiated": false
+  },
+  "financialVerification": {
+    "status": "UNVERIFIED_NO_TRANSACTION_REFERENCE_SUPPLIED",
+    "absenceOfExecutionClaimed": false
+  }
+}

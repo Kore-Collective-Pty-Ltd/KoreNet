@@ -5,7 +5,8 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
-using CardManagementPortal.Module.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -15,19 +16,19 @@ namespace CardManagementPortal.Module.Services;
 /// PRODUCTION Card Management Portal Service
 /// Implements real card issuer integration for card management operations.
 /// Card settings, notification preferences and disputes are persisted durably in
-/// PostgreSQL via EF Core (replaces the former in-memory ConcurrentDictionary stores).
+/// SQL Server via the shared Fabric data layer (replaces the former in-memory ConcurrentDictionary stores).
 /// </summary>
 public class CardManagementPortalService : ICardManagementPortalService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly ILogger<CardManagementPortalService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly CardManagementPortalDbContext _db;
+    private readonly FabricDbContext _db;
 
     public CardManagementPortalService(
         ILogger<CardManagementPortalService> logger,
         IHttpClientFactory httpClientFactory,
-        CardManagementPortalDbContext db)
+        FabricDbContext db)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
@@ -188,7 +189,7 @@ public class CardManagementPortalService : ICardManagementPortalService
         var disputeId = $"DSP-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
         var createdAt = DateTime.UtcNow;
 
-        _db.Disputes.Add(new DisputeEntity
+        _db.CardManagementPortalDisputes.Add(new CardManagementPortalDisputeEntity
         {
             DisputeId = disputeId,
             CardId = cardId,
@@ -215,7 +216,7 @@ public class CardManagementPortalService : ICardManagementPortalService
         _logger.LogInformation("PRODUCTION: Getting disputes for {CardId}", cardId);
 
         var normalizedCardId = Require(cardId, nameof(cardId));
-        var disputes = await _db.Disputes.AsNoTracking()
+        var disputes = await _db.CardManagementPortalDisputes.AsNoTracking()
             .Where(dispute => dispute.CardId == normalizedCardId)
             .ToListAsync();
         return disputes.Select(ToRecord).ToList();
@@ -357,7 +358,7 @@ public class CardManagementPortalService : ICardManagementPortalService
         e.TransactionAlertThreshold = r.TransactionAlertThreshold;
     }
 
-    private static DisputeInfo ToRecord(DisputeEntity e) => new(
+    private static DisputeInfo ToRecord(CardManagementPortalDisputeEntity e) => new(
         DisputeId: e.DisputeId,
         TransactionId: e.TransactionId,
         Reason: e.Reason,

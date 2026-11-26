@@ -201,7 +201,7 @@ namespace RailSync.Module.Evidence
             {
                 payment_id = payment.Id,
                 kore_id = payment.KoreId,
-                uetr = payment.Uetr?.Replace("-", ""), // No hyphens per KoreNet requirements
+                uetr = payment.Uetr?.ToString("N"), // No hyphens per KoreNet requirements
                 direction = payment.Direction,
                 corridor = payment.Corridor,
                 amount = payment.ExpectedNetAmount,

@@ -11,7 +11,7 @@ config/omegafinal/payment-confirmation-fabric.v1.yaml evidenceSources):
   railsync.canonical_payment          instruction record (never proof alone)
   settlement.bank_ack                 bank-originated acks
   settlement.inward_confirmations     pacs.002/MT199/camt.054-style evidence
-  settlement.inward_statements        + inward_statement_entries (MT940/camt.053)
+  settlement.bank_statements          + bank_statement_entries (MT940/camt.053)
   settlement.settlement_confirmation  clearing-system confirmations
   railsync.reconciliation_break       open breaks
   railsync.reversal                   post-success reversals/returns
@@ -121,8 +121,7 @@ def _emit(k: str, v: str) -> str:
 def _from_url(raw: str) -> str:
     u = urllib.parse.urlparse(raw)
     parts = {
-        "Server": (u.hostname or "")
-        + ("," + str(u.port) if u.port else ""),
+        "Server": (u.hostname or "") + ("," + str(u.port) if u.port else ""),
         "Database": u.path.lstrip("/"),
     }
     if u.username:
@@ -198,8 +197,9 @@ def _needs_token(raw: str) -> bool:
 def _token_attrs() -> dict:
     """Fetch a database token from the ambient credential (Workload Identity
     in-cluster, az login locally) and pack it for the ODBC access-token attr."""
-    from azure.identity import DefaultAzureCredential
     import struct
+
+    from azure.identity import DefaultAzureCredential
 
     token = DefaultAzureCredential().get_token(_TOKEN_SCOPE).token
     raw = token.encode("utf-16-le")
@@ -246,6 +246,45 @@ def connect(dsn: Optional[str] = None, timeout_s: int = 15):
     return conn
 
 
+# bank_statement_entries projected onto the statement-entry shape the
+# engines read (credit_debit / narrative / account_*_reference / account).
+_ENTRY_COLUMNS = """e.entry_pk AS id, e.statement_pk, e.entry_ref,
+       CASE e.side WHEN 'CREDIT' THEN 'C' WHEN 'DEBIT' THEN 'D' END AS credit_debit,
+       e.amount, e.currency, e.value_date, e.booking_date AS entry_date,
+       e.remittance AS narrative, e.uetr, e.end_to_end_id,
+       e.bank_reference AS account_servicer_reference,
+       e.end_to_end_id AS account_owner_reference,
+       e.counterparty, e.counterparty_account,
+       s.account_identifier AS account, s.statement_id AS statement_reference,
+       s.bank_bic, s.source_channel, s.source_format, s.ingested_at AS created_at"""
+
+# Statement origins that are never bank evidence: rows copied in by the
+# PostgreSQL migration, and documents uploaded by the owner. Owner uploads
+# may refute a claimed credit (owner_statements) but never confirm one.
+MIGRATION_STATEMENT_CHANNELS = frozenset({"PG_MIGRATION"})
+OWNER_STATEMENT_CHANNELS = frozenset({"OWNER_UPLOAD"})
+
+
+def split_statement_entries(
+    rows: List[Dict[str, Any]],
+) -> Dict[str, List[Dict[str, Any]]]:
+    """Route entries by origin; only bank-channel rows reach statement_entries."""
+    out: Dict[str, List[Dict[str, Any]]] = {
+        "statement_entries": [],
+        "owner_statement_entries": [],
+        "imported_statement_entries": [],
+    }
+    for row in rows:
+        channel = str(row.get("source_channel") or "").upper()
+        if not channel or channel in MIGRATION_STATEMENT_CHANNELS:
+            out["imported_statement_entries"].append(row)
+        elif channel in OWNER_STATEMENT_CHANNELS:
+            out["owner_statement_entries"].append(row)
+        else:
+            out["statement_entries"].append(row)
+    return out
+
+
 PAYMENT_SQL = """
 SELECT TOP 1 * FROM railsync.canonical_payment
 WHERE CONVERT(nvarchar(64), uetr) = ? OR kore_id = ? OR CONVERT(nvarchar(64), id) = ?
@@ -256,9 +295,10 @@ READINESS_SQL = (
     "SELECT TOP (0) payment_id, created_at FROM settlement.bank_ack",
     "SELECT TOP (0) uetr, captured_at FROM settlement.inward_confirmations",
     "SELECT TOP (0) payment_id, created_at FROM settlement.settlement_confirmation",
-    "SELECT TOP (0) uetr, narrative, account_servicer_reference, account_owner_reference, account, created_at FROM settlement.inward_statement_entries",
+    "SELECT TOP (0) entry_pk, statement_pk, side, amount, currency, value_date, booking_date, remittance, uetr, end_to_end_id, bank_reference FROM settlement.bank_statement_entries",
+    "SELECT TOP (0) statement_pk, statement_id, account_identifier, period_from, period_to, source_channel, source_format, ingested_at FROM settlement.bank_statements",
     "SELECT TOP (0) metadata_json, created_at FROM railsync.reconciliation_break",
-    "SELECT TOP (0) canonical_payment_id, metadata_json FROM railsync.reversal",
+    "SELECT TOP (0) original_payment_id, metadata_json FROM railsync.reversal",
     READ_SCHEMA_SQL,
 )
 
@@ -287,21 +327,35 @@ EVIDENCE_SQL = {
         WHERE CONVERT(nvarchar(64), payment_id) = ?
         ORDER BY created_at DESC""",
     "statement_entries": """
-        SELECT TOP 50 e.* FROM settlement.inward_statement_entries e
+        SELECT TOP 50 """
+    + _ENTRY_COLUMNS
+    + """
+        FROM settlement.bank_statement_entries e
+        JOIN settlement.bank_statements s ON s.statement_pk = e.statement_pk
         WHERE CONVERT(nvarchar(64), e.uetr) = ?
-           OR LOWER(e.narrative) LIKE ?
-           OR LOWER(e.account_servicer_reference) LIKE ?
-           OR LOWER(e.account_owner_reference) LIKE ?
-           OR (? <> '' AND e.account = ?
-               AND e.created_at > DATEADD(day, -14, SYSUTCDATETIME()))
-        ORDER BY e.created_at DESC""",
+           OR LOWER(e.remittance) LIKE ?
+           OR LOWER(e.bank_reference) LIKE ?
+           OR LOWER(e.end_to_end_id) LIKE ?
+           OR (? <> '' AND s.account_identifier = ?
+               AND s.ingested_at > DATEADD(day, -14, SYSUTCDATETIME()))
+        ORDER BY s.ingested_at DESC""",
+    "owner_statements": """
+        SELECT TOP 10 s.statement_pk AS id, s.statement_id,
+               s.account_identifier AS account, s.currency, s.period_from,
+               s.period_to, s.closing_balance, s.source_channel, s.source_sha256
+        FROM settlement.bank_statements s
+        WHERE s.source_channel = 'OWNER_UPLOAD'
+          AND ? <> '' AND s.account_identifier = ?
+          AND TRY_CONVERT(date, NULLIF(?, '')) IS NOT NULL
+          AND s.period_to >= TRY_CONVERT(date, NULLIF(?, ''))
+        ORDER BY s.period_to DESC""",
     "breaks": """
         SELECT TOP 20 * FROM railsync.reconciliation_break
         WHERE LOWER(CONVERT(nvarchar(max), metadata_json)) LIKE ?
         ORDER BY created_at DESC""",
     "reversals": """
         SELECT TOP 10 * FROM railsync.reversal
-        WHERE CONVERT(nvarchar(64), canonical_payment_id) = ?
+        WHERE CONVERT(nvarchar(64), original_payment_id) = ?
            OR LOWER(CONVERT(nvarchar(max), metadata_json)) LIKE ?
         ORDER BY 1 DESC""",
 }
@@ -311,8 +365,14 @@ _EVIDENCE_PARAMS = {
     "inward_confirmations": ("uetr",),
     "settlement_confirmations": ("uetr",),
     "statement_entries": (
-        "uetr", "uetr_like", "uetr_like", "uetr_like", "acct", "acct",
+        "uetr",
+        "uetr_like",
+        "uetr_like",
+        "uetr_like",
+        "acct",
+        "acct",
     ),
+    "owner_statements": ("acct", "acct", "pdate", "pdate"),
     "breaks": ("uetr_like",),
     "reversals": ("pid", "uetr_like"),
 }
@@ -325,11 +385,17 @@ WHERE updated_at > DATEADD(hour, -1 * ?, SYSUTCDATETIME())
 ORDER BY updated_at DESC
 """
 
-RECENT_ENTRIES_SQL = """
-SELECT TOP 5000 e.* FROM settlement.inward_statement_entries e
-WHERE e.created_at > DATEADD(day, -1 * ?, SYSUTCDATETIME())
-ORDER BY e.created_at DESC
+RECENT_ENTRIES_SQL = (
+    """
+SELECT TOP 5000 """
+    + _ENTRY_COLUMNS
+    + """
+FROM settlement.bank_statement_entries e
+JOIN settlement.bank_statements s ON s.statement_pk = e.statement_pk
+WHERE s.ingested_at > DATEADD(day, -1 * ?, SYSUTCDATETIME())
+ORDER BY s.ingested_at DESC
 """
+)
 
 
 def _cols(cur) -> List[str]:
@@ -357,7 +423,7 @@ def recent_statement_entries(conn, days: int = 14) -> List[Dict[str, Any]]:
     cur = conn.cursor()
     try:
         cur.execute(RECENT_ENTRIES_SQL, days)
-        return _dicts(cur)
+        return split_statement_entries(_dicts(cur))["statement_entries"]
     except Exception:
         conn.rollback()
         return []
@@ -369,9 +435,12 @@ def collect(
     """Collect payment + evidence rows. Pass an open read-only conn in loops.
 
     Identical contract to pg_source.collect: (payment_dict, evidence_dict)
-    keyed by the same six kinds; per-kind failure -> rollback + [] (absent
-    evidence, not error); payment failure -> rollback + raise; owned conn
-    closed in finally.
+    keyed by the same evidence kinds. Statement entries are split by origin:
+    only bank-channel rows land in statement_entries; owner uploads and
+    migration imports go to owner_/imported_statement_entries and can never
+    prove a leg. Per-kind failure -> rollback + [] (absent evidence, never a
+    refutation) and the kind is listed in evidence_unavailable; payment
+    failure -> rollback + raise; owned conn closed in finally.
     """
     owns = conn is None
     if owns:
@@ -392,15 +461,32 @@ def collect(
                     or payment.get("receiving_account")
                     or ""
                 ),
+                "pdate": str(
+                    payment.get("value_date_expected")
+                    or payment.get("value_date")
+                    or payment.get("created_at")
+                    or ""
+                )[:10],
             }
+            unavailable: List[Dict[str, Any]] = []
             for kind, sql in EVIDENCE_SQL.items():
                 params = tuple(ctx[k] for k in _EVIDENCE_PARAMS[kind])
                 try:
                     cur.execute(sql, *params)
-                    ev[kind] = _dicts(cur)
+                    rows = _dicts(cur)
                 except Exception:
                     conn.rollback()
-                    ev[kind] = []  # missing table/perm -> absent evidence
+                    rows = []
+                    # Unreadable source: still absent evidence (never a
+                    # refutation), but reported instead of silent.
+                    unavailable.append(
+                        {"kind": kind, "reason": "EVIDENCE_SOURCE_UNAVAILABLE"}
+                    )
+                if kind == "statement_entries":
+                    ev.update(split_statement_entries(rows))
+                else:
+                    ev[kind] = rows
+            ev["evidence_unavailable"] = unavailable
         return payment, ev
     except Exception:
         # Shared conn: a failed payment query leaves the txn aborted — roll

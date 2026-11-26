@@ -1,0 +1,35 @@
+{
+  "country": "LS",
+  "banks": {
+    "CENTRAL_BANK_LESOTHO": {
+      "bank_name": "Central Bank of Lesotho",
+      "swift_code": "CBLELSMX",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    },
+    "STANDARD_LESOTHO": {
+      "bank_name": "Standard Lesotho Bank",
+      "swift_code": "SBICLSMX",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    },
+    "FNB_LESOTHO": {
+      "bank_name": "First National Bank of Lesotho",
+      "swift_code": "FIRNLSMX",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    },
+    "NEDBANK_LESOTHO": {
+      "bank_name": "Nedbank Lesotho Limited",
+      "swift_code": "NEDLLSMX",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    }
+  },
+  "zip": "LS_Bank_Edge_Docs_20261030_104002.zip",
+  "total_documents": 20
+}

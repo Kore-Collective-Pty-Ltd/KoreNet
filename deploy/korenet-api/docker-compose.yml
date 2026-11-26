@@ -8,22 +8,23 @@
 #   Azure Cache for Redis instance or a local Redis you manage separately.
 
 services:
-  # ── SQL Server (Fabric DB + module databases) ─────────────────
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+  # ── PostgreSQL (Fabric DB + module databases) ─────────────────
+  postgres:
+    image: postgres:16-alpine
     environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: Korenet-dev-Strong1!
-      MSSQL_PID: Developer
+      POSTGRES_USER: korenet
+      POSTGRES_PASSWORD: korenet-dev
+      POSTGRES_DB: korenet_fabric
     ports:
-      - "1433:1433"
+      - "5432:5432"
     volumes:
-      - sqldata:/var/opt/mssql
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $$MSSQL_SA_PASSWORD -C -Q 'SELECT 1' || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 15
+      test: ["CMD-SHELL", "pg_isready -U korenet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   # ── KoreNet API ───────────────────────────────────────────────
   korenet-api:
@@ -33,7 +34,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - KORENET_SQL_CONNECTION_STRING=Server=sqlserver,1433;Database=korenet_fabric;User Id=sa;Password=Korenet-dev-Strong1!;Encrypt=True;TrustServerCertificate=True
+      - KORENET_PG_CONNECTION_STRING=${KORENET_PG_CONNECTION_STRING:?set KORENET_PG_CONNECTION_STRING}
       # KORENET_REDIS_URL is intentionally unset for local dev (in-process broadcast).
       # For multi-worker testing, point to Azure Cache for Redis:
       #   KORENET_REDIS_URL=rediss://:ACCESS_KEY@HOST:6380/0
@@ -44,7 +45,7 @@ services:
       - KORENET_FX_API_URL=${KORENET_FX_API_URL:-https://openexchangerates.org/api/latest.json}
       - LOG_LEVEL=info
     depends_on:
-      sqlserver:
+      postgres:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
@@ -55,4 +56,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  sqldata:
+  pgdata:

@@ -33,9 +33,9 @@ var connectionString = builder.Configuration.GetConnectionString("CardOrchestrat
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<CardOrchestratorDbContext>(options =>
-        options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
+        options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
-            sqlOptions.EnableRetryOnFailure(
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
@@ -43,11 +43,11 @@ if (!string.IsNullOrEmpty(connectionString))
 
     // Use database-backed service for persistent storage
     builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
-    Console.WriteLine("Using Azure SQL database backend for card orchestration storage");
+    Console.WriteLine("Using PostgreSQL database backend for card orchestration storage");
 }
 else
 {
-    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set ConnectionStrings__AccountsOrchestratorDb or KORENET_SQL_CONNECTION_STRING.");
+    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
 }
 
 builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator>();

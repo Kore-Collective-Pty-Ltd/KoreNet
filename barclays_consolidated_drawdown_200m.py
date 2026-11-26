@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Barclays 200M USD Institutional Drawdown with Consolidated PDF Generation
 Includes MT103, OTT, PACS.008, deep ledger traces, and compliance documentation

@@ -1,7 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/lick
   tag: "77.7.7"
-  digest: "sha256:726df501f3c7beb768c04aa317259971665609819793b84a60a697bf40bf05c2"
   pullPolicy: Always
 replicaCount: 1
 service:
@@ -282,16 +281,15 @@ autoRecovery:
   image:
     repository: korenetsacr.azurecr.io/lick-autofix
     tag: "77.7.7"
-    digest: "sha256:051cd4b23a0816f1face6951b673441f11b098be69b3e93c776154198a5d9fa4"
     pullPolicy: Always
-  sql:
-    host: korenet-sql-san-prod.database.windows.net
-    port: '1433'
-    database: KoreNetProd
+  postgres:
+    host: korenetprog.postgres.database.azure.com
+    port: '5432'
+    database: lickdb
     secretName: korenet-secrets
     sslMode: require
   redis:
-    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    host: korenet-redis.redis.cache.windows.net
     port: '6380'
     secretName: korenet-secrets
     ssl: true

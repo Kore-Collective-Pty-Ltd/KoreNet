@@ -68,25 +68,14 @@ namespace KoreNet.API.Services
 
                 var broadcastSystems = request.BroadcastSystems.Count > 0
                     ? request.BroadcastSystems
-                    : new List<string> 
-                    { 
-                        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", 
-                        "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle", 
-                        "KoreOrchestrator", "ULL" 
+                    : new List<string>
+                    {
+                        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
+                        "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle",
+                        "KoreOrchestrator", "ULL"
                     };
 
-                foreach (var system in broadcastSystems)
-                {
-                    var systemResult = await BroadcastToSystemAsync(request, system, ct);
-                    result.SystemResults.Add(systemResult);
-
-                    if (systemResult.Status == "failed")
-                    {
-                        result.Errors.Add($"Broadcast to {system} failed: {systemResult.ErrorMessage}");
-                    }
-                }
-
-                var uetr = request.Uetr ?? _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+                var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
                 var pid = request.Pid ?? request.KoreId;
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -94,10 +83,56 @@ namespace KoreNet.API.Services
                     ("broadcast_event", $"urn:ull:broadcast:{request.KoreId}", request.KoreId)
                 };
 
-                var tamperLockCert = await _ullRepository.AnchorTamperLockAsync(uetr, pid, request.KoreId, artifacts, ct);
-                result.TxHash = tamperLockCert.TxId;
+                // Anchor first: the durable evidence record is established before any
+                // broker message claims it. If the anchor fails nothing is published,
+                // so a failed request cannot leave partially-applied side effects.
+                try
+                {
+                    var tamperLockCert = await _ullRepository.AnchorTamperLockAsync(uetr, pid, request.KoreId, artifacts, ct);
+                    result.TxHash = tamperLockCert.TxId;
+                    result.AnchorType = tamperLockCert.AnchorType;
+                    result.ExternallyAnchored = tamperLockCert.ExternallyAnchored;
+                    result.AnchorDurable = tamperLockCert.Durable;
+                }
+                catch (Exception anchorEx)
+                {
+                    _logger.LogError(anchorEx, "ULL broadcast anchor failed before publish: {KoreId}", request.KoreId);
+                    result.Errors.Add($"Blockchain anchor failed (nothing published): {anchorEx.Message}");
+                    result.Status = "anchor_failed";
+                    result.Success = false;
 
-                await _ullRepository.BroadcastAsync(request.KoreId, uetr, pid, tamperLockCert.TxId, ct);
+                    await _auditTrail.LogAsync("UllBroadcastAnchorFailed", new
+                    {
+                        koreId = request.KoreId,
+                        error = anchorEx.Message,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return result;
+                }
+
+                foreach (var system in broadcastSystems)
+                {
+                    var systemResult = await BroadcastToSystemAsync(request, system, result.TxHash, ct);
+                    result.SystemResults.Add(systemResult);
+
+                    if (systemResult.Status != "broadcasted")
+                    {
+                        result.Errors.Add($"Broadcast to {system} {systemResult.Status}: {systemResult.ErrorMessage}");
+                    }
+                }
+
+                try
+                {
+                    await _ullRepository.BroadcastAsync(request.KoreId, uetr, pid, result.TxHash, ct);
+                }
+                catch (Exception repoEx)
+                {
+                    // Anchor and broker publishes are already applied — report the
+                    // persistence failure honestly instead of hiding it behind a 500.
+                    _logger.LogError(repoEx, "ULL broadcast repository persist failed after anchor/publish: {KoreId}", request.KoreId);
+                    result.Errors.Add($"ULL repository persist failed (anchor + broker legs already applied): {repoEx.Message}");
+                }
 
                 result.Status = result.Errors.Count == 0 ? "completed" : "completed_with_errors";
                 result.Success = result.Errors.Count == 0;
@@ -126,6 +161,7 @@ namespace KoreNet.API.Services
         private async Task<Models.SystemBroadcastResult> BroadcastToSystemAsync(
             UllBroadcastRequest request,
             string systemName,
+            string? anchorTxHash,
             CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting to system: {SystemName}", systemName);
@@ -146,6 +182,7 @@ namespace KoreNet.API.Services
                     koreId = request.KoreId,
                     uetr = request.Uetr,
                     pid = request.Pid,
+                    anchorTxHash,
                     transactionData = request.TransactionData,
                     includeKyc = request.IncludeKyc,
                     includeAml = request.IncludeAml,
@@ -156,9 +193,22 @@ namespace KoreNet.API.Services
                     timestamp = systemResult.BroadcastedAt
                 };
 
-                await _messageBus.PublishAsync($"korenet.ull.broadcast.{systemName.ToLower()}", broadcastData);
+                var accepted = await _messageBus.TryPublishAsync(
+                    $"korenet.ull.broadcast.{systemName.ToLower()}", broadcastData, messageId);
 
-                systemResult.Status = "broadcasted";
+                if (accepted)
+                {
+                    systemResult.Status = "broadcasted";
+                    systemResult.DeliveryEvidence = "BROKER_PUBLISH_ACCEPTED";
+                }
+                else
+                {
+                    // Broker skipped the publish (e.g. missing topic tolerated by
+                    // configuration). Nothing was delivered — do not report success.
+                    systemResult.Status = "skipped";
+                    systemResult.DeliveryEvidence = "PUBLISH_SKIPPED_NOT_DELIVERED";
+                    systemResult.ErrorMessage = "Publish skipped by message bus (missing entity tolerated); no broker delivery occurred.";
+                }
 
                 await _auditTrail.LogAsync($"UllBroadcastToSystem_{systemName}", new
                 {
@@ -173,10 +223,11 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast to system: {SystemName}", systemName);
-                
+
                 systemResult.Status = "failed";
+                systemResult.DeliveryEvidence = "PUBLISH_FAILED";
                 systemResult.ErrorMessage = ex.Message;
-                
+
                 return systemResult;
             }
         }

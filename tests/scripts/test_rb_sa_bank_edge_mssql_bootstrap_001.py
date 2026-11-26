@@ -22,7 +22,7 @@ def valid_parameters():
         identities[bank] = {
             "database": database,
             "roleName": role_name,
-            "objectId": f"00000000-0000-4000-8000-{index:012d}",
+            "clientId": f"00000000-0000-4000-8000-{index:012d}",
         }
     return {
         "sqlServer": "korenet-sql-san-prod.database.windows.net",
@@ -86,7 +86,10 @@ def test_rejects_missing_bank_identity():
 @pytest.mark.parametrize(
     "mutate,match",
     [
-        (lambda p: p.update(sqlServer="legacy.postgres.database.azure.com"), "Azure SQL"),
+        (
+            lambda p: p.update(sqlServer="legacy.postgres.database.azure.com"),
+            "Azure SQL",
+        ),
         (
             lambda p: p["identities"]["fnb"].update(database="wrong_database"),
             "approved mapping",
@@ -96,7 +99,7 @@ def test_rejects_missing_bank_identity():
             "approved mapping",
         ),
         (
-            lambda p: p["identities"]["fnb"].update(objectId="not-a-guid"),
+            lambda p: p["identities"]["fnb"].update(clientId="not-a-guid"),
             "GUID",
         ),
     ],

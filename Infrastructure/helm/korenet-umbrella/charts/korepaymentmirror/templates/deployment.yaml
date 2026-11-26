@@ -93,16 +93,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: ConnectionStrings__KoreNetDb
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

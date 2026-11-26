@@ -9,7 +9,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 from base64 import b64decode
 from datetime import datetime, timezone
 from ipaddress import IPv4Address
@@ -33,12 +32,14 @@ CHART = Path("Infrastructure/edge-nodes/helm/korenet-edge")
 RELEASE = "korenet-edge"
 DEPLOYMENT = "korenet-edge"
 BANK_SERVER_DEPLOYMENT = "korenet-edge-bank-server"
+BANK_AGENT_DEPLOYMENT = "korenet-edge-bank-agent"
 GATEWAY_DEPLOYMENT = "korenet-edge-gateway"
-VERIFY_BUDGET_SECONDS = 420
-VERIFY_POLL_SECONDS = 15
 IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/korenet-edge@sha256:[a-f0-9]{64}$")
 BANK_SERVER_IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/mcp/bank@sha256:[a-f0-9]{64}$"
+)
+BANK_AGENT_IMAGE_RE = re.compile(
+    r"^korenetsacr\.azurecr\.io/bank-agent-node@sha256:[a-f0-9]{64}$"
 )
 GATEWAY_IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/korenet-edge-gateway@sha256:[a-f0-9]{64}$"
@@ -268,6 +269,7 @@ def verify_secret_prerequisites(
             binding["bankApiTokenSecret"]: {"api-token"},
             binding["tlsSecret"]: {"tls.crt", "tls.key"},
             binding["mtlsClientCaSecret"]: {"ca.crt"},
+            binding["bankAgentIngestorSecret"]: {"webhook-secret"},
         }
         for secret_name, required_keys in requirements.items():
             result = run(
@@ -421,7 +423,7 @@ def rollback_dns_records(
 
 def validate_parameters(
     params: object,
-) -> tuple[str, str, str, str, str, dict[str, dict[str, str]], bool]:
+) -> tuple[str, str, str, str, str, str, dict[str, dict[str, str]], bool, bool]:
     if not isinstance(params, dict):
         raise ValidationError("parameters must be a JSON object")
     image = params.get("image")
@@ -433,6 +435,13 @@ def validate_parameters(
     ):
         raise ValidationError(
             "bankServerImage must be the immutable mcp/bank ACR digest"
+        )
+    bank_agent_image = params.get("bankAgentImage")
+    if not isinstance(bank_agent_image, str) or not BANK_AGENT_IMAGE_RE.fullmatch(
+        bank_agent_image
+    ):
+        raise ValidationError(
+            "bankAgentImage must be the immutable bank-agent-node ACR digest"
         )
     gateway_image = params.get("gatewayImage")
     if not isinstance(gateway_image, str) or not GATEWAY_IMAGE_RE.fullmatch(
@@ -446,11 +455,22 @@ def validate_parameters(
         service_bus_fqdn
     ):
         raise ValidationError("serviceBusNamespaceFqdn is invalid")
+    # The public surface is post-grant: dnsZoneResourceId is only required —
+    # and DNS is only published — when publishExternal is set, i.e. once the
+    # bank has granted access on its side. Pre-grant the gateway stays
+    # ClusterIP and no bank-named DNS exists.
+    publish_external = params.get("publishExternal") is True
     dns_zone_resource_id = params.get("dnsZoneResourceId")
-    if not isinstance(dns_zone_resource_id, str) or not DNS_ZONE_ID_RE.fullmatch(
-        dns_zone_resource_id
-    ):
-        raise ValidationError("dnsZoneResourceId must identify the korenet.cloud zone")
+    if publish_external:
+        if not isinstance(dns_zone_resource_id, str) or not DNS_ZONE_ID_RE.fullmatch(
+            dns_zone_resource_id
+        ):
+            raise ValidationError(
+                "dnsZoneResourceId must identify the korenet.cloud zone "
+                "when publishExternal is set"
+            )
+    else:
+        dns_zone_resource_id = ""
     bindings = params.get("bindings")
     if not isinstance(bindings, dict) or set(bindings) != set(BANKS):
         raise ValidationError(
@@ -466,6 +486,7 @@ def validate_parameters(
         "mtlsClientCaSecret",
         "tlsSecret",
         "bankApiTokenSecret",
+        "bankAgentIngestorSecret",
     }
     validated: dict[str, dict[str, str]] = {}
     for bank, binding in bindings.items():
@@ -489,20 +510,20 @@ def validate_parameters(
         if PLACEHOLDER_RE.search(values["sarbLicenseReference"]):
             raise ValidationError(f"{bank} SARB reference is not verified input")
         if not values["sqlServerFqdn"].endswith(".database.windows.net"):
-            raise ValidationError(
-                f"{bank} sqlServerFqdn is not an Azure SQL FQDN"
-            )
+            raise ValidationError(f"{bank} sqlServerFqdn is not an Azure SQL FQDN")
         if PLACEHOLDER_RE.search(values["sqlUsername"]):
             raise ValidationError(f"{bank} sqlUsername is not verified input")
         validated[bank] = values
     return (
         image,
         bank_server_image,
+        bank_agent_image,
         gateway_image,
         service_bus_fqdn,
         dns_zone_resource_id,
         validated,
         params.get("execute") is True,
+        publish_external,
     )
 
 
@@ -511,16 +532,19 @@ def helm_arguments(
     bank: str,
     image: str,
     bank_server_image: str,
+    bank_agent_image: str,
     gateway_image: str,
     service_bus_fqdn: str,
     binding: dict[str, str],
     *,
     template: bool,
+    publish_external: bool = False,
     kubeconfig: Path | None = None,
 ) -> list[str]:
     namespace, _ = BANKS[bank]
     digest = image.split("@", 1)[1]
     bank_server_digest = bank_server_image.split("@", 1)[1]
+    bank_agent_digest = bank_agent_image.split("@", 1)[1]
     gateway_digest = gateway_image.split("@", 1)[1]
     command = ["helm"]
     if kubeconfig is not None:
@@ -541,7 +565,14 @@ def helm_arguments(
             "--set-string",
             f"bankServer.image.digest={bank_server_digest}",
             "--set-string",
+            f"bankAgent.image.digest={bank_agent_digest}",
+            "--set-string",
+            f"bankAgent.ingestorSecret={binding['bankAgentIngestorSecret']}",
+            "--set-string",
             f"gateway.image.digest={gateway_digest}",
+            "--set-string",
+            "gateway.serviceType="
+            + ("LoadBalancer" if publish_external else "ClusterIP"),
             "--set-string",
             "bankServer.workloadIdentityClientId="
             + binding["bankServerWorkloadIdentityClientId"],
@@ -692,44 +723,19 @@ def verify_workload(
         )
 
     if readiness_path:
-        selector = ",".join(
-            f"{key}={value}"
-            for key, value in sorted(
-                deployment["spec"]["selector"]["matchLabels"].items()
-            )
-        )
-        pods_result = run(
+        health_result = run(
             kubectl_arguments(
                 kubeconfig,
                 "get",
-                "pods",
-                "-n",
-                namespace,
-                "-l",
-                selector,
-                "-o",
-                "json",
+                "--raw",
+                f"/api/v1/namespaces/{namespace}/services/http:{service_name}:{service_port}/proxy{readiness_path}",
             ),
             timeout=30,
         )
-        if pods_result.returncode != 0:
+        if health_result.returncode != 0:
             raise RuntimeError(
-                f"{namespace} pod listing failed: {pods_result.stderr[-1000:]}"
-            )
-        pods = json.loads(pods_result.stdout)
-        ready_pods = [
-            pod
-            for pod in pods.get("items", [])
-            if any(
-                c.get("type") == "Ready" and c.get("status") == "True"
-                for c in pod.get("status", {}).get("conditions", [])
-            )
-        ]
-        if len(ready_pods) < desired:
-            raise RuntimeError(
-                f"{namespace}/{deployment_name} readiness probe "
-                f"({readiness_path}) not passing: "
-                f"{len(ready_pods)}/{desired} pods Ready"
+                f"{namespace}/{service_name} readiness proxy failed: "
+                f"{health_result.stderr[-1000:]}"
             )
     return {
         "deployment": deployment_name,
@@ -748,7 +754,9 @@ def verify_bank(
     namespace: str,
     image: str,
     bank_server_image: str,
+    bank_agent_image: str,
     gateway_image: str,
+    publish_external: bool,
 ) -> dict[str, Any]:
     slug = bank.replace("_", "-")
     edge = verify_workload(
@@ -768,6 +776,15 @@ def verify_bank(
         8080,
         "/readyz",
         bank_server_image,
+    )
+    bank_agent = verify_workload(
+        kubeconfig,
+        namespace,
+        BANK_AGENT_DEPLOYMENT,
+        f"agent-{slug}-southafricanorth",
+        8080,
+        "/health/ready",
+        bank_agent_image,
     )
     gateway_service = f"{RELEASE}-gateway"
     gateway = verify_workload(
@@ -794,16 +811,32 @@ def verify_bank(
     if service_result.returncode != 0:
         raise RuntimeError(service_result.stderr[-2000:])
     service = json.loads(service_result.stdout)
-    ingress = service.get("status", {}).get("loadBalancer", {}).get("ingress", [])
-    addresses = [item.get("ip") or item.get("hostname") for item in ingress]
-    external_address = next((address for address in addresses if address), None)
-    if not external_address:
-        raise RuntimeError(f"{namespace}/{gateway_service} has no LoadBalancer address")
-    gateway["externalAddress"] = external_address
+    service_type = service.get("spec", {}).get("type")
+    if publish_external:
+        ingress = service.get("status", {}).get("loadBalancer", {}).get("ingress", [])
+        addresses = [item.get("ip") or item.get("hostname") for item in ingress]
+        external_address = next((address for address in addresses if address), None)
+        if service_type != "LoadBalancer" or not external_address:
+            raise RuntimeError(
+                f"{namespace}/{gateway_service} expected published LoadBalancer "
+                f"address, got type={service_type}"
+            )
+        gateway["externalAddress"] = external_address
+    else:
+        # Pre-grant: the public surface must NOT exist. A LoadBalancer here is
+        # a finding, not a convenience — it means bank-named exposure went up
+        # without a grant.
+        if service_type != "ClusterIP":
+            raise RuntimeError(
+                f"{namespace}/{gateway_service} must be ClusterIP pre-grant, "
+                f"got {service_type}"
+            )
+        gateway["externalAddress"] = None
     return {
         "bank": bank,
         "edge": edge,
         "bankServer": bank_server,
+        "bankAgent": bank_agent,
         "gateway": gateway,
     }
 
@@ -821,11 +854,13 @@ def main() -> int:
         (
             image,
             bank_server_image,
+            bank_agent_image,
             gateway_image,
             service_bus_fqdn,
             dns_zone_resource_id,
             bindings,
             execute,
+            publish_external,
         ) = validate_parameters(params)
     except (json.JSONDecodeError, ValidationError) as exc:
         emit("REJECTED", correlation_id, str(exc))
@@ -842,10 +877,12 @@ def main() -> int:
                     bank,
                     image,
                     bank_server_image,
+                    bank_agent_image,
                     gateway_image,
                     service_bus_fqdn,
                     bindings[bank],
                     template=True,
+                    publish_external=publish_external,
                 )
             )
             if rendered.returncode != 0:
@@ -940,10 +977,12 @@ def main() -> int:
                         bank,
                         image,
                         bank_server_image,
+                        bank_agent_image,
                         gateway_image,
                         service_bus_fqdn,
                         bindings[bank],
                         template=False,
+                        publish_external=publish_external,
                         kubeconfig=kubeconfig,
                     )
                 )
@@ -952,26 +991,21 @@ def main() -> int:
                         f"{bank} Helm rollout failed: {result.stderr[-3000:]}"
                     )
                 updated.append((namespace, previous_revision))
-                verify_deadline = time.monotonic() + VERIFY_BUDGET_SECONDS
-                while True:
-                    try:
-                        evidence.append(
-                            verify_bank(
-                                kubeconfig,
-                                bank,
-                                namespace,
-                                image,
-                                bank_server_image,
-                                gateway_image,
-                            )
-                        )
-                        break
-                    except RuntimeError:
-                        if time.monotonic() >= verify_deadline:
-                            raise
-                        time.sleep(VERIFY_POLL_SECONDS)
-            dns_token = get_azure_management_token()
-            for item in evidence:
+                evidence.append(
+                    verify_bank(
+                        kubeconfig,
+                        bank,
+                        namespace,
+                        image,
+                        bank_server_image,
+                        bank_agent_image,
+                        gateway_image,
+                        publish_external,
+                    )
+                )
+            if publish_external:
+                dns_token = get_azure_management_token()
+            for item in evidence if publish_external else []:
                 bank = str(item["bank"])
                 host = BANK_HOSTS[bank]
                 address = str(item["gateway"]["externalAddress"])
@@ -1015,7 +1049,13 @@ def main() -> int:
     emit(
         "COMPLETED",
         correlation_id,
-        "Seven edge observers and seven bank servers are nonzero and Ready",
+        "Seven edge observers, seven bank servers and seven bank agents are "
+        "nonzero and Ready"
+        + (
+            "; public surface published (post-grant)"
+            if publish_external
+            else "; pre-grant internal surface only (no public DNS/LB)"
+        ),
         mode="EXECUTE",
         secretPrerequisites=secret_evidence,
         evidence=evidence,

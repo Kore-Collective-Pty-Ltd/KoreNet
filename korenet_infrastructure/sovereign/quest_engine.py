@@ -301,6 +301,7 @@ class QuestPhaseResult:
     api_status_code: int = 0
     api_ok: bool = False
     error: Optional[str] = None
+    spec_diagnostics: Optional[Dict[str, Any]] = None
     timestamp: str = field(default_factory=_utcnow)
     seal_hash: str = ""
 
@@ -315,6 +316,7 @@ class QuestPhaseResult:
             "api_status_code": self.api_status_code,
             "api_ok": self.api_ok,
             "error": self.error,
+            "spec_diagnostics": self.spec_diagnostics,
             "timestamp": self.timestamp,
             "seal_hash": self.seal_hash,
         }
@@ -710,8 +712,31 @@ class QuestEngine:
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
                 live_count += 1
         result.nodes_broadcast = live_count
+
+        # QUEST Hyperledger Quantum spec integrity is part of the technology
+        # surface: a spec that fails its own diagnostics downgrades the phase
+        # to PARTIAL and surfaces as a routed error — never silent.
+        try:
+            from korenet_infrastructure.sovereign.quest_hyperledger_quantum import (
+                get_quest_hyperledger_quantum,
+            )
+
+            diag = get_quest_hyperledger_quantum().run_diagnostics()
+            result.spec_diagnostics = {
+                "overall": diag["overall"],
+                "failureCount": diag["failureCount"],
+            }
+            spec_ok = diag["overall"] == "PASS"
+        except Exception as exc:  # noqa: BLE001 — recorded, not swallowed
+            logger.error("QUEST Hyperledger spec diagnostics failed to run: %s", exc)
+            result.spec_diagnostics = {"overall": "FAIL", "error": str(exc)}
+            result.error = f"spec_diagnostics: {exc}"
+            spec_ok = False
+
         result.status = (
-            "COMPLETE" if live_count == len(SOVEREIGN_TECHNOLOGY_NODES) else "PARTIAL"
+            "COMPLETE"
+            if live_count == len(SOVEREIGN_TECHNOLOGY_NODES) and spec_ok
+            else "PARTIAL"
         )
         result.seal_hash = _seal(report.quest_id, "TECHNOLOGY_VERIFY", str(live_count))
         return result

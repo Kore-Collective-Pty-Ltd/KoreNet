@@ -50,6 +50,14 @@ var topicNames = [
   'sentinel-events'
   'korenet-graph-events'
   'korenet-github-events'
+  'korenet-card-applications'
+  'korenet-card-approved'
+  'korenet-card-issued'
+  'korenet-card-activated'
+  'korenet-card-transactions'
+  'korenet-card-settlements'
+  'korenet-card-disputes'
+  'korenet-card-errors'
 ]
 
 resource sbTopics 'Microsoft.ServiceBus/namespaces/topics@2022-10-01-preview' = [for t in topicNames: {

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CS8892</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\src\KoreNet.Data\KoreNet.Data.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
+    <None Include="..\infra\sql\migrate.py" Link="SqlRunner\migrate.py" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\src\KoreNet.Data\Migrations\Scripts\00*.sql" Link="AppendOnly\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\src\KoreNet.Data\Migrations\Scripts\migration-job.yaml" Link="AppendOnly\migration-job.yaml" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.3" />
+    <Compile Include="..\KoreNet.Data.Migrator\Services\MigrationApplier.cs" Link="MigrationApplier.cs" />
+    <Compile Include="..\KoreNet.Data.Migrator\Services\LedgerHashValidator.cs" Link="LedgerHashValidator.cs" />
+    <Compile Include="..\KoreNet.Data.Migrator\Services\PostMigrationVerifier.cs" Link="PostMigrationVerifier.cs" />
+    <Compile Include="..\KoreNet.Data.Migrator\Services\PreFlightValidator.cs" Link="PreFlightValidator.cs" />
+    <Compile Include="..\KoreNet.Data.Migrator\Program.cs" Link="MigratorProgram.cs" />
+    <Compile Include="..\KoreNet.Data.Migrator\Services\HashHelper.cs" Link="HashHelper.cs" />
+    <Compile Include="..\KoreNet.Data.Migrator\MigrationReport.cs" Link="MigrationReport.cs" />
+  </ItemGroup>
+</Project>

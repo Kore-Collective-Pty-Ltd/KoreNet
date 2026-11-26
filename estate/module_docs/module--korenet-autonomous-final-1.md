@@ -1,12 +1,12 @@
 # korenet_autonomous_final (1)
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00620 |
+| Module ID | KORE-MOD-00732 |
 | Kind | module |
 | Category | platform |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `korenet_autonomous_final (1)`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00620` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00732` for the full
 evidence map backing every truth state above.

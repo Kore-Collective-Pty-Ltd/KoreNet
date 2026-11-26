@@ -3,7 +3,7 @@ name: Settlement Reconciliation Agent
 description: Read-only settlement reconciliation, exception, and nostro variance agent for KoreNet.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'recon-intelligence-mcp/*', 'reconciliation-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-intelligence-mcp/*', 'settlement-mcp/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'memory-mcp/*', 'recon-intelligence-mcp/*', 'reconciliation-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-intelligence-mcp/*', 'settlement-mcp/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

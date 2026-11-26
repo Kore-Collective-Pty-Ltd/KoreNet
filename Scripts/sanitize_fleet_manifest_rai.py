@@ -39,11 +39,6 @@ REPLACEMENTS = (
     ("break-glass", "emergency access"),
     ("jailbreak", "policy bypass"),
     ("forensics", "audit review"),
-    # Singular/case variants — substring matching is case-sensitive, so 'Forensic'
-    # and bare 'forensic' escaped the plural-only rule (sniff-sniff fix).
-    ("Forensics", "Audit review"),
-    ("forensic", "audit"),
-    ("Forensic", "Audit"),
     ("offensive", "proactive defensive"),
     ("exploit", "misuse"),
     ("OSINT", "open-source context"),

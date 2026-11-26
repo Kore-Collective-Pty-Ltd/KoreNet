@@ -10,10 +10,15 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
 
 RUNBOOK_ID = "RB-EXECUTOR-SERVICEBUS-AUTHORIZATION-BOOTSTRAP-001"
 EXPECTED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -27,7 +32,11 @@ SCOPE = (
     f"/subscriptions/{SUBSCRIPTION_ID}/resourceGroups/korenetprod/"
     "providers/Microsoft.ServiceBus/namespaces/korenet-servicebus"
 )
-ASSIGNMENT_ID = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{SCOPE}|{EXECUTOR_PRINCIPAL_ID}|{ROLE_DEFINITION_ID}"))
+ASSIGNMENT_ID = str(
+    uuid.uuid5(
+        uuid.NAMESPACE_URL, f"{SCOPE}|{EXECUTOR_PRINCIPAL_ID}|{ROLE_DEFINITION_ID}"
+    )
+)
 EXPECTED_REPOSITORY = "Kore-Collective-Pty-Ltd/KoreNet"
 EXPECTED_ACTOR = "Bryankore"
 EXPECTED_RUNNER_PATTERN = r"^FX-[0-9]+$"
@@ -46,6 +55,9 @@ def azure_cli() -> str:
     for candidate in candidates:
         executable = shutil.which(candidate)
         if executable:
+            from executor_azure_auth import ensure_cli_signed_in
+
+            ensure_cli_signed_in(executable)
             return executable
     raise BootstrapError("Azure CLI executable was not found")
 
@@ -82,7 +94,9 @@ def current_script_sha256() -> str:
     return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
-def require_execution_gate(confirmation: str, source_sha: str, script_sha256: str) -> None:
+def require_execution_gate(
+    confirmation: str, source_sha: str, script_sha256: str
+) -> None:
     if confirmation != EXPECTED_CONFIRMATION:
         raise BootstrapError("Exact operator confirmation phrase is required")
     if not re.fullmatch(r"[a-f0-9]{40}", source_sha):
@@ -97,7 +111,9 @@ def require_execution_gate(confirmation: str, source_sha: str, script_sha256: st
         or not re.fullmatch(EXPECTED_RUNNER_PATTERN, os.getenv("RUNNER_NAME", ""))
         or os.getenv("GITHUB_WORKFLOW_REF") != EXPECTED_WORKFLOW_REF
     ):
-        raise BootstrapError("Execution is outside the approved GitHub workflow identity")
+        raise BootstrapError(
+            "Execution is outside the approved GitHub workflow identity"
+        )
     if os.getenv("GITHUB_SHA") != source_sha or current_source_sha() != source_sha:
         raise BootstrapError("Runtime source does not match the reviewed main commit")
     if current_script_sha256() != script_sha256:
@@ -109,18 +125,24 @@ def require_execution_gate(confirmation: str, source_sha: str, script_sha256: st
         or account.get("user", {}).get("type") != "servicePrincipal"
         or account.get("user", {}).get("name") != BOOTSTRAP_CLIENT_ID
     ):
-        raise BootstrapError("Azure workflow principal does not match the approved context")
+        raise BootstrapError(
+            "Azure workflow principal does not match the approved context"
+        )
 
 
 def require_pnr() -> dict[str, Any]:
     if os.getenv("PNR_PREFLIGHT_DISABLED", "").lower() == "true":
-        raise BootstrapError("PNR preflight cannot be disabled for authorization changes")
+        raise BootstrapError(
+            "PNR preflight cannot be disabled for authorization changes"
+        )
     from pnr_preflight_check import check_pnr_preflight
 
     result = check_pnr_preflight()
     status = result.get("status") if isinstance(result.get("status"), dict) else {}
     if result.get("allowed") is not True or status.get("bootstrapExemption") is True:
-        raise BootstrapError(f"PNR preflight rejected authorization: {result.get('reason')}")
+        raise BootstrapError(
+            f"PNR preflight rejected authorization: {result.get('reason')}"
+        )
     return {
         "reason": result.get("reason"),
         "state": status.get("state", status.get("State")),
@@ -129,14 +151,21 @@ def require_pnr() -> dict[str, Any]:
 
 
 def list_matching_assignments() -> list[dict[str, Any]]:
-    assignments = az_json([
-        "role", "assignment", "list",
-        "--assignee-object-id", EXECUTOR_PRINCIPAL_ID,
-        "--scope", SCOPE,
-        "--include-inherited",
-    ])
+    assignments = az_json(
+        [
+            "role",
+            "assignment",
+            "list",
+            "--assignee-object-id",
+            EXECUTOR_PRINCIPAL_ID,
+            "--scope",
+            SCOPE,
+            "--include-inherited",
+        ]
+    )
     return [
-        assignment for assignment in assignments or []
+        assignment
+        for assignment in assignments or []
         if assignment.get("principalId") == EXECUTOR_PRINCIPAL_ID
         and assignment.get("roleDefinitionId", "").lower().endswith(ROLE_DEFINITION_ID)
         and assignment.get("scope", "").lower() == SCOPE.lower()
@@ -145,35 +174,61 @@ def list_matching_assignments() -> list[dict[str, Any]]:
 
 def verify_fixed_targets() -> None:
     principal = az_json(["ad", "sp", "show", "--id", EXECUTOR_PRINCIPAL_ID])
-    if principal.get("id") != EXECUTOR_PRINCIPAL_ID or principal.get("servicePrincipalType") != "ManagedIdentity":
-        raise BootstrapError("Executor principal does not match the approved managed identity")
-    namespace = az_json([
-        "servicebus", "namespace", "show",
-        "--ids", SCOPE,
-    ])
-    if namespace.get("id", "").lower() != SCOPE.lower() or namespace.get("status") != "Active":
-        raise BootstrapError("Service Bus namespace does not match the active fixed target")
+    if (
+        principal.get("id") != EXECUTOR_PRINCIPAL_ID
+        or principal.get("servicePrincipalType") != "ManagedIdentity"
+    ):
+        raise BootstrapError(
+            "Executor principal does not match the approved managed identity"
+        )
+    namespace = az_json(
+        [
+            "servicebus",
+            "namespace",
+            "show",
+            "--ids",
+            SCOPE,
+        ]
+    )
+    if (
+        namespace.get("id", "").lower() != SCOPE.lower()
+        or namespace.get("status") != "Active"
+    ):
+        raise BootstrapError(
+            "Service Bus namespace does not match the active fixed target"
+        )
     role = az_json(["role", "definition", "list", "--name", ROLE_DEFINITION_ID])
     if len(role or []) != 1 or role[0].get("roleName") != ROLE_NAME:
         raise BootstrapError("Service Bus Data Owner role did not resolve uniquely")
 
 
 def create_assignment() -> None:
-    az_json([
-        "role", "assignment", "create",
-        "--name", ASSIGNMENT_ID,
-        "--assignee-object-id", EXECUTOR_PRINCIPAL_ID,
-        "--assignee-principal-type", "ServicePrincipal",
-        "--role", ROLE_DEFINITION_ID,
-        "--scope", SCOPE,
-    ])
+    az_json(
+        [
+            "role",
+            "assignment",
+            "create",
+            "--name",
+            ASSIGNMENT_ID,
+            "--assignee-object-id",
+            EXECUTOR_PRINCIPAL_ID,
+            "--assignee-principal-type",
+            "ServicePrincipal",
+            "--role",
+            ROLE_DEFINITION_ID,
+            "--scope",
+            SCOPE,
+        ]
+    )
 
 
 def delete_created_assignment() -> None:
     az_json(["role", "assignment", "delete", "--name", ASSIGNMENT_ID, "--scope", SCOPE])
 
 
-def execute(dry_run: bool, confirmation: str = "", source_sha: str = "", script_sha256: str = "") -> dict[str, Any]:
+def execute(
+    dry_run: bool, confirmation: str = "", source_sha: str = "", script_sha256: str = ""
+) -> dict[str, Any]:
     verify_fixed_targets()
     existing = list_matching_assignments()
     if len(existing) > 1:
@@ -222,23 +277,38 @@ def main() -> int:
     parser.add_argument("--script-sha256", default="")
     args = parser.parse_args()
     try:
-        result = execute(not args.execute, args.confirmation_phrase, args.source_sha, args.script_sha256)
-        print(json.dumps({
-            "runbookId": RUNBOOK_ID,
-            "correlationId": args.correlation_id,
-            "timestampUtc": datetime.now(timezone.utc).isoformat(),
-            "movesMoney": False,
-            **result,
-        }, indent=2))
+        result = execute(
+            not args.execute,
+            args.confirmation_phrase,
+            args.source_sha,
+            args.script_sha256,
+        )
+        print(
+            json.dumps(
+                {
+                    "runbookId": RUNBOOK_ID,
+                    "correlationId": args.correlation_id,
+                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                    "movesMoney": False,
+                    **result,
+                },
+                indent=2,
+            )
+        )
         return 0
     except Exception as error:
-        print(json.dumps({
-            "runbookId": RUNBOOK_ID,
-            "correlationId": args.correlation_id,
-            "timestampUtc": datetime.now(timezone.utc).isoformat(),
-            "status": "FAILED",
-            "reason": str(error),
-        }, indent=2))
+        print(
+            json.dumps(
+                {
+                    "runbookId": RUNBOOK_ID,
+                    "correlationId": args.correlation_id,
+                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                    "status": "FAILED",
+                    "reason": str(error),
+                },
+                indent=2,
+            )
+        )
         return 1
 
 

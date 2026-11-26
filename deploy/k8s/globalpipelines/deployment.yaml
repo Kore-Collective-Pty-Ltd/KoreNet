@@ -28,45 +28,6 @@ spec:
         - |
           objectName: Redis-ConnectionString
           objectType: secret
-        - |
-          objectName: STANDARD-BANK-CLIENT-ID
-          objectType: secret
-        - |
-          objectName: STANDARD-BANK-CLIENT-SECRET
-          objectType: secret
-        - |
-          objectName: STANDARD-BANK-API-KEY
-          objectType: secret
-        - |
-          objectName: STANDARD-BANK-API-BASE-URL
-          objectType: secret
-        - |
-          objectName: CITI-FEDWIRE-API-KEY
-          objectType: secret
-        - |
-          objectName: CITI-FEDWIRE-API-SECRET
-          objectType: secret
-        - |
-          objectName: CITIBANK-OPERATOR-APPROVAL-SECRET
-          objectType: secret
-        - |
-          objectName: CITIBANK-CLIENT-ID
-          objectType: secret
-        - |
-          objectName: investec-api-key
-          objectType: secret
-        - |
-          objectName: investec-client-id
-          objectType: secret
-        - |
-          objectName: investec-client-secret
-          objectType: secret
-        - |
-          objectName: bryan-korenet-superadmin-mtls-cert
-          objectType: secret
-        - |
-          objectName: bryan-korenet-superadmin-mtls-key
-          objectType: secret
   secretObjects:
     - secretName: globalpipelines-secrets
       type: Opaque
@@ -79,32 +40,6 @@ spec:
           key: KORENET_SQL_CONNECTION_STRING
         - objectName: Redis-ConnectionString
           key: KORENET_REDIS_URL
-        - objectName: STANDARD-BANK-CLIENT-ID
-          key: STANDARD_BANK_CLIENT_ID
-        - objectName: STANDARD-BANK-CLIENT-SECRET
-          key: STANDARD_BANK_CLIENT_SECRET
-        - objectName: STANDARD-BANK-API-KEY
-          key: STANDARD_BANK_API_KEY
-        - objectName: STANDARD-BANK-API-BASE-URL
-          key: STANDARD_BANK_API_BASE_URL
-        - objectName: CITI-FEDWIRE-API-KEY
-          key: CITIBANK_API_KEY
-        - objectName: CITI-FEDWIRE-API-SECRET
-          key: CITIBANK_CLIENT_SECRET
-        - objectName: CITIBANK-OPERATOR-APPROVAL-SECRET
-          key: CITIBANK_OPERATOR_APPROVAL_SECRET
-        - objectName: CITIBANK-CLIENT-ID
-          key: CITIBANK_CLIENT_ID
-        - objectName: investec-api-key
-          key: INVESTEC_API_KEY
-        - objectName: investec-client-id
-          key: INVESTEC_CLIENT_ID
-        - objectName: investec-client-secret
-          key: INVESTEC_CLIENT_SECRET
-        - objectName: bryan-korenet-superadmin-mtls-cert
-          key: KORENET_SUPERADMIN_MTLS_CERT
-        - objectName: bryan-korenet-superadmin-mtls-key
-          key: KORENET_SUPERADMIN_MTLS_KEY
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -141,52 +76,21 @@ spec:
           type: RuntimeDefault
       containers:
         - name: globalpipelines
-          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:261527968d1c28eba875eed14a1bf98701c7d17ad4b777bd3734829c869407c2
+          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:cabe20bca2ecd061bf3138477fd0e55fafffb969db1967928dcb2eabb00a2175
           imagePullPolicy: IfNotPresent
           env:
             - name: KORENET_ENVIRONMENT
               value: "Production"
             - name: GLOBALPIPELINES_LIVE_EFFECT
-              value: "true"
+              value: "false"
             - name: GLOBALPIPELINES_CORE_CYCLES
               value: "true"
             - name: SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT
-              value: "true"
+              value: "false"
             - name: GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED
               value: "false"
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
               value: "60"
-            - name: INVESTEC_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: INVESTEC_CLIENT_ID
-            - name: INVESTEC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: INVESTEC_CLIENT_SECRET
-            - name: INVESTEC_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: INVESTEC_API_KEY
-            - name: GLOBALPIPELINES_CARD_ATTESTATION_PATH
-              value: /app/artifacts/virtual_card_readiness/2026-05/attestation-payload.json
-            - name: KORE_DB_PROVIDER
-              value: sqlserver
-            - name: FABRIC_DB_PROVIDER
-              value: sqlserver
-            - name: GLOBAL_SYNC_API_BASE
-              value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
-            # BIC-8 prefixes whose rail disconnection is a declared bank-side
-            # blocker (evidence in config/banking/sa-bank-supernode-wiring.v1.yaml):
-            # SBZAZAJJ = Cloudflare Access service-token pending bank issuance;
-            # CITIUS33 = credentials refused at bank edge (504);
-            # MGTCBEBE = rail channel unverified (no issued connector path).
-            # Still attempted every cycle; an undeclared disconnect still WARNs.
-            - name: SOVEREIGN_RAILS_EXPECTED_DOWN
-              value: "SBZAZAJJ,CITIUS33,MGTCBEBE"
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: korenet-servicebus.servicebus.windows.net
             - name: LICK_HMAC_KEY
@@ -199,76 +103,16 @@ spec:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: TEAMS_WEBHOOK_URL
-            - name: KORENET_REDIS_URL
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: KORENET_REDIS_URL
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: KORENET_SQL_CONNECTION_STRING
-            - name: STANDARD_BANK_CLIENT_ID
+            - name: KORENET_REDIS_URL
               valueFrom:
                 secretKeyRef:
                   name: globalpipelines-secrets
-                  key: STANDARD_BANK_CLIENT_ID
-                  optional: true
-            - name: STANDARD_BANK_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: STANDARD_BANK_CLIENT_SECRET
-                  optional: true
-            - name: STANDARD_BANK_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: STANDARD_BANK_API_KEY
-                  optional: true
-            - name: STANDARD_BANK_API_BASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: STANDARD_BANK_API_BASE_URL
-                  optional: true
-            - name: CITIBANK_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: CITIBANK_CLIENT_ID
-                  optional: true
-            - name: CITIBANK_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: CITIBANK_API_KEY
-                  optional: true
-            - name: CITIBANK_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: CITIBANK_CLIENT_SECRET
-                  optional: true
-            - name: CITIBANK_OPERATOR_APPROVAL_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: CITIBANK_OPERATOR_APPROVAL_SECRET
-                  optional: true
-            - name: KORENET_SUPERADMIN_MTLS_CERT
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: KORENET_SUPERADMIN_MTLS_CERT
-                  optional: true
-            - name: KORENET_SUPERADMIN_MTLS_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: KORENET_SUPERADMIN_MTLS_KEY
-                  optional: true
+                  key: KORENET_REDIS_URL
             - name: GLOBALPIPELINES_CACHE_TTL_SECONDS
               value: "300"
           ports:
@@ -285,15 +129,15 @@ spec:
               path: /readyz
               port: http
             periodSeconds: 10
-            timeoutSeconds: 10
-            failureThreshold: 12
+            timeoutSeconds: 3
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 30
-            timeoutSeconds: 15
-            failureThreshold: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -312,12 +156,6 @@ spec:
             - name: keyvault-secrets
               mountPath: /mnt/secrets-store
               readOnly: true
-            - name: superadmin-mtls
-              mountPath: /etc/korenet/certs
-              readOnly: true
-            - name: card-attestation
-              mountPath: /app/artifacts/virtual_card_readiness/2026-05
-              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
@@ -327,17 +165,6 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: globalpipelines-keyvault
-        - name: superadmin-mtls
-          secret:
-            secretName: superadmin-universal-mtls
-            items:
-              - key: client.crt
-                path: superadmin.pem
-              - key: client.key
-                path: superadmin.key
-        - name: card-attestation
-          configMap:
-            name: globalpipelines-card-attestation
 ---
 apiVersion: v1
 kind: Service

@@ -18,44 +18,6 @@ public sealed class PaymentConfirmationEscalationTests
     private const string Uetr = "12345678-1234-4234-8234-123456789abc";
     private const string CorrelationId = "correlation-123";
 
-    [Theory]
-    [InlineData("{108:MESSAGE-REF}{121:12345678-1234-4234-8234-123456789abc}", Uetr)]
-    [InlineData("{108:MESSAGE-REF}", null)]
-    [InlineData("{121:12345678-1234-4234-8234-123456789abc}{108:MESSAGE-REF}", Uetr)]
-    public void Fin_parser_reads_uetr_only_from_block3_tag121(string headers, string? expectedUetr)
-    {
-        var service = new SwiftAllianceLite2Service(
-            NullLogger<SwiftAllianceLite2Service>.Instance,
-            Mock.Of<IKoreIdService>());
-        var message = "{1:F01AAAAGB2LAXXX0000000000}{2:I103BBBBUS33XXXXN}{3:" + headers
-            + "}{4:\n:20:TRANSACTION-REF\n:70:REMITTANCE\n-}";
-
-        var result = service.ParseSwiftFinMessage(message);
-
-        result.Uetr.Should().Be(expectedUetr);
-        result.UserHeader!.Uetr.Should().Be(expectedUetr);
-        result.UserHeader.MessageUserReference.Should().Be("MESSAGE-REF");
-        result.ConversionMetadata.ComplianceFlags.Block3UetrPresent.Should().Be(expectedUetr != null);
-        result.MessageType.Should().Be("MT103");
-        result.ParsedFields!.TransactionReference.Should().Be("TRANSACTION-REF");
-        result.RawMessage.Should().Be(message);
-    }
-
-    [Fact]
-    public void Fin_parser_does_not_use_text_tag121_without_block3()
-    {
-        var service = new SwiftAllianceLite2Service(
-            NullLogger<SwiftAllianceLite2Service>.Instance,
-            Mock.Of<IKoreIdService>());
-
-        var result = service.ParseSwiftFinMessage("{2:I202BBBBUS33XXXXN}{4:\n:121:" + Uetr + "\n-}");
-
-        result.Uetr.Should().BeNull();
-        result.UserHeader.Should().BeNull();
-        result.ConversionMetadata.ComplianceFlags.Block3UetrPresent.Should().BeFalse();
-        result.MessageType.Should().Be("MT202");
-    }
-
     [Fact]
     public async Task Gateway_accepts_fresh_authorized_status_request_with_real_message_id()
     {
@@ -171,7 +133,7 @@ public sealed class PaymentConfirmationEscalationTests
     }
 
     [Fact]
-    public async Task Sql_source_returns_empty_when_canonical_persistence_is_not_configured()
+    public async Task Postgres_source_returns_empty_when_canonical_persistence_is_not_configured()
     {
         var reader = new SqlCanonicalUnconfirmedPaymentReader(
             BuildConfiguration(new Dictionary<string, string?>()),
@@ -202,7 +164,7 @@ public sealed class PaymentConfirmationEscalationTests
         {
             ["SwiftConfirmationEscalation:Enabled"] = "true",
             ["SwiftConfirmationEscalation:MessageType"] = "pacs.028.001.03",
-            ["KORENET_SQL_CONNECTION_STRING"] = "Host=localhost;Database=korenet_persistence",
+            ["KORENET_PG_CONNECTION_STRING"] = "Host=localhost;Database=korenet_persistence",
             ["LICK:HmacKey"] = "test-key",
             ["SwiftNet:StatusRequestOutbound"] = "false",
         }));

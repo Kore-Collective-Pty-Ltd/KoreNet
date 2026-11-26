@@ -10,11 +10,11 @@
 # It provisions STAGING-SCOPED DEV secrets (generated at runtime, never copied
 # from prod) so the Python / diagnostic core comes up. Redis keys are left EMPTY
 # (Python core falls back to in-memory) until provision-backing-and-secrets.sh
-# wires Azure Cache for Redis; no in-cluster Redis/RabbitMQ/Azure SQL is deployed.
+# wires Azure Cache for Redis; no in-cluster Redis/RabbitMQ/Postgres is deployed.
 # It does NOT fabricate a
-# real Azure Service Bus / Azure SQL, so the fail-closed .NET services
+# real Azure Service Bus / Postgres, so the fail-closed .NET services
 # (atomic-settlement, auth, korenet-api) remain down BY DESIGN until a real
-# staging Service Bus + Azure SQL are provisioned and wired in.
+# staging Service Bus + Postgres are provisioned and wired in.
 #
 # Usage:
 #   bash deploy/staging/bringup-core.sh
@@ -32,7 +32,7 @@ CORE=(
   "ull"
 )
 
-# Fail-closed .NET services — require a REAL staging Service Bus + Azure SQL.
+# Fail-closed .NET services — require a REAL staging Service Bus + Postgres.
 # Left parked until those backing resources exist (operator / cost decision).
 FAIL_CLOSED=(
   "atomic-settlement"
@@ -63,7 +63,7 @@ kubectl --context "${CTX}" create secret generic korenet-secrets -n "${NS}" \
   --from-literal="KORENET_ADMIN_PASSWORD=admin" \
   --from-literal="redis-connection-string=" \
   --from-literal="REDIS_CONNECTION_STRING=" \
-  --from-literal="KORENET_SQL_CONNECTION_STRING=" \
+  --from-literal="KORENET_PG_CONNECTION_STRING=" \
   --from-literal="KORENET_PRODUCTION=" \
   --dry-run=client -o yaml | kubectl --context "${CTX}" apply -f -
 
@@ -112,7 +112,7 @@ for d in "${CORE[@]}"; do
   echo "  scaled ${d}"
 done
 
-echo "=== 5. Fail-closed .NET services (left parked; need REAL Service Bus + Azure SQL) ==="
+echo "=== 5. Fail-closed .NET services (left parked; need REAL Service Bus + Postgres) ==="
 for d in "${FAIL_CLOSED[@]}"; do
   echo "  parked (by design): ${d}"
 done
@@ -122,5 +122,5 @@ echo "=== Done. Verify: ==="
 echo "  kubectl --context ${CTX} get pods -n ${NS} | grep -E 'fastapi|benjii-prime|settlement|ull'"
 echo ""
 echo "To bring up the fail-closed .NET services, provision a REAL staging"
-echo "Service Bus + Azure SQL and set their connection strings in korenet-secrets"
+echo "Service Bus + Postgres and set their connection strings in korenet-secrets"
 echo "/ korenet-servicebus-secret, then scale them to 1."

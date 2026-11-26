@@ -7,6 +7,26 @@ on:
       - 'devin/**'
     paths:
       - 'services/sentinel-omniview/**'
+      - 'KoreNet.Common/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'config/supernodes/**'
+      - 'Scripts/build_supernode_command_center.py'
+      - 'tests/test_build_supernode_command_center.py'
+      - '.github/workflows/sentinel-omniview-console-ci.yml'
+  pull_request:
+    paths:
+      - 'services/sentinel-omniview/**'
+      - 'KoreNet.Common/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'config/supernodes/**'
+      - 'Scripts/build_supernode_command_center.py'
+      - 'tests/test_build_supernode_command_center.py'
       - '.github/workflows/sentinel-omniview-console-ci.yml'
   workflow_dispatch:
 
@@ -28,12 +48,27 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 2
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate SuperNode command-center snapshot
+        run: |
+          pip install "pyyaml>=6.0" pytest
+          python -m pytest tests/test_build_supernode_command_center.py -q --noconftest -o addopts='' -p no:cacheprovider
+          python Scripts/build_supernode_command_center.py --source-revision "${{ github.sha }}"
 
       - name: Restore dependencies
         run: dotnet restore services/sentinel-omniview/Sentinel.OmniView.Console.sln
@@ -44,7 +79,12 @@ jobs:
       - name: Run tests
         run: dotnet test services/sentinel-omniview/Sentinel.OmniView.Console.sln --configuration Release --no-build --verbosity normal
 
+      - name: Validate container build (PR)
+        if: github.event_name == 'pull_request'
+        run: docker build -f services/sentinel-omniview/Dockerfile -t sentinel-omniview:pr-check .
+
       - name: Azure login (OIDC)
+        if: github.event_name != 'pull_request'
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -52,17 +92,20 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Login to Azure Container Registry
+        if: github.event_name != 'pull_request'
         run: az acr login --name korenetsacr
 
       - name: Build and push Docker image
+        if: github.event_name != 'pull_request'
         run: |
           IMAGE_FULL="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
           echo "Building Docker image: $IMAGE_FULL"
-          docker build -f services/sentinel-omniview/Dockerfile -t $IMAGE_FULL services/sentinel-omniview/
+          docker build -f services/sentinel-omniview/Dockerfile -t "$IMAGE_FULL" .
           docker push $IMAGE_FULL
           echo "Successfully pushed $IMAGE_FULL"
 
       - name: Resolve immutable digest receipt
+        if: github.event_name != 'pull_request'
         run: |
           IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
           DIGEST="$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Manifest.Digest}}' | tr -d '"')"
@@ -74,6 +117,7 @@ jobs:
             > sentinel-omniview-build-receipt.json
 
       - name: Upload immutable build receipt
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: sentinel-omniview-build-receipt-${{ github.sha }}
@@ -81,7 +125,7 @@ jobs:
           if-no-files-found: error
 
       - name: Notify Teams
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         continue-on-error: true
         run: |
           STATUS="${{ job.status }}"

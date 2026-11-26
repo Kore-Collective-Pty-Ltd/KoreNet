@@ -490,7 +490,7 @@ SA_BANK_CORRIDORS: Dict[str, Dict[str, Any]] = {
         "treasury": "DISCOVERY-TREASURY-ZAR-001",
         "abf_vault": "KORENET-DISC-ABF-FOUNDATION-VAULT",
     },
-    "TYMEZAJJ": {
+    "CBZAZAJJ": {
         "name": "TymeBank Limited",
         "branch": "678910",
         "status": "INTEGRATION_READY",

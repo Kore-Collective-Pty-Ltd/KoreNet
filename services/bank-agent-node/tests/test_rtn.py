@@ -81,6 +81,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bank_agent import rtn  # noqa: E402
 from bank_agent import app as app_module  # noqa: E402
 from bank_agent import config  # noqa: E402
+from bank_agent import pairing  # noqa: E402
+
+
+def _trusted_guard():
+    """A PairingGuard holding an active manifest — provenance trusted."""
+    manifest = pairing.PairingManifest(
+        pairing_id="P-FNB-1", bank_node_id="agent-fnb",
+        edge_node_id="edge-fnb", bank_tenant_id="t", kore_tenant_id="k",
+        trust_anchor_id="ta", mandate_id="m", delegation_id="d",
+        pairing_certificate="c",
+        allowed_operations={"payment_receive", "ledger_observation"},
+        allowed_message_types=set(), allowed_ledger_scopes=set(),
+        allowed_settlement_scopes=set(), allowed_communication_scopes=set(),
+        jurisdiction="ZA", issued_at="2025-01-01T00:00:00+00:00",
+        expires_at="2999-01-01T00:00:00+00:00",
+    )
+    return pairing.PairingGuard(manifest)
 
 
 def _cfg(**over):
@@ -102,6 +119,7 @@ def _clean_env(monkeypatch):
     for key in ("ICI_WEBHOOK_SECRET", "KORENET_BANK_KEY", "RTN_CALLBACK_TOKEN"):
         monkeypatch.delenv(key, raising=False)
     app_module._config = None
+    app_module._pairing_guard = None
     app_module._state.rtn_by_class.clear()
     app_module._state.instructions.clear()
     app_module._state.rtn_callbacks_ok = 0
@@ -384,6 +402,7 @@ def test_early_ack_envelope_is_distinct_and_correlated():
 def test_acceptance_event_emits_status_evidence_and_early_ack(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
+    app_module._pairing_guard = _trusted_guard()
     monkeypatch.setattr(
         app_module, "post_statement",
         lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
@@ -434,6 +453,7 @@ def test_credit_evidence_emits_no_early_ack(monkeypatch):
 def test_early_ack_disabled_reports_disabled(monkeypatch):
     cfg = _cfg(rtn_early_ack_enabled=False)
     app_module._config = cfg
+    app_module._pairing_guard = _trusted_guard()
     monkeypatch.setattr(
         app_module, "post_statement",
         lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
@@ -455,6 +475,7 @@ def test_early_ack_disabled_reports_disabled(monkeypatch):
 def test_early_ack_callback_failure_surfaced(monkeypatch):
     cfg = _cfg()
     app_module._config = cfg
+    app_module._pairing_guard = _trusted_guard()
     monkeypatch.setattr(
         app_module, "post_statement",
         lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
@@ -477,3 +498,93 @@ def test_early_ack_callback_failure_surfaced(monkeypatch):
     assert resp.content["rtn"]["earlyAck"] == "FAILED"
     assert "unreachable" in resp.content["rtn"]["earlyAckError"]
     assert app_module._state.rtn_early_acks_failed == 1
+
+
+# ---- provenance gate ----------------------------------------------------------
+# Envelopes carry bankId/bankBic as *routing* identity. Only an active pairing
+# may mark issuance BANK_DELEGATED; anything else is INTERNAL_OBSERVATION.
+# An unauthenticated acceptance must never reach the escrow-release path.
+
+def test_envelope_defaults_to_internal_observation():
+    env = rtn.build_evidence_envelope(
+        {"instructionId": "INS-1"}, rtn.CLASS_CREDIT_EVIDENCE, "status=ACCC",
+        "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1",
+    )
+    assert env["provenance"]["trusted"] is False
+    assert env["provenance"]["issuance"] == "INTERNAL_OBSERVATION"
+    # routing identity is still present — provenance is what changes
+    assert env["bankBic"] == "FIRNZAJJ"
+
+
+def test_envelope_stamps_bank_delegated_when_paired():
+    prov = {
+        "trusted": True, "pairingState": "active",
+        "issuance": "BANK_DELEGATED", "pairingId": "P-FNB-1",
+    }
+    env = rtn.build_evidence_envelope(
+        {"instructionId": "INS-1"}, rtn.CLASS_CREDIT_EVIDENCE, "status=ACCC",
+        "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1", provenance=prov,
+    )
+    assert env["provenance"]["issuance"] == "BANK_DELEGATED"
+    assert env["provenance"]["pairingId"] == "P-FNB-1"
+
+
+def test_early_ack_envelope_inherits_provenance():
+    env = rtn.build_early_ack_envelope(
+        {"status": "ACSC", "instructionId": "INS-1"},
+        "status=ACSC", "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1",
+        provenance={"trusted": False, "issuance": "INTERNAL_OBSERVATION"},
+    )
+    assert env["provenance"]["issuance"] == "INTERNAL_OBSERVATION"
+    assert env["messageType"] == "RTN_EARLY_ACK"
+
+
+def test_untrusted_acceptance_suppresses_early_ack(monkeypatch):
+    """The sharp edge of the gate: an unpaired node observing ACCP-class
+    status still emits STATUS_UPDATE evidence (marked INTERNAL_OBSERVATION)
+    but must NOT emit RTN_EARLY_ACK — that envelope drives escrow release."""
+    cfg = _cfg()
+    app_module._config = cfg
+    # no _pairing_guard set -> unconfigured -> untrusted
+    monkeypatch.setattr(
+        app_module, "post_statement",
+        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
+                         "ingestorResponse": "{}"},
+    )
+    posted = []
+    monkeypatch.setattr(
+        rtn, "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env) or {
+            "httpStatus": 200, "correlationId": env["correlationId"],
+            "callbackResponse": "{}", "callbackUrl": url + path})
+    resp = _run(app_module.receive_event(
+        _Request(b'{"status":"ACSC","instructionId":"INS-30"}'), None))
+    assert resp.content["rtn"]["callback"] == "DELIVERED"
+    assert resp.content["rtn"]["earlyAck"] == "SUPPRESSED_UNTRUSTED"
+    # only the status evidence went out — and it is marked internal
+    assert [e["messageType"] for e in posted] == ["RTN_STATUS_UPDATE"]
+    assert posted[0]["provenance"]["issuance"] == "INTERNAL_OBSERVATION"
+    assert app_module._state.rtn_early_acks_emitted == 0
+
+
+def test_trusted_acceptance_stamps_early_ack_delegated(monkeypatch):
+    cfg = _cfg()
+    app_module._config = cfg
+    app_module._pairing_guard = _trusted_guard()
+    monkeypatch.setattr(
+        app_module, "post_statement",
+        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
+                         "ingestorResponse": "{}"},
+    )
+    posted = []
+    monkeypatch.setattr(
+        rtn, "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env) or {
+            "httpStatus": 200, "correlationId": env["correlationId"],
+            "callbackResponse": "{}", "callbackUrl": url + path})
+    resp = _run(app_module.receive_event(
+        _Request(b'{"status":"ACSC","instructionId":"INS-31"}'), None))
+    assert resp.content["rtn"]["earlyAck"] == "DELIVERED"
+    ack = [e for e in posted if e["messageType"] == "RTN_EARLY_ACK"][0]
+    assert ack["provenance"]["issuance"] == "BANK_DELEGATED"
+    assert ack["provenance"]["pairingId"] == "P-FNB-1"

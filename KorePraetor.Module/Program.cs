@@ -15,13 +15,7 @@ Log.Logger = new LoggerConfiguration()
 
 builder.Host.UseSerilog();
 
-builder.Services.AddSovereignEnvelope(o =>
-{
-    // Logic-App-called routes: machine callers authenticate via X-Webhook-Signature
-    // (RequireWebhookSignature) and cannot mint SovereignEnvelopes.
-    o.ExemptPaths.Add("/praetor/duress");
-    o.ExemptPaths.Add("/praetor/status");
-});
+builder.Services.AddSovereignEnvelope();
 builder.Services.AddCommonFabric(builder.Configuration);
 // KoreID-enforcement Stage 1 - Warn (non-breaking): logs any event-bus publish lacking its own
 // KoreID or a sender/predecessor KoreID but still emits. Advance to Enforce per

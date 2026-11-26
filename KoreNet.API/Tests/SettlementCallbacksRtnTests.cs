@@ -31,7 +31,8 @@ namespace KoreNet.API.Tests
             StubTreasuryTransfers transfers,
             RecordingAudit audit,
             out RecordingClientProxy clientProxy,
-            out StubEscrowSettlement escrow)
+            out StubEscrowSettlement escrow,
+            StubLedgerPostings? ledgerPostings = null)
         {
             var proxy = new RecordingClientProxy();
             clientProxy = proxy;
@@ -45,7 +46,8 @@ namespace KoreNet.API.Tests
                 new StubLick(),
                 new StubVisibility(),
                 escrowStub,
-                new StubRtnFinalityProjection());
+                new StubRtnFinalityProjection(),
+                ledgerPostings ?? new StubLedgerPostings());
         }
 
         private static TreasuryTransfer Transfer(string id, string status = TransferStatus.Dispatched)
@@ -370,6 +372,95 @@ namespace KoreNet.API.Tests
             Assert.Equal("KORE-77", transfers.LastUpdatedId);
         }
 
+        // ---- DEFECT-20261027: settlement ledger posting lifecycle -------------------
+
+        [Fact]
+        public async Task CreditEvidence_PostsSettlementLegs()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-L1"));
+            var audit = new RecordingAudit();
+            var postings = new StubLedgerPostings();
+            var sut = Build(transfers, audit, out _, out _, postings);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE",
+                InstructionId = "INS-L1",
+                Uetr = "UETR-L1",
+                KoreId = "KORE-L1",
+                ProviderReference = "MT910-REF",
+                UpstreamDigest = "sha256:settle"
+            });
+
+            Assert.IsType<OkObjectResult>(result);
+            Assert.Equal("INS-L1", postings.SettledFor);
+            Assert.Null(postings.ReversedFor);
+        }
+
+        [Fact]
+        public async Task Rejection_PostsReversalLegs()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-L2"));
+            var audit = new RecordingAudit();
+            var postings = new StubLedgerPostings();
+            var sut = Build(transfers, audit, out _, out _, postings);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "REJECTION",
+                InstructionId = "INS-L2",
+                ErrorMessage = "pacs.002 RJCT"
+            });
+
+            Assert.IsType<OkObjectResult>(result);
+            Assert.Equal("INS-L2", postings.ReversedFor);
+            Assert.True(postings.LastRejected);
+            Assert.Null(postings.SettledFor);
+        }
+
+        [Fact]
+        public async Task PostingAccepted_TransitionsLedgerFinalityAcknowledged()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-L3"));
+            var audit = new RecordingAudit();
+            var postings = new StubLedgerPostings();
+            var sut = Build(transfers, audit, out _, out _, postings);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "POSTING_ACCEPTED",
+                InstructionId = "INS-L3",
+                KoreId = "KORE-L3",
+                NodeId = "node-1",
+                BankId = "FNB"
+            });
+
+            Assert.IsType<OkObjectResult>(result);
+            Assert.Equal("INS-L3", postings.AcceptedFor);
+        }
+
+        [Fact]
+        public async Task CreditEvidence_PostingFailure_IsFailSoft_AndSurfaced()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-L4"));
+            var audit = new RecordingAudit();
+            var postings = new StubLedgerPostings { ThrowOnSettle = true };
+            var sut = Build(transfers, audit, out _, out _, postings);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE",
+                InstructionId = "INS-L4"
+            });
+
+            // Evidence is bank truth — the anchor + completion stand even when the
+            // ledger posting throws; the failure is surfaced, never swallowed.
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
+            var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
+            Assert.Contains("ledgerPostingError", payload);
+        }
+
         // ---- stubs ---------------------------------------------------------------
 
         private sealed class StubTreasuryTransfers : ITreasuryTransferService
@@ -536,6 +627,54 @@ namespace KoreNet.API.Tests
                 => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
             public Task<RtnFinalityProjectionResult> ProjectBeneficiaryCreditAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
                 => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+        }
+
+        private sealed class StubLedgerPostings : ISettlementLedgerPostingService
+        {
+            public string? AcceptedFor { get; private set; }
+            public string? SettledFor { get; private set; }
+            public string? ReversedFor { get; private set; }
+            public bool LastRejected { get; private set; }
+            public bool ThrowOnSettle { get; set; }
+
+            public Task<DispatchFundingResult> EnsureDispatchReservationAsync(
+                TreasuryTransfer transfer, CancellationToken ct = default)
+                => Task.FromResult(new DispatchFundingResult(true, true, null, "RES-STUB"));
+
+            public Task<DispatchFundingResult> CommitDispatchFundingAsync(
+                TreasuryTransfer transfer, string reservationId, bool alreadyCommitted,
+                string instructionId, string uetr, string creditorBic, CancellationToken ct = default)
+                => Task.FromResult(new DispatchFundingResult(true, true, null, reservationId, alreadyCommitted));
+
+            public Task EnsureLedgerFinalityTransactionAsync(
+                TreasuryTransfer transfer, string instructionId, string uetr,
+                string creditorBic, string? koreId, CancellationToken ct = default)
+                => Task.CompletedTask;
+
+            public Task RecordPostingAcceptanceAsync(
+                TreasuryTransfer transfer, string? koreId, string? uetr,
+                string? nodeId, string? bankId, CancellationToken ct = default)
+            {
+                AcceptedFor = transfer.TransferId;
+                return Task.CompletedTask;
+            }
+
+            public Task PostSettlementLegsAsync(
+                TreasuryTransfer transfer, string? koreId, string? uetr,
+                string? bankReference, string? upstreamDigest, CancellationToken ct = default)
+            {
+                if (ThrowOnSettle) throw new InvalidOperationException("posting store down");
+                SettledFor = transfer.TransferId;
+                return Task.CompletedTask;
+            }
+
+            public Task PostReversalLegsAsync(
+                TreasuryTransfer transfer, string reason, bool rejected, CancellationToken ct = default)
+            {
+                ReversedFor = transfer.TransferId;
+                LastRejected = rejected;
+                return Task.CompletedTask;
+            }
         }
 
         private sealed class StubVisibility : IUniversalVisibilityService

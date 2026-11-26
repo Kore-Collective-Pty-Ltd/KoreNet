@@ -1,0 +1,87 @@
+{
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HB-L1-3966A662",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "TRACED"
+    },
+    "level_2": {
+      "trace_id": "HB-L2-9332E22D",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "TRACED"
+    },
+    "level_3": {
+      "trace_id": "HB-L3-611B816B",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "TRACED"
+    },
+    "level_4": {
+      "trace_id": "HB-L4-F5CE53C0",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "TRACED"
+    },
+    "level_5": {
+      "trace_id": "HB-L5-77507B88",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "TRACED"
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "trace_id": "SS-L1-A8B2C7DA",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "MONITORED"
+    },
+    "level_2": {
+      "trace_id": "SS-L2-D2C88590",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "MONITORED"
+    },
+    "level_3": {
+      "trace_id": "SS-L3-DFD6F250",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "MONITORED"
+    },
+    "level_4": {
+      "trace_id": "SS-L4-85BF748F",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "MONITORED"
+    },
+    "level_5": {
+      "trace_id": "SS-L5-28E51907",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "MONITORED"
+    }
+  },
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DL-L3-9BC9591C",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "VERIFIED"
+    },
+    "level_4": {
+      "trace_id": "DL-L4-BC8BA526",
+      "kore_id": "KORE-TXN-15022608/A13A0AAA",
+      "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+      "status": "VERIFIED"
+    }
+  },
+  "deep_downstream_traces": {
+    "mode": "VERBOSE",
+    "trace_id": "DD-A197D5A5",
+    "kore_id": "KORE-TXN-15022608/A13A0AAA",
+    "uetr": "26cafeba-b848-429b-9d3a-7c243eee64d4",
+    "status": "TRACED"
+  }
+}

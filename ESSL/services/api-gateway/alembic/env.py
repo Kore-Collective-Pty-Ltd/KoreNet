@@ -16,14 +16,18 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
+postgres_password = os.environ.get("POSTGRES_PASSWORD")
+if not os.environ.get("DATABASE_URL") and not postgres_password:
+    raise RuntimeError(
+        "POSTGRES_PASSWORD (or DATABASE_URL) must be set; no default credentials are permitted"
+    )
 db_url = os.environ.get(
     "DATABASE_URL",
-    f"mssql+pyodbc://{os.environ.get('SQL_USER', 'essl')}:"
-    f"{os.environ.get('SQL_PASSWORD', '')}@"
-    f"{os.environ.get('SQL_HOST', 'localhost')}:"
-    f"{os.environ.get('SQL_PORT', '1433')}/"
-    f"{os.environ.get('SQL_DB', 'essl')}"
-    "?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes",
+    f"postgresql://{os.environ.get('POSTGRES_USER', 'essl')}:"
+    f"{postgres_password}@"
+    f"{os.environ.get('POSTGRES_HOST', 'localhost')}:"
+    f"{os.environ.get('POSTGRES_PORT', '5432')}/"
+    f"{os.environ.get('POSTGRES_DB', 'essl')}",
 )
 config.set_main_option("sqlalchemy.url", db_url)
 

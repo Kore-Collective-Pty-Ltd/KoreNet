@@ -57,9 +57,6 @@ spec:
             - name: BLOCKCHAIN_MODE
               value: {{ $envMap.BLOCKCHAIN_MODE | quote }}
             {{- end }}
-            {{- with .Values.extraEnv }}
-            {{- toYaml . | nindent 12 }}
-            {{- end }}
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -70,16 +67,16 @@ spec:
                 secretKeyRef:
                   name: korenet-api-vector-zulu-credentials
                   key: VECTOR_ZULU_LICK_KEY
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__Redis
               valueFrom:
                 secretKeyRef:
@@ -138,8 +135,8 @@ spec:
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.azureIdentity.secretsName | default "korenet-secrets" }}
-                  key: {{ .Values.azureIdentity.clientIdKey | default "azure-client-id" }}
+                  name: korenet-secrets
+                  key: azure-client-id
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -163,8 +160,15 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricDb
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

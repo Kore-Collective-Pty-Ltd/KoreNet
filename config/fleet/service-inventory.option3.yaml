@@ -45,7 +45,7 @@ serviceDomains:
   - name: identity-admin-tenant
     services: [superadmin, admin, koreid, tenant]
   - name: portals
-    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, academy, suite, omniview]
+    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, academy, suite, omniview, signing]
   - name: payments-settlement
     services: [payments, korebank-ledger, escrow, atomic-settlement, bonds, stablecoin]
   - name: routing-bridges
@@ -57,11 +57,9 @@ serviceDomains:
   - name: messaging-trading
     services: [koremessages, koretradex, tier-one-trading]
   - name: agent-os-foundation
-    services: [korenet-prime, omegaprime, gadget-portal]
+    services: [korenet-prime, omegaprime, kalef, gadget-portal]
   - name: compliance-observability
     services: [event-compliance-monitor]
-  - name: sovereign-lifecycle
-    services: [golden-age-system]
 
 services:
   - key: koremessages
@@ -109,25 +107,6 @@ services:
         servicebus-consumer,
         compliance-fanout,
         silence-detection,
-      ]
-
-  - key: golden-age-system
-    aliases: [goldenage, gas, golden-age]
-    host: gas.korenet.cloud
-    namespace: default
-    domain: sovereign-lifecycle
-    expected:
-      root: 200
-      health: 200
-    adapterHints:
-      [
-        production-read-only,
-        evidence-verification,
-        genesis-lifecycle,
-        certification-gates,
-        mssql-durable,
-        servicebus-outbox,
-        fail-closed,
       ]
 
   - key: superadmin
@@ -229,6 +208,16 @@ services:
       root: 200
       health: 200
     adapterHints: [command-center, omni-tile-layout]
+
+  - key: signing
+    aliases: [signing-portal, sovereign-signing-portal]
+    host: signing.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint, portal-shell, envelope-signing, approval-queue]
 
   - key: vaults
     aliases: [vault, korevault, korevaultdao]
@@ -533,6 +522,16 @@ services:
       health: 200
     adapterHints: [auth-entrypoint]
 
+  - key: quest-dashboard
+    aliases: [quest-dash]
+    host: quest.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 302
+      health: 200
+    adapterHints: [auth-entrypoint]
+
   - key: bank-api
     aliases: []
     host: bank-api.korenet.cloud
@@ -585,9 +584,9 @@ services:
 
   # ─── MCP Server Fleet (new implementations) ───────────────────────────────
 
-  - key: mcp-sql
-    aliases: [sql-mcp]
-    host: mcp-sql.korenet.cloud
+  - key: mcp-postgres
+    aliases: [postgres-mcp]
+    host: mcp-postgres.korenet.cloud
     namespace: korenet-copilot
     domain: mcp-fleet
     expected:
@@ -655,25 +654,6 @@ services:
         command-centre,
         knowledge-graph,
         event-fabric,
-      ]
-
-  - key: omegaprime
-    aliases: [omegaprime-kernel, mission-registry, prime-continuity-kernel]
-    host: null
-    namespace: default
-    domain: agent-os-foundation
-    expected:
-      root: 404
-      health: 200
-    adapterHints:
-      [
-        internal-clusterip,
-        mssql-persistence,
-        durable-queue,
-        worker-leases,
-        mission-registry,
-        append-only-audit,
-        fail-closed,
       ]
 
   - key: gadget-portal

@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
 
 namespace KoreSwiftNet.Module.Services;
@@ -58,7 +57,7 @@ public sealed class CanonicalUnconfirmedConfirmationSource : IUnconfirmedConfirm
 }
 
 /// <summary>
-/// Bounded, parameterized PostgreSQL reader for canonical SWIFT transactions whose
+/// Bounded, parameterized SQL Server reader for canonical SWIFT transactions whose
 /// confirmation state is not terminal. It performs no inserts, updates, or locks.
 /// </summary>
 public sealed class SqlCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
@@ -89,7 +88,7 @@ public sealed class SqlCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmed
                    sender_bic,
                    COALESCE(NULLIF(beneficiary_bic, ''), receiver_bic) AS receiver_bic,
                    created_at
-              FROM transactions
+              FROM persistence.transactions
              WHERE NULLIF(uetr, '') IS NOT NULL
                AND NULLIF(sender_bic, '') IS NOT NULL
                AND NULLIF(COALESCE(NULLIF(beneficiary_bic, ''), receiver_bic), '') IS NOT NULL
@@ -98,7 +97,7 @@ public sealed class SqlCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmed
                AND UPPER(COALESCE(NULLIF(kore_status, ''), NULLIF(core_status, ''), status, ''))
                    NOT IN ('ACCC', 'ACKP', 'COMPLETED', 'CONFIRMED', 'SETTLED', 'REJECTED', 'FAILED', 'CANCELLED')
              ORDER BY created_at
-             LIMIT @max;
+             OFFSET 0 ROWS FETCH NEXT @max ROWS ONLY;
             """;
 
         try
@@ -106,7 +105,8 @@ public sealed class SqlCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmed
             var results = new List<UnconfirmedPayment>();
             await using var connection = KoreDb.CreateResolved(connectionString);
             await connection.OpenAsync(ct);
-            await using var command = connection.Command(KoreDb.Sql(sql, null, null));
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
             command.AddParam("max", Math.Clamp(max, 1, 1000));
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))

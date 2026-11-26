@@ -25,8 +25,10 @@ public sealed class KrptSqlServerFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await Container.StartAsync();
+        // Bind directly to the container: UseKoreDb prefers KORENET_SQL_CONNECTION_STRING
+        // (and siblings) over configuration, which would redirect schema setup.
         await using var context = new KrptTestDbContext(new DbContextOptionsBuilder<KrptTestDbContext>()
-            .UseKoreDb(Container.GetConnectionString()).Options);
+            .UseSqlServer(Container.GetConnectionString()).Options);
         await context.Database.EnsureCreatedAsync();
     }
 

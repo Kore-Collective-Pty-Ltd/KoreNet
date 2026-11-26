@@ -48,3 +48,4 @@ if _CERT and _KEY and os.path.exists(_CERT) and os.path.exists(_KEY):
     except Exception:
         # requests not installed or patch failed — urllib path still covered above.
         pass
+

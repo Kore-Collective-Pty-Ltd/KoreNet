@@ -21,7 +21,7 @@ public sealed class KcmProjectInventoryCatalog : IKcmProjectInventoryCatalog
         new("kcm2", "KCM2 Card Operations Platform", "portal", "CardManagementPortal.Module", "IMPLEMENTED"),
         new("kcm1", "KCM1 Monetary Operations Platform", "portal", "frontend", "IMPLEMENTED"),
         new("tier-one", "Tier One Trading Platform", "trading", "services/tier-one-trading", "IMPLEMENTED"),
-        new("mssql", "Azure SQL persistence", "data", "CardManagementPortalDbContext", "IMPLEMENTED"),
+        new("sqlserver", "SQL Server persistence", "data", "FabricDbContext", "IMPLEMENTED"),
         new("eventbus", "KoreNet EventBus", "messaging", "Common.Fabric", "IMPLEMENTED")
     ];
 

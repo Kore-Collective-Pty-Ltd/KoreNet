@@ -5,8 +5,8 @@ using KoreNet.Ledger.Core.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using KoreNet.Common.Persistence;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -26,7 +26,7 @@ builder.Services.AddDbContext<LedgerDbContext>(options =>
     var connectionString = builder.Configuration.GetConnectionString("LedgerDb") 
         ?? Environment.GetEnvironmentVariable("ConnectionStrings__LedgerDb")
         ?? Environment.GetEnvironmentVariable("LEDGER_DB_CONNECTION_STRING");
-    options.UseKoreDb(connectionString, builder.Configuration);
+    options.UseKoreDb(connectionString);
 });
 
 builder.Services.AddScoped<ILedgerRepository, LedgerRepository>();

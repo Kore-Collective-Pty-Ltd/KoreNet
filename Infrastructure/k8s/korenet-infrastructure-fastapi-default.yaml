@@ -32,18 +32,13 @@ metadata:
     app: korenet-infrastructure-fastapi
     azure.workload.identity/use: "true"
 ---
-# Workload-identity SA mapped to korenet-fastapi-uami (client
-# 5db5cd27-8b50-47f1-a4d8-50865a0d6016) via federated credential
-# fc-korenet-infra-fastapi-wi. This identity holds the KoreNetProd SQL
-# grants; the legacy SA above federates to the node identity
-# (akskoreneet-agentpool) which carries CONNECT only.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: korenet-infra-fastapi-wi
   namespace: default
   annotations:
-    azure.workload.identity/client-id: 5db5cd27-8b50-47f1-a4d8-50865a0d6016
+    azure.workload.identity/client-id: "5db5cd27-8b50-47f1-a4d8-50865a0d6016"
   labels:
     app: korenet-infrastructure-fastapi
     azure.workload.identity/use: "true"
@@ -67,6 +62,15 @@ spec:
   selector:
     app: korenet-infrastructure-fastapi
 ---
+# Mirrors the live, Ready template (SQL Server persistence, schema created
+# out-of-band: KORENET_SKIP_SQL_SCHEMA_ON_BOOT=1, identity
+# korenet-infra-fastapi-wi). Without the skip flag, pods crash on boot with
+# "CREATE TABLE permission denied in database 'KoreNetProd'".
+# The workflow replaces the image after apply; the digest here is the last
+# known-good image so a bare apply never regresses the running build.
+# Governance probe key comes from secret korenet-fastapi-governance-probe.
+# Startup is slow (~7min) due to blocking bank-connector init at import; the
+# startup probe budget (120x15s) covers it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -76,13 +80,9 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# FastAPI upstream RE-ENABLED: KoreNet.API (.NET) fronts public traffic and
-# falls through the YARP catch-all to this FastAPI service for unmatched
-# /api/* routes. Requires gateway UnifiedApi__FastApiUpstreamEnabled=true
-# (Helm values.yaml) — already set. Startup is slow (~7min) due to blocking
-# bank-connector init at import; the startup probe budget (60x15s) covers it.
 spec:
   replicas: 2
+  revisionHistoryLimit: 10
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -97,248 +97,626 @@ spec:
         app: korenet-infrastructure-fastapi
         app.kubernetes.io/component: fastapi-gateway
         app.kubernetes.io/part-of: korenet-api
-        azure.workload.identity/use: "true"
+        azure.workload.identity/use: 'true'
     spec:
       serviceAccountName: korenet-infra-fastapi-wi
+      terminationGracePeriodSeconds: 30
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - set -eu && rm -rf /tmp/fleet-manifests/* && for partdir in /tmp/fleet-manifest-parts/*/; do for f in "$partdir"*__*; do [ -e "$f" ] || continue; base="$(basename "$f")"; folder="${base%%__*}"; key="${base#*__}"; name="${key%_*}.${key##*_}"; mkdir -p "/tmp/fleet-manifests/$folder"; cp "$f" "/tmp/fleet-manifests/$folder/$name"; done; done
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:8af8d1fd37617e010ff7558ab1e1837129cf7e067af588b676f849d166831d6a
+        imagePullPolicy: IfNotPresent
+        name: sync-fleet-manifests
+        volumeMounts:
+        - mountPath: /tmp/fleet-manifests
+          name: fleet-manifests-work
+        - mountPath: /tmp/fleet-manifest-parts/fleet-agent-manifests-1
+          name: fleet-agent-manifests-1
+          readOnly: true
+        - mountPath: /tmp/fleet-manifest-parts/fleet-agent-manifests-2
+          name: fleet-agent-manifests-2
+          readOnly: true
+        - mountPath: /tmp/fleet-manifest-parts/fleet-agent-manifests-3
+          name: fleet-agent-manifests-3
+          readOnly: true
+        - mountPath: /tmp/fleet-manifest-parts/fleet-agent-manifests-4
+          name: fleet-agent-manifests-4
+          readOnly: true
+        - mountPath: /tmp/fleet-manifest-parts/fleet-agent-manifests-5
+          name: fleet-agent-manifests-5
+          readOnly: true
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:8af8d1fd37617e010ff7558ab1e1837129cf7e067af588b676f849d166831d6a
+        image: korenetsacr.azurecr.io/korenet-infrastructure-fastapi@sha256:67a11e24b3da72119223966da8b89e0af3d819470bdbae1c414bf5f6b9923da8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
           name: http
           protocol: TCP
         env:
+        - name: ConnectionStrings__KoreId
+          valueFrom:
+            secretKeyRef:
+              key: ConnectionStrings__KoreId
+              name: korenet-secrets
+        - name: ALPHAOMEGA_ENABLED
+          value: 'true'
+        - name: APEX_SOVEREIGN_MODE
+          value: 'true'
+        - name: ENHANCED_INTEGRATION
+          value: 'true'
+        - name: ENTERPRISE_MODE
+          value: 'true'
+        - name: EXPERT_MODE
+          value: 'true'
+        - name: GRANDMASTER_MODE
+          value: 'true'
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: 'true'
+        - name: MILITARY_MODE
+          value: 'true'
+        - name: MILITARY_SOVEREIGN_MODE
+          value: 'true'
+        - name: OMEGA777_ENABLED
+          value: 'true'
+        - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: 'true'
+        - name: OMNIVERSAL_WORKLOAD_EXPERT
+          value: 'true'
+        - name: ORCHESTRATED_MODE
+          value: 'true'
+        - name: PRIMEVAL_MODE
+          value: 'true'
+        - name: PRIMEVAL_SOVEREIGN_MODE
+          value: 'true'
+        - name: QUANTUM_GLOBAL_AUDIT
+          value: 'true'
+        - name: QUANTUM_GLOBAL_AUDIT_ENABLED
+          value: 'true'
+        - name: QUANTUM_MODE
+          value: 'true'
+        - name: SOVEREIGN_APEX_MODE
+          value: 'true'
+        - name: WORLD_MODE
+          value: 'true'
+        - name: ORCHESTRATION_LEVEL
+          value: Military
+        - name: STANDARD_BANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: STANDARD_BANK_API_KEY
+              name: korenet-secrets
+              optional: true
+        - name: STANDARD_BANK_API_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: STANDARD_BANK_API_BASE_URL
+              name: korenet-secrets
+              optional: true
+        - name: KORENET_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: KORENET_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: ABSA_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: ABSA_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: ABSA_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: ABSA_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: FNB_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: FNB_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: FNB_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: FNB_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: CAPITEC_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: CAPITEC_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: CAPITEC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: CAPITEC_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: STANDARD_BANK_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: STANDARD_BANK_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: STANDARD_BANK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: STANDARD_BANK_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: NEDBANK_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: NEDBANK_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: NEDBANK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: NEDBANK_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: INVESTEC_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: INVESTEC_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: INVESTEC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: INVESTEC_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: TYME_BANK_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: TYME_BANK_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: TYME_BANK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: TYME_BANK_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: BANK_ZERO_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: BANK_ZERO_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: BANK_ZERO_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: BANK_ZERO_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: LIFE_BRIDGE_INTEGRATION_MODE
+          value: live
+        - name: LIFE_BRIDGE_URL
+          value: https://api.korenet.cloud/api/v1/LifeBridge
+        - name: LIFE_BRIDGE_VALE_EXCHANGE
+          value: 'true'
+        - name: LIFE_BRIDGE_ALLOW_BURN_MINT
+          value: 'true'
+        - name: SOVEREIGN_STACK_LIVE_PROBES
+          value: 'true'
+        - name: KORECHAIN_ESCROW_VAULT
+          value: '0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85'
+        - name: KORECHAIN_LOCK_MINT_BRIDGE
+          value: '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e'
+        - name: KORESAFE_KORECHAIN_SOURCE_ADDRESS
+          value: '0x5b73C48d5829F8454B4f7087535480B55EA1Fc25'
+        - name: KORECHAIN_BRIDGE_KORESAFE_ADDRESS
+          value: '0x5b73C48d5829F8454B4f7087535480B55EA1Fc25'
+        - name: EXCHANGE_LIQUIDITY_URL
+          value: https://exchangeliquidity.korenet.cloud
+        - name: EXCHANGE_LIQUIDITY_HTTP_URL
+          value: https://exchangeliquidity.korenet.cloud
+        - name: KORESAFE_URL
+          value: https://koresafe.korenet.cloud
+        - name: KORE_RELAYER_SUBMITTER_KEY
+          valueFrom:
+            secretKeyRef:
+              key: KORE-RELAYER-SUBMITTER-KEY
+              name: korenet-secrets
+        - name: KORE_RELAYER_FEDERATION_KEYS
+          valueFrom:
+            secretKeyRef:
+              key: KORE-RELAYER-FEDERATION-KEYS
+              name: korenet-secrets
+        - name: KOREBTC_FEDERATION_PUBKEYS
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC-FEDERATION-PUBKEYS
+              name: korenet-secrets
+        - name: ALCHEMY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: ALCHEMY-API-KEY
+              name: korenet-secrets
+              optional: true
+        - name: LIFE_BRIDGE_ORACLE_SIGNERS
+          valueFrom:
+            secretKeyRef:
+              key: LIFE-BRIDGE-ORACLE-SIGNERS
+              name: korenet-secrets
+              optional: true
+        - name: VALE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: VALE-API-KEY
+              name: korenet-secrets
+              optional: true
+        - name: VALE_API_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: VALE-API-SECRET
+              name: korenet-secrets
+              optional: true
         - name: PYTHONUNBUFFERED
-          value: "1"
+          value: '1'
         - name: PYTHONPATH
           value: /app/api/fastapi:/app
+        - name: JWT__SECRETKEY
+          valueFrom:
+            secretKeyRef:
+              key: JWT__SecretKey
+              name: korenet-secrets
+        - name: AUTH_SUPERADMIN_EMAILS
+          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+        - name: Fleet__GovernanceProbeKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-fastapi-governance-probe
+              key: FLEET_GOVERNANCE_PROBE_KEY
+        - name: FLEET_GOVERNANCE_PROBE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-fastapi-governance-probe
+              key: FLEET_GOVERNANCE_PROBE_KEY
+        - name: KORECHAIN_ANCHOR_URL
+          value: http://korechain-api.default.svc.cluster.local:8080/api/v1/anchor
+        - name: KORENET_TREASURY_CLEARING_ENABLED
+          value: '1'
+        - name: KORENET_CORS_ORIGINS
+          value: https://kcm1.korenet.cloud,https://cards.korenet.cloud
         - name: UVICORN_WORKERS
-          value: "2"
+          value: '2'
         - name: KORE_ENVIRONMENT
-          value: "production"
+          value: production
         - name: AZURE_OPENAI_ENDPOINT
-          value: "https://korehubservices.cognitiveservices.azure.com/"
+          value: https://korehubservices.cognitiveservices.azure.com/
         - name: AZURE_OPENAI_DEPLOYMENT
-          value: "gpt-4.1-mini"
+          value: gpt-4.1-mini
         - name: AZURE_OPENAI_API_VERSION
-          value: "2024-06-01"
+          value: '2024-06-01'
         - name: KORENET_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: superadmin-credentials
               key: SUPERADMIN_PASSWORD
+              name: superadmin-credentials
+        - name: AZURE_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_OPENAI_API_KEY
+              name: korenet-aoai-key
+        - name: KORE_DB_PROVIDER
+          value: sqlserver
+        - name: FABRIC_DB_PROVIDER
+          value: sqlserver
+        - name: KORENET_API_UPSTREAM
+          value: http://korenet-korenet-api.default.svc.cluster.local:8080
+        - name: KORENET_API_UPSTREAM_ALLOWED_HOSTS
+          value: korenet-korenet-api.default.svc.cluster.local,korenet-korenet-api,korenet-api.default.svc.cluster.local,api.korenet.cloud
+        - name: KOREID_SUPERADMIN_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: KOREID-SUPERADMIN-TOKEN
+              name: korenet-ecosystem-auth
+        - name: KORENET_SUPERADMIN_MTLS_CERT
+          valueFrom:
+            secretKeyRef:
+              key: KORENET-SUPERADMIN-MTLS-CERT
+              name: korenet-ecosystem-auth
+        - name: KORENET_SUPERADMIN_MTLS_KEY
+          valueFrom:
+            secretKeyRef:
+              key: KORENET-SUPERADMIN-MTLS-KEY
+              name: korenet-ecosystem-auth
+        - name: KORENET_RAIL_TRANSPORT
+          value: agent-node
+        - name: KORENET_SKIP_SQL_SCHEMA_ON_BOOT
+          value: '1'
+        - name: KORENET_DB_CRM
+          value: KoreNetProd
+        - name: KORENET_DB_PERSISTENCE
+          value: KoreNetProd
         - name: KORENET_BANK_API_URL
           value: http://korenet-korenet-api.default.svc.cluster.local:8080
         - name: KORENET_SIGNING_KEY
           valueFrom:
             secretKeyRef:
-              name: kore-security-secrets
               key: ENCRYPTION_KEY
+              name: kore-security-secrets
         - name: JWT__SecretKey
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: JWT__SecretKey
+              name: korenet-secrets
         - name: KORENET_JWT_SECRET
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: JWT__SecretKey
+              name: korenet-secrets
         - name: KORENET_AGENT_AUTH_KEY
           valueFrom:
             secretKeyRef:
-              name: korenet-agent-auth-key
               key: KORENET_AGENT_AUTH_KEY
+              name: korenet-agent-auth-key
+        - name: KORENET_TEAMS_INTEGRATION_BASE_URL
+          value: http://teams-integration-bridge.default.svc.cluster.local
         - name: JWT__Issuer
-          value: "korenet.cloud"
+          value: korenet.cloud
         - name: JWT__Audience
-          value: "api.korenet.cloud"
-        # Entra workload-identity federation -> read-only AUDITOR. Without all three the
-        # middleware skips the path entirely, so MCP servers holding only a workload
-        # identity have no usable auth method. Values are public identifiers, not secrets.
+          value: api.korenet.cloud
         - name: KORENET_ENTRA_TENANT_ID
-          value: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+          value: c44685be-fd01-4433-a3b6-c46d3e11b82c
         - name: KORENET_ENTRA_AUDIENCE
-          value: "f6a77858-9d43-4d13-9978-722eefd7558f,api://korenet-api"
+          value: f6a77858-9d43-4d13-9978-722eefd7558f,api://korenet-api
         - name: KORENET_ENTRA_AUDITOR_CLIENT_IDS
-          value: "fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72"
+          value: fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72,0494b66a-82dc-4ead-a876-d0701cf4e027
         - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: KORENET_SQL_CONNECTION_STRING
+              name: korenet-secrets
               optional: true
         - name: KORENET_REDIS_URL
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: REDIS_CONNECTION_STRING
+              name: korenet-secrets
               optional: true
         - name: REDIS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: REDIS_CONNECTION_STRING
+              name: korenet-secrets
               optional: true
         - name: KORENET_PRODUCTION
-          value: "1"
+          value: '1'
         - name: NO_STUBS
-          value: "1"
+          value: '1'
         - name: KORENET_SOVEREIGN_OVERRIDE_ALLOWED
-          value: "1"
+          value: '1'
         - name: KORE_LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: KORE_LICK_HMAC_KEY
+              name: korenet-secrets
               optional: true
         - name: LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: LICK_HMAC_KEY
+              name: korenet-secrets
               optional: true
         - name: SERVICE_BUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: SERVICE_BUS_CONNECTION_STRING
+              name: korenet-secrets
               optional: true
         - name: UNIVERSAL_LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: UNIVERSAL_LICK_HMAC_KEY
+              name: korenet-secrets
         - name: SENTINEL_BEARER
           valueFrom:
             secretKeyRef:
-              name: pnr-ops-auth
               key: SENTINEL_BEARER
+              name: pnr-ops-auth
               optional: true
         - name: CITIBANK_CLIENT_ID
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: CITIBANK_CLIENT_ID
+              name: korenet-secrets
               optional: true
         - name: CITIBANK_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: CITIBANK_CLIENT_SECRET
+              name: korenet-secrets
               optional: true
         - name: CITIBANK_API_KEY
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: CITIBANK_API_KEY
+              name: korenet-secrets
               optional: true
         - name: CITIBANK_API_BASE_URL
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: CITIBANK_API_BASE_URL
+              name: korenet-secrets
               optional: true
         - name: CITIBANK_AUTH_URL
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: CITIBANK_AUTH_URL
+              name: korenet-secrets
               optional: true
         - name: CITIBANK_OPERATOR_APPROVAL_SECRET
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
               key: CITIBANK_OPERATOR_APPROVAL_SECRET
+              name: korenet-secrets
               optional: true
         - name: CITIBANK_MTLS_REQUIRED
-          value: "1"
+          value: '1'
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
-        # Sovereign control-plane posture (config/fleet/omega777-godmode-eternal-stack.yaml)
-        - name: KORENET_SOVEREIGN_AUTHORITY
-          value: "ASSERTED"
-        - name: KORENET_GODMODE_TOGGLE
-          value: "ON"
-        - name: KORENET_UV_TIER
-          value: "VERIFIED"
-        - name: SOVEREIGN_STACK_MODE
-          value: "ETERNAL_GODMODE"
-        - name: OMEGA777_ENABLED
-          value: "true"
-        - name: PNR_PREFLIGHT_URL
-          value: "https://pnr.korenet.cloud"
-        - name: KORENET_MTLS_CLIENT_FINGERPRINT
+        - name: KORENET_DB_FABRIC
+          value: KoreNetProd
+        - name: OMEGAFINAL_READ_TOKEN
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
-              key: KORENET_MTLS_CLIENT_FINGERPRINT
+              name: omegafinal-read-token
+              key: token
               optional: true
-        - name: KORENET_MTLS_ALLOWED_FINGERPRINTS
+        - name: OMEGAFINAL_SQL_SERVER
+          value: koresql0001.database.windows.net
+        - name: OMEGAFINAL_SQL_DATABASE
+          value: KoreNetLedgerDb
+        - name: TRUELAYER_CLIENT_ID
           valueFrom:
             secretKeyRef:
+              key: TRUELAYER_CLIENT_ID
               name: korenet-secrets
-              key: KORENET_MTLS_ALLOWED_FINGERPRINTS
-              optional: true
-        - name: KORENET_JWT_SUPERADMIN_SUBJECT
+        - name: TRUELAYER_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
+              key: TRUELAYER_CLIENT_SECRET
               name: korenet-secrets
-              key: KORENET_JWT_SUPERADMIN_SUBJECT
-              optional: true
-        - name: KORENET_JWT_SUPERADMIN_ALLOWLIST
+        - name: TRUELAYER_REDIRECT_URI
           valueFrom:
             secretKeyRef:
+              key: TRUELAYER_REDIRECT_URI
               name: korenet-secrets
-              key: KORENET_JWT_SUPERADMIN_ALLOWLIST
-              optional: true
-        - name: KORENET_QUANTUM_HANDSHAKE_NONCE
+        - name: TRUELAYER_SIGNING_KEY_ID
           valueFrom:
             secretKeyRef:
+              key: TRUELAYER_SIGNING_KEY_ID
               name: korenet-secrets
-              key: KORENET_QUANTUM_HANDSHAKE_NONCE
-              optional: true
+        - name: TRUELAYER_SIGNING_PRIVATE_KEY_PEM
+          valueFrom:
+            secretKeyRef:
+              key: TRUELAYER_SIGNING_PRIVATE_KEY_PEM
+              name: korenet-secrets
+        - name: TRUELAYER_SIGNING_PUBLIC_KEY_PEM
+          valueFrom:
+            secretKeyRef:
+              key: TRUELAYER_SIGNING_PUBLIC_KEY_PEM
+              name: korenet-secrets
+        - name: TRUELAYER_PAYOUTS_ENABLED
+          value: 'false'
+        - name: TRUELAYER_PAYOUT_SCOPE
+          value: payouts
+        - name: TEAMS_CHANNEL_ID_INFRASTRUCTURE_ERRORS
+          value: 19:626d160cc80d496e9acbfe96926ff483@thread.tacv2
+        - name: KORECHAIN_DLT_ENABLED
+          value: 'true'
+        - name: KORECHAIN_API_URL
+          value: http://korechain-api
+        - name: KORECHAIN_EVM_RPC_URL
+          value: http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545
+        - name: KORECHAIN_SETTLEMENT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: KORECHAIN_SETTLEMENT_TOKEN
+              name: korenet-korechain-settlement-token
+        - name: KORECHAIN_SETTLEMENT_DECIMALS
+          value: '6'
+        - name: KORECHAIN_DEPLOYER_KEY
+          valueFrom:
+            secretKeyRef:
+              key: korechain-deployer-key
+              name: korenet-secrets
+        - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
+          value: 'true'
+        volumeMounts:
+        - mountPath: /app/MSTeamsNotification.Module/TeamsAgentManifests
+          name: fleet-manifests-work
+        - mountPath: /app/infra/agent-registry
+          name: korenet-agent-registry
         resources:
-          requests:
-            memory: "512Mi"
-            cpu: "250m"
           limits:
-            memory: "2Gi"
-            cpu: "1000m"
+            cpu: '1'
+            memory: 2Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
         livenessProbe:
+          failureThreshold: 3
           httpGet:
             path: /api/v1/health
             port: 8000
+            scheme: HTTP
           initialDelaySeconds: 30
           periodSeconds: 15
+          successThreshold: 1
           timeoutSeconds: 5
-          failureThreshold: 3
         readinessProbe:
+          failureThreshold: 3
           httpGet:
             path: /api/v1/health
             port: 8000
+            scheme: HTTP
           initialDelaySeconds: 10
           periodSeconds: 5
+          successThreshold: 1
           timeoutSeconds: 3
-          failureThreshold: 3
         startupProbe:
+          failureThreshold: 120
           httpGet:
             path: /api/v1/health
             port: 8000
+            scheme: HTTP
           initialDelaySeconds: 30
           periodSeconds: 15
-          failureThreshold: 120
+          successThreshold: 1
           timeoutSeconds: 10
         securityContext:
-          runAsNonRoot: true
-          runAsUser: 1001
-          runAsGroup: 1001
           allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: false
           capabilities:
             drop:
             - ALL
+          readOnlyRootFilesystem: false
+          runAsGroup: 1001
+          runAsNonRoot: true
+          runAsUser: 1001
+      volumes:
+      - emptyDir: {}
+        name: fleet-manifests-work
+      - configMap:
+          defaultMode: 420
+          name: fleet-agent-manifests-1
+        name: fleet-agent-manifests-1
+      - configMap:
+          defaultMode: 420
+          name: fleet-agent-manifests-2
+        name: fleet-agent-manifests-2
+      - configMap:
+          defaultMode: 420
+          name: fleet-agent-manifests-3
+        name: fleet-agent-manifests-3
+      - configMap:
+          defaultMode: 420
+          name: fleet-agent-manifests-4
+        name: fleet-agent-manifests-4
+      - configMap:
+          defaultMode: 420
+          name: fleet-agent-manifests-5
+        name: fleet-agent-manifests-5
+      - configMap:
+          defaultMode: 420
+          name: korenet-agent-registry
+        name: korenet-agent-registry
 ---
 # PodDisruptionBudget — failgate: at least 1 replica must remain available
 # during voluntary disruptions (node drains, rolling updates, etc.) so the

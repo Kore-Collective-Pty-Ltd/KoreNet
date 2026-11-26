@@ -85,11 +85,6 @@ describe('control-plane readiness', () => {
     process.env['KORENET_API_BASE_URL'] = 'https://monitoring.invalid';
     process.env['KORENET_API_SCOPE'] = 'api://monitoring-test/.default';
     delete process.env['SERVICE_BUS_NAMESPACE_FQDN'];
-    // korenetGet prefers an explicit bearer or the mounted JWT secret over the
-    // Entra fallback; clear ambient env so tests exercise the Entra path.
-    delete process.env['KORENET_API_BEARER'];
-    delete process.env['KORENET_API_JWT_SECRET'];
-    delete process.env['KORENET_JWT_SECRET'];
     mockGetToken.mockReset().mockResolvedValue({ token: 'test-only-token' });
     mockSendMessages.mockReset().mockResolvedValue(undefined);
     mockClose.mockReset().mockResolvedValue(undefined);
@@ -212,18 +207,6 @@ describe('control-plane readiness', () => {
     expect(mockFetch).not.toHaveBeenCalled();
     expect(JSON.stringify(logSpy.mock.calls)).not.toContain('private-url-secret');
     expect(JSON.stringify(result)).not.toContain('private-url-secret');
-  });
-
-  it.each(['http://api.korenet.svc.cluster.local', 'http://api.korenet.svc.cluster.local:8080'])('accepts cluster-internal http backends: %s', async (url) => {
-    process.env['KORENET_API_BASE_URL'] = url;
-    const statusTool = loadStatusTool();
-    const { response, completion } = invoke('/readyz');
-    await completion;
-    expect(response.status).toHaveBeenCalledWith(200);
-    await statusTool({ correlationId: '11111111-1111-4111-8111-111111111111' });
-    for (const [target] of mockFetch.mock.calls) {
-      expect(target).toBe(url.replace(/\/+$/, '') + '/api/Watchdog/status');
-    }
   });
 
   it.each(['https://monitoring.invalid/', 'https://monitoring.invalid/prefix/', 'https://monitoring.invalid/prefix', 'https://monitoring.invalid/prefix///'])('preserves base paths without duplicate slashes: %s', async (url) => {

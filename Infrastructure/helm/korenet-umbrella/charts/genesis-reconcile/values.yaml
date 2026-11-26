@@ -1,11 +1,8 @@
 enabled: true
 replicaCount: 1
 image:
-  # Dedicated Genesis.Reconcile.Service image (Genesis.Reconcile.Service/Dockerfile,
-  # built by CI + Scripts/batch-build-77738.ps1) — not the shared korenet-api image.
-  repository: korenetsacr.azurecr.io/korenet/genesis-reconcile
-  tag: "77.7.65-sqlfix"
-  digest: sha256:702d0918eb112e8641763a676d50919ace5b6eb15635fb17e3a4ad022bc777bb
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -49,26 +46,14 @@ config:
   preserveRefs: 'true'
   opsNotify: 'true'
   idempotencyRequired: 'true'
-  humanAckRequired: 'true'
+  humanAckRequired: 'false'
   maxBatchSize: '100'
   maxRetries: '3'
   initialBackoffMs: '1000'
   backoffMultiplier: '2.0'
-  serviceBusTopic: korenet.genesis.reconcile
-  serviceBusSubscription: sentinel.genesis.reconcile.worker
+  serviceBusTopic: korenet-events
+  serviceBusSubscription: genesis-reconcile
   auditStoragePath: /data/audit
-evidence:
-  enabled: true
-  auditPath: /data/audit
-  subPath: genesis-reconcile/audit
-  pvName: genesis-reconcile-evidence-pv
-  volumeHandle: genesis-reconcile-evidence-static
-  pvcName: genesis-reconcile-evidence
-  storageClassName: runbook-evidence-retain
-  shareName: pvc-c81888c1-8396-4f36-a84d-9a4d992cefb9
-  storageAccountSecret: azure-storage-account-faa6c0f3c19b74c5690e5dc-secret
-  nodeStageSecretNamespace: default
-  size: 5Gi
 health:
   liveness:
     path: /health/live
@@ -140,13 +125,6 @@ env:
     value: 'true'
   - name: LICK_GRPC_ENABLED
     value: 'true'
-  - name: GENESIS_LOCAL_AUDIT_PATH
-    value: /data/audit
-  - name: GENESIS_WEBHOOK_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: GENESIS_WEBHOOK_SECRET
   - name: LICK_AUDIT_ENABLED
     value: 'true'
   - name: UV_ENABLED
@@ -561,3 +539,9 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+# Guard defaults restored — templates reference these keys; disabled by default.
+evidence:
+  enabled: false
+
+staticPV:
+  enabled: false

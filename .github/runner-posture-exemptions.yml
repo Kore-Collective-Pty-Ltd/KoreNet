@@ -1,341 +1,170 @@
+# KoreNet runner posture — declared exemptions
+#
+# The control-plane contract
+# (config/fleet/benjii-prime-control-plane-integration.option3.yaml)
+# declares github.actions.runners.mode: github-hosted-default. This file records
+# the ONLY sanctioned deviations from that default, each with an explicit,
+# auditable reason.
+#
+# MEANING INVERTED 2026-09-22 by owner decision. It previously listed jobs
+# permitted to use GitHub-hosted runners; it now lists the opposite - jobs
+# permitted to deviate from the GitHub-hosted default, by retaining a
+# self-hosted runner or using an unresolvable runner expression.
+#
+# Consumed by Scripts/validate_self_hosted_runners.py. Adding an exemption is a
+# governance decision — it should be reviewed like any other production change.
+
 apiVersion: korenet.fleet/option3
 kind: RunnerPostureExemptions
 metadata:
   name: self-hosted-runner-exemptions
   correlationId: FLEET-CTRLPLANE-BENJII-PRIME-V9PILOT-EXEMPTIONS
-  updated: '2026-07-13'
+  updated: "2026-07-13"
+
 exemptions:
-- file: .github/workflows/deploy-ncd-portal.yml
-  job: build-only
-  reason: 'Operator-approved 2026-09-13: use a GitHub-hosted ubuntu-24.04 runner for the NCD build-only
-    job while self-hosted capacity is unavailable. Source checkout and OIDC authentication run on the
-    hosted runner; the image build runs in ACR Tasks. Existing source-SHA and build-only confirmation
-    checks, production environment and permissions remain unchanged. No AKS deployment, signing or financial
-    execution is added. This exception is limited to this job, not the fleet runner policy.'
-- file: .github/workflows/codeql.yml
-  job: analyze
-  reason: CodeQL Swift analysis requires a GitHub-hosted macOS image (macos-latest); the runs-on expression
-    falls back to ubuntu-latest for all other languages. Self-hosted Linux runners cannot satisfy the
-    Swift/macOS toolchain requirement. Security scanning must not be disabled to satisfy the runner posture.
-- file: .github/workflows/benjii-controlplane-deploy.yml
-  job: build
-  reason: Governance-approved 2026-07-13 (operator Bryan). The self-hosted runner fleet was hung (4 runners
-    busy, zero throughput for 3.5h, 8-deep backlog), blocking the control-plane rollout. The build job
-    only performs OIDC login and `az acr build` (image built by ACR Tasks, not on the runner), so a GitHub-hosted
-    runner introduces no additional trust surface. Revert to self-hosted once the runner fleet is healthy.
-- file: .github/workflows/benjii-controlplane-deploy.yml
-  job: deploy
-  reason: Governance-approved 2026-07-13 (operator Bryan). Same hung-fleet incident. The apply reaches
-    the AKS API (public endpoint, authorized-IP-ranges already include 0.0.0.0/0) via OIDC federated login
-    + kubelogin; no long-lived credentials. The production control remains the protected `benjii-controlplane-production`
-    environment approval (required reviewer), which is unchanged. Revert to self-hosted once the fleet
-    is healthy.
-- file: .github/workflows/chat-desktop-sign.yml
-  job: build-and-sign
-  reason: 'Operator-instructed 2026-08-15. Signing the Windows installer with the Azure Trusted Signing
-    artifact signer requires a WINDOWS host (electron-builder nsis, signtool, and the TrustedSigning PowerShell
-    module). The entire self-hosted fleet is Linux-only, so no self-hosted runner can satisfy this job.
-    Trust surface is minimal: authentication is OIDC federation to the dedicated `korenet-trusted-signing-ci`
-    service principal, whose federated credential is bound to the `desktop-signing` environment, and no
-    signing secret is ever placed on the runner. Revert to self-hosted if a Windows runner is ever added
-    to the fleet.'
-- file: .github/workflows/edge-node-deploy.yml
-  job: build
-  reason: 'Operator-instructed 2026-09-22. Reverts this workflow to the runner it used until #7649; the
-    last green run was 2026-09-01 on self-hosted and the first failure came three seconds after that merge.
-    On GitHub-hosted runners the build job is killed outright roughly four minutes into the EdgeNode .NET
-    image build and uploads no job log at all, so the failure cannot be diagnosed from CI. Disk exhaustion
-    and an OOM kill are indistinguishable without that evidence, so the known-good runner is restored
-    rather than a cause guessed at. Return to the GitHub-hosted default once the capacity limit is identified
-    and addressed.'
-- file: .github/workflows/edge-node-deploy.yml
-  job: validate-seven-bank-chart
-  reason: 'Operator-instructed 2026-09-22. Reverts this workflow to the runner it used until #7649; the
-    last green run was 2026-09-01 on self-hosted and the first failure came three seconds after that merge.
-    On GitHub-hosted runners the build job is killed outright roughly four minutes into the EdgeNode .NET
-    image build and uploads no job log at all, so the failure cannot be diagnosed from CI. Disk exhaustion
-    and an OOM kill are indistinguishable without that evidence, so the known-good runner is restored
-    rather than a cause guessed at. Return to the GitHub-hosted default once the capacity limit is identified
-    and addressed.'
-- file: .github/workflows/edge-node-deploy.yml
-  job: deploy-edge-nodes-za
-  reason: 'Operator-instructed 2026-09-22. Reverts this workflow to the runner it used until #7649; the
-    last green run was 2026-09-01 on self-hosted and the first failure came three seconds after that merge.
-    On GitHub-hosted runners the build job is killed outright roughly four minutes into the EdgeNode .NET
-    image build and uploads no job log at all, so the failure cannot be diagnosed from CI. Disk exhaustion
-    and an OOM kill are indistinguishable without that evidence, so the known-good runner is restored
-    rather than a cause guessed at. Return to the GitHub-hosted default once the capacity limit is identified
-    and addressed.'
-- file: .github/workflows/edge-node-deploy.yml
-  job: deploy-edge-nodes-ug
-  reason: 'Operator-instructed 2026-09-22. Reverts this workflow to the runner it used until #7649; the
-    last green run was 2026-09-01 on self-hosted and the first failure came three seconds after that merge.
-    On GitHub-hosted runners the build job is killed outright roughly four minutes into the EdgeNode .NET
-    image build and uploads no job log at all, so the failure cannot be diagnosed from CI. Disk exhaustion
-    and an OOM kill are indistinguishable without that evidence, so the known-good runner is restored
-    rather than a cause guessed at. Return to the GitHub-hosted default once the capacity limit is identified
-    and addressed.'
-- file: .github/workflows/edge-node-deploy.yml
-  job: apply-ug-compliance-routes
-  reason: 'Operator-instructed 2026-09-22. Reverts this workflow to the runner it used until #7649; the
-    last green run was 2026-09-01 on self-hosted and the first failure came three seconds after that merge.
-    On GitHub-hosted runners the build job is killed outright roughly four minutes into the EdgeNode .NET
-    image build and uploads no job log at all, so the failure cannot be diagnosed from CI. Disk exhaustion
-    and an OOM kill are indistinguishable without that evidence, so the known-good runner is restored
-    rather than a cause guessed at. Return to the GitHub-hosted default once the capacity limit is identified
-    and addressed.'
-- file: .github/workflows/agent-manifest-guard.yml
-  job: validate
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/api-compiles.yml
-  job: build
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/apim-gateway-validate.yml
-  job: validate
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/committed-credential-guard.yml
-  job: guard
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/critical-path-coverage-gate.yml
-  job: critical-path-coverage
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/emirates-tenant-portal-ci.yml
-  job: validate-existing-portal
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/fail-closed-tests.yml
-  job: krpt-catalog
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/fail-closed-tests.yml
-  job: fail-closed
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/generated-documents-sharepoint-guard.yml
-  job: guard
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/gitops-contract.yml
-  job: validate
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/koreacademy-ci.yml
-  job: lint
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/koreacademy-ci.yml
-  job: import-smoke
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/koreacademy-ci.yml
-  job: curriculum-check
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/koreacademy-ci.yml
-  job: tests
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/koreacademy-ci.yml
-  job: factory-drift
-  reason: Same 2026-09-30 owner-instructed self-hosted reroute as the sibling
-    koreacademy-ci jobs (disk-saturated ubuntu-latest host). The factory-drift
-    job was added after the exemptions were recorded and is identical in
-    posture to the exempted lint/import-smoke/curriculum-check/tests jobs.
-    Revert to ubuntu-latest once resolved.
-- file: .github/workflows/mcp-bob-build.yml
-  job: validate
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/mcp-bob-build.yml
-  job: build-and-push
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/mcp-bob-build.yml
-  job: deployment-gate
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/ncd-outbox-ci.yml
-  job: persistence
-  reason: Pre-existing self-hosted deviation discovered during the 2026-09-30 ubuntu-latest saturation
-    remediation. Recorded so the posture gate is explicit about it; owner to confirm or revert.
-- file: .github/workflows/omegafinal-release-assessment.yml
-  job: offline-validation
-  reason: Pre-existing self-hosted deviation discovered during the 2026-09-30 ubuntu-latest saturation
-    remediation. Recorded so the posture gate is explicit about it; owner to confirm or revert.
-- file: .github/workflows/runbook-executor-ci.yml
-  job: redis-verifier-tests
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/runbook-executor-ci.yml
-  job: verify
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/runner-posture-gate.yml
-  job: validate-runner-posture
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/source-encoding-defects.yml
-  job: check
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/teams-approval-persistence-ci.yml
-  job: persistence
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/universal-node-mesh-omegafinal.yml
-  job: validate
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/universal-node-mesh-omegafinal.yml
-  job: build-candidates
-  reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
-    (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
-    diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
-    is identified and remediated. Revert to ubuntu-latest once resolved.
-- file: .github/workflows/ci.yml
-  job: format-hooks
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/ci.yml
-  job: register-audit
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/ci.yml
-  job: fleet-option3-verify
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/ci.yml
-  job: korebank-ledger-tests
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/ci.yml
-  job: test
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/ci.yml
-  job: security-scan
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/ci.yml
-  job: build-push-images
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/ci.yml
-  job: deploy
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/genesis-block07-canonical-ci.yml
-  job: mcp-transport
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/genesis-block07-canonical-ci.yml
-  job: canonical
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/genesis-block07-canonical-ci.yml
-  job: module-build
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/migrations-ci.yml
-  job: migration-tests
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/korenet-prime-foundation-ci.yml
-  job: agent-os
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/korenet-prime-foundation-ci.yml
-  job: mission-control
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/korenet-prime-foundation-ci.yml
-  job: companion-core
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/korenet-prime-foundation-ci.yml
-  job: sovereign-cloud-bicep
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/omegaomega-korenet-portal.yml
-  job: build-and-test
-  reason: 'Owner-instructed temporary reroute 2026-09-30: the org ubuntu-latest queue is served by a saturated host and fails jobs at runner level before any step executes. Job runs on the cleaned self-hosted Linux pool until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/_reusable-governance-gate.yml
-  job: gate
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/korenet-api-deploy.yml
-  job: test
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/korenet-api-deploy.yml
-  job: build
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/korenet-api-deploy.yml
-  job: deploy
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/kcm2-portal-build.yml
-  job: build
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/crm-card-diagnostics-tests.yml
-  job: payslips
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/crm-card-diagnostics-tests.yml
-  job: diagnostics
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/no-fabricated-payment-evidence.yml
-  job: check
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/omegafinal-library-control.yml
-  job: control-loop
-  reason: 'Owner-instructed reroute 2026-10-04: the ubuntu-latest-labelled queue in this estate is served by self-hosted machines with full disks — jobs are killed ~3min after job setup and upload no step logs (ENOSPC, precedent 6f35c12686). Job runs on the healthy [self-hosted, linux, x64] fleet until the saturated host is repaired; revert runs-on with the reroute.'
-- file: .github/workflows/globalpipelines-image-build.yml
-  job: build-only
-  reason: 'Bookkeeping for prior owner reroute to [self-hosted, linux, x64] (same ubuntu-latest ENOSPC incident; exemption entry was missed). Revert runs-on when the saturated hosted host is repaired.'
-- file: .github/workflows/korenet-infrastructure-fastapi-deploy.yml
-  job: test
-  reason: 'Bookkeeping for prior owner reroute to [self-hosted, linux, x64] (same ubuntu-latest ENOSPC incident; exemption entry was missed). Revert runs-on when the saturated hosted host is repaired.'
-- file: .github/workflows/korenet-infrastructure-fastapi-deploy.yml
-  job: build-push
-  reason: 'Bookkeeping for prior owner reroute to [self-hosted, linux, x64] (same ubuntu-latest ENOSPC incident; exemption entry was missed). Revert runs-on when the saturated hosted host is repaired.'
-- file: .github/workflows/korenet-infrastructure-fastapi-deploy.yml
-  job: deploy
-  reason: 'Bookkeeping for prior owner reroute to [self-hosted, linux, x64] (same ubuntu-latest ENOSPC incident; exemption entry was missed). Revert runs-on when the saturated hosted host is repaired.'
-- file: .github/workflows/unified-memory-brain-convergence.yml
-  job: converge
-  reason: 'Bookkeeping for prior owner reroute to [self-hosted, linux, x64] (same ubuntu-latest ENOSPC incident; exemption entry was missed). Revert runs-on when the saturated hosted host is repaired.'
-- file: .github/workflows/wildcard-tls-refresh-runbook.yml
-  job: refresh
-  reason: 'Bookkeeping for prior owner reroute to [self-hosted, linux, x64] (same ubuntu-latest ENOSPC incident; exemption entry was missed). Revert runs-on when the saturated hosted host is repaired.'
+  - file: .github/workflows/deploy-ncd-portal.yml
+    job: build-only
+    reason: >-
+      Operator-approved 2026-09-13: use a GitHub-hosted ubuntu-24.04 runner
+      for the NCD build-only job while self-hosted capacity is unavailable.
+      Source checkout and OIDC authentication run on the hosted runner;
+      the image build runs in ACR Tasks. Existing source-SHA and build-only
+      confirmation checks, production environment and permissions remain
+      unchanged. No AKS deployment, signing or financial execution is added.
+      This exception is limited to this job, not the fleet runner policy.
+
+  - file: .github/workflows/codeql.yml
+    job: analyze
+    reason: >-
+      CodeQL Swift analysis requires a GitHub-hosted macOS image
+      (macos-latest); the runs-on expression falls back to ubuntu-latest for all
+      other languages. Self-hosted Linux runners cannot satisfy the Swift/macOS
+      toolchain requirement. Security scanning must not be disabled to satisfy
+      the runner posture.
+
+  - file: .github/workflows/benjii-controlplane-deploy.yml
+    job: build
+    reason: >-
+      Governance-approved 2026-07-13 (operator Bryan). The self-hosted runner
+      fleet was hung (4 runners busy, zero throughput for 3.5h, 8-deep backlog),
+      blocking the control-plane rollout. The build job only performs OIDC login
+      and `az acr build` (image built by ACR Tasks, not on the runner), so a
+      GitHub-hosted runner introduces no additional trust surface. Revert to
+      self-hosted once the runner fleet is healthy.
+
+  - file: .github/workflows/benjii-controlplane-deploy.yml
+    job: deploy
+    reason: >-
+      Governance-approved 2026-07-13 (operator Bryan). Same hung-fleet incident.
+      The apply reaches the AKS API (public endpoint, authorized-IP-ranges
+      already include 0.0.0.0/0) via OIDC federated login + kubelogin; no
+      long-lived credentials. The production control remains the protected
+      `benjii-controlplane-production` environment approval (required reviewer),
+      which is unchanged. Revert to self-hosted once the fleet is healthy.
+
+  - file: .github/workflows/chat-desktop-sign.yml
+    job: build-and-sign
+    reason: >-
+      Operator-instructed 2026-08-15. Signing the Windows installer with the
+      Azure Trusted Signing artifact signer requires a WINDOWS host
+      (electron-builder nsis, signtool, and the TrustedSigning PowerShell
+      module). The entire self-hosted fleet is Linux-only, so no self-hosted
+      runner can satisfy this job. Trust surface is minimal: authentication is
+      OIDC federation to the dedicated `korenet-trusted-signing-ci` service
+      principal, whose federated credential is bound to the `desktop-signing`
+      environment, and no signing secret is ever placed on the runner. Revert
+      to self-hosted if a Windows runner is ever added to the fleet.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: build
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: validate-seven-bank-chart
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: deploy-edge-nodes-za
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: deploy-edge-nodes-ug
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/edge-node-deploy.yml
+    job: apply-ug-compliance-routes
+    reason: >-
+      Operator-instructed 2026-09-22. Reverts this workflow to the runner it used
+      until #7649; the last green run was 2026-09-01 on self-hosted and the first
+      failure came three seconds after that merge. On GitHub-hosted runners the
+      build job is killed outright roughly four minutes into the EdgeNode .NET
+      image build and uploads no job log at all, so the failure cannot be
+      diagnosed from CI. Disk exhaustion and an OOM kill are indistinguishable
+      without that evidence, so the known-good runner is restored rather than a
+      cause guessed at. Return to the GitHub-hosted default once the capacity
+      limit is identified and addressed.
+
+  - file: .github/workflows/kcm2-portal-build.yml
+    job: build
+    reason: >-
+      The ubuntu-latest-labeled runners in this estate are self-hosted
+      machines with full disks — jobs die about three minutes after setup
+      with no logs (ENOSPC). This job uses the healthy fleet label
+      [self-hosted, linux, x64] per precedent 6f35c12686; the workflow
+      comment records the same rationale. Return to the GitHub-hosted
+      default once runner capacity is repaired.
+
+  - file: .github/workflows/universal-node-mesh-omegafinal.yml
+    job: validate
+    reason: >-
+      Contract-required 2026-11-07: tests/test_universal_node_mesh_omegafinal.py
+      asserts this workflow pins runs-on: [self-hosted, linux, x64] for both
+      jobs (validate, build-candidates). The mesh build performs multi-GB ACR
+      context packaging (git archive of the full tree) that exceeds GitHub-hosted
+      runner disk/time limits; self-hosted runners carry the required capacity.
+      Build-only workflow: no deploy, kubectl, helm, or az aks mutation.
+
+  - file: .github/workflows/universal-node-mesh-omegafinal.yml
+    job: build-candidates
+    reason: >-
+      Contract-required 2026-11-07: paired with the validate job exemption.
+      build-candidates packages git-archive contexts and drives `az acr build`
+      waits for universal-core/node/validator and korebtc-node images; requires
+      self-hosted runner capacity. Dispatch-gated (workflow_dispatch only),
+      environment-scoped, and produces build receipts only - no cluster mutation.

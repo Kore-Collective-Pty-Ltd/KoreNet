@@ -1,0 +1,19 @@
+{
+ "postgresHost": "psql-korenet-edge-san-5ebb02ce-c303bad0.postgres.database.azure.com",
+ "postgresAdminUsername": "uami-mcp-eventbus-korenet-prod",
+ "identities": {
+  "sbs_eswatini": {
+   "database": "edge_ledger_sbs_eswatini",
+   "roleName": "edge-sbs-eswatini-observer",
+   "objectId": "5959d777-c9cf-4225-a1fa-61a6fcb78df6"
+  }
+ },
+ "execute": false,
+ "executionIntentObject": {
+  "runbookId": "RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001",
+  "requestedAction": "SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_001",
+  "verificationOnly": true,
+  "movesMoney": false,
+  "shadowModeOnly": true
+ }
+}

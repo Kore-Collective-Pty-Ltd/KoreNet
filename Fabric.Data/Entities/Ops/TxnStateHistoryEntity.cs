@@ -13,91 +13,89 @@ namespace Fabric.Data.Entities.Ops
     public class TxnStateHistoryEntity
     {
         [Key]
-        [Column("Id")]
+        [Column("id")]
         public Guid Id { get; set; }
 
         [Required]
-        [Column("TxnStateId")]
+        [Column("txn_state_id")]
         public Guid TxnStateId { get; set; }
 
         [Required]
-        [Column("KoreId")]
-        [MaxLength(50)]
+        [Column("kore_id")]
+        [MaxLength(100)]
         public string KoreId { get; set; } = string.Empty;
 
         [Required]
-        [Column("CorrelationId")]
-        [MaxLength(100)]
-        public string CorrelationId { get; set; } = string.Empty;
+        [Column("correlation_id")]
+        public Guid CorrelationId { get; set; }
 
         [Required]
-        [Column("FromState")]
+        [Column("from_state")]
         [MaxLength(50)]
         public string FromState { get; set; } = string.Empty;
 
         [Required]
-        [Column("ToState")]
+        [Column("to_state")]
         [MaxLength(50)]
         public string ToState { get; set; } = string.Empty;
 
         [Required]
-        [Column("TriggerEventType")]
+        [Column("trigger_event_type")]
         [MaxLength(100)]
         public string TriggerEventType { get; set; } = string.Empty;
 
         [Required]
-        [Column("TriggerEventId")]
-        [MaxLength(100)]
-        public string TriggerEventId { get; set; } = string.Empty;
+        [Column("trigger_event_id")]
+        public Guid TriggerEventId { get; set; }
 
         [Required]
-        [Column("TransitionAt")]
+        [Column("transition_at")]
         public DateTime TransitionAt { get; set; }
 
-        [Column("TransitionDurationMs")]
+        [Column("transition_duration_ms")]
         public long? TransitionDurationMs { get; set; }
 
-        [Column("IsValidTransition")]
+        [Column("is_valid_transition")]
         public bool IsValidTransition { get; set; } = true;
 
-        [Column("RejectionReason")]
+        [Column("rejection_reason")]
         [MaxLength(500)]
         public string? RejectionReason { get; set; }
 
-        [Column("SlaStatusAtTransition")]
+        [Column("sla_status_at_transition")]
         [MaxLength(50)]
         public string? SlaStatusAtTransition { get; set; }
 
-        [Column("EscalationLevelAtTransition")]
+        [Column("escalation_level_at_transition")]
         public int EscalationLevelAtTransition { get; set; } = 0;
 
-        [Column("TriggeredBySystem")]
+        [Column("triggered_by_system")]
         [MaxLength(100)]
         public string? TriggeredBySystem { get; set; }
 
-        [Column("TriggeredByComponent")]
+        [Column("triggered_by_component")]
         [MaxLength(100)]
         public string? TriggeredByComponent { get; set; }
 
-        [Column("TriggeredByUser")]
+        [Column("triggered_by_user")]
         [MaxLength(100)]
         public string? TriggeredByUser { get; set; }
 
-        [Column("RuleId")]
+        [Column("rule_id")]
         public Guid? RuleId { get; set; }
 
-        [Column("RuleName")]
+        [Column("rule_name")]
         [MaxLength(255)]
         public string? RuleName { get; set; }
 
-        [Column("SnapshotJson")]
+        [Column("snapshot_json")]
         public string? SnapshotJson { get; set; }
 
-        [Column("MetadataJson")]
+        [Column("metadata_json")]
         public string? MetadataJson { get; set; }
 
         [Required]
-        [Column("CreatedAt")]
+        [Column("created_at")]
         public DateTime CreatedAt { get; set; }
 
         [ForeignKey("TxnStateId")]

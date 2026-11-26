@@ -1,16 +1,13 @@
+using System.Net.Http.Json;
 using KoreNetMobileApp.Models;
-using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.Services;
 
-/// <summary>
-/// Blockchain reads and broadcast requests. The app never holds keys and never
-/// crafts or signs raw transactions — signing is a backend/HSM concern; the
-/// app only submits an authorised instruction and reflects evidence returned.
-/// </summary>
 public class BlockchainService : IBlockchainService
 {
     private readonly IKoreNetApiService _apiService;
+    private readonly HttpClient _httpClient;
+    private readonly string _baseUrl;
     private readonly List<string> _supportedNetworks = new()
     {
         "Bitcoin",
@@ -21,30 +18,79 @@ public class BlockchainService : IBlockchainService
         "Solana"
     };
 
-    public BlockchainService(IKoreNetApiService apiService)
+    public BlockchainService(IKoreNetApiService apiService, HttpClient httpClient)
     {
         _apiService = apiService;
+        _httpClient = httpClient;
+        _baseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud/api";
     }
 
-    public async Task<List<BlockchainTransaction>> GetTransactionsAsync(string network,
-        CancellationToken cancellationToken = default)
+    public async Task<List<BlockchainTransaction>> GetTransactionsAsync(string network)
     {
-        var result = await _apiService.GetBlockchainTransactionsAsync(network, cancellationToken);
-        return result.Success && result.Data != null ? result.Data : new List<BlockchainTransaction>();
+        var response = await _apiService.GetBlockchainTransactionsAsync(network);
+        return response.Success && response.Data != null ? response.Data : new List<BlockchainTransaction>();
     }
 
-    public Task<ApiResult<BlockchainTransaction>> SendTransactionAsync(string network, string fromAddress,
-        string toAddress, decimal amount, string idempotencyScope, CancellationToken cancellationToken = default) =>
-        _apiService.SendBlockchainTransactionAsync(network, fromAddress, toAddress, amount,
-            idempotencyScope, cancellationToken);
-
-    /// <summary>Null = unknown; the UI must show "confirmations unavailable", not 0.</summary>
-    public async Task<int?> GetConfirmationsAsync(string network, string transactionHash,
-        CancellationToken cancellationToken = default)
+    public async Task<BlockchainTransaction?> SendTransactionAsync(string network, string fromAddress, string toAddress, decimal amount)
     {
-        var result = await _apiService.GetConfirmationsAsync(network, transactionHash, cancellationToken);
-        return result.Success ? result.Data : null;
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/blockchain/send", new
+            {
+                Network = network,
+                FromAddress = fromAddress,
+                ToAddress = toAddress,
+                Amount = amount,
+                Timestamp = DateTime.UtcNow
+            });
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<BlockchainTransaction>();
+            }
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
-    public Task<List<string>> GetSupportedNetworksAsync() => Task.FromResult(_supportedNetworks);
+    public async Task<decimal> GetBalanceAsync(string network, string address)
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync($"{_baseUrl}/blockchain/{network}/balance/{address}");
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<decimal>();
+            }
+            return 0m;
+        }
+        catch
+        {
+            return 0m;
+        }
+    }
+
+    public async Task<int> GetConfirmationsAsync(string network, string transactionHash)
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync($"{_baseUrl}/blockchain/{network}/confirmations/{transactionHash}");
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<int>();
+            }
+            return 0;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    public async Task<List<string>> GetSupportedNetworksAsync()
+    {
+        return await Task.FromResult(_supportedNetworks);
+    }
 }

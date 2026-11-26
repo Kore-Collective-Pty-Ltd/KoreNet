@@ -39,7 +39,7 @@ namespace KoreDoctor.Module.Services
         {
             var startTime = DateTime.UtcNow;
 
-
+            
             try
             {
                 _logger.LogInformation($"Prescribing treatment for diagnosis: {diagnosis.DiagnosisId}");
@@ -75,9 +75,9 @@ namespace KoreDoctor.Module.Services
 
                 _logger.LogInformation($"Treatment prescribed: {treatmentPlan.TreatmentId} for diagnosis {diagnosis.DiagnosisId}");
 
-
+                
                 _logger.LogInformation($"Treatment prescribed: {treatmentPlan.TreatmentId} for diagnosis {diagnosis.DiagnosisId}");
-
+                
                 return treatmentPlan;
             }
             catch (Exception ex)
@@ -91,7 +91,7 @@ namespace KoreDoctor.Module.Services
         {
             var startTime = DateTime.UtcNow;
 
-
+            
             try
             {
                 _logger.LogInformation($"Executing treatment: {treatmentPlan.TreatmentId}");
@@ -124,11 +124,11 @@ namespace KoreDoctor.Module.Services
                         executionResult.FailureReason = stepResult.ErrorMessage;
                         executionResult.StepResults = stepResults;
 
-
+                        
                         executionResult.Status = "FAILED";
                         executionResult.FailureReason = stepResult.ErrorMessage;
                         executionResult.StepResults = stepResults;
-
+                        
                         await InitiateRollbackAsync(treatmentPlan, stepResults);
                         break;
                     }
@@ -148,9 +148,9 @@ namespace KoreDoctor.Module.Services
 
                 _logger.LogInformation($"Treatment execution completed: {treatmentPlan.TreatmentId} with status {executionResult.Status}");
 
-
+                
                 _logger.LogInformation($"Treatment execution completed: {treatmentPlan.TreatmentId} with status {executionResult.Status}");
-
+                
                 return executionResult;
             }
             catch (Exception ex)
@@ -164,7 +164,7 @@ namespace KoreDoctor.Module.Services
         {
             var treatmentOptions = new List<TreatmentOption>();
 
-
+            
             try
             {
                 _logger.LogInformation($"Generating treatment options for diagnosis: {diagnosis.DiagnosisType}");
@@ -185,7 +185,7 @@ namespace KoreDoctor.Module.Services
 
                 _logger.LogInformation($"Generated {treatmentOptions.Count} treatment options for diagnosis {diagnosis.DiagnosisId}");
 
-
+                
                 return treatmentOptions;
             }
             catch (Exception ex)
@@ -219,7 +219,7 @@ namespace KoreDoctor.Module.Services
 
                 await LogEmergencyTreatmentAsync(emergencyTreatment, issueType, severity);
 
-
+                
                 return emergencyTreatment;
             }
             catch (Exception ex)
@@ -382,9 +382,9 @@ namespace KoreDoctor.Module.Services
 
             _logger.LogInformation($"Selected treatment: {selectedTreatment.TreatmentType} for diagnosis {diagnosis.DiagnosisId}");
 
-
+            
             _logger.LogInformation($"Selected treatment: {selectedTreatment.TreatmentType} for diagnosis {diagnosis.DiagnosisId}");
-
+            
             return selectedTreatment;
         }
 
@@ -399,7 +399,7 @@ namespace KoreDoctor.Module.Services
             {
                 workflow.RequiredApprovals.Add("SYSTEM_ADMINISTRATOR");
 
-
+                
                 if (treatment.RiskLevel == "HIGH")
                 {
                     workflow.RequiredApprovals.Add("COMPLIANCE_OFFICER");
@@ -429,7 +429,7 @@ namespace KoreDoctor.Module.Services
         {
             var startTime = DateTime.UtcNow;
 
-
+            
             try
             {
                 _logger.LogInformation($"Executing treatment step: {step.StepId}");
@@ -478,16 +478,16 @@ namespace KoreDoctor.Module.Services
         private async Task ExecuteComplianceFixAsync(TreatmentStep step)
         {
             _logger.LogInformation("Executing compliance fix step {StepId}", step.StepId);
-
-            var complianceEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT")
+            
+            var complianceEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") 
                 ?? "https://api.korenet.cloud/api/v1/compliance";
-
+            
             try
             {
                 using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
                 var payload = new { stepId = step.StepId, stepType = step.StepType, parameters = step.Parameters, timestamp = DateTime.UtcNow };
                 var response = await client.PostAsJsonAsync($"{complianceEndpoint}/fix/execute", payload);
-
+                
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning("Compliance fix returned non-success: {StatusCode}", response.StatusCode);
@@ -502,10 +502,10 @@ namespace KoreDoctor.Module.Services
         private async Task ExecuteMultiSignatureApprovalAsync(TreatmentStep step)
         {
             _logger.LogInformation("Executing multi-signature approval step {StepId}", step.StepId);
-
-            var approvalEndpoint = Environment.GetEnvironmentVariable("APPROVAL_API_ENDPOINT")
+            
+            var approvalEndpoint = Environment.GetEnvironmentVariable("APPROVAL_API_ENDPOINT") 
                 ?? "https://api.korenet.cloud/api/v1/approvals";
-
+            
             try
             {
                 using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
@@ -513,7 +513,7 @@ namespace KoreDoctor.Module.Services
                 var totalSigners = step.Parameters.GetValueOrDefault("total_signers", 5);
                 var payload = new { stepId = step.StepId, requiredSignatures = requiredSigs, totalSigners = totalSigners, timestamp = DateTime.UtcNow };
                 var response = await client.PostAsJsonAsync($"{approvalEndpoint}/multisig/request", payload);
-
+                
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning("Multi-signature approval returned non-success: {StatusCode}", response.StatusCode);
@@ -528,10 +528,10 @@ namespace KoreDoctor.Module.Services
         private async Task ExecuteBlockchainSubmissionAsync(TreatmentStep step)
         {
             _logger.LogInformation("Executing blockchain submission step {StepId}", step.StepId);
-
-            var blockchainEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT")
+            
+            var blockchainEndpoint = Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") 
                 ?? "https://api.korenet.cloud/api/v1/korechain";
-
+            
             try
             {
                 using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
@@ -539,7 +539,7 @@ namespace KoreDoctor.Module.Services
                 var submissionFormat = step.Parameters.GetValueOrDefault("submission_format", "TRISA_COMPLIANT");
                 var payload = new { stepId = step.StepId, ledgerType, submissionFormat, timestamp = DateTime.UtcNow };
                 var response = await client.PostAsJsonAsync($"{blockchainEndpoint}/submit", payload);
-
+                
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning("Blockchain submission returned non-success: {StatusCode}", response.StatusCode);
@@ -558,18 +558,18 @@ namespace KoreDoctor.Module.Services
             var validatorId = step.Parameters.GetValueOrDefault("validator_id")?.ToString();
 
             _logger.LogInformation("Executing validator operation {Operation} on {Network}", operation, network);
-
+            
             if (network != null && operation == "RESTART")
             {
-                var validatorEndpoint = Environment.GetEnvironmentVariable("VALIDATOR_API_ENDPOINT")
+                var validatorEndpoint = Environment.GetEnvironmentVariable("VALIDATOR_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/validators";
-
+                
                 try
                 {
                     using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(60) };
                     var payload = new { network, operation, validatorId, timestamp = DateTime.UtcNow };
                     var response = await client.PostAsJsonAsync($"{validatorEndpoint}/operations/execute", payload);
-
+                    
                     if (!response.IsSuccessStatusCode)
                     {
                         _logger.LogWarning("Validator operation returned non-success: {StatusCode}", response.StatusCode);
@@ -586,7 +586,7 @@ namespace KoreDoctor.Module.Services
         {
             var network = step.Parameters.GetValueOrDefault("network")?.ToString();
 
-
+            
             if (network != null)
             {
                 var healthStatus = await _validatorCoordinator.AreValidatorsHealthyAsync();
@@ -747,3 +747,4 @@ namespace KoreDoctor.Module.Services
         public List<TreatmentStep> RollbackSteps { get; set; } = new();
     }
 }
+

@@ -93,7 +93,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: ConnectionStrings__DefaultConnection
   - name: ConnectionStrings__ServiceBus
     valueFrom:
       secretKeyRef:

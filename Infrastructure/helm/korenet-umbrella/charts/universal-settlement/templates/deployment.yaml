@@ -28,6 +28,9 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
     spec:
+      {{- if .Values.serviceAccountName }}
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      {{- end }}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
@@ -113,26 +116,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__GenesisDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__GenesisDb
-            - name: GENESIS_DB_CONNECTION_STRING
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__GenesisDb
-            - name: ConnectionStrings__KoreNetDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -158,20 +151,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            - name: SwiftGpi__ApiKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: swift-gpi-api-key
-                  optional: true
-            - name: SwiftGpi__ApiSecret
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: swift-gpi-api-secret
-                  optional: true
-            - name: SwiftGpi__ApiUrl
-              value: "https://api.swift.com/swift-apitracker-frontend/v1"
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -179,6 +158,10 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
+            {{- if .Values.pnrStatePersistence.enabled }}
+            - name: pnr-golive-state
+              mountPath: /var/lib/korenet/pnr-state
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
@@ -193,6 +176,11 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+        {{- if .Values.pnrStatePersistence.enabled }}
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: {{ .Values.pnrStatePersistence.claimName }}
+        {{- end }}
 ---
 {{- if .Values.autoscaling.enabled }}
 apiVersion: autoscaling/v2

@@ -64,6 +64,8 @@ Copy-RepoPath "deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml"
 Copy-RepoPath "deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml"
 Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
 Copy-RepoPath "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml"
+Copy-RepoPath "Scripts/rb_sa_nostro_id_rename_001.py"
+Copy-RepoPath "config/runbooks/RB-SA-NOSTRO-ID-RENAME-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/ledger-freeze.sql"
 Copy-RepoPath "config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml"
@@ -73,6 +75,8 @@ Copy-RepoPath "config/runbooks/RB-FNB-SYNC-PREREQUISITES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-LEDGER-SYNC-WORKER-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml"
 Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"
+Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql"
+Copy-RepoPath "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql"
 Copy-RepoPath "Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql"
 Copy-RepoPath "config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
@@ -103,6 +107,15 @@ Copy-RepoPath "Scripts/rb_crypto_browser_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml"
 Copy-RepoPath "deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip"
 Copy-RepoPath "Scripts/rb_vault_attribute_confirmed_credit_001.py"
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
+Copy-RepoPath "config/runbooks/rb-globalpi-jpm-bcey-swift-usd477777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-globalpi-jpm-bofa-fedwire-usd7777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-globalpi-jpm-bozeman-book-usd7777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-globalpi-jpm-cfsb-fedwire-usd7777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-globalpi-jpm-eib-swift-usd477777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-globalpi-jpm-rbc-swift-usd7777777-001.yaml"
+Copy-RepoPath "config/runbooks/rb-globalpi-jpm-wf-fedwire-usd7777777-001.yaml"
+Copy-RepoPath "config/treasury/globalpi-ledger-sync-instructions.yaml"
 Copy-RepoPath "config/treasury/treasury-accounts-global.yaml"
 Copy-RepoPath "config/treasury/pipeline-project-treasury.proposal.yaml"
 
@@ -148,6 +161,7 @@ Copy-RepoPath "config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml"
@@ -234,7 +248,6 @@ $scriptFiles = @(
     "Scripts/rb_pcf_state_schema_prepare_001.py",
     "config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml",
     "services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql",
-    "Scripts/rb_crm_sql_cutover_resync_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
@@ -265,6 +278,8 @@ $scriptFiles = @(
     "Scripts/rb_search_discovery_catalog_rollout_001.py",
     "Scripts/rb_tier_one_trading_rollout_001.py",
     "Scripts/rb_api_redis_read_rbac_apply_001.py",
+    "Scripts/rb_gadget_audit_read_prerequisites_001.py",
+    "Scripts/generate_approval_envelope.py",
     "Scripts/rb_bob_mcp_agent_catalog_deploy_001.py",
     "Scripts/rb_fnb_r1_binding_rbac_apply_001.py",
     "Scripts/rb_pipeline_rollout_001.py"
@@ -360,6 +375,9 @@ Copy-RepoPath "Scripts/verify_genesis_block07.py"
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.json"
 Copy-RepoPath "config/blockchain/omegafinal-ledger-target.v1.json"
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
+Copy-RepoPath "config/blockchain/reserve-attestations.v1.json"
+Copy-RepoPath "config/blockchain/reserve-attestation-job-manifest.json"
+Copy-RepoPath "config/blockchain/reserve-attestation-evidence" -Recurse
 Copy-RepoPath "config/fleet/image-digests-77.7.7.json"
 Copy-RepoPath "config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-777-001.yaml"
@@ -424,7 +442,6 @@ Copy-RepoPath "Scripts/omegafinal_stage_a_daily_verdict.py"
 Copy-RepoPath "Scripts/rb_journal_repair_master_vault_001.py"
 Copy-RepoPath "Scripts/rb_master_sovereign_armable_001.py"
 Copy-RepoPath "Scripts/rb_omegafinal_vault_demote_001.py"
-Copy-RepoPath "Scripts/rb_unified_orch_live_enable_001.py"
 Copy-RepoPath "Scripts/rb_vault_seed_journal_backfill_001.py"
 Copy-RepoPath "config/blockchain/omegafinal-vault-cutover.v1.yaml"
 Copy-RepoPath "config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml"
@@ -462,6 +479,9 @@ Copy-RepoPath "config/releases/treasury-regional-pod-template.v1.json"
 # tests/test_stage_runbook_executor_ps1_parity.py.
 Copy-RepoPath "Tools/runbook-executor/public/thorium" -Recurse
 Copy-RepoPath "config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-EFT-001.yaml"
@@ -503,7 +523,6 @@ Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml"
-Copy-RepoPath "config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
@@ -520,6 +539,8 @@ Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "config/runbooks/rb-kcm-host-swap-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml"
+Copy-RepoPath "Scripts/rb_omegafinal_vault_pair_backfill_001.py"
+Copy-RepoPath "docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
@@ -634,5 +655,48 @@ Copy-RepoPath "Scripts/rb_abnamro_swift_initiate_001.py"
 Copy-RepoPath "config/runbooks/rb-abnamro-swift-initiate-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-deployment-patch.yaml"
+
+# Tenant-onboard and diagnostic rollout handlers + specs + tenant manifests
+Copy-RepoPath "Scripts/rb_tyganpay_tenant_onboard_001.py"
+Copy-RepoPath "deploy/k8s/tyganpay-tenant.yaml"
+Copy-RepoPath "config/runbooks/RB-TYGANPAY-TENANT-ONBOARD-001.yaml"
+Copy-RepoPath "Scripts/rb_ttouch_tenant_onboard_001.py"
+Copy-RepoPath "deploy/k8s/ttouch-tenant.yaml"
+Copy-RepoPath "config/runbooks/RB-TTOUCH-TENANT-ONBOARD-001.yaml"
+Copy-RepoPath "Scripts/rb_chat_gateway_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-CHAT-GATEWAY-ROLLOUT-001.yaml"
+Copy-RepoPath "Scripts/rb_gadget_portal_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml"
+Copy-RepoPath "Scripts/rb_gadget_audit_backends_repair_001.py"
+Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml"
+Copy-RepoPath "Scripts/rb_gadget_audit_read_prerequisites_001.py"
+Copy-RepoPath "Scripts/rb_investec_pb_diagnostic_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml"
+Copy-RepoPath "config/releases/investec-pb-diagnostic.v1.json"
+# The Dockerfile assembles its runtime payload by replaying
+# runtime-payload-manifest.txt over a virtual payload-context/ dir (70b99662e1).
+# Materialize it from the manifest's src column, mirroring
+# Scripts/deploy/stage_runbook_executor_context.py::stage_payload_context.
+$PayloadManifest = "Tools/runbook-executor/runtime-payload-manifest.txt"
+Copy-RepoPath $PayloadManifest
+$PayloadRoot = Join-Path $StageRoot "payload-context"
+foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot $PayloadManifest) -Encoding utf8) {
+    if (-not $line.Trim()) { continue }
+    $src = $line.Split('|', 2)[0].Trim()
+    if ([System.IO.Path]::IsPathRooted($src) -or ($src -split '[\\/]') -contains '..') {
+        throw "Unsafe payload manifest source: $src"
+    }
+    $source = Join-Path $RepoRoot $src
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+        throw "Payload manifest source is not a file: $src"
+    }
+    $dest = Join-Path $PayloadRoot $src
+    $destParent = Split-Path $dest -Parent
+    if (-not (Test-Path -LiteralPath $destParent)) {
+        New-Item -ItemType Directory -Path $destParent -Force | Out-Null
+    }
+    Copy-Item -LiteralPath $source -Destination $dest -Force
+}
 
 Write-Output $StageRoot

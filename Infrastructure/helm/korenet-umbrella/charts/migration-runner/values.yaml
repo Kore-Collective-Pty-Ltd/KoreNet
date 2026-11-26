@@ -1,8 +1,5 @@
 enabled: true
-# One-shot workload: runs, exits (no migration scripts found), and flaps as a
-# Deployment with restartPolicy=Always. Restore replicas only after it is
-# converted to a Job/CronJob or gains a long-running mode.
-replicaCount: 0
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: "77.7.7"

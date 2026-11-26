@@ -25,20 +25,42 @@
   },
   "domains": {
     "NCD": {
-      "role": ["payroll", "identity", "instruments", "verification", "chainContinuity"]
+      "role": [
+        "payroll",
+        "identity",
+        "instruments",
+        "verification",
+        "chainContinuity"
+      ]
     },
     "CRM": {
-      "includes": ["Cards", "Banking", "Benefits", "Insurance"],
+      "includes": [
+        "Cards",
+        "Banking",
+        "Benefits",
+        "Insurance"
+      ],
       "bankingSite": "korebank.korenet.cloud"
     },
     "Treasury": {},
     "SWIFT": {},
     "KCM1": {
-      "role": ["payrollOwner", "payrollReadiness", "employeeRecords", "benefitsValidation", "mailerReadiness", "audit", "receipts"],
+      "role": [
+        "payrollOwner",
+        "payrollReadiness",
+        "employeeRecords",
+        "benefitsValidation",
+        "mailerReadiness",
+        "audit",
+        "receipts"
+      ],
       "site": "kcm1.korenet.cloud"
     },
     "KCM2": {
-      "role": ["payrollOwner", "kcmPackageFunctions"]
+      "role": [
+        "payrollOwner",
+        "kcmPackageFunctions"
+      ]
     },
     "Trading": {
       "site": "trading.korenet.cloud",
@@ -49,15 +71,37 @@
       "status": "verificationRequired"
     },
     "Fabric": {
-      "role": ["workspace", "OneLake", "lakehouse", "warehouse", "pipelines", "dataflows", "semanticModels", "dashboards", "searchIntegration"]
+      "role": [
+        "workspace",
+        "OneLake",
+        "lakehouse",
+        "warehouse",
+        "pipelines",
+        "dataflows",
+        "semanticModels",
+        "dashboards",
+        "searchIntegration"
+      ]
     },
     "Compliance": {
-      "includes": ["Security", "KYC", "AML", "Privacy", "Evidence", "Audit", "InstitutionalRecords"]
+      "includes": [
+        "Security",
+        "KYC",
+        "AML",
+        "Privacy",
+        "Evidence",
+        "Audit",
+        "InstitutionalRecords"
+      ]
     },
     "Search": {},
     "SiteHealth": {}
   },
-  "payrollOwnership": ["KCM1", "KCM2", "NCD"],
+  "payrollOwnership": [
+    "KCM1",
+    "KCM2",
+    "NCD"
+  ],
   "equipmentFleetFabric": {
     "architectureReference": "VERIFIED",
     "inventoryPayload": "NOT_VERIFIED",
@@ -77,16 +121,13 @@
     "status": "SOFTWARE_INVENTORY_OBSERVED_PHYSICAL_EQUIPMENT_PENDING",
     "contractRef": "services/shared/omegafinal_product_fabric.v1.json",
     "observedSoftwareInventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-    "observedSoftwarePayloadSha256": "40fa5616ba72b44f7664322cf081aa8b111bf7e5e1c75ef9238230914a473269",
+    "observedSoftwarePayloadSha256": "18c8139e39f90d59c2daebf0416342f9f0a8bfe76dc23953d2661c0d91167ddb",
     "observedSoftwareCounts": {
-      "workloads": 11419,
-      "images": 1976,
-      "ingresses": 3692,
-      "cloudNodes": 769,
-      "nodes": 769,
-      "namespaces": 93,
-      "contextsObserved": 58,
-      "contextsUnreachable": 2
+      "workloads": 15397,
+      "images": 1697,
+      "ingresses": 3997,
+      "cloudNodes": 981,
+      "namespaces": 104
     },
     "physicalEquipmentStatus": "MISSING_AUTHORITATIVE_SOURCE",
     "missingSourceRequestCount": 12,
@@ -101,11 +142,27 @@
     "PipelineProjectAuthoritativeRunbook": true
   },
   "orchestratorRouting": {
-    "payroll_website_korebank_cloud": ["KCM1", "KCM2", "NCD"],
-    "crm_and_ncd_package": ["CRM", "NCD"],
-    "swift_treasury_compliance_security_package": ["SWIFT", "Treasury", "Compliance"],
-    "kcm_package": ["KCM1", "KCM2"],
-    "trading_package": ["Trading"]
+    "payroll_website_korebank_cloud": [
+      "KCM1",
+      "KCM2",
+      "NCD"
+    ],
+    "crm_and_ncd_package": [
+      "CRM",
+      "NCD"
+    ],
+    "swift_treasury_compliance_security_package": [
+      "SWIFT",
+      "Treasury",
+      "Compliance"
+    ],
+    "kcm_package": [
+      "KCM1",
+      "KCM2"
+    ],
+    "trading_package": [
+      "Trading"
+    ]
   },
   "verification": {
     "searchVerification": false,
@@ -122,7 +179,28 @@
     "goLiveValidation": false
   },
   "evidenceBoundary": {
-    "verified": ["ArchitectureReference", "ChainOfCustodyFramework", "EquipmentFleetFabricLayerReference", "PayrollOwnership", "CRMOwnership", "ComplianceOwnership"],
-    "notVerified": ["EquipmentInventoryPayload", "FleetInventoryPayload", "AssetRegistryContents", "ServerInventory", "RackInventory", "NodeInventory", "HardwareSerialNumbers", "AssetTags", "PhysicalTopologyDataset", "PhysicalBlueprintPayload", "NetworkTrunks", "LightingTrunks", "Trading1Implementation"]
+    "verified": [
+      "ArchitectureReference",
+      "ChainOfCustodyFramework",
+      "EquipmentFleetFabricLayerReference",
+      "PayrollOwnership",
+      "CRMOwnership",
+      "ComplianceOwnership"
+    ],
+    "notVerified": [
+      "EquipmentInventoryPayload",
+      "FleetInventoryPayload",
+      "AssetRegistryContents",
+      "ServerInventory",
+      "RackInventory",
+      "NodeInventory",
+      "HardwareSerialNumbers",
+      "AssetTags",
+      "PhysicalTopologyDataset",
+      "PhysicalBlueprintPayload",
+      "NetworkTrunks",
+      "LightingTrunks",
+      "Trading1Implementation"
+    ]
   }
 }

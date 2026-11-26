@@ -1,7 +1,7 @@
 # KoreNet Omega 10 — Self-Healing Infrastructure (SHI)
 #
 # Read-only intelligence service + its MCP server. Workload Identity provides
-# the platform health API token, Service Bus access, and Azure SQL connection
+# the platform health API token, Service Bus access, and PostgreSQL connection
 # via the Key Vault CSI driver.
 #
 #   kubectl apply -f deploy/omega10/self-healing/k8s.yaml
@@ -66,7 +66,7 @@ spec:
           objectName: shi-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega10-shi-secrets
@@ -78,8 +78,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: shi-lick-key
           key: SHI_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment

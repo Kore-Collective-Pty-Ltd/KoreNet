@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Third-Party Corporate NCDs Proof PDF - Azure SQL financial_ssot only (no fallbacks).
+Third-Party Corporate NCDs Proof PDF - PostgreSQL financial_ssot only (no fallbacks).
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ KORE_COLLECTIVE_REG = "2020/118214/07"
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 OUTPUT_DIR = REPO_ROOT / f"corporate_ncds_pdf_{TIMESTAMP_STR}"
-SOURCE = "sqlserver:crm.financial_ssot"
+SOURCE = "postgresql:financial_ssot"
 
 
 def _fmt(amount: float, currency: str = "USD") -> str:

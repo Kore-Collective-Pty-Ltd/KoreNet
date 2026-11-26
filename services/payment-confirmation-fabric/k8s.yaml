@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: payment-confirmation-fabric
+  name: payment-confirmation-ledger-bridge
   namespace: default
   labels:
-    app.kubernetes.io/name: payment-confirmation-fabric
+    app.kubernetes.io/name: payment-confirmation-ledger-bridge
     app.kubernetes.io/part-of: korenet-settlement
     app.kubernetes.io/component: service
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: payment-confirmation-fabric
+      app: payment-confirmation-ledger-bridge
   template:
     metadata:
       labels:
-        app: payment-confirmation-fabric
-        app.kubernetes.io/name: payment-confirmation-fabric
+        app: payment-confirmation-ledger-bridge
+        app.kubernetes.io/name: payment-confirmation-ledger-bridge
         app.kubernetes.io/part-of: korenet-settlement
         azure.workload.identity/use: "true"
     spec:
@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pcf
-          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.3.1
+          image: korenetsacr.azurecr.io/payment-confirmation-fabric:1.4.1-evidence-2a1c90e976@sha256:9e7427fd65c0219943736f8b5ff6a7a45026c4461345ba7a687045ee19dbc0f4
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -110,7 +110,7 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: 15
           livenessProbe:
             httpGet:
               path: /health
@@ -146,15 +146,15 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: payment-confirmation-fabric
+  name: payment-confirmation-ledger-bridge
   namespace: default
   labels:
-    app.kubernetes.io/name: payment-confirmation-fabric
+    app.kubernetes.io/name: payment-confirmation-ledger-bridge
     app.kubernetes.io/part-of: korenet-settlement
 spec:
   selector:
-    app: payment-confirmation-fabric
+    app: payment-confirmation-ledger-bridge
   ports:
-    - port: 80
+    - port: 8080
       targetPort: 8080
       name: http
