@@ -181,7 +181,7 @@
    "Namespace": "bank-clrbnl2a",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -189,9 +189,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member clearbank-europe (CLRBNL2A, ADMITTED, pairingId BAP-CLRBNL2A-KORE-TREASURY-NL-001, jurisdiction NL); Clearbank Europe; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member clearbank-europe (CLRBNL2A, ADMITTED, pairingId BAP-CLRBNL2A-KORE-TREASURY-NL-001, jurisdiction NL); Clearbank Europe; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -200,7 +201,7 @@
    "Namespace": "bank-flornl2a",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -208,9 +209,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member de-nederlandse-bank (FLORNL2A, ADMITTED, pairingId BAP-FLORNL2A-KORE-CENTRAL-NL-001, jurisdiction NL); De Nederlandse Bank; NOTE: namespace bank-flornl2a already exists on aks-korenet-banks-westeurope as an EMPTY namespace shell (kube-root-ca.crt only, ~185d, zero workloads — W6 live inventory; retirement is an owner decision); registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member de-nederlandse-bank (FLORNL2A, ADMITTED, pairingId BAP-FLORNL2A-KORE-CENTRAL-NL-001, jurisdiction NL); De Nederlandse Bank; NOTE: namespace bank-flornl2a already exists on aks-korenet-banks-westeurope as an EMPTY namespace shell (kube-root-ca.crt only, ~185d, zero workloads — W6 live inventory; retirement is an owner decision); deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -219,7 +221,7 @@
    "Namespace": "bank-revonl22",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -227,9 +229,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member revolut (REVONL22, ADMITTED, pairingId BAP-REVONL22-KORE-TREASURY-NL-001, jurisdiction NL); Revolut; BIC note: config/banks/revolut.yaml swiftCode REVOGB21 and config/accounts/revolut.yaml differ from registry BIC REVONL22 — namespace follows the registry BIC; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member revolut (REVONL22, ADMITTED, pairingId BAP-REVONL22-KORE-TREASURY-NL-001, jurisdiction NL); Revolut; BIC note: config/banks/revolut.yaml swiftCode REVOGB21 and config/accounts/revolut.yaml differ from registry BIC REVONL22 — namespace follows the registry BIC; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -238,7 +241,7 @@
    "Namespace": "bank-markdeff",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -246,9 +249,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member deutsche-bundesbank (MARKDEFF, ADMITTED, pairingId BAP-MARKDEFF-KORE-CENTRAL-DE-001, jurisdiction DE); Deutsche Bundesbank; distinct from registry members deutsche-bank (DEUTDEDB) and deutsche-bank-deutdeff (DEUTDEFF) which already have desks; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member deutsche-bundesbank (MARKDEFF, ADMITTED, pairingId BAP-MARKDEFF-KORE-CENTRAL-DE-001, jurisdiction DE); Deutsche Bundesbank; distinct from registry members deutsche-bank (DEUTDEDB) and deutsche-bank-deutdeff (DEUTDEFF) which already have desks; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -257,7 +261,7 @@
    "Namespace": "bank-ecbfdeff",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -265,9 +269,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member ecb (ECBFDEFF, ADMITTED, pairingId BAP-ECBFDEFF-KORE-CENTRAL-EU-001, jurisdiction EU); European Central Bank; pairing manifest config/usettl/pairing-manifests/ecb.json; placed in westeurope (ECB seat, Frankfurt); registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member ecb (ECBFDEFF, ADMITTED, pairingId BAP-ECBFDEFF-KORE-CENTRAL-EU-001, jurisdiction EU); European Central Bank; pairing manifest config/usettl/pairing-manifests/ecb.json; placed in westeurope (ECB seat, Frankfurt); deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   }
  ],
@@ -296,6 +301,11 @@
    "atUtc": "2026-11-25T19:45:00Z",
    "by": "Devin-DSM-member-coverage",
    "change": "member coverage gap closure 2026-11-25 (wave 2 — post-registry-expansion to 75 members): added 5 USETTL member agent-node desk declaration(s) with no prior DSM coverage: clearbank-europe-agent-node, de-nederlandse-bank-agent-node, revolut-agent-node, deutsche-bundesbank-agent-node, ecb-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T23:59:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks wave-3 2026-11-25: deployed 5 USETTL member desks (clearbank-europe, de-nederlandse-bank, revolut, deutsche-bundesbank, ecb) bank-agent-node:1.1.7 verified 1/1; all 5 flipped Required false->true"
   }
  ]
 }
