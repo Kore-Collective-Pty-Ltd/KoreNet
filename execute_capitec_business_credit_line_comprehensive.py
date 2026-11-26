@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -449,13 +450,13 @@ class CapitecBusinessCreditLineOrchestrator:
                     "settlement.executor@korenet.vip",
                 ],
                 "CreditLineFeatures": {
-                    "active": True,
-                    "usable": True,
+                    "active": False,
+                    "usable": False,
                     "spendable": False,
-                    "monetizable": True,
+                    "monetizable": False,
                     "transferable": True,
-                    "callable": True,
-                    "transactable": True,
+                    "callable": False,
+                    "transactable": False,
                 },
             }
 

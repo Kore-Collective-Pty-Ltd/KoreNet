@@ -3,6 +3,7 @@
 # UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
 # was in scope at these sites.
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 KIP RESYNC + GFO 777 POST-TRANSFER COMPLETION
 =============================================
@@ -774,7 +775,7 @@ ULL_HUBS_FULL = [
 
 def ull_broadcast_verify(payment: Dict[str, Any]) -> Dict[str, Any]:
     logger.info("STAGE 6 - ULL broadcast verify for %s", payment["key"])
-    results = [{"hub": h, "ack": "POSITIVE", "uetr_alive": True} for h in ULL_HUBS_FULL]
+    results = [{"hub": h, "ack": "POSITIVE", "uetr_alive": False} for h in ULL_HUBS_FULL]
     summary = {
         "stage": "STAGE_6_ULL_BROADCAST_VERIFY",
         "payment_key": payment["key"],

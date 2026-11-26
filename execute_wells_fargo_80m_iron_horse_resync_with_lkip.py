@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -523,7 +524,7 @@ class WellsFargoIronHorseResyncProcessor:
             "confirmations": {
                 "payment_confirmation": "UNCONFIRMED",
                 "settlement_confirmation": "UNCONFIRMED_NOT_EVIDENCED",
-                "beneficiary_notification": "SENT",
+                "beneficiary_notification": "NOT_EVIDENCED",
                 "vault_reconciliation": "COMPLETED",
             },
             "assurance_anchors": {
@@ -639,7 +640,7 @@ def main():
         print("=" * 80)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "kip_report_file": kip_filename,
             "transaction_details": processor.transaction_details,
             "resync_result": resync_result,

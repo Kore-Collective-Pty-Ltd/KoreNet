@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Comprehensive Transaction Settlement Workflow
 Takes a posted bank transaction through complete settlement, reconciliation in KoreLedger 
@@ -903,7 +904,7 @@ class ComprehensiveTransactionSettlement:
                 },
                 "aml_screening": {
                     "screening_id": f"AML-{uuid.uuid4().hex[:8].upper()}",
-                    "risk_score": 0.15,
+                    "risk_score": "UNVERIFIED",
                     "approved": False,
                     "screening_type": "AML_SCREENING",
                 },

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
 # AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
 # artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
@@ -542,9 +544,9 @@ def execute_transfer(transfer, index):
                 "monitoringTimestamp": datetime.now().isoformat() + "Z",
                 "sentinelTraceId": f"SENT-{uuid.uuid4().hex[:16].upper()}",
                 "apoStatus": {
-                    "visible": True,
-                    "dependable": True,
-                    "available": True,
+                    "visible": False,
+                    "dependable": False,
+                    "available": False,
                     "spendable": False,
                 },
                 "transactionState": "NOT_EVIDENCED",
@@ -564,7 +566,7 @@ def execute_transfer(transfer, index):
             "nostro_reconciliation": {
                 "reconciliationId": f"RECON-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
                 "reconciliationTimestamp": datetime.now().isoformat() + "Z",
-                "status": "RECONCILED",
+                "status": "UNVERIFIED",
                 "nostroAccount": "JPM-NOSTRO-MULTI-001",
                 "vaultId": f"VAULT-JPM-{uuid.uuid4().hex[:8].upper()}",
                 "koreId": kore_id,
@@ -573,20 +575,20 @@ def execute_transfer(transfer, index):
                     "expectedDebit": transfer["amount"],
                     "actualDebit": transfer["amount"],
                     "variance": 0.0,
-                    "status": "MATCHED",
+                    "status": "UNVERIFIED",
                 },
                 "creditReconciliation": {
                     "expectedCredit": transfer["amount"],
                     "actualCredit": transfer["amount"],
                     "variance": 0.0,
-                    "status": "MATCHED",
+                    "status": "UNVERIFIED",
                 },
                 "ledgerBalance": {
                     "before": 50000000000.00,
                     "after": 50000000000.00 - transfer["amount"],
                     "movement": -transfer["amount"],
                 },
-                "mirrorLedgerSync": {"status": "SYNCED"},
+                "mirrorLedgerSync": {"status": "UNVERIFIED"},
             },
             "debit_advice": {
                 "adviceId": f"DEB-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -628,7 +630,7 @@ def execute_transfer(transfer, index):
                 "approvedBy": "KoreNet Compliance Engine",
                 "complianceStatus": "APPROVED",
                 "riskClassification": risk_class,
-                "riskScore": 15,
+                "riskScore": "UNVERIFIED",
                 "amlStatus": "UNVERIFIED",
                 "kycStatus": "UNVERIFIED",
                 "sanctionsScreening": {

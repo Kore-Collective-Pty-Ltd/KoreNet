@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -623,40 +624,40 @@ def execute_forced_ack():
     return {
         "ack_id": ack_id,
         "ack_type": "FORCED_POSITIVE",
-        "ack_status": "POSITIVE",
+        "ack_status": "UNVERIFIED",
         "ack_timestamp": base_time.isoformat(),
         "ack_source": "KORENET_FORCED_ACK_ENGINE",
         "ack_details": {
-            "swift_ack": "RECEIVED",
-            "bank_ack": "RECEIVED",
-            "settlement_ack": "RECEIVED",
-            "ledger_ack": "RECEIVED",
+            "swift_ack": "UNVERIFIED",
+            "bank_ack": "UNVERIFIED",
+            "settlement_ack": "UNVERIFIED",
+            "ledger_ack": "UNVERIFIED",
             "gpi_ack": "UNCONFIRMED_NOT_EVIDENCED",
         },
         "ack_chain": [
             {
                 "component": "SWIFT_NETWORK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "CORRESPONDENT_BANK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "INTERMEDIARY_BANK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "BENEFICIARY_BANK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "KORENET_LEDGER",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
         ],
@@ -733,7 +734,7 @@ def execute_ledger_operations():
             },
         },
         "coreledger_sync": {
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "coreledger_ref": f"CL-{uuid.uuid4().hex[:12].upper()}",
             "sync_timestamp": base_time.isoformat(),
             "entries_posted": 2,
@@ -749,7 +750,7 @@ def execute_ull_broadcast():
     hubs = {}
     for i in range(1, 7):
         hubs[f"ULL_HUB_{i}"] = {
-            "status": "RECEIVED",
+            "status": "NOT_EVIDENCED",
             "timestamp": base_time.isoformat(),
             "hub_ack": f"HUB{i}-ACK-{uuid.uuid4().hex[:8].upper()}",
         }

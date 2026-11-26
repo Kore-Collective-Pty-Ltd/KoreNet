@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -737,7 +738,7 @@ def execute_post_withdrawal_sync():
             "operation": "POST_WITHDRAWAL_SYNC",
             "vault_id": WELLS_FARGO_VAULT["vault_id"],
             "amount_withdrawn": TOTAL_WITHDRAWAL_AMOUNT,
-            "master_vault_sync": True,
+            "master_vault_sync": False,
             "balance_update": True,
             "status": "UNCONFIRMED",
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 25M USD E2E Payment to Wells Fargo from 250B JP Morgan Vault
 Complete workflow with KoreOrchestrator, KoreRouter, Escrow Settlement, Universal LICK, T+0, and Post-Settlement Monitoring
@@ -573,7 +574,7 @@ def execute_release_workflow(payment_data, lick_key):
         "sync_id": f"SYNC-{secrets.token_hex(4).upper()}",
         "sync_targets": ["MASTER_VAULT", "REGIONAL_VAULTS", "BACKUP_VAULTS"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "SYNCED",
+        "status": "UNVERIFIED",
     }
     workflow_steps.append(master_sync)
 
@@ -776,7 +777,7 @@ def execute_post_settlement_monitoring(payment_data, lick_key):
             ],
             "status": "UNCONFIRMED",
             "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
-            "all_systems_synced": True,
+            "all_systems_synced": False,
         },
         {
             "check_type": "LEDGER_SYNC_STATUS",
@@ -788,7 +789,7 @@ def execute_post_settlement_monitoring(payment_data, lick_key):
                 "COMPLIANCE_LEDGER",
                 "AUDIT_LEDGER",
             ],
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "sync_timestamp": datetime.now(timezone.utc).isoformat(),
             "all_ledgers_consistent": True,
         },

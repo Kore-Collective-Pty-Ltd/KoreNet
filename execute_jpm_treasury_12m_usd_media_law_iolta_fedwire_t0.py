@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -986,7 +987,7 @@ BENEFICIARY ACCOUNT: {BENEFICIARY['account']}
 PURPOSE: TREASURY SETTLEMENT - IOLTA FUNDING
 PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION""",
         "timestamp": TIMESTAMP.isoformat(),
-        "status": "SENT",
+        "status": "NOT_EVIDENCED",
         "ack_status": "PENDING",
     }
 
@@ -1059,7 +1060,7 @@ def step9_dispatch_payment() -> Dict[str, Any]:
         "imad": IMAD,
         "omad": OMAD,
         "fedwire_reference": f"FW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-        "dispatch_status": "DISPATCHED",
+        "dispatch_status": "UNVERIFIED",
         "bank_confirmation": "UNCONFIRMED",
         "settlement_status": "NOT_EVIDENCED",
         "credit_confirmation": {
@@ -1095,7 +1096,7 @@ def step10_nostro_reconciliation() -> Dict[str, Any]:
         "currency": CURRENCY,
         "correspondent_bank": "Federal Reserve Bank of New York",
         "correspondent_swift": "FRNYUS33",
-        "reconciliation_status": "MATCHED",
+        "reconciliation_status": "UNVERIFIED",
         "balance_before": 500000000.00,
         "balance_after": 500000000.00 - AMOUNT_USD,
         "statement_reference": f"STMT-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -1106,7 +1107,7 @@ def step10_nostro_reconciliation() -> Dict[str, Any]:
                 "amount": AMOUNT_USD,
                 "reference": TRN,
                 "uetr": UETR,
-                "status": "MATCHED",
+                "status": "UNVERIFIED",
             }
         ],
     }
@@ -1343,7 +1344,7 @@ def build_deep_root_trace(level: int) -> Dict[str, Any]:
             },
         ],
         "status": "NOT_EVIDENCED",
-        "settlement_confirmation": True,
+        "settlement_confirmation": False,
         "deep_analysis": {
             "fund_flow_verified": False,
             "compliance_check": "UNVERIFIED",
@@ -1411,7 +1412,7 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
         "ledger_analysis": {
             "debit_confirmed": False,
             "credit_confirmed": False,
-            "balance_reconciled": True,
+            "balance_reconciled": False,
             "nostro_matched": True,
         },
         "status": "NOT_EVIDENCED",
@@ -1541,14 +1542,14 @@ def build_all_acks() -> Dict[str, Any]:
         "swift_ack": {
             "ack_id": f"SWIFT-ACK-{uuid.uuid4().hex[:8].upper()}",
             "message_type": "MT103",
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         "fedwire_ack": {
             "ack_id": f"FW-ACK-{uuid.uuid4().hex[:8].upper()}",
             "imad": IMAD,
             "omad": OMAD,
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         "bank_ack": {
@@ -1635,7 +1636,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
         },
         {
             "sequence": 2,
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "status_description": "AcceptedSettlementInProcess",
             "timestamp": (TIMESTAMP - timedelta(seconds=10)).isoformat(),
             "bank": "Federal Reserve Bank of New York",
@@ -1992,7 +1993,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         ["Sender:", mt199_data.get("sender", SOURCE_ACCOUNT["swift"])],
         ["Receiver:", mt199_data.get("receiver", BENEFICIARY["swift"])],
         ["Related Reference:", mt199_data.get("related_reference", TRN)],
-        ["Status:", mt199_data.get("status", "SENT")],
+        ["Status:", mt199_data.get("status", "NOT_EVIDENCED")],
     ]
     mt199_table = Table(mt199_table_data, colWidths=[1.5 * inch, 5 * inch])
     mt199_table.setStyle(

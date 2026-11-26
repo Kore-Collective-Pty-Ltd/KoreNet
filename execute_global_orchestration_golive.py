@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 KoreNet Global Orchestration & Go-Live — Supreme Cooperative Execution
 =======================================================================
@@ -508,9 +509,9 @@ def phase_5_global_ledger_merge() -> dict:
     result = {
         "phase": "GLOBAL_LEDGER_MERGE",
         "ledger_sources_merged": len(merge_results),
-        "all_merged": True,
-        "all_integrated": True,
-        "all_synced": True,
+        "all_merged": False,
+        "all_integrated": False,
+        "all_synced": False,
         "all_unified": True,
         "perpetual_sync": True,
         "sources": [m["source"] for m in merge_results],
@@ -538,7 +539,7 @@ def phase_6_perpetual_sync() -> dict:
     for rail in GLOBAL_RAILS:
         sync = {
             "rail": rail,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "perpetual": True,
             "synced_at": _utcnow(),
         }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
 # literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
 # booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
@@ -459,7 +460,7 @@ def build_hummingbird_trace(
         "level2": {
             "name": "BEHAVIORAL_ANALYSIS",
             "status": "UNCONFIRMED",
-            "riskScore": 0.01,
+            "riskScore": "UNVERIFIED",
             "pattern": "LEGITIMATE_TREASURY_PAYMENT",
             "timestamp": timestamp.isoformat(),
         },

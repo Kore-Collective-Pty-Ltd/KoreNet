@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: pacs008 "executable" capability assertion in
+# message-pack payload relabelled fail-safe False; other request/config
+# flags kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
 # literals relabelled to fail-safe values (False / UNVERIFIED /
 # NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
@@ -1729,7 +1732,7 @@ class ForceGlobalProcessor:
                         },
                         "mt910": {"included": True},
                         "mt199": {"included": True},
-                        "pacs008": {"included": True, "executable": True},
+                        "pacs008": {"included": True, "executable": False},  # W22-CAPABILITY: executable capability claim -> fail-safe False
                         "ackRequested": True,
                         "bankBarcode": {"format": "Code128", "data": info["kore_id"]},
                     },

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -563,7 +564,7 @@ class SpartanJPMorganTransferOrchestrator:
             "signatories": [s["name"] for s in DIGITAL_SIGNATORIES],
             "required_signatures": 2,
             "auto_release": True,
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -838,7 +839,7 @@ class SpartanJPMorganTransferOrchestrator:
             "compliance_certificate": True,
             "ledger_trace": True,
             "deposit_slip": True,
-            "payment_confirmation": True,
+            "payment_confirmation": False,
         }
 
         kip_resync = {
@@ -849,7 +850,7 @@ class SpartanJPMorganTransferOrchestrator:
             "detection_phase": "NOT_EVIDENCED",
             "rebuild_phase": "NOT_EVIDENCED",
             "reconciliation_phase": "NOT_EVIDENCED",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "resynced_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1038,7 +1039,7 @@ def sync_sa_commercial_treasury_accounts() -> Dict[str, Any]:
             "swift_code": bank_config["swift_code"],
             "branch_code": bank_config["branch_code"],
             "bank_name": bank_config["bank_name"],
-            "sync_status": "SYNCED",
+            "sync_status": "UNVERIFIED",
             "synced_at": datetime.now(timezone.utc).isoformat(),
         }
 

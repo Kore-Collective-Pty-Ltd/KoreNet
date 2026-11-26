@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
 # claim literals (sanctions_check/aml_screening/pep_*/verification_status/
 # authentication_status/signature_status/*_verified/*_confirmed/
@@ -835,7 +836,7 @@ def submit_to_production_rail(self, payload):
                 "remittance_info": f"{REFERENCE} | {self.kore_id}",
             },
             "kore_id": self.kore_id,
-            "status": "ACCP",
+            "status": "UNVERIFIED",
         }
         pacs008_file = OUTPUT_DIR / f"PACS008_Message_{timestamp}.json"
         with open(pacs008_file, "w") as f:
@@ -854,7 +855,7 @@ def submit_to_production_rail(self, payload):
                 "sanctions_check": "UNVERIFIED",
                 "sarb_compliance": "UNVERIFIED",
             },
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "jurisdiction": "South Africa",
         }
         compliance_file = OUTPUT_DIR / f"Compliance_Certificate_{timestamp}.json"

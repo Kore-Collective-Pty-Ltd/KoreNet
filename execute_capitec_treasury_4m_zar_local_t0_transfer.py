@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -432,7 +433,7 @@ def execute_transfer():
         "beneficiary": BENEFICIARY,
         "treasury": CAPITEC_TREASURY,
         "status": "PENDING",
-        "gpi_status": "ACSP",
+        "gpi_status": "UNVERIFIED",
         "timestamps": {
             "initiated": TIMESTAMP.isoformat(),
         },
@@ -496,7 +497,7 @@ def execute_transfer():
         "status": "UNCONFIRMED_NOT_EVIDENCED",
         "status_description": "Accepted and Credited to Customer",
         "events": [
-            {"time": TIMESTAMP.isoformat(), "status": "ACSP", "agent": "CABLZAJJ"},
+            {"time": TIMESTAMP.isoformat(), "status": "UNVERIFIED", "agent": "CABLZAJJ"},
             {
                 "time": datetime.now(timezone.utc).isoformat(),
                 "status": "UNCONFIRMED_NOT_EVIDENCED",
@@ -538,7 +539,7 @@ def execute_transfer():
         "expected_debit": FORMATTED_AMOUNT,
         "actual_debit": FORMATTED_AMOUNT,
         "variance": "ZAR 0.00",
-        "status": "MATCHED",
+        "status": "UNVERIFIED",
     }
 
     log_step("SWIFT ACK Generation")
@@ -723,7 +724,7 @@ def save_results(transfer: dict, gfo: dict, release_codes: dict):
             "beneficiary": BENEFICIARY["name"],
             "beneficiary_account": BENEFICIARY["account"],
             "settlement_type": "T+0 LOCAL BOOK TRANSFER",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "gfo_operations": 777,
             "lick_variants": 15,
             "ull_targets": 12,

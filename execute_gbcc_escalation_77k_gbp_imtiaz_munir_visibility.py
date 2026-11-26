@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 GBCC Escalation for 77K GBP Mrs Imtiaz Munir - Visibility Enforcement
 ======================================================================
@@ -711,8 +712,8 @@ class ForcedPostingAuthority:
                 "posted_at": datetime.now(timezone.utc).isoformat(),
             },
             "gl_reconciliation": {
-                "status": "RECONCILED",
-                "debit_posted": True,
+                "status": "UNVERIFIED",
+                "debit_posted": False,
                 "credit_posted": True,
                 "variance": "0.00",
             },
@@ -858,7 +859,7 @@ class ULLBroadcastService:
             target_result = {
                 "target": target,
                 "broadcast_id": f"{self.broadcast_id}-{target}",
-                "status": "DELIVERED",
+                "status": "NOT_EVIDENCED",
                 "delivered_at": datetime.now(timezone.utc).isoformat(),
             }
             broadcast_results.append(target_result)

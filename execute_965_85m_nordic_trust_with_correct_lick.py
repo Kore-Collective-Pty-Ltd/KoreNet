@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -529,7 +530,7 @@ class FinalProductionTransferWithCorrectLICK:
             if response.status_code in [200, 201]:
                 print(f"✅ Transfer Executed Successfully!")
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "response": response.json() if response.text else {},
                     "status_code": response.status_code,
                 }
@@ -620,7 +621,7 @@ class FinalProductionTransferWithCorrectLICK:
 
             if result.get("status", None) == "SUCCESS":
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "endpoint": path,
                     "transfer_id": self.transfer_id,
                     "escrow_id": self.escrow_id,
