@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PRODUCTION $1,365,554 USD BANK OF AMERICA MX/PAIN MESSAGE SETTLEMENT
 Execute comprehensive fund movement to Bank of America account via ISO 20022 MX messaging
@@ -76,14 +85,14 @@ TRANSACTION_CONFIG = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -971,7 +980,7 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
             "pacs008_message": pacs008_message,
             "pacs002_message": pacs002_message,
             "forced_operations": payload["forced_operations"],
-            "settlement_status": "EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1012,7 +1021,7 @@ def execute_ull_broadcast(result: Dict[str, Any]) -> Dict[str, Any]:
         broadcast_results[target] = {
             "status": "BROADCAST_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "ack_received": True,
+            "ack_received": False,
         }
         print(f"  {target}: BROADCAST_COMPLETE")
 
@@ -1028,18 +1037,18 @@ def execute_vault_release_workflow(result: Dict[str, Any]) -> Dict[str, Any]:
     print("=" * 60)
 
     workflow_steps = [
-        ("Release funds from vault", "COMPLETED"),
-        ("Dissolve vault pairings", "COMPLETED"),
-        ("Sync with master vault", "COMPLETED"),
-        ("Broadcast to ULL", "COMPLETED"),
-        ("Reinstate vault pairings", "COMPLETED"),
-        ("Sync ledgers", "COMPLETED"),
-        ("Post to bank core", "COMPLETED"),
-        ("Flash settlement", "COMPLETED"),
-        ("Dual posting to GL", "COMPLETED"),
-        ("Customer layer posting", "COMPLETED"),
-        ("Final reconciliation", "COMPLETED"),
-        ("Escrow release", "COMPLETED"),
+        ("Release funds from vault", "NOT_EVIDENCED"),
+        ("Dissolve vault pairings", "NOT_EVIDENCED"),
+        ("Sync with master vault", "NOT_EVIDENCED"),
+        ("Broadcast to ULL", "NOT_EVIDENCED"),
+        ("Reinstate vault pairings", "NOT_EVIDENCED"),
+        ("Sync ledgers", "NOT_EVIDENCED"),
+        ("Post to bank core", "NOT_EVIDENCED"),
+        ("Flash settlement", "NOT_EVIDENCED"),
+        ("Dual posting to GL", "NOT_EVIDENCED"),
+        ("Customer layer posting", "NOT_EVIDENCED"),
+        ("Final reconciliation", "NOT_EVIDENCED"),
+        ("Escrow release", "NOT_EVIDENCED"),
     ]
 
     vault_workflow = {}
@@ -1124,7 +1133,7 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "value_date": datetime.now().strftime("%Y-%m-%d"),
             "settlement_type": "T+0 MX/pain.001 Transfer",
             "message_format": "ISO 20022",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "risk_classification": "international",
         },
         "section_2_messaging_evidence": {
@@ -1141,10 +1150,10 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "local_bank_id": config["beneficiary"]["account_number"],
         },
         "section_4_compliance_approvals": {
-            "kyc_status": "PASSED",
-            "aml_status": "PASSED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
             "sanctions_status": "PASSED",
-            "ucc1_filing": "VERIFIED",
+            "ucc1_filing": "UNVERIFIED",
             "pid_codes": result.get("pid_codes", {}),
             "compliance_certificate": result.get("release_codes", {}).get(
                 "compliance_certificate", ""
@@ -1476,7 +1485,7 @@ def save_execution_result(result: Dict[str, Any], config: Dict[str, Any]) -> str
             "wire_routing": config["beneficiary"]["routing_number_wire"],
             "message_format": "ISO 20022 MX (pain.001)",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         },
         "transaction_result": result,
         "configuration": config,

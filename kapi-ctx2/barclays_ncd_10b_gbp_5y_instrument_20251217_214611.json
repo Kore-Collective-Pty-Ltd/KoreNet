@@ -1,0 +1,96 @@
+{
+  "document_type": "NCD_INSTRUMENT_FULL_TEXT",
+  "document_id": "NCD-INST-A0C9D291A60C",
+  "ncd_id": "BARC-NCD-10BGBP-5Y-20251217-F2E48890",
+  "isin": "GBF241B52CE6",
+  "issue_number": "BARC-20251217-D9D7A8",
+  "title": "NEGOTIABLE CERTIFICATE OF DEPOSIT",
+  "certificate_text": "NEGOTIABLE CERTIFICATE OF DEPOSIT\n\nISIN Number: GBF241B52CE6\nIssue Number: BARC-20251217-D9D7A8\nIssue Date: 17 December 2025\nMaturity Date: 16 December 2030\nAmount: GBP 10,000,000,000.00 (Ten Billion Pounds Sterling)\n\nFOR VALUE RECEIVED, Barclays Bank Plc, a company duly incorporated and existing under the laws of England and Wales, with its registered office at 1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom (the \"Issuer\"), hereby issues and promises to pay to the Beneficiary or to the Bearer of this Negotiable Certificate of Deposit (the \"Certificate\" or \"NCD\") the Principal Amount of GBP 10,000,000,000.00 (Ten Billion Pounds Sterling), in lawful currency of the United Kingdom (Pound Sterling), on the Maturity Date, subject to the terms and conditions set forth herein.\n\nThe Issuer further covenants and agrees to pay interest on the outstanding Principal Amount at the fixed rate of Five Percent (5%) per annum, such interest to accrue from and including the Issue Date and to be payable annually in arrears on each Interest Payment Date, or, if any such date is not a Business Day, on the next succeeding Business Day in London, without adjustment for such delay, unless otherwise provided herein.\n\nThis Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and shall at all times rank pari passu with all other present and future unsecured and unsubordinated obligations of the Issuer, save for such obligations as may be preferred by provisions of law that are both mandatory and of general application.\n\nThis Certificate is issued in negotiable form and may be transferred by delivery, or by such other method of transfer as may be recognised under applicable law or market practice. The Issuer shall not be responsible for the validity of any transfer effected by endorsement, delivery, or otherwise, nor shall the Issuer be required to register or record any such transfer unless expressly provided in the terms governing this Certificate.\n\nPayment of both principal and interest shall be made without set-off or counterclaim, free and clear of any deductions or withholdings, except to the extent that such deductions or withholdings are required by applicable law. In the event that any such withholding is required, the Issuer shall not be obligated to gross up or otherwise compensate the Holder, unless expressly stated in the applicable Term Sheet.\n\nThe Holder of this Certificate shall be deemed to have accepted and agreed to all terms and conditions contained herein and in the applicable Term Sheet, which together constitute the entire agreement between the Issuer and the Holder with respect to this Certificate.\n\nThis Negotiable Certificate of Deposit shall be governed by the laws of England and Wales.\n\nCLEARSTREAM LISTING\nThis Certificate is listed on Clearstream Banking S.A. (Depository Code: CEDELULLXXX)\n\nSigned on behalf of Barclays Bank Plc\n\n_______________________________          _______________________________\nBank Officer                              Bank Officer\nHead of Corporate Banking                 Head of Treasury Operations",
+  "issuer": {
+    "bank_name": "Barclays Bank Plc",
+    "address": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
+    "swift_code": "ABCKKENA",
+    "lei": "G5GSEF7VJP5I7OUK5573"
+  },
+  "holder": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "Johannesburg, South Africa",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+  },
+  "terms_summary": {
+    "principal": 10000000000.0,
+    "currency": "GBP",
+    "interest_rate": "5.0% per annum",
+    "term": "5 years",
+    "annual_interest": 500000000.0
+  },
+  "clearstream": {
+    "depository_name": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "location": "Luxembourg",
+    "account_type": "SECURITIES_ACCOUNT",
+    "settlement_system": "EUROCLEAR_CLEARSTREAM"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization"
+    }
+  ],
+  "generated_at": "2025-12-17T21:46:11.598076+00:00",
+  "blockchain_anchor": "a10ed3af7c5cd210e73aa897d6d21042f2a767c7a149f892de00ecae1becf2d6",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.234851+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.234861+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.234864+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.234867+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.234867+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.234867+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.234867+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.234867+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.234867+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.234867+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,446 @@
+syntax = "proto3";
+
+option csharp_namespace = "SmartContracts.Module";
+
+package smartcontracts;
+
+// Comprehensive Smart Contracts Service
+// Provides escrow, multi-sig, time-lock, vesting, and atomic swap contract operations
+service SmartContractsService {
+  // Health check
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+  
+  // Escrow contract operations
+  rpc CreateEscrow (CreateEscrowRequest) returns (CreateEscrowResponse);
+  rpc FundEscrow (FundEscrowRequest) returns (FundEscrowResponse);
+  rpc ReleaseEscrow (ReleaseEscrowRequest) returns (ReleaseEscrowResponse);
+  rpc GetEscrowDetails (GetEscrowDetailsRequest) returns (GetEscrowDetailsResponse);
+  
+  // Multi-signature contract operations
+  rpc CreateMultiSigWallet (CreateMultiSigWalletRequest) returns (CreateMultiSigWalletResponse);
+  rpc SubmitMultiSigTransaction (SubmitMultiSigTransactionRequest) returns (SubmitMultiSigTransactionResponse);
+  rpc ApproveMultiSigTransaction (ApproveMultiSigTransactionRequest) returns (ApproveMultiSigTransactionResponse);
+  rpc ExecuteMultiSigTransaction (ExecuteMultiSigTransactionRequest) returns (ExecuteMultiSigTransactionResponse);
+  
+  // Time-lock contract operations
+  rpc CreateTimeLock (CreateTimeLockRequest) returns (CreateTimeLockResponse);
+  rpc ReleaseTimeLock (ReleaseTimeLockRequest) returns (ReleaseTimeLockResponse);
+  rpc GetTimeLockStatus (GetTimeLockStatusRequest) returns (GetTimeLockStatusResponse);
+  
+  // Vesting contract operations
+  rpc CreateVestingSchedule (CreateVestingScheduleRequest) returns (CreateVestingScheduleResponse);
+  rpc ClaimVestedTokens (ClaimVestedTokensRequest) returns (ClaimVestedTokensResponse);
+  rpc GetVestingStatus (GetVestingStatusRequest) returns (GetVestingStatusResponse);
+  
+  // Atomic swap operations
+  rpc InitiateAtomicSwap (InitiateAtomicSwapRequest) returns (InitiateAtomicSwapResponse);
+  rpc CompleteAtomicSwap (CompleteAtomicSwapRequest) returns (CompleteAtomicSwapResponse);
+  rpc RefundAtomicSwap (RefundAtomicSwapRequest) returns (RefundAtomicSwapResponse);
+  rpc GetAtomicSwapStatus (GetAtomicSwapStatusRequest) returns (GetAtomicSwapStatusResponse);
+  
+  // Contract deployment
+  rpc DeployContract (DeployContractRequest) returns (DeployContractResponse);
+  rpc GetContractInfo (GetContractInfoRequest) returns (GetContractInfoResponse);
+  
+  // System statistics
+  rpc GetSystemStatistics (GetSystemStatisticsRequest) returns (GetSystemStatisticsResponse);
+}
+
+// Common messages
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
+}
+
+// Escrow messages
+message CreateEscrowRequest {
+  string chain = 1;
+  string depositor = 2;
+  string beneficiary = 3;
+  string agent = 4;
+  double amount = 5;
+  string currency = 6;
+  string token_address = 7;
+  repeated string conditions = 8;
+  string purpose = 9;
+  bool is_regulatory = 10;
+  repeated string authorized_signers = 11;
+  int32 required_signatures = 12;
+}
+
+message CreateEscrowResponse {
+  bool success = 1;
+  string escrow_id = 2;
+  string contract_address = 3;
+  string transaction_hash = 4;
+  string anchor_hash = 5;
+  repeated string condition_hashes = 6;
+  string created_at = 7;
+  string error_message = 8;
+}
+
+message FundEscrowRequest {
+  string escrow_id = 1;
+  double amount = 2;
+  string currency = 3;
+  string funder_address = 4;
+}
+
+message FundEscrowResponse {
+  bool success = 1;
+  string escrow_id = 2;
+  string transaction_hash = 3;
+  string funded_at = 4;
+  string new_state = 5;
+  string error_message = 6;
+}
+
+message ReleaseEscrowRequest {
+  string escrow_id = 1;
+  repeated string signer_ids = 2;
+  repeated string signatures = 3;
+}
+
+message ReleaseEscrowResponse {
+  bool success = 1;
+  string escrow_id = 2;
+  string transaction_hash = 3;
+  string settlement_id = 4;
+  string released_at = 5;
+  string new_state = 6;
+  string error_message = 7;
+}
+
+message GetEscrowDetailsRequest {
+  string escrow_id = 1;
+}
+
+message GetEscrowDetailsResponse {
+  bool success = 1;
+  string escrow_id = 2;
+  string depositor = 3;
+  string beneficiary = 4;
+  string agent = 5;
+  double amount = 6;
+  string currency = 7;
+  string token_address = 8;
+  string state = 9;
+  string created_at = 10;
+  string purpose = 11;
+  bool is_regulatory = 12;
+  int32 conditions_met = 13;
+  int32 total_conditions = 14;
+  string contract_address = 15;
+  string chain = 16;
+  string error_message = 17;
+}
+
+// Multi-sig messages
+message CreateMultiSigWalletRequest {
+  string chain = 1;
+  repeated string owners = 2;
+  int32 required_signatures = 3;
+  string name = 4;
+}
+
+message CreateMultiSigWalletResponse {
+  bool success = 1;
+  string wallet_id = 2;
+  string contract_address = 3;
+  string transaction_hash = 4;
+  string created_at = 5;
+  string error_message = 6;
+}
+
+message SubmitMultiSigTransactionRequest {
+  string wallet_id = 1;
+  string to_address = 2;
+  double amount = 3;
+  string currency = 4;
+  string data = 5;
+  string submitter_id = 6;
+}
+
+message SubmitMultiSigTransactionResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string wallet_id = 3;
+  int32 approvals_needed = 4;
+  string submitted_at = 5;
+  string error_message = 6;
+}
+
+message ApproveMultiSigTransactionRequest {
+  string wallet_id = 1;
+  string transaction_id = 2;
+  string approver_id = 3;
+  string signature = 4;
+}
+
+message ApproveMultiSigTransactionResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  int32 current_approvals = 3;
+  int32 required_approvals = 4;
+  bool can_execute = 5;
+  string approved_at = 6;
+  string error_message = 7;
+}
+
+message ExecuteMultiSigTransactionRequest {
+  string wallet_id = 1;
+  string transaction_id = 2;
+  string executor_id = 3;
+}
+
+message ExecuteMultiSigTransactionResponse {
+  bool success = 1;
+  string transaction_id = 2;
+  string transaction_hash = 3;
+  string executed_at = 4;
+  string new_state = 5;
+  string error_message = 6;
+}
+
+// Time-lock messages
+message CreateTimeLockRequest {
+  string chain = 1;
+  string beneficiary = 2;
+  double amount = 3;
+  string currency = 4;
+  string token_address = 5;
+  string unlock_time = 6;
+  string depositor = 7;
+}
+
+message CreateTimeLockResponse {
+  bool success = 1;
+  string timelock_id = 2;
+  string contract_address = 3;
+  string transaction_hash = 4;
+  string unlock_time = 5;
+  string created_at = 6;
+  string error_message = 7;
+}
+
+message ReleaseTimeLockRequest {
+  string timelock_id = 1;
+  string claimer_address = 2;
+}
+
+message ReleaseTimeLockResponse {
+  bool success = 1;
+  string timelock_id = 2;
+  string transaction_hash = 3;
+  double amount_released = 4;
+  string released_at = 5;
+  string error_message = 6;
+}
+
+message GetTimeLockStatusRequest {
+  string timelock_id = 1;
+}
+
+message GetTimeLockStatusResponse {
+  bool success = 1;
+  string timelock_id = 2;
+  string state = 3;
+  double amount = 4;
+  string currency = 5;
+  string beneficiary = 6;
+  string unlock_time = 7;
+  bool is_unlocked = 8;
+  string created_at = 9;
+  string error_message = 10;
+}
+
+// Vesting messages
+message CreateVestingScheduleRequest {
+  string chain = 1;
+  string beneficiary = 2;
+  double total_amount = 3;
+  string currency = 4;
+  string token_address = 5;
+  string start_time = 6;
+  string cliff_duration = 7;
+  string vesting_duration = 8;
+  bool revocable = 9;
+  string grantor = 10;
+}
+
+message CreateVestingScheduleResponse {
+  bool success = 1;
+  string vesting_id = 2;
+  string contract_address = 3;
+  string transaction_hash = 4;
+  string cliff_end_time = 5;
+  string vesting_end_time = 6;
+  string created_at = 7;
+  string error_message = 8;
+}
+
+message ClaimVestedTokensRequest {
+  string vesting_id = 1;
+  string claimer_address = 2;
+}
+
+message ClaimVestedTokensResponse {
+  bool success = 1;
+  string vesting_id = 2;
+  string transaction_hash = 3;
+  double amount_claimed = 4;
+  double remaining_vested = 5;
+  string claimed_at = 6;
+  string error_message = 7;
+}
+
+message GetVestingStatusRequest {
+  string vesting_id = 1;
+}
+
+message GetVestingStatusResponse {
+  bool success = 1;
+  string vesting_id = 2;
+  string beneficiary = 3;
+  double total_amount = 4;
+  double vested_amount = 5;
+  double claimed_amount = 6;
+  double claimable_amount = 7;
+  string currency = 8;
+  string start_time = 9;
+  string cliff_end_time = 10;
+  string vesting_end_time = 11;
+  bool is_revoked = 12;
+  string error_message = 13;
+}
+
+// Atomic swap messages
+message InitiateAtomicSwapRequest {
+  string source_chain = 1;
+  string target_chain = 2;
+  string initiator_address = 3;
+  string participant_address = 4;
+  double source_amount = 5;
+  string source_currency = 6;
+  double target_amount = 7;
+  string target_currency = 8;
+  string timelock_duration = 9;
+}
+
+message InitiateAtomicSwapResponse {
+  bool success = 1;
+  string swap_id = 2;
+  string secret_hash = 3;
+  string source_contract_address = 4;
+  string source_transaction_hash = 5;
+  string timelock_expiry = 6;
+  string initiated_at = 7;
+  string error_message = 8;
+}
+
+message CompleteAtomicSwapRequest {
+  string swap_id = 1;
+  string secret = 2;
+  string claimer_address = 3;
+}
+
+message CompleteAtomicSwapResponse {
+  bool success = 1;
+  string swap_id = 2;
+  string source_transaction_hash = 3;
+  string target_transaction_hash = 4;
+  string completed_at = 5;
+  string error_message = 6;
+}
+
+message RefundAtomicSwapRequest {
+  string swap_id = 1;
+  string refund_address = 2;
+}
+
+message RefundAtomicSwapResponse {
+  bool success = 1;
+  string swap_id = 2;
+  string transaction_hash = 3;
+  double refunded_amount = 4;
+  string refunded_at = 5;
+  string error_message = 6;
+}
+
+message GetAtomicSwapStatusRequest {
+  string swap_id = 1;
+}
+
+message GetAtomicSwapStatusResponse {
+  bool success = 1;
+  string swap_id = 2;
+  string state = 3;
+  string source_chain = 4;
+  string target_chain = 5;
+  double source_amount = 6;
+  string source_currency = 7;
+  double target_amount = 8;
+  string target_currency = 9;
+  string initiator = 10;
+  string participant = 11;
+  string timelock_expiry = 12;
+  bool is_expired = 13;
+  string error_message = 14;
+}
+
+// Contract deployment messages
+message DeployContractRequest {
+  string chain = 1;
+  string contract_type = 2;
+  string bytecode = 3;
+  string abi = 4;
+  repeated string constructor_args = 5;
+  string deployer_address = 6;
+}
+
+message DeployContractResponse {
+  bool success = 1;
+  string contract_id = 2;
+  string contract_address = 3;
+  string transaction_hash = 4;
+  string deployed_at = 5;
+  string error_message = 6;
+}
+
+message GetContractInfoRequest {
+  string contract_id = 1;
+}
+
+message GetContractInfoResponse {
+  bool success = 1;
+  string contract_id = 2;
+  string contract_address = 3;
+  string contract_type = 4;
+  string chain = 5;
+  string deployer = 6;
+  string deployed_at = 7;
+  bool is_verified = 8;
+  string abi = 9;
+  string error_message = 10;
+}
+
+// System statistics messages
+message GetSystemStatisticsRequest {}
+
+message GetSystemStatisticsResponse {
+  bool success = 1;
+  int32 total_escrows = 2;
+  int32 active_escrows = 3;
+  int32 completed_escrows = 4;
+  double total_escrow_value = 5;
+  int32 total_multisig_wallets = 6;
+  int32 total_timelocks = 7;
+  int32 total_vesting_schedules = 8;
+  int32 total_atomic_swaps = 9;
+  int32 total_contracts_deployed = 10;
+  string last_updated = 11;
+  string error_message = 12;
+}

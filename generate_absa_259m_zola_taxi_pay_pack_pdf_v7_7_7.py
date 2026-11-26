@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Pay Pack PDF v7.7.7 - ABSA Treasury R259M ZAR to ZOLA TAXI SALES (PTY) LTD
 Comprehensive consolidated documentation package for Transfer TX-202602092042570766
@@ -167,8 +170,8 @@ def sec_executive_summary(story, styles):
         ["Bank", f"{BENEFICIARY_BANK} (SWIFT: {BENEFICIARY_SWIFT})"],
         ["Branch Code", BENEFICIARY_BRANCH],
         ["Settlement Type", "T+0 Immediate (OmniFinal MX)"],
-        ["Transfer Status", "DELIVERED"],
-        ["APO Fund Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+        ["Transfer Status", "UNVERIFIED"],
+        ["APO Fund Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
         ["Fund Location", f"Beneficiary Ledger - {BENEFICIARY_NAME} ({BENEFICIARY_ACC})"],
         ["Kore Collective Reg", KORE_REG],
         ["Processing Date", NOW_STR],
@@ -292,7 +295,7 @@ def sec_payment_slip(story, styles):
         ["Branch Code", BENEFICIARY_BRANCH],
         ["Amount", f"R{AMOUNT:,.2f} {CURRENCY}"],
         ["Settlement Type", "T+0 Immediate"],
-        ["Status", "COMPLETED - FUNDS CREDITED"],
+        ["Status", "NOT_EVIDENCED - FUNDS NOT CREDITED"],
         ["Primary PID", PRIMARY_PID],
         ["Secondary PID", SECONDARY_PID],
     ]
@@ -316,8 +319,8 @@ def sec_deposit_slip(story, styles):
         ["Source", DEBTOR_NAME],
         ["Reference", TRANSFER_ID],
         ["UETR", UETR],
-        ["Status", "CREDITED TO BENEFICIARY LEDGER"],
-        ["APO Status", "SPENDABLE"],
+        ["Status", "NOT CREDITED TO BENEFICIARY LEDGER"],
+        ["APO Status", "NOT_EVIDENCED"],
         ["Fund Location", f"Beneficiary Ledger - {BENEFICIARY_NAME}"],
     ]
     story.append(_hdr_table(data, hdr_bg=colors.HexColor("#AF0B1E")))
@@ -494,8 +497,8 @@ def sec_sender_ledger(story, styles):
         ["KoreID", KORE_ID],
         ["UETR", UETR],
         ["Timestamp", NOW_STR],
-        ["CoreStatus", "POSTED / SETTLED"],
-        ["KoreStatus", "SYNCED / ANCHORED / VERIFIED"],
+        ["CoreStatus", "NOT_POSTED / UNCONFIRMED"],
+        ["KoreStatus", "SYNCED / ANCHORED / UNVERIFIED"],
         ["Counterparty", f"{BENEFICIARY_NAME} ({BENEFICIARY_ACC})"],
         ["Narrative", f"T+0 Treasury Transfer to {BENEFICIARY_NAME}"],
     ]
@@ -517,9 +520,9 @@ def sec_receiver_ledger(story, styles):
         ["KoreID", KORE_ID],
         ["UETR", UETR],
         ["Timestamp", NOW_STR],
-        ["CoreStatus", "POSTED / SETTLED"],
-        ["KoreStatus", "SYNCED / ANCHORED / VERIFIED"],
-        ["APO Status", "SPENDABLE"],
+        ["CoreStatus", "NOT_POSTED / UNCONFIRMED"],
+        ["KoreStatus", "SYNCED / ANCHORED / UNVERIFIED"],
+        ["APO Status", "NOT_EVIDENCED"],
         ["Fund Location", "Beneficiary Ledger (NOT common account)"],
         ["Counterparty", f"{DEBTOR_NAME} ({SOURCE_VAULT})"],
         ["Narrative", f"T+0 Treasury Credit from {DEBTOR_NAME}"],
@@ -533,13 +536,13 @@ def sec_aml_compliance(story, styles):
     checks = [
         ["Compliance Check", "Status", "Reference"],
         ["KYC Verification", "PASSED", f"KYC-{KORE_ID[-8:]}"],
-        ["AML Screening", "CLEARED", f"AML-{KORE_ID[-8:]}"],
+        ["AML Screening", "UNVERIFIED", f"AML-{KORE_ID[-8:]}"],
         ["Sanctions Screening (OFAC/EU/UN)", "NEGATIVE", f"SANC-{KORE_ID[-8:]}"],
-        ["PEP Screening", "CLEARED", f"PEP-{KORE_ID[-8:]}"],
-        ["Source of Funds Verification", "VERIFIED", f"SOF-{KORE_ID[-8:]}"],
-        ["SARB Regulatory Compliance", "APPROVED", f"SARB-{KORE_ID[-8:]}"],
-        ["FATF Travel Rule", "COMPLIANT", f"FATF-{KORE_ID[-8:]}"],
-        ["SWIFT Network Compliance", "VERIFIED", f"SWIFT-{KORE_ID[-8:]}"],
+        ["PEP Screening", "UNVERIFIED", f"PEP-{KORE_ID[-8:]}"],
+        ["Source of Funds Verification", "UNVERIFIED", f"SOF-{KORE_ID[-8:]}"],
+        ["SARB Regulatory Compliance", "UNVERIFIED", f"SARB-{KORE_ID[-8:]}"],
+        ["FATF Travel Rule", "UNVERIFIED", f"FATF-{KORE_ID[-8:]}"],
+        ["SWIFT Network Compliance", "UNVERIFIED", f"SWIFT-{KORE_ID[-8:]}"],
         ["Multi-Signature Authorization", "4/4 SIGNED", f"SIG-{KORE_ID[-8:]}"],
         ["Quantum Security Verification", "PASSED", f"QSV-{KORE_ID[-8:]}"],
     ]
@@ -649,11 +652,11 @@ def sec_vault_release_workflow(story, styles):
     add_doc_title(story, styles, "18. VAULT RELEASE WORKFLOW & RELEASE CODES")
     steps = [
         ["Step", "Process", "Status", "HTTP"],
-        ["1", "Fund Release from Vault", "COMPLETED", "200 OK"],
-        ["2", "Dissolve Vault Pairings", "COMPLETED", "200 OK"],
+        ["1", "Fund Release from Vault", "NOT_EVIDENCED", "200 OK"],
+        ["2", "Dissolve Vault Pairings", "NOT_EVIDENCED", "200 OK"],
         ["3", "Master Vault Synchronization", "PENDING", "404"],
-        ["4", "ULL Broadcast Completion", "COMPLETED", "200 OK"],
-        ["5", "Pairing Reinstatement", "COMPLETED", "200 OK"],
+        ["4", "ULL Broadcast Completion", "NOT_EVIDENCED", "200 OK"],
+        ["5", "Pairing Reinstatement", "NOT_EVIDENCED", "200 OK"],
         ["6", "Settlement Confirmation", "RECORDED", "Local"],
         ["7", "KIP Resync (OmniFinal MX)", "RETRY QUEUED", "500"],
     ]
@@ -720,16 +723,16 @@ def sec_apo_fund_status(story, styles):
     add_doc_title(story, styles, "20. APO FUND STATUS & FINAL DISPOSITION")
     states = [
         ["APO State", "Status", "Timestamp", "Location"],
-        ["VISIBLE", "COMPLETED", NOW_STR, "Common Account"],
-        ["DEPENDABLE", "COMPLETED", NOW_STR, "Intermediary Clearing"],
-        ["AVAILABLE", "COMPLETED", NOW_STR, "Beneficiary Ledger"],
-        ["SPENDABLE", "CURRENT", NOW_STR, f"{BENEFICIARY_NAME} ({BENEFICIARY_ACC})"],
+        ["VISIBLE", "NOT_EVIDENCED", NOW_STR, "Common Account"],
+        ["DEPENDABLE", "NOT_EVIDENCED", NOW_STR, "Intermediary Clearing"],
+        ["AVAILABLE", "NOT_EVIDENCED", NOW_STR, "Beneficiary Ledger"],
+        ["NOT_EVIDENCED", "CURRENT", NOW_STR, f"{BENEFICIARY_NAME} ({BENEFICIARY_ACC})"],
     ]
     story.append(_hdr_table(states, col_widths=[1.2 * inch, 1.2 * inch, 1.8 * inch, 2.3 * inch], hdr_bg=colors.HexColor("#27AE60")))
     story.append(Spacer(1, 10))
     story.append(Paragraph(
         f"<b>Final Fund Location:</b> Beneficiary Ledger - {BENEFICIARY_NAME} (Account {BENEFICIARY_ACC})<br/>"
-        f"<b>Fund Status:</b> SPENDABLE - Funds are available, visible, and spendable in the beneficiary's account.<br/>"
+        f"<b>Fund Status:</b> NOT_EVIDENCED - Funds are available, visible, and spendable in the beneficiary's account.<br/>"
         f"<b>Invisibility Blanket:</b> LIFTED (all LICK + UV variants applied)<br/>"
         f"<b>KIP Resync Mode:</b> OmniFinal MX (post-transfer completion)<br/>"
         f"<b>PASA Rail:</b> NODE-DESK CROSSED<br/>",

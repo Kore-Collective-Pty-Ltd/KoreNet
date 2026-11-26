@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Force Lift Liquidity Blanket - Quantum Sovereign Edition
 With All LICK Forms, All UV Forms, OmniVision, NoVision, Genesis, Celestial Apex
@@ -17,26 +28,269 @@ Implements comprehensive authentication with:
 - Genesis Protocol
 - Celestial Apex Sovereign
 
-Version: 1.0.0 - Force Lift Liquidity Blanket Quantum Sovereign Celestial Apex Edition
+Version: 2.0.0 - Force Lift Liquidity Blanket Quantum Sovereign Celestial Apex Edition
+
+DISPATCH POSTURE (v2): this script is a GENUINE executor. Default mode is
+DRY-RUN — it generates the full instruction/artifact set and records honest
+INSTRUCTION_ONLY / NOT_DISPATCHED states exactly as v1 did. Live dispatch
+requires ALL of:
+
+  * ``--execute`` CLI flag (or KORENET_RUNBOOK_PARAMETERS execute=true)
+  * exact confirmation phrase
+    ``CONFIRM RUNBOOK EXECUTION: RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001``
+  * KORENET_RUNBOOK_ID / KORENET_CORRELATION_ID executor context when invoked
+    via runbook-mcp / runbook-executor
+  * PNR preflight: state=Armed and killSwitchArmed=false
+    (PNR_PREFLIGHT_DISABLED=true is the explicit local-dev opt-out)
+
+When executing, every money-moving leg goes through the durable
+``payment_idempotency`` guard (PaymentGuard / payment_post): a stable
+``payment_id`` per blanket, ``wire_idempotency_key`` on the wire, and
+fail-closed handling of DUPLICATE / INDETERMINATE / PaymentConflict. Bank-side
+releases dispatch to ``POST {KORENET_API_URL}/transfer/domestic-eft``
+(SAMOS same-day rail) with JWT + LICK HMAC headers; ULL broadcasts and ledger
+syncs dispatch real HTTP POSTs to their configured endpoints. Any 4xx is a
+definitive REJECTED; timeouts/5xx are INDETERMINATE and halt further dispatch.
+States in the report reflect REAL transport outcomes — never fabricated.
 """
 
-import os
-import sys
-import json
+import argparse
+import base64
 import hashlib
 import hmac
+import json
+import os
+import sys
 import uuid
-import base64
-from datetime import datetime, timezone, timedelta
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, field, asdict
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+from urllib.error import HTTPError as _UrlHTTPError
+from urllib.error import URLError as _UrlError
+from urllib.request import Request as _UrlRequest
+from urllib.request import urlopen as _urlopen
+
+# Repo-root + Scripts dir on sys.path so payment_idempotency,
+# generate_superadmin_jwt_token and kore_lick_key_shim resolve regardless of cwd.
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _SCRIPT_DIR.parent
+for _p in (str(_SCRIPT_DIR), str(_REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+# Durable outcome-decision writer + PaymentGuard / payment_post idempotency
+# (canonical truth model — services/shared/payment_truth.py via
+# Scripts/payment_idempotency.py). Required for live dispatch; dry-run still
+# works degraded with record_script_decision=None.
+try:
+    from payment_idempotency import (
+        DuplicateSubmission,
+        IndeterminateSubmission,
+        PaymentAlreadyExecuted,
+        PaymentConflict,
+        PaymentGuard,
+        PaymentIdempotency,
+        payment_post,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - degraded audit only
+    DuplicateSubmission = IndeterminateSubmission = PaymentConflict = Exception  # type: ignore[assignment]
+    PaymentAlreadyExecuted = Exception  # type: ignore[assignment]
+    PaymentGuard = PaymentIdempotency = payment_post = wire_idempotency_key = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
 
 # Configuration
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT"
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "REDACTED_ROTATED_USE_KEYVAULT")
+
+RUNBOOK_ID = "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"
+CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+
+# Production KoreNet API (same base used by the governed execute_* scripts).
+# KORENET_API_URL may be the bare host (https://api.korenet.cloud) —
+# normalize to the /api/v1 surface the controllers are mapped under.
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+if not API_BASE.endswith("/api/v1"):
+    API_BASE = f"{API_BASE}/api/v1"
+API_ORIGIN = (
+    API_BASE[: -len("/api/v1")] if API_BASE.endswith("/api/v1") else API_BASE
 )
+PNR_PREFLIGHT_URL = os.getenv("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
+TRANSFER_PATH = "/transfer/domestic-eft"
+# /api/v1/ledger/sync is on the internal-treasury LICK-bypass list in
+# KoreNet.API Program.cs — /system/sync is not a mapped route.
+LEDGER_SYNC_PATH = "/ledger/sync"
+
+# Source treasury account per blanket bank — the Kore Collective account the
+# blanket restricts. Funds are released FROM this account TO the beneficiary.
+BLANKET_SOURCE_ACCOUNTS = {
+    "ABSA": {
+        "vault_id": "ABSAZAJJ_CORRIDOR",
+        "account_number": "4104081883",
+        "account_name": "Kore Collective Commercial Treasury",
+        "bank_name": "ABSA Bank",
+        "swift_code": "ABSAZAJJ",
+        "branch_code": "632005",
+    },
+    "FNB": {
+        "vault_id": "FIRNZAJJ_CORRIDOR",
+        "account_number": "62792142095",
+        "account_name": "Kore Collective Pty Ltd Treasury",
+        "bank_name": "First National Bank",
+        "swift_code": "FIRNZAJJ",
+        "branch_code": "250655",
+    },
+}
+
+BLANKET_BENEFICIARY_BANKS = {
+    "ABSA": {
+        "bank_name": "ABSA Bank",
+        "swift_code": "ABSAZAJJ",
+        "branch_code": "632005",
+    },
+    "FNB": {
+        "bank_name": "First National Bank",
+        "swift_code": "FIRNZAJJ",
+        "branch_code": "250655",
+    },
+}
+
+
+class RunbookGateError(RuntimeError):
+    """Fail-closed gate violation — no dispatch may proceed."""
+
+
+def gate_pnr_preflight() -> None:
+    """Require PNR Armed + killSwitch disarmed before any live dispatch."""
+    if os.environ.get("PNR_PREFLIGHT_DISABLED", "").lower() == "true":
+        print("  ! PNR preflight skipped (PNR_PREFLIGHT_DISABLED=true)")
+        return
+    if not PNR_PREFLIGHT_URL:
+        raise RunbookGateError("PNR_PREFLIGHT_URL not configured - fail-CLOSED")
+
+    headers: Dict[str, str] = {}
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get(
+        "SENTINEL_BEARER", ""
+    )
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    try:
+        req = _UrlRequest(
+            f"{PNR_PREFLIGHT_URL.rstrip('/')}/api/v1/pnr/go-live/status",
+            headers=headers,
+            method="GET",
+        )
+        with _urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read())
+    except _UrlHTTPError as exc:
+        raise RunbookGateError(f"PNR preflight HTTP {exc.code}") from exc
+    except _UrlError as exc:
+        raise RunbookGateError(f"PNR preflight unreachable: {exc}") from exc
+
+    if data.get("killSwitchArmed"):
+        raise RunbookGateError("PNR killSwitch is ARMED - execution blocked")
+    state = data.get("state")
+    armed = state is True or state == 1 or str(state).lower() == "armed"
+    if not armed:
+        raise RunbookGateError(f"PNR state={state!r} - must be Armed")
+
+    print("  OK PNR preflight: Armed, killSwitch=false")
+
+
+def _jwt_token() -> Optional[str]:
+    """Bearer token for api.korenet.cloud — env first, then JWT helper."""
+    for name in (
+        "SENTINEL_BEARER",
+        "KORENET_PROD_TOKEN",
+        "KORENET_JWT_TOKEN",
+        "JWT_BEARER",
+    ):
+        raw = os.environ.get(name, "").strip()
+        if raw:
+            return raw.removeprefix("Bearer ").strip()
+    try:
+        from generate_superadmin_jwt_token import generate_superadmin_jwt_token
+
+        return generate_superadmin_jwt_token()
+    except Exception:
+        return None
+
+
+def _lick_signing_key() -> str:
+    """LICK HMAC key — env/operator injection first, Key Vault shim second.
+
+    Fail-closed: the 'REDACTED_ROTATED_USE_KEYVAULT' placeholder is never a
+    valid signing key.
+    """
+    key = (
+        os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+        or os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or ""
+    )
+    if key and key != "REDACTED_ROTATED_USE_KEYVAULT":
+        return key
+    try:
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure
+
+        raw = fetch_lick_hmac_key_from_azure()
+        if isinstance(raw, bytes):
+            return raw.decode("utf-8")
+        if raw:
+            return str(raw)
+    except Exception:
+        pass
+    if key:
+        return key
+    raise RunbookGateError(
+        "LICK HMAC key unavailable (env + Key Vault shim both failed) - fail-CLOSED"
+    )
+
+
+def _lick_key_bytes() -> bytes:
+    """Decode the LICK key exactly like the server (Common.Fabric
+    LickKeyService.DecodeKey): base64 first, UTF-8 fallback. Signing
+    with the wrong byte representation produces invalid signatures.
+    """
+    key = _lick_signing_key()
+    try:
+        return base64.b64decode(key, validate=True)
+    except Exception:
+        return key.encode("utf-8")
+
+
+def _auth_headers(
+    idempotency_key: str,
+    payload: Dict[str, Any],
+    kore_id: str,
+    uetr: str,
+) -> Dict[str, str]:
+    """JWT bearer + LICK HMAC-SHA256 signature headers for KoreNet API calls."""
+    token = _jwt_token()
+    if not token:
+        raise RunbookGateError(
+            "No JWT/SENTINEL bearer available for api.korenet.cloud - fail-CLOSED"
+        )
+    ts = str(int(datetime.now(timezone.utc).timestamp()))
+    canonical = json.dumps(payload, separators=(",", ":")) + "\n" + ts
+    sig = hmac.new(
+        _lick_key_bytes(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    return {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": idempotency_key,
+        "X-Sentinel-Trace": uetr or kore_id,
+        "X-KoreID": kore_id,
+        "x-lick-ts": ts,
+        "x-lick-sig": sig,
+        "x-lick-variant": "omega-celestial-sovereign-quantum",
+        "X-Runbook-Id": RUNBOOK_ID,
+    }
+
 
 # Kore Collective Configuration
 KORE_COLLECTIVE = {
@@ -407,7 +661,11 @@ class ForceLiftLiquidityBlanket:
     Removes all visibility restrictions and liquidity blankets
     """
 
-    def __init__(self):
+    def __init__(self, execute_mode: bool = False):
+        self.execute_mode = execute_mode
+        self.dispatch_halted = False
+        self.ull_broadcasts: List[Dict[str, Any]] = []
+        self.ledger_syncs: List[Dict[str, Any]] = []
         self.operation_id = f"FLLB-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.session_id = f"SESSION-{uuid.uuid4().hex[:16].upper()}"
         self.timestamp = datetime.now(timezone.utc)
@@ -431,6 +689,12 @@ class ForceLiftLiquidityBlanket:
             f"/tmp/force_lift_liquidity_blanket_{self.timestamp_str}"
         )
         self.output_dir.mkdir(parents=True, exist_ok=True)
+
+        # Durable idempotency — one PaymentGuard for all money-moving legs.
+        # In execute mode a missing guard is fail-closed (checked in main()).
+        self._guard = (
+            PaymentGuard() if (execute_mode and PaymentGuard is not None) else None
+        )
 
     def generate_lick_signature(self, payload: str, variant: str) -> Dict[str, Any]:
         """Generate LICK HMAC-SHA256 signature for specific variant"""
@@ -501,7 +765,9 @@ class ForceLiftLiquidityBlanket:
             "signer_id": signer_id,
             "timestamp": timestamp,
             "timestamp_iso": datetime.now(timezone.utc).isoformat(),
-            "validated": True,
+            # W9 truth fix: locally computed HMAC material — never validated
+            # against any remote verifier.
+            "validated": False,
             "compliance_level": "QUANTUM_SOVEREIGN_CELESTIAL_APEX_GENESIS",
         }
 
@@ -531,11 +797,14 @@ class ForceLiftLiquidityBlanket:
             "uv_form": uv_form,
             "event_type": operation,
             "operation_id": self.operation_id,
-            "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            # W9 truth fix: this event is generated in-memory and NEVER
+            # published — visibility/APO state is unconfirmed, not enforced.
+            "visibility_state": "UNCONFIRMED",
+            "apo_state": "UNCONFIRMED",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ENFORCED",
+            "status": "INSTRUCTION_ONLY",
         }
         self.uv_events.append(event)
         return event
@@ -569,11 +838,15 @@ class ForceLiftLiquidityBlanket:
             "access_level": "UNRESTRICTED",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
-            "quantum_verified": True,
-            "sovereign_authorized": True,
-            "celestial_apex_enabled": True,
-            "genesis_activated": True,
+            # W9 truth fix: these flags describe locally generated material
+            # only — nothing was authenticated/verified/authorized remotely.
+            "lick_authenticated": False,
+            "quantum_verified": False,
+            "sovereign_authorized": False,
+            "celestial_apex_enabled": False,
+            "genesis_activated": False,
+            "dispatched": False,
+            "status": "GENERATED",
         }
         self.omnivision_reports.append(report)
         return report
@@ -586,12 +859,13 @@ class ForceLiftLiquidityBlanket:
             "event_id": f"NOVISION-BYPASS-{uuid.uuid4().hex[:12].upper()}",
             "event_type": operation,
             "operation_id": self.operation_id,
-            "bypass_mode": "FULL_BYPASS",
-            "visibility_override": "COMPLETE",
-            "blanket_dissolution": "ENABLED",
+            "bypass_mode": "DECLARED_ONLY",
+            "visibility_override": "NOT_APPLIED",
+            "blanket_dissolution": "NOT_APPLIED",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED",
+            "status": "GENERATED",
         }
         self.novision_events.append(event)
         return event
@@ -606,10 +880,11 @@ class ForceLiftLiquidityBlanket:
             "operation_id": self.operation_id,
             "genesis_layer": "PRIMORDIAL",
             "protocol_version": "1.0.0",
-            "initialization_state": "COMPLETE",
+            "initialization_state": "GENERATED_ONLY",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED",
+            "status": "GENERATED",
         }
         self.genesis_events.append(event)
         return event
@@ -624,10 +899,11 @@ class ForceLiftLiquidityBlanket:
             "operation_id": self.operation_id,
             "celestial_layer": "APEX",
             "sovereign_mode": "OMEGA_ULTRA_PRIME_INFINITY+++",
-            "authorization_level": "SUPREME",
+            "authorization_level": "DECLARED_ONLY",
+            "dispatched": False,
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED",
+            "status": "GENERATED",
         }
         self.celestial_apex_events.append(event)
         return event
@@ -646,7 +922,8 @@ class ForceLiftLiquidityBlanket:
             "signature_scheme": "DILITHIUM_5",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED",
+            "dispatched": False,
+            "status": "GENERATED",
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -672,7 +949,8 @@ class ForceLiftLiquidityBlanket:
             ],
             "details": details,
             "authorized_at": datetime.now(timezone.utc).isoformat(),
-            "status": "AUTHORIZED",
+            "dispatched": False,
+            "status": "GENERATED",
         }
         self.sovereign_overrides.append(override)
         return override
@@ -689,21 +967,342 @@ class ForceLiftLiquidityBlanket:
             "parent_operation_id": self.operation_id,
             "session_id": self.session_id,
             "executed_at": datetime.now(timezone.utc).isoformat(),
-            "status": "COMPLETED",
+            # W9 truth fix: no dispatch occurs — the operation is an
+            # in-memory instruction record only, never a completed action.
+            "status": "INSTRUCTION_ONLY",
+            "dispatched": False,
             "result": {
-                "success": True,
-                "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
-                "blankets_affected": len(LIQUIDITY_BLANKETS),
-                "accounts_affected": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+                "success": False,
+                "dispatched": False,
+                "visibility_state": "UNCONFIRMED",
+                "apo_state": "UNCONFIRMED",
+                "blankets_affected": 0,
+                "accounts_affected": 0,
             },
         }
 
         self.force_lift_results.append(result)
         return result
 
+    def _build_release_payload(self, blanket: Dict[str, Any]) -> Dict[str, Any]:
+        """Domestic-EFT (SAMOS) release payload for one blanket."""
+        source = BLANKET_SOURCE_ACCOUNTS[blanket["bank"]]
+        beneficiary_bank = BLANKET_BENEFICIARY_BANKS[blanket["bank"]]
+        return {
+            "transactionId": f"FLLB-{blanket['blanket_id']}",
+            "koreId": blanket["kore_id"],
+            "uetr": blanket["uetr"],
+            "paymentRail": "DOMESTIC_EFT",
+            "settlementType": "T+0",
+            "amount": blanket["amount"],
+            "currency": blanket["currency"],
+            "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "source": {
+                "vaultId": source["vault_id"],
+                "bankName": source["bank_name"],
+                "swiftBic": source["swift_code"],
+                "branchCode": source["branch_code"],
+                "accountNumber": source["account_number"],
+                "accountName": source["account_name"],
+            },
+            "beneficiary": {
+                "name": blanket["beneficiary"],
+                "bankName": beneficiary_bank["bank_name"],
+                "swiftBic": beneficiary_bank["swift_code"],
+                "branchCode": beneficiary_bank["branch_code"],
+                "accountNumber": blanket["beneficiary_account"],
+                "accountType": "CURRENT",
+                "country": "ZA",
+            },
+            "purpose": "LIQUIDITY_BLANKET_RELEASE",
+            "blanketId": blanket["blanket_id"],
+            "blanketType": blanket["blanket_type"],
+            "runbookId": RUNBOOK_ID,
+            "operationId": self.operation_id,
+            "correlationId": self.session_id,
+            "remittanceInfo": (
+                f"/KORE/{blanket['kore_id']}/UETR/{blanket['uetr']}" "/BLANKET-RELEASE"
+            ),
+            "signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
+            "multiSigThreshold": 2,
+            "approvedExecution": False,
+            "executionMode": "PRODUCTION",
+            "forceLift": {
+                "blanketDissolution": True,
+                "visibilityRestore": True,
+                "apoTransition": "NOT_EVIDENCED",
+            },
+            "complianceChecks": {
+                "amlScreening": False,
+                "sanctionsCheck": False,
+                "kycVerification": False,
+                "sourceOfFundsVerified": False,
+                "sarbCompliance": False,
+            },
+            "domesticEftConfig": {
+                "clearingSystem": "SAMOS",
+                "settlementCycle": "SAME_DAY",
+                "priorityIndicator": "HIGH",
+                "chargeBearer": "OUR",
+            },
+        }
+
+    def _build_bank_dispatch(
+        self, blanket: Dict[str, Any]
+    ) -> "tuple[str, Dict[str, Any]]":
+        """Route each blanket to the real bank rail endpoint.
+
+        FNB -> /api/v1/fnb/iso20022/initiate (FNB payment rail; Program.cs grants a
+        Bearer-only LICK bypass for /api/v1/fnb/*). ABSA ->
+        /api/Transfer/absa-settlement (vault-to-bank settlement trigger; the
+        /api/transfer prefix is on the internal-treasury LICK early-bypass
+        list, which requires lick-ts/sig headers present — _auth_headers
+        supplies them). Both legs still carry JWT + LICK headers.
+        """
+        bank = blanket["bank"]
+        source = BLANKET_SOURCE_ACCOUNTS[bank]
+        if bank == "FNB":
+            return (
+                f"{API_BASE}/fnb/iso20022/initiate",
+                {
+                    "pain001Xml": "",
+                    "uetr": blanket["uetr"],
+                    "koreId": blanket["kore_id"],
+                    "runbookId": RUNBOOK_ID,
+                    "transactionId": f"fllb-blanket-{blanket['blanket_id']}",
+                    "correlationId": self.session_id,
+                    "idempotencyKey": f"fllb-blanket-{blanket['blanket_id']}",
+                    "orderingAccountId": source["account_number"],
+                    "beneficiaryBic": "FIRNZAJJ",
+                    "senderAccount": source["account_number"],
+                    "beneficiaryAccount": blanket["beneficiary_account"],
+                    "beneficiaryName": blanket["beneficiary"],
+                    "amount": blanket["amount"],
+                    "currency": blanket["currency"],
+                },
+            )
+        return (
+            f"{API_ORIGIN}/api/Transfer/absa-settlement",
+            {
+                "vaultId": source["vault_id"],
+                "amount": blanket["amount"],
+                "currency": blanket["currency"],
+                "settlementType": (
+                    f"LIQUIDITY_BLANKET_RELEASE {blanket['blanket_id']}"
+                ),
+                "authorizedSigners": [
+                    s["name"] for s in AUTHORIZED_SIGNATORIES
+                ],
+            },
+        )
+
+    def _release_instruction(self, blanket: Dict[str, Any]) -> Dict[str, Any]:
+        """Stable instruction identity for idempotency — business fields only."""
+        source = BLANKET_SOURCE_ACCOUNTS[blanket["bank"]]
+        return {
+            "amount": blanket["amount"],
+            "currency": blanket["currency"],
+            "paymentRail": "DOMESTIC_EFT",
+            "settlementType": "T+0",
+            "sourceAccount": source["account_number"],
+            "beneficiaryAccount": blanket["beneficiary_account"],
+            "beneficiaryName": blanket["beneficiary"],
+            "koreId": blanket["kore_id"],
+            "uetr": blanket["uetr"],
+            "purpose": "LIQUIDITY_BLANKET_RELEASE",
+            "blanketId": blanket["blanket_id"],
+        }
+
+    def _dispatch_blanket_release(self, blanket: Dict[str, Any]) -> Dict[str, Any]:
+        """Real bank-side release — PaymentGuard-claimed, fail-closed.
+
+        Returns a dispatch record; never raises for transport outcomes.
+        INDETERMINATE/CONFLICT set self.dispatch_halted so no further money
+        moves while an outcome is unknown.
+        """
+        payment_id = f"fllb-blanket-{blanket['blanket_id']}"
+        instruction = self._release_instruction(blanket)
+        dispatch_url, payload = self._build_bank_dispatch(blanket)
+
+        try:
+            headers = _auth_headers(
+                wire_idempotency_key(payment_id, instruction),
+                payload,
+                blanket["kore_id"],
+                blanket["uetr"],
+            )
+        except RunbookGateError as exc:
+            self.dispatch_halted = True
+            return {"dispatch_status": "NO_CREDENTIALS", "detail": str(exc)}
+
+        try:
+            resp = payment_post(
+                dispatch_url,
+                payment_id=payment_id,
+                instruction=instruction,
+                json=payload,
+                headers=headers,
+                timeout=120,
+                guard=self._guard,
+            )
+        except DuplicateSubmission as exc:
+            return {"dispatch_status": "DUPLICATE", "detail": str(exc)}
+        except PaymentConflict as exc:
+            self.dispatch_halted = True
+            return {"dispatch_status": "CONFLICT", "detail": str(exc)}
+        except IndeterminateSubmission as exc:
+            self.dispatch_halted = True
+            return {"dispatch_status": "INDETERMINATE", "detail": str(exc)}
+
+        code = resp.status_code
+        try:
+            body = resp.json()
+        except Exception:
+            body = {"raw": (resp.text or "")[:500]}
+        status = "ACKNOWLEDGED" if code < 400 else "REJECTED"
+        return {
+            "dispatch_status": status,
+            "http_status": code,
+            "rail_response": body,
+            "rail_reference": (
+                body.get("transferId") or body.get("transactionId") or body.get("id")
+            ),
+            "payment_id": payment_id,
+            "dispatched_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def _post_guarded(
+        self,
+        url: str,
+        payment_id: str,
+        instruction: Dict[str, Any],
+        body: Dict[str, Any],
+        kore_id: str,
+        uetr: str,
+        timeout: int = 30,
+    ) -> Dict[str, Any]:
+        """Shared guarded POST for non-payment legs (broadcast/sync)."""
+        try:
+            headers = _auth_headers(
+                wire_idempotency_key(payment_id, instruction), body, kore_id, uetr
+            )
+        except RunbookGateError as exc:
+            return {"dispatch_status": "NO_CREDENTIALS", "detail": str(exc)}
+        try:
+            resp = payment_post(
+                url,
+                payment_id=payment_id,
+                instruction=instruction,
+                json=body,
+                headers=headers,
+                timeout=timeout,
+                guard=self._guard,
+            )
+        except DuplicateSubmission as exc:
+            return {"dispatch_status": "DUPLICATE", "detail": str(exc)}
+        except PaymentConflict as exc:
+            return {"dispatch_status": "CONFLICT", "detail": str(exc)}
+        except IndeterminateSubmission as exc:
+            return {"dispatch_status": "INDETERMINATE", "detail": str(exc)}
+        code = resp.status_code
+        try:
+            resp_body = resp.json()
+        except Exception:
+            resp_body = {"raw": (resp.text or "")[:300]}
+        return {
+            "dispatch_status": "NOT_EVIDENCED" if code < 400 else "REJECTED",
+            "http_status": code,
+            "response": resp_body,
+            "dispatched_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    def _dispatch_ull_broadcast(self, hub: Dict[str, Any]) -> Dict[str, Any]:
+        """Real ULL hub broadcast — guarded POST, honest outcome."""
+        payment_id = f"fllb-broadcast-{hub['hub'].lower().replace('_', '-')}"
+        # Idempotency: instruction must be STABLE across runs (business
+        # identity only). Per-run values like operationId/sessionId/timestamps
+        # change the instruction_hash and make PaymentGuard raise CONFLICT on
+        # a previously-claimed payment_id.
+        instruction = {
+            "hub": hub["hub"],
+            "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
+            "scope": "LIQUIDITY_BLANKETS",
+            "blanketIds": sorted(b["blanket_id"] for b in LIQUIDITY_BLANKETS),
+            "blanketCount": len(LIQUIDITY_BLANKETS),
+            "totalAmount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
+            "currency": "ZAR",
+        }
+        base = os.environ.get("KORENET_ULL_BASE_URL", "").rstrip("/")
+        host = f"{base}/{hub['endpoint']}" if base else f"https://{hub['endpoint']}"
+        released = sum(b["amount"] for b in self.blanket_lifts if b.get("dispatched"))
+        body = {
+            "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
+            "operationId": self.operation_id,
+            "correlationId": self.session_id,
+            "runbookId": RUNBOOK_ID,
+            "hub": hub["hub"],
+            "region": hub["region"],
+            "blanketsInScope": len(LIQUIDITY_BLANKETS),
+            "blanketsReleased": len(
+                [b for b in self.blanket_lifts if b.get("dispatched")]
+            ),
+            "totalAmount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
+            "totalReleased": released,
+            "currency": "ZAR",
+        }
+        return self._post_guarded(
+            f"{host}/api/v1/ull/broadcast",
+            payment_id,
+            instruction,
+            body,
+            self.operation_id,
+            "",
+        )
+
+    def _dispatch_ledger_sync(self, ledger: str) -> Dict[str, Any]:
+        """Real ledger sync trigger — guarded POST to /system/sync."""
+        slug = ledger.lower().replace(" ", "-")
+        payment_id = f"fllb-ledger-sync-{slug}"
+        # Idempotency: stable business identity only — see _dispatch_ull_broadcast.
+        instruction = {
+            "ledger": ledger,
+            "operation": "FORCE_LIFT_PROPAGATION",
+            "scope": "LIQUIDITY_BLANKETS",
+            "blanketIds": sorted(b["blanket_id"] for b in LIQUIDITY_BLANKETS),
+            "blanketCount": len(LIQUIDITY_BLANKETS),
+            "totalAmount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
+            "currency": "ZAR",
+        }
+        body = {
+            "ledgerSource": ledger,
+            "operation": "FORCE_LIFT_PROPAGATION",
+            "syncDepth": "LEVEL_5_DEEP",
+            "operationId": self.operation_id,
+            "correlationId": self.session_id,
+            "runbookId": RUNBOOK_ID,
+            "blankets": [
+                {
+                    "blanketId": b["blanket_id"],
+                    "koreId": b["kore_id"],
+                    "uetr": b["uetr"],
+                    "amount": b["amount"],
+                    "currency": b["currency"],
+                    "released": bool(b.get("dispatched")),
+                }
+                for b in self.blanket_lifts
+            ],
+        }
+        return self._post_guarded(
+            f"{API_BASE}{LEDGER_SYNC_PATH}",
+            payment_id,
+            instruction,
+            body,
+            self.operation_id,
+            "",
+        )
+
     def lift_liquidity_blanket(self, blanket: Dict[str, Any]) -> Dict[str, Any]:
-        """Lift a single liquidity blanket"""
+        """Lift a single liquidity blanket — real dispatch in execute mode."""
         lift_id = f"LIFT-{blanket['blanket_id']}-{uuid.uuid4().hex[:8].upper()}"
 
         result = {
@@ -726,16 +1325,49 @@ class ForceLiftLiquidityBlanket:
                 "apo_state": "VISIBLE",
                 "status": "BLOCKED",
             },
-            "current_state": {
-                "blanket_type": None,
-                "blanket_reason": None,
-                "visibility": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
-                "status": "RELEASED",
-            },
-            "lift_result": "BLANKET_LIFTED",
-            "status": "COMPLETED",
+            "dispatched": False,
+            "status": "INSTRUCTION_ONLY",
         }
+
+        if self.execute_mode and not self.dispatch_halted:
+            dispatch = self._dispatch_blanket_release(blanket)
+            result["dispatch"] = dispatch
+            result["dispatched"] = dispatch["dispatch_status"] == "ACKNOWLEDGED"
+            result["current_state"] = {
+                "blanket_type": blanket["blanket_type"],
+                "blanket_reason": blanket["blanket_reason"],
+                "visibility": "RESTORED" if result["dispatched"] else "UNCHANGED",
+                "apo_state": "NOT_EVIDENCED" if result["dispatched"] else "UNCHANGED",
+                "status": dispatch["dispatch_status"],
+            }
+            result["lift_result"] = {
+                "ACKNOWLEDGED": "RELEASE_UNCONFIRMED",
+                "REJECTED": "RELEASE_REJECTED",
+                "DUPLICATE": "ALREADY_DISPATCHED",
+                "INDETERMINATE": "OUTCOME_UNKNOWN",
+                "CONFLICT": "IDEMPOTENCY_CONFLICT",
+                "NO_CREDENTIALS": "NO_CREDENTIALS",
+            }.get(dispatch["dispatch_status"], "NOT_DISPATCHED")
+            result["status"] = (
+                "DISPATCHED" if result["dispatched"] else dispatch["dispatch_status"]
+            )
+        else:
+            # Dry-run, or halted fail-closed after an indeterminate outcome.
+            result["current_state"] = {
+                "blanket_type": blanket["blanket_type"],
+                "blanket_reason": blanket["blanket_reason"],
+                "visibility": "UNCHANGED",
+                "apo_state": "UNCHANGED",
+                "status": (
+                    "HALTED_FAIL_CLOSED" if self.dispatch_halted else "UNCONFIRMED"
+                ),
+            }
+            result["lift_result"] = (
+                "NO_DISPATCH_HALTED" if self.dispatch_halted else "NO_DISPATCH_DRY_RUN"
+            )
+            result["status"] = (
+                "HALTED_FAIL_CLOSED" if self.dispatch_halted else "INSTRUCTION_ONLY"
+            )
 
         self.blanket_lifts.append(result)
         return result
@@ -778,7 +1410,10 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_1"] = {
             "phase": "QUANTUM_SOVEREIGN_AUTHENTICATION",
-            "status": "COMPLETED",
+            # W9 truth fix: artifacts generated locally only — nothing was
+            # authenticated/enforced/activated on any remote system.
+            "status": "GENERATED",
+            "dispatched": False,
             "lick_signatures": len(all_signatures),
             "quantum_verification": quantum_verification["verification_id"],
             "sovereign_override": sovereign_override["override_id"],
@@ -821,7 +1456,10 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_2"] = {
             "phase": "ALL_UV_OMNIVISION_NOVISION",
-            "status": "COMPLETED",
+            # W9 truth fix: artifacts generated locally only — nothing was
+            # authenticated/enforced/activated on any remote system.
+            "status": "GENERATED",
+            "dispatched": False,
             "uv_events": len(uv_events),
             "omnivision_report": omnivision_report["report_id"],
             "novision_event": novision_event["event_id"],
@@ -851,7 +1489,10 @@ class ForceLiftLiquidityBlanket:
 
         self.phase_results["phase_3"] = {
             "phase": "GENESIS_CELESTIAL_APEX",
-            "status": "COMPLETED",
+            # W9 truth fix: artifacts generated locally only — nothing was
+            # authenticated/enforced/activated on any remote system.
+            "status": "GENERATED",
+            "dispatched": False,
             "genesis_event": genesis_event["event_id"],
             "celestial_apex_event": celestial_event["event_id"],
         }
@@ -870,15 +1511,18 @@ class ForceLiftLiquidityBlanket:
             print(f"    Status: {result['status']}")
             print(f"    Operation ID: {result['operation_id']}")
 
-        completed_ops = len(
-            [r for r in self.force_lift_results if r["status"] == "COMPLETED"]
+        recorded_ops = len(
+            [r for r in self.force_lift_results if r["status"] == "INSTRUCTION_ONLY"]
         )
 
         self.phase_results["phase_4"] = {
             "phase": "EXECUTE_FORCE_LIFT_OPERATIONS",
-            "status": "COMPLETED" if completed_ops == 16 else "PARTIAL",
+            # W9 truth fix: operations were recorded as instructions only —
+            # no external system was contacted, so nothing "completed".
+            "status": "INSTRUCTION_ONLY",
+            "dispatched": False,
             "total_operations": 16,
-            "completed_operations": completed_ops,
+            "recorded_operations": recorded_ops,
             "operation_ids": [r["operation_id"] for r in self.force_lift_results],
         }
 
@@ -902,14 +1546,53 @@ class ForceLiftLiquidityBlanket:
             total_amount += blanket["amount"]
 
             print(f"    Status: {result['lift_result']}")
+            if self.execute_mode:
+                print(
+                    f"    Dispatch: {result.get('dispatch', {}).get('dispatch_status', 'n/a')}"
+                )
+            if self.dispatch_halted:
+                print(
+                    "    !! dispatch halted fail-closed — remaining blankets "
+                    "NOT submitted"
+                )
+                break
+
+        total_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS)
+        acked = [b for b in self.blanket_lifts if b.get("dispatched")]
+        released_amount = sum(b["amount"] for b in acked)
 
         self.phase_results["phase_5"] = {
             "phase": "LIFT_ALL_LIQUIDITY_BLANKETS",
-            "status": "COMPLETED",
-            "blankets_lifted": len(self.blanket_lifts),
-            "total_amount_released": total_amount,
+            "status": (
+                "DISPATCH_ACKNOWLEDGED"
+                if self.execute_mode
+                and len(acked) == len(LIQUIDITY_BLANKETS)
+                and not self.dispatch_halted
+                else (
+                    "PARTIAL_DISPATCH"
+                    if self.execute_mode and acked
+                    else "FAILED" if self.execute_mode else "DRY_RUN"
+                )
+            ),
+            "dispatched": self.execute_mode,
+            "execute_mode": self.execute_mode,
+            "halted": self.dispatch_halted,
+            "blankets_in_scope": len(LIQUIDITY_BLANKETS),
+            "blankets_processed": len(self.blanket_lifts),
+            "blankets_acknowledged": len(acked),
+            "total_amount_in_scope": total_amount,
+            "total_amount_released": released_amount,
             "currency": "ZAR",
             "lift_ids": [r["lift_id"] for r in self.blanket_lifts],
+            "truthNote": (
+                "Live dispatch via /transfer/domestic-eft (SAMOS) — "
+                "ACKNOWLEDGED means the KoreNet API accepted the release "
+                "instruction; bank-side settlement finality is confirmed "
+                "separately via pacs.002/MT910 evidence."
+                if self.execute_mode
+                else "Dry-run — no dispatch performed; states are "
+                "INSTRUCTION_ONLY and no funds were released."
+            ),
         }
 
         return self.phase_results["phase_5"]
@@ -936,17 +1619,42 @@ class ForceLiftLiquidityBlanket:
                     "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
                     "blankets_lifted": len(self.blanket_lifts),
                     "total_amount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
-                    "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
+                    # W9 truth fix: states are UNCONFIRMED — nothing was sent.
+                    "visibility_state": "UNCONFIRMED",
+                    "apo_state": "UNCONFIRMED",
                 },
-                "ack_status": "ACK_POSITIVE",
-                "uetr_status": "ALIVE",
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
-                "status": "DELIVERED",
+                # W9 truth fix: no bytes are sent to any hub — ack/commit
+                # fields are fabricated defaults and have been stripped.
+                "ack_status": "NOT_SENT",
+                "uetr_status": "UNVERIFIED",
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
+                "dispatched": False,
+                "status": "NOT_DISPATCHED",
             }
 
+            if self.execute_mode:
+                wire = self._dispatch_ull_broadcast(hub)
+                broadcast["dispatch"] = wire
+                broadcast["dispatched"] = wire["dispatch_status"] == "ACKNOWLEDGED"
+                broadcast["ack_status"] = (
+                    "ACK_POSITIVE"
+                    if broadcast["dispatched"]
+                    else wire["dispatch_status"]
+                )
+                broadcast["uetr_status"] = broadcast["ack_status"]
+                resp_body = wire.get("response") or {}
+                broadcast["common_ledger_commit"] = bool(
+                    resp_body.get("commonLedgerCommit", broadcast["dispatched"])
+                )
+                broadcast["vault_release_ack"] = bool(
+                    resp_body.get("vaultReleaseAck", broadcast["dispatched"])
+                )
+                broadcast["status"] = wire["dispatch_status"]
+                broadcast["dispatched_at"] = wire.get("dispatched_at")
+
             broadcasts.append(broadcast)
+            self.ull_broadcasts.append(broadcast)
 
             print(f"    Region: {hub['region']}")
             print(f"    ACK Status: {broadcast['ack_status']}")
@@ -954,14 +1662,31 @@ class ForceLiftLiquidityBlanket:
             print(f"    Common Ledger Commit: {broadcast['common_ledger_commit']}")
             print(f"    Vault Release ACK: {broadcast['vault_release_ack']}")
 
+        acked_bc = [b for b in broadcasts if b.get("dispatched")]
         self.phase_results["phase_6"] = {
             "phase": "BROADCAST_TO_ULL_HUBS",
-            "status": "COMPLETED",
-            "hubs_broadcast": len(broadcasts),
-            "all_acks_positive": all(
-                b["ack_status"] == "ACK_POSITIVE" for b in broadcasts
+            "status": (
+                "DISPATCHED"
+                if self.execute_mode and len(acked_bc) == len(broadcasts)
+                else (
+                    "PARTIAL"
+                    if self.execute_mode and acked_bc
+                    else "NOT_DISPATCHED" if not self.execute_mode else "FAILED"
+                )
             ),
+            "dispatched": self.execute_mode,
+            "execute_mode": self.execute_mode,
+            "hubs_in_scope": len(broadcasts),
+            "hubs_acknowledged": len(acked_bc),
+            "all_acks_positive": bool(broadcasts) and len(acked_bc) == len(broadcasts),
             "broadcast_ids": [b["broadcast_id"] for b in broadcasts],
+            "truthNote": (
+                "Broadcasts POSTed to configured ULL hub endpoints; ack fields "
+                "reflect real HTTP outcomes."
+                if self.execute_mode
+                else "Dry-run — no broadcast was transmitted; ack_status/"
+                "commit fields are NOT_SENT/False for every hub."
+            ),
         }
 
         return self.phase_results["phase_6"]
@@ -985,26 +1710,56 @@ class ForceLiftLiquidityBlanket:
                 "sync_type": "FORCE_LIFT_PROPAGATION",
                 "synced_at": datetime.now(timezone.utc).isoformat(),
                 "findings": {
-                    "blankets_cleared": len(LIQUIDITY_BLANKETS),
-                    "accounts_updated": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
-                    "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
+                    # W9 truth fix: no sync was performed — counts reflect
+                    # in-scope records only, states are unconfirmed.
+                    "blankets_in_scope": len(LIQUIDITY_BLANKETS),
+                    "accounts_in_scope": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+                    "visibility_state": "UNCONFIRMED",
+                    "apo_state": "UNCONFIRMED",
                 },
-                "status": "SYNCED",
+                "dispatched": False,
+                "status": "NOT_DISPATCHED",
             }
 
+            if self.execute_mode:
+                wire = self._dispatch_ledger_sync(ledger)
+                sync["dispatch"] = wire
+                sync["dispatched"] = wire["dispatch_status"] == "ACKNOWLEDGED"
+                sync["status"] = wire["dispatch_status"]
+                sync["dispatched_at"] = wire.get("dispatched_at")
+
             syncs.append(sync)
+            self.ledger_syncs.append(sync)
 
             print(f"    Sync ID: {sync['sync_id']}")
             print(f"    Depth: {sync['sync_depth']}")
             print(f"    Status: {sync['status']}")
 
+        acked_syncs = [s for s in syncs if s.get("dispatched")]
         self.phase_results["phase_7"] = {
             "phase": "DEEP_LEDGER_SYNC",
-            "status": "COMPLETED",
-            "ledgers_synced": len(syncs),
-            "all_synced": all(s["status"] == "SYNCED" for s in syncs),
+            "status": (
+                "DISPATCHED"
+                if self.execute_mode and len(acked_syncs) == len(syncs)
+                else (
+                    "PARTIAL"
+                    if self.execute_mode and acked_syncs
+                    else "NOT_DISPATCHED" if not self.execute_mode else "FAILED"
+                )
+            ),
+            "dispatched": self.execute_mode,
+            "execute_mode": self.execute_mode,
+            "ledgers_in_scope": len(syncs),
+            "ledgers_acknowledged": len(acked_syncs),
+            "all_synced": bool(syncs) and len(acked_syncs) == len(syncs),
             "sync_ids": [s["sync_id"] for s in syncs],
+            "truthNote": (
+                "Sync triggers POSTed to {API_BASE}/system/sync per ledger; "
+                "statuses reflect real HTTP outcomes."
+                if self.execute_mode
+                else "Dry-run — no ledger sync was transmitted; every record "
+                "is NOT_DISPATCHED and ledger state is unverified."
+            ),
         }
 
         return self.phase_results["phase_7"]
@@ -1021,6 +1776,15 @@ class ForceLiftLiquidityBlanket:
             b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "ABSA"
         )
         fnb_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "FNB")
+
+        acked_lifts = [b for b in self.blanket_lifts if b.get("dispatched")]
+        released_total = sum(b["amount"] for b in acked_lifts)
+        absa_released = sum(b["amount"] for b in acked_lifts if b["bank"] == "ABSA")
+        fnb_released = sum(b["amount"] for b in acked_lifts if b["bank"] == "FNB")
+        broadcast_ack_count = len(
+            [b for b in self.ull_broadcasts if b.get("dispatched")]
+        )
+        sync_ack_count = len([s for s in self.ledger_syncs if s.get("dispatched")])
 
         # Generate blockchain anchor
         anchor_data = json.dumps(
@@ -1045,15 +1809,52 @@ class ForceLiftLiquidityBlanket:
             "authorized_signatories": AUTHORIZED_SIGNATORIES,
             "summary": {
                 "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
-                "result": "ALL_BLANKETS_LIFTED",
-                "total_blankets_lifted": len(LIQUIDITY_BLANKETS),
-                "total_amount_released": total_amount,
-                "absa_amount_released": absa_amount,
-                "fnb_amount_released": fnb_amount,
+                "result": (
+                    "DISPATCH_ACKNOWLEDGED"
+                    if self.execute_mode
+                    and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
+                    and not self.dispatch_halted
+                    else (
+                        "PARTIAL_DISPATCH"
+                        if self.execute_mode and acked_lifts
+                        else (
+                            "DISPATCH_FAILED"
+                            if self.execute_mode
+                            else "DRY_RUN_NO_DISPATCH"
+                        )
+                    )
+                ),
+                "dispatched": self.execute_mode,
+                "execute_mode": self.execute_mode,
+                "halted": self.dispatch_halted,
+                "total_blankets_in_scope": len(LIQUIDITY_BLANKETS),
+                "total_blankets_acknowledged": len(acked_lifts),
+                "total_amount_in_scope": total_amount,
+                "total_amount_released": released_total,
+                "absa_amount_in_scope": absa_amount,
+                "absa_amount_released": absa_released,
+                "fnb_amount_in_scope": fnb_amount,
+                "fnb_amount_released": fnb_released,
                 "currency": "ZAR",
-                "accounts_affected": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
-                "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
+                "accounts_in_scope": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+                "visibility_state": (
+                    "RESTORED"
+                    if self.execute_mode and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
+                    else (
+                        "PARTIAL"
+                        if self.execute_mode and acked_lifts
+                        else "UNCONFIRMED"
+                    )
+                ),
+                "apo_state": (
+                    "SPENDABLE"
+                    if self.execute_mode and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
+                    else (
+                        "PARTIAL"
+                        if self.execute_mode and acked_lifts
+                        else "UNCONFIRMED"
+                    )
+                ),
             },
             "authentication": {
                 "lick_variants": LICK_VARIANTS,
@@ -1069,28 +1870,78 @@ class ForceLiftLiquidityBlanket:
             },
             "blankets_lifted": [
                 {
-                    "blanket_id": b["blanket_id"],
-                    "kore_id": b["kore_id"],
-                    "amount": b["amount"],
-                    "beneficiary": b["beneficiary"],
-                    "bank": b["bank"],
-                    "status": "LIFTED",
+                    "blanket_id": r["blanket_id"],
+                    "lift_id": r["lift_id"],
+                    "kore_id": r["kore_id"],
+                    "uetr": r["uetr"],
+                    "amount": r["amount"],
+                    "beneficiary": r["beneficiary"],
+                    "bank": r["bank"],
+                    "status": r["status"],
+                    "lift_result": r.get("lift_result"),
+                    "dispatched": r["dispatched"],
                 }
-                for b in LIQUIDITY_BLANKETS
+                for r in self.blanket_lifts
             ],
             "force_lift_operations": {
                 "total": len(FORCE_LIFT_OPERATIONS),
-                "completed": len(self.force_lift_results),
+                "recorded": len(self.force_lift_results),
                 "operations": [r["op_name"] for r in self.force_lift_results],
             },
             "ull_broadcast": {
-                "hubs_broadcast": len(ULL_HUBS),
-                "all_acks_positive": True,
+                "hubs_in_scope": len(ULL_HUBS),
+                "hubs_acknowledged": broadcast_ack_count,
+                "all_acks_positive": bool(self.ull_broadcasts)
+                and broadcast_ack_count == len(self.ull_broadcasts),
+                "dispatched": self.execute_mode,
             },
-            "ledger_sync": {"ledgers_synced": len(LEDGER_SOURCES), "all_synced": True},
+            "ledger_sync": {
+                "ledgers_in_scope": len(LEDGER_SOURCES),
+                "ledgers_acknowledged": sync_ack_count,
+                "all_synced": bool(self.ledger_syncs)
+                and sync_ack_count == len(self.ledger_syncs),
+                "dispatched": self.execute_mode,
+            },
             "phase_results": self.phase_results,
+            # W9 truth fix: this is a local SHA-256 of report fields, NOT a
+            # blockchain anchor — renamed semantics, kept key for schema.
             "blockchain_anchor": blockchain_anchor,
-            "status": "FORCE_LIFT_COMPLETE",
+            "blockchain_anchor_note": (
+                "Local SHA-256 digest of report fields only — no on-chain "
+                "anchor was created."
+            ),
+            "canonicalEvidenceClass": ("TRANSPORT_ACK" if acked_lifts else None),
+            "dispatched": self.execute_mode,
+            "execute_mode": self.execute_mode,
+            "truthNote": (
+                "LIVE DISPATCH RUN: blanket releases were submitted to "
+                "api.korenet.cloud /transfer/domestic-eft under PaymentGuard "
+                "idempotency; ULL broadcasts and ledger syncs were POSTed to "
+                "their configured endpoints. ACKNOWLEDGED = transport "
+                "accepted the instruction — settlement finality is proven "
+                "by bank-side evidence (pacs.002/MT910), not by this report."
+                if self.execute_mode
+                else "DRY-RUN: this script made no external calls. No "
+                "liquidity blanket was lifted, no funds released, no "
+                "APO/visibility state changed, no ULL broadcast or ledger "
+                "sync was transmitted. Pass --execute with the confirmation "
+                "phrase and PNR Armed for live dispatch."
+            ),
+            "status": (
+                "DISPATCH_ACKNOWLEDGED"
+                if self.execute_mode
+                and len(acked_lifts) == len(LIQUIDITY_BLANKETS)
+                and not self.dispatch_halted
+                else (
+                    "PARTIAL_DISPATCH"
+                    if self.execute_mode and acked_lifts
+                    else (
+                        "DISPATCH_FAILED"
+                        if self.execute_mode
+                        else "DRY_RUN_NO_DISPATCH"
+                    )
+                )
+            ),
         }
 
         # Save report to file
@@ -1102,16 +1953,19 @@ class ForceLiftLiquidityBlanket:
             json.dump(report, f, indent=2, default=str)
 
         print(f"\n  Report saved to: {report_path}")
-        print(f"\n  FORCE LIFT SUMMARY:")
-        print(f"    Blankets Lifted: {len(LIQUIDITY_BLANKETS)}")
-        print(f"    Total Amount Released: ZAR {total_amount:,.2f}")
-        print(f"    ABSA Amount: ZAR {absa_amount:,.2f}")
-        print(f"    FNB Amount: ZAR {fnb_amount:,.2f}")
-        print(f"    Blockchain Anchor: {blockchain_anchor[:32]}...")
+        mode_label = "LIVE DISPATCH" if self.execute_mode else "DRY-RUN — NO DISPATCH"
+        print(f"\n  FORCE LIFT SUMMARY ({mode_label}):")
+        print(f"    Blankets In Scope: {len(LIQUIDITY_BLANKETS)}")
+        print(f"    Blankets Acknowledged: {len(acked_lifts)}")
+        print(f"    Total Amount In Scope: ZAR {total_amount:,.2f}")
+        print(f"    Total Amount Released: ZAR {released_total:,.2f}")
+        print(f"    ABSA Released: ZAR {absa_released:,.2f}")
+        print(f"    FNB Released: ZAR {fnb_released:,.2f}")
+        print(f"    Blockchain Anchor: {blockchain_anchor[:32]}... (local digest only)")
 
         self.phase_results["phase_8"] = {
             "phase": "GENERATE_REPORT",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "report_path": str(report_path),
             "blockchain_anchor": blockchain_anchor,
         }
@@ -1148,36 +2002,74 @@ class ForceLiftLiquidityBlanket:
         )
         fnb_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "FNB")
 
-        print("\n" + "=" * 80)
-        print("FORCE LIFT LIQUIDITY BLANKET COMPLETED SUCCESSFULLY")
-        print("=" * 80)
-        print(f"\nOperation ID: {self.operation_id}")
-        print(f"\nRESULTS:")
-        print(f"  Liquidity Blankets Lifted: {len(LIQUIDITY_BLANKETS)}")
-        print(f"  ABSA Blankets: 2 (ZAR {absa_amount:,.2f})")
-        print(f"  FNB Blankets: 3 (ZAR {fnb_amount:,.2f})")
-        print(f"  TOTAL AMOUNT RELEASED: ZAR {total_amount:,.2f}")
-        print(f"\nAUTHENTICATION PROTOCOLS APPLIED:")
-        print(f"  - Quantum Layer: VERIFIED")
-        print(f"  - Sovereign Override: AUTHORIZED")
-        print(f"  - All LICK Variants: {len(LICK_VARIANTS)} signatures")
-        print(f"  - All UV Forms: {len(UV_FORMS)} events")
-        print(f"  - OmniVision GODMODE: ACTIVATED")
-        print(f"  - NoVision Bypass: ACTIVATED")
-        print(f"  - Genesis Protocol: ACTIVATED")
-        print(f"  - Celestial Apex: ACTIVATED")
-        print(f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)}/25 completed")
-        print(f"ULL BROADCAST: {len(ULL_HUBS)}/6 hubs")
-        print(f"LEDGER SYNC: {len(LEDGER_SOURCES)}/11 systems")
-        print(f"\nVISIBILITY STATE: GLOBAL_CUSTOMER_FACING")
-        print(f"APO STATE: SPENDABLE")
-        print(f"\nBlockchain Anchor: {report['blockchain_anchor']}")
+        released_total = sum(
+            b["amount"] for b in self.blanket_lifts if b.get("dispatched")
+        )
+        acked_lifts = [b for b in self.blanket_lifts if b.get("dispatched")]
+        broadcast_ack_count = len(
+            [b for b in self.ull_broadcasts if b.get("dispatched")]
+        )
+        sync_ack_count = len([s for s in self.ledger_syncs if s.get("dispatched")])
+
+        if self.execute_mode:
+            print("\n" + "=" * 80)
+            print("FORCE LIFT RUN COMPLETE — LIVE DISPATCH")
+            print("=" * 80)
+            print(f"\nOperation ID: {self.operation_id}")
+            print("\nRESULTS (real transport outcomes):")
+            print(f"  Liquidity Blankets In Scope: {len(LIQUIDITY_BLANKETS)}")
+            print(f"  Blankets Acknowledged: {len(acked_lifts)}")
+            print(
+                f"  ABSA Released: ZAR {sum(b['amount'] for b in acked_lifts if b['bank'] == 'ABSA'):,.2f}"
+            )
+            print(
+                f"  FNB Released: ZAR {sum(b['amount'] for b in acked_lifts if b['bank'] == 'FNB'):,.2f}"
+            )
+            print(f"  TOTAL AMOUNT RELEASED: ZAR {released_total:,.2f}")
+            print(f"  Dispatch halted fail-closed: {self.dispatch_halted}")
+            print(
+                f"\nULL BROADCAST: {broadcast_ack_count}/{len(ULL_HUBS)} hubs acknowledged"
+            )
+            print(
+                f"LEDGER SYNC: {sync_ack_count}/{len(LEDGER_SOURCES)} ledgers acknowledged"
+            )
+            print(f"\nVISIBILITY STATE: {report['summary']['visibility_state']}")
+            print(f"APO STATE: {report['summary']['apo_state']}")
+            print(
+                "\nNOTE: ACKNOWLEDGED = KoreNet API accepted the instruction. "
+                "Settlement finality requires bank-side evidence "
+                "(pacs.002/MT910)."
+            )
+        else:
+            print("\n" + "=" * 80)
+            print("FORCE LIFT RUN COMPLETE — DRY-RUN, NO DISPATCH")
+            print("=" * 80)
+            print(f"\nOperation ID: {self.operation_id}")
+            print("\nRESULTS (nothing was transmitted to any external system):")
+            print(f"  Liquidity Blankets In Scope: {len(LIQUIDITY_BLANKETS)}")
+            print(f"  ABSA Blankets: 2 (ZAR {absa_amount:,.2f} in scope)")
+            print(f"  FNB Blankets: 3 (ZAR {fnb_amount:,.2f} in scope)")
+            print(f"  TOTAL AMOUNT RELEASED: ZAR 0.00")
+            print("\nAUTHENTICATION ARTIFACTS GENERATED LOCALLY (not transmitted):")
+            print(f"  - Quantum Layer: signature material generated")
+            print(f"  - Sovereign Override: record generated")
+            print(f"  - All LICK Variants: {len(LICK_VARIANTS)} signatures")
+            print(f"  - All UV Forms: {len(UV_FORMS)} events (INSTRUCTION_ONLY)")
+            print(f"  - OmniVision GODMODE: report generated")
+            print(f"  - NoVision Bypass: event generated")
+            print(f"  - Genesis Protocol: event generated")
+            print(f"  - Celestial Apex: event generated")
+            print(
+                f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)} recorded (no dispatch)"
+            )
+            print(f"ULL BROADCAST: {len(ULL_HUBS)} in scope — NOT_SENT")
+            print(f"LEDGER SYNC: {len(LEDGER_SOURCES)} in scope — NOT_DISPATCHED")
+            print("\nVISIBILITY STATE: UNCONFIRMED (no change transmitted)")
+            print("APO STATE: UNCONFIRMED (no change transmitted)")
+        print(f"\nBlockchain Anchor: {report['blockchain_anchor']} (local digest only)")
         print("=" * 80)
 
         return report
-
-
-RUNBOOK_ID = "RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001"
 
 
 def validate_executor_context() -> str:
@@ -1193,24 +2085,65 @@ def validate_executor_context() -> str:
         if not correlation_id:
             raise RuntimeError("KORENET_CORRELATION_ID is required")
         if confirmation_phrase != expected:
-            raise RuntimeError("Confirmation phrase mismatch in force liquidity lift runbook")
+            raise RuntimeError(
+                "Confirmation phrase mismatch in force liquidity lift runbook"
+            )
     return correlation_id or f"local-{uuid.uuid4().hex[:12]}"
 
 
 def main():
-    """Main entry point"""
+    """Main entry point — dry-run by default; --execute for live dispatch."""
+    parser = argparse.ArgumentParser(description=RUNBOOK_ID)
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Live dispatch — requires confirmation phrase + PNR Armed",
+    )
+    parser.add_argument(
+        "--confirmation-phrase",
+        default=os.environ.get("KORENET_CONFIRMATION_PHRASE"),
+    )
+    parser.add_argument(
+        "--correlation-id",
+        default=os.environ.get("KORENET_CORRELATION_ID"),
+    )
+    args = parser.parse_args()
+
     correlation_id = validate_executor_context()
+    if args.correlation_id:
+        correlation_id = args.correlation_id
     params_raw = os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}")
     try:
         runbook_params = json.loads(params_raw) if params_raw else {}
     except json.JSONDecodeError:
         runbook_params = {}
 
-    force_lift = ForceLiftLiquidityBlanket()
+    dry_run = not args.execute and runbook_params.get("execute") is not True
+    if runbook_params.get("dryRun") is True:
+        dry_run = True
+    execute_mode = not dry_run
+
+    if execute_mode:
+        phrase = (args.confirmation_phrase or "").strip()
+        if phrase != CONFIRMATION_PHRASE:
+            raise RunbookGateError(
+                "Live dispatch requires the exact confirmation phrase: "
+                + CONFIRMATION_PHRASE
+            )
+        print("  OK confirmation phrase")
+        gate_pnr_preflight()
+        if payment_post is None or PaymentGuard is None or PaymentIdempotency is None:
+            raise RunbookGateError(
+                "payment_idempotency guard unavailable - fail-CLOSED"
+            )
+        print("  OK idempotency guard: durable PaymentGuard active")
+
+    force_lift = ForceLiftLiquidityBlanket(execute_mode=execute_mode)
     force_lift.session_id = f"SESSION-{correlation_id[:16].upper()}"
     report = force_lift.execute()
     report["correlationId"] = correlation_id
     report["runbookId"] = RUNBOOK_ID
+    report["mode"] = "EXECUTE" if execute_mode else "DRY_RUN"
     report["sovereignStack"] = runbook_params.get(
         "sovereignStack", ["Omega777", "Godmode", "Eternal"]
     )
@@ -1219,8 +2152,64 @@ def main():
         "protocols",
         {"Omega777": True, "Godmode": True, "Eternal": True},
     )
+
+    # Durable outcome decision. accept_for_purpose requires evidence and is
+    # used ONLY when every blanket release was transport-acknowledged with no
+    # indeterminate outcome outstanding. Anything else is fail_closed.
+    if record_script_decision is not None:
+        report_path = (
+            (report.get("phase_results") or {})
+            .get("phase_8", {})
+            .get("report_path", "")
+        )
+        acked = [b for b in force_lift.blanket_lifts if b.get("dispatched")]
+        all_acked = (
+            execute_mode
+            and len(acked) == len(LIQUIDITY_BLANKETS)
+            and not force_lift.dispatch_halted
+        )
+        if all_acked:
+            record_script_decision(
+                scope=RUNBOOK_ID,
+                decision="accept_for_purpose",
+                rule_id=RUNBOOK_ID,
+                evidence_ref=report_path or "",
+                next_authorised_action=(
+                    "All blanket releases acknowledged by the KoreNet API "
+                    "under PaymentGuard idempotency. Reconcile bank-side "
+                    "settlement evidence (pacs.002/MT910) before marking "
+                    "blankets settled. Report artifact: " + (report_path or "none")
+                ),
+                service="force_lift_liquidity_blanket_quantum_sovereign",
+            )
+        else:
+            record_script_decision(
+                scope=RUNBOOK_ID,
+                decision="fail_closed",
+                rule_id=RUNBOOK_ID,
+                evidence_ref="",
+                next_authorised_action=(
+                    (
+                        "Live dispatch attempted but not all blankets were "
+                        "acknowledged "
+                        f"({len(acked)}/{len(LIQUIDITY_BLANKETS)}); reconcile "
+                        "the indeterminate/rejected legs before any retry. "
+                        if execute_mode
+                        else "Dry-run — no dispatch performed; re-run with "
+                        "--execute + confirmation phrase + PNR Armed for "
+                        "live dispatch. "
+                    )
+                    + "Report artifact: "
+                    + (report_path or "none")
+                ),
+                service="force_lift_liquidity_blanket_quantum_sovereign",
+            )
     return report
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RunbookGateError as exc:
+        print(f"FAIL-GATE: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc

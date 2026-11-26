@@ -179,6 +179,8 @@ def _result_payload(result, correlation_id: str) -> Dict[str, Any]:
     return {
         "simulation": True,
         "movesRealFunds": False,
+        # 'state' is the simulated engine state — it is NOT settlement evidence.
+        "settlementEvidence": "NONE_SIMULATED",
         "correlationId": correlation_id,
         "txId": result.tx_id,
         "state": result.state.value,

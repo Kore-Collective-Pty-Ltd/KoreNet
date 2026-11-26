@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="KCM2 card operations and control platform">
+  <title>KCM2 | Card Operations Platform</title>
+  <link rel="stylesheet" href="/css/kcm-suite.css">
+</head>
+<body>
+  <div class="kcm-app">
+    <header class="kcm-header">
+      <div class="kcm-header-content">
+        <div>
+          <span class="kcm-eyebrow">Internal operational platform</span>
+          <h1>KCM2</h1>
+        </div>
+        <nav class="kcm-nav" aria-label="KCM2 navigation">
+          <a href="/">Overview</a>
+          <a href="/mycards">Cards</a>
+          <a href="/cards-oversight">Cards Oversight</a>
+          <a href="/payments">Payments</a>
+          <a href="/vaults">Vaults</a>
+          <a href="/inventory">Inventory</a>
+          <a href="/control-center">Control Center</a>
+          <a href="https://kcm1.korenet.cloud">KCM1</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="kcm-main">
+      <section class="kcm-intro" aria-labelledby="kcm2-overview-title">
+        <div>
+          <span class="kcm-section-label">Command overview</span>
+          <h2 id="kcm2-overview-title">Card operations, controls and settlement evidence</h2>
+          <p>One operational view for card lifecycle workflows, authenticated payments, monitored data sources and governed recovery.</p>
+        </div>
+        <div class="kcm-state-stack">
+          <div id="platform-state" class="kcm-state">
+            <span>KCM2 CHECKING</span>
+            <strong>Checking the card platform health contract</strong>
+          </div>
+          <div id="catalog-state" class="kcm-state">
+            <span>DATA SOURCES CHECKING</span>
+            <strong>Checking monitored integration sources</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="kcm-workspaces" aria-label="KCM2 workspaces">
+        <a class="kcm-workspace primary" href="/mycards">
+          <span>Card operations</span>
+          <strong>Card portfolio</strong>
+          <small>Lifecycle, controls and card status</small>
+        </a>
+        <a class="kcm-workspace" href="/payments">
+          <span>Payments</span>
+          <strong>Payment operations</strong>
+          <small>Authenticated human workflows</small>
+        </a>
+        <a class="kcm-workspace" href="/vaults">
+          <span>Custody</span>
+          <strong>Vault controls</strong>
+          <small>Asset and access evidence</small>
+        </a>
+        <a class="kcm-workspace primary" href="/control-center">
+          <span>Operations</span>
+          <strong>Control Center</strong>
+          <small>Fleet, topology and recovery proposals</small>
+        </a>
+        <a class="kcm-workspace" href="/orchestration">
+          <span>Orchestration</span>
+          <strong>Workflow status</strong>
+          <small>Correlated service operations</small>
+        </a>
+        <a class="kcm-workspace" href="/settlement">
+          <span>Post-trade</span>
+          <strong>Settlement evidence</strong>
+          <small>Status, receipts and exceptions</small>
+        </a>
+        <a class="kcm-workspace" href="/security">
+          <span>Assurance</span>
+          <strong>Security controls</strong>
+          <small>Access and policy posture</small>
+        </a>
+        <a class="kcm-workspace" href="/verifications">
+          <span>Audit</span>
+          <strong>Verification records</strong>
+          <small>Evidence and trace review</small>
+        </a>
+        <a class="kcm-workspace primary" href="/inventory">
+          <span>Catalogue</span>
+          <strong>Project inventory</strong>
+          <small>Panels, data sources, software and equipment</small>
+        </a>
+      </section>
+
+      <section class="kcm-panel" aria-labelledby="source-coverage-title">
+        <div class="kcm-panel-heading">
+          <div>
+            <span class="kcm-section-label">Reporting coverage</span>
+            <h2 id="source-coverage-title">Monitored data sources</h2>
+          </div>
+          <a href="/control-center">Open control center</a>
+        </div>
+        <div id="source-grid" class="kcm-grid" aria-live="polite">
+          <article><strong>Catalogue</strong><span class="kcm-status">CHECKING</span><small>Awaiting source evidence</small></article>
+        </div>
+        <p id="source-note" class="kcm-empty">Source availability is reported separately from operational values. Missing records are never represented as zero.</p>
+      </section>
+    </main>
+
+    <footer class="kcm-footer">KCM2 Card Operations Platform</footer>
+  </div>
+
+  <script>
+    const sourceGrid=document.getElementById('source-grid');
+    const sourceNote=document.getElementById('source-note');
+    const setState=(id,label,detail,state)=>{const node=document.getElementById(id);node.className=`kcm-state ${state}`;node.innerHTML=`<span>${label}</span><strong>${detail}</strong>`;};
+    const sourceCard=(source)=>`<article><strong>${source.name}</strong><span class="kcm-status ${source.state}">${source.state}</span><small>${source.domain}${source.required?' - required':' - optional'}</small></article>`;
+    async function loadOverview(){
+      try{const response=await fetch('/health',{credentials:'same-origin'});const body=await response.json();const healthy=response.ok&&String(body.status).toLowerCase()==='healthy';setState('platform-state',`KCM2 ${healthy?'AVAILABLE':'DEGRADED'}`,healthy?'Card platform health verified':`Health returned HTTP ${response.status}`,healthy?'available':'degraded');}
+      catch{setState('platform-state','KCM2 DEGRADED','Card platform health evidence is unavailable','degraded');}
+      try{const response=await fetch('/api/bff/orchestration/data-sources',{credentials:'same-origin'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const body=await response.json();const sources=Array.isArray(body.sources)?body.sources:[];sourceGrid.innerHTML=sources.length?sources.map(sourceCard).join(''):'<article><strong>Catalogue</strong><span class="kcm-status UNAVAILABLE">UNAVAILABLE</span><small>No source records returned</small></article>';const active=sources.filter(source=>source.state==='ACTIVE').length;setState('catalog-state',`DATA SOURCES ${active===sources.length&&sources.length?'AVAILABLE':'DEGRADED'}`,`${active}/${sources.length} monitored sources active`,active===sources.length&&sources.length?'available':'degraded');sourceNote.textContent=sources.length?`${active}/${sources.length} monitored sources active. Monetary values remain undisclosed unless an attributable source provides them.`:'Datasource catalogue returned no records.';}
+      catch(error){sourceGrid.innerHTML='<article><strong>Catalogue</strong><span class="kcm-status UNAVAILABLE">UNAVAILABLE</span><small>Authenticated source evidence is unavailable</small></article>';setState('catalog-state','DATA SOURCES DEGRADED','Monitored source evidence is unavailable','degraded');sourceNote.textContent='Datasource catalogue unavailable. No operational values are inferred.';}
+    }
+    loadOverview();
+  </script>
+</body>
+</html>

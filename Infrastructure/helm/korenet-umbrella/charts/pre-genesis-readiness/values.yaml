@@ -1,7 +1,9 @@
-# Held at zero: tag 20260429-live1 predates the evidence invariant in
-# KoreNet.PreGenesisReadiness and writes ~99.6% unevidenced Passed rows, including
-# genesis blockers. Restore replicas only with an image that carries that invariant.
-replicaCount: 0
+# Uplifted to 1 per owner scale-up directive 2026-11-24 (was held at zero).
+# CAVEAT: tag 20260429-live1 predates the evidence invariant in
+# KoreNet.PreGenesisReadiness and writes ~99.6% unevidenced Passed rows,
+# including genesis blockers. The deployed tag below (77.7.7) must carry that
+# invariant before its readiness verdicts are trusted — verification OPEN.
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/pre-genesis-readiness
   tag: "77.7.7"

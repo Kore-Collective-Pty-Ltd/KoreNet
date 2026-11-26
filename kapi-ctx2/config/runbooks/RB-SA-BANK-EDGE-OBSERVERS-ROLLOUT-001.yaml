@@ -1,0 +1,151 @@
+runbookId: RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001
+version: "1.1.0"
+status: ACTIVE
+title: Roll out seven shadow-only observers, bank MCPs, bank agents, and mTLS gateways
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankServerImageRequired: true
+  immutableBankAgentImageRequired: true
+  immutableGatewayImageRequired: true
+  bankServerReadOnly: true
+  bankServerBicScopeRequired: true
+  # The externally-asserting surface (public gateway LoadBalancer + bank-named
+  # DNS) is post-grant only: it may exist solely after the bank grants access.
+  # Pre-grant the gateway is ClusterIP and no <bank>.edge.korenet.cloud record
+  # is published.
+  publicSurfacePostGrantOnly: true
+  # Emitted evidence is provenance-gated: unpaired traffic is stamped
+  # INTERNAL_OBSERVATION and must never be represented as bank-issued.
+  provenanceGateRequired: true
+
+phases:
+  preGrant:
+    description: >-
+      Dormant observer stack. Edge observer, read-only bank-server,
+      bank-agent-node and an internal-only mTLS gateway per bank. No public
+      DNS, no LoadBalancer ingress, no bank-attributed emission. Nodes report
+      PENDING until the bank grants access on its side.
+    parameters:
+      - image
+      - bankServerImage
+      - bankAgentImage
+      - gatewayImage
+      - serviceBusNamespaceFqdn
+      - bindings
+      - executionIntentObject
+  postGrant:
+    description: >-
+      Bank grants access: the bank supplies its pairing/credential material on
+      its side, the pairing manifest activates (issuance BANK_DELEGATED), and
+      only then may the public surface publish — gateway LoadBalancer plus the
+      <bank>.edge.korenet.cloud A record — via publishExternal.
+    parameters:
+      - publishExternal
+      - dnsZoneResourceId
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  oidcIssuer: https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/
+  namespaces:
+    - bank-absazajj
+    - bank-sbzazajj
+    - bank-firnzajj
+    - bank-cablzajj
+    - bank-iveszajj
+    - bank-nedszajj
+    - bank-bidbzajj
+  canonicalServices:
+    - edge-absa-southafricanorth
+    - bank-absa-southafricanorth
+    - agent-absa-southafricanorth
+    - edge-standard-bank-southafricanorth
+    - bank-standard-bank-southafricanorth
+    - agent-standard-bank-southafricanorth
+    - edge-fnb-southafricanorth
+    - bank-fnb-southafricanorth
+    - agent-fnb-southafricanorth
+    - edge-capitec-southafricanorth
+    - bank-capitec-southafricanorth
+    - agent-capitec-southafricanorth
+    - edge-investec-southafricanorth
+    - bank-investec-southafricanorth
+    - agent-investec-southafricanorth
+    - edge-nedbank-southafricanorth
+    - bank-nedbank-southafricanorth
+    - agent-nedbank-southafricanorth
+    - edge-bidvest-southafricanorth
+    - bank-bidvest-southafricanorth
+    - agent-bidvest-southafricanorth
+  # Post-grant public hostnames. These records must NOT exist in the zone
+  # before the bank grants access; publication is the publishExternal step.
+  gatewayHosts:
+    - absa.edge.korenet.cloud
+    - standardbank.edge.korenet.cloud
+    - fnb.edge.korenet.cloud
+    - capitec.edge.korenet.cloud
+    - investec.edge.korenet.cloud
+    - nedbank.edge.korenet.cloud
+    - bidvest.edge.korenet.cloud
+
+requiredParameters:
+  - image
+  - bankServerImage
+  - bankAgentImage
+  - gatewayImage
+  - serviceBusNamespaceFqdn
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - publishExternal
+  - dnsZoneResourceId
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sa_bank_edge_observers_rollout_001.py
+  registrationStatus: ACTIVE
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  minimumReplicasPerBank: 2
+  workloadsPerBank: 4
+  readinessEvidence:
+    - EdgeNode and bank-server desired and Ready replicas
+    - bank-agent desired and Ready replicas and EndpointSlice ready addresses
+    - edge and bank-server EndpointSlice ready addresses
+    - EdgeNode Kubernetes API service-proxy /health/ready
+    - bank-server authenticated Kubernetes API service-proxy /readyz
+    - bank-agent Kubernetes API service-proxy /health/ready
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+  postGrantReadinessEvidence:
+    - gateway LoadBalancer IPv4 address
+    - transactionally published korenet.cloud A record
+  executionPreconditions:
+    - executor image contains checksum-verified Helm v4.2.3
+    - executor needs least-privilege cross-cluster RBAC for the seven namespaces
+    - per-bank Workload Identity, Azure SQL Entra principal, verified SARB reference, TLS and client-CA bindings
+    - per-bank API token Secret for the scoped read-only bank server
+    - per-bank ingestor webhook Secret for the bank-agent evidence forwarder
+    - per-bank TLS certificate and client-CA Secrets for the mTLS gateway
+    - bank-agent-node image built from services/bank-agent-node and pushed to korenetsacr with an immutable digest
+  postGrantPreconditions:
+    - bank has granted access on its side; pairing manifest issued and active
+    - dnsZoneResourceId identifying the korenet.cloud zone supplied
+    - publishExternal explicitly set for the execution intent

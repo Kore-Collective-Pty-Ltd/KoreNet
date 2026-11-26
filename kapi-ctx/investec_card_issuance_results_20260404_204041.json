@@ -1,0 +1,1037 @@
+{
+  "workflow": "investec_triple_card_issuance",
+  "executedAt": "2026-04-04T20:40:55.406325+00:00",
+  "totalAccounts": 34,
+  "totalCards": 102,
+  "cardsIssued": 0,
+  "cardsFailed": 102,
+  "allSuccess": false,
+  "elapsedSeconds": 14.19,
+  "cardPrograms": [
+    "Investec Premier Card",
+    "Visa Infinite Card",
+    "Mastercard World Elite Black Series"
+  ],
+  "accounts": [
+    {
+      "entity": "David A Ford",
+      "accountId": "30b663b0-0a8d-457e-b48d-fdeedc7622de",
+      "accountNumber": "9077700620",
+      "koreId": "KORE-ENT-0309A318-1337",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:43.637965+00:00"
+    },
+    {
+      "entity": "NOMFC",
+      "accountId": "91eee0f5-d2b5-4f22-a1ec-424c209bcfb9",
+      "accountNumber": "7795487888",
+      "koreId": "KORE-ENT-0203A88D-0D81",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:43.641467+00:00"
+    },
+    {
+      "entity": "Bryan Wayne Maiden",
+      "accountId": "92a5938c-c51a-48f8-a6fe-d267059bab43",
+      "accountNumber": "9022788817",
+      "koreId": "KORE-ENT-05530DDE-1D34",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:43.645982+00:00"
+    },
+    {
+      "entity": "Kore Collective Pty Ltd",
+      "accountId": "e0497937-1dfc-4dc9-b638-eb2dd1a1f519",
+      "accountNumber": "7778979940",
+      "koreId": "KORE-ENT-058F062B-0E5A",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:43.653002+00:00"
+    },
+    {
+      "entity": "Marjorie Bingham",
+      "accountId": "d441d491-0c64-4ffd-be64-b1d078a08d1b",
+      "accountNumber": "9042479716",
+      "koreId": "KORE-ENT-0232257B-0827",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:43.655063+00:00"
+    },
+    {
+      "entity": "Francis Hendrika van Heerden",
+      "accountId": "901f1dee-66f9-4db4-8710-9b4ec3e76f7b",
+      "accountNumber": "9047683782",
+      "koreId": "KORE-ENT-02448543-1D53",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:43.657073+00:00"
+    },
+    {
+      "entity": "Attorneys Trust Account",
+      "accountId": "d552f2c5-892a-4d43-8c9d-e1787cc7c000",
+      "accountNumber": "7785850300",
+      "koreId": "KORE-ENT-0593A574-0D95",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:46.015469+00:00"
+    },
+    {
+      "entity": "Strategic Five",
+      "accountId": "b230e06d-27ec-433f-82f2-c1c2b319653d",
+      "accountNumber": "7744623385",
+      "koreId": "KORE-ENT-04A05870-14C0",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:46.043778+00:00"
+    },
+    {
+      "entity": "Zaheer Sheikh",
+      "accountId": "9bcbdb71-2768-4d18-a986-6cd994bd3b9c",
+      "accountNumber": "1092398196",
+      "koreId": "KORE-ENT-034A4887-1502",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:46.069013+00:00"
+    },
+    {
+      "entity": "Morrison Connect",
+      "accountId": "d5edb0f4-c65d-4438-a862-08707f52068c",
+      "accountNumber": "7734246095",
+      "koreId": "KORE-ENT-0185C853-0CD8",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:46.074534+00:00"
+    },
+    {
+      "entity": "Zelmarie Botha",
+      "accountId": "5c817e2e-0c67-48d8-be92-8e8ceb7a717b",
+      "accountNumber": "1057831684",
+      "koreId": "KORE-ENT-0322FE39-13EC",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:46.076051+00:00"
+    },
+    {
+      "entity": "Cornelius Hlatswayo",
+      "accountId": "2ea57f1c-a4f1-40e3-ad9d-395c2e87a5ad",
+      "accountNumber": "1065964873",
+      "koreId": "KORE-ENT-058BFF96-0C2E",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:46.086100+00:00"
+    },
+    {
+      "entity": "Philip Sklar Jr",
+      "accountId": "d3cb962b-a284-4b56-8abb-c0eb98d559fc",
+      "accountNumber": "1066897792",
+      "koreId": "KORE-ENT-01380CF3-0B7E",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:48.159400+00:00"
+    },
+    {
+      "entity": "Luke Anthony Maiden",
+      "accountId": "5a6c82d2-e2f7-441d-a52b-dc2d17e7f8a2",
+      "accountNumber": "1060598878",
+      "koreId": "KORE-ENT-035B7968-24F3",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:48.466850+00:00"
+    },
+    {
+      "entity": "Ambient",
+      "accountId": "63633712-06d1-481b-be20-53741e042a67",
+      "accountNumber": "7799839834",
+      "koreId": "KORE-ENT-02EA66B9-0DD9",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:48.473859+00:00"
+    },
+    {
+      "entity": "Lwandisa Princess Majali",
+      "accountId": "572ebb9e-0c2d-4175-8841-331f8fe4f12f",
+      "accountNumber": "1015752799",
+      "koreId": "KORE-ENT-036EE3FC-22DA",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:48.476382+00:00"
+    },
+    {
+      "entity": "Promise Ncube",
+      "accountId": "88f56b51-27f7-42f7-9ca4-cecd11b5eb9c",
+      "accountNumber": "1095776160",
+      "koreId": "KORE-ENT-02DAD691-1489",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:48.485399+00:00"
+    },
+    {
+      "entity": "Erica Swart",
+      "accountId": "85bd1826-6c2d-4af8-bb03-eff75e5c7e41",
+      "accountNumber": "1091327456",
+      "koreId": "KORE-ENT-03C474FC-12B6",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:48.490921+00:00"
+    },
+    {
+      "entity": "Corne van Tonder",
+      "accountId": "529edc02-d6e0-462b-9153-5a5cdf40aba1",
+      "accountNumber": "1070215963",
+      "koreId": "KORE-ENT-03EDE831-1E6D",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:50.219076+00:00"
+    },
+    {
+      "entity": "Thabiso Mokoena",
+      "accountId": "b913a825-023f-4bb6-8d24-aa5770efaff8",
+      "accountNumber": "1049722300",
+      "koreId": "KORE-ENT-02B0458E-1527",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:50.834612+00:00"
+    },
+    {
+      "entity": "Kate Lily Maiden",
+      "accountId": "40172fa3-3387-4698-8000-aea525e0eadc",
+      "accountNumber": "1045938133",
+      "koreId": "KORE-ENT-00C523F1-11CB",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:50.847162+00:00"
+    },
+    {
+      "entity": "Stephen Senkubuge",
+      "accountId": "727bef75-c12b-4e6d-b8e8-3eb1a11df6f2",
+      "accountNumber": "1079922737",
+      "koreId": "KORE-ENT-040CBC9B-1E5E",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:50.880370+00:00"
+    },
+    {
+      "entity": "Philip Sklar Snr",
+      "accountId": "5c50fd97-ba90-4a16-a074-2f32f6f75cc1",
+      "accountNumber": "1093454567",
+      "koreId": "KORE-ENT-00BC4261-1D73",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:50.907855+00:00"
+    },
+    {
+      "entity": "Christiaan Sklar",
+      "accountId": "a14660b3-4a29-4005-ac7d-db9115d28e8b",
+      "accountNumber": "1048564939",
+      "koreId": "KORE-ENT-015D6E85-1A92",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:50.917572+00:00"
+    },
+    {
+      "entity": "Jonathan Gumbi",
+      "accountId": "05b3bedb-a997-4d48-a027-7d44ae2fc431",
+      "accountNumber": "1069276220",
+      "koreId": "KORE-ENT-01E1E776-0E88",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:52.598210+00:00"
+    },
+    {
+      "entity": "Wyatt Milton",
+      "accountId": "cf49286a-0f67-4287-a0f4-89cd86b6a966",
+      "accountNumber": "1014032004",
+      "koreId": "KORE-ENT-04724F05-0B6B",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:53.123031+00:00"
+    },
+    {
+      "entity": "Corne Kotze",
+      "accountId": "25f857d5-14ad-4f27-82d3-1efdd7c01fe4",
+      "accountNumber": "1020053318",
+      "koreId": "KORE-ENT-00F210BB-0F62",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:53.288142+00:00"
+    },
+    {
+      "entity": "Eugene Joubert",
+      "accountId": "135dc6c1-bc97-45fc-9e8d-01e8e3562150",
+      "accountNumber": "1078405400",
+      "koreId": "KORE-ENT-038E332C-17A7",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:53.314871+00:00"
+    },
+    {
+      "entity": "Elise Tshilumba",
+      "accountId": "5edb02e5-ab21-40ca-8031-9bb73c6f0508",
+      "accountNumber": "1084898855",
+      "koreId": "KORE-ENT-034C0A66-0823",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:53.348077+00:00"
+    },
+    {
+      "entity": "Dr Neo Coangae",
+      "accountId": "9eb2374d-b737-4725-b220-353d97b4b3c3",
+      "accountNumber": "1070309384",
+      "koreId": "KORE-ENT-02D7C81B-0FE3",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:53.409037+00:00"
+    },
+    {
+      "entity": "Philip Smith",
+      "accountId": "a5e6aec3-3e87-48dc-9ef3-11d5a34153b0",
+      "accountNumber": "1035957385",
+      "koreId": "KORE-ENT-01749EBF-141F",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:54.831515+00:00"
+    },
+    {
+      "entity": "Jethro Rombwa",
+      "accountId": "b116222f-ad62-497c-a6d7-d5c9e1cf27b3",
+      "accountNumber": "1031627156",
+      "koreId": "KORE-ENT-05EF7AC9-1163",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:55.126339+00:00"
+    },
+    {
+      "entity": "Alexander Sklar",
+      "accountId": "3f23db6f-9bc9-410b-8d06-97e7e8a55a60",
+      "accountNumber": "1090438485",
+      "koreId": "KORE-ENT-03F541C3-0843",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:55.369351+00:00"
+    },
+    {
+      "entity": "Aloysius Christopher Obinna Grandson",
+      "accountId": "d11e1f88-7dea-477c-abeb-7067eb703e46",
+      "accountNumber": "1021100457",
+      "koreId": "KORE-ENT-010E5111-230B",
+      "issuedCards": [
+        {
+          "_issued": false,
+          "_productCode": "PREMIER",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "VISA-INF",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        },
+        {
+          "_issued": false,
+          "_productCode": "MC-WLBK",
+          "error": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+          "status_code": 502
+        }
+      ],
+      "cardsIssued": 0,
+      "cardsFailed": 3,
+      "allSuccess": false,
+      "processedAt": "2026-04-04T20:40:55.389441+00:00"
+    }
+  ]
+}

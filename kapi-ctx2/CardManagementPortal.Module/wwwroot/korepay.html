@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KorePay - World Expert Payment Gateway Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+    </style>
+
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo-stage{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 6px;font-size:9px;color:#667eea;font-weight:600}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;padding:10px 0;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:10px;font-weight:600;transition:all 0.2s}
+.kn-nav-link:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,212,255,0.3)}
+.kn-toast-c{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.kn-toast{padding:10px 16px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.2);border-radius:4px;padding:4px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+.kn-gbcc-bank .risk{font-weight:700;font-size:8px;padding:1px 4px;border-radius:2px}
+.risk-h{background:#e53e3e;color:#fff}.risk-vh{background:#9b2c2c;color:#fff}.risk-m{background:#d69e2e;color:#000}.risk-ml{background:#38a169;color:#fff}.risk-l{background:#3182ce;color:#fff}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:3px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:8px;text-align:center}
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">💳 World Expert Payment Gateway Portal</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Payments</div>
+                <div class="stat-value" id="totalPayments">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Payment Volume</div>
+                <div class="stat-value" id="paymentVolume">$0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-value" id="successRate">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Gateways</div>
+                <div class="stat-value" id="activeGateways">0</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="gateways">Payment Gateways</button>
+            <button class="tab" data-tab="transactions">Transactions</button>
+            <button class="tab" data-tab="integration">Integration</button>
+            <button class="tab" data-tab="analytics">Analytics</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <div id="tab-gateways" class="tab-content active">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Payment Gateway Integration</h2>
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    KorePay integrates with Stripe, Wise, and other payment gateways for seamless payment processing.
+                </div>
+                <div id="gatewaysContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading payment gateways...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-transactions" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Payment Transactions</h2>
+                <div id="transactionsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading transactions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-integration" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Gateway Integration Setup</h2>
+                <div id="integrationContainer">
+                    <div class="grid grid-2">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Stripe Integration</h4>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Status</div>
+                                <div>${KoreUI.renderStatusBadge('active')}</div>
+                            </div>
+                            <button class="btn btn-small" onclick="configureStripe()">Configure</button>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Wise Integration</h4>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Status</div>
+                                <div>${KoreUI.renderStatusBadge('active')}</div>
+                            </div>
+                            <button class="btn btn-small" onclick="configureWise()">Configure</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analytics" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Payment Analytics</h2>
+                <div id="analyticsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading analytics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                const user = await KoreCore.whoAmI();
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                if (!KoreCore.hasAnyRole('SuperAdmin', 'Operations', 'CorporateAdmin')) {
+                    KoreUI.Toast.error('Access denied - insufficient permissions');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KOREPAY',
+                    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+                });
+                
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadGateways(),
+                    loadTransactions(),
+                    loadAnalytics(),
+                    loadStatistics(),
+                    loadKorepayIntegration()
+                ]);
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadGateways() {
+            try {
+                const container = document.getElementById('gatewaysContainer');
+                const gateways = await KoreCore.bffFetch('/korepay/gateways');
+                
+                if (!gateways || gateways.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No payment gateways configured</div>';
+                    return;
+                }
+                
+                container.innerHTML = gateways.map(gateway => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${gateway.name || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">${gateway.type || 'N/A'}</div>
+                            </div>
+                            <div>${KoreUI.renderStatusBadge(gateway.status || 'active')}</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Gateways loading error:', error);
+                document.getElementById('gatewaysContainer').innerHTML = '<div class="alert alert-error">Failed to load payment gateways</div>';
+            }
+        }
+        
+        async function loadTransactions() {
+            try {
+                const container = document.getElementById('transactionsContainer');
+                const transactions = await KoreCore.bffFetch('/korepay/transactions');
+                
+                if (!transactions || transactions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No transactions found</div>';
+                    return;
+                }
+                
+                container.innerHTML = transactions.map(tx => `
+                    <div class="kore-card" style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <div style="font-weight: 600;">${tx.description || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    ${tx.gateway || 'N/A'} • ${tx.timestamp ? KoreCore.formatRelativeTime(tx.timestamp) : 'N/A'}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700; color: var(--kore-primary);">
+                                    ${tx.amount ? KoreCore.formatCurrency(tx.amount, tx.currency || 'USD') : 'N/A'}
+                                </div>
+                                <div style="margin-top: 5px;">
+                                    ${KoreUI.renderStatusBadge(tx.status || 'completed')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Transactions loading error:', error);
+                document.getElementById('transactionsContainer').innerHTML = '<div class="alert alert-error">Failed to load transactions</div>';
+            }
+        }
+        
+        async function loadAnalytics() {
+            try {
+                const container = document.getElementById('analyticsContainer');
+                const analytics = await KoreCore.bffFetch('/korepay/analytics');
+                
+                container.innerHTML = `
+                    <div class="grid grid-3">
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Total Volume</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-primary);">
+                                ${KoreCore.formatCurrency(analytics.totalVolume || 0, 'USD')}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Avg Transaction</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-success);">
+                                ${KoreCore.formatCurrency(analytics.avgTransaction || 0, 'USD')}
+                            </div>
+                        </div>
+                        <div class="kore-card">
+                            <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Failed Payments</h4>
+                            <div style="font-size: 32px; font-weight: 800; color: var(--kore-error);">
+                                ${analytics.failedPayments || 0}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Analytics loading error:', error);
+                document.getElementById('analyticsContainer').innerHTML = '<div class="alert alert-error">Failed to load analytics</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/korepay/statistics');
+                
+                document.getElementById('totalPayments').textContent = stats.totalPayments || 0;
+                document.getElementById('paymentVolume').textContent = KoreCore.formatCurrency(stats.paymentVolume || 0, 'USD');
+                document.getElementById('successRate').textContent = `${stats.successRate || 0}%`;
+                document.getElementById('activeGateways').textContent = stats.activeGateways || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+            }
+        }
+        
+        function configureStripe() {
+            KoreUI.Toast.info('Stripe configuration would open here');
+        }
+        
+        function configureWise() {
+            KoreUI.Toast.info('Wise configuration would open here');
+        }
+        
+        async function loadKorepayIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const status = await OmegaPortalSDK.getTreasuryStatus().catch(() => null);
+                    if (status) {
+                        console.log('KorePay treasury integration status:', status.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load korepay treasury integration status:', error);
+            }
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+    <script src="/js/kore-chat-widget.js"></script>
+
+<div id="kn-toast-container" class="kn-toast-c"></div>
+<div class="kn-eco-bar" id="kn-ecosystem-section">
+  <h3>KoreNet Ecosystem Integration</h3>
+  <div class="kn-sentinel-bar">
+    <span class="kn-tier kn-t0">T0: OBSERVE 24h</span>
+    <span class="kn-tier kn-t1">T1: NUDGE 48h</span>
+    <span class="kn-tier kn-t2">T2: OPS 72h</span>
+    <span class="kn-tier kn-t3">T3: COMPLIANCE 120h</span>
+    <span class="kn-tier kn-t4">T4: EXECUTIVE 168h</span>
+    <span class="kn-tier kn-t5">T5: REGULATORY</span>
+  </div>
+  <div class="kn-apo-bar">
+    <div class="kn-apo-stage kn-apo-v">VISIBLE</div>
+    <div class="kn-apo-stage kn-apo-d">DEPENDABLE</div>
+    <div class="kn-apo-stage kn-apo-a">AVAILABLE</div>
+    <div class="kn-apo-stage kn-apo-s">SPENDABLE</div>
+  </div>
+  <div class="kn-quest-bar">
+    <span class="kn-quest-item">General Benjii</span>
+    <span class="kn-quest-item">Admiral Togo</span>
+    <span class="kn-quest-item">Captain Benton</span>
+    <span class="kn-quest-item">King Kong</span>
+    <span class="kn-quest-item">Hachiko</span>
+    <span class="kn-quest-item">MASS</span>
+    <span class="kn-quest-item">QuantumSatelliteMesh</span>
+    <span class="kn-quest-item">KoreMesh</span>
+  </div>
+  <div class="kn-gbcc-mini">
+    <div class="kn-gbcc-bank"><span>FNB</span><span class="risk risk-h">HIGH 6h</span></div>
+    <div class="kn-gbcc-bank"><span>ABSA</span><span class="risk risk-m">MED 24h</span></div>
+    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="risk risk-vh">VHIGH 2h</span></div>
+    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="risk risk-ml">M-LOW 24h</span></div>
+    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="risk risk-l">LOW 36h</span></div>
+    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="risk risk-m">MED 6h</span></div>
+    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="risk risk-h">HIGH 24h</span></div>
+  </div>
+  <div class="kn-lick-mini">
+    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
+    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
+    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
+    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
+  </div>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+
+<script id="korenet-ecosystem-js">
+(function(){
+const KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){
+var c=document.getElementById('kn-toast-container');if(!c)return;
+var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;
+c.appendChild(t);setTimeout(function(){t.remove()},4000);
+}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));
+var live=0,down=0;
+results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;
+var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));
+if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;
+var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});
+var ts=document.getElementById('kn-eco-ts');
+if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';
+}
+function knRender(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');
+knRefresh();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem integration loaded','success');
+})();
+</script>
+
+</body>
+</html>

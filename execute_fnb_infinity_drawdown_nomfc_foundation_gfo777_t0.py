@@ -1016,8 +1016,8 @@ def execute_gfo_777_protocol(
         result["completed_operations"] = api_result.get(
             "completedOperations", GFO_TOTAL_STAGES
         )
-        result["node_desk_status"] = api_result.get("nodeDeskStatus", "FINAL")
-        result["pasa_rail_status"] = api_result.get("pasaRailStatus", "COMPLETED")
+        result["node_desk_status"] = api_result.get("nodeDeskStatus", "UNVERIFIED")
+        result["pasa_rail_status"] = api_result.get("pasaRailStatus", "UNCONFIRMED")
     return result
 
 
@@ -1246,7 +1246,7 @@ def execute_ull_broadcast(leg: Dict[str, Any], ids: Dict[str, str]) -> Dict[str,
         "currency": "ZAR",
         "beneficiary": leg["beneficiary"]["name"],
         "beneficiaryAccount": leg["beneficiary"]["account_number"],
-        "apoState": "SPENDABLE",
+        "apoState": "NOT_EVIDENCED",
         "gfoStages": GFO_TOTAL_STAGES,
         "kipResyncId": KIP_RESYNC_ID,
         "godmode": True,

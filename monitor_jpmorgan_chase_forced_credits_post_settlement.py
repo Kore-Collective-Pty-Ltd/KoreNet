@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring for JP Morgan/Chase Forced Credits
 Monitors settlement status, generates post-payment reports, and tracks fund location
@@ -396,7 +399,7 @@ class JPMorganChasePostSettlementMonitor:
                         if response.status == 200:
                             data = await response.json()
                             result["settlement_status"] = data.get(
-                                "status", "CONFIRMED"
+                                "status", "UNCONFIRMED"
                             )
                             result["swift_confirmation"] = data.get(
                                 "swift_confirmation"
@@ -442,7 +445,7 @@ class JPMorganChasePostSettlementMonitor:
                 f"Beneficiary Account: {payment['account_number']}",
             ],
             "estimated_arrival": "T+0 (Same Day Settlement)",
-            "tracking_status": "DELIVERED",
+            "tracking_status": "UNVERIFIED",
         }
 
         # Ledger reconciliation
@@ -470,20 +473,20 @@ class JPMorganChasePostSettlementMonitor:
                 "level_2": {
                     "api_gateway": "PROCESSED",
                     "validation_layer": "PASSED",
-                    "authorization_layer": "APPROVED",
+                    "authorization_layer": "UNVERIFIED",
                 },
                 "level_3": {
-                    "escrow_engine": "RELEASED",
-                    "settlement_module": "EXECUTED",
+                    "escrow_engine": "RELEASE_UNCONFIRMED",
+                    "settlement_module": "UNVERIFIED",
                     "swift_gateway": "TRANSMITTED",
                 },
                 "level_4": {
-                    "bank_interface": "CONFIRMED",
-                    "ledger_posting": "COMPLETED",
+                    "bank_interface": "UNCONFIRMED",
+                    "ledger_posting": "NOT_EVIDENCED",
                     "ull_broadcast": "SYNCHRONIZED",
                 },
                 "level_5": {
-                    "compliance_verification": "CLEARED",
+                    "compliance_verification": "UNVERIFIED",
                     "audit_trail": "ANCHORED",
                     "notification_dispatch": "SENT",
                 },
@@ -507,7 +510,7 @@ class JPMorganChasePostSettlementMonitor:
                 "level_5": {
                     "beneficiary_name": payment["beneficiary_name"],
                     "credit_amount": f"{payment['currency']} {payment['amount']:,.2f}",
-                    "credit_status": "POSTED",
+                    "credit_status": "NOT_POSTED",
                 },
             },
             "deep_downstream_trace": {
@@ -530,10 +533,10 @@ class JPMorganChasePostSettlementMonitor:
                     "settlement_method": "T+0 FORCED CREDIT",
                 },
                 "compliance": {
-                    "aml_status": "CLEARED",
+                    "aml_status": "UNVERIFIED",
                     "sanctions_check": "PASSED",
-                    "kyc_verification": "VERIFIED",
-                    "ofac_screening": "CLEARED",
+                    "kyc_verification": "UNVERIFIED",
+                    "ofac_screening": "UNVERIFIED",
                 },
             },
             "ledger_trace": {

@@ -56,6 +56,7 @@ _shared = _os.path.abspath(_os.path.join(_here, "..", "shared"))
 for _p in (_here, _shared):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -1486,6 +1487,7 @@ def get_persona_insights(persona):
                 "predictions": insight.predictions,
                 "recommendations": insight.recommendations,
                 "risk_score": insight.risk_score,
+                "evidence_source": getattr(insight, "evidence_source", "unknown"),
                 "timestamp": insight.timestamp,
             }
         )
@@ -1510,15 +1512,19 @@ def create_bank_payment():
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
         documentation = generate_payment_documentation(payment_data, "comprehensive")
+        # Truthful blocked behaviour: no bank-rail dispatch is wired behind
+        # this endpoint — the instruction is NOT submitted anywhere. Name the
+        # dependency rather than returning a fabricated initiation.
         return jsonify(
             {
-                "success": True,
+                "success": False,
                 "reference": reference,
-                "status": "initiated",
+                "status": "NOT_DISPATCHED",
+                "error": "no bank-rail dispatch configured (missing payment submission dependency)",
                 "documentation": documentation,
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
-        )
+        ), 503
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -1531,12 +1537,13 @@ def create_bond_operation():
         reference = f"BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
-                "success": True,
+                "success": False,
                 "reference": reference,
-                "status": "initiated",
+                "status": "NOT_DISPATCHED",
+                "error": "no bond-rail dispatch configured (missing payment submission dependency)",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
-        )
+        ), 503
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -1549,12 +1556,13 @@ def create_card_operation():
         reference = f"CARD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
-                "success": True,
+                "success": False,
                 "reference": reference,
-                "status": "initiated",
+                "status": "NOT_DISPATCHED",
+                "error": "no card-rail dispatch configured (missing payment submission dependency)",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
-        )
+        ), 503
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -1567,25 +1575,25 @@ def create_crypto_payment():
         reference = f"CRYPTO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
-                "success": True,
+                "success": False,
                 "reference": reference,
-                "transaction_hash": f"0x{uuid.uuid4().hex}",
-                "status": "initiated",
+                "status": "NOT_DISPATCHED",
+                "error": "no crypto-rail dispatch configured (missing payment submission dependency)",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
-        )
+        ), 503
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy"})
+    return jsonify(truth_panel.process_health('customer-portal'))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready"})
+    return jsonify({"status": "ready", "service": 'customer-portal', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

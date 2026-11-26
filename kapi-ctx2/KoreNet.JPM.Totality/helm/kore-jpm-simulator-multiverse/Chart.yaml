@@ -1,0 +1,18 @@
+apiVersion: v2
+name: kore-jpm-simulator-multiverse
+description: Payment Simulation and Sandbox Testing Environment
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - jpm
+  - simulator
+  - sandbox
+  - testing
+maintainers:
+  - name: Kore Collective
+    email: sovereign@korenet.cloud
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet

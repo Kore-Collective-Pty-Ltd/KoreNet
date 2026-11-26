@@ -1,0 +1,108 @@
+{
+  "timestamp": "20260424_212654",
+  "results": {
+    "login": {
+      "status": "OK",
+      "detail": "token=eyJhbGciOiAiSFMyNTYi..."
+    },
+    "gbcc_assert_sovereignty": {
+      "status": "OK",
+      "detail": "SOVEREIGNTY_ASSERTED"
+    },
+    "lick_sign_all": {
+      "status": "OK",
+      "detail": null
+    },
+    "pasa_crossing": {
+      "status": "OK",
+      "detail": "crossings_ok=10/10"
+    },
+    "payshap_proxy_register": {
+      "status": "HTTP_200",
+      "detail": "REGISTERED"
+    },
+    "payshap_rtp_create": {
+      "status": "HTTP_200",
+      "detail": "CREATED"
+    },
+    "uetr_validate_all": {
+      "status": "HTTP_0",
+      "detail": {
+        "error": "HTTPConnectionPool(host='127.0.0.1', port=8000): Read timed out. (read timeout=20)"
+      }
+    },
+    "uetr_sync_korenet-core": {
+      "status": "OK",
+      "detail": "uetr=200 rail=200 ledger=200 uv=200"
+    },
+    "uetr_sync_korechain-besu": {
+      "status": "OK",
+      "detail": "uetr=200 rail=200 ledger=200 uv=200"
+    },
+    "uetr_sync_swift-gpi": {
+      "status": "OK",
+      "detail": "uetr=200 rail=200 ledger=200 uv=200"
+    },
+    "uetr_sync_korenet-rails": {
+      "status": "OK",
+      "detail": "uetr=200 rail=200 ledger=200 uv=200"
+    },
+    "uetr_sync_korenet-uv": {
+      "status": "OK",
+      "detail": "uetr=200 rail=200 ledger=200 uv=200"
+    },
+    "sovereign_global_sync": {
+      "status": "HTTP_200",
+      "detail": "{'phase': 'GLOBAL_MERGE_SYNC', 'started_at': '2026-04-24T21:28:32.597953+00:00',"
+    },
+    "uetr_topology_swift": {
+      "status": "HTTP_200",
+      "detail": null
+    },
+    "uetr_topology_rails": {
+      "status": "HTTP_200",
+      "detail": null
+    },
+    "uetr_topology_ledger": {
+      "status": "HTTP_200",
+      "detail": null
+    },
+    "vault_master_sync": {
+      "status": "HTTP_200",
+      "detail": "SYNCED"
+    },
+    "sovereign_vaults_list": {
+      "status": "OK",
+      "detail": "count=0"
+    },
+    "reconciliation_r79": {
+      "status": "HTTP_200",
+      "detail": "ACTIVE"
+    },
+    "isin_smart_contracts": {
+      "status": "OK",
+      "detail": "updated=208 instruments with CentralBankEscrow"
+    },
+    "pasa_sarb_report": {
+      "status": "HTTP_200",
+      "detail": "SUBMITTED"
+    },
+    "pasa_regulatory_reports": {
+      "status": "HTTP_200",
+      "detail": "{'generated': 3, 'reports': [{'report_id': 'RPT-63f9a7f913', 'category': 'PASA_S"
+    },
+    "sentinel_full_scan": {
+      "status": "OK",
+      "detail": "threats=0 status=SCAN_COMPLETE"
+    },
+    "autonomous_orchestrator": {
+      "status": "OK",
+      "detail": "processed=10 success=10 failed=0"
+    }
+  },
+  "summary": {
+    "total": 24,
+    "ok": 13,
+    "fail": 0
+  }
+}

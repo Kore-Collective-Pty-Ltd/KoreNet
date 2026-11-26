@@ -56,6 +56,7 @@ namespace KoreNet.JPM.Gateway.Services
             _logger.LogInformation("Initiating JPM payment {PaymentId}: {Amount} {Currency} via {Rail}",
                 paymentId, request.Amount, request.Currency, request.PaymentRail);
 
+            string? truthExecutionId = null;
             try
             {
                 var uvlickValidation = await _uvlickService.ValidatePaymentAuthorizationAsync(
@@ -84,6 +85,27 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
+                // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+                // dedupe before any JPM rail submission. Fail closed on denial —
+                // covers BatchProcessPaymentsAsync which delegates here.
+                var truthCanonical = JpmTruthGuards.Canonicalize(request);
+                var truthHash = JpmTruthGuards.InstructionHash(truthCanonical);
+                var truthKey = request.PaymentId ?? $"JPM-{truthHash[..16]}";
+                var truthGate = await JpmTruthGuards.GateAsync(
+                    truthKey, "Jpm.Payment.Initiation", "SUBMIT_TO_JPM",
+                    truthCanonical, "JPM-GATEWAY", ct);
+                if (!truthGate.Granted)
+                {
+                    return new JPMPaymentResult
+                    {
+                        Success = false,
+                        PaymentId = paymentId,
+                        ErrorCode = "TRUTH_GATE_DENIED",
+                        ErrorMessage = $"Settlement-truth gate denied submission: {truthGate.Detail}"
+                    };
+                }
+                truthExecutionId = truthGate.ExecutionId;
+
                 var result = request.PaymentRail switch
                 {
                     PaymentRail.SWIFT => await ProcessSwiftPaymentInternalAsync(paymentId, request, ct),
@@ -93,6 +115,20 @@ namespace KoreNet.JPM.Gateway.Services
                     PaymentRail.Internal => await ProcessInternalTransferAsync(paymentId, request, ct),
                     _ => throw new ArgumentException($"Unsupported payment rail: {request.PaymentRail}")
                 };
+
+                if (result.Success)
+                {
+                    // TRUTH-ADOPT: JPM rail acceptance is a TransportAck fact only —
+                    // never beneficiary credit. Complete the deduped execution.
+                    await JpmTruthGuards.RecordTransportAckAsync(
+                        truthKey, request.Amount, request.Currency, truthHash, "JPM-GATEWAY", ct);
+                    await JpmTruthGuards.CompleteAsync(truthExecutionId, truthHash, ct);
+                }
+                else
+                {
+                    // Definitive rail rejection — release the dedupe slot.
+                    await JpmTruthGuards.MarkFailedAsync(truthExecutionId, ct);
+                }
 
                 await _omniViewService.BroadcastPaymentEventAsync(new PaymentEvent
                 {
@@ -112,6 +148,12 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate JPM payment {PaymentId}", paymentId);
+                // TRUTH-ADOPT: ambiguous rail outcome — mark indeterminate so
+                // re-submission stays blocked until resolved with evidence.
+                if (truthExecutionId is not null)
+                {
+                    await JpmTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(truthExecutionId, ct);
+                }
                 throw;
             }
         }
@@ -122,8 +164,33 @@ namespace KoreNet.JPM.Gateway.Services
             _logger.LogInformation("Processing SWIFT payment {PaymentId}: {Amount} {Currency} to {BeneficiaryBIC}",
                 paymentId, request.Amount, request.Currency, request.BeneficiaryBIC);
 
+            string? railExecutionId = null;
             try
             {
+                // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+                // dedupe before the SWIFT submission. Fail closed on denial.
+                var railCanonical = string.Join("|",
+                    request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    request.Currency, request.BeneficiaryBIC, request.BeneficiaryAccount,
+                    request.BeneficiaryName, request.OrderingCustomer ?? string.Empty,
+                    request.RemittanceInfo ?? string.Empty, request.ChargeBearer ?? string.Empty,
+                    request.Priority ?? string.Empty, request.IntermediaryBIC ?? string.Empty);
+                var railHash = JpmTruthGuards.InstructionHash(railCanonical);
+                var railKey = $"JPM-SWIFT-{railHash[..16]}";
+                var railGate = await JpmTruthGuards.GateAsync(
+                    railKey, "Jpm.Rail.SWIFT", "SUBMIT_TO_JPM", railCanonical, "JPM-GATEWAY", ct);
+                if (!railGate.Granted)
+                {
+                    return new JPMPaymentResult
+                    {
+                        Success = false,
+                        PaymentId = paymentId,
+                        ErrorCode = "TRUTH_GATE_DENIED",
+                        ErrorMessage = $"Settlement-truth gate denied submission: {railGate.Detail}"
+                    };
+                }
+                railExecutionId = railGate.ExecutionId;
+
                 var uetr = GenerateUETR();
                 var mt103 = GenerateMT103Message(request, uetr);
 
@@ -154,6 +221,10 @@ namespace KoreNet.JPM.Gateway.Services
 
                 if (response.IsSuccessStatusCode)
                 {
+                    // TRUTH-ADOPT: JPM acceptance is a TransportAck fact only.
+                    await JpmTruthGuards.RecordTransportAckAsync(
+                        railKey, request.Amount, request.Currency, railHash, "JPM-GATEWAY", ct);
+                    await JpmTruthGuards.CompleteAsync(railExecutionId, railHash, ct);
                     var jpmResponse = JsonSerializer.Deserialize<JPMSwiftResponse>(responseContent);
                     
                     return new JPMPaymentResult
@@ -170,6 +241,7 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
+                await JpmTruthGuards.MarkFailedAsync(railExecutionId, ct);
                 return new JPMPaymentResult
                 {
                     Success = false,
@@ -182,6 +254,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SWIFT payment processing failed for {PaymentId}", paymentId);
+                await JpmTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(railExecutionId, ct);
                 throw;
             }
         }
@@ -192,8 +265,34 @@ namespace KoreNet.JPM.Gateway.Services
             _logger.LogInformation("Processing Fedwire payment {PaymentId}: {Amount} USD to {BeneficiaryABA}",
                 paymentId, request.Amount, request.BeneficiaryABA);
 
+            string? railExecutionId = null;
             try
             {
+                // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+                // dedupe before the Fedwire submission. Fail closed on denial.
+                var railCanonical = string.Join("|",
+                    request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    "USD", request.BeneficiaryABA, request.BeneficiaryAccount,
+                    request.BeneficiaryName, request.OriginatorABA ?? string.Empty,
+                    request.OriginatorAccount ?? string.Empty, request.OriginatorName ?? string.Empty,
+                    request.BusinessFunctionCode ?? string.Empty, request.TypeSubtype ?? string.Empty,
+                    request.ODMFI ?? string.Empty);
+                var railHash = JpmTruthGuards.InstructionHash(railCanonical);
+                var railKey = $"JPM-FEDWIRE-{railHash[..16]}";
+                var railGate = await JpmTruthGuards.GateAsync(
+                    railKey, "Jpm.Rail.Fedwire", "SUBMIT_TO_JPM", railCanonical, "JPM-GATEWAY", ct);
+                if (!railGate.Granted)
+                {
+                    return new JPMPaymentResult
+                    {
+                        Success = false,
+                        PaymentId = paymentId,
+                        ErrorCode = "TRUTH_GATE_DENIED",
+                        ErrorMessage = $"Settlement-truth gate denied submission: {railGate.Detail}"
+                    };
+                }
+                railExecutionId = railGate.ExecutionId;
+
                 var imad = GenerateIMAD();
                 
                 var client = _httpClientFactory.CreateClient("JPMChase");
@@ -222,6 +321,10 @@ namespace KoreNet.JPM.Gateway.Services
 
                 if (response.IsSuccessStatusCode)
                 {
+                    // TRUTH-ADOPT: JPM acceptance is a TransportAck fact only.
+                    await JpmTruthGuards.RecordTransportAckAsync(
+                        railKey, request.Amount, "USD", railHash, "JPM-GATEWAY", ct);
+                    await JpmTruthGuards.CompleteAsync(railExecutionId, railHash, ct);
                     var jpmResponse = JsonSerializer.Deserialize<JPMFedwireResponse>(responseContent);
                     
                     return new JPMPaymentResult
@@ -237,6 +340,7 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
+                await JpmTruthGuards.MarkFailedAsync(railExecutionId, ct);
                 return new JPMPaymentResult
                 {
                     Success = false,
@@ -249,6 +353,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Fedwire payment processing failed for {PaymentId}", paymentId);
+                await JpmTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(railExecutionId, ct);
                 throw;
             }
         }
@@ -259,8 +364,35 @@ namespace KoreNet.JPM.Gateway.Services
             _logger.LogInformation("Processing ACH payment {PaymentId}: {Amount} USD to {ReceivingDFI}",
                 paymentId, request.Amount, request.ReceivingDFI);
 
+            string? railExecutionId = null;
             try
             {
+                // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+                // dedupe before the ACH submission. Fail closed on denial.
+                var railCanonical = string.Join("|",
+                    request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    "USD", request.TransactionCode ?? string.Empty, request.ReceivingDFI,
+                    request.ReceivingAccount, request.ReceiverName,
+                    request.OriginatingDFI ?? string.Empty, request.OriginatingAccount ?? string.Empty,
+                    request.CompanyName ?? string.Empty, request.CompanyId ?? string.Empty,
+                    request.StandardEntryClass ?? string.Empty,
+                    request.EffectiveDate?.ToString("O") ?? string.Empty);
+                var railHash = JpmTruthGuards.InstructionHash(railCanonical);
+                var railKey = $"JPM-ACH-{railHash[..16]}";
+                var railGate = await JpmTruthGuards.GateAsync(
+                    railKey, "Jpm.Rail.ACH", "SUBMIT_TO_JPM", railCanonical, "JPM-GATEWAY", ct);
+                if (!railGate.Granted)
+                {
+                    return new JPMPaymentResult
+                    {
+                        Success = false,
+                        PaymentId = paymentId,
+                        ErrorCode = "TRUTH_GATE_DENIED",
+                        ErrorMessage = $"Settlement-truth gate denied submission: {railGate.Detail}"
+                    };
+                }
+                railExecutionId = railGate.ExecutionId;
+
                 var traceNumber = GenerateACHTraceNumber();
                 
                 var client = _httpClientFactory.CreateClient("JPMChase");
@@ -290,6 +422,10 @@ namespace KoreNet.JPM.Gateway.Services
 
                 if (response.IsSuccessStatusCode)
                 {
+                    // TRUTH-ADOPT: JPM acceptance is a TransportAck fact only.
+                    await JpmTruthGuards.RecordTransportAckAsync(
+                        railKey, request.Amount, "USD", railHash, "JPM-GATEWAY", ct);
+                    await JpmTruthGuards.CompleteAsync(railExecutionId, railHash, ct);
                     var jpmResponse = JsonSerializer.Deserialize<JPMACHResponse>(responseContent);
                     
                     return new JPMPaymentResult
@@ -305,6 +441,7 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
+                await JpmTruthGuards.MarkFailedAsync(railExecutionId, ct);
                 return new JPMPaymentResult
                 {
                     Success = false,
@@ -317,6 +454,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ACH payment processing failed for {PaymentId}", paymentId);
+                await JpmTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(railExecutionId, ct);
                 throw;
             }
         }
@@ -327,8 +465,33 @@ namespace KoreNet.JPM.Gateway.Services
             _logger.LogInformation("Processing RTP payment {PaymentId}: {Amount} USD to {CreditorAgent}",
                 paymentId, request.Amount, request.CreditorAgent);
 
+            string? railExecutionId = null;
             try
             {
+                // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+                // dedupe before the RTP submission. Fail closed on denial.
+                var railCanonical = string.Join("|",
+                    request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    "USD", request.CreditorAgent, request.CreditorAccount, request.CreditorName,
+                    request.DebtorAgent ?? string.Empty, request.DebtorAccount ?? string.Empty,
+                    request.DebtorName ?? string.Empty, request.RemittanceInfo ?? string.Empty,
+                    request.CategoryPurpose ?? string.Empty);
+                var railHash = JpmTruthGuards.InstructionHash(railCanonical);
+                var railKey = $"JPM-RTP-{railHash[..16]}";
+                var railGate = await JpmTruthGuards.GateAsync(
+                    railKey, "Jpm.Rail.RTP", "SUBMIT_TO_JPM", railCanonical, "JPM-GATEWAY", ct);
+                if (!railGate.Granted)
+                {
+                    return new JPMPaymentResult
+                    {
+                        Success = false,
+                        PaymentId = paymentId,
+                        ErrorCode = "TRUTH_GATE_DENIED",
+                        ErrorMessage = $"Settlement-truth gate denied submission: {railGate.Detail}"
+                    };
+                }
+                railExecutionId = railGate.ExecutionId;
+
                 var endToEndId = GenerateEndToEndId();
                 
                 var client = _httpClientFactory.CreateClient("JPMChase");
@@ -356,6 +519,10 @@ namespace KoreNet.JPM.Gateway.Services
 
                 if (response.IsSuccessStatusCode)
                 {
+                    // TRUTH-ADOPT: JPM acceptance is a TransportAck fact only.
+                    await JpmTruthGuards.RecordTransportAckAsync(
+                        railKey, request.Amount, "USD", railHash, "JPM-GATEWAY", ct);
+                    await JpmTruthGuards.CompleteAsync(railExecutionId, railHash, ct);
                     var jpmResponse = JsonSerializer.Deserialize<JPMRTPResponse>(responseContent);
                     
                     return new JPMPaymentResult
@@ -371,6 +538,7 @@ namespace KoreNet.JPM.Gateway.Services
                     };
                 }
 
+                await JpmTruthGuards.MarkFailedAsync(railExecutionId, ct);
                 return new JPMPaymentResult
                 {
                     Success = false,
@@ -383,6 +551,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RTP payment processing failed for {PaymentId}", paymentId);
+                await JpmTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(railExecutionId, ct);
                 throw;
             }
         }
@@ -560,13 +729,17 @@ namespace KoreNet.JPM.Gateway.Services
             _logger.LogInformation("Processing internal transfer {PaymentId}", paymentId);
             
             // PRODUCTION: Real payment gateway operation via service
-            
+            //
+            // TRUTH-ADOPT: an internal-book transfer has no rail acknowledgement and
+            // no beneficiary-credit evidence on this path — it may not report
+            // "Completed". Report the truthful partial outcome "Processing";
+            // completion requires authenticated end-to-end evidence.
             return new JPMPaymentResult
             {
                 Success = true,
                 PaymentId = paymentId,
                 TransactionReference = $"JPM-INT-{paymentId}",
-                Status = PaymentStatus.Completed,
+                Status = PaymentStatus.Processing,
                 Rail = PaymentRail.Internal,
                 ProcessedAt = DateTime.UtcNow,
                 EstimatedSettlement = DateTime.UtcNow

@@ -284,7 +284,7 @@ def generate_account_unity_view(leg, leg_result):
         "paymentRail": leg["rail"],
         "settlementType": "T+0",
         "apoPipeline": {
-            "currentState": "SPENDABLE",
+            "currentState": "NOT_EVIDENCED",
             "pipeline": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
             "visibleAt": now.isoformat(),
             "dependableAt": now.isoformat(),
@@ -292,7 +292,7 @@ def generate_account_unity_view(leg, leg_result):
             "spendableAt": now.isoformat(),
         },
         "escrowStatus": "RELEASED",
-        "settlementStatus": "CONFIRMED",
+        "settlementStatus": "UNCONFIRMED",
         "signatories": [
             {"name": "BW Maiden", "role": "Governor", "signedAt": now.isoformat()},
             {

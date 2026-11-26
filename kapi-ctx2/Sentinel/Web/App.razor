@@ -1,0 +1,38 @@
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
+@using SentinelWebApp.Components
+
+@{
+#if RESTRICTED_BUILD
+    if (!isAuthenticated)
+    {
+        <LoginComponent OnLogin="HandleLogin" />
+        return;
+    }
+#endif
+}
+
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <p role="alert">Sorry, there's nothing at this address.</p>
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+#if RESTRICTED_BUILD
+    private bool isAuthenticated = false;
+
+    private void HandleLogin()
+    {
+        isAuthenticated = true;
+        StateHasChanged();
+    }
+#endif
+}

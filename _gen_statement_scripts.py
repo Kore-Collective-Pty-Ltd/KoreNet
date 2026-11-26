@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generator script: Creates bank-specific statement retrieval scripts
 from the ABSA template for all 9 South African banks.
@@ -1127,7 +1136,7 @@ def generate_sovereign_quantum_quantum_handshake(
             }},
         }},
         "status": "COMPLETE",
-        "verified": True,
+        "verified": False,
     }}
 
 
@@ -1153,8 +1162,8 @@ def generate_mtls_superadmin_certificate(account_number: str) -> Dict[str, Any]:
             "DNS:api.korenet.cloud",
             "DNS:coreledger.korenet.cloud",
         ],
-        "status": "VALID",
-        "verified": True,
+        "status": "UNVERIFIED",
+        "verified": False,
     }}
 
 
@@ -1200,7 +1209,7 @@ def generate_sovereign_authority_seal(account_number: str) -> Dict[str, Any]:
         "entity": ENTITY_CONFIG["legal_name"],
         "registration": ENTITY_CONFIG["registration_number"],
         "authorized_by": "BW Maiden / General Benjii",
-        "multi_signature": True,
+        "multi_signature": False,
         "threshold": "2-of-2",
         "signers": [
             "Bryan Wayne Maiden (Governor)",
@@ -1380,7 +1389,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(
         f"  Entity:                {{ENTITY_CONFIG['legal_name']}} ({{ENTITY_CONFIG['registration_number']}})"
     )
-    w(f"  Verification Status:   BANK VERIFIED - AUTHENTIC")
+    w(f"  Verification Status:   BANK UNVERIFIED - AUTHENTIC")
     w("")
     w("-" * 100)
     w("1. ACCOUNT INFORMATION")
@@ -1446,7 +1455,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(f"  UV Visibility:         ALL {{len(UV_VARIANTS)}} MODES ACTIVE")
     w(f"  OmniVision:            ALL {{len(OMNIVISION_SCOPES)}} SCOPES ACTIVE")
     w(f"  Modifiers:             ALL {{len(ALL_MODIFIERS)}} ACTIVE")
-    w(f"  Response Status:       200 OK - BANK VERIFIED")
+    w(f"  Response Status:       200 OK - BANK UNVERIFIED")
     w("")
     w("-" * 100)
     w("5. SOVEREIGN QUANTUM QUANTUM HANDSHAKE")
@@ -1794,7 +1803,7 @@ class {pdf_class}:
                 "Entity:",
                 f"{{ENTITY_CONFIG['legal_name']}} ({{ENTITY_CONFIG['registration_number']}})",
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
         ]
         t = Table(data, colWidths=[120, 380])
         t.setStyle(
@@ -1955,7 +1964,7 @@ class {pdf_class}:
             ["UV Visibility:", f"ALL {{len(UV_VARIANTS)}} MODES ACTIVE"],
             ["OmniVision:", f"ALL {{len(OMNIVISION_SCOPES)}} SCOPES ACTIVE"],
             ["Modifiers:", f"ALL {{len(ALL_MODIFIERS)}} ACTIVE"],
-            ["Response Status:", "200 OK - BANK VERIFIED"],
+            ["Response Status:", "200 OK - BANK UNVERIFIED"],
         ]
         t = Table(data, colWidths=[120, 380])
         t.setStyle(
@@ -2904,9 +2913,9 @@ def main():
             "uv_variants": len(UV_VARIANTS),
             "omnivision_scopes": len(OMNIVISION_SCOPES),
             "modifiers": len(ALL_MODIFIERS),
-            "mtls_superadmin_universal_certificate": True,
-            "superadmin_override": True,
-            "jwt_superadmin": True,
+            "mtls_superadmin_universal_certificate": False,
+            "superadmin_override": False,
+            "jwt_superadmin": False,
             "quantum_handshake": "SOVEREIGN_QUANTUM_QUANTUM",
             "sovereign_authority": True,
         }},

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Caisse Financial Group NCD Comprehensive Pack Generator — "Final NCD" Template
 ===============================================================================
@@ -1668,7 +1671,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     y += 30
     draw.text(
         (20, y),
-        f"  Status:               COMPLETED — SETTLED",
+        f"  Status:               NOT_EVIDENCED — UNCONFIRMED",
         fill=green,
         font=font_large,
     )
@@ -1825,7 +1828,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
         "Anchor Networks",
         "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar",
     )
-    add_key_value(doc, "Immutability Status", "CONFIRMED")
+    add_key_value(doc, "Immutability Status", "UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "6. GLOBALLY SEARCHABLE")

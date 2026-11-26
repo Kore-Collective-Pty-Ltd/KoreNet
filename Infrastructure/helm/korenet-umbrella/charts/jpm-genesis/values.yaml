@@ -351,7 +351,7 @@ configMap:
     FABRIC_DATA_URL: http://fabric-data.korenet.svc:50051
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     AZURE_SERVICEBUS_FQDN: korenet-servicebus.servicebus.windows.net
-    POSTGRES_HOST: korenetprog.postgres.database.azure.com
+    # Postgres retired — Azure SQL via korenet-secrets/database-connection-string
     OMNIVIEW_URL: http://omniview.korenet.svc:8080
     UVLICK_URL: http://lick.korenet.svc:8080
     KRPT_URL: http://krpt.korenet.svc:8080

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Genesis 50B USD Treasury Bill - Depository & Custodial Certificate Generator
 KoreNet Sovereign Treasury v7.7.7 Omega Ultra
@@ -307,8 +310,8 @@ def generate_all_uv_events() -> list:
                 "isin": ISIN,
                 "cusip": CUSIP,
                 "batch_id": BATCH_ID,
-                "visibility_state": "SPENDABLE",
-                "apo_state": "SPENDABLE",
+                "visibility_state": "NOT_EVIDENCED",
+                "apo_state": "NOT_EVIDENCED",
                 "emitted_at": ISO_TIMESTAMP,
                 "broadcast_targets": ULL_BROADCAST_TARGETS,
                 "status": "EMITTED",
@@ -794,21 +797,21 @@ def add_visibility_pipeline(story, styles):
     story.append(Paragraph("VISIBILITY PIPELINE (APO STATE)", styles["SectionHeader"]))
     pipeline = [
         ["State", "Status"],
-        ["VISIBLE", "CONFIRMED"],
-        ["DEPENDABLE", "CONFIRMED"],
-        ["AVAILABLE", "CONFIRMED"],
-        ["SPENDABLE", "CONFIRMED"],
+        ["VISIBLE", "UNCONFIRMED"],
+        ["DEPENDABLE", "UNCONFIRMED"],
+        ["AVAILABLE", "UNCONFIRMED"],
+        ["NOT_EVIDENCED", "UNCONFIRMED"],
     ]
     story.append(make_table(pipeline, col_widths=[3 * inch, 3.2 * inch]))
     story.append(Spacer(1, 0.06 * inch))
 
     flags = [
         ["Flag", "Value"],
-        ["CREDITED", "YES"],
-        ["RELEASED", "YES"],
-        ["SPENDABLE", "YES"],
-        ["SETTLEMENT CONFIRMED", "YES"],
-        ["APO Progression", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
+        ["NOT CREDITED", "UNVERIFIED"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED"],
+        ["NOT_EVIDENCED", "UNVERIFIED"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED"],
+        ["APO Progression", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED"],
         ["Pipeline Complete", "TRUE"],
     ]
     story.append(make_table(flags, col_widths=[2.5 * inch, 3.7 * inch]))
@@ -1100,7 +1103,7 @@ def generate_custodial_certificate_pdf(lick_sigs, uv_events):
             f"is held in custody by the registered depositories and custodians on behalf of "
             f"<b>{HOLDER['name']}</b> (Reg. No. {HOLDER['registration_number']}, "
             f"{HOLDER['jurisdiction']}). The instrument has been duly issued, registered, settled, "
-            f"and is currently in <b>SPENDABLE</b> state across all depository systems.",
+            f"and is currently in <b>NOT_EVIDENCED</b> state across all depository systems.",
             styles["Body"],
         )
     )
@@ -1139,8 +1142,8 @@ def generate_custodial_certificate_pdf(lick_sigs, uv_events):
             "YES",
             "YES",
         ],
-        ["DTCC", "Central Counterparty", "IN CUSTODY", "YES", "YES"],
-        ["STRATE (Pty) Ltd", "South African CSD", "IN CUSTODY", "YES", "YES"],
+        ["DTCC", "Central Counterparty", "IN CUSTODY", "UNVERIFIED", "UNVERIFIED"],
+        ["STRATE (Pty) Ltd", "South African CSD", "IN CUSTODY", "UNVERIFIED", "UNVERIFIED"],
     ]
     story.append(
         make_table(
@@ -1332,7 +1335,7 @@ def generate_certificate_json(lick_sigs, uv_events):
             "euroclear_status": "ACTIVE",
             "binance_status": "ACTIVE",
             "dtcc_status": "ACTIVE",
-            "settlement_status": "SETTLED",
+            "settlement_status": "UNCONFIRMED",
             "custody_status": "IN_CUSTODY",
         },
         "release_codes": {
@@ -1387,12 +1390,12 @@ def generate_certificate_json(lick_sigs, uv_events):
             "cusip_embedded_in_isin": True,
         },
         "created_at": ISO_TIMESTAMP,
-        "visibility_state": "SPENDABLE",
+        "visibility_state": "NOT_EVIDENCED",
         "node_desk_status": "FINAL",
         "truthful_pipeline": True,
         "ledger_merge": "CONSENSUS",
         "sweep_status": "SWEPT",
-        "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "visibility_pipeline_complete": True,
     }
     return cert
@@ -1564,10 +1567,10 @@ def generate_blackscreen():
     )
     lines.append(f"+{'─'*20}+{'─'*14}+{'─'*10}+{'─'*12}+{'─'*13}+")
     deps = [
-        ("Clearstream", "REGISTERED", "YES", "YES", "YES"),
-        ("Euroclear", "REGISTERED", "YES", "YES", "YES"),
-        ("Binance Custody", "REGISTERED", "YES", "YES", "YES"),
-        ("DTCC", "REGISTERED", "YES", "YES", "YES"),
+        ("Clearstream", "REGISTERED", "UNVERIFIED", "UNVERIFIED", "UNVERIFIED"),
+        ("Euroclear", "REGISTERED", "UNVERIFIED", "UNVERIFIED", "UNVERIFIED"),
+        ("Binance Custody", "REGISTERED", "UNVERIFIED", "UNVERIFIED", "UNVERIFIED"),
+        ("DTCC", "REGISTERED", "UNVERIFIED", "UNVERIFIED", "UNVERIFIED"),
     ]
     for d in deps:
         lines.append(
@@ -1600,20 +1603,20 @@ def generate_blackscreen():
 
     head("VISIBILITY PIPELINE")
     lines.append("")
-    lines.append(f"APO STATE:  VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
-    lines.append(f"CURRENT:    [SPENDABLE]")
+    lines.append(f"APO STATE:  VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED")
+    lines.append(f"CURRENT:    [NOT_EVIDENCED]")
     lines.append("")
     lines.append(f"+{'─'*16}+{'─'*16}+")
     lines.append(f"| {'STATE':<14} | {'STATUS':<14} |")
     lines.append(f"+{'─'*16}+{'─'*16}+")
     for state in ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]:
-        lines.append(f"| {state:<14} | {'CONFIRMED':<14} |")
+        lines.append(f"| {state:<14} | {'UNCONFIRMED':<14} |")
     lines.append(f"+{'─'*16}+{'─'*16}+")
     lines.append("")
-    lines.append(f"CREDITED:           YES")
-    lines.append(f"RELEASED:           YES")
-    lines.append(f"SPENDABLE:          YES")
-    lines.append(f"SETTLEMENT CONFIRMED: YES")
+    lines.append(f"NOT CREDITED:           UNVERIFIED")
+    lines.append(f"RELEASE_UNCONFIRMED:           UNVERIFIED")
+    lines.append(f"NOT_EVIDENCED:          UNVERIFIED")
+    lines.append(f"SETTLEMENT UNCONFIRMED: UNVERIFIED")
     lines.append("")
 
     head("BLOCKCHAIN & SECURITY")
@@ -1637,7 +1640,7 @@ def generate_blackscreen():
     lines.append(f"NODE DESK:         FINAL")
     lines.append(f"LEDGER MERGE:      CONSENSUS")
     lines.append(f"SWEEP STATUS:      SWEPT")
-    lines.append(f"GFO STATUS:        COMPLETED")
+    lines.append(f"GFO STATUS:        NOT_EVIDENCED")
     lines.append(f"LAST MILE:         CLOSED")
     lines.append(f"TRUTHFUL PIPELINE: TRUE")
     sep()

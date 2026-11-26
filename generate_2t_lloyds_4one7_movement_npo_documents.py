@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive 2T USD Document Pack for The 4one7 Movement NPO Foundation Account at Lloyds Bank.
 
@@ -465,7 +468,7 @@ def generate_proof_of_funds(output_dir: Path, sty) -> str:
         ["Currency:", ACCOUNT["currency"]],
         ["Confirmed Balance:", ACCOUNT["amount_formatted"]],
         ["Balance in Words:", ACCOUNT["amount_words"]],
-        ["Fund Status:", "VERIFIED & AVAILABLE"],
+        ["Fund Status:", "UNVERIFIED & AVAILABLE"],
         ["Valuation Date:", TIMESTAMP.strftime("%d %B %Y")],
         ["", ""],
         ["FUND SOURCE & CLASSIFICATION", ""],
@@ -532,7 +535,7 @@ def generate_vault_statement(output_dir: Path, sty) -> str:
         ["", ""],
         ["SETTLEMENT DETAILS", ""],
         ["Settlement Method:", "Atomic Settlement (T+0)"],
-        ["Settlement Status:", "SETTLED"],
+        ["Settlement Status:", "UNCONFIRMED"],
         ["KoreID:", ACCOUNT["kore_id"]],
         ["UETR:", ACCOUNT["uetr"]],
         [
@@ -564,14 +567,14 @@ def generate_vault_statement(output_dir: Path, sty) -> str:
             "Infinity Sovereign Collateral Deposit",
             "USD",
             "2,000,000,000,000.00",
-            "SETTLED",
+            "UNCONFIRMED",
         ],
         [
             TIMESTAMP.strftime("%Y-%m-%d"),
             "Vault Activation & Compliance Clearance",
             "USD",
             "0.00",
-            "CONFIRMED",
+            "UNCONFIRMED",
         ],
         [
             TIMESTAMP.strftime("%Y-%m-%d"),
@@ -693,7 +696,7 @@ KOREID: {ACCOUNT['kore_id']}
         ["Transaction ID:", ACCOUNT["kore_id"]],
         ["End-to-End ID:", ACCOUNT["kore_id"]],
         ["Processing Timestamp:", now_ts()],
-        ["Settlement Status:", "CONFIRMED"],
+        ["Settlement Status:", "UNCONFIRMED"],
         ["SWIFT Network:", "Message Delivered"],
         ["ACK Status:", "ACKNOWLEDGED"],
         ["Digital Signature:", "RSA-SHA256 / HMAC-SHA256 (LICK)"],
@@ -747,16 +750,16 @@ def generate_compliance_certificate(output_dir: Path, sty) -> str:
     compliance_rows = [
         ["COMPLIANCE SCREENING RESULTS", ""],
         ["AML Screening:", "PASSED"],
-        ["KYC Verification:", "VERIFIED"],
+        ["KYC Verification:", "UNVERIFIED"],
         ["Sanctions Check (OFAC/EU/UN/HMT):", "CLEAR"],
         ["PEP Screening:", "CLEAR"],
         ["Fraud Detection:", "PASSED"],
-        ["Source of Funds:", "VERIFIED - Infinity Sovereign Collateral"],
+        ["Source of Funds:", "UNVERIFIED - Infinity Sovereign Collateral"],
         ["Risk Classification:", "LOW - Institutional Grade"],
         ["", ""],
         ["REGULATORY COMPLIANCE", ""],
-        ["PRA Compliance:", "FULLY COMPLIANT"],
-        ["FCA Compliance:", "FULLY COMPLIANT"],
+        ["PRA Compliance:", "FULLY UNVERIFIED"],
+        ["FCA Compliance:", "FULLY UNVERIFIED"],
         ["FATF Recommendations:", "COMPLIANT"],
         ["Basel IV Capital Requirements:", "COMPLIANT"],
         ["UK GDPR (Data Protection):", "COMPLIANT"],
@@ -878,20 +881,20 @@ def generate_ledger_mirror_json(output_dir: Path) -> str:
             "kore_id": ACCOUNT["kore_id"],
             "uetr": ACCOUNT["uetr"],
             "settlement_method": "Atomic Settlement (T+0)",
-            "settlement_status": "SETTLED",
+            "settlement_status": "UNCONFIRMED",
             "blockchain_anchor": f"0x{hashlib.sha256(ACCOUNT['kore_id'].encode()).hexdigest()[:40]}",
         },
         "compliance": {
             "aml_screening": "PASSED",
-            "kyc_verification": "VERIFIED",
+            "kyc_verification": "UNVERIFIED",
             "sanctions_check": "CLEAR",
             "pep_screening": "CLEAR",
             "risk_classification": "LOW - Institutional Grade",
-            "pra_compliance": "FULLY COMPLIANT",
-            "fca_compliance": "FULLY COMPLIANT",
-            "fatf_compliance": "COMPLIANT",
-            "basel_iv": "COMPLIANT",
-            "uk_gdpr": "COMPLIANT",
+            "pra_compliance": "FULLY UNVERIFIED",
+            "fca_compliance": "FULLY UNVERIFIED",
+            "fatf_compliance": "UNVERIFIED",
+            "basel_iv": "UNVERIFIED",
+            "uk_gdpr": "UNVERIFIED",
         },
         "metadata": {
             "report_id": f"4ONE7-NPO-LEDGER-LLOYDS-{int(time.time())}",

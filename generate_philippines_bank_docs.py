@@ -153,7 +153,7 @@ def build_pack(code, name, bic, acct_type, slug):
             "liquidity_pool_capacity": "0.00",
             "vault_id": f"{bic}_{ccy}_CORRIDOR",
             "status": "ACTIVE",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }))
     accounts.append(bed._norm_account({
         "account_id": f"SOV-{bic}-PHP-SETTLEMENT",

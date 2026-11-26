@@ -1,0 +1,194 @@
+runbookId: RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001
+title: Scoped Azure PostgreSQL Ledger Freeze Schema Migration
+version: "1.0.0"
+status: GOVERNED_ENABLEMENT_CANDIDATE
+risk: CRITICAL
+registration:
+  registered: true
+  localCatalogRegistered: true
+  liveRegistrationVerified: false
+  executable: true
+  disabledForExecution: false
+  enablementOwnerApproved: true
+  enablementDeployed: false
+  directExecutionSupported: false
+  implementationStatus: LOCAL_GOVERNED_HANDLER_ENABLED
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: Enablement requires publication and governed rollout; actual migration still requires verified issuer binding, signed prerequisite reports, role/lifecycle review and a fresh parameter-bound approval. Handler availability is not migration readiness.
+implementation:
+  candidateRuntimePublished: true
+  localDispatcherWired: true
+  runtimeAdapter: Tools/runbook-executor/src/ledgerFreezeMigrationRunbook.ts
+  runtimeAdapterTests: Tools/runbook-executor/src/ledgerFreezeMigrationRunbook.test.ts
+  evidenceReferencesEnvironmentVariable: LEDGER_FREEZE_MIGRATION_EVIDENCE_REFERENCES
+  approvalHandoff: Outer signature validation only; sole durable nonce consumption inside locked migration after evidence and PNR rechecks.
+  source: Tools/runbook-executor/src/ledgerFreezeSchemaMigration.ts
+  tests: Tools/runbook-executor/src/ledgerFreezeSchemaMigration.test.ts
+  evidenceAdapter: Tools/runbook-executor/src/ledgerFreezeMigrationEvidence.ts
+  evidenceAdapterTests: Tools/runbook-executor/src/ledgerFreezeMigrationEvidence.test.ts
+  evidenceAdapterImplemented: true
+  prerequisiteVerifierConfigured: false
+  azureAcceptanceVerified: false
+  migrationApplied: false
+evidenceIssuerDesignation:
+  suppliedName: acb liquidity ops
+  displayName: ACB Liquidity Ops
+  ownerApproved: true
+  scope: Migration evidence attestations only; not execution signing or ownership-mapping enrollment authority.
+  evidenceKinds: [RECOVERY, AZURE_ACCEPTANCE, ROLE_REVIEW, QUIESCENCE]
+  identityBindingStatus: UNRESOLVED
+  trustedAuthorityId: null
+  authorityRole: null
+  sourceChannel: korenet-treasury
+  discoveredContact:
+    mailbox: acbliquidityops@korenet.cloud
+    configurationSource: KoreNet.API/appsettings.json
+    configurationField: TreasuryOpsMailbox
+    corroboratingSource: Common.Fabric/GBCC/GBCCOperationalAuthorityService.cs
+    purpose: Treasury Ops mailbox and ACB Liquidity Operations escalation contact; not established as a cryptographic authority ID.
+    provenanceLookup:
+      authorityIdSearched: acbliquidityops@korenet.cloud
+      correlationId: 9fbd52cc-3587-48a2-a78b-f3f94a4c20b2
+      acceptedRecordsReturned: 0
+      provesRegistryAbsence: false
+  registryReference:
+    namespace: korenet-copilot
+    secretName: korenet-trusted-authorities
+    key: registry-json
+    valueRead: true
+    lookup:
+      checkedAtUtc: "2026-09-14T21:56:14.1700384Z"
+      arrayShapeVerified: true
+      projectionOnly: true
+      matchingEntriesReturned: 0
+      matchCriteria: Authority ID or display name matches ACB Liquidity Ops, or sourceChannels includes exact korenet-treasury.
+      aliasIdentityVerified: false
+      limitation: No matching entry in this registry snapshot; does not establish absence under another unidentified alias or registry.
+  sourceChannelRegistryVerified: false
+  publicKeyReference: null
+  trustedRegistryChanged: false
+  executionAuthorized: false
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  resourceGroup: korenetprod
+  server: korenetprog
+  host: korenetprog.postgres.database.azure.com
+  port: 5432
+  database: korenet_fabric
+  provider: PostgreSQL
+artifact:
+  path: Tools/runbook-executor/ledger-freeze.sql
+  sourceCommitRequired: true
+  rawFileSha256Required: true
+  expectedPreexistingRelations: [public.ShadowLedgerEntries, public.LedgerFrozenKoreIds]
+  addedSchema: ledger_freeze
+  existingRowEffect: Adds generated FreezeVersion values to existing freeze rows; does not insert test fixtures or change monetary values.
+  existingWriterEffect: Adds append/freeze/truncate guards; can reject previously accepted writes and must be compatibility-reviewed.
+effects:
+  databaseMutation: true
+  moneyValuesChanged: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  handlerActivation: false
+  mappingEnrollment: false
+  releasesFreezes: false
+  correctsLedger: false
+  roleGrants: false
+  secretMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [host, database, migrationPath, migrationSha256, sourceCommit, expectedSchemaSha256, recoveryEvidenceSha256, azureAcceptanceEvidenceSha256, roleReviewEvidenceSha256, quiescenceEvidenceSha256, correlationId, idempotencyKey, execute]
+  properties:
+    host:
+      const: korenetprog.postgres.database.azure.com
+    database:
+      const: korenet_fabric
+    migrationPath:
+      const: Tools/runbook-executor/ledger-freeze.sql
+    migrationSha256:
+      const: a11740817b765d6300665b17ee43858503c26e7a914558b4e1a9ceab58e38b19
+    sourceCommit:
+      type: string
+      pattern: '^[a-f0-9]{40}$'
+    expectedSchemaSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    recoveryEvidenceSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    azureAcceptanceEvidenceSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    roleReviewEvidenceSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    quiescenceEvidenceSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    correlationId:
+      type: string
+      format: uuid
+    idempotencyKey:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: '^\S+$'
+    execute:
+      type: boolean
+      default: false
+gate:
+  confirmationPhraseTemplate: "CONFIRM RUNBOOK EXECUTION: RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001"
+  confirmationPhraseIssued: false
+  rs256ApprovalEnvelopeRequired: true
+  enabledTrustedAuthorityRequired: true
+  approvalBindsExactParameters: true
+  nonceAntiReplayRequired: true
+  approvalExpiryEnforced: true
+  pnrPreflightRequired: true
+  killSwitchBlocks: true
+  evidenceHashesAloneAreApproval: false
+preflight:
+  - Verify registered implementation and reviewed source lineage; never delegate to a generic arbitrary-SQL executor.
+  - Verify authenticated Azure server and current_database match the fixed target, with certificate-validated TLS.
+  - Resolve and independently validate all signed evidence references; hashes alone do not prove test success, recovery or quiescence.
+  - Require approved Azure non-production trigger, role, concurrency, revocation, recovery and writer-compatibility test evidence.
+  - Review re-freeze lifecycle and correction semantics before enabling restrictive triggers.
+  - Verify database-owner and writer-role separation without granting or revoking role membership through this runbook.
+  - Require authoritative writer-quiescence evidence before DDL; do not disable PNR or kill-switch to obtain quiescence.
+  - Compare expected schema and prerequisite relations under exclusive migration locks before applying the exact reviewed file.
+dryRun:
+  default: true
+  executesDdl: false
+  behavior: Verify target, artifact and prerequisites read-only; report NOT_READY for missing evidence. SQL parsing alone never produces READY.
+execution:
+  allowedInput: Exact reviewed migration file only; caller-provided SQL, paths and connection credentials are forbidden.
+  transaction: Preserve the migration's explicit transaction; use bounded lock and statement timeouts and serialize competing migrators.
+  sessionRequirement: Verify synchronous_commit=on for the executing connection.
+  postconditions: Verify schema, constraints, trigger enablement/function definitions and approved permission matrix before accepting commit.
+  generatedVersionEffect: Account for FreezeVersion backfill in the approved snapshot and audit evidence.
+  registrationSideEffect: None; enrollment/release/correction handlers remain disabled until their separate acceptance and registration.
+recovery:
+  beforeCommitFailure: Roll back the DDL transaction and verify unchanged schema; retain consumed approval evidence.
+  commitResponseLost: Report UNKNOWN and reconcile migration identity and schema evidence; do not retry DDL or assume rollback.
+  afterCommitFailure: Stop and request the separately reviewed recovery procedure; never drop history or remove freeze protections automatically.
+  automaticDownMigration: false
+  restartOrRestoreProduction: false
+idempotency:
+  binding: Exact target, source commit, raw migration hash and schema snapshot plus idempotency key.
+  completedReplay: Return prior verified outcome only when parameters and installed schema evidence match.
+  conflictingReplay: Reject without mutation.
+  schemaAlreadyPresentWithoutReceipt: Report UNKNOWN for investigation; CREATE IF NOT EXISTS is not acceptance evidence.
+audit:
+  topic: korenet-infrastructure-errors
+  teamsNotificationRequired: true
+  requiredFields: [correlationId, causationId, timestampUtc, eventType, actor, target, migrationSha256, sourceCommit, beforeSchemaSha256, afterSchemaSha256, outcome]
+  secretsInLogsAllowed: false
+outstandingInputs:
+  - Review the local migration orchestrator and bind its prerequisite/schema verifiers to authoritative evidence.
+  - Approve and validate the Azure non-production test database and narrowly scoped database identities.
+  - Resolve ownership-evidence provider, re-freeze lifecycle, writer-role separation and correction semantics.
+  - Produce reviewed concurrency, recovery, source and quiescence evidence.
+  - Register through the approved service, then obtain exact operator confirmation and a fresh parameter-bound RS256 envelope.

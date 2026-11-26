@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """Standard Bank Eswatini Limited (SBICSZMX) — sourced from
 config/accounts/_bank_accounts_standard-bank-eswatini.yaml (verified beneficiary
 9110006589602, SBUKOACRES PTY LTD, vault KORE-VLT-4242141C-8008)."""
@@ -32,7 +38,7 @@ OPERATIONAL_ACCOUNTS = [
         "liquidity_pool": "SBICSZMX-SZL-POOL",
         "liquidity_pool_capacity": "0.00",
         "vault_id": "KORE-VLT-4242141C-8008",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "relationship_manager": "Sibongile Ndlovu (Business Banker)",
         "bank_officer": "Enterprise Banking, Manzini",
         "apo_state": "PENDING",

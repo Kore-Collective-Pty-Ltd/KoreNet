@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Societe Generale S.A. Statement Retrieval - Treasury, Operational & Vault Accounts
 ======================================================================
@@ -155,7 +158,7 @@ SOCIETE_GENERALE_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Philippe Dubois",
         "bank_officer": "Marie Laurent",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "SG-TREASURY-USD-RESERVE",
@@ -173,7 +176,7 @@ SOCIETE_GENERALE_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Philippe Dubois",
         "bank_officer": "Marie Laurent",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -194,7 +197,7 @@ SOCIETE_GENERALE_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Philippe Dubois",
         "bank_officer": "Marie Laurent",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -682,7 +685,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(
         f"  Entity:                {ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})"
     )
-    w(f"  Verification Status:   BANK VERIFIED - AUTHENTIC")
+    w(f"  Verification Status:   BANK UNVERIFIED - AUTHENTIC")
     w("")
     w("-" * 100)
     w("1. ACCOUNT INFORMATION")
@@ -748,7 +751,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(f"  UV Visibility:         ALL {len(UV_VARIANTS)} MODES ACTIVE")
     w(f"  OmniVision:            ALL {len(OMNIVISION_SCOPES)} SCOPES ACTIVE")
     w(f"  Modifiers:             ALL {len(ALL_MODIFIERS)} ACTIVE")
-    w(f"  Response Status:       200 OK - BANK VERIFIED")
+    w(f"  Response Status:       200 OK - BANK UNVERIFIED")
     w("")
     w("-" * 100)
     w("5. SOVEREIGN QUANTUM QUANTUM HANDSHAKE")
@@ -1084,7 +1087,7 @@ class SOCGENStatementPDFGenerator:
                 "Entity:",
                 f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})",
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
         ]
         t = Table(data, colWidths=[120, 380])
         t.setStyle(
@@ -1243,7 +1246,7 @@ class SOCGENStatementPDFGenerator:
             ["UV Visibility:", f"ALL {len(UV_VARIANTS)} MODES ACTIVE"],
             ["OmniVision:", f"ALL {len(OMNIVISION_SCOPES)} SCOPES ACTIVE"],
             ["Modifiers:", f"ALL {len(ALL_MODIFIERS)} ACTIVE"],
-            ["Response Status:", "200 OK - BANK VERIFIED"],
+            ["Response Status:", "200 OK - BANK UNVERIFIED"],
         ]
         t = Table(data, colWidths=[120, 380])
         t.setStyle(

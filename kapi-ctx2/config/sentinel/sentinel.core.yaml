@@ -1,0 +1,25 @@
+# Sentinel Core Configuration - corrected v1.1
+version: "1.1"
+module: "sentinel-escalation"
+description: "Sentinel Escalation Module - Core Configuration"
+authority:
+  human_gate:
+    mode: SINGLE_STEP
+    required_actor: bryan@korenet.cloud
+    allowed_actors:
+      - bryan@korenet.cloud
+    delegation_allowed: false
+invariants:
+  monotonic_escalation: true
+  tier5_prep_only: true
+  evidence_required_for_escalation: true
+  sha256_hash_required: true
+integration:
+  service_bus:
+    topic: "sentinel.case.actions"
+  storage:
+    artifact_container: "sentinel"
+    signed_url_expiry_minutes: 15
+audit:
+  log_config_hash_at_startup: true
+  emit_sev1_on_config_change: true

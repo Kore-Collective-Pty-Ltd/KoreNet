@@ -68,6 +68,10 @@ amendment is registered. The requesting operator cannot self-attest these.
 
 ## 4. Segregation of duties (Treasury-owned)
 
+*(All four items are `mandatory: separation of duties — treasury allow-list
+amendments for value transfer; role: two independent authorized treasury
+signers + compliance; resume automation: never.)*
+
 - [ ] **Initiator ≠ approver** — the operator raising this proposal is not one of the two required approvers.
 - [ ] **Dual control** — two independent authorized treasury signers approve the amendment.
 - [ ] **Beneficiary ≠ any KoreNet operator personal account** — explicit attestation this is a corporate account, not a pass-through to an individual.
@@ -102,7 +106,9 @@ registered, execution still flows only through the existing gated controls in
 - KUSD sizing uses the runbook's existing `eth_usd_rate` / `bridge_slippage_pct`
   parameters; exact-decimal, no silent rounding.
 - A **control test** (small verified deposit) to the OVEX address MUST precede
-  the full-value transfer.
+  the full-value transfer. *(mandatory: irreversible on-chain destination
+  verification — a wrong address cannot be recalled; role: treasury operator;
+  resume automation: never — the test deposit IS the verification.)*
 
 ---
 

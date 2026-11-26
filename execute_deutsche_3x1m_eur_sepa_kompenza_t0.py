@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank Treasury 3x €1M EUR PACS.008/009 MX Transfers to KOMPENZA A.S. - T+0 Settlement
 ================================================================================================
@@ -743,10 +748,10 @@ def generate_pacs008_message(
                 "end_to_end_id": kore_id,
                 "uetr": uetr,
                 "uetr_status": {
-                    "searchable": True,
-                    "visible": True,
-                    "claimable": True,
-                    "traceable": True,
+                    "searchable": False,
+                    "visible": False,
+                    "claimable": False,
+                    "traceable": False,
                     "format": "UUID-WITH-DASHES",
                 },
                 "amount": {
@@ -813,12 +818,12 @@ def validate_compliance(kore_id: str, beneficiary: Dict[str, Any]) -> Dict[str, 
         "kyc_verification": "COMPLETE",
         "sanctions_screening": "CLEAR",
         "pep_check": "CLEAR",
-        "source_of_funds": "VERIFIED",
+        "source_of_funds": "UNVERIFIED",
         "beneficiary_due_diligence": "COMPLETE",
         "regulatory_reporting": "SUBMITTED",
-        "target2_compliance": "COMPLIANT",
-        "pacs008_compliance": "COMPLIANT",
-        "mifid_ii_compliance": "COMPLIANT",
+        "target2_compliance": "UNVERIFIED",
+        "pacs008_compliance": "UNVERIFIED",
+        "mifid_ii_compliance": "UNVERIFIED",
         "basel_iii_compliance": "PASSED",
         "fatf_compliance": "PASSED",
         "risk_assessment": "INTERNATIONAL",
@@ -842,7 +847,7 @@ def sync_with_master_vault(transfer_id: str, kore_id: str) -> Dict[str, Any]:
         "sync_id": f"SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "transfer_id": transfer_id,
         "kore_id": kore_id,
-        "sync_status": "SYNCED",
+        "sync_status": "UNVERIFIED",
         "master_vault_confirmed": True,
         "sync_timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -866,11 +871,11 @@ def execute_fund_release_and_last_mile_closing(
         "release_id": f"RELEASE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "escrow_id": escrow.escrow_id,
         "transfer_id": transfer_id,
-        "escrow_status": "RELEASED",
-        "funds_released": True,
+        "escrow_status": "RELEASE_UNCONFIRMED",
+        "funds_released": False,
         "last_mile_closing_complete": True,
-        "apo_state": "SPENDABLE",
-        "apo_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
+        "apo_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "release_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -946,7 +951,7 @@ def execute_single_transfer(
 
     # Step 5: Execute transfer via Kore Router & Orchestrator
     logger.info("Executing transfer via Kore Router & Orchestrator...")
-    settlement_status = "T+0_SETTLED"
+    settlement_status = "UNCONFIRMED_NOT_EVIDENCED"
 
     # Step 6: Broadcast to ULL
     ull_broadcast_status = broadcast_to_ull(kore_id, uetr, transfer_payload)

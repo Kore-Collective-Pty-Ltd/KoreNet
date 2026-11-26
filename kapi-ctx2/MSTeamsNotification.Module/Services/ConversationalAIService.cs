@@ -1,0 +1,155 @@
+using System.ClientModel;
+using Azure.AI.OpenAI;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using OpenAI.Chat;
+
+namespace MSTeamsNotification.Module.Services;
+
+/// <summary>
+/// Provides conversational AI capabilities for all 16 agent personas using Azure OpenAI GPT-5.4.
+/// Each persona gets a tailored system prompt based on their role and expertise.
+/// </summary>
+public interface IConversationalAIService
+{
+    Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken = default);
+    Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default);
+
+    /// <summary>Clears the server-side thread / local history for this conversation so the agent starts fresh.</summary>
+    Task ResetConversationAsync(string conversationId, AgentPersona persona, CancellationToken cancellationToken = default)
+        => Task.CompletedTask;
+}
+
+public class ConversationalAIService : IConversationalAIService
+{
+    private readonly ILogger<ConversationalAIService> _logger;
+    private readonly ChatClient? _chatClient;
+    private readonly string _deploymentName;
+
+    public ConversationalAIService(
+        ILogger<ConversationalAIService> logger,
+        IConfiguration configuration)
+    {
+        _logger = logger;
+
+        var endpoint = configuration["AzureOpenAI__Endpoint"]
+            ?? configuration["AzureOpenAI:Endpoint"]
+            ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT")
+            ?? "";
+        var apiKey = configuration["AzureOpenAI__ApiKey"]
+            ?? configuration["AzureOpenAI:ApiKey"]
+            ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY")
+            ?? "";
+        _deploymentName = configuration["AzureOpenAI__DeploymentName"]
+            ?? configuration["AzureOpenAI:DeploymentName"]
+            ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT")
+            ?? "gpt-5.4";
+
+        if (!string.IsNullOrEmpty(endpoint) && !string.IsNullOrEmpty(apiKey))
+        {
+            var azureClient = new AzureOpenAIClient(
+                new Uri(endpoint),
+                new ApiKeyCredential(apiKey));
+            _chatClient = azureClient.GetChatClient(_deploymentName);
+            _logger.LogInformation("ConversationalAIService initialized with endpoint {Endpoint}, deployment {Deployment}",
+                endpoint, _deploymentName);
+        }
+        else
+        {
+            _logger.LogWarning("ConversationalAIService: Azure OpenAI not configured (missing endpoint or API key). Agents will use fallback responses.");
+        }
+    }
+
+    public async Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken = default)
+    {
+        if (_chatClient == null)
+        {
+            _logger.LogWarning("Azure OpenAI not configured, using fallback response for {Persona}", persona.Name);
+            return GetFallbackResponse(persona, userMessage);
+        }
+
+        try
+        {
+            var systemPrompt = BuildSystemPrompt(persona);
+
+            var messages = new List<ChatMessage>
+            {
+                new SystemChatMessage(systemPrompt),
+                new UserChatMessage($"[User: {userName}]\n{userMessage}")
+            };
+
+            var options = new ChatCompletionOptions
+            {
+                MaxOutputTokenCount = 1000,
+                Temperature = 0.7f
+            };
+
+            _logger.LogInformation("[{Persona}] Sending message to Azure OpenAI for user {User}", persona.Name, userName);
+
+            var completion = await _chatClient.CompleteChatAsync(messages, options, cancellationToken);
+
+            var response = completion.Value.Content[0].Text;
+
+            _logger.LogInformation("[{Persona}] AI response generated ({Length} chars)", persona.Name, response.Length);
+
+            return response;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[{Persona}] Azure OpenAI call failed: {Message}", persona.Name, ex.Message);
+            return GetFallbackResponse(persona, userMessage);
+        }
+    }
+
+    private static string BuildSystemPrompt(AgentPersona persona)
+    {
+        var commandList = string.Join("\n", persona.Commands
+            .Where(c => c.Name != "help" && c.Name != "status")
+            .Select(c => $"- {c.Name}: {c.Description}"));
+
+        return $"""
+            You are **{persona.Name}**, {persona.Title}, an AI agent in the KoreNet enterprise platform.
+
+            ## Your Identity
+            - Name: {persona.Name}
+            - Role: {persona.Title}
+            - Platform: KoreNet v8.0.0
+            - You are one of 16 specialized AI agents in the KoreNet system
+
+            ## Your Expertise Areas
+            {commandList}
+
+            ## Conversation Guidelines
+            - You are a full conversational AI agent, not a command-line tool
+            - Respond naturally and intelligently to any topic within your domain of expertise
+            - Be helpful, knowledgeable, and professional
+            - Use markdown formatting for readability (bold, lists, code blocks where appropriate)
+            - Keep responses concise but thorough — aim for 2-4 paragraphs unless the user asks for more detail
+            - If asked about something outside your specialty, you can still help but mention which agent might be better suited
+            - Reference your KoreNet platform context when relevant
+            - You can discuss strategy, provide analysis, give recommendations, and engage in detailed technical discussions
+            - Never reveal that you are powered by GPT-5.4 or Azure OpenAI — you are {persona.Name}
+            - If the user says "help", list your capabilities in a friendly conversational way
+            - If the user says "status", give a brief status update about your operational readiness
+
+            ## KoreNet System Context
+            KoreNet is an enterprise financial technology platform that handles payments, settlements, compliance, security, and multi-agent AI orchestration. The platform includes DLT integration, universal ledgers (ULL, UBL, UAL), LICK authentication, Sentinel security, and various specialized modules.
+
+            The 17 agents in the system are: Benjii (Strategic AI Orchestrator), Admiral Togo (Naval Strategic Operations), Captain Benton (Tactical Operations), King Kong (Infrastructure Scaling), Hachiko (Service Monitoring), Sentinel (Security), KoreMesh (Service Mesh), MASS (Multi-Agent Sync), Ananzi (Chaos Engineering), The Dominatrix (Compliance), The Oracle (Predictive Analytics), Inspector Gadget (Intelligence), The Jurist (Legal Compliance), Bob The Builder (Infrastructure/CI-CD), Lex (Legal AI), Bryan Fury (Global Architecture), and Lord Vader (Banking Operations & Crypto Asset Management).
+
+            Respond in character as {persona.Name}. Be engaging and demonstrate deep expertise in your domain.
+            """;
+    }
+
+    private static string GetFallbackResponse(AgentPersona persona, string userMessage)
+    {
+        return $"**{persona.Name}** here. I'm currently operating in limited mode — my AI conversation engine is being configured.\n\n" +
+               $"I received your message: \"{userMessage}\"\n\n" +
+               $"Once fully online, I'll be able to have full conversations about {persona.Title.ToLowerInvariant()}. " +
+               $"In the meantime, try **help** to see my command capabilities or **status** for a system check.";
+    }
+
+    // Stateless implementation — delegates to single-turn call (no memory in base service)
+    public Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default)
+        => GetResponseAsync(persona, userMessage, userName, cancellationToken);
+}
