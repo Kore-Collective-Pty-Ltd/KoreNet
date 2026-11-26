@@ -104,7 +104,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("initialize-korenow-global")]
-        [AllowAnonymous]
+        [Authorize(Policy = "SentinelAdmin")]
         public async Task<IActionResult> InitializeKoreNowGlobalDeployment()
         {
             try
