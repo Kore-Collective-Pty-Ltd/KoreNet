@@ -1,6 +1,9 @@
 # Service-to-Service Auth Contract — Proposal (2026-11-25)
 
-Status: **PROPOSAL — owner decision required.** This document resolves the
+Status: **APPROVED by owner 2026-11-25 ("confirm approve and continue").**
+Implementation in progress: `ServiceAuth` + `Lick` schemes and
+`MachineOrUser`/`ServiceCaller` policies landed in `0c88d2c237`; controller
+annotation sweep in flight. This document resolves the
 auth-architecture gap left open by the controller auth sweep: ~15 controller
 groups remain anonymously reachable because their callers are machines
 (cronjobs, orchestrators, service mesh, bank agents, webhooks) that cannot
