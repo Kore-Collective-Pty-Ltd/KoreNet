@@ -211,6 +211,13 @@ async def execute_posting(connector_id: str, request: Request):
         "balanceAfter": body.get("balanceAfter"),
         "auditHash": body.get("auditHash"),
         "lickSignature": body.get("lickSignature"),
+        # Governance: a connector post is an internal KoreNet vault entry only.
+        # It is NOT a bank-side settlement and must never be presented as one.
+        "settlementClass": "CONNECTOR_LEDGER_ONLY",
+        "bankConfirmed": False,
+        "railDispatch": "NOT_DISPATCHED",
+        "railNote": "No instruction was sent to the institution's core banking or payment rail. "
+                    "Bank-side credit requires the institution's own credentials/rail.",
     }
 
 
@@ -258,6 +265,8 @@ async def ledger_state(connector_id: str, request: Request):
         "success": True, "accountId": account_id, "vaultId": vault,
         "availableBalance": balance, "ledgerBalance": balance,
         "currency": r.get("currency") or "USD",
+        "settlementClass": "CONNECTOR_LEDGER_ONLY",
+        "bankConfirmed": False,
         "asOfUtc": datetime.now(timezone.utc).isoformat(),
         "postingCount": len(entries),
     }
