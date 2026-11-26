@@ -902,6 +902,9 @@ class RailDispatcher:
             "IVESZAJJXXX": "IVESZAJJ",
         }.items():
             _t = self._connectors.get(_target)
+            _existing = self._connectors.get(_alias)
+            if _existing is not None and getattr(_existing, "connected", False):
+                continue
             if _t is not None and getattr(_t, "connected", False):
                 self._connectors[_alias] = _t
                 if _alias in results and not results[_alias].get("connected"):
@@ -1079,6 +1082,9 @@ class RailDispatcher:
             (StandardBankConnector, "SBZAZAJJ"),
             (InvestecConnector, "IVESZAJJXXX"),
             (ABSAConnector, "ABSAZAJJXXX"),
+            (NedbankConnector, "NEDSZAJJ"),
+            (TymeBankConnector, "CBZAZAJJ"),
+            (BankZeroConnector, "ZERMZAJJ"),
         ):
             if self.get_connector(bic) is None:
                 try:

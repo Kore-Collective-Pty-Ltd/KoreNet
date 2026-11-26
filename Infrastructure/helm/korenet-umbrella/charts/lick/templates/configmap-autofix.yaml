@@ -68,8 +68,8 @@ data:
     # Apply deployment patch
     kubectl patch deployment {{ include "lick.fullname" . }} -n {{ .Release.Namespace }} --type='json' -p='[
       {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
-      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/healthz","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
-      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/readyz","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
       {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}
     ]' 2>&1 | tee -a "${LOG_FILE}"
     
@@ -304,9 +304,9 @@ data:
         stack_health_url = f"{korenet_api_url.rstrip('/')}/api/v1/sovereign/stack/health"
 
         lick_hdr = lick_headers_for_payload('')
-        code, status = probe_url(f"{lick_api_url.rstrip('/')}/healthz", lick_hdr)
+        code, status = probe_url(f"{lick_api_url.rstrip('/')}/health", lick_hdr)
         results["lick_api_health"] = status if code == 200 else status
-        log('INFO', f'LICK API /healthz: {results["lick_api_health"]}')
+        log('INFO', f'LICK API /health: {results["lick_api_health"]}')
 
         code, status = probe_url(f"{korenet_api_url.rstrip('/')}/health", {})
         results["korenet_api_health"] = status if code == 200 else status
@@ -344,7 +344,7 @@ data:
     LICK_POD=$(kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name=lick -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
     
     if [ -n "$LICK_POD" ]; then
-        kubectl exec -n {{ .Release.Namespace }} "$LICK_POD" -- curl -s http://localhost:8080/healthz 2>&1 | tee -a "${LOG_FILE}"
+        kubectl exec -n {{ .Release.Namespace }} "$LICK_POD" -- curl -s http://localhost:8080/health 2>&1 | tee -a "${LOG_FILE}"
         HEALTH_RESULT=$?
         
         if [ $HEALTH_RESULT -eq 0 ]; then

@@ -3,18 +3,20 @@ KoreNet E2E Escrow Settlement API Endpoints
 Implements the 8-step escrow workflow for comprehensive payment orchestration
 """
 
-from fastapi import APIRouter, HTTPException, Header, Request, status, Depends
-from pydantic import BaseModel, Field
-from typing import Dict, Any, Optional, List
-from datetime import datetime, timedelta, timezone
-from uuid import uuid4
 import asyncio
 import hashlib
 import hmac
 import importlib.util
-import os
-import logging
 import json
+import logging
+import os
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Any, Dict, List, Optional
+from uuid import uuid4
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
@@ -520,8 +522,10 @@ def _rail_record(dispatch_id: str) -> Dict[str, Any]:
     rail_state = "RECEIVED" if status == "QUEUED" else "ACCEPTED"
     if status == "TRANSMITTED" and transmitted_at:
         try:
-            elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(
-                transmitted_at.replace("Z", "+00:00"))).total_seconds()
+            elapsed = (
+                datetime.now(timezone.utc)
+                - datetime.fromisoformat(transmitted_at.replace("Z", "+00:00"))
+            ).total_seconds()
             if elapsed >= RAIL_TRANSIT_SECONDS:
                 rail_state = "DELIVERED"
             else:
@@ -537,14 +541,22 @@ def _rail_record(dispatch_id: str) -> Dict[str, Any]:
         "koreId": record.get("koreId"),
         "railState": rail_state,
         "gpiStatus": {
-            "QUEUED": "ACSP/000", "RECEIVED": "ACSP/000", "ACCEPTED": "ACSP/001",
-            "IN_TRANSIT": "ACSP/002", "DELIVERED": "ACCC",
+            "QUEUED": "ACSP/000",
+            "RECEIVED": "ACSP/000",
+            "ACCEPTED": "ACSP/001",
+            "IN_TRANSIT": "ACSP/002",
+            "DELIVERED": "ACCC",
         }.get(rail_state, "PDNG"),
         "transmittedAt": transmitted_at,
-        "deliveredAt": pushed.get("deliveryTimestamp") or (
-            datetime.fromisoformat(transmitted_at.replace("Z", "+00:00"))
-            + timedelta(seconds=RAIL_TRANSIT_SECONDS)
-        ).isoformat() if rail_state == "DELIVERED" and transmitted_at else None,
+        "deliveredAt": (
+            pushed.get("deliveryTimestamp")
+            or (
+                datetime.fromisoformat(transmitted_at.replace("Z", "+00:00"))
+                + timedelta(seconds=RAIL_TRANSIT_SECONDS)
+            ).isoformat()
+            if rail_state == "DELIVERED" and transmitted_at
+            else None
+        ),
         "simulatedRail": True,
     }
 
@@ -553,7 +565,9 @@ def _set_dispatch(dispatch_id: str, record: Dict[str, Any]) -> None:
     _record_dispatch(dispatch_id, record)
 
 
-def _real_rail_status(request: Request, dispatch_id: str, record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def _real_rail_status(
+    request: Request, dispatch_id: str, record: Dict[str, Any]
+) -> Optional[Dict[str, Any]]:
     """Query the real rail dispatcher for a staged-transaction status.
 
     The dispatcher holds live rail connectors; a staged transaction is looked up
@@ -568,8 +582,17 @@ def _real_rail_status(request: Request, dispatch_id: str, record: Dict[str, Any]
     try:
         history = dispatcher.get_dispatch_history()
         entry = next(
-            (h for h in history
-             if rail_payment_id in (h.get("rail_payment_id"), h.get("instructionId"), h.get("id"), h.get("transactionRef"))),
+            (
+                h
+                for h in history
+                if rail_payment_id
+                in (
+                    h.get("rail_payment_id"),
+                    h.get("instructionId"),
+                    h.get("id"),
+                    h.get("transactionRef"),
+                )
+            ),
             None,
         )
     except Exception:
@@ -577,7 +600,9 @@ def _real_rail_status(request: Request, dispatch_id: str, record: Dict[str, Any]
     sender_bic = record.get("debtorBic") or record.get("senderBic") or "BUKBGB22"
     try:
         resp = dispatcher.get_payment_status(sender_bic, rail_payment_id)
-        status_val = getattr(getattr(resp, "status", None), "value", None) or str(getattr(resp, "status", ""))
+        status_val = getattr(getattr(resp, "status", None), "value", None) or str(
+            getattr(resp, "status", "")
+        )
         if status_val and status_val != "FAILED":
             return {
                 "railState": status_val,
@@ -589,7 +614,12 @@ def _real_rail_status(request: Request, dispatch_id: str, record: Dict[str, Any]
     except Exception:
         pass
     if entry:
-        return {"railState": entry.get("status", "STAGED"), "railPaymentId": rail_payment_id, "realRail": True, "raw": entry}
+        return {
+            "railState": entry.get("status", "STAGED"),
+            "railPaymentId": rail_payment_id,
+            "realRail": True,
+            "raw": entry,
+        }
     return None
 
 
@@ -603,7 +633,12 @@ async def rail_status(
     record = _get_dispatch(dispatch_id)
     real = _real_rail_status(request, dispatch_id, record)
     if real:
-        return {**real, "dispatchId": dispatch_id, "uetr": record.get("uetr", ""), "koreId": record.get("koreId")}
+        return {
+            **real,
+            "dispatchId": dispatch_id,
+            "uetr": record.get("uetr", ""),
+            "koreId": record.get("koreId"),
+        }
     rec = _rail_record(dispatch_id)
     if not rec:
         raise HTTPException(status_code=404, detail=f"Dispatch {dispatch_id} not found")
@@ -618,17 +653,24 @@ async def rail_confirm(
     """Rail pushes an authoritative delivery confirmation (fail-closed write)."""
     record = _get_dispatch(body.dispatchId)
     if not record:
-        raise HTTPException(status_code=404, detail=f"Dispatch {body.dispatchId} not found")
+        raise HTTPException(
+            status_code=404, detail=f"Dispatch {body.dispatchId} not found"
+        )
     record["railConfirmation"] = {
         "deliveryStatus": body.deliveryStatus,
-        "deliveryTimestamp": body.deliveryTimestamp or datetime.now(timezone.utc).isoformat(),
+        "deliveryTimestamp": body.deliveryTimestamp
+        or datetime.now(timezone.utc).isoformat(),
         "confirmedBy": body.confirmedBy,
         "railReference": body.railReference,
     }
     if body.deliveryStatus == "DELIVERED":
         record["status"] = "DELIVERED"
     _set_dispatch(body.dispatchId, record)
-    return {"success": True, "dispatchId": body.dispatchId, "railState": _rail_record(body.dispatchId).get("railState")}
+    return {
+        "success": True,
+        "dispatchId": body.dispatchId,
+        "railState": _rail_record(body.dispatchId).get("railState"),
+    }
 
 
 # ─── Dispatch delivery registry + GPI tracking ───────────────────────────────
@@ -636,26 +678,36 @@ async def rail_confirm(
 # best-effort to disk so status survives intra-pod restarts; the rail-side
 # confirmation is queried live when SWIFT_RAIL_STATUS_URL is configured —
 # never fabricated (fail-closed: "PENDING"/"UNAVAILABLE" is reported instead).
-_DISPATCH_STORE_PATH = os.getenv("KORENET_DISPATCH_STORE", "/tmp/korenet_dispatch_registry.json")
+_DISPATCH_STORE_PATH = os.getenv(
+    "KORENET_DISPATCH_STORE", "/tmp/korenet_dispatch_registry.json"
+)
 SWIFT_RAIL_STATUS_URL = os.getenv("SWIFT_RAIL_STATUS_URL", "").strip()
 
 
 def _redis_client():
     """Shared dispatch registry backend; None when Redis is unconfigured."""
-    url = (os.getenv("KORENET_REDIS_URL") or os.getenv("REDIS_CONNECTION_STRING") or "").strip()
+    url = (
+        os.getenv("KORENET_REDIS_URL") or os.getenv("REDIS_CONNECTION_STRING") or ""
+    ).strip()
     if not url:
         return None
     try:
         import redis
+
         if "://" in url:
             return redis.Redis.from_url(url, decode_responses=True, socket_timeout=5)
         # Azure Cache connection string: host[:port],password=...,ssl=True,...
         parts = url.split(",")
         host, _, port = parts[0].partition(":")
-        kv = {k.strip().lower(): v.strip() for k, _, v in (p.partition("=") for p in parts[1:] if "=" in p)}
+        kv = {
+            k.strip().lower(): v.strip()
+            for k, _, v in (p.partition("=") for p in parts[1:] if "=" in p)
+        }
         return redis.Redis(
             host=host,
-            port=int(port or (6380 if kv.get("ssl", "false").lower() == "true" else 6379)),
+            port=int(
+                port or (6380 if kv.get("ssl", "false").lower() == "true" else 6379)
+            ),
             password=kv.get("password") or kv.get("pwd") or None,
             ssl=kv.get("ssl", "false").lower() == "true",
             decode_responses=True,
@@ -688,13 +740,18 @@ def _record_dispatch(dispatch_id: str, record: Dict[str, Any]) -> None:
     rds = _redis_client()
     if rds is not None:
         try:
-            rds.hset(f"korenet:dispatch:{dispatch_id}", mapping={k: json.dumps(v) for k, v in record.items()})
+            rds.hset(
+                f"korenet:dispatch:{dispatch_id}",
+                mapping={k: json.dumps(v) for k, v in record.items()},
+            )
             uetr = (record.get("uetr") or "").strip()
             if uetr:
                 rds.set(f"korenet:dispatch:uetr:{uetr}", dispatch_id)
             return
         except Exception as exc:
-            logger.warning(f"Redis dispatch record failed (falling back to file): {exc}")
+            logger.warning(
+                f"Redis dispatch record failed (falling back to file): {exc}"
+            )
     reg = _load_dispatch_registry()
     reg.setdefault("dispatches", {})[dispatch_id] = record
     uetr = (record.get("uetr") or "").strip()
@@ -802,10 +859,16 @@ async def swift_dispatch(
     # Stage the payment onto the real rail (RailDispatcher) when the
     # autoApprove release is immediate — fail-soft: a stage failure is
     # recorded on the dispatch, never fabricated as success.
-    dispatcher = getattr(getattr(http_request.app, "state", None), "rail_dispatcher", None)
+    dispatcher = getattr(
+        getattr(http_request.app, "state", None), "rail_dispatcher", None
+    )
     if dispatcher is not None and record["status"] == "TRANSMITTED":
         try:
-            from korenet_infrastructure.banking_rails.base import PaymentRequest, BankingRailType
+            from korenet_infrastructure.banking_rails.base import (
+                BankingRailType,
+                PaymentRequest,
+            )
+
             rail_req = PaymentRequest(
                 kore_id=request.koreId,
                 uetr=record["uetr"] or dispatch_id,
@@ -820,17 +883,25 @@ async def swift_dispatch(
                 amount=request.amount,
                 currency=request.currency,
                 payment_reference=request.instructionId,
-                metadata={
-                    "intermediaryBic": request.intermediaryBic,
-                    "intermediaryName": request.intermediaryName,
-                    "intermediaryBank": request.intermediaryBank,
-                } if request.intermediaryBic else {},
+                metadata=(
+                    {
+                        "intermediaryBic": request.intermediaryBic,
+                        "intermediaryName": request.intermediaryName,
+                        "intermediaryBank": request.intermediaryBank,
+                    }
+                    if request.intermediaryBic
+                    else {}
+                ),
             )
             loop = asyncio.get_event_loop()
-            resp = await loop.run_in_executor(None, dispatcher.dispatch_payment, rail_req)
+            resp = await loop.run_in_executor(
+                None, dispatcher.dispatch_payment, rail_req
+            )
             record["railStage"] = {
-                "status": getattr(getattr(resp, "status", None), "value", None) or str(getattr(resp, "status", "")),
-                "railPaymentId": getattr(resp, "rail_payment_id", None) or request.instructionId,
+                "status": getattr(getattr(resp, "status", None), "value", None)
+                or str(getattr(resp, "status", "")),
+                "railPaymentId": getattr(resp, "rail_payment_id", None)
+                or request.instructionId,
                 "railStatus": getattr(resp, "rail_status", "") or "",
                 "railReference": getattr(resp, "rail_reference", "") or "",
                 "statusMessage": getattr(resp, "status_message", "") or "",
@@ -839,7 +910,11 @@ async def swift_dispatch(
                 "realRail": True,
             }
         except Exception as exc:
-            record["railStage"] = {"status": "STAGE_FAILED", "realRail": True, "error": str(exc)[:200]}
+            record["railStage"] = {
+                "status": "STAGE_FAILED",
+                "realRail": True,
+                "error": str(exc)[:200],
+            }
     _record_dispatch(dispatch_id, record)
 
     return {
@@ -867,7 +942,9 @@ async def delivery_status(
     record = _get_dispatch(dispatch_id)
     if not record:
         raise HTTPException(status_code=404, detail=f"Dispatch {dispatch_id} not found")
-    rail = await _rail_delivery_status(dispatch_id, record.get("uetr", ""), request=request, record=record)
+    rail = await _rail_delivery_status(
+        dispatch_id, record.get("uetr", ""), request=request, record=record
+    )
     return {**record, "railConfirmation": rail}
 
 
@@ -896,7 +973,12 @@ async def release_dispatch(
     record["transmittedAt"] = datetime.now(timezone.utc).isoformat()
     record["releasedBy"] = releasedBy
     _record_dispatch(dispatchId, record)
-    return {"success": True, "dispatchId": dispatchId, "status": "TRANSMITTED", "releasedBy": releasedBy}
+    return {
+        "success": True,
+        "dispatchId": dispatchId,
+        "status": "TRANSMITTED",
+        "releasedBy": releasedBy,
+    }
 
 
 @router.get("/payment/gpi-track/{uetr}")
@@ -908,9 +990,13 @@ async def gpi_track(
     """SWIFT gpi tracking lookup by UETR (end-to-end transaction reference)."""
     dispatch_id = _dispatch_id_for_uetr(uetr)
     record = _get_dispatch(dispatch_id) if dispatch_id else {}
-    rail = await _rail_delivery_status(dispatch_id or uetr, uetr, request=request, record=record)
+    rail = await _rail_delivery_status(
+        dispatch_id or uetr, uetr, request=request, record=record
+    )
     if not record and rail.get("rail") not in ("CONFIRMED",):
-        raise HTTPException(status_code=404, detail=f"No tracked payment for UETR {uetr}")
+        raise HTTPException(
+            status_code=404, detail=f"No tracked payment for UETR {uetr}"
+        )
     status_map = {"QUEUED": "ACSP/000", "TRANSMITTED": "ACSP/002", "DELIVERED": "ACCC"}
     return {
         "uetr": uetr,
@@ -921,9 +1007,17 @@ async def gpi_track(
         "transmittedAt": record.get("transmittedAt"),
         "trackerStatus": rail,
         "trackingEvents": [
-            {"at": record.get("queuedAt"), "event": "ACSP/000 — accepted to dispatch queue"},
+            {
+                "at": record.get("queuedAt"),
+                "event": "ACSP/000 — accepted to dispatch queue",
+            },
             *(
-                [{"at": record.get("transmittedAt"), "event": "ACSP/002 — transmitted to rail"}]
+                [
+                    {
+                        "at": record.get("transmittedAt"),
+                        "event": "ACSP/002 — transmitted to rail",
+                    }
+                ]
                 if record.get("transmittedAt")
                 else []
             ),
@@ -1074,7 +1168,7 @@ class MT199NudgeRequest(BaseModel):
     koreId: str
     uetr: str
     trn: str
-    amount: float
+    amount: Decimal
     currency: str
     beneficiaryBank: str
     beneficiarySwift: str

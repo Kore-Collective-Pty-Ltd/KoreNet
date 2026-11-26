@@ -79,8 +79,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricDb
             - name: HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -115,6 +115,8 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: sql-connection-string
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:

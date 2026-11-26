@@ -168,6 +168,7 @@ class SARailConnector(BankingRailConnector):
         ]
         self._oauth_token: str = ""
         self._token_expiry: Optional[datetime] = None
+        self._token_url: str = ""
         self._api_base_url: str = ""
         self._client_id: str = ""
         self._client_secret: str = ""
@@ -210,6 +211,7 @@ class SARailConnector(BankingRailConnector):
         token_url = credentials.get(
             "token_url", "https://auth.korenet.cloud/oauth/token"
         )
+        self._token_url = token_url
 
         try:
             self._oauth_token = self._authenticate(token_url)
@@ -294,8 +296,9 @@ class SARailConnector(BankingRailConnector):
     def _ensure_token_valid(self) -> None:
         """Refresh OAuth2 token if expired."""
         if self._token_expiry and datetime.now(timezone.utc) >= self._token_expiry:
-            token_url = f"{self._api_base_url}/oauth/token"
+            token_url = self._token_url or f"{self._api_base_url}/oauth/token"
             self._authenticate(token_url)
+            self._token_url = token_url
 
     def _select_rail(self, request: PaymentRequest) -> BankingRailType:
         """

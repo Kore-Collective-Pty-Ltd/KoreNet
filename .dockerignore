@@ -2,6 +2,7 @@
 .github
 .tmp
 .tmp-*
+.azure-*
 .wt-*
 _verify_main
 _publish
@@ -364,3 +365,22 @@ artifacts/virtual_card_readiness/*
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
 !assets/branding/korenation_branding_full_transparent.png
+
+# Final exclusions: project re-inclusions must never reintroduce host build assets.
+KoreNet.Common/**/bin
+KoreNet.Common/**/obj
+KoreNet.Common/bin
+KoreNet.Common/obj
+services/sentinel-omniview/**/bin
+services/sentinel-omniview/**/obj
+
+# --- migration-runner image build context (last-match-wins) ---
+# Infrastructure/migration-runner bakes the repo into /app/korenet and runs
+# 'dotnet ef database update' for every registered DbContext plus the raw SQL
+# sources. It therefore needs (a) its own Dockerfile/entrypoint inside the
+# context and (b) Infrastructure/k8s/migrations, a declared SQL source that the
+# broad `Infrastructure/` + `Infrastructure/k8s/*` rules otherwise strip.
+!Infrastructure/migration-runner/
+!Infrastructure/migration-runner/**
+!Infrastructure/k8s/migrations/
+!Infrastructure/k8s/migrations/**

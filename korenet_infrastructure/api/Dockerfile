@@ -39,6 +39,7 @@ COPY korenet_infrastructure/ /app/korenet_infrastructure/
 COPY services/shared/ /app/services/shared/
 COPY api/ /app/api/
 COPY config/ /app/config/
+COPY settlement_roots/ /app/settlement_roots/
 COPY symbolic/ /app/symbolic/
 COPY korenet_mtls_config.py /app/korenet_mtls_config.py
 
