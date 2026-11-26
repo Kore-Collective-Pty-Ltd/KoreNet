@@ -13,7 +13,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 9
+    bankCount: 9
+    banks:
       - bank: "Abu Dhabi Commercial"
         nostro: NOSTRO-AED-G01
         pairing: BAP-AED-G01
@@ -56,7 +57,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "BAI Angola"
         nostro: NOSTRO-AOA-G01
         pairing: BAP-AOA-G01
@@ -71,7 +73,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 7
+    bankCount: 7
+    banks:
       - bank: "BBVA Argentina"
         nostro: NOSTRO-ARS-G01
         pairing: BAP-ARS-G01
@@ -106,7 +109,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 12
+    bankCount: 12
+    banks:
       - bank: "AMP Bank"
         nostro: NOSTRO-AUD-G01
         pairing: BAP-AUD-G01
@@ -161,7 +165,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "BRAC Bank"
         nostro: NOSTRO-BDT-G01
         pairing: BAP-BDT-G01
@@ -180,7 +185,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "DSK Bank"
         nostro: NOSTRO-BGN-G01
         pairing: BAP-BGN-G01
@@ -195,7 +201,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 4
+    bankCount: 4
+    banks:
       - bank: "Ahli United Bank Bahrain"
         nostro: NOSTRO-BHD-G01
         pairing: BAP-BHD-G01
@@ -218,7 +225,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 12
+    bankCount: 12
+    banks:
       - bank: "BTG Pactual"
         nostro: NOSTRO-BRL-G01
         pairing: BAP-BRL-G01
@@ -273,7 +281,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Barclays Botswana"
         nostro: NOSTRO-BWP-G01
         pairing: BAP-BWP-G01
@@ -288,7 +297,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 12
+    bankCount: 12
+    banks:
       - bank: "Bank of Montreal"
         nostro: NOSTRO-CAD-G01
         pairing: BAP-CAD-G01
@@ -343,7 +353,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 4
+    bankCount: 4
+    banks:
       - bank: "Banque Commerciale Congo"
         nostro: NOSTRO-CDF-G01
         pairing: BAP-CDF-G01
@@ -366,7 +377,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "Credit Suisse"
         nostro: NOSTRO-CHF-G01
         pairing: BAP-CHF-G01
@@ -393,7 +405,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "BCI"
         nostro: NOSTRO-CLP-G01
         pairing: BAP-CLP-G01
@@ -424,7 +437,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 13
+    bankCount: 13
+    banks:
       - bank: "Agricultural Bank China"
         nostro: NOSTRO-CNY-G01
         pairing: BAP-CNY-G01
@@ -483,7 +497,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "BBVA Colombia"
         nostro: NOSTRO-COP-G01
         pairing: BAP-COP-G01
@@ -514,7 +529,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "CSOB"
         nostro: NOSTRO-CZK-G01
         pairing: BAP-CZK-G01
@@ -533,7 +549,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Danske Bank"
         nostro: NOSTRO-DKK-G01
         pairing: BAP-DKK-G01
@@ -548,7 +565,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "BNA Algeria"
         nostro: NOSTRO-DZD-G01
         pairing: BAP-DZD-G01
@@ -563,7 +581,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 7
+    bankCount: 7
+    banks:
       - bank: "Arab African Bank"
         nostro: NOSTRO-EGP-G01
         pairing: BAP-EGP-G01
@@ -598,7 +617,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "Awash Bank"
         nostro: NOSTRO-ETB-G01
         pairing: BAP-ETB-G01
@@ -629,7 +649,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 49
+    bankCount: 49
+    banks:
       - bank: "AIB"
         nostro: NOSTRO-EUR-G01
         pairing: BAP-EUR-G01
@@ -832,7 +853,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "ANZ Fiji"
         nostro: NOSTRO-FJD-G01
         pairing: BAP-FJD-G01
@@ -847,7 +869,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 9
+    bankCount: 9
+    banks:
       - bank: "Barclays Bank"
         nostro: NOSTRO-GBP-G01
         pairing: BAP-GBP-G01
@@ -890,7 +913,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Bank of Georgia"
         nostro: NOSTRO-GEL-G01
         pairing: BAP-GEL-G01
@@ -905,7 +929,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Ecobank Ghana"
         nostro: NOSTRO-GHS-G01
         pairing: BAP-GHS-G01
@@ -924,7 +949,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Guaranty Trust Bank Gambia"
         nostro: NOSTRO-GMD-G01
         pairing: BAP-GMD-G01
@@ -939,7 +965,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "Bank of China HK"
         nostro: NOSTRO-HKD-G01
         pairing: BAP-HKD-G01
@@ -966,7 +993,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "PBZ"
         nostro: NOSTRO-HRK-G01
         pairing: BAP-HRK-G01
@@ -981,7 +1009,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Erste Bank Hungary"
         nostro: NOSTRO-HUF-G01
         pairing: BAP-HUF-G01
@@ -1000,7 +1029,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "BNI"
         nostro: NOSTRO-IDR-G01
         pairing: BAP-IDR-G01
@@ -1031,7 +1061,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 1
+    bankCount: 1
+    banks:
       - bank: "Bank of Palestine"
         nostro: NOSTRO-ILS-G01
         pairing: BAP-ILS-G01
@@ -1042,7 +1073,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 13
+    bankCount: 13
+    banks:
       - bank: "Axis Bank"
         nostro: NOSTRO-INR-G01
         pairing: BAP-INR-G01
@@ -1101,7 +1133,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Arab Bank"
         nostro: NOSTRO-JOD-G01
         pairing: BAP-JOD-G01
@@ -1120,7 +1153,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "Absa Bank Kenya"
         nostro: NOSTRO-KES-G01
         pairing: BAP-KES-G01
@@ -1151,7 +1185,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "Hana Bank"
         nostro: NOSTRO-KRW-G01
         pairing: BAP-KRW-G01
@@ -1182,7 +1217,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "Ahli United Bank"
         nostro: NOSTRO-KWD-G01
         pairing: BAP-KWD-G01
@@ -1213,7 +1249,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Halyk Bank"
         nostro: NOSTRO-KZT-G01
         pairing: BAP-KZT-G01
@@ -1228,7 +1265,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Bank Audi"
         nostro: NOSTRO-LBP-G01
         pairing: BAP-LBP-G01
@@ -1243,7 +1281,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Commercial Bank Ceylon"
         nostro: NOSTRO-LKR-G01
         pairing: BAP-LKR-G01
@@ -1262,7 +1301,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Ecobank Liberia"
         nostro: NOSTRO-LRD-G01
         pairing: BAP-LRD-G01
@@ -1277,7 +1317,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "First National Bank Lesotho"
         nostro: NOSTRO-LSL-G01
         pairing: BAP-LSL-G01
@@ -1292,7 +1333,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Banque de Libye"
         nostro: NOSTRO-LYD-G01
         pairing: BAP-LYD-G01
@@ -1307,7 +1349,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Attijariwafa Bank"
         nostro: NOSTRO-MAD-G01
         pairing: BAP-MAD-G01
@@ -1326,7 +1369,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Khan Bank"
         nostro: NOSTRO-MNT-G01
         pairing: BAP-MNT-G01
@@ -1341,7 +1385,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 4
+    bankCount: 4
+    banks:
       - bank: "Bank of Mauritius"
         nostro: NOSTRO-MUR-G01
         pairing: BAP-MUR-G01
@@ -1364,7 +1409,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 4
+    bankCount: 4
+    banks:
       - bank: "BBVA Mexico"
         nostro: NOSTRO-MXN-G01
         pairing: BAP-MXN-G01
@@ -1387,7 +1433,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "AmBank"
         nostro: NOSTRO-MYR-G01
         pairing: BAP-MYR-G01
@@ -1418,7 +1465,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "BCI Mozambique"
         nostro: NOSTRO-MZN-G01
         pairing: BAP-MZN-G01
@@ -1433,7 +1481,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "First National Bank Namibia"
         nostro: NOSTRO-NAD-G01
         pairing: BAP-NAD-G01
@@ -1448,7 +1497,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 14
+    bankCount: 14
+    banks:
       - bank: "Access Bank Nigeria"
         nostro: NOSTRO-NGN-G01
         pairing: BAP-NGN-G01
@@ -1511,7 +1561,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "DNB Bank"
         nostro: NOSTRO-NOK-G01
         pairing: BAP-NOK-G01
@@ -1526,7 +1577,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Nabil Bank"
         nostro: NOSTRO-NPR-G01
         pairing: BAP-NPR-G01
@@ -1541,7 +1593,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "ANZ New Zealand"
         nostro: NOSTRO-NZD-G01
         pairing: BAP-NZD-G01
@@ -1572,7 +1625,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 4
+    bankCount: 4
+    banks:
       - bank: "Ahli Bank Oman"
         nostro: NOSTRO-OMR-G01
         pairing: BAP-OMR-G01
@@ -1595,7 +1649,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "BBVA Peru"
         nostro: NOSTRO-PEN-G01
         pairing: BAP-PEN-G01
@@ -1622,7 +1677,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Bank South Pacific"
         nostro: NOSTRO-PGK-G01
         pairing: BAP-PGK-G01
@@ -1637,7 +1693,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "BDO Unibank"
         nostro: NOSTRO-PHP-G01
         pairing: BAP-PHP-G01
@@ -1668,7 +1725,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "Allied Bank"
         nostro: NOSTRO-PKR-G01
         pairing: BAP-PKR-G01
@@ -1695,7 +1753,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "Bank Pekao"
         nostro: NOSTRO-PLN-G01
         pairing: BAP-PLN-G01
@@ -1722,7 +1781,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "Ahli Bank Qatar"
         nostro: NOSTRO-QAR-G01
         pairing: BAP-QAR-G01
@@ -1749,7 +1809,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "BCR"
         nostro: NOSTRO-RON-G01
         pairing: BAP-RON-G01
@@ -1768,7 +1829,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Banca Intesa Serbia"
         nostro: NOSTRO-RSD-G01
         pairing: BAP-RSD-G01
@@ -1783,7 +1845,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "Alfa Bank"
         nostro: NOSTRO-RUB-G01
         pairing: BAP-RUB-G01
@@ -1810,7 +1873,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Bank of Kigali"
         nostro: NOSTRO-RWF-G01
         pairing: BAP-RWF-G01
@@ -1825,7 +1889,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 8
+    bankCount: 8
+    banks:
       - bank: "Al Rajhi Bank"
         nostro: NOSTRO-SAR-G01
         pairing: BAP-SAR-G01
@@ -1864,7 +1929,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "Nouvobanq"
         nostro: NOSTRO-SCR-G01
         pairing: BAP-SCR-G01
@@ -1879,7 +1945,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 4
+    bankCount: 4
+    banks:
       - bank: "Handelsbanken"
         nostro: NOSTRO-SEK-G01
         pairing: BAP-SEK-G01
@@ -1902,7 +1969,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "DBS Bank"
         nostro: NOSTRO-SGD-G01
         pairing: BAP-SGD-G01
@@ -1921,7 +1989,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "First Bank Sierra Leone"
         nostro: NOSTRO-SLL-G01
         pairing: BAP-SLL-G01
@@ -1936,7 +2005,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "FNB Eswatini"
         nostro: NOSTRO-SZL-G01
         pairing: BAP-SZL-G01
@@ -1951,7 +2021,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "Bangkok Bank"
         nostro: NOSTRO-THB-G01
         pairing: BAP-THB-G01
@@ -1982,7 +2053,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "BIAT"
         nostro: NOSTRO-TND-G01
         pairing: BAP-TND-G01
@@ -1997,7 +2069,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 1
+    bankCount: 1
+    banks:
       - bank: "Bank of Tonga"
         nostro: NOSTRO-TOP-G01
         pairing: BAP-TOP-G01
@@ -2008,7 +2081,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "Akbank"
         nostro: NOSTRO-TRY-G01
         pairing: BAP-TRY-G01
@@ -2039,7 +2113,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 5
+    bankCount: 5
+    banks:
       - bank: "CTBC Bank"
         nostro: NOSTRO-TWD-G01
         pairing: BAP-TWD-G01
@@ -2066,7 +2141,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "CRDB Bank Tanzania"
         nostro: NOSTRO-TZS-G01
         pairing: BAP-TZS-G01
@@ -2085,7 +2161,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Oschadbank"
         nostro: NOSTRO-UAH-G01
         pairing: BAP-UAH-G01
@@ -2104,7 +2181,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Centenary Bank"
         nostro: NOSTRO-UGX-G01
         pairing: BAP-UGX-G01
@@ -2123,7 +2201,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 23
+    bankCount: 23
+    banks:
       - bank: "Banco Guayaquil"
         nostro: NOSTRO-USD-G01
         pairing: BAP-USD-G01
@@ -2222,7 +2301,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 1
+    bankCount: 1
+    banks:
       - bank: "Banco de la Republica Uruguay"
         nostro: NOSTRO-UYU-G01
         pairing: BAP-UYU-G01
@@ -2233,7 +2313,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Banco de Venezuela"
         nostro: NOSTRO-VES-G01
         pairing: BAP-VES-G01
@@ -2252,7 +2333,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 6
+    bankCount: 6
+    banks:
       - bank: "ACB"
         nostro: NOSTRO-VND-G01
         pairing: BAP-VND-G01
@@ -2283,7 +2365,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 1
+    bankCount: 1
+    banks:
       - bank: "ANZ Samoa"
         nostro: NOSTRO-WST-G01
         pairing: BAP-WST-G01
@@ -2294,7 +2377,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 8
+    bankCount: 8
+    banks:
       - bank: "BIAO Cote Ivoire"
         nostro: NOSTRO-XOF-G01
         pairing: BAP-XOF-G01
@@ -2333,7 +2417,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 14
+    bankCount: 14
+    banks:
       - bank: "ABSA Bank Limited"
         nostro: NOSTRO-ZAR-G01
         pairing: BAP-ZAR-G01
@@ -2396,7 +2481,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 3
+    bankCount: 3
+    banks:
       - bank: "Stanbic Bank Zambia"
         nostro: NOSTRO-ZMW-G01
         pairing: BAP-ZMW-G01
@@ -2415,7 +2501,8 @@ estates:
     masterBalance: "100000000000.00"
     settlementAuthority: PROVISIONED_INTERNAL
     executionState: RAIL_PROVISIONED_INTERNAL
-    banks: 2
+    bankCount: 2
+    banks:
       - bank: "CBZ Bank Zimbabwe"
         nostro: NOSTRO-ZWL-G01
         pairing: BAP-ZWL-G01

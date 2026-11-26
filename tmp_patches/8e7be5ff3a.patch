@@ -3,13 +3,13 @@ Author: Bryan Maiden <bryan@korenet.cloud>
 Date:   Sat Nov 7 18:42:23 2026 +0200
 
     feat(runbook-executor): register RB-WATCHDOG-ROLLOUT-001 exact-target rollout
-    
+
     Adds watchdog (default/watchdog) to the governed immutable-digest rollout
     path alongside mcp-settlement/mcp-github/mcp-golive: digest-pinned image,
     Ready-pod-attested rollback, server-side dry-run, PNR + RS256 + exact
     confirmation, in-cluster /health verification (status=healthy,
     module=Watchdog), automatic rollback on failure.
-    
+
     Generated with [Devin](https://devin.ai)
 
 diff --git a/Tools/runbook-executor/src/index.ts b/Tools/runbook-executor/src/index.ts

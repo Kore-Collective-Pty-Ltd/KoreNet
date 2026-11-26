@@ -6,7 +6,7 @@ s = p.read_text(encoding="utf-8")
 
 # 1. New document entry after 15_RELEASE_VALIDATION
 anchor = '    ("15_RELEASE_VALIDATION", "Release Validation", "Local artefact checks only", []),\n]'
-new_doc = '''    ("15_RELEASE_VALIDATION", "Release Validation", "Local artefact checks only", []),
+new_doc = """    ("15_RELEASE_VALIDATION", "Release Validation", "Local artefact checks only", []),
     ("16_KBOND_FOUNDING_SERIES", "KoreBond Founding Series", "DRAFT — chain issuance pending governed execution", [
         section("KoreBond instrument",
                 "KoreBond is the platform's multi-series ERC-1155 bond instrument deployed on KoreChain (chain 7777) at contract 0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25. Each series carries ISIN, issuer, currency, principal, couponBps and tenor, settles in KUSDv2 (M1 settlement token, 6 decimals), and reports into the monetary layers: NCD and large-time-deposit series into M3 (KBOND-M3), treasury-bill, commercial-paper, negotiable-instrument and eligible-bond series into M4 (KBOND-M4)."),
@@ -17,7 +17,7 @@ new_doc = '''    ("15_RELEASE_VALIDATION", "Release Validation", "Local artefact
         section("Evidence",
                 "On execution the driver emits a hash-addressed evidence document under deployments/sovereign_evidence/stage10 carrying the SeriesIssued transaction hash, block and series id. That receipt is the only proof of issuance — this letter is not."),
     ]),
-]'''
+]"""
 assert anchor in s, "doc anchor"
 s = s.replace(anchor, new_doc, 1)
 
@@ -56,7 +56,7 @@ assert old_folders in s, "folders anchor"
 s = s.replace(old_folders, new_folders)
 
 anchor3 = "    # ---- rails + tenant payloads"
-kbond_write = '''    # ---- KoreBond founding series (DRAFT — no chain issuance asserted)
+kbond_write = """    # ---- KoreBond founding series (DRAFT — no chain issuance asserted)
     write_json(OUT / "kbond" / "kbond_series_source.json", KBOND_SERIES)
     write_json(OUT / "kbond" / "kbond_certificate.json", {
         "document": "KoreBond founding series certificate (DRAFT)",
@@ -67,7 +67,7 @@ kbond_write = '''    # ---- KoreBond founding series (DRAFT — no chain issuanc
         "execution": "Scripts/korebond_issue_series.py issue --bond-address <KOREBOND> --source kbond/kbond_series_source.json --execute (governed runbook only)",
         "disclaimer": "This certificate asserts no issued series. On-chain SeriesIssued evidence under deployments/sovereign_evidence/stage10 is the only proof of issuance."})
 
-    # ---- rails + tenant payloads'''
+    # ---- rails + tenant payloads"""
 assert anchor3 in s, "write anchor"
 s = s.replace(anchor3, kbond_write, 1)
 p.write_text(s, encoding="utf-8")

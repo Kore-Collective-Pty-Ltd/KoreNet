@@ -7,7 +7,16 @@ QUEST contract (services/shared/quest_security.py):
 
 Reads secrets from env: BP_JWT_SECRET, BP_LICK_KEY (never hardcoded).
 """
-import base64, hashlib, hmac, json, os, sys, time, urllib.request, uuid
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import sys
+import time
+import urllib.request
+import uuid
 from datetime import datetime, timezone
 
 BASE = os.environ.get("BP_URL", "http://localhost:18080")
@@ -15,8 +24,10 @@ JWT_SECRET = os.environ["BP_JWT_SECRET"]
 LICK_KEY = os.environ["BP_LICK_KEY"]
 AGENT_ID = os.environ.get("BP_AGENT_ID", "benjii-prime")
 
+
 def b64u(b: bytes) -> str:
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
 
 def mint_jwt() -> str:
     now = int(time.time())
@@ -29,25 +40,37 @@ def mint_jwt() -> str:
         "sub": AGENT_ID,
         "agent_id": AGENT_ID,
     }
-    signing_input = b64u(json.dumps(header, separators=(",", ":")).encode()) + "." + \
-                    b64u(json.dumps(payload, separators=(",", ":")).encode())
+    signing_input = (
+        b64u(json.dumps(header, separators=(",", ":")).encode())
+        + "."
+        + b64u(json.dumps(payload, separators=(",", ":")).encode())
+    )
     sig = hmac.new(JWT_SECRET.encode(), signing_input.encode(), hashlib.sha256).digest()
     return signing_input + "." + b64u(sig)
+
 
 def mint_koreid() -> str:
     # KID-<TYPE>-<DOMAIN>-<YYYYMMDD>-<sha256[:16]> over canonical payload+parent
     t, d, parent = "AGT", "ORCH", "GENESIS-07"
     date = datetime.now(timezone.utc).strftime("%Y%m%d")
-    payload = {"agent": AGENT_ID, "purpose": "m1-liquidity-orchestration", "ts": time.time()}
-    canon = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode()
+    payload = {
+        "agent": AGENT_ID,
+        "purpose": "m1-liquidity-orchestration",
+        "ts": time.time(),
+    }
+    canon = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str
+    ).encode()
     seed = b"\x1f".join([t.encode(), d.encode(), date.encode(), parent.encode(), canon])
     digest = hashlib.sha256(seed).hexdigest()[:16]
     return f"KID-{t}-{d}-{date}-{digest}"
+
 
 def lick_sign(ts: str, nonce: str, body: bytes) -> str:
     body_hash = hashlib.sha256(body).hexdigest()
     msg = f"{ts}.{nonce}.{body_hash}".encode()
     return hmac.new(LICK_KEY.encode(), msg, hashlib.sha256).hexdigest()
+
 
 def call(path: str, body: bytes):
     ts = str(int(time.time()))
@@ -67,6 +90,7 @@ def call(path: str, body: bytes):
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b"{}")
+
 
 OBJECTIVE = (
     "Restore visible market value for M1 token (KUSDv2 / KoreStableV2) on "
@@ -91,7 +115,11 @@ STEPS = [
         "domain": "blockchain",
         "agent": "chain-index-agent",
         "kind": "read",
-        "params": {"chain_id": 7777, "evidence_tx": "0x51004d7a26232499ba3ac334d1345fb3db8050f87c294b782d372a1897b0f6ad", "block": 274},
+        "params": {
+            "chain_id": 7777,
+            "evidence_tx": "0x51004d7a26232499ba3ac334d1345fb3db8050f87c294b782d372a1897b0f6ad",
+            "block": 274,
+        },
     },
     {
         "action": "collect evidence pack for M1 liquidity remediation: pool state, position state, chain liveness, multisig balances",
@@ -146,11 +174,13 @@ STEPS = [
     },
 ]
 
-body = json.dumps({
-    "objective": OBJECTIVE,
-    "correlation_id": "M1-LIQUIDITY-2026-11-24",
-    "steps": STEPS,
-}).encode()
+body = json.dumps(
+    {
+        "objective": OBJECTIVE,
+        "correlation_id": "M1-LIQUIDITY-2026-11-24",
+        "steps": STEPS,
+    }
+).encode()
 
 status, resp = call("/api/v1/prime/orchestrate", body)
 print("HTTP", status)

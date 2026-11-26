@@ -11,7 +11,7 @@
 2026-11-09 14:07:09,320 - INFO -    Amount: 99,000,000,000,000,000.00 USD
 2026-11-09 14:07:09,321 - INFO -    Fund Type: M1
 2026-11-09 14:07:09,321 - INFO -    Lock Type: FINAL
-2026-11-09 14:07:09,673 - ERROR - \u274c Settlement lock returned 404: 
+2026-11-09 14:07:09,673 - ERROR - \u274c Settlement lock returned 404:
 2026-11-09 14:07:09,674 - INFO - \U0001f5c4\ufe0f Persisting settlement lock to Azure SQL (KoreNetProd)
 2026-11-09 14:07:09,674 - WARNING - Amount cents overflow legacy bigint column; exact value persisted in amount_decimal + settlement_transactions.amount
 2026-11-09 14:07:17,893 - INFO -    \u2705 SQL settlement row id=876c865b-c746-5e99-bdf7-e6861d7a988a lock=SQL-LOCK-876C865B
@@ -20,14 +20,14 @@
 2026-11-09 14:07:17,895 - INFO -    Amount: 99,000,000,000,000,000.00 USD
 2026-11-09 14:07:17,895 - INFO -    Classification: M1
 2026-11-09 14:07:17,895 - INFO -    Liquidity Level: HIGHEST
-2026-11-09 14:07:18,245 - ERROR - \u274c Classification returned 404: 
+2026-11-09 14:07:18,245 - ERROR - \u274c Classification returned 404:
 2026-11-09 14:07:18,245 - INFO - \U0001f5c4\ufe0f Persisting M1 classification to Azure SQL (KoreNetProd)
 2026-11-09 14:07:26,293 - INFO -    \u2705 SQL classification id=SQL-CLASS-876C865B
 2026-11-09 14:07:26,295 - INFO - \U0001f4e1 BROADCASTING TO UNIVERSAL LEDGER LAYER (ULL)
 2026-11-09 14:07:26,295 - INFO - \U0001f4cb ULL Broadcast Details:
 2026-11-09 14:07:26,295 - INFO -    Targets: ULL Smart Contract, Blockchain Anchor
 2026-11-09 14:07:26,295 - INFO -    Amount: 99,000,000,000,000,000.00 USD
-2026-11-09 14:07:26,645 - ERROR - \u274c ULL broadcast returned 404: 
+2026-11-09 14:07:26,645 - ERROR - \u274c ULL broadcast returned 404:
 2026-11-09 14:07:26,645 - INFO - \U0001f5c4\ufe0f Persisting ULL broadcast to Azure SQL (KoreNetProd)
 2026-11-09 14:07:35,900 - INFO -    \u2705 SQL ULL broadcast id=SQL-ULL-876C865B
 2026-11-09 14:07:35,902 - INFO - \U0001f310 BROADCASTING TO KORENET SYSTEMS

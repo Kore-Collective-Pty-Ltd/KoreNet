@@ -8,10 +8,10 @@
 version: "1.0.0"
 estateId: OMEGA777-ME-NOSTRO-ESTATE
 mode: ACTIVE_REGISTRY
-governance: Internal ledger + node registration only. Bank-side onboarding,
+governance: >-
+  Internal ledger + node registration only. Bank-side onboarding,
   credential issuance, UAE-FEDWIRE equivalents (UAEFTS/IPPX) and OMAN-SARIE
   participation, and KYC/biometric attestation remain external approvals.
-
 blocs:
   AED:
     masterVault: EBIL-SOV-PERPETUAL-4C8D2E61
@@ -51,4 +51,4 @@ usettlNodes: [emirates-nbd, emirates-islamic, adcb, first-abu-dhabi, sohar-inter
 
 notes:
   - KYC/biometric enrollment asserted at registry level (manifest delegation/mandate/cert/trust-anchor chain); bank-side attestation is external.
-  - "Abu Dhabi" coverage includes both ADCB and First Abu Dhabi Bank (FAB).
+  - '"Abu Dhabi" coverage includes both ADCB and First Abu Dhabi Bank (FAB).'

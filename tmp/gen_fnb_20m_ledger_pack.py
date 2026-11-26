@@ -1,10 +1,18 @@
-import os, uuid, datetime, json, hashlib, shutil
+import datetime
+import hashlib
+import json
+import os
+import shutil
+import uuid
 
 ts = datetime.datetime.now(datetime.timezone.utc)
 datestr = ts.strftime("%d %B %Y").lstrip("0")
 timestr = ts.strftime("%H:%M:%S UTC")
 uetr = str(uuid.uuid4())
-kore_id = "KORE-LEDGER-DEP-FNB-%s-%s" % (ts.strftime("%Y%m%d"), uuid.uuid4().hex[:8].upper())
+kore_id = "KORE-LEDGER-DEP-FNB-%s-%s" % (
+    ts.strftime("%Y%m%d"),
+    uuid.uuid4().hex[:8].upper(),
+)
 cert_no = "KORE-LEDGER-FNB-63084167189"
 idemp = str(uuid.uuid4())
 acct_sha = hashlib.sha256(b"63084167189").hexdigest()
@@ -16,8 +24,11 @@ BAR = "=" * 79
 DASH = "-" * 79
 BOX = "╔" + "═" * 78 + "╗"
 BOXB = "╚" + "═" * 78 + "╝"
+
+
 def box_line(t=""):
     return "║" + t.center(78) + "║"
+
 
 cert = f"""{BOX}
 {box_line()}
@@ -297,7 +308,7 @@ onboarding = {
     "accountHolder": {
         "legalName": "Pro Hamms (Pty) Ltd",
         "registrationNumber": "2018/556889/07",
-        "entityType": "CORPORATE"
+        "entityType": "CORPORATE",
     },
     "account": {
         "accountNumber": "63084167189",
@@ -310,7 +321,7 @@ onboarding = {
         "swiftCode": "FIRNZAJJ",
         "branchCode": "251505",
         "branchName": "Pine Crest",
-        "dateOpened": "2024-01-08"
+        "dateOpened": "2024-01-08",
     },
     "evidence": {
         "documentType": "FNB_ACCOUNT_CONFIRMATION_LETTER",
@@ -318,19 +329,20 @@ onboarding = {
         "verificationReference": "VODSBSVBKP6Q",
         "verificationChannel": "FNB.co.za / FNB App - Verify Account Confirmation Letter",
         "referenceValidMonths": 3,
-        "sourceFile": "15.79448563.090226e809f065c7.pdf"
+        "sourceFile": "15.79448563.090226e809f065c7.pdf",
     },
     "trustProfile": {
         "trusted": True,
-        "allowedRails": ["PAYSHAP", "SAMOS_RTGS", "PASA_EFT"]
+        "allowedRails": ["PAYSHAP", "SAMOS_RTGS", "PASA_EFT"],
     },
     "vaultMapping": {"vaultId": "FNB-ZAR-VAULT-PRO-HAMMS-630841"},
-    "registryEntry": "config/accounts/beneficiaries/fnb-63084167189-pro-hamms.yaml"
+    "registryEntry": "config/accounts/beneficiaries/fnb-63084167189-pro-hamms.yaml",
 }
 
 payload = {
     "payload": {
-        "depositId": "FNB-LEDGER-DEP-%s-%s" % (ts.strftime("%Y%m%d"), uuid.uuid4().hex[:8].upper()),
+        "depositId": "FNB-LEDGER-DEP-%s-%s"
+        % (ts.strftime("%Y%m%d"), uuid.uuid4().hex[:8].upper()),
         "koreId": kore_id,
         "uetr": uetr,
         "instructionType": "LEDGER_DEPOSIT_INTERNAL_BOOK_TRANSFER",
@@ -346,7 +358,7 @@ payload = {
             "vaultId": "FIRNZAJJ_CORRIDOR",
             "liquidityPool": "POOL-FIRNZAJJ",
             "bankName": "First National Bank",
-            "swiftCode": "FIRNZAJJ"
+            "swiftCode": "FIRNZAJJ",
         },
         "credit": {
             "accountHolder": "Pro Hamms (Pty) Ltd",
@@ -360,7 +372,7 @@ payload = {
             "swiftCode": "FIRNZAJJ",
             "vaultId": "FNB-ZAR-VAULT-PRO-HAMMS-630841",
             "beneficiaryId": "BEN-FNB-63084167189",
-            "accountNumberSha256": acct_sha
+            "accountNumberSha256": acct_sha,
         },
         "amount": 20000000.00,
         "currency": "ZAR",
@@ -372,27 +384,40 @@ payload = {
             "commitOnCreditEvidence": True,
             "releaseOnFailureEvidence": True,
             "recordEndpoint": "/api/v1/fnb/iso20022/inbound/pacs002",
-            "syncTargets": ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BeneficiaryLedger", "ComplianceLedger"]
+            "syncTargets": [
+                "ULL",
+                "UBL",
+                "CoreLedger",
+                "KoreLedger",
+                "TreasuryLedger",
+                "BeneficiaryLedger",
+                "ComplianceLedger",
+            ],
         },
         "requiredEvidence": [
             "FNB debit advice or statement line on the treasury account",
             "FNB credit advice or statement line on the Pro Hamms account",
-            "FNB transfer reference for each leg"
+            "FNB transfer reference for each leg",
         ],
         "legs": [
             {"leg": 1, "side": "DEBIT_TREASURY", "evidenceRequired": True},
-            {"leg": 2, "side": "CREDIT_BENEFICIARY", "evidenceRequired": True, "blockedUntilPriorLegConfirmed": True}
+            {
+                "leg": 2,
+                "side": "CREDIT_BENEFICIARY",
+                "evidenceRequired": True,
+                "blockedUntilPriorLegConfirmed": True,
+            },
         ],
         "note": "Instruction pack only. Human executes both legs in FNB channel; KoreNet records outcome.",
-        "timestamp": ts.isoformat()
+        "timestamp": ts.isoformat(),
     },
     "record": {
         "certificateNumber": cert_no,
         "idempotencyKey": idemp,
         "approvalAuthority": "SOVEREIGN_TREASURY_OPS",
         "approvedBy": "Bryan Wayne Maiden",
-        "correlationId": str(uuid.uuid4())
-    }
+        "correlationId": str(uuid.uuid4()),
+    },
 }
 
 files = {

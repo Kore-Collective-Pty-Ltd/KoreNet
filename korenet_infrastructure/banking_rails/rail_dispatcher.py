@@ -1102,9 +1102,7 @@ class RailDispatcher:
         """Get connector for a specific BIC (supports 8/11-char SWIFT forms)."""
         return self._connectors.get(self._resolve_connector_bic(bic))
 
-    def get_provider_connector(
-        self, provider: str
-    ) -> Optional[BankingRailConnector]:
+    def get_provider_connector(self, provider: str) -> Optional[BankingRailConnector]:
         """Get a non-bank payment-provider connector by name (e.g. "akopay")."""
         return self._provider_connectors.get(provider.strip().lower())
 

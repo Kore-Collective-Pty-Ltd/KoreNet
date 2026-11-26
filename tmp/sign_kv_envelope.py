@@ -14,7 +14,11 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, r"C:\Users\BryanMaiden\KoreNet-main\governance\trusted-authorities")
-from approval_signing import canonical_json, hash_parameters, generate_nonce  # noqa: E402
+from approval_signing import (  # noqa: E402
+    canonical_json,
+    generate_nonce,
+    hash_parameters,
+)
 
 VAULT = "koreconfigsa"
 KEY_NAME = "rb-approval-bryan-maiden"
@@ -44,22 +48,32 @@ digest = hashlib.sha256(payload).digest()
 
 import tempfile
 
+
 def az(cmd: str) -> str:
     return subprocess.check_output(f"az {cmd}", shell=True, text=True).strip()
 
-kid = az(f'keyvault key show --vault-name {VAULT} --name {KEY_NAME} --query key.kid -o tsv')
 
-body = json.dumps({
-    "alg": "RS256",
-    "value": base64.urlsafe_b64encode(digest).rstrip(b"=").decode(),
-})
+kid = az(
+    f"keyvault key show --vault-name {VAULT} --name {KEY_NAME} --query key.kid -o tsv"
+)
+
+body = json.dumps(
+    {
+        "alg": "RS256",
+        "value": base64.urlsafe_b64encode(digest).rstrip(b"=").decode(),
+    }
+)
 with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as bf:
     bf.write(body)
     body_file = bf.name
-out = az(f'rest --method post --resource https://vault.azure.net --url "{kid}/sign?api-version=7.4" --body "@{body_file}" -o json')
+out = az(
+    f'rest --method post --resource https://vault.azure.net --url "{kid}/sign?api-version=7.4" --body "@{body_file}" -o json'
+)
 sig = json.loads(out)["value"]
 # KV returns base64url; executor expects standard base64.
-signature = base64.b64encode(base64.urlsafe_b64decode(sig + "=" * (-len(sig) % 4))).decode()
+signature = base64.b64encode(
+    base64.urlsafe_b64decode(sig + "=" * (-len(sig) % 4))
+).decode()
 
 envelope = dict(unsigned)
 envelope["signature"] = signature

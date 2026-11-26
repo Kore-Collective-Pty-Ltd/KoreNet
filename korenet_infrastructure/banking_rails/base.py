@@ -535,9 +535,7 @@ class BankingRailConnector(ABC):
         out-of-band on non-Azure infrastructure (see
         config/banking/bank-egress-relay.v1.yaml).
         """
-        bic_env = "".join(
-            c for c in self._bic.upper() if c.isalnum()
-        )[:8]
+        bic_env = "".join(c for c in self._bic.upper() if c.isalnum())[:8]
         bank_env = "".join(
             c if c.isalnum() else "_" for c in self._bank_name.upper()
         ).strip("_")
@@ -911,9 +909,10 @@ class BankingRailConnector(ABC):
         if basic_auth:
             import base64 as _b64
 
-            headers["Authorization"] = "Basic " + _b64.b64encode(
-                f"{basic_auth[0]}:{basic_auth[1]}".encode()
-            ).decode()
+            headers["Authorization"] = (
+                "Basic "
+                + _b64.b64encode(f"{basic_auth[0]}:{basic_auth[1]}".encode()).decode()
+            )
         mtls_cert = self._resolve_mtls_cert()
         _proxies = self._resolve_egress_proxy()
         try:

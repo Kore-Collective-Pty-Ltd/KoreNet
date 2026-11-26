@@ -83,7 +83,9 @@ DEFAULT_TOPIC = "korenet-pnr-events"
 # korenet-infrastructure-fastapi.default:8000. The .NET korenet-api gateway
 # (korenet-api.default:8080) returns HTTP 404 for ALL of these paths, so it must
 # NOT be used as the default base (verified 2026-07-23).
-DEFAULT_API_BASE = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000"
+DEFAULT_API_BASE = (
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000"
+)
 # The settlement reconciliation/exceptions endpoints REQUIRE a ?window= identifier.
 DEFAULT_WINDOW = "24h"
 READY_EVENT = "pnr.ready"
@@ -342,6 +344,7 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
             )
         )
     else:
+
         def valid_count(value):
             if type(value) is int and value >= 0:
                 return value
@@ -351,7 +354,9 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
 
         # The settlement API wraps payloads in a {"data": {...}} envelope.
         recon_data = (recon or {}).get("data") if isinstance(recon, dict) else None
-        exc_data = (exceptions or {}).get("data") if isinstance(exceptions, dict) else None
+        exc_data = (
+            (exceptions or {}).get("data") if isinstance(exceptions, dict) else None
+        )
         recon_src = recon_data if isinstance(recon_data, dict) else (recon or {})
         exc_src = exc_data if isinstance(exc_data, dict) else (exceptions or {})
         breaks = recon_src.get(
@@ -373,13 +378,24 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
         exc_n = valid_count(open_exceptions)
         if breaks is None and isinstance(recon_src.get("recon"), list):
             rows = recon_src["recon"]
-            counts = [valid_count(row.get("count")) if isinstance(row, dict) else None for row in rows]
+            counts = [
+                valid_count(row.get("count")) if isinstance(row, dict) else None
+                for row in rows
+            ]
             if all(count is not None for count in counts) and all(
-                row.get("recon_status") in {"reconciled", "unreconciled"} for row in rows
+                row.get("recon_status") in {"reconciled", "unreconciled"}
+                for row in rows
             ):
-                breaks_n = sum(count for row, count in zip(rows, counts) if row["recon_status"] == "unreconciled")
+                breaks_n = sum(
+                    count
+                    for row, count in zip(rows, counts)
+                    if row["recon_status"] == "unreconciled"
+                )
         if open_exceptions is None and isinstance(exc_src.get("openExceptions"), list):
-            counts = [valid_count(row.get("count")) if isinstance(row, dict) else None for row in exc_src["openExceptions"]]
+            counts = [
+                valid_count(row.get("count")) if isinstance(row, dict) else None
+                for row in exc_src["openExceptions"]
+            ]
             if all(count is not None for count in counts):
                 exc_n = sum(counts)
         if breaks_n is None or exc_n is None:

@@ -1,4 +1,4 @@
-# IDBI Bank — production rail stack (DRAFT — nothing live until certification + approval)
+# IDBI Bank â€” production rail stack (DRAFT â€” nothing live until certification + approval)
 bank: idbi
 swift: IBKLINBB
 jurisdiction: IN

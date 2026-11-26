@@ -57,13 +57,25 @@ EVIDENCE_INVESTEC = "INVESTEC-CERT-103.357.777 (2025-11-15)"
 EVIDENCE_NPO = "JD-AUTH-INFINITY-GLOBAL-2025 / 228-159 NPO"
 
 OWNERSHIP_COLUMNS = (
-    "OwnerId", "JointOwners", "Custodian", "SecondaryCustodians",
-    "OwnershipTier", "OwnershipEvidenceRef", "AuditTrail", "LastModified",
+    "OwnerId",
+    "JointOwners",
+    "Custodian",
+    "SecondaryCustodians",
+    "OwnershipTier",
+    "OwnershipEvidenceRef",
+    "AuditTrail",
+    "LastModified",
 )
 # Any drift in these aborts the run.
 IMMUTABLE_COLUMNS = (
-    "Balance", "Currency", "IsLocked", "AuthorizedSigners",
-    "MultiSigThreshold", "WeeklyLimit", "DailyLimit", "PerTxLimit",
+    "Balance",
+    "Currency",
+    "IsLocked",
+    "AuthorizedSigners",
+    "MultiSigThreshold",
+    "WeeklyLimit",
+    "DailyLimit",
+    "PerTxLimit",
     "EncryptedOwnerId",
 )
 
@@ -71,15 +83,31 @@ PHASE1_TIERS = {"InfinityVault", "InfinityFoundationAccount"}
 PHASE2_TIERS = {"Unassigned", "SystemInternal", "Corporate", "TenantCustodied"}
 
 TIER_ENUM = {
-    "Unassigned": 0, "InfinityAccount": 1, "InfinityVault": 2,
-    "InfinityFoundationAccount": 3, "Corporate": 4, "TenantCustodied": 5,
+    "Unassigned": 0,
+    "InfinityAccount": 1,
+    "InfinityVault": 2,
+    "InfinityFoundationAccount": 3,
+    "Corporate": 4,
+    "TenantCustodied": 5,
     "SystemInternal": 6,
 }
 
 PLATFORM_SLUGS = {
-    "system", "standard", "exchange", "crypto", "fiat", "mirror",
-    "institutional", "infrastructure", "settlement", "liquidity", "treasury",
-    "sovereign", "master", "korenet", "eternal-dragon-kingdom",
+    "system",
+    "standard",
+    "exchange",
+    "crypto",
+    "fiat",
+    "mirror",
+    "institutional",
+    "infrastructure",
+    "settlement",
+    "liquidity",
+    "treasury",
+    "sovereign",
+    "master",
+    "korenet",
+    "eternal-dragon-kingdom",
     "kore society sovereign dao cooperative",
 }
 PLATFORM_RE = re.compile(r"^(korenet|kore)[-_]|^kore\s*society|^korenation", re.I)
@@ -172,8 +200,9 @@ def resolve_slug(slug: str) -> tuple[str, str, str]:
     return KORE_COLLECTIVE, value, "unrecognised name moved to custodian"
 
 
-def plan_row(vault_id: str, tier: str, owner_now: str,
-             phase2_enabled: bool) -> dict[str, Any] | None:
+def plan_row(
+    vault_id: str, tier: str, owner_now: str, phase2_enabled: bool
+) -> dict[str, Any] | None:
     """Build the intended write for one vault, or None if out of scope."""
     if tier in PHASE1_TIERS:
         # Owner directive 2026-11-19: ALL vaults are owned by Kore Collective
@@ -185,8 +214,11 @@ def plan_row(vault_id: str, tier: str, owner_now: str,
             return None
         if tier == "InfinityVault":
             return {
-                "vaultId": vault_id, "phase": "ENTITY_LEVEL", "tier": tier,
-                "OwnerId": KORE_COLLECTIVE, "JointOwners": [],
+                "vaultId": vault_id,
+                "phase": "ENTITY_LEVEL",
+                "tier": tier,
+                "OwnerId": KORE_COLLECTIVE,
+                "JointOwners": [],
                 "Custodian": CUSTODIAN_PRIMARY,
                 "SecondaryCustodians": [CUSTODIAN_SECONDARY],
                 "OwnershipTier": TIER_ENUM[tier],
@@ -194,9 +226,14 @@ def plan_row(vault_id: str, tier: str, owner_now: str,
                 "basis": "owner directive 2026-11-19: Kore Collective Pty Ltd; custodian retained",
             }
         return {
-            "vaultId": vault_id, "phase": "ENTITY_LEVEL", "tier": tier,
-            "OwnerId": KORE_COLLECTIVE, "JointOwners": [], "Custodian": "",
-            "SecondaryCustodians": [], "OwnershipTier": TIER_ENUM[tier],
+            "vaultId": vault_id,
+            "phase": "ENTITY_LEVEL",
+            "tier": tier,
+            "OwnerId": KORE_COLLECTIVE,
+            "JointOwners": [],
+            "Custodian": "",
+            "SecondaryCustodians": [],
+            "OwnershipTier": TIER_ENUM[tier],
             "OwnershipEvidenceRef": "",
             "basis": "owner directive 2026-11-19: Kore Collective Pty Ltd",
         }
@@ -206,9 +243,14 @@ def plan_row(vault_id: str, tier: str, owner_now: str,
 
     owner, custodian, basis = resolve_slug(owner_now)
     return {
-        "vaultId": vault_id, "phase": "SLUG_RESOLUTION", "tier": tier,
-        "OwnerId": owner, "JointOwners": [], "Custodian": custodian,
-        "SecondaryCustodians": [], "OwnershipTier": TIER_ENUM.get(tier, 0),
+        "vaultId": vault_id,
+        "phase": "SLUG_RESOLUTION",
+        "tier": tier,
+        "OwnerId": owner,
+        "JointOwners": [],
+        "Custodian": custodian,
+        "SecondaryCustodians": [],
+        "OwnershipTier": TIER_ENUM.get(tier, 0),
         # Entity-level evidenced only: the company registration proves the entity
         # exists, not that it owns this vault. Left empty so the record can never
         # be presented externally as proof of ownership.
@@ -231,11 +273,13 @@ def load_mapping(path: Path) -> list[dict[str, str]]:
     records = []
     for row in rows:
         values = ["" if cell is None else str(cell).strip() for cell in row]
-        records.append({
-            "vaultId": values[index["Vault ID"]],
-            "ownerNow": values[index["Owner NOW"]],
-            "tier": values[index["Tier"]],
-        })
+        records.append(
+            {
+                "vaultId": values[index["Vault ID"]],
+                "ownerNow": values[index["Owner NOW"]],
+                "tier": values[index["Tier"]],
+            }
+        )
     return records
 
 
@@ -267,6 +311,7 @@ def connect(correlation_id: str):
     except ImportError:
         fail(correlation_id, "_sql_env helper not available; cannot open a write path")
     import time
+
     last_error: Exception | None = None
     for attempt in range(5):
         try:
@@ -279,21 +324,27 @@ def connect(correlation_id: str):
 
 
 def assert_schema_ready(cursor, correlation_id: str) -> None:
-    cursor.execute("""
+    cursor.execute(
+        """
         SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
         WHERE TABLE_SCHEMA = 'fabric' AND TABLE_NAME = 'Vaults'
-    """)
+    """
+    )
     columns = {row[0] for row in cursor.fetchall()}
     missing = [c for c in OWNERSHIP_COLUMNS if c not in columns]
     if missing:
-        fail(correlation_id,
-             f"required migration {REQUIRED_MIGRATION} is not applied",
-             missingColumns=missing)
+        fail(
+            correlation_id,
+            f"required migration {REQUIRED_MIGRATION} is not applied",
+            missingColumns=missing,
+        )
     cursor.execute("SELECT OBJECT_ID(%s, 'U')", (SNAPSHOT_TABLE,))
     if cursor.fetchone()[0] is None:
-        fail(correlation_id,
-             f"required migration {SNAPSHOT_MIGRATION} is not applied",
-             missingTable=SNAPSHOT_TABLE)
+        fail(
+            correlation_id,
+            f"required migration {SNAPSHOT_MIGRATION} is not applied",
+            missingTable=SNAPSHOT_TABLE,
+        )
 
 
 def immutable_checksum(cursor) -> str:
@@ -302,10 +353,12 @@ def immutable_checksum(cursor) -> str:
     Computed client-side over ORDER BY Id so float/datetime rendering is
     identical between the pre- and post-write reads (same connection).
     """
-    cursor.execute(f"""
+    cursor.execute(
+        f"""
         SELECT "Id", {', '.join(f'"{c}"' for c in IMMUTABLE_COLUMNS)}
         FROM {VAULTS_TABLE} ORDER BY "Id"
-    """)
+    """
+    )
     digest = hashlib.sha256()
     for row in cursor.fetchall():
         digest.update("\x1f".join("" if v is None else str(v) for v in row).encode())
@@ -320,16 +373,18 @@ def row_count(cursor) -> int:
 
 def _chunks(values: list[str], size: int = IN_CLAUSE_CHUNK):
     for start in range(0, len(values), size):
-        yield values[start:start + size]
+        yield values[start : start + size]
 
 
-def capture_snapshot(cursor, plan: list[dict[str, Any]], correlation_id: str,
-                     checksum: str) -> int:
+def capture_snapshot(
+    cursor, plan: list[dict[str, Any]], correlation_id: str, checksum: str
+) -> int:
     vault_ids = [entry["vaultId"] for entry in plan]
     captured = 0
     for chunk in _chunks(vault_ids):
         placeholders = ", ".join(["%s"] * len(chunk))
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             INSERT INTO {SNAPSHOT_TABLE} (
                 RunCorrelationId, RunbookId, VaultId,
                 PriorOwnerId, PriorJointOwners, PriorCustodian,
@@ -348,7 +403,9 @@ def capture_snapshot(cursor, plan: list[dict[str, Any]], correlation_id: str,
               AND NOT EXISTS (
                   SELECT 1 FROM {SNAPSHOT_TABLE} s
                   WHERE s.RunCorrelationId = %s AND s.VaultId = v."Id")
-        """, (correlation_id, RUNBOOK_ID, checksum, *chunk, correlation_id))
+        """,
+            (correlation_id, RUNBOOK_ID, checksum, *chunk, correlation_id),
+        )
         captured += cursor.rowcount or 0
     return captured
 
@@ -357,9 +414,12 @@ def apply_plan(cursor, plan: list[dict[str, Any]], correlation_id: str) -> int:
     stamp = datetime.now(timezone.utc).isoformat()
     written = 0
     for entry in plan:
-        note = (f"{RUNBOOK_ID} | {stamp} | correlationId={correlation_id} | "
-                f"phase={entry['phase']} | {entry['basis']}")
-        cursor.execute(f"""
+        note = (
+            f"{RUNBOOK_ID} | {stamp} | correlationId={correlation_id} | "
+            f"phase={entry['phase']} | {entry['basis']}"
+        )
+        cursor.execute(
+            f"""
             UPDATE {VAULTS_TABLE}
                SET "OwnerId" = %s,
                    "JointOwners" = %s,
@@ -370,85 +430,112 @@ def apply_plan(cursor, plan: list[dict[str, Any]], correlation_id: str) -> int:
                    "AuditTrail" = CONCAT(COALESCE("AuditTrail", N''), CHAR(10), %s),
                    "LastModified" = SYSUTCDATETIME()
              WHERE "Id" = %s
-        """, (entry["OwnerId"], json.dumps(entry["JointOwners"]),
-              entry["Custodian"], json.dumps(entry["SecondaryCustodians"]),
-              entry["OwnershipTier"], entry["OwnershipEvidenceRef"], note,
-              entry["vaultId"]))
+        """,
+            (
+                entry["OwnerId"],
+                json.dumps(entry["JointOwners"]),
+                entry["Custodian"],
+                json.dumps(entry["SecondaryCustodians"]),
+                entry["OwnershipTier"],
+                entry["OwnershipEvidenceRef"],
+                note,
+                entry["vaultId"],
+            ),
+        )
         written += cursor.rowcount
     return written
 
 
-def verify_after_write(cursor, plan: list[dict[str, Any]], correlation_id: str,
-                       checksum_before: str, count_before: int) -> None:
+def verify_after_write(
+    cursor,
+    plan: list[dict[str, Any]],
+    correlation_id: str,
+    checksum_before: str,
+    count_before: int,
+) -> None:
     """Any failure here raises, which rolls the whole transaction back."""
     checksum_after = immutable_checksum(cursor)
     if checksum_after != checksum_before:
         raise RuntimeError(
             "immutable column checksum changed during the run: a forbidden "
-            "column was mutated")
+            "column was mutated"
+        )
     count_after = row_count(cursor)
     if count_after != count_before:
         raise RuntimeError(
-            f"vault row count changed during the run: {count_before} -> {count_after}")
+            f"vault row count changed during the run: {count_before} -> {count_after}"
+        )
 
     vault_ids = [entry["vaultId"] for entry in plan]
     bad = 0
     for chunk in _chunks(vault_ids):
         placeholders = ", ".join(["%s"] * len(chunk))
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             SELECT COUNT(*) FROM {VAULTS_TABLE}
             WHERE "Id" IN ({placeholders})
               AND ("OwnerId" IS NULL OR "OwnerId" = ''
                    OR "AuditTrail" IS NULL OR "AuditTrail" = '')
-        """, chunk)
+        """,
+            chunk,
+        )
         bad += int(cursor.fetchone()[0])
     if bad != 0:
-        raise RuntimeError(
-            "a written row has an empty OwnerId or AuditTrail")
+        raise RuntimeError("a written row has an empty OwnerId or AuditTrail")
 
     evidenced = [e["vaultId"] for e in plan if e["phase"] == "EVIDENCED_TIERS"]
     bad_evidence = 0
     for chunk in _chunks(evidenced):
         eph = ", ".join(["%s"] * len(chunk))
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             SELECT COUNT(*) FROM {VAULTS_TABLE}
             WHERE "Id" IN ({eph})
               AND ("OwnershipEvidenceRef" IS NULL OR "OwnershipEvidenceRef" = '')
-        """, chunk)
+        """,
+            chunk,
+        )
         bad_evidence += int(cursor.fetchone()[0])
     if bad_evidence != 0:
-        raise RuntimeError(
-            "an evidenced-tier row has an empty OwnershipEvidenceRef")
+        raise RuntimeError("an evidenced-tier row has an empty OwnershipEvidenceRef")
 
     bad_owner = 0
     for chunk in _chunks(vault_ids):
         placeholders = ", ".join(["%s"] * len(chunk))
-        cursor.execute(f"""
+        cursor.execute(
+            f"""
             SELECT COUNT(*) FROM {VAULTS_TABLE}
             WHERE "Id" IN ({placeholders}) AND "OwnerId" NOT IN (%s, %s)
-        """, (*chunk, KORE_COLLECTIVE, FOUR_ONE_SEVEN))
+        """,
+            (*chunk, KORE_COLLECTIVE, FOUR_ONE_SEVEN),
+        )
         bad_owner += int(cursor.fetchone()[0])
     if bad_owner != 0:
         raise RuntimeError(
-            "a written row has an OwnerId that is not a registered legal entity")
+            "a written row has an OwnerId that is not a registered legal entity"
+        )
 
 
-def execute_backfill(plan: list[dict[str, Any]], correlation_id: str,
-                     summary: dict[str, Any]) -> None:
+def execute_backfill(
+    plan: list[dict[str, Any]], correlation_id: str, summary: dict[str, Any]
+) -> None:
     connection = connect(correlation_id)
     try:
         with connection.cursor() as cursor:
             assert_schema_ready(cursor, correlation_id)
             checksum_before = immutable_checksum(cursor)
             count_before = row_count(cursor)
-            snapshot_rows = capture_snapshot(cursor, plan, correlation_id,
-                                             checksum_before)
+            snapshot_rows = capture_snapshot(
+                cursor, plan, correlation_id, checksum_before
+            )
             if snapshot_rows == 0:
                 raise RuntimeError(
-                    "pre-change snapshot captured no rows; refusing to write")
+                    "pre-change snapshot captured no rows; refusing to write"
+                )
             written = apply_plan(cursor, plan, correlation_id)
-            verify_after_write(cursor, plan, correlation_id, checksum_before,
-                               count_before)
+            verify_after_write(
+                cursor, plan, correlation_id, checksum_before, count_before
+            )
         connection.commit()
     except Exception as error:  # noqa: BLE001 - any failure must roll back
         connection.rollback()
@@ -459,26 +546,39 @@ def execute_backfill(plan: list[dict[str, Any]], correlation_id: str,
         if not connection.closed:
             connection.close()
 
-    emit("SUCCESS", correlation_id,
-         "vault ownership backfill applied and verified",
-         rowsWritten=written, snapshotRows=snapshot_rows,
-         immutableChecksum=checksum_before, vaultRowCount=count_before,
-         **summary)
+    emit(
+        "SUCCESS",
+        correlation_id,
+        "vault ownership backfill applied and verified",
+        rowsWritten=written,
+        snapshotRows=snapshot_rows,
+        immutableChecksum=checksum_before,
+        vaultRowCount=count_before,
+        **summary,
+    )
 
 
 def verify_plan(plan: list[dict[str, Any]], correlation_id: str) -> None:
     for entry in plan:
         if not entry["OwnerId"]:
-            fail(correlation_id, "verification failed: empty OwnerId in plan",
-                 vaultId=entry["vaultId"])
+            fail(
+                correlation_id,
+                "verification failed: empty OwnerId in plan",
+                vaultId=entry["vaultId"],
+            )
         if entry["phase"] == "EVIDENCED_TIERS" and not entry["OwnershipEvidenceRef"]:
-            fail(correlation_id,
-                 "verification failed: phase 1 row without OwnershipEvidenceRef",
-                 vaultId=entry["vaultId"])
+            fail(
+                correlation_id,
+                "verification failed: phase 1 row without OwnershipEvidenceRef",
+                vaultId=entry["vaultId"],
+            )
         if entry["OwnerId"] not in (KORE_COLLECTIVE, FOUR_ONE_SEVEN):
-            fail(correlation_id,
-                 "verification failed: OwnerId is not a registered legal entity",
-                 vaultId=entry["vaultId"], ownerId=entry["OwnerId"])
+            fail(
+                correlation_id,
+                "verification failed: OwnerId is not a registered legal entity",
+                vaultId=entry["vaultId"],
+                ownerId=entry["OwnerId"],
+            )
 
 
 def env_parameters(correlation_id: str) -> dict[str, Any]:
@@ -489,15 +589,15 @@ def env_parameters(correlation_id: str) -> dict[str, Any]:
     try:
         parameters = json.loads(raw)
     except json.JSONDecodeError as error:
-        fail(correlation_id,
-             f"KORENET_RUNBOOK_PARAMETERS is not valid JSON: {error}")
+        fail(correlation_id, f"KORENET_RUNBOOK_PARAMETERS is not valid JSON: {error}")
     if not isinstance(parameters, dict):
         fail(correlation_id, "KORENET_RUNBOOK_PARAMETERS must be a JSON object")
     return parameters
 
 
-def verified_artifact(correlation_id: str, label: str, supplied_path: Any,
-                      supplied_digest: Any) -> Path:
+def verified_artifact(
+    correlation_id: str, label: str, supplied_path: Any, supplied_digest: Any
+) -> Path:
     """A digest is only a control if the artifact it names is present and matches it."""
     if not isinstance(supplied_digest, str) or not SHA256_RE.match(supplied_digest):
         fail(correlation_id, f"{label}Sha256 is not a sha256 digest")
@@ -508,9 +608,12 @@ def verified_artifact(correlation_id: str, label: str, supplied_path: Any,
         fail(correlation_id, f"{label} not found: {path}")
     actual = sha256_file(path)
     if actual != supplied_digest:
-        fail(correlation_id,
-             f"{label} sha256 does not match the reviewed artifact",
-             expected=supplied_digest, actual=actual)
+        fail(
+            correlation_id,
+            f"{label} sha256 does not match the reviewed artifact",
+            expected=supplied_digest,
+            actual=actual,
+        )
     return path
 
 
@@ -523,16 +626,22 @@ def main() -> int:
     parser.add_argument("--evidence-manifest")
     parser.add_argument("--evidence-manifest-sha256")
     parser.add_argument("--execution-intent", help="JSON execution intent object")
-    parser.add_argument("--tier-filter",
-                        help="comma separated tiers to restrict the plan to")
-    parser.add_argument("--execute", action="store_true",
-                        help="apply changes; omit for dry run")
-    parser.add_argument("--include-slug-resolution", action="store_true",
-                        help="enable phase 2 (unevidenced slug resolution)")
+    parser.add_argument(
+        "--tier-filter", help="comma separated tiers to restrict the plan to"
+    )
+    parser.add_argument(
+        "--execute", action="store_true", help="apply changes; omit for dry run"
+    )
+    parser.add_argument(
+        "--include-slug-resolution",
+        action="store_true",
+        help="enable phase 2 (unevidenced slug resolution)",
+    )
     args = parser.parse_args()
 
-    correlation_id = (args.correlation_id
-                      or os.environ.get("KORENET_CORRELATION_ID", "")).strip()
+    correlation_id = (
+        args.correlation_id or os.environ.get("KORENET_CORRELATION_ID", "")
+    ).strip()
     if not correlation_id:
         fail("unknown", "correlation id was not supplied")
 
@@ -542,11 +651,14 @@ def main() -> int:
     if dispatched_id and dispatched_id != RUNBOOK_ID:
         fail(correlation_id, "runbook id mismatch")
 
-    confirmation_phrase = (args.confirmation_phrase
-                           or os.environ.get("KORENET_CONFIRMATION_PHRASE", ""))
+    confirmation_phrase = args.confirmation_phrase or os.environ.get(
+        "KORENET_CONFIRMATION_PHRASE", ""
+    )
     should_execute = bool(args.execute) or parameters.get("execute") is True
-    include_slug = (bool(args.include_slug_resolution)
-                    or parameters.get("includeSlugResolution") is True)
+    include_slug = (
+        bool(args.include_slug_resolution)
+        or parameters.get("includeSlugResolution") is True
+    )
 
     intent: Any = parameters.get("executionIntentObject")
     if args.execution_intent:
@@ -563,15 +675,19 @@ def main() -> int:
         fail(correlation_id, "execution intent requestedAction mismatch")
 
     workbook_path = verified_artifact(
-        correlation_id, "mappingWorkbook",
+        correlation_id,
+        "mappingWorkbook",
         args.mapping_workbook or parameters.get("mappingWorkbook"),
-        args.mapping_workbook_sha256 or parameters.get("mappingWorkbookSha256"))
+        args.mapping_workbook_sha256 or parameters.get("mappingWorkbookSha256"),
+    )
     actual = sha256_file(workbook_path)
 
     evidence_path = verified_artifact(
-        correlation_id, "evidenceManifest",
+        correlation_id,
+        "evidenceManifest",
         args.evidence_manifest or parameters.get("evidenceManifest"),
-        args.evidence_manifest_sha256 or parameters.get("evidenceManifestSha256"))
+        args.evidence_manifest_sha256 or parameters.get("evidenceManifestSha256"),
+    )
     evidence_sha = sha256_file(evidence_path)
 
     tier_filter_raw = args.tier_filter or parameters.get("tierFilter")
@@ -586,8 +702,11 @@ def main() -> int:
         return 1
     unknown_tiers = tier_filter - (PHASE1_TIERS | PHASE2_TIERS)
     if unknown_tiers:
-        fail(correlation_id, "tierFilter names tiers this runbook does not write",
-             unknownTiers=sorted(unknown_tiers))
+        fail(
+            correlation_id,
+            "tierFilter names tiers this runbook does not write",
+            unknownTiers=sorted(unknown_tiers),
+        )
 
     try:
         records = load_mapping(workbook_path)
@@ -624,24 +743,35 @@ def main() -> int:
     }
 
     if not should_execute:
-        emit("DRY_RUN", correlation_id,
-             "planned ownership backfill; no records were written", **summary)
+        emit(
+            "DRY_RUN",
+            correlation_id,
+            "planned ownership backfill; no records were written",
+            **summary,
+        )
         return 0
 
     if confirmation_phrase != EXPECTED_PHRASE:
-        fail(correlation_id,
-             "confirmation phrase missing or does not match exactly", **summary)
+        fail(
+            correlation_id,
+            "confirmation phrase missing or does not match exactly",
+            **summary,
+        )
 
     try:
         for base in (Path("/app/Scripts"), Path(__file__).resolve().parent):
             if (base / "_sql_env.py").is_file() and str(base) not in sys.path:
                 sys.path.insert(0, str(base))
         from _sql_env import sql_connection_string
+
         sql_connection_string()
     except Exception as error:
-        fail(correlation_id,
-             "no SQL Server connection string resolvable; refusing to write",
-             detail=str(error), **summary)
+        fail(
+            correlation_id,
+            "no SQL Server connection string resolvable; refusing to write",
+            detail=str(error),
+            **summary,
+        )
 
     execute_backfill(plan, correlation_id, summary)
     return 0

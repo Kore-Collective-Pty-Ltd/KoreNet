@@ -5,15 +5,16 @@ Manages all payment processor integrations through Fabric-first architecture
 """
 
 import asyncio
+import hashlib
+import hmac
 import json
 import logging
 import os
-from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
-import aiohttp
-import hashlib
-import hmac
+from typing import Any, Dict, List, Optional
 from urllib.parse import urljoin
+
+import aiohttp
 
 
 class PaymentProcessorManager:
@@ -32,7 +33,13 @@ class PaymentProcessorManager:
                 "name": "Razorpay",
                 "api_base": "https://api.razorpay.com/v1",
                 "supported_currencies": ["INR", "USD", "EUR", "GBP", "ZAR"],
-                "supported_methods": ["card", "upi", "netbanking", "wallet", "bank_transfer"],
+                "supported_methods": [
+                    "card",
+                    "upi",
+                    "netbanking",
+                    "wallet",
+                    "bank_transfer",
+                ],
             },
             "stripe": {
                 "name": "Stripe",
@@ -74,9 +81,25 @@ class PaymentProcessorManager:
             },
             "akopay": {
                 "name": "AkoPay",
-                "api_base": os.environ.get("AKOPAY_BASE_URL", "https://api.akopay.io/v1"),
-                "supported_currencies": ["USD", "EUR", "GBP", "ZAR", "NGN", "KES", "GHS"],
-                "supported_methods": ["bank_transfer", "mobile_money", "wallet", "card", "usdt"],
+                "api_base": os.environ.get(
+                    "AKOPAY_BASE_URL", "https://api.akopay.io/v1"
+                ),
+                "supported_currencies": [
+                    "USD",
+                    "EUR",
+                    "GBP",
+                    "ZAR",
+                    "NGN",
+                    "KES",
+                    "GHS",
+                ],
+                "supported_methods": [
+                    "bank_transfer",
+                    "mobile_money",
+                    "wallet",
+                    "card",
+                    "usdt",
+                ],
             },
         }
 
@@ -103,9 +126,12 @@ class PaymentProcessorManager:
             # Add processor-specific authentication headers
             if processor_id == "razorpay":
                 import base64
+
                 key_id = self._get_api_key("razorpay")
                 key_secret = self._get_api_secret("razorpay")
-                credentials = base64.b64encode(f"{key_id}:{key_secret}".encode()).decode()
+                credentials = base64.b64encode(
+                    f"{key_id}:{key_secret}".encode()
+                ).decode()
                 headers["Authorization"] = f"Basic {credentials}"
             elif processor_id == "stripe":
                 headers["Authorization"] = f"Bearer {self._get_api_key(processor_id)}"
@@ -356,7 +382,10 @@ class PaymentProcessorManager:
             }
 
     async def razorpay_refund(
-        self, payment_id: str, amount: Optional[float] = None, notes: Optional[Dict] = None
+        self,
+        payment_id: str,
+        amount: Optional[float] = None,
+        notes: Optional[Dict] = None,
     ) -> Dict[str, Any]:
         """Process Razorpay refund"""
 
@@ -580,9 +609,7 @@ class PaymentProcessorManager:
             },
         }
 
-        async with session.post(
-            f"{base_url}/payouts", json=akopay_data
-        ) as response:
+        async with session.post(f"{base_url}/payouts", json=akopay_data) as response:
             try:
                 result = await response.json()
             except Exception:
@@ -601,9 +628,11 @@ class PaymentProcessorManager:
             else:
                 return {
                     "success": False,
-                    "error": result.get("message", "Unknown error")
-                    if isinstance(result, dict)
-                    else "Unknown error",
+                    "error": (
+                        result.get("message", "Unknown error")
+                        if isinstance(result, dict)
+                        else "Unknown error"
+                    ),
                     "status_code": response.status,
                     "processor": "akopay",
                 }

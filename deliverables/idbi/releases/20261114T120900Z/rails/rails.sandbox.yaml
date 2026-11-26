@@ -1,4 +1,4 @@
-# IDBI Bank — sandbox rail stack (certification only)
+# IDBI Bank â€” sandbox rail stack (certification only)
 bank: idbi
 environment: sandbox
 apiBaseUrl: https://api-sandbox.korenet.cloud

@@ -7,7 +7,7 @@ TOOL = Path(__file__).parent
 TARGETS = ["build_pack.py", "ubs_console.py", "test_ubs.py", "verify_release.py"]
 
 # ---------- structural block replacements (build_pack.py) ----------
-KOREIDS_BLOCK = '''KOREIDS = {
+KOREIDS_BLOCK = """KOREIDS = {
     "ubs": {"koreId": "11112605/05540001-348e-0a1b-03e8-000050000b86", "class": "TENANT",
             "kind": "tenant", "parent": None, "status": "ACTIVE",
             "canonical_sha256": "bb462bc8be76bd6f31d9860afc0ea65832a235d877706830ba7ebfec9f805ae6",
@@ -47,7 +47,7 @@ SOURCES = {
     "S8": "config/runbooks/RB-KOREID-TENANT-ISSUE-001.yaml",
     "S9": "Scripts/issue_fleet_koreids.py",
     "S10": "config/fleet/hybrid-shared-contract.option3.yaml",
-}'''
+}"""
 
 RAILS_TAIL = '''  - id: sic-rtgs
     name: SIC Swiss Interbank Clearing RTGS (domestic CHF)
@@ -115,14 +115,19 @@ PAIRS = [
     ("EIB@korenet.cloud", "UBS@korenet.cloud"),
     ("eibadmin.korenet.cloud", "ubsadmin.korenet.cloud"),
     ("eib.korenet.cloud", "ubs.korenet.cloud"),
-    ("eib-bio", "ubs-bio"), ("eib-passport", "ubs-passport"), ("eib-esim", "ubs-esim"),
+    ("eib-bio", "ubs-bio"),
+    ("eib-passport", "ubs-passport"),
+    ("eib-esim", "ubs-esim"),
     ("eib-onboarding", "ubs-onboarding"),
     ("eib.onboarding.workflow", "ubs.onboarding.workflow"),
     ("eib_console", "ubs_console"),
-    ("eib_client", "ubs_client"), ("eib_sandbox", "ubs_sandbox"), ("eib_welcome", "ubs_welcome"),
+    ("eib_client", "ubs_client"),
+    ("eib_sandbox", "ubs_sandbox"),
+    ("eib_welcome", "ubs_welcome"),
     ("test_eib", "test_ubs"),
     ("TENANT-EIB", "TENANT-UBS"),
-    ("RB-EIB-", "RB-UBS-"), ("RB-EMIRATES-", "RB-UBS-"),
+    ("RB-EIB-", "RB-UBS-"),
+    ("RB-EMIRATES-", "RB-UBS-"),
     ("GL-EIB-", "GL-UBS-"),
     ("KORE-LICK-EIB", "KORE-LICK-UBS"),
     ("EIB_SANDBOX_LICK_KEY_HEX", "UBS_SANDBOX_LICK_KEY_HEX"),
@@ -133,37 +138,55 @@ PAIRS = [
     ("UAE founding partner", "Swiss founding partner"),
     ("Middle East corridor", "European corridor"),
     ("MIDDLE_EAST", "EUROPE"),
-    ("UAEFTS and AANI settlement windows", "SIC, TARGET2 and real-time clearing windows"),
-    ("UAE Funds Transfer System RTGS (domestic AED)", "SIC Swiss Interbank Clearing RTGS (domestic CHF)"),
-    ("AANI instant payment platform (domestic AED)", "SIC instant payment platform (domestic CHF)"),
-    ("UAEFTS", "SIC"), ("AANI", "SIC-INSTANT"),
+    (
+        "UAEFTS and AANI settlement windows",
+        "SIC, TARGET2 and real-time clearing windows",
+    ),
+    (
+        "UAE Funds Transfer System RTGS (domestic AED)",
+        "SIC Swiss Interbank Clearing RTGS (domestic CHF)",
+    ),
+    (
+        "AANI instant payment platform (domestic AED)",
+        "SIC instant payment platform (domestic CHF)",
+    ),
+    ("UAEFTS", "SIC"),
+    ("AANI", "SIC-INSTANT"),
     ("Asia/Dubai", "Europe/Zurich"),
     ("CBUAE-regulated AE jurisdiction", "FINMA-regulated CH jurisdiction"),
     ("CBUAE-regulated", "FINMA-regulated"),
     ("CBUAE licence", "FINMA licence"),
     ("CBUAE", "FINMA"),
-    ("AED base currency plus USD/EUR/GBP/SAR/INR",
-     "CHF base currency plus USD/EUR/GBP/JPY/SEK/CAD/AUD/HKD/SGD"),
-    ("currencies: [AED, USD, EUR, GBP, SAR, INR]",
-     "currencies: [CHF, USD, EUR, GBP, JPY, SEK, CAD, AUD, HKD, SGD]"),
+    (
+        "AED base currency plus USD/EUR/GBP/SAR/INR",
+        "CHF base currency plus USD/EUR/GBP/JPY/SEK/CAD/AUD/HKD/SGD",
+    ),
+    (
+        "currencies: [AED, USD, EUR, GBP, SAR, INR]",
+        "currencies: [CHF, USD, EUR, GBP, JPY, SEK, CAD, AUD, HKD, SGD]",
+    ),
     ("CORRESPONDENT ledger model", "NOSTRO_VOSTRO ledger model"),
     ("model: CORRESPONDENT", "model: NOSTRO_VOSTRO"),
     ("Sharia-compliant posting rules", "FINMA/AMLD6-compliant posting rules"),
-    ("Sharia compliance mode STRICT", "compliance frameworks FATF, Basel III, FINMA, GDPR and AMLD6"),
+    (
+        "Sharia compliance mode STRICT",
+        "compliance frameworks FATF, Basel III, FINMA, GDPR and AMLD6",
+    ),
     ("Sharia compliance liaison", "FINMA compliance liaison"),
     ("ops and Sharia contacts", "ops and compliance contacts"),
     ("Sharia liaison", "Compliance liaison"),
     ("sharia_liaison", "compliance_liaison"),
     ("SHARIA_ATTESTATION", "COMPLIANCE_ATTESTATION"),
-    ("Sharia", "Compliance"), ("sharia", "compliance"),
+    ("Sharia", "Compliance"),
+    ("sharia", "compliance"),
     ("anchorCurrency: AED", "anchorCurrency: CHF"),
     ("(domestic AED)", "(domestic CHF)"),
     ("Nostro account (AED)", "Nostro account (CHF)"),
     ("nostroAed", "nostroChf"),
     ("baseCurrency: AED", "baseCurrency: CHF"),
-    ("\"AED\": \"PER_BANK_PROFILE\"", "\"CHF\": \"PER_BANK_PROFILE\""),
+    ('"AED": "PER_BANK_PROFILE"', '"CHF": "PER_BANK_PROFILE"'),
     ("AE jurisdiction", "CH jurisdiction"),
-    ("region: \"EMEA\"", "region: \"EMEA\""),
+    ('region: "EMEA"', 'region: "EMEA"'),
 ]
 
 REGEX_PAIRS = [
@@ -178,11 +201,19 @@ REGEX_PAIRS = [
 def transform(path: Path) -> str:
     src = path.read_text(encoding="utf-8")
     # KOREIDS + SOURCES block
-    src = re.sub(r"KOREIDS = \{.*?\n\}\nKOREID_EVIDENCE_DIR.*?SOURCES = \{.*?\n\}",
-                 KOREIDS_BLOCK, src, flags=re.S)
+    src = re.sub(
+        r"KOREIDS = \{.*?\n\}\nKOREID_EVIDENCE_DIR.*?SOURCES = \{.*?\n\}",
+        KOREIDS_BLOCK,
+        src,
+        flags=re.S,
+    )
     # rails tail: from "- id: uaefts-rtgs" through closing triple-quote
-    src = re.sub(r"  - id: uaefts-rtgs.*?prohibitedRoutes:.*?highRiskJurisdictions: \[AF, MM, YE, LY\]\n\"\"\"",
-                 RAILS_TAIL, src, flags=re.S)
+    src = re.sub(
+        r"  - id: uaefts-rtgs.*?prohibitedRoutes:.*?highRiskJurisdictions: \[AF, MM, YE, LY\]\n\"\"\"",
+        RAILS_TAIL,
+        src,
+        flags=re.S,
+    )
     for a, b in PAIRS:
         src = src.replace(a, b)
     for pat, rep in REGEX_PAIRS:

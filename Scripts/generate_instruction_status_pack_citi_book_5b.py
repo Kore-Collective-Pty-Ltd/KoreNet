@@ -43,12 +43,24 @@ LEG = {
 
 COMMON_ROWS = [
     ("Amount", "USD 5,000,000,000.00"),
-    ("Source", "Kore Collective Pty Ltd — Operational acct 418767302989 (CITIBANK-KORE-SOVEREIGN-PERPETUAL, CITIUS33_CORRIDOR)"),
+    (
+        "Source",
+        "Kore Collective Pty Ltd — Operational acct 418767302989 (CITIBANK-KORE-SOVEREIGN-PERPETUAL, CITIUS33_CORRIDOR)",
+    ),
     ("Destination", "NEMSL — Operational acct 85225684935"),
-    ("State", "INSTRUCTION_RECORDED — recorded in railsync.canonical_payment, idempotent on envelope UETR"),
-    ("Bank instruction sent", "NO — KoreNet transmits nothing; authorised operator places the book transfer inside Citibank"),
+    (
+        "State",
+        "INSTRUCTION_RECORDED — recorded in railsync.canonical_payment, idempotent on envelope UETR",
+    ),
+    (
+        "Bank instruction sent",
+        "NO — KoreNet transmits nothing; authorised operator places the book transfer inside Citibank",
+    ),
     ("Credit evidence", "NONE — no Citi statement line / debit+credit advice received"),
-    ("Dual approval", "EXERCISED — bryan-maiden + bryan-maiden-genesis RS256 envelopes, correlation cb3591cc-dfea-47d7-9793-438e8d1b49d6"),
+    (
+        "Dual approval",
+        "EXERCISED — bryan-maiden + bryan-maiden-genesis RS256 envelopes, correlation cb3591cc-dfea-47d7-9793-438e8d1b49d6",
+    ),
 ]
 
 OPEN_GATES = [
@@ -64,7 +76,13 @@ def build() -> Path:
     styles = getSampleStyleSheet()
     h1 = ParagraphStyle("h1", parent=styles["Title"], fontSize=16, spaceAfter=8)
     h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontSize=11, spaceBefore=10)
-    warn = ParagraphStyle("warn", parent=styles["Normal"], fontSize=9, textColor=colors.darkred, spaceAfter=6)
+    warn = ParagraphStyle(
+        "warn",
+        parent=styles["Normal"],
+        fontSize=9,
+        textColor=colors.darkred,
+        spaceAfter=6,
+    )
     body = styles["Normal"]
 
     tbl_style = TableStyle(
@@ -81,13 +99,19 @@ def build() -> Path:
     )
 
     doc = SimpleDocTemplate(
-        str(out), pagesize=A4,
-        leftMargin=18 * mm, rightMargin=18 * mm,
-        topMargin=18 * mm, bottomMargin=18 * mm,
+        str(out),
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
     )
     story = [
         Paragraph("KORE COLLECTIVE - INSTRUCTION STATUS PACK", h1),
-        Paragraph("NOT A SETTLEMENT PACK - NOT PROOF OF PAYMENT - NO BANK INSTRUCTION HAS BEEN SENT", warn),
+        Paragraph(
+            "NOT A SETTLEMENT PACK - NOT PROOF OF PAYMENT - NO BANK INSTRUCTION HAS BEEN SENT",
+            warn,
+        ),
         Spacer(1, 6),
         Paragraph("Leg", h2),
         Table(

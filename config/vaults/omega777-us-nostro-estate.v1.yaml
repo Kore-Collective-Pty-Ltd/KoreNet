@@ -10,10 +10,10 @@
 version: "1.0.0"
 estateId: OMEGA777-US-NOSTRO-ESTATE
 mode: ACTIVE_REGISTRY
-governance: Internal ledger + node registration only. Bank-side onboarding,
+governance: >-
+  Internal ledger + node registration only. Bank-side onboarding,
   credential issuance, Fedwire/FedNow participation and settlement authority
   remain external approvals.
-
 masterVault:
   vaultId: JPM-SOV-PERPETUAL-7F3A9C21
   role: master_vault_nostro

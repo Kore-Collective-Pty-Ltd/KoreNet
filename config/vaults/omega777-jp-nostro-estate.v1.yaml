@@ -7,13 +7,13 @@
 version: "1.0.0"
 estateId: OMEGA777-JP-NOSTRO-ESTATE
 mode: ACTIVE_REGISTRY
-governance: Internal ledger + node registration only. Bank-side onboarding,
+governance: >-
+  Internal ledger + node registration only. Bank-side onboarding,
   credential issuance and settlement authority remain external approvals.
   USETTL node desks: smbc (SMBCJPJT), boj (BOJPJPJT) — ADMITTED 2026-11-24,
   in-house manifests, bank countersignature pending.
   2026-11-24 remediation: fail-closed markers lifted to ACTIVE registry
   states — rails provisioned internally, bank-side evidence still pending.
-
 masterVault:
   vaultId: SMBC-SOV-PERPETUAL-F61C0A2E
   role: master_vault_nostro

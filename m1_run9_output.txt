@@ -28,7 +28,7 @@
 2026-11-09 14:12:49,843 - INFO - \U0001f4cb ULL Broadcast Details:
 2026-11-09 14:12:49,843 - INFO -    Targets: ULL Smart Contract, Blockchain Anchor
 2026-11-09 14:12:49,843 - INFO -    Amount: 99,000,000,000,000,000.00 USD
-2026-11-09 14:12:53,659 - ERROR - \u274c ULL broadcast returned 500: 
+2026-11-09 14:12:53,659 - ERROR - \u274c ULL broadcast returned 500:
 2026-11-09 14:12:53,659 - INFO - \U0001f5c4\ufe0f Persisting ULL broadcast to Azure SQL (KoreNetProd)
 2026-11-09 14:13:04,787 - INFO -    \u2705 SQL ULL broadcast id=SQL-ULL-876C865B
 2026-11-09 14:13:04,788 - INFO - \U0001f310 BROADCASTING TO KORENET SYSTEMS

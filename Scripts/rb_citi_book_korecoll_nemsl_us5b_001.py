@@ -41,8 +41,11 @@ BOUND = {
 }
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
-EVIDENCE_DIR = Path(os.environ.get(
-    "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"))
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"
+    )
+)
 
 
 def fail(msg: str) -> None:
@@ -66,24 +69,34 @@ def main() -> int:
     except json.JSONDecodeError as exc:
         fail(f"parameters not JSON: {exc}")
 
-    mismatches = {k: (params.get(k), v) for k, v in BOUND.items()
-                  if str(params.get(k, "")) != v}
+    mismatches = {
+        k: (params.get(k), v) for k, v in BOUND.items() if str(params.get(k, "")) != v
+    }
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import connect as _sql_connect, sql_connection_string as _sql_connstr  # noqa: E402
+    import pathlib as _sqle_plib
+    import sys as _sqle_sys
+
+    for _sqle_d in [
+        *_sqle_plib.Path(__file__).resolve().parents,
+        _sqle_plib.Path.cwd(),
+    ]:
+        if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+            break
+    from _sql_env import connect as _sql_connect  # noqa: E402
+    from _sql_env import sql_connection_string as _sql_connstr
 
     try:
         conn_str = _sql_connstr("KORENET_SQL_CONNECTION_STRING")
     except RuntimeError:
         conn_str = _sql_connstr("SQL_CONNECTION_STRING")
 
-    uetr = corr or hashlib.sha256(
-        json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    uetr = (
+        corr
+        or hashlib.sha256(json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    )
 
     conn = _sql_connect(conn_str)
     conn.autocommit = False
@@ -93,43 +106,50 @@ def main() -> int:
                 "DECLARE @lock int; EXEC @lock = sp_getapplock"
                 " @Resource = 'rb-citi-book-korecoll-nemsl-us5b-001',"
                 " @LockMode = 'Exclusive', @LockOwner = 'Transaction',"
-                " @LockTimeout = 10000; SELECT @lock AS code")
+                " @LockTimeout = 10000; SELECT @lock AS code"
+            )
             lock.fetchone()
             cur.execute(
                 'SELECT TOP 1 "Id","IsActive" FROM dbo."BankAccountPairings"'
                 " WHERE \"VaultId\"='CITIUS33_CORRIDOR'"
-                " AND \"BankName\" LIKE 'Citibank%'")
+                " AND \"BankName\" LIKE 'Citibank%'"
+            )
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"]:
                 fail("source pairing for CITIUS33_CORRIDOR missing/inactive")
 
             cur.execute(
                 "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=?",
-                (uetr,))
+                (uetr,),
+            )
             existing = cur.fetchone()
             if existing:
-                print(f"IDEMPOTENT: instruction already recorded id={existing['id']} "
-                      f"finality={existing['finality_state']}")
+                print(
+                    f"IDEMPOTENT: instruction already recorded id={existing['id']} "
+                    f"finality={existing['finality_state']}"
+                )
                 return 0
 
-            meta = json.dumps({
-                "runbookId": RUNBOOK,
-                "correlationId": corr,
-                "sourceVaultId": "CITIUS33_CORRIDOR",
-                "sourcePairingId": str(pairing["Id"]),
-                "placementChannel": "Citibank book-transfer desk — RM Michael Berkowitz",
-                "senderLegalName": "Kore Collective Pty Ltd",
-                "senderRegistration": "2020/118214/07",
-                "senderAccountLabel": "Operational",
-                "beneficiaryLegalName": "Nature Environmental Management and Solutions Private Limited",
-                "beneficiaryShortName": "NEMSL",
-                "beneficiaryAccountLabel": "Operational",
-                "beneficiaryRelationship": "GROUP_ENTITY",
-                "reference": "KORE COLLECTIVE TO NEMSL OPERATIONAL FUNDING",
-                "bankInstructionSent": False,
-                "placementMode": "manual-operator-at-citibank",
-                "evidenceContract": "book-transfer-acceptance-plus-debit-and-credit-advice",
-            })
+            meta = json.dumps(
+                {
+                    "runbookId": RUNBOOK,
+                    "correlationId": corr,
+                    "sourceVaultId": "CITIUS33_CORRIDOR",
+                    "sourcePairingId": str(pairing["Id"]),
+                    "placementChannel": "Citibank book-transfer desk — RM Michael Berkowitz",
+                    "senderLegalName": "Kore Collective Pty Ltd",
+                    "senderRegistration": "2020/118214/07",
+                    "senderAccountLabel": "Operational",
+                    "beneficiaryLegalName": "Nature Environmental Management and Solutions Private Limited",
+                    "beneficiaryShortName": "NEMSL",
+                    "beneficiaryAccountLabel": "Operational",
+                    "beneficiaryRelationship": "GROUP_ENTITY",
+                    "reference": "KORE COLLECTIVE TO NEMSL OPERATIONAL FUNDING",
+                    "bankInstructionSent": False,
+                    "placementMode": "manual-operator-at-citibank",
+                    "evidenceContract": "book-transfer-acceptance-plus-debit-and-credit-advice",
+                }
+            )
             cur.execute(
                 """
                 INSERT INTO railsync.canonical_payment
@@ -162,7 +182,8 @@ def main() -> int:
                    'BOOK_TRANSFER', 'CITIUS33-TREASURY-1095827401',
                    0, 0, 0,
                    'PENDING_EVIDENCE', SYSUTCDATETIME(), ?)""",
-                (uetr, meta))
+                (uetr, meta),
+            )
             payment_id = cur.fetchone()["id"]
         conn.commit()
     except Exception:

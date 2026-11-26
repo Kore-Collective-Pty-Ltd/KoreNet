@@ -26,13 +26,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
 
-from korenet_infrastructure.banking_rails.standard_bank_connector import StandardBankConnector
 from korenet_infrastructure.banking_rails.base import BankingRailType, PaymentRequest
+from korenet_infrastructure.banking_rails.standard_bank_connector import (
+    StandardBankConnector,
+)
 
-KORENET_API_URL = os.environ.get("STANDARD_BANK_API_BASE_URL",
-    "https://openbanking.standardbank.co.za/open-banking/v3.1")
-AUTH_URL = os.environ.get("STANDARD_BANK_AUTH_URL",
-    "https://openbanking.standardbank.co.za/as/token.oauth2")
+KORENET_API_URL = os.environ.get(
+    "STANDARD_BANK_API_BASE_URL",
+    "https://openbanking.standardbank.co.za/open-banking/v3.1",
+)
+AUTH_URL = os.environ.get(
+    "STANDARD_BANK_AUTH_URL", "https://openbanking.standardbank.co.za/as/token.oauth2"
+)
 
 AMOUNT = 3_000_000.00
 CURRENCY = "ZAR"
@@ -57,40 +62,77 @@ BENEFICIARY = {
 
 
 import shutil
-KUBECTL = shutil.which("kubectl") or r"C:\Program Files\Docker\Docker\resources\bin\kubectl.exe"
+
+KUBECTL = (
+    shutil.which("kubectl")
+    or r"C:\Program Files\Docker\Docker\resources\bin\kubectl.exe"
+)
 AZ = shutil.which("az") or r"C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd"
 
 
 def _kubectl_secret(ns: str, name: str, key: str) -> str:
     out = subprocess.run(
-        [KUBECTL, "get", "secret", name, "-n", ns,
-         "-o", f"jsonpath={{.data.{key}}}"],
-        capture_output=True, text=True, check=True).stdout.strip()
+        [KUBECTL, "get", "secret", name, "-n", ns, "-o", f"jsonpath={{.data.{key}}}"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     return base64.b64decode(out).decode()
 
 
 def _kv(secret: str) -> str:
     return subprocess.run(
-        [AZ, "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
-         "--name", secret, "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True, check=True).stdout.strip()
+        [
+            AZ,
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            "koreconfigsa",
+            "--name",
+            secret,
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
 
 
 def load_env():
-    os.environ.setdefault("UNIVERSAL_LICK_HMAC_KEY",
-                          _kubectl_secret("default", "korenet-secrets", "UNIVERSAL_LICK_HMAC_KEY"))
-    os.environ.setdefault("STANDARD_BANK_CF_ACCESS_CLIENT_ID", _kv("STANDARD-BANK-CF-ACCESS-CLIENT-ID"))
-    os.environ.setdefault("STANDARD_BANK_CF_ACCESS_CLIENT_SECRET", _kv("STANDARD-BANK-CF-ACCESS-CLIENT-SECRET"))
+    os.environ.setdefault(
+        "UNIVERSAL_LICK_HMAC_KEY",
+        _kubectl_secret("default", "korenet-secrets", "UNIVERSAL_LICK_HMAC_KEY"),
+    )
+    os.environ.setdefault(
+        "STANDARD_BANK_CF_ACCESS_CLIENT_ID", _kv("STANDARD-BANK-CF-ACCESS-CLIENT-ID")
+    )
+    os.environ.setdefault(
+        "STANDARD_BANK_CF_ACCESS_CLIENT_SECRET",
+        _kv("STANDARD-BANK-CF-ACCESS-CLIENT-SECRET"),
+    )
 
 
 def creds() -> dict:
     return {
-        "client_id": _kubectl_secret("default", "korenet-api-standardbank-credentials",
-                                     "StandardBankApi__H2H__ClientId"),
-        "client_secret": _kubectl_secret("default", "korenet-api-standardbank-credentials",
-                                         "StandardBankApi__H2H__ClientSecret"),
-        "api_key": _kubectl_secret("default", "korenet-api-standardbank-credentials",
-                                   "StandardBankApi__H2H__ApiKey"),
+        "client_id": _kubectl_secret(
+            "default",
+            "korenet-api-standardbank-credentials",
+            "StandardBankApi__H2H__ClientId",
+        ),
+        "client_secret": _kubectl_secret(
+            "default",
+            "korenet-api-standardbank-credentials",
+            "StandardBankApi__H2H__ClientSecret",
+        ),
+        "api_key": _kubectl_secret(
+            "default",
+            "korenet-api-standardbank-credentials",
+            "StandardBankApi__H2H__ApiKey",
+        ),
         "channel": "HOST_TO_HOST",
         "fail_gated_no_fallback": True,
         "api_base_url": KORENET_API_URL,
@@ -132,8 +174,10 @@ def main():
     load_env()
     conn = StandardBankConnector()
     ok = conn.connect(creds())
-    print(f"connect: ok={ok} status={getattr(conn, '_connectivity_status', '?')} "
-          f"token={'yes' if getattr(conn, '_oauth_token', None) else 'no'}")
+    print(
+        f"connect: ok={ok} status={getattr(conn, '_connectivity_status', '?')} "
+        f"token={'yes' if getattr(conn, '_oauth_token', None) else 'no'}"
+    )
     if not ok:
         sys.exit(2)
     if mode == "auth":
@@ -142,20 +186,31 @@ def main():
 
     uetr = str(uuid.uuid4())
     req = build_request(uetr)
-    print(f"SUBMITTING R{AMOUNT:,.2f} {CURRENCY} -> {BENEFICIARY['name']} "
-          f"acct {BENEFICIARY['account']} ref {REFERENCE} uetr={uetr}")
+    print(
+        f"SUBMITTING R{AMOUNT:,.2f} {CURRENCY} -> {BENEFICIARY['name']} "
+        f"acct {BENEFICIARY['account']} ref {REFERENCE} uetr={uetr}"
+    )
     resp = conn.initiate_payment(req)
-    print(json.dumps({
-        "status": getattr(resp.status, "value", str(resp.status)),
-        "rail_status": resp.rail_status,
-        "rail_payment_id": resp.rail_payment_id,
-        "rail_reference": resp.rail_reference,
-        "status_message": resp.status_message,
-        "error_code": resp.error_code,
-        "error_message": (resp.error_message or "")[:800],
-        "raw": {k: v for k, v in (resp.raw_response or {}).items()
-                if k != "pacs008_payload"},
-    }, indent=2, default=str)[:4000])
+    print(
+        json.dumps(
+            {
+                "status": getattr(resp.status, "value", str(resp.status)),
+                "rail_status": resp.rail_status,
+                "rail_payment_id": resp.rail_payment_id,
+                "rail_reference": resp.rail_reference,
+                "status_message": resp.status_message,
+                "error_code": resp.error_code,
+                "error_message": (resp.error_message or "")[:800],
+                "raw": {
+                    k: v
+                    for k, v in (resp.raw_response or {}).items()
+                    if k != "pacs008_payload"
+                },
+            },
+            indent=2,
+            default=str,
+        )[:4000]
+    )
 
 
 if __name__ == "__main__":

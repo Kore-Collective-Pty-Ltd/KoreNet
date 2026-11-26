@@ -3,7 +3,7 @@ Author: Bryan Maiden <bryan@korenet.cloud>
 Date:   Fri Nov 6 19:46:29 2026 +0200
 
     feat(runbook-executor): add RB-MCP-SETTLEMENT-ROLLOUT-001 exact-target rollout
-    
+
     Registers a governed immutable-digest rollout for korenet-copilot/mcp-settlement
     mirroring the mcp-github/mcp-bob pattern: Ready-pod-attested rollback digest,
     server-side dry-run, PNR preflight, RS256 approval envelope, exact confirmation
@@ -11,9 +11,9 @@ Date:   Fri Nov 6 19:46:29 2026 +0200
     gated), and automatic rollback on failure. Needed to deploy the
     SERVICE_BUS_CONNECTION_STRING fix in mcp-settlement (commit e653b596ab on
     feat/kalef-omega50) through the governed path instead of kubectl.
-    
+
     Generated with [Devin](https://devin.ai)
-    
+
     Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>
 
 diff --git a/Tools/runbook-executor/src/index.ts b/Tools/runbook-executor/src/index.ts

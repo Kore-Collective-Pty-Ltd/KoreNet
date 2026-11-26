@@ -9,7 +9,8 @@
 version: "1.0.0"
 estateId: OMEGA777-NL-NOSTRO-ESTATE
 mode: ACTIVE_REGISTRY
-governance: Internal ledger + node registration only. Bank-side onboarding,
+governance: >-
+  Internal ledger + node registration only. Bank-side onboarding,
   credential issuance and settlement authority remain external approvals.
   USETTL node desks: de-nederlandse-bank (FLORNL2A), ing (INGBNL2A),
   rabobank (RABONL2U), abn-amro (ABNANL2A), revolut (REVONL22),
@@ -17,7 +18,6 @@ governance: Internal ledger + node registration only. Bank-side onboarding,
   2026-11-24 remediation: fail-closed markers lifted to ACTIVE registry
   states — TARGET2/TIPS/SEPA provisioned internally, bank-side evidence
   still pending.
-
 masterVault:
   vaultId: ING-SOV-PERPETUAL-7E4A1C92
   role: master_vault_nostro

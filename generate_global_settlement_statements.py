@@ -47,7 +47,9 @@ OUT_ROOT = os.path.join(REPO, f"statements_settlements_{TS}")
 
 
 def _slug(text: str) -> str:
-    return re.sub(r"[^A-Za-z0-9]+", "-", str(text or "")).strip("-").upper() or "UNKNOWN"
+    return (
+        re.sub(r"[^A-Za-z0-9]+", "-", str(text or "")).strip("-").upper() or "UNKNOWN"
+    )
 
 
 def _bank_cfg(name, code=None, swift=None, country="", **extra):
@@ -87,6 +89,7 @@ def _acct(number, holder, atype, category, currency, **kw):
 # Source 1+2: config/accounts/*.yaml
 # ---------------------------------------------------------------------------
 
+
 def load_account_yamls():
     packs = []
     for path in sorted(glob.glob(os.path.join(ACCOUNTS_DIR, "*.yaml"))):
@@ -114,22 +117,37 @@ def load_account_yamls():
             number = a.get("accountId") or a.get("accountNumber")
             if not number:
                 continue
-            aclass = (a.get("accountClass") or a.get("accountType") or "OPERATING").upper()
+            aclass = (
+                a.get("accountClass") or a.get("accountType") or "OPERATING"
+            ).upper()
             role = (a.get("role") or "").upper()
             category = (
-                "TREASURY" if "TREASURY" in aclass or "TREASURY" in role
-                else "NOSTRO" if "NOSTRO" in aclass or "NOSTRO" in role
-                else "VOSTRO" if "VOSTRO" in aclass or "VOSTRO" in role
-                else "SETTLEMENT" if "SETTLEMENT" in aclass or "SETTLEMENT" in role
-                else aclass
+                "TREASURY"
+                if "TREASURY" in aclass or "TREASURY" in role
+                else (
+                    "NOSTRO"
+                    if "NOSTRO" in aclass or "NOSTRO" in role
+                    else (
+                        "VOSTRO"
+                        if "VOSTRO" in aclass or "VOSTRO" in role
+                        else (
+                            "SETTLEMENT"
+                            if "SETTLEMENT" in aclass or "SETTLEMENT" in role
+                            else aclass
+                        )
+                    )
+                )
             )
             packs.append(
                 (
                     cfg,
                     _acct(
                         str(number),
-                        a.get("accountName") or f"{bank_name} {category.title()} Account",
-                        (a.get("accountType") or role or category).replace("_", " ").title(),
+                        a.get("accountName")
+                        or f"{bank_name} {category.title()} Account",
+                        (a.get("accountType") or role or category)
+                        .replace("_", " ")
+                        .title(),
                         category,
                         a.get("currency") or base_ccy,
                         credit_line=str(a.get("overdraftLimit") or "0.00"),
@@ -159,7 +177,9 @@ def load_bank_account_yamls():
             m = re.search(r"_bank_accounts_([a-z0-9-]+)\.yaml", os.path.basename(path))
             code = _slug(m.group(1)) if m else "UNKNOWN"
         try:
-            pack = bed.load_yaml(path, code, data.get("jurisdictionLabel") or "", BANKS_DIR)
+            pack = bed.load_yaml(
+                path, code, data.get("jurisdictionLabel") or "", BANKS_DIR
+            )
         except Exception as exc:
             print(f"  ! load_yaml failed {os.path.basename(path)}: {exc}")
             continue
@@ -171,6 +191,7 @@ def load_bank_account_yamls():
 # ---------------------------------------------------------------------------
 # Source 3: global nostro registry
 # ---------------------------------------------------------------------------
+
 
 def load_nostro_registry():
     packs = []
@@ -214,6 +235,7 @@ def load_nostro_registry():
 # Source 4: vault pairing files with structured account references
 # ---------------------------------------------------------------------------
 
+
 def load_vault_accounts():
     packs = []
     for path in sorted(glob.glob(os.path.join(VAULTS_DIR, "*.yaml"))):
@@ -225,14 +247,24 @@ def load_vault_accounts():
         if not isinstance(data, dict):
             continue
         base = os.path.basename(path)
-        bank_hint = data.get("bank") or data.get("entityName") or data.get("holder") or {}
-        bic = data.get("bic") or data.get("swiftBic") or (
-            bank_hint.get("swift") if isinstance(bank_hint, dict) else None
+        bank_hint = (
+            data.get("bank") or data.get("entityName") or data.get("holder") or {}
+        )
+        bic = (
+            data.get("bic")
+            or data.get("swiftBic")
+            or (bank_hint.get("swift") if isinstance(bank_hint, dict) else None)
         )
         bank_name = (
-            bank_hint.get("name") if isinstance(bank_hint, dict) else None
-        ) or data.get("entityName") or _slug(base)
-        cfg = _bank_cfg(bank_name, swift=bic, country=data.get("jurisdictionLabel") or data.get("region") or "")
+            (bank_hint.get("name") if isinstance(bank_hint, dict) else None)
+            or data.get("entityName")
+            or _slug(base)
+        )
+        cfg = _bank_cfg(
+            bank_name,
+            swift=bic,
+            country=data.get("jurisdictionLabel") or data.get("region") or "",
+        )
 
         def emit(number, holder, atype, category, ccy, **kw):
             if not number:
@@ -261,7 +293,11 @@ def load_vault_accounts():
             for role, ref in pa.items():
                 if not isinstance(ref, dict):
                     continue
-                ref_no = ref.get("accountRef") or ref.get("accountNumber") or ref.get("accountId")
+                ref_no = (
+                    ref.get("accountRef")
+                    or ref.get("accountNumber")
+                    or ref.get("accountId")
+                )
                 emit(
                     ref_no,
                     f"{ref.get('bank', bank_name)} {str(role).replace('_', ' ').title()}",
@@ -276,6 +312,7 @@ def load_vault_accounts():
 # ---------------------------------------------------------------------------
 # Dedup + generate
 # ---------------------------------------------------------------------------
+
 
 def main():
     os.makedirs(OUT_ROOT, exist_ok=True)
@@ -292,8 +329,10 @@ def main():
     seen = {}
     order = []
     for cfg, acct, src in packs:
-        key = ((cfg.get("swift_code") or cfg.get("bank_code") or "").upper(),
-               str(acct["account_number"]))
+        key = (
+            (cfg.get("swift_code") or cfg.get("bank_code") or "").upper(),
+            str(acct["account_number"]),
+        )
         if key not in seen:
             seen[key] = {"cfg": cfg, "acct": acct, "sources": []}
             order.append(key)
@@ -334,7 +373,11 @@ def main():
             )
         except Exception as exc:  # noqa: BLE001 - record and continue
             manifest["errors"].append(
-                {"bank_code": code, "account": acct["account_number"], "error": str(exc)}
+                {
+                    "bank_code": code,
+                    "account": acct["account_number"],
+                    "error": str(exc),
+                }
             )
             print(f"  ! statement failed {code}/{acct['account_number']}: {exc}")
         if i % 25 == 0:

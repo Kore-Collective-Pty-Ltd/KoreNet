@@ -3,6 +3,7 @@
 Usage: python Scripts/mcp_runbook_call.py <url> <tool> <args-json-file>
 Performs initialize -> notifications/initialized -> tools/call.
 """
+
 import json
 import sys
 import urllib.request
@@ -15,7 +16,9 @@ def post(url, body, headers=None, timeout=1800):
     }
     if headers:
         h.update(headers)
-    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=h, method="POST")
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode(), headers=h, method="POST"
+    )
     resp = urllib.request.urlopen(req, timeout=timeout)
     raw = resp.read().decode()
     sid = resp.headers.get("mcp-session-id")
@@ -37,7 +40,9 @@ def main():
     args = json.load(open(args_file))
 
     init = {
-        "jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
         "params": {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
@@ -48,13 +53,22 @@ def main():
     if "result" not in resp:
         print("INIT FAILED:", json.dumps(resp)[:2000])
         sys.exit(1)
-    print("session:", sid, "| server:", resp["result"].get("serverInfo", {}).get("name"))
+    print(
+        "session:", sid, "| server:", resp["result"].get("serverInfo", {}).get("name")
+    )
 
     h = {"mcp-session-id": sid} if sid else {}
-    post(url, {"jsonrpc": "2.0", "method": "notifications/initialized"}, headers=h, timeout=60)
+    post(
+        url,
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        headers=h,
+        timeout=60,
+    )
 
     call = {
-        "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
         "params": {"name": tool, "arguments": args},
     }
     resp, _ = post(url, call, headers=h)

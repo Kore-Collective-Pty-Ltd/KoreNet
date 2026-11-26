@@ -17,7 +17,7 @@ namespace Common.Fabric.Genesis.Activation
     /// <summary>
     /// Phase 2: Activation Service
     /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-    /// 
+    ///
     /// Provides:
     /// - Activation state machine: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE
     /// - Vault Posting Engine with debit/credit admissibility
@@ -402,7 +402,7 @@ namespace Common.Fabric.Genesis.Activation
             CancellationToken ct = default)
         {
             var snapshot = await _repository.GetBalanceSnapshotAsync(vaultId, epochId, ct);
-            
+
             if (snapshot == null)
             {
                 // Return empty snapshot for new vaults
@@ -524,7 +524,7 @@ namespace Common.Fabric.Genesis.Activation
             CancellationToken ct = default)
         {
             var pendingPostings = await _repository.GetPendingPostingsAsync(vaultId, epochId, ct);
-            
+
             foreach (var posting in pendingPostings)
             {
                 var delay = DateTime.UtcNow - posting.PostedAtUtc;
@@ -578,7 +578,7 @@ namespace Common.Fabric.Genesis.Activation
             CancellationToken ct = default)
         {
             var driftInfo = await _repository.GetLedgerDriftAsync(vaultId, epochId, ct);
-            
+
             if (driftInfo != null && Math.Abs(driftInfo.DriftAmount) > _config.LedgerDriftThreshold)
             {
                 var alert = new SentinelObserverAlert

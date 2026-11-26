@@ -22,7 +22,7 @@ namespace Common.Fabric.Payments
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
-            IPaymentGateway stripeGateway, 
+            IPaymentGateway stripeGateway,
             IWisePaymentsPort wisePort,
             IAkoPayPaymentsPort akoPayPort,
             IGlobalPaymentEscrowOrchestrator escrowOrchestrator,
@@ -56,7 +56,7 @@ namespace Common.Fabric.Payments
             };
 
             var comprehensiveResult = await _comprehensiveSettlementOrchestrator.ProcessGlobalDealAsync(dealRequest, ct);
-            
+
             if (!comprehensiveResult.Success)
             {
                 _logger.LogError("Comprehensive settlement failed for payment: {Error}", comprehensiveResult.ErrorMessage);
@@ -99,7 +99,7 @@ namespace Common.Fabric.Payments
                     return new PaymentResult(false, string.Empty, "Unsupported payment method");
             }
 
-            _logger.LogInformation("Payment gateway execution completed: {Success}, Method: {Method}", 
+            _logger.LogInformation("Payment gateway execution completed: {Success}, Method: {Method}",
                 paymentResult.Success, request.Method);
 
             return paymentResult;

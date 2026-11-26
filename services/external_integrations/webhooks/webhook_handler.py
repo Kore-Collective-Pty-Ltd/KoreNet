@@ -5,14 +5,14 @@ Centralized webhook processing for all external providers through Fabric-first a
 """
 
 import asyncio
+import hashlib
+import hmac
 import json
 import logging
 import os
-from typing import Dict, Any, List, Optional, Callable
-from datetime import datetime, timezone
-import hashlib
-import hmac
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Callable, Dict, List, Optional
 
 
 @dataclass
@@ -432,9 +432,7 @@ class WebhookManager:
         elif provider_id in ["paystack", "flutterwave"]:
             return webhook_data.get("event", "unknown")
         elif provider_id == "akopay":
-            return webhook_data.get(
-                "event", webhook_data.get("type", "unknown")
-            )
+            return webhook_data.get("event", webhook_data.get("type", "unknown"))
         elif provider_id == "coinbase":
             return webhook_data.get("type", "unknown")
         elif provider_id == "wise":
