@@ -154,22 +154,47 @@ public sealed class CorroborationService : ICorroborationService
     }
 
     /// <summary>
-    /// Detects normative-fact disagreements between pairs of observations on
-    /// compatible kinds. Unlike corroboration, conflict detection ignores
-    /// provenance — two records from the same origin that disagree are still
-    /// a conflict worth surfacing.
+    /// Detects normative-fact disagreements between the latest claim of each
+    /// distinct origin on compatible kinds. Only the newest observation per
+    /// (kind group, observer) is compared — superseded records document how
+    /// an origin's claim evolved, not a standing disagreement. Conflicts
+    /// ignore provenance: two distinct observers of the same provenance class
+    /// that disagree are still a conflict worth surfacing.
     /// </summary>
     private List<CorroborationConflict> FindConflicts(
         IReadOnlyList<ObservedEvidence> observations)
     {
-        var conflicts = new List<CorroborationConflict>();
-        for (var i = 0; i < observations.Count; i++)
+        // Each origin is judged on its LATEST claim per fact key, per kind
+        // group. Comparing historical pairs would turn any evolving metric
+        // into a permanent conflict: a monotonic counter "disagrees" with
+        // every earlier heartbeat even when every claim was true at the
+        // time. A conflict is two distinct origins' current claims
+        // disagreeing — temporal churn inside one origin is supersession,
+        // not disagreement. Same-origin disagreements at distinct observers
+        // (e.g. two pods of one service) remain visible: they are distinct
+        // origins asserting different current values.
+        var latestByOrigin = new Dictionary<(int Group, string ObserverId), ObservedEvidence>();
+        foreach (var observation in observations)
         {
-            for (var j = i + 1; j < observations.Count; j++)
+            var key = (ObservedEvidence.KindComparisonGroup(observation.Kind), observation.ObserverId);
+            if (!latestByOrigin.TryGetValue(key, out var current)
+                || observation.CapturedAtUtc > current.CapturedAtUtc)
             {
-                var first = observations[i];
-                var second = observations[j];
+                latestByOrigin[key] = observation;
+            }
+        }
+
+        var conflicts = new List<CorroborationConflict>();
+        var latest = latestByOrigin.Values.ToList();
+        for (var i = 0; i < latest.Count; i++)
+        {
+            for (var j = i + 1; j < latest.Count; j++)
+            {
+                var first = latest[i];
+                var second = latest[j];
                 if (!ObservedEvidence.AreKindsCompatible(first.Kind, second.Kind))
+                    continue;
+                if (string.Equals(first.ObserverId, second.ObserverId, StringComparison.Ordinal))
                     continue;
 
                 var firstFacts = _comparableFacts(first);

@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -27,13 +27,13 @@ public interface IHardSlaClockService
 
 public class HardSlaClockService : IHardSlaClockService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly IRegulatorBundleService _regulatorBundleService;
     private readonly ILogger<HardSlaClockService> _logger;
 
     public HardSlaClockService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         IRegulatorBundleService regulatorBundleService,
         ILogger<HardSlaClockService> logger)
@@ -46,7 +46,7 @@ public class HardSlaClockService : IHardSlaClockService
 
     public async Task<IEnumerable<HardSlaClockEntry>> CreateSlaEntriesForTransactionAsync(Guid transactionId)
     {
-        var transaction = await _dbContext.Transactions.FindAsync(transactionId);
+        var transaction = await _dbContext.LedgerFinalityTransactions.FindAsync(transactionId);
         if (transaction == null)
         {
             throw new ArgumentException($"Transaction {transactionId} not found");
@@ -91,7 +91,7 @@ public class HardSlaClockService : IHardSlaClockService
                 $"{entry.Id}|{entry.SlaTier}|{entry.Deadline:O}");
 
             entries.Add(entry);
-            _dbContext.HardSlaClockEntries.Add(entry);
+            _dbContext.LedgerFinalityHardSlaClockEntries.Add(entry);
         }
 
         await _dbContext.SaveChangesAsync();
@@ -105,7 +105,7 @@ public class HardSlaClockService : IHardSlaClockService
 
     public async Task<IEnumerable<HardSlaClockEntry>> GetActiveEntriesAsync()
     {
-        return await _dbContext.HardSlaClockEntries
+        return await _dbContext.LedgerFinalityHardSlaClockEntries
             .Where(e => e.IsActive && !e.SlaMet)
             .Include(e => e.Transaction)
             .OrderBy(e => e.Deadline)
@@ -115,7 +115,7 @@ public class HardSlaClockService : IHardSlaClockService
     public async Task<IEnumerable<HardSlaClockEntry>> GetBreachedEntriesAsync()
     {
         var now = DateTime.UtcNow;
-        return await _dbContext.HardSlaClockEntries
+        return await _dbContext.LedgerFinalityHardSlaClockEntries
             .Where(e => e.IsActive && !e.SlaMet && !e.ActionExecuted && e.Deadline < now)
             .Include(e => e.Transaction)
             .OrderBy(e => e.Deadline)
@@ -158,7 +158,7 @@ public class HardSlaClockService : IHardSlaClockService
 
     public async Task MarkSlaMetAsync(Guid transactionId, string slaTier)
     {
-        var entry = await _dbContext.HardSlaClockEntries
+        var entry = await _dbContext.LedgerFinalityHardSlaClockEntries
             .FirstOrDefaultAsync(e => e.TransactionId == transactionId && e.SlaTier == slaTier && e.IsActive);
 
         if (entry == null) return;
@@ -177,7 +177,7 @@ public class HardSlaClockService : IHardSlaClockService
 
     public async Task<HardSlaClockEntry?> GetEntryAsync(Guid entryId)
     {
-        return await _dbContext.HardSlaClockEntries
+        return await _dbContext.LedgerFinalityHardSlaClockEntries
             .Include(e => e.Transaction)
             .FirstOrDefaultAsync(e => e.Id == entryId);
     }
@@ -214,7 +214,7 @@ public class HardSlaClockService : IHardSlaClockService
     private async Task ExecutePreNoticeAsync(HardSlaClockEntry entry)
     {
         // T+X: Sentinel PRE-NOTICE sent to bank and internal teams
-        var transaction = entry.Transaction ?? await _dbContext.Transactions.FindAsync(entry.TransactionId);
+        var transaction = entry.Transaction ?? await _dbContext.LedgerFinalityTransactions.FindAsync(entry.TransactionId);
         if (transaction == null) return;
 
         var noticeContent = BuildPreNoticeContent(transaction, entry);
@@ -244,7 +244,7 @@ public class HardSlaClockService : IHardSlaClockService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
 
         _logger.LogWarning(
             "PRE-NOTICE dispatched for transaction {TransactionId} to bank {BankCode}",
@@ -254,7 +254,7 @@ public class HardSlaClockService : IHardSlaClockService
     private async Task ExecuteRegulatorBundleAsync(HardSlaClockEntry entry)
     {
         // T+Y: Regulator Event Bundle auto-generated
-        var transaction = entry.Transaction ?? await _dbContext.Transactions.FindAsync(entry.TransactionId);
+        var transaction = entry.Transaction ?? await _dbContext.LedgerFinalityTransactions.FindAsync(entry.TransactionId);
         if (transaction == null) return;
 
         // Generate regulator bundle
@@ -284,7 +284,7 @@ public class HardSlaClockService : IHardSlaClockService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
 
         _logger.LogWarning(
             "Regulator Event Bundle {BundleId} auto-generated for transaction {TransactionId}",
@@ -294,7 +294,7 @@ public class HardSlaClockService : IHardSlaClockService
     private async Task ExecuteTreasuryRecallAsync(HardSlaClockEntry entry)
     {
         // T+Z: Treasury recall/offset instruction prepared
-        var transaction = entry.Transaction ?? await _dbContext.Transactions.FindAsync(entry.TransactionId);
+        var transaction = entry.Transaction ?? await _dbContext.LedgerFinalityTransactions.FindAsync(entry.TransactionId);
         if (transaction == null) return;
 
         var treasuryInstructionId = $"RECALL-{transaction.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
@@ -331,7 +331,7 @@ public class HardSlaClockService : IHardSlaClockService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
 
         // Freeze the transaction
         if (transaction.CurrentState != LedgerState.FROZEN)
@@ -347,7 +347,7 @@ public class HardSlaClockService : IHardSlaClockService
 
     private async Task ExecuteEscalationAsync(HardSlaClockEntry entry)
     {
-        var transaction = entry.Transaction ?? await _dbContext.Transactions.FindAsync(entry.TransactionId);
+        var transaction = entry.Transaction ?? await _dbContext.LedgerFinalityTransactions.FindAsync(entry.TransactionId);
         if (transaction == null) return;
 
         // Increment escalation tier
@@ -376,7 +376,7 @@ public class HardSlaClockService : IHardSlaClockService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
 
         _logger.LogWarning(
             "Transaction {TransactionId} escalated to tier {Tier}",
@@ -385,7 +385,7 @@ public class HardSlaClockService : IHardSlaClockService
 
     private async Task ExecuteFreezeAsync(HardSlaClockEntry entry)
     {
-        var transaction = entry.Transaction ?? await _dbContext.Transactions.FindAsync(entry.TransactionId);
+        var transaction = entry.Transaction ?? await _dbContext.LedgerFinalityTransactions.FindAsync(entry.TransactionId);
         if (transaction == null) return;
 
         transaction.IsFrozen = true;
@@ -411,7 +411,7 @@ public class HardSlaClockService : IHardSlaClockService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
 
         _logger.LogWarning(
             "Transaction {TransactionId} frozen due to SLA breach",

@@ -116,8 +116,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korevault-signing
-        key: db_dsn
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS

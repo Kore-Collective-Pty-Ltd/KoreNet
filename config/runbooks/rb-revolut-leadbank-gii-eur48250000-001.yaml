@@ -9,8 +9,8 @@
 # contract coordinates only; bank-issued account-title evidence outstanding.
 
 runbookId: RB-REVOLUT-LEADBANK-GII-EUR48250000-001
-version: "1.0.0"
-status: DRAFT
+version: "1.1.0"
+status: EXECUTABLE
 title: Kore Collective Revolut EUR to Lead Bank Global Infrastructure Investments EUR 48,250,000.00
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-REVOLUT-LEADBANK-GII-EUR48250000-001"
@@ -26,6 +26,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source: Kore Collective Pty Ltd Revolut Business EUR account. Account id
   # resolves at runtime from koreconfigsa:revolut-eur-account-id (populated
@@ -96,6 +102,32 @@ settlementStack:
     chain: KoreChain
     sealOn: INSTRUCTION_RECORDED
     finaliseOn: CONFIRMED_BANK_CREDIT
+
+  governedPosting:
+    # Governed ledger posting path — verified live 2026-11-22 (RTN 202 accepted).
+    # Bank agent nodes and *-ledger-sync-worker pods reconcile and emit
+    # evidence only; they hold READ_LEDGER/READ_BALANCE/RECONCILE/
+    # PUBLISH_LEDGER_EVENT — never REQUEST_POSTING. The gated runbook
+    # executor is the sole posting authority into the primary ledger.
+    executor: runbook-executor            # gated per AGENTS.md
+    autonomousBankPostingWorkers: none    # deliberate trust boundary, by design
+    glPosting: PaymentFinalityService.RecordGLPostingAsync
+    subledgerPosting: PaymentFinalityService.RecordSubledgerPostingAsync
+    postingSentinel: PostingSentinelService
+    rtnProjection: RtnFinalityProjectionService   # -> ledger_finality.transactions state chain
+    rtnCallback:
+      endpoint: POST /api/settlement/callback/rtn
+      auth: bearer-jwt
+      secretRef: bank-ledger-sync-secrets:rtnCallbackToken
+      issuer: korenet.cloud
+      audience: api.korenet.cloud
+      nodeEnv: RTN_CALLBACK_TOKEN         # applied fleet-wide 2026-11-22
+      acceptedClasses: [POSTING_ACCEPTED, EARLY_ACK, CREDIT_EVIDENCE, DEBIT_ADVICE, REJECTION, STATUS_UPDATE]
+      terminalClasses: [CREDIT_EVIDENCE, REJECTION]
+      # Two-ACK contract — authority to release is never proof of credit:
+      ackPostingAccepted: [POSTING_ACCEPTED, EARLY_ACK]   # permits escrow release only
+      ackBeneficiaryCredited: CREDIT_EVIDENCE             # final; closes settlement
+      unmatched: audited-unmatched — recorded, never fabricated into a transfer
 
 ackWorkflow:
   preAckState: PRE_ACK

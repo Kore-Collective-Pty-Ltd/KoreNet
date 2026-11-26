@@ -9,8 +9,11 @@ metadata:
     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 3 (.Values.replicaCount | default 3) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.replicaCount | default 3 }}
+  replicas: {{ max 3 (.Values.replicaCount | default 3) }}
   selector:
     matchLabels:
       app: korenet-controlplane

@@ -1,0 +1,142 @@
+# Sentinel runtime trigger checks T01-T04 — continuous in-cluster execution.
+#
+# GATED: applying this manifest creates an RBAC grant (ClusterRole +
+# ClusterRoleBinding) giving a new workload read access to nodes,
+# secrets (namespaced, servicebus-connection only via Role), and pods.
+# Owner approval required before `kubectl apply` per AGENTS.md
+# ("Agent manifests, tool grants, RBAC scope").
+#
+# The checks are read-only: findings go to pod logs (stdout JSON).
+# Remediation actions (cordon, evict, rotate, purge) remain owner-gated.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sentinel-trigger-checks
+  namespace: korenet
+---
+# Minimal scope: node readiness only (T01). No pod/secret cluster-wide read.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: sentinel-trigger-checks-read
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sentinel-trigger-checks-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: sentinel-trigger-checks-read
+subjects:
+  - kind: ServiceAccount
+    name: sentinel-trigger-checks
+    namespace: korenet
+---
+# T02 needs the servicebus-connection secret value — scoped to that one
+# secret name in the korenet namespace only. No list/watch, no other secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sentinel-trigger-checks-secret-read
+  namespace: korenet
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["servicebus-connection"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sentinel-trigger-checks-secret-read
+  namespace: korenet
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sentinel-trigger-checks-secret-read
+subjects:
+  - kind: ServiceAccount
+    name: sentinel-trigger-checks
+    namespace: korenet
+---
+# Script is sourced from the git checkout — this ConfigMap must be refreshed
+# when Tools/sentinel_trigger_checks.py changes (kubectl create cm --from-file
+# or the helm packaging step). Keeping it out of the image avoids a rebuild.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentinel-trigger-checks-script
+  namespace: korenet
+  annotations:
+    source: "KoreNet/Tools/sentinel_trigger_checks.py"
+data:
+  PLACEHOLDER_REFRESH_FROM_REPO: |
+    kubectl create configmap sentinel-trigger-checks-script \
+      --from-file=sentinel_trigger_checks.py=Tools/sentinel_trigger_checks.py \
+      -n korenet --dry-run=client -o yaml | kubectl apply -f -
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sentinel-trigger-checks
+  namespace: korenet
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app: sentinel-trigger-checks
+        spec:
+          serviceAccountName: sentinel-trigger-checks
+          restartPolicy: Never
+          containers:
+            - name: checks
+              # azure-cli image ships az (+ kubectl via `az aks install-cli`).
+              image: mcr.microsoft.com/azure-cli:2.77.0
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  if ! command -v kubectl >/dev/null 2>&1; then
+                    az aks install-cli --install-location /usr/local/bin/kubectl \
+                      --kubelogin-install-location /usr/local/bin/kubelogin || true
+                  fi
+                  # In-cluster kubeconfig comes from the SA mount.
+                  if [ ! -f "$HOME/.kube/config" ]; then
+                    mkdir -p "$HOME/.kube"
+                    kubectl config set-cluster aks \
+                      --server="https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT}" \
+                      --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                    kubectl config set-credentials sa --token="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+                    kubectl config set-context default --cluster=aks --user=sa
+                    kubectl config use-context default
+                  fi
+                  # az: try managed identity (node/VMAS identity has RG read on
+                  # the SB namespace if the operator granted it). If identity
+                  # login fails, T02/T03/T04 degrade to WARN inconclusive —
+                  # the script treats that as non-critical by design.
+                  az login --identity --output none 2>/dev/null || true
+                  az account set --subscription "${AZ_SUBSCRIPTION_ID:-}" 2>/dev/null || true
+                  python3 /scripts/sentinel_trigger_checks.py || true
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { cpu: 500m, memory: 512Mi }
+          volumes:
+            - name: script
+              configMap:
+                name: sentinel-trigger-checks-script

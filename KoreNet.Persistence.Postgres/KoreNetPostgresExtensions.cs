@@ -96,8 +96,7 @@ public static class KoreNetPostgresExtensions
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             var pgHost = Environment.GetEnvironmentVariable("POSTGRES_HOST")
-                ?? configuration["POSTGRES_HOST"]
-                ?? throw new InvalidOperationException("Postgres host is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+                ?? configuration["POSTGRES_HOST"];
             var pgPort = Environment.GetEnvironmentVariable("POSTGRES_PORT")
                 ?? configuration["POSTGRES_PORT"]
                 ?? "5432";
@@ -105,15 +104,18 @@ public static class KoreNetPostgresExtensions
                 ?? configuration["POSTGRES_DB"]
                 ?? "korenet_fabric";
             var pgUser = Environment.GetEnvironmentVariable("POSTGRES_USER")
-                ?? configuration["POSTGRES_USER"]
-                ?? "bryanadmin";
+                ?? configuration["POSTGRES_USER"];
             var pgPassword = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")
                 ?? configuration["POSTGRES_PASSWORD"];
             var pgSslMode = Environment.GetEnvironmentVariable("POSTGRES_SSLMODE")
                 ?? configuration["POSTGRES_SSLMODE"]
                 ?? "Require";
 
-            if (!string.IsNullOrEmpty(pgPassword))
+            // No embedded host/credential defaults: production topology and
+            // credentials must come from configuration or secrets.
+            if (!string.IsNullOrEmpty(pgPassword)
+                && !string.IsNullOrWhiteSpace(pgHost)
+                && !string.IsNullOrWhiteSpace(pgUser))
             {
                 connectionString = $"Host={pgHost};Port={pgPort};Database={pgDb};Username={pgUser};Password={pgPassword};SSL Mode={pgSslMode};Trust Server Certificate=true";
             }

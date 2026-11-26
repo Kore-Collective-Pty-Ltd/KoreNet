@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric;
+using Common.Fabric.Auth;
 using Common.Fabric.Middleware;
 using Common.Fabric.Services;
 using Common.Fabric.Security;
@@ -21,6 +22,7 @@ using System.Net;
 using KoreCardGateway.Module;
 using KoreNet.Common.Extensions;
 using KoreNet.Common.Interfaces;
+using KoreNet.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +35,25 @@ builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
+
+// PaymentsGrpcService requires an authenticated caller. With no signing key the
+// bearer scheme has nothing to validate against, so every call is refused (fail closed)
+// while the anonymous read services keep serving.
+InvalidOperationException? paymentsAuthUnavailable = null;
+try
+{
+    builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
+}
+catch (InvalidOperationException ex)
+{
+    paymentsAuthUnavailable = ex;
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
+        {
+            IssuerSigningKeyResolver = (_, _, _, _) => Array.Empty<SecurityKey>(),
+        });
+}
+builder.Services.AddAuthorization();
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
@@ -113,10 +134,42 @@ catch (Exception ex)
     }
 }
 
+if (paymentsAuthUnavailable != null)
+{
+    // Auth outages route to the vault/auth topic as Critical, not the generic error topic.
+    var authCorrelationId = Guid.NewGuid().ToString("N");
+    var authLogger = app.Services.GetRequiredService<ILogger<Program>>();
+    using (authLogger.BeginScope(new Dictionary<string, object> { ["correlationId"] = authCorrelationId }))
+    {
+        authLogger.LogCritical(paymentsAuthUnavailable,
+            "JWT signing key unavailable; PaymentsGrpcService will refuse all calls. correlationId={CorrelationId}",
+            authCorrelationId);
+    }
+    var serviceBusConnection = builder.Configuration["AzureServiceBus:ConnectionString"]
+        ?? builder.Configuration["ConnectionStrings:AzureServiceBus"]
+        ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+    if (string.IsNullOrWhiteSpace(serviceBusConnection) || serviceBusConnection.Contains("${"))
+    {
+        serviceBusConnection = null;
+    }
+    await using var vaultErrorBus = new AzureServiceBusErrorEventBus(
+        app.Services.GetRequiredService<ILogger<AzureServiceBusErrorEventBus>>(),
+        serviceBusConnection,
+        "korenet-vault-errors");
+    var authError = ErrorEvent.FromException(paymentsAuthUnavailable, "Fabric.Data", "PaymentsGrpcAuthentication");
+    authError.CorrelationId = authCorrelationId;
+    authError.Metadata["category"] = "auth";
+    await vaultErrorBus.PublishCriticalErrorAsync(authError);
+}
+
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGrpcService<VaultGrpcService>().AllowAnonymous();
-app.MapGrpcService<PaymentsGrpcService>().AllowAnonymous();
+app.MapGrpcService<PaymentsGrpcService>().RequireAuthorization();
 app.MapGrpcService<CardOperationsGrpcService>().AllowAnonymous();
 // DatabaseService is served by the azure-sql data host (src/KoreNet.AzureSql), not Fabric.
 app.MapGrpcService<OpsControlPlaneGrpcService>().AllowAnonymous();

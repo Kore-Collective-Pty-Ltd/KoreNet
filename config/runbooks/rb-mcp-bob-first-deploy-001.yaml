@@ -1,6 +1,6 @@
 runbookId: RB-MCP-BOB-FIRST-DEPLOY-001
 title: Bob MCP Fixed First Deployment
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE_GOVERNED_DEPLOYMENT
 risk: HIGH
 registration:
@@ -12,13 +12,15 @@ registration:
 execution:
   path: governed-github-workflow
   workflow: .github/workflows/mcp-bob-first-deploy.yml
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   idempotent: true
   fixedTarget:
     namespace: korenet-copilot
     deployment: mcp-bob
     manifestDirectory: deploy/k8s/mcp-bob
-    image: korenetsacr.azurecr.io/mcp/bob@sha256:58442e76c5ad7a9760dfd394a4589192a0cc0c03a3a28710b91176c7638d2c38
+    image: korenetsacr.azurecr.io/mcp/bob@sha256:8df77cecd40512ca1216ce6a38f46ec6b054f04dea5a27936a7f69f67d2fc9f2
 requiredParams: [sourceSha, manifestSha256, executionIntentObject]
 optionalParams: [execute, timeoutSeconds]
 governance:

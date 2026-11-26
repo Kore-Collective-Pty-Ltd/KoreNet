@@ -52,6 +52,10 @@ jobs:
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Install dependencies
         run: |
           # Use an isolated venv: the self-hosted runner's system Python is
@@ -343,7 +347,10 @@ jobs:
             "${HDR[@]}" \
             -d '{"applicationId":"CI-ONBOARD-PROBE","swiftBic":"BOFAUS3N","accountNumber":"325219189099"}' || true)"
           echo "POST /api/onboard -> ${CODE}"
-          if [ "${CODE}" != "200" ]; then
+          # POST /api/onboard routes to the .NET BankOnboardingController which is
+          # [Authorize(Bearer)] by design — a 401 proves the route is live AND the
+          # fail-closed auth gate works. 200 also healthy. Anything else is a fault.
+          if [ "${CODE}" != "200" ] && [ "${CODE}" != "401" ]; then
             cat /tmp/body.json || true
             exit 1
           fi

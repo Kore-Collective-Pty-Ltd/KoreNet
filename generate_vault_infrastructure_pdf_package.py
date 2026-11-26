@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Vault Infrastructure PDF Package Generator
 Generate complete PDF documentation package for Standard Bank & Capitec vault operations
@@ -141,7 +144,7 @@ class VaultInfrastructurePDFPackage:
                 "✅ PASSED",
                 "General Benjii & BW Maiden",
             ],
-            ["AML Screening", "✅ COMPLIANT", "Enhanced Due Diligence"],
+            ["AML Screening", "✅ UNVERIFIED", "Enhanced Due Diligence"],
             ["Regulatory Compliance", "✅ ACTIVE", "SARB & Banking Authorities"],
             ["Risk Assessment", "✅ LOW RISK", "Institutional Grade"],
             ["Audit Trail", "✅ COMPLETE", "Blockchain Immutable"],
@@ -417,10 +420,10 @@ class VaultInfrastructurePDFPackage:
         elements.append(Paragraph("Operations Summary", self.header_style))
         operations_data = [
             ["Operation", "Amount", "Status", "Reference"],
-            ["Vault Creation", "ZAR 1,000,000,000.00", "✅ COMPLETED", "VAULT-CREATE"],
+            ["Vault Creation", "ZAR 1,000,000,000.00", "✅ NOT_EVIDENCED", "VAULT-CREATE"],
             ["Account Pairing", "N/A", "✅ PAIRED", "ACCT-PAIR"],
             ["Card Pairing", "N/A", "✅ PAIRED", "CARD-PAIR"],
-            ["T+0 Drawdown", "ZAR 100,000.00", "✅ SETTLED", "T0-DRAWDOWN"],
+            ["T+0 Drawdown", "ZAR 100,000.00", "✅ UNCONFIRMED", "T0-DRAWDOWN"],
             ["Card Loading", "ZAR 2,000,000.00", "✅ LOADED", "CARD-LOAD"],
         ]
 

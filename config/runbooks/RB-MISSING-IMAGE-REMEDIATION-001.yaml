@@ -1,6 +1,6 @@
 runbookId: RB-MISSING-IMAGE-REMEDIATION-001
 title: Missing Image Canonical Digest Remediation
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MISSING-IMAGE-REMEDIATION-001"
 scriptPath: Scripts/rb_missing_image_remediation_001.py
@@ -17,7 +17,9 @@ scope:
   excludedHistoricalJobs: 5
   blockedRepositories: 27
 safety:
-  dryRunDefault: true
+  dryRunDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   immutableDigestsRequired: true
   currentImageDriftCheckRequired: true
   allTargetsPreflightBeforeMutation: true

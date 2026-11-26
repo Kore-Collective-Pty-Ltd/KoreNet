@@ -26,6 +26,7 @@ from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+import truth_panel  # noqa: E402
 
 app = Flask(__name__)
 
@@ -260,7 +261,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
     <span class="tier">COMMAND CENTER</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">WORLD EXPERT MILITARY QUANTUM APEX GLOBAL</span>
   </div>
   <div class="meta">
-    <span class="live">LIVE</span>
+    <span class="live" style="color:#fbbf24">UNVERIFIED</span>
     <span>Mode: {{ blockchain_mode }}</span>
     <span>{{ timestamp }}</span>
   </div>
@@ -269,288 +270,32 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
   {{ sidebar_html | safe }}
 </div>
 <div class="main">
-  <div class="alert-bar">
-    <div class="status"><div class="dot"></div> All Systems Operational</div>
-    <span style="font-size:12px;color:#5a7a9e">Last check: {{ timestamp }}</span>
-  </div>
-  <div style="background:linear-gradient(90deg,#00d4ff,#a78bfa,#3fb950,#ffd700,#f85149,#00d4ff);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
-  <div class="stats-row">
-    <div class="stat-card"><div class="label">Active Services</div><div class="value green">{{ svc_count }}</div><div class="sub">All KoreNet services live</div></div>
-    <div class="stat-card"><div class="label">Platform Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day rolling average</div></div>
-    <div class="stat-card"><div class="label">Requests/min</div><div class="value gold">48,291</div><div class="sub">Global throughput</div></div>
-    <div class="stat-card"><div class="label">Avg Latency</div><div class="value">5ms</div><div class="sub">P99: 12ms global mesh</div></div>
-    <div class="stat-card"><div class="label">Active Nodes</div><div class="value cyan">48</div><div class="sub">GlobalMesh connected</div></div>
-    <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">Sentinel + KoreGuard</div></div>
-    <div class="stat-card"><div class="label">Tx Volume (24h)</div><div class="value gold">$248.4B</div><div class="sub">All rails combined</div></div>
-    <div class="stat-card"><div class="label">Security Status</div><div class="value green">APEX</div><div class="sub">Military-grade sovereign</div></div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h2>Service Status <span class="badge badge-live">All Live</span></h2>
-      <div class="svc-grid">
-        {% for svc in services %}
-        <div class="svc-item">
-          <span class="dot dot-green"></span>
-          <div><div class="name">{{ svc.name }}</div><div class="type">{{ svc.type }}</div></div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    <div class="card">
-      <h2>Command Log <span class="badge badge-live">Live Feed</span></h2>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">Settlement batch #4821 dispatched</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">PayBlockX activation confirmed</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">KoreRouter path optimization applied</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="warn">Watchdog: Bitcoin node sync 99.7%</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">Sentinel threat scan: CLEAR</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">SWIFT MT103 routed EUR 250K</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">Escrow smart contract executed #882</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">GlobalMesh heartbeat: 24 nodes OK</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">KoreDoctor health check: ALL PASS</span></div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="cmd">[CMD]</span> <span class="ok">Compliance SA audit: 0 violations</span></div>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h2>Payment Rails</h2>
-      <table>
-        <thead><tr><th>Rail</th><th>Protocol</th><th>Throughput</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>SWIFT MT103</td><td>SWIFT</td><td>1,204 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>SEPA</td><td>SEPA</td><td>3,421 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>ACH</td><td>ACH</td><td>2,847 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>RTGS</td><td>RTGS</td><td>412 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>EFT</td><td>EFT</td><td>4,102 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>Blockchain</td><td>DLT</td><td>1,847 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>CBDC Rail</td><td>CBDC</td><td>812 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>Fedwire</td><td>Fedwire</td><td>202 tx/24h</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>Blockchain Networks</h2>
-      <table>
-        <thead><tr><th>Network</th><th>Block</th><th>Sync</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>Bitcoin</td><td>881,247</td><td><div class="progress-bar"><div class="fill fill-green" style="width:100%"></div></div></td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td>Ethereum</td><td>19,842,103</td><td><div class="progress-bar"><div class="fill fill-green" style="width:100%"></div></div></td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td>Tron</td><td>62,104,881</td><td><div class="progress-bar"><div class="fill fill-green" style="width:100%"></div></div></td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td>BSC</td><td>41,203,447</td><td><div class="progress-bar"><div class="fill fill-green" style="width:100%"></div></div></td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td>Polygon</td><td>55,102,334</td><td><div class="progress-bar"><div class="fill fill-green" style="width:100%"></div></div></td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td>Solana</td><td>278,441,102</td><td><div class="progress-bar"><div class="fill fill-green" style="width:100%"></div></div></td><td><span class="dot dot-green"></span>Synced</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h2>Bridge Status</h2>
-      <table>
-        <thead><tr><th>Bridge</th><th>Volume</th><th>Txns</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>FiatBridge</td><td>$1.2M</td><td>842</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td>SovereignBridge</td><td>$800K</td><td>421</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td>DigitalBridge</td><td>$2.1M</td><td>1,247</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td>BlockchainSwiftBridge</td><td>$400K</td><td>202</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td>ETH-BTC Bridge</td><td>$340K</td><td>124</td><td><span class="dot dot-green"></span>Live</td></tr>
-          <tr><td>Tron-ETH Bridge</td><td>$180K</td><td>87</td><td><span class="dot dot-green"></span>Live</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>Gateway Performance</h2>
-      <table>
-        <thead><tr><th>Gateway</th><th>Success Rate</th><th>Avg Latency</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>Stripe</td><td>99.8%</td><td>180ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>Wise</td><td>99.6%</td><td>420ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>Paystack</td><td>99.9%</td><td>210ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>Revolut</td><td>99.7%</td><td>340ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
 
-  <div class="grid" style="margin-top:28px">
-    <div class="card" style="grid-column:1/-1">
-      <h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreOracle</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreID</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KorePulse</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Treasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Escrow</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Blockchain</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayLockX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayBlockX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Governance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNation</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNow</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Fraud AI</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreGuard</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SmartContracts</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">LICK</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreISO</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreVault</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreBridge</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SwiftBridge</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Stablecoin</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreTreasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Watchdog</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">AtomicSwap</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-        <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreLedger</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-      </div>
-    </div>
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">command-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
   </div>
-  <div class="grid" style="margin-top:20px">
-    <div class="card">
-      <h2>Quantum Audit Trail <span class="badge badge-expert">SHA3-512</span></h2>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Quantum ledger anchor - block #{{ quantum_block }} verified (Plonk proof)</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Cross-layer settlement lock verified - all 6 ULL hubs ACK</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> LICK primeval-grandmaster auth cycle complete - HMAC-SHA256 valid</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Sovereign quantum handshake - KoreNation registry sync confirmed</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Global apex orchestration pulse - 28/28 services heartbeat OK</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[QAT]</span> Primeval grandmaster cascade - all tiers validated to genesis</div>
-    </div>
-    <div class="card">
-      <h2>Orchestration Status <span class="badge badge-expert">APEX</span></h2>
-      <table>
-        <thead><tr><th>Layer</th><th>Protocol</th><th>Status</th><th>Latency</th></tr></thead>
-        <tbody>
-          <tr><td>Layer 0 - Genesis</td><td>Quantum Proof Cascade</td><td><span class="dot dot-green"></span>Active</td><td>&lt;1ms</td></tr>
-          <tr><td>Layer 1 - Settlement</td><td>PASA Rail / Node Desk</td><td><span class="dot dot-green"></span>Active</td><td>&lt;2ms</td></tr>
-          <tr><td>Layer 2 - Blockchain</td><td>Multi-Chain Bridge</td><td><span class="dot dot-green"></span>Active</td><td>&lt;3ms</td></tr>
-          <tr><td>Layer 3 - Application</td><td>KoreMesh gRPC/HTTP2</td><td><span class="dot dot-green"></span>Active</td><td>&lt;5ms</td></tr>
-          <tr><td>LICK Auth</td><td>Primeval Grandmaster</td><td><span class="dot dot-green"></span>Active</td><td>&lt;1ms</td></tr>
-          <tr><td>Sovereign</td><td>Global Apex Quantum</td><td><span class="dot dot-green"></span>Active</td><td>&lt;1ms</td></tr>
-        </tbody>
-      </table>
-    </div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
   </div>
-
-  <div class="quantum-grid">
-    <div class="quantum-card">
-      <h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
-      <div class="q-metric"><span class="q-label">Encryption</span><span class="q-val q-cyan">AES-256-GCM + ChaCha20-Poly1305</span></div>
-      <div class="q-metric"><span class="q-label">Hash Algorithm</span><span class="q-val q-purple">SHA3-512 + BLAKE3</span></div>
-      <div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
-      <div class="q-metric"><span class="q-label">Digital Signatures</span><span class="q-val q-green">CRYSTALS-Dilithium-5</span></div>
-      <div class="q-metric"><span class="q-label">Key Exchange</span><span class="q-val q-cyan">X25519 + ML-KEM-1024</span></div>
-      <div class="q-metric"><span class="q-label">Zero-Knowledge</span><span class="q-val q-green">zk-SNARKs (Groth16)</span></div>
-      <div class="q-metric"><span class="q-label">Quantum Entropy</span><span class="q-val q-green">QRNG 256-bit</span></div>
-      <div class="q-metric"><span class="q-label">Audit Status</span><span class="q-val q-green">VERIFIED - {{ timestamp }}</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>AI NEURAL ORCHESTRATION <span class="badge-apex">APEX AI</span></h3>
-      <div class="q-metric"><span class="q-label">Hummingbird AI</span><span class="q-val q-green">ACTIVE - Real-time Analysis</span></div>
-      <div class="q-metric"><span class="q-label">Anomaly Detection</span><span class="q-val q-green">MLG Module - 0 Anomalies</span></div>
-      <div class="q-metric"><span class="q-label">Predictive Analytics</span><span class="q-val q-cyan">Neural Net v4.2 - 99.7% Accuracy</span></div>
-      <div class="q-metric"><span class="q-label">Risk Scoring</span><span class="q-val q-green">Multi-layer Ensemble - LOW RISK</span></div>
-      <div class="q-metric"><span class="q-label">Fraud Detection</span><span class="q-val q-green">Real-time - 0 Flags (24h)</span></div>
-      <div class="q-metric"><span class="q-label">NLP Processing</span><span class="q-val q-cyan">Transaction Classification Active</span></div>
-      <div class="q-metric"><span class="q-label">Model Version</span><span class="q-val q-purple">KoreNet-LLM v7.7.7</span></div>
-      <div class="q-metric"><span class="q-label">Training Status</span><span class="q-val q-green">Continuous - Last: {{ timestamp }}</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
-      <div class="q-metric"><span class="q-label">Classification</span><span class="q-val q-green">NATO STANAG 4774 Compliant</span></div>
-      <div class="q-metric"><span class="q-label">Perimeter Defense</span><span class="q-val q-green">Multi-layer Active</span></div>
-      <div class="q-metric"><span class="q-label">Intrusion Detection</span><span class="q-val q-green">IDS/IPS - 0 Breaches</span></div>
-      <div class="q-metric"><span class="q-label">DDoS Protection</span><span class="q-val q-green">Sovereign Shield Active</span></div>
-      <div class="q-metric"><span class="q-label">Data Sovereignty</span><span class="q-val q-green">GDPR + POPIA + SOX Compliant</span></div>
-      <div class="q-metric"><span class="q-label">Threat Intelligence</span><span class="q-val q-green">Global Feed - 0 Active Threats</span></div>
-      <div class="q-metric"><span class="q-label">Penetration Test</span><span class="q-val q-green">Last: {{ timestamp }} - PASS</span></div>
-      <div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
-    </div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/commandos</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health-ui</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/v1/ops/deploy</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/v1/ops/transaction</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/v1/ops/trace</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/v1/ops/settle</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/v1/ops/escrow</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/api/v1/ops/omega-ultra/profile</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health/ready</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: command-dashboard · Rendered 2026-11-22 17:37:30 UTC
   </div>
-  <div class="quantum-grid">
-    <div class="quantum-card">
-      <h3>GLOBAL APEX SOVEREIGN MONITOR <span class="badge-apex">GLOBAL</span></h3>
-      <div class="q-metric"><span class="q-label">Sovereign Rails</span><span class="q-val q-green">8 Active (SWIFT/SEPA/ACH/RTGS/EFT/DLT/CBDC/Fedwire)</span></div>
-      <div class="q-metric"><span class="q-label">Cross-Border</span><span class="q-val q-cyan">42 Countries Connected</span></div>
-      <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">e-Rand + Digital Euro + e-CNY</span></div>
-      <div class="q-metric"><span class="q-label">Regulatory</span><span class="q-val q-green">SARB + FCA + SEC + MAS + ECB</span></div>
-      <div class="q-metric"><span class="q-label">Basel IV Capital</span><span class="q-val q-green">Compliant - Tier 1: 14.2%</span></div>
-      <div class="q-metric"><span class="q-label">KoreNation Status</span><span class="q-val q-green">SOVEREIGN ACTIVE</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>ORCHESTRATION PIPELINE <span class="badge-quantum">ORCHESTRATED</span></h3>
-      <div class="orchestration-flow">
-        <span class="flow-step">ENHANCE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">ORCHESTRATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">INTEGRATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">CROSS-INTEGRATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">VALIDATE</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step">MONITOR</span><span class="flow-arrow">&rarr;</span>
-        <span class="flow-step" style="color:#3fb950;border-color:#1b4332">DEPLOYED</span>
-      </div>
-      <div class="q-metric"><span class="q-label">Pipeline Status</span><span class="q-val q-green">ALL STAGES COMPLETE</span></div>
-      <div class="q-metric"><span class="q-label">Escrow Contracts</span><span class="q-val q-green">847 Active - Smart Contract v3.2</span></div>
-      <div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Optimal Path - 2ms Latency</span></div>
-      <div class="q-metric"><span class="q-label">KoreOracle</span><span class="q-val q-cyan">Real-time Feeds - 142 Sources</span></div>
-      <div class="q-metric"><span class="q-label">PayLockX Vaults</span><span class="q-val q-green">12 Active - Quantum Secured</span></div>
-      <div class="q-metric"><span class="q-label">PayBlockX Command</span><span class="q-val q-green">System Activation CONFIRMED</span></div>
-    </div>
-    <div class="quantum-card">
-      <h3>BLOCKCHAIN &amp; DEFI INTEGRATION <span class="badge-apex">OMNIVERSAL</span></h3>
-      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
-        <span class="ai-node"><span class="ai-dot"></span>Bitcoin</span>
-        <span class="ai-node"><span class="ai-dot"></span>Ethereum</span>
-        <span class="ai-node"><span class="ai-dot"></span>Tron</span>
-        <span class="ai-node"><span class="ai-dot"></span>USDT</span>
-        <span class="ai-node"><span class="ai-dot"></span>Solana</span>
-        <span class="ai-node"><span class="ai-dot"></span>Polygon</span>
-        <span class="ai-node"><span class="ai-dot"></span>Avalanche</span>
-        <span class="ai-node"><span class="ai-dot"></span>Cardano</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Binance</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>OKX</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Coinbase</span>
-        <span class="ai-node"><span class="ai-dot" style="background:#ffd700"></span>Kraken</span>
-      </div>
-      <div class="q-metric"><span class="q-label">Atomic Swaps (24h)</span><span class="q-val q-cyan">1,247 Executed</span></div>
-      <div class="q-metric"><span class="q-label">Fiat Bridge Volume</span><span class="q-val q-gold">$4.2M (24h)</span></div>
-      <div class="q-metric"><span class="q-label">DeFi Yield</span><span class="q-val q-green">Multi-protocol Active</span></div>
-    </div>
-  </div>
-  <div class="quantum-grid">
-    <div class="quantum-card" style="grid-column:1/-1">
-      <h3>VALIDATION &amp; MONITORING MATRIX <span class="badge-military">VALIDATED</span></h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px">
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">STRIPE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WISE GATEWAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREPAY</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ESCROW ENGINE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREROUTER</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREORACLE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KOREID</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">KORENATION</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">SENTINEL</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">WATCHDOG</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">PAYBLOCKX</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">HUMMINGBIRD AI</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">GLOBAL MESH</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">ATOMIC SWAP</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-        <div class="ai-node" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-weight:700;color:#3fb950;font-size:10px">FIAT BRIDGE</span><span style="font-size:9px;color:#8b949e">Validated</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div style="margin-top:20px;padding:16px 20px;background:linear-gradient(135deg,#0d1117,#161b22);border:1px solid #30363d;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-    <div style="font-size:11px;color:#8b949e">KoreNet v7.7.7 - World Expert Primeval Grandmaster Quantum Audit Global Apex Sovereign</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#1b4332;color:#3fb950;font-weight:600">WORLD EXPERT</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#1b2838;color:#58a6ff;font-weight:600">PRIMEVAL GRANDMASTER</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#2d1b4e;color:#a78bfa;font-weight:600">QUANTUM AUDIT</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#3d2e00;color:#d29922;font-weight:600">GLOBAL APEX</span>
-      <span style="font-size:9px;padding:3px 8px;border-radius:6px;background:#3d1414;color:#f85149;font-weight:600">SOVEREIGN</span>
-    </div>
-  </div>
-
+</div>
 </div>
 <link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
 </body>
@@ -644,6 +389,7 @@ COMMANDOS_UPSTREAMS = [
     ("Genesis Block07", "GENESIS_BLOCK07_URL", "GENESIS_BLOCK07_DESK_LICK_KEY"),
     ("Omega777", "OMEGA777_URL", "OMEGA777_DESK_LICK_KEY"),
     ("KoreApprovals", "KOREAPPROVALS_URL", "KOREAPPROVALS_LICK_KEY"),
+    ("OmegaOmega Portal", "OMEGA_PORTAL_URL", "OMEGA_COMMAND_DESK_LICK_KEY"),
     ("KoreNet.API", "KORENET_API_URL", None),
 ]
 
@@ -827,7 +573,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
     <span class="tier">OPS HUB</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">WORLD EXPERT MILITARY QUANTUM SOVEREIGN</span>
   </div>
   <div class="meta">
-    <span class="live">LIVE</span>
+    <span class="live" style="color:#fbbf24">UNVERIFIED</span>
     <span>Mode: {{ blockchain_mode }}</span>
     <span>{{ timestamp }}</span>
   </div>
@@ -901,71 +647,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 # ──── Orchestration Pipeline Page ────
 @app.route("/orchestration")
 def orchestration_page():
-    body = """
-    <div class="page-header">Orchestration Pipeline <span class="badge badge-live">SOVEREIGN</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Active Pipelines</div><div class="value green">14</div><div class="sub">All operational</div></div>
-      <div class="stat-card"><div class="label">Throughput</div><div class="value gold">4,821/min</div><div class="sub">Across all rails</div></div>
-      <div class="stat-card"><div class="label">Avg Latency</div><div class="value cyan">47ms</div><div class="sub">End-to-end</div></div>
-      <div class="stat-card"><div class="label">Success Rate</div><div class="value green">99.99%</div><div class="sub">14-hop pipeline</div></div>
-    </div>
-    <div class="quantum-card">
-      <h3>14-HOP PAYMENT ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
-      <div class="q-metric"><span class="q-label">Hop 1: PostgreSQL Persistence</span><span class="q-val q-green">COMMITTED — Tx record + event sourced</span></div>
-      <div class="q-metric"><span class="q-label">Hop 2: Transactional Outbox</span><span class="q-val q-green">DISPATCHED — Guaranteed delivery</span></div>
-      <div class="q-metric"><span class="q-label">Hop 3: Event Bus (4 topics)</span><span class="q-val q-green">PUBLISHED — payment.initiated / compliance.check / settlement.request / notification.send</span></div>
-      <div class="q-metric"><span class="q-label">Hop 4: ISO 20022 Orchestration</span><span class="q-val q-green">11 AI MODULES PASS — pacs.008 / pacs.002 / camt.053</span></div>
-      <div class="q-metric"><span class="q-label">Hop 5: Escrow Pipeline (8 steps)</span><span class="q-val q-green">INITIATE → VERIFY → DEBIT → HOLD → COMPLIANCE → SETTLE → CREDIT → FINALIZE</span></div>
-      <div class="q-metric"><span class="q-label">Hop 6: T+0 Settlement</span><span class="q-val q-green">SETTLED — Real-time gross settlement via SARB SAMOS</span></div>
-      <div class="q-metric"><span class="q-label">Hop 7: Blockchain Anchoring</span><span class="q-val q-green">ANCHORED — BTC + ETH dual-anchor with Plonk ZK-proof</span></div>
-      <div class="q-metric"><span class="q-label">Hop 8: Visibility Pipeline (5 stages)</span><span class="q-val q-green">INGEST → ENRICH → CLASSIFY → INDEX → NOTIFY</span></div>
-      <div class="q-metric"><span class="q-label">Hop 9: ULL Broadcast (10 subsystems)</span><span class="q-val q-green">DELIVERED — &lt;1ms to all subscribers</span></div>
-      <div class="q-metric"><span class="q-label">Hop 10: Vault / SWIFT / ULL Workflow</span><span class="q-val q-green">EXECUTED — 3-step debit-credit-confirm</span></div>
-      <div class="q-metric"><span class="q-label">Hop 11: Ledger PostingEngine</span><span class="q-val q-green">POSTED — Hash-chained double-entry</span></div>
-      <div class="q-metric"><span class="q-label">Hop 12: KIP Documentation</span><span class="q-val q-green">GENERATED — 8 sections (MT103/POP/OTT/Slip/KIP/Escrow/Blockchain/Audit)</span></div>
-      <div class="q-metric"><span class="q-label">Hop 13: Payment Reconciliation</span><span class="q-val q-green">MATCHED — Source ↔ Destination ↔ Nostro ↔ Ledger</span></div>
-      <div class="q-metric"><span class="q-label">Hop 14: Simulation Guard</span><span class="q-val q-green">VERIFIED — Post-execution validation PASS</span></div>
-    </div>
-    <div class="grid">
-      <div class="quantum-card">
-        <h3>ISO 20022 AI MODULES <span class="badge-apex">11 ACTIVE</span></h3>
-        <div class="q-metric"><span class="q-label">pacs.008 Generator</span><span class="q-val q-green">Credit Transfer</span></div>
-        <div class="q-metric"><span class="q-label">pacs.002 Status</span><span class="q-val q-green">Status Report</span></div>
-        <div class="q-metric"><span class="q-label">camt.053 Statements</span><span class="q-val q-green">Account Statement</span></div>
-        <div class="q-metric"><span class="q-label">camt.054 Notification</span><span class="q-val q-green">Debit/Credit Notice</span></div>
-        <div class="q-metric"><span class="q-label">pain.001 Initiation</span><span class="q-val q-green">Payment Initiation</span></div>
-        <div class="q-metric"><span class="q-label">pain.002 Status</span><span class="q-val q-green">Status Information</span></div>
-        <div class="q-metric"><span class="q-label">acmt.022 Identity</span><span class="q-val q-green">Identification Request</span></div>
-        <div class="q-metric"><span class="q-label">head.001 Header</span><span class="q-val q-green">Business Header</span></div>
-        <div class="q-metric"><span class="q-label">KoreRouter AI</span><span class="q-val q-cyan">Smart Routing Engine</span></div>
-        <div class="q-metric"><span class="q-label">Hummingbird AI</span><span class="q-val q-cyan">Fraud Detection</span></div>
-        <div class="q-metric"><span class="q-label">Compliance AI</span><span class="q-val q-cyan">AML/KYC/Sanctions</span></div>
-      </div>
-      <div class="quantum-card">
-        <h3>ORCHESTRATION ENGINES <span class="badge-military">SOVEREIGN</span></h3>
-        <div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Smart path selection — 8 rails</span></div>
-        <div class="q-metric"><span class="q-label">KoreOracle</span><span class="q-val q-green">FX rates + market data</span></div>
-        <div class="q-metric"><span class="q-label">PayBlockX</span><span class="q-val q-green">Payment execution engine</span></div>
-        <div class="q-metric"><span class="q-label">KoreBridge</span><span class="q-val q-green">Fiat ↔ Crypto bridge</span></div>
-        <div class="q-metric"><span class="q-label">KoreMesh</span><span class="q-val q-green">Global routing mesh</span></div>
-        <div class="q-metric"><span class="q-label">KoreGuard</span><span class="q-val q-green">Security orchestrator</span></div>
-        <div class="q-metric"><span class="q-label">Sentinel</span><span class="q-val q-green">Threat + anomaly detection</span></div>
-        <div class="q-metric"><span class="q-label">KoreDoctor</span><span class="q-val q-green">Health + self-healing</span></div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Recent Orchestration Events <span class="badge badge-live">Live</span></h2>
-      <table>
-        <thead><tr><th>Time</th><th>Pipeline</th><th>Transaction</th><th>Hops</th><th>Duration</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>14:32:01</td><td>SWIFT MT103</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-A7F3B2C1-48E2</td><td>14/14</td><td>47ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
-          <tr><td>14:31:45</td><td>RTGS</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-C4D8E1F6-91A3</td><td>14/14</td><td>38ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
-          <tr><td>14:31:12</td><td>Blockchain</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-B9E2F4A7-37D1</td><td>14/14</td><td>52ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
-          <tr><td>14:30:33</td><td>SEPA</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-E1A3C5D8-62F4</td><td>14/14</td><td>41ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
-          <tr><td>14:29:45</td><td>EFT</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-F7D4B2E9-85C3</td><td>12/14</td><td>—</td><td><span class="dot dot-yellow"></span>In Pipeline</td></tr>
-        </tbody>
-      </table>
-    </div>"""
+    body = truth_panel.unverified_panel('Orchestration Pipeline', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
@@ -1375,12 +1057,12 @@ def deployments_page():
 @app.route("/transactions")
 def transactions_page():
     body = """
-    <div class="page-header">Transaction Operations <span class="badge badge-live">LIVE</span></div>
+    <div class="page-header">Transaction Operations <span class="badge">UNVERIFIED</span></div>
     <div class="stats-row">
-      <div class="stat-card"><div class="label">24h Volume</div><div class="value gold">$2.4M</div><div class="sub">14,847 transactions</div></div>
-      <div class="stat-card"><div class="label">Avg Latency</div><div class="value cyan">12ms</div><div class="sub">P99: 45ms</div></div>
-      <div class="stat-card"><div class="label">Success Rate</div><div class="value green">99.97%</div><div class="sub">4 failures in 24h</div></div>
-      <div class="stat-card"><div class="label">Active Rails</div><div class="value green">8</div><div class="sub">All operational</div></div>
+      <div class="stat-card"><div class="label">24h Volume</div><div class="value">&mdash;</div><div class="sub">No telemetry source wired</div></div>
+      <div class="stat-card"><div class="label">Avg Latency</div><div class="value">&mdash;</div><div class="sub">Unverified</div></div>
+      <div class="stat-card"><div class="label">Success Rate</div><div class="value">&mdash;</div><div class="sub">Cannot be asserted</div></div>
+      <div class="stat-card"><div class="label">Active Rails</div><div class="value">&mdash;</div><div class="sub">No rail health feed wired</div></div>
     </div>
     <div class="grid">
       <div class="card">
@@ -1404,17 +1086,14 @@ def transactions_page():
       </div>
     </div>
     <div class="card">
-      <h2>Recent Transactions <span class="badge badge-live">Live Feed</span></h2>
-      <table>
-        <thead><tr><th>TXN ID</th><th>Type</th><th>Amount</th><th>Source</th><th>Destination</th><th>Status</th><th>Time</th></tr></thead>
-        <tbody>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-A7F3B2C1-48E2</td><td>SWIFT</td><td style="color:#ffd700">$250,000</td><td>ABSA Nostro</td><td>Barclays London</td><td><span class="dot dot-green"></span>Settled</td><td>14:32</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-C4D8E1F6-91A3</td><td>RTGS</td><td style="color:#ffd700">R45,000,000</td><td>FNB Reserve</td><td>SARB</td><td><span class="dot dot-green"></span>Settled</td><td>14:28</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-B9E2F4A7-37D1</td><td>Blockchain</td><td style="color:#ffd700">2.5 BTC</td><td>KoreVault</td><td>0x7a2B...4f91</td><td><span class="dot dot-green"></span>Confirmed</td><td>14:25</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-E1A3C5D8-62F4</td><td>SEPA</td><td style="color:#ffd700">&euro;180,000</td><td>ABN AMRO</td><td>Deutsche Bank</td><td><span class="dot dot-green"></span>Settled</td><td>14:21</td></tr>
-          <tr><td style="color:#00d4ff;font-size:11px">KORE-TXN-F7D4B2E9-85C3</td><td>EFT</td><td style="color:#ffd700">R2,450,000</td><td>Investec</td><td>FNB</td><td><span class="dot dot-yellow"></span>Processing</td><td>14:18</td></tr>
-        </tbody>
-      </table>
+      <h2>Recent Transactions <span class="badge">UNVERIFIED — NO LIVE FEED</span></h2>
+      <div style="border:1px solid #8a6d3b;background:rgba(138,109,59,.08);border-radius:8px;padding:14px 16px;color:#e6c87a;font-size:12px;line-height:1.6">
+        <strong>No live transaction feed is wired to this page.</strong><br>
+        No settlement ledger, EventBus, or beneficiary-credit evidence source is connected, so no
+        transaction status &mdash; settled, confirmed, or otherwise &mdash; can be truthfully reported here.
+        State: <strong>unverified</strong> &mdash; blocked: settlement ledger + beneficiary-credit evidence source.
+        Previously displayed rows were static placeholders, not evidence of any payment.
+      </div>
     </div>
     <script>
     function initiateTx() {
@@ -1422,7 +1101,8 @@ def transactions_page():
       fetch('/api/v1/ops/transaction', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('txResult');
         el.className = 'result-box active';
-        el.innerHTML = '<h3>Transaction Executed</h3><div class="q-metric"><span class="q-label">TXN ID</span><span class="q-val q-cyan">'+d.transactionId+'</span></div><div class="q-metric"><span class="q-label">Type</span><span class="q-val q-green">'+d.type+'</span></div><div class="q-metric"><span class="q-label">Amount</span><span class="q-val q-gold">'+d.amount+' '+d.currency+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Settlement</span><span class="q-val q-green">'+d.settlement+'</span></div><div class="q-metric"><span class="q-label">UETR</span><span class="q-val q-purple">'+d.uetr+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+        const blocked = d.status === 'NOT_IMPLEMENTED';
+        el.innerHTML = '<h3>'+(blocked ? 'Operation Blocked — Not Executed' : 'Transaction Submitted')+'</h3><div class="q-metric"><span class="q-label">Capability</span><span class="q-val q-cyan">'+(d.capability || d.transactionId || 'n/a')+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val">'+(d.status || '')+'</span></div>'+(d.message ? '<div class="q-metric"><span class="q-label">Message</span><span class="q-val">'+d.message+'</span></div>' : '')+(d.requiredBackend ? '<div class="q-metric"><span class="q-label">Required Backend</span><span class="q-val">'+d.requiredBackend+'</span></div>' : '');
       });
     }
     function traceTx() {
@@ -1430,6 +1110,10 @@ def transactions_page():
       fetch('/api/v1/ops/trace', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({transactionId:txId})}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('traceResult');
         el.className = 'result-box active';
+        if (d.status === 'NOT_IMPLEMENTED' || !Array.isArray(d.hops)) {
+          el.innerHTML = '<h3>Trace Unavailable</h3><div class="q-metric"><span class="q-label">Status</span><span class="q-val">'+(d.status || 'UNAVAILABLE')+'</span></div>'+(d.message ? '<div class="q-metric"><span class="q-label">Message</span><span class="q-val">'+d.message+'</span></div>' : '');
+          return;
+        }
         let hops = d.hops.map((h,i)=>'<div class="q-metric"><span class="q-label">Hop '+(i+1)+': '+h.layer+'</span><span class="q-val q-cyan">'+h.status+'</span></div>').join('');
         el.innerHTML = '<h3>Deep Root Trace: '+d.transactionId+'</h3>'+hops+'<div class="q-metric"><span class="q-label">Total Hops</span><span class="q-val q-gold">'+d.totalHops+'</span></div><div class="q-metric"><span class="q-label">Trace Time</span><span class="q-val q-green">'+d.traceTime+'</span></div>';
       });
@@ -1442,26 +1126,21 @@ def transactions_page():
 @app.route("/settlements")
 def settlements_page():
     body = """
-    <div class="page-header">Settlement Engine <span class="badge badge-live">T+0</span></div>
+    <div class="page-header">Settlement Engine <span class="badge">UNVERIFIED</span></div>
     <div class="stats-row">
-      <div class="stat-card"><div class="label">Settled (24h)</div><div class="value gold">$1.8B</div><div class="sub">4,821 settlements</div></div>
-      <div class="stat-card"><div class="label">Pending</div><div class="value cyan">12</div><div class="sub">In pipeline</div></div>
-      <div class="stat-card"><div class="label">Failed</div><div class="value green">0</div><div class="sub">100% success</div></div>
-      <div class="stat-card"><div class="label">Avg Time</div><div class="value cyan">1.2s</div><div class="sub">T+0 target met</div></div>
+      <div class="stat-card"><div class="label">Settled (24h)</div><div class="value">&mdash;</div><div class="sub">No settlement evidence source wired</div></div>
+      <div class="stat-card"><div class="label">Pending</div><div class="value">&mdash;</div><div class="sub">Unverified</div></div>
+      <div class="stat-card"><div class="label">Failed</div><div class="value">&mdash;</div><div class="sub">Cannot be asserted</div></div>
+      <div class="stat-card"><div class="label">Avg Time</div><div class="value">&mdash;</div><div class="sub">Unverified</div></div>
     </div>
     <div class="card">
-      <h2>Settlement Pipeline <span class="badge badge-live">Active</span></h2>
-      <table>
-        <thead><tr><th>Batch</th><th>Rail</th><th>Volume</th><th>Count</th><th>Status</th><th>Time</th></tr></thead>
-        <tbody>
-          <tr><td style="color:#00d4ff">BATCH-4821</td><td>SWIFT MT103</td><td style="color:#ffd700">$250M</td><td>1,204</td><td><span class="dot dot-green"></span>Settled</td><td>0.8s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4820</td><td>RTGS</td><td style="color:#ffd700">R890M</td><td>412</td><td><span class="dot dot-green"></span>Settled</td><td>1.1s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4819</td><td>SEPA</td><td style="color:#ffd700">&euro;180M</td><td>3,421</td><td><span class="dot dot-green"></span>Settled</td><td>0.9s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4818</td><td>Blockchain</td><td style="color:#ffd700">142 BTC</td><td>1,847</td><td><span class="dot dot-green"></span>Confirmed</td><td>1.4s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4817</td><td>EFT</td><td style="color:#ffd700">R2.1B</td><td>4,102</td><td><span class="dot dot-green"></span>Settled</td><td>1.0s</td></tr>
-          <tr><td style="color:#00d4ff">BATCH-4816</td><td>ACH</td><td style="color:#ffd700">$45M</td><td>2,847</td><td><span class="dot dot-green"></span>Settled</td><td>1.3s</td></tr>
-        </tbody>
-      </table>
+      <h2>Settlement Pipeline <span class="badge">UNVERIFIED — NO LIVE FEED</span></h2>
+      <div style="border:1px solid #8a6d3b;background:rgba(138,109,59,.08);border-radius:8px;padding:14px 16px;color:#e6c87a;font-size:12px;line-height:1.6">
+        <strong>No settlement ledger feed is wired to this page.</strong><br>
+        Batch-level settlement status cannot be truthfully reported without beneficiary-credit
+        evidence. State: <strong>unverified</strong> &mdash; blocked: settlement ledger +
+        beneficiary-credit evidence source. Previously displayed rows were static placeholders.
+      </div>
     </div>
     <div class="grid" style="margin-top:20px">
       <div class="card">
@@ -1472,15 +1151,10 @@ def settlements_page():
         <div id="settResult" class="result-box"></div>
       </div>
       <div class="card">
-        <h2>Escrow Contracts <span class="badge badge-live">847 Active</span></h2>
-        <table>
-          <thead><tr><th>Contract</th><th>Amount</th><th>Parties</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td style="color:#00d4ff">ESC-0847</td><td style="color:#ffd700">$5M</td><td>KoreVault / ABSA</td><td><span class="dot dot-green"></span>Active</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0846</td><td style="color:#ffd700">R120M</td><td>FNB / Investec</td><td><span class="dot dot-green"></span>Active</td></tr>
-            <tr><td style="color:#00d4ff">ESC-0845</td><td style="color:#ffd700">&euro;8M</td><td>ABN AMRO / Barclays</td><td><span class="dot dot-green"></span>Active</td></tr>
-          </tbody>
-        </table>
+        <h2>Escrow Contracts <span class="badge">UNVERIFIED</span></h2>
+        <div style="border:1px solid #8a6d3b;background:rgba(138,109,59,.08);border-radius:8px;padding:14px 16px;color:#e6c87a;font-size:12px;line-height:1.6">
+          No escrow registry feed is wired to this page; contract counts and states cannot be verified.
+        </div>
       </div>
     </div>
     <script>
@@ -1489,7 +1163,8 @@ def settlements_page():
       fetch('/api/v1/ops/settle', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('settResult');
         el.className = 'result-box active';
-        el.innerHTML = '<h3>Settlement Complete</h3><div class="q-metric"><span class="q-label">TXN</span><span class="q-val q-cyan">'+d.transactionId+'</span></div><div class="q-metric"><span class="q-label">Rail</span><span class="q-val q-green">'+d.rail+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">'+d.status+'</span></div><div class="q-metric"><span class="q-label">Settlement Time</span><span class="q-val q-gold">'+d.settlementTime+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+        const blocked = d.status === 'NOT_IMPLEMENTED';
+        el.innerHTML = '<h3>'+(blocked ? 'Settlement Blocked — Not Executed' : 'Settlement Submitted')+'</h3><div class="q-metric"><span class="q-label">Capability</span><span class="q-val q-cyan">'+(d.capability || d.transactionId || 'n/a')+'</span></div><div class="q-metric"><span class="q-label">Status</span><span class="q-val">'+(d.status || '')+'</span></div>'+(d.message ? '<div class="q-metric"><span class="q-label">Message</span><span class="q-val">'+d.message+'</span></div>' : '')+(d.requiredBackend ? '<div class="q-metric"><span class="q-label">Required Backend</span><span class="q-val">'+d.requiredBackend+'</span></div>' : '');
       });
     }
     </script>"""
@@ -1593,30 +1268,7 @@ def sentinel_page():
 # ──── Watchdog Page ────
 @app.route("/watchdog")
 def watchdog_page():
-    body = """
-    <div class="page-header">Watchdog Monitor <span class="badge badge-live">WATCHING</span></div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="label">Monitored</div><div class="value cyan">28</div><div class="sub">Services tracked</div></div>
-      <div class="stat-card"><div class="label">Alerts</div><div class="value green">0</div><div class="sub">No active alerts</div></div>
-      <div class="stat-card"><div class="label">Uptime</div><div class="value green">99.99%</div><div class="sub">30-day average</div></div>
-      <div class="stat-card"><div class="label">Heartbeats</div><div class="value cyan">4,821/min</div><div class="sub">All services responding</div></div>
-    </div>
-    <div class="card">
-      <h2>Service Health Monitor <span class="badge badge-live">Real-time</span></h2>
-      <table>
-        <thead><tr><th>Service</th><th>Endpoint</th><th>Response</th><th>Uptime</th><th>Last Check</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td style="font-weight:600">KoreNet API</td><td style="font-size:11px;color:#00d4ff">api.korenet.cloud</td><td>12ms</td><td>99.99%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-          <tr><td style="font-weight:600">Superadmin</td><td style="font-size:11px;color:#00d4ff">superadmin.korenet.cloud</td><td>8ms</td><td>99.99%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-          <tr><td style="font-weight:600">Sentinel</td><td style="font-size:11px;color:#00d4ff">sentinel.korenet.cloud</td><td>15ms</td><td>99.98%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-          <tr><td style="font-weight:600">Treasury</td><td style="font-size:11px;color:#00d4ff">treasury.korenet.cloud</td><td>10ms</td><td>99.99%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-          <tr><td style="font-weight:600">OmniView</td><td style="font-size:11px;color:#00d4ff">omniview.korenet.cloud</td><td>11ms</td><td>99.99%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-          <tr><td style="font-weight:600">Vault</td><td style="font-size:11px;color:#00d4ff">vault.korenet.cloud</td><td>9ms</td><td>100%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-          <tr><td style="font-weight:600">Genesis</td><td style="font-size:11px;color:#00d4ff">genesis.korenet.cloud</td><td>14ms</td><td>99.97%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-          <tr><td style="font-weight:600">Reconciliation</td><td style="font-size:11px;color:#00d4ff">reconciliation.korenet.cloud</td><td>18ms</td><td>99.99%</td><td>Just now</td><td><span class="dot dot-green"></span>Healthy</td></tr>
-        </tbody>
-      </table>
-    </div>"""
+    body = truth_panel.unverified_panel('Watchdog Monitor', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Watchdog", "/watchdog", body)
 
 
@@ -1966,7 +1618,7 @@ def omega_ultra_profile():
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "command-dashboard"})
+    return jsonify({"status": "ready", "service": 'command-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request
