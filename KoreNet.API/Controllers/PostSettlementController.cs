@@ -21,6 +21,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/payments")]
+    [Authorize]
     public partial class PostSettlementController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -58,6 +59,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/bank-ack")]
+        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
         public async Task<IActionResult> IngestBankAck([FromBody] IngestBankAckRequest request, CancellationToken ct)
         {
@@ -115,6 +117,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/settlement-confirmation")]
+        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
         public async Task<IActionResult> IngestSettlementConfirmation([FromBody] IngestSettlementConfirmationRequest request, CancellationToken ct)
         {
@@ -172,6 +175,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/posting-visibility")]
+        // TODO(owner): requires signature verification — currently anonymous
         [AllowAnonymous]
         public async Task<IActionResult> IngestPostingVisibility([FromBody] IngestPostingVisibilityRequest request, CancellationToken ct)
         {
@@ -340,7 +344,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{koreId}/rerun-request")]
-        [AllowAnonymous]
         public async Task<IActionResult> RequestRerun(string koreId, [FromBody] RerunRequest request, CancellationToken ct)
         {
             try
@@ -440,7 +443,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("~/api/sentinel/triggers/{triggerId}/resolve")]
-        [AllowAnonymous]
         public async Task<IActionResult> ResolveTrigger(string triggerId, [FromBody] ResolveTriggerRequest request, CancellationToken ct)
         {
             try
@@ -682,7 +684,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("~/api/sentinel/escalations/{escalationId}/acknowledge")]
-        [AllowAnonymous]
         public async Task<IActionResult> AcknowledgeEscalation(string escalationId, [FromBody] AcknowledgeEscalationRequest request, CancellationToken ct)
         {
             try

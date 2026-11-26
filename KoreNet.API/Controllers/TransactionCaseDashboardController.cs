@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/transaction-case-dashboard")]
+    [Authorize]
     public partial class TransactionCaseDashboardController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

@@ -317,6 +317,21 @@ spec:
                   name: korenet-life-ladder
                   key: STD_BANK_LEDGER_BALANCE_ZAR
                   optional: true
+            # --- RB-KCM1-PAYROLL-READINESS-001 readiness probes ---
+            # Read-only CRM payroll API checks performed by
+            # Scripts/rb_kcm1_payroll_readiness_001.py. The service key is the
+            # same CRM_PAYROLL_SERVICE_KEY the crm-portal validates against,
+            # already present in the pnr-ops-auth secret in this namespace.
+            # optional=true so the pod still starts if the key is not yet
+            # synced; without it the runbook evaluates BLOCKED (fail-closed).
+            - name: CRM_PAYROLL_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
+            - name: CRM_PAYROLL_API_URL
+              value: "http://crm-portal.default.svc.cluster.local:8080/"
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
               value: "/var/lib/runbook-executor/evidence"
             - name: RUNBOOK_EVIDENCE_DIR

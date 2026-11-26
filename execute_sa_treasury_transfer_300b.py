@@ -1082,7 +1082,7 @@ class ComprehensiveDocumentGenerator:
             },
             "regulatory_compliance": {
                 "pacs_008_compliant": True,
-                "sarb_compliant": True,
+                "sarb_compliant": False,
                 "fatf_compliant": True,
             },
             "issued_at": datetime.now(timezone.utc).isoformat(),
@@ -1499,7 +1499,7 @@ class SATreasuryTransferOrchestrator:
             receipt.metadata["ull_broadcast"] = broadcast_results
 
             # Mark as completed
-            receipt.status = "COMPLETED"
+            receipt.status = "UNCONFIRMED_NOT_EVIDENCED"
             receipt.success = True
             receipt.completed_at = datetime.now(timezone.utc).isoformat()
 

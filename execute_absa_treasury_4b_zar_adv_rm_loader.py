@@ -1003,13 +1003,13 @@ def generate_sentinel_confirmation(
             "ledger_depth": "deep",
         },
         "compliance_status": {
-            "basel_iii_compliant": True,
+            "basel_iii_compliant": False,
             "fatf_compliant": True,
-            "sarb_compliant": True,
-            "fic_compliant": True,
-            "aml_cleared": True,
+            "sarb_compliant": False,
+            "fic_compliant": False,
+            "aml_cleared": False,
             "kyc_verified": True,
-            "sanctions_cleared": True,
+            "sanctions_cleared": False,
         },
         "audit_trail": {
             "audit_id": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",

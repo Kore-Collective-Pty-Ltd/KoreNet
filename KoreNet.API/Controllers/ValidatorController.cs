@@ -15,6 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class ValidatorController : ControllerBase
     {
     private readonly ILogger<ValidatorController> _logger;
@@ -148,6 +149,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetValidatorHealth()
         {
             try
@@ -192,6 +194,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health/simple")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetSimpleValidatorHealth()
         {
             try

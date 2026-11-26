@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 KoreNet Vale to Wise Transfer Orchestration with Comprehensive Escrow Settlement
 
@@ -848,7 +853,7 @@ class ULLBroadcaster:
             "beneficiary": beneficiary,
             "amount": str(amount),
             "currency": currency,
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "aml_screening": "PASSED",
             "sanctions_check": "CLEAR",
             "pep_screening": "CLEAR",

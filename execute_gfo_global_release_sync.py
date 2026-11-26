@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 GFO-REPLAY: Global Forced Operation with Global Release and Sync
 Executes the 100M USDT ERC20 transfer with proper GFO protocol (16 operations)
@@ -386,7 +392,7 @@ class GFOExecutor:
                 "operation_number": i,
                 "operation_name": op_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": op_timestamp.isoformat(),
                 "hash": generate_hash({"op": op_name, "ts": op_timestamp.isoformat()})[
                     :16
@@ -410,7 +416,7 @@ class GFOExecutor:
             print(f"  [{i:02d}/16] {op_name}: COMPLETED")
 
         print(f"\nGFO Protocol: All 16 operations completed")
-        return {"status": "COMPLETED", "operations": 16}
+        return {"status": "UNCONFIRMED", "operations": 16}
 
     def execute_global_release(self) -> Dict[str, Any]:
         """Execute global release workflow"""
@@ -473,11 +479,11 @@ class GFOExecutor:
             "release_id": release_id,
             "timestamp": generate_timestamp().isoformat(),
             "steps": release_steps,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         }
 
         print(f"\nGlobal Release: COMPLETED (ID: {release_id})")
-        return {"status": "COMPLETED", "release_id": release_id}
+        return {"status": "UNCONFIRMED", "release_id": release_id}
 
     def execute_global_sync(self) -> Dict[str, Any]:
         """Execute global ledger sync across all systems"""
@@ -524,11 +530,11 @@ class GFOExecutor:
             "ledgers": ledger_results,
             "total_ledgers": len(ledger_results),
             "global_sync_hash": global_sync_hash,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         }
 
         print(f"\nGlobal Sync: COMPLETED (Hash: {global_sync_hash[:16]}...)")
-        return {"status": "COMPLETED", "sync_id": sync_id}
+        return {"status": "UNCONFIRMED", "sync_id": sync_id}
 
     def execute_ull_broadcast_verify(self) -> Dict[str, Any]:
         """Broadcast to ULL and verify all 6 hubs"""

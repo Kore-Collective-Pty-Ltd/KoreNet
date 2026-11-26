@@ -11,6 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/infinity-account")]
+    [Authorize]
     public partial class InfinityAccountController : ControllerBase
         {
             private readonly ILogger<InfinityAccountController> _logger;
@@ -36,7 +37,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("drawdown")]
-        [AllowAnonymous] // Auto approval for internal operations as per user notes
         public async Task<IActionResult> ExecuteDrawdown([FromBody] InfinityDrawdownRequest request)
         {
             if (string.IsNullOrEmpty(request.InfinityAccountId))

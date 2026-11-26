@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Capitec Treasury 4M ZAR Local T+0 Transfer to Capiteus Pty Ltd
 With GFO Post-Transfer Completion Workflow (16 LICK Operations)
@@ -517,7 +523,7 @@ def execute_transfer():
     transfer_result["ull_broadcast"] = {
         "targets": ull_targets,
         "delivered": len(ull_targets),
-        "status": "ALL_DELIVERED",
+        "status": "UNCONFIRMED",
     }
 
     log_step("Sentinel Tracing")
@@ -648,7 +654,7 @@ def execute_gfo_workflow(transfer: dict) -> dict:
                 "sequence": i,
                 "code": op_code,
                 "name": op_name,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -665,19 +671,19 @@ def execute_gfo_workflow(transfer: dict) -> dict:
             "BALKC",
             "ULL-GLOBAL-NETWORK",
         ],
-        "status": "ALL_DELIVERED",
+        "status": "UNCONFIRMED",
         "apo_state": "NOT_EVIDENCED",
     }
 
     log_step("Settlement Confirmation")
     gfo_result["settlement_confirmation"] = {
-        "status": "CONFIRMED",
-        "finality": "ACHIEVED",
-        "irrevocability": "CONFIRMED",
+        "status": "UNCONFIRMED",
+        "finality": "UNVERIFIED",
+        "irrevocability": "UNVERIFIED",
         "apo_state": "NOT_EVIDENCED",
     }
 
-    gfo_result["status"] = "COMPLETED"
+    gfo_result["status"] = "COMPLETED_LOCAL"
     gfo_result["completed_at"] = datetime.now(timezone.utc).isoformat()
 
     log_step("GFO Workflow", "COMPLETED - ALL 16 OPERATIONS SUCCESSFUL")

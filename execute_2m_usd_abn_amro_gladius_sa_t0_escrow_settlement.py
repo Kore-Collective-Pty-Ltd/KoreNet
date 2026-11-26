@@ -1134,7 +1134,7 @@ NETHERLANDS
                 BENEFICIARY["bank_name"], self.uetr
             ),
             "ull_anchor": {
-                "anchored": True,
+                "anchored": False,
                 "anchor_hash": f"0x{hashlib.sha256(f'KIP-{self.kore_id}'.encode()).hexdigest()}",
             },
         }
@@ -1248,7 +1248,7 @@ NETHERLANDS
                 "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "settlement_confirmation": {
-                "confirmed": True,
+                "confirmed": False,
                 "confirmation_id": f"SCONF-{self.timestamp_str}",
                 "final_status": "UNCONFIRMED",
             },

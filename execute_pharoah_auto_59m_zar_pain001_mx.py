@@ -1189,7 +1189,7 @@ def generate_sniffsniff_trace(
             "downstreamAnalysis": {
                 "clearingHouseStatus": "PROCESSED",
                 "settlementConfirmation": "UNCONFIRMED",
-                "finalityStatus": "ACHIEVED" if level >= 4 else "IN_PROGRESS",
+                "finalityStatus": "UNVERIFIED",
             },
             "verificationHash": hashlib.sha256(
                 f"SST-{level}-{uetr}".encode()

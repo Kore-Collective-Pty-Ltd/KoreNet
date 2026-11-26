@@ -485,12 +485,12 @@ class CertificateExceptionEntry:
 
 @dataclass
 class CertificateAuthorityBlock:
-    lick_authenticated: bool = True
+    lick_authenticated: bool = False
     lick_signature: Optional[str] = None
     lick_timestamp: Optional[str] = None
-    uv_verified: bool = True
-    omniview_verified: bool = True
-    sentinel_ops_clearance: str = "CONFIRMED"
+    uv_verified: bool = False
+    omniview_verified: bool = False
+    sentinel_ops_clearance: str = "UNVERIFIED"
 
 
 @dataclass
@@ -1092,12 +1092,12 @@ class BulkFinalityClosureExecutor:
                 for e in result.exceptions
             ],
             authority_block=CertificateAuthorityBlock(
-                lick_authenticated=True,
+                lick_authenticated=False,
                 lick_signature=lick_signature,
                 lick_timestamp=lick_timestamp,
-                uv_verified=True,
-                omniview_verified=True,
-                sentinel_ops_clearance="CONFIRMED",
+                uv_verified=False,
+                omniview_verified=False,
+                sentinel_ops_clearance="UNVERIFIED",
             ),
             signature_line=CertificateSignatureLine(
                 signatory_name="Bryan Wayne Maiden",

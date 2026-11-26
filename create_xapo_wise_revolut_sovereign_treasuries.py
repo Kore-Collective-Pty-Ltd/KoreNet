@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - scaffold stub payment records relabelled
+# NOT_EVIDENCED (no bank connectivity, matches W17-TRUTH sibling
+# convention). Same-file status consumers updated atomically.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -513,10 +517,10 @@ def execute_vault_release_workflow(treasury: Dict) -> Dict:
             {"step": "VAULT_INITIALIZATION", "status": "NOT_EVIDENCED"},
             {"step": "CREDIT_LINE_MERGE", "status": "NOT_EVIDENCED"},
             {"step": "ACCOUNT_ACTIVATION", "status": "NOT_EVIDENCED"},
-            {"step": "CARD_ISSUANCE", "status": "COMPLETED"},
-            {"step": "OPENBANKING_SYNC", "status": "COMPLETED"},
+            {"step": "CARD_ISSUANCE", "status": "NOT_EVIDENCED"},
+            {"step": "OPENBANKING_SYNC", "status": "NOT_EVIDENCED"},
             {"step": "MASTER_VAULT_SYNC", "status": "NOT_EVIDENCED"},
-            {"step": "PRODUCTION_DEPLOYMENT", "status": "COMPLETED"},
+            {"step": "PRODUCTION_DEPLOYMENT", "status": "NOT_EVIDENCED"},
         ],
         "completed_at": datetime.now(timezone.utc).isoformat(),
         "status": "NOT_EVIDENCED",

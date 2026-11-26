@@ -15,6 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/ull")]
+    [Authorize]
     public class ULLBroadcastController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/persona")]
-    [AllowAnonymous]
+    [Authorize]
     public class SovereignPersonaController : ControllerBase
     {
         private readonly ILogger<SovereignPersonaController> _logger;

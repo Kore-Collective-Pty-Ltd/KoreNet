@@ -558,14 +558,14 @@ TIER_SLA_HOURS = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -1350,7 +1350,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "uetr": UETR,
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreNet Settlement Engine",
             "verification_timestamp": TIMESTAMP.isoformat(),
         },
@@ -1377,7 +1377,7 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "uetr": UETR,
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "Bank of America Core Banking",
             "verification_timestamp": TIMESTAMP.isoformat(),
         },

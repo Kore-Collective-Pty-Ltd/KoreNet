@@ -11,6 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/transactions")]
+    [Authorize]
     public class TransactionLookupController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;

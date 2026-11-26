@@ -16,6 +16,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/modules")]
+    [Authorize]
     public class ModulesController : ControllerBase
     {
         private readonly IModuleRegistryService _moduleService;

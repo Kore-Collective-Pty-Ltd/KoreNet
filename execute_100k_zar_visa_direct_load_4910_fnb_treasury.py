@@ -384,7 +384,7 @@ def generate_uv_verifications(vault_id):
         data = f"{mode}:{vault_id}:{ts}"
         verifications[mode] = {
             "verification_hash": hashlib.sha256(data.encode()).hexdigest(),
-            "verified": True,
+            "verified": False,
             "timestamp": ts,
         }
     return verifications

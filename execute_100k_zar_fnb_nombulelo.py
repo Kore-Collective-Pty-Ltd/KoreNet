@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute R4,000,000 ZAR Payment to NOMBULELO (TANDEKA) at FNB with KIP Documentation
 Account: 62830532372, Branch: 250655, FNB (FirstRand Bank)
@@ -535,7 +540,7 @@ def generate_fnb_kip_documentation(transfer_result):
             "risk_assessment": "DOMESTIC",
             "compliance_status": "VERIFIED",
             "regulatory_framework": "SARB, PASA, NPS",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "transaction_monitoring": "COMPLETED",
             "domestic_transfer_approval": "VERIFIED",
         },

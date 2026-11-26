@@ -228,7 +228,7 @@ def capture_statement(
             raise ParseError(str(exc)) from exc
         raise
 
-    stmt = replace(stmt, raw_payload=raw)
+    stmt = replace(stmt, raw_payload=stmt.raw_payload or raw)
     is_new = _persist(settings, store.upsert_statement, stmt, correlation_id)
     payload = telemetry_payload(stmt)
     sig = lick_sign(settings, payload)

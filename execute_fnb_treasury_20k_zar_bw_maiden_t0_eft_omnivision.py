@@ -993,7 +993,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             "source_bank": SOURCE_TREASURY["swift_bic"],
             "target_bank": BENEFICIARY["swift_bic"],
             "transfer_type": "LOCAL_BOOK",
-            "node_desk_status": NodeDeskStatus.FINAL.name,
+            "node_desk_status": NodeDeskStatus.NOT_SUBMITTED.name,
             "settlement_status": "UNCONFIRMED",
             "timestamp": self.timestamp.isoformat(),
         }

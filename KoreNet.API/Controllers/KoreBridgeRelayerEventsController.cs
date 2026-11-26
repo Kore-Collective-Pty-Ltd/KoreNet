@@ -26,6 +26,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/korebridge")]
+    // TODO(owner): requires signature verification — currently anonymous
     [AllowAnonymous]
     public sealed class KoreBridgeRelayerEventsController : ControllerBase
     {

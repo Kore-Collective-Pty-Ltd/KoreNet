@@ -1036,8 +1036,8 @@ class NedbankTreasuryFNB950mExecutor:
             "kore_id": kore_id,
             "uetr": uetr,
             "eft_reference": eft_ref,
-            "node_desk_status": NodeDeskStatus.FINAL.name,
-            "node_desk_crossed": True,
+            "node_desk_status": NodeDeskStatus.NOT_SUBMITTED.name,
+            "node_desk_crossed": False,
             "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
             "samos_reference": f"SAMOS-{uuid.uuid4().hex[:12].upper()}",
             "clearing_status": "UNVERIFIED",
@@ -1126,7 +1126,7 @@ class NedbankTreasuryFNB950mExecutor:
                     "signatory_role": signatory["role"],
                     "signature_hash": signature_hash,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "verified": True,
+                    "verified": False,
                 }
             )
         return signatures
@@ -2112,7 +2112,7 @@ class NedbankTreasuryFNB950mExecutor:
             "funds_credited": require_verified_bank_acknowledgement(
                 BENEFICIARY["bank_name"], uetr
             )["reference"],
-            "node_desk_crossed": True,
+            "node_desk_crossed": False,
             "timestamp": self.timestamp.isoformat(),
             "gbcc_config": GBCC_CONFIG,
         }

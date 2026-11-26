@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 TD Bank Treasury Transfer - USD 500,000,000 to CS Collateral SPV LLC
 ISO 20022 MX Messaging: pain.001 -> pacs.008 -> pacs.002
@@ -750,7 +756,7 @@ def execute_korerouter_routing():
             "action": "DEBIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         {
             "hop": 2,
@@ -760,7 +766,7 @@ def execute_korerouter_routing():
             "action": "NOSTRO_TRANSFER",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         {
             "hop": 3,
@@ -770,7 +776,7 @@ def execute_korerouter_routing():
             "action": "CORRESPONDENT_CREDIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         {
             "hop": 4,
@@ -780,7 +786,7 @@ def execute_korerouter_routing():
             "action": "CREDIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
     ]
 
@@ -825,7 +831,7 @@ def execute_koreorchestrator_workflow():
                 "stage_name": stage_name,
                 "description": description,
                 "timestamp": stage_ts,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "duration_ms": 85 + (i * 12),
             }
         )

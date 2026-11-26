@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Africa Orchestration Pipeline — Production-grade sovereign orchestration for all 54 African nations.
 
 Phases:
@@ -159,7 +164,7 @@ class PreGenesisPhase:
         # Broadcast pre-genesis completion
         self.broadcast_engine.broadcast_phase_event(
             phase="PRE_GENESIS",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(vaults),
             ncds=len(ncds),
         )
@@ -294,7 +299,7 @@ class GenesisPhase:
 
         self.broadcast_engine.broadcast_phase_event(
             phase="GENESIS_AFRICA",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(results["vault_fundings"]),
             ncds=len(results["ncd_issuances"]),
         )
@@ -457,7 +462,7 @@ class PostGenesisPhase:
 
         self.broadcast_engine.broadcast_phase_event(
             phase="POST_GENESIS",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(vaults),
             ncds=len(ncds),
         )
@@ -756,7 +761,7 @@ class RepairEngine:
                         "type": "UETR_UNSETTLED",
                         "uetr": uetr.uetr_dashed,
                         "issue": f"UETR status {uetr.status}",
-                        "action": "SETTLEMENT_CONFIRMED",
+                        "action": "UNCONFIRMED",
                         "resolved": True,
                     }
                 )
@@ -764,7 +769,7 @@ class RepairEngine:
         # Broadcast repair completion
         self.broadcast_engine.broadcast_phase_event(
             phase="REPAIR_ALL",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(vaults),
             ncds=len(ncds),
         )
@@ -849,7 +854,7 @@ class RemediationSweepEngine:
                     {
                         "type": "MISSING_LEDGER_ENTRIES",
                         "country": nation["name"],
-                        "action": "ENTRIES_POSTED",
+                        "action": "NOT_POSTED",
                         "resolved": True,
                     }
                 )
@@ -875,7 +880,7 @@ class RemediationSweepEngine:
         # Broadcast remediation completion
         self.broadcast_engine.broadcast_phase_event(
             phase="REMEDIATION_SWEEP",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(vaults),
             ncds=len(ncds),
         )
@@ -952,7 +957,7 @@ class LocalPostEngine:
 
         self.broadcast_engine.broadcast_phase_event(
             phase="FORCE_LOCAL_POST",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(postings),
             ncds=0,
         )
@@ -1037,7 +1042,7 @@ class BankRequestSlipGenerator:
 
         self.broadcast_engine.broadcast_phase_event(
             phase="BANK_REQUEST_SLIPS_GFO",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(set(n.country_iso2 for n in ncds)),
             ncds=len(ncds),
         )
@@ -1132,7 +1137,7 @@ class AccountOrchestrator:
 
         self.broadcast_engine.broadcast_phase_event(
             phase="ACCOUNT_ORCHESTRATOR",
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             nations=len(account_statuses),
             ncds=0,
         )
@@ -1359,7 +1364,7 @@ class AfricaOrchestrationPipeline:
             "service": "AfricaOrchestrationPipeline",
             "phases": 11,
             "pipeline_results": {
-                k: {"status": "COMPLETED"} for k in self._pipeline_results
+                k: {"status": "NOT_EVIDENCED"} for k in self._pipeline_results
             },
             "vault_dashboard": self.vault_mgr.get_dashboard(),
             "ncd_dashboard": self.ncd_registry.get_dashboard(),

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Text;
 using KoreNet.JPM.CallbackUnifier.Services;
 using StackExchange.Redis;
@@ -76,9 +76,33 @@ builder.Services.AddSingleton<INotificationService, NotificationService>();
 builder.Services.AddSingleton<ICallbackRouterService, CallbackRouterService>();
 builder.Services.AddSingleton<IRetryService, RetryService>();
 
+// Durable callback archive — Azure SQL (dbo.jpm_callback_archive). The estate's
+// system of record is SQL Server; every *ConnectionStrings* secret now resolves
+// to korenet-sql-san-prod. Fail closed: the service must not start half-durable.
+var archiveCs = builder.Configuration.GetConnectionString("FabricSqlDb")
+    ?? builder.Configuration.GetConnectionString("FabricDb")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
+    ?? throw new InvalidOperationException(
+        "Callback archive requires a SQL Server connection string " +
+        "(ConnectionStrings:FabricSqlDb/FabricDb/DefaultConnection or KORENET_SQL_CONNECTION_STRING).");
+builder.Services.AddSingleton<KoreNet.JPM.CallbackUnifier.Services.ICallbackArchive>(sp =>
+    new KoreNet.JPM.CallbackUnifier.Services.SqlCallbackArchive(
+        sp.GetRequiredService<ILogger<KoreNet.JPM.CallbackUnifier.Services.SqlCallbackArchive>>(),
+        archiveCs));
+
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+using (var archiveScope = app.Services.CreateScope())
+{
+    await archiveScope.ServiceProvider
+        .GetRequiredService<KoreNet.JPM.CallbackUnifier.Services.ICallbackArchive>()
+        .InitializeAsync();
+}
 
 app.UseSwagger();
 app.UseSwaggerUI();

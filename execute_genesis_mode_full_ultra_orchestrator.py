@@ -998,7 +998,7 @@ class GenesisModeFULLOrchestrator:
         tx_hash = self._generate_hash(f"{operation_id}|{chain}|{self._get_timestamp()}")
         return {
             "chain": chain,
-            "anchored": True,
+            "anchored": False,
             "transaction_hash": f"0x{tx_hash}",
             "anchored_at": self._get_timestamp(),
         }

@@ -678,33 +678,28 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 // FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
-var koreNetDbCs = GetFirstReal(
-    builder.Configuration.GetConnectionString("KoreNetDb"),
-    builder.Configuration.GetConnectionString("FabricDb"),
-    builder.Configuration["PostgreSQL:ConnectionString"],
-    Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
-    Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
-    Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
+// Npgsql→SQL Server migration: the governance providers and topology discovery
+// below are Microsoft.Data.SqlClient-based, so they must receive the Azure SQL
+// FabricDb string — never the legacy PostgreSQL string.
+var koreNetDbCs = global::Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(
+        builder.Configuration, "sqlserver")
+    ?? GetFirstReal(
+        builder.Configuration.GetConnectionString("FabricSqlDb"),
+        Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb"));
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] No PostgreSQL connection string found. " +
-        "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
-        "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
-        "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
-        "Set one of these to a valid Npgsql connection string: " +
-        "Host=<server>.postgres.database.azure.com;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");
+        "[DB-CONNECTION] No SQL Server FabricDb connection string found. " +
+        "Checked: FabricSqlDb via ResolveFabricDbConnectionString, " +
+        "ConnectionStrings:FabricSqlDb, ConnectionStrings__FabricSqlDb (env var). " +
+        "Set one to a valid Microsoft.Data.SqlClient connection string for KoreNetProd.");
 }
 
 // KoreNet.API's own EF persistence now rides the shared FabricDbContext
 // (registered above via AddFabricData → SQL Server, schema "korenet").
 // The private KoreNetDbContext/UseNpgsql registration was removed during the
-// Npgsql→SQL Server migration; koreNetDbCs is still resolved for the
-// KoreNet.Governance Postgres providers below (owned by those assemblies).
+// Npgsql→SQL Server migration; koreNetDbCs now carries the SQL Server
+// FabricDb string for the KoreNet.Governance providers and topology discovery.
 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
@@ -1335,6 +1330,18 @@ builder.Services.AddScoped<Common.Fabric.SettlementTruth.IGlobalBankLedgerSyncOr
     sp.GetRequiredService<Common.Fabric.SettlementTruth.GlobalBankLedgerSyncOrchestrator>());
 builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalBankConfig>(
     builder.Configuration.GetSection("GlobalBankLedgerSync"));
+
+// PAYMENT-TRUTH GUARD STORES — durable JSONL-backed evidence register and
+// internal-outcome decision ledger (Common.Fabric SettlementTruth). Resolved
+// through PaymentTruthStores: durable when PaymentTruth:StoreDirectory (or
+// KORENET_PAYMENT_TRUTH_STORE_DIR) is configured; in-memory only in
+// non-Production; fails closed in Production without a durable path.
+builder.Services.AddSingleton<Common.Fabric.SettlementTruth.ISettlementEvidenceRegister>(sp =>
+    Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveEvidenceRegister(
+        sp.GetRequiredService<IConfiguration>()));
+builder.Services.AddSingleton<Common.Fabric.SettlementTruth.IInternalOutcomeDecisionLedger>(sp =>
+    Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveDecisionLedger(
+        configuration: sp.GetRequiredService<IConfiguration>()));
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GLOBAL VAULT SYNC SERVICE — Syncs ALL vaults with master vault
