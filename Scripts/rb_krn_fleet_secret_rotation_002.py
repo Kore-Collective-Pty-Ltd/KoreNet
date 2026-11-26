@@ -39,6 +39,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -50,6 +51,11 @@ EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 # taking ~10min to ready when 693 deployments restart concurrently, which
 # false-failed rollout status and forced full rollback (corr 4ff6e588).
 ROLLOUT_TIMEOUT = "900s"
+# Mass-restart verification is I/O-bound on the API server; parallel
+# rollout-status checks cut wall time from hours to minutes. Restart
+# issuance stays modest to avoid hammering the API server.
+ROLLOUT_WAIT_WORKERS = 24
+RESTART_WORKERS = 10
 EVIDENCE_SUBDIR = (
     Path("deployments") / "sovereign_evidence" / "fleet_secret_rotation" / RUNBOOK_ID
 )
@@ -395,8 +401,12 @@ def rebind_literal_envs() -> List[str]:
 
 
 def restart_all(consumers: List[Tuple[str, str]]) -> None:
-    for ns, dep in consumers:
+    def _restart(item: Tuple[str, str]) -> None:
+        ns, dep = item
         kubectl(["rollout", "restart", f"deployment/{dep}", "-n", ns], check=False)
+
+    with ThreadPoolExecutor(max_workers=RESTART_WORKERS) as pool:
+        list(pool.map(_restart, consumers))
     log(f"issued rollout restart to {len(consumers)} consumers")
 
 
@@ -415,11 +425,17 @@ def _rollout_ready(ns: str, dep: str) -> bool:
     return cp.returncode == 0
 
 
+def _wait_pass(consumers: List[Tuple[str, str]]) -> List[Tuple[str, str]]:
+    def _check(item: Tuple[str, str]) -> Optional[Tuple[str, str]]:
+        ns, dep = item
+        return None if _rollout_ready(ns, dep) else (ns, dep)
+
+    with ThreadPoolExecutor(max_workers=ROLLOUT_WAIT_WORKERS) as pool:
+        return [r for r in pool.map(_check, consumers) if r is not None]
+
+
 def wait_rollouts(consumers: List[Tuple[str, str]], *, retry: bool = True) -> List[str]:
-    failures: List[Tuple[str, str]] = []
-    for ns, dep in consumers:
-        if not _rollout_ready(ns, dep):
-            failures.append((ns, dep))
+    failures = _wait_pass(consumers)
     # A timed-out `rollout status` does NOT stop the rollout — pods keep
     # progressing while later consumers are checked. Transient SQL lock
     # contention during the mass restart can false-fail a deployment that
@@ -433,7 +449,7 @@ def wait_rollouts(consumers: List[Tuple[str, str]], *, retry: bool = True) -> Li
             retryCount=len(failures),
         )
         time.sleep(300)
-        failures = [(ns, dep) for ns, dep in failures if not _rollout_ready(ns, dep)]
+        failures = _wait_pass(failures)
     return [f"{ns}/{dep}" for ns, dep in failures]
 
 
