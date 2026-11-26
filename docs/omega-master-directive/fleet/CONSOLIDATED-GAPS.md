@@ -65,6 +65,13 @@ Nothing here asserts verified deployment unless cluster evidence exists.
 
 ### P1 — Node Desk / membership
 
+> **2026-11-26 update — desk-coverage items below are CLOSED.** Per runbook
+> `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` and the DSM manifests, all 75
+> USETTL members now have a live ready desk (0 member gap) across 92 agent-node
+> Deployments in 10 `cluster-*.banks.json` manifests (+ `fnb-agent-node` in
+> `korenet` ns); 16 desks remain unregistered. The BIC-conflict items below
+> (lines 70–71) remain **OPEN** — do not treat them as resolved.
+
 - 28 of 49 USETTL members have NO desk/approved target (all 4 non-ZA/SEA FOUNDINGs incl. abn-amro, barclays, jpmorgan, rbc + 24 ADMITTEDs); 4 more have edgeNodeId only.
 - 12 desks have no registry member (incl. `absa-uganda-agent-node @ bank-barcugkx` — distinct BARCUGKX node, naming collision flagged).
 - 11 members' registry BIC ≠ deployed namespace BIC; `postbank` registry BIC looks like a Standard Bank code; fnb+rmb share BIC FIRNZAJJ.

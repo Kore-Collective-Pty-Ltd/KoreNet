@@ -770,15 +770,15 @@ nostroCorridors:
   ssi_ref: KORE-TYMEBANK-SETTLEMENT-ZAR-001
   liquidity_pool_id: POOL-CBZAZAJJ
   bank_pairing_id: PAIR-CBZAZAJJ
-- swift: LOYDZA2X
-  vault_id: LOYDZA2X_CORRIDOR
+- swift: DISCZAJJ
+  vault_id: DISCZAJJ_CORRIDOR
   currency: ZAR
   account_ref: ''
-  kore_id: KORE-NOSTRO-LOYDZA2X-ZAR
+  kore_id: KORE-NOSTRO-DISCZAJJ-ZAR
   nostro_ref: NOSTRO-DISC-ZAR-001
   ssi_ref: KORE-DISCOVERY-SETTLEMENT-ZAR-001
-  liquidity_pool_id: POOL-LOYDZA2X
-  bank_pairing_id: PAIR-LOYDZA2X
+  liquidity_pool_id: POOL-DISCZAJJ
+  bank_pairing_id: PAIR-DISCZAJJ
 - swift: BIDVZAJJ
   vault_id: BIDVZAJJ_CORRIDOR
   currency: ZAR
@@ -1009,11 +1009,11 @@ hubToCorridors:
   receiver_bic: CBZAZAJJ
 - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
   from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-  to_vault_id: LOYDZA2X_CORRIDOR
+  to_vault_id: DISCZAJJ_CORRIDOR
   direction: HUB_TO_CORRIDOR
   settlement_mode: T+0
   sender_bic: FIRNZAJJ
-  receiver_bic: LOYDZA2X
+  receiver_bic: DISCZAJJ
 - pairing_id: SOVEREIGN-ACTIVATED-CORRIDOR-VAULT-001
   from_vault_id: FNB_ZAR_NOMFC_PRIMARY
   to_vault_id: BIDVZAJJ_CORRIDOR
