@@ -175,6 +175,96 @@ public class DesiredStateTests
         c.ReadyReplicas.Should().Be(0, "absent status.readyReplicas means none are ready");
     }
 
+    // ---------- cronjob parsing ----------
+
+    [Fact]
+    public void CronJob_parse_maps_suspend_to_scale_and_reads_job_template_image()
+    {
+        const string json = """
+            {
+              "kind": "CronJobList",
+              "items": [
+                {
+                  "metadata": {
+                    "name": "umbrella-snapshotter",
+                    "namespace": "korenet",
+                    "labels": { "app": "snapshotter" }
+                  },
+                  "spec": {
+                    "schedule": "*/15 * * * *",
+                    "jobTemplate": {
+                      "spec": {
+                        "template": {
+                          "spec": { "containers": [ { "name": "snapshotter", "image": "reg/snap:7" } ] }
+                        }
+                      }
+                    }
+                  },
+                  "status": { "active": 1 }
+                },
+                {
+                  "metadata": { "name": "suspended-job", "namespace": "korenet" },
+                  "spec": { "suspend": true, "schedule": "0 0 * * *" },
+                  "status": {}
+                }
+              ]
+            }
+            """;
+
+        var snapshot = ActualStateSnapshot.FromKubectlCronJobsJson(
+            json, "aks-prod", FixedInstant);
+
+        snapshot.Warnings.Should().BeEmpty();
+        snapshot.Components.Should().HaveCount(2);
+
+        var active = snapshot.Components.Should().ContainSingle(c => c.Name == "umbrella-snapshotter").Which;
+        active.Kind.Should().Be(DesiredComponentKind.CronJob);
+        active.Namespace.Should().Be("korenet");
+        active.Image.Should().Be("reg/snap:7");
+        active.DesiredReplicas.Should().Be(1, "an unsuspended schedule is a live workload");
+        active.ReadyReplicas.Should().Be(1);
+        active.Metadata["cronjob.schedule"].Should().Be("*/15 * * * *");
+        active.Metadata["cronjob.suspend"].Should().Be("false");
+        active.Metadata["cronjob.active"].Should().Be("1");
+        active.Metadata.Should().ContainKey("label.app");
+
+        var suspended = snapshot.Components.Should().ContainSingle(c => c.Name == "suspended-job").Which;
+        suspended.DesiredReplicas.Should().Be(0, "spec.suspend is the CronJob scale-down fact");
+        suspended.ReadyReplicas.Should().Be(0);
+        suspended.Metadata["cronjob.suspend"].Should().Be("true");
+    }
+
+    [Fact]
+    public void CronJob_parse_fails_closed_on_invalid_json()
+    {
+        var garbage = ActualStateSnapshot.FromKubectlCronJobsJson(
+            "not json", "ctx", FixedInstant);
+        garbage.Components.Should().BeEmpty();
+        garbage.Warnings.Should().ContainSingle(w => w.Contains("not valid JSON"));
+    }
+
+    [Fact]
+    public void Snapshot_merge_unions_components_and_warnings_and_recomputes_id()
+    {
+        var deployments = ActualStateSnapshot.FromKubectlDeploymentsJson("""
+            { "items": [ { "metadata": { "name": "api", "namespace": "korenet" }, "spec": { "replicas": 2 } } ] }
+            """, "ctx", FixedInstant);
+        var cronJobs = ActualStateSnapshot.FromKubectlCronJobsJson("""
+            { "items": [ { "metadata": { "name": "snap", "namespace": "korenet" }, "spec": { "schedule": "*/5 * * * *" } } ] }
+            """, "ctx", FixedInstant);
+
+        var merged = ActualStateSnapshot.Merge(deployments, cronJobs);
+
+        merged.Components.Should().HaveCount(2);
+        merged.Components.Should().Contain(c => c.Kind == DesiredComponentKind.Deployment);
+        merged.Components.Should().Contain(c => c.Kind == DesiredComponentKind.CronJob);
+        merged.SnapshotId.Should().NotBe(deployments.SnapshotId)
+            .And.NotBe(cronJobs.SnapshotId);
+        merged.CapturedAtUtc.Should().Be(FixedInstant);
+
+        ActualStateSnapshot.Merge(deployments, null).Should().BeSameAs(deployments);
+    }
+
     // ---------- comparator ----------
 
     [Fact]

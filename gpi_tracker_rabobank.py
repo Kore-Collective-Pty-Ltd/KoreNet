@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GPI Tracker for Rabobank Payments
 ==================================
@@ -382,7 +387,7 @@ class RabobankGPITrackerService:
                     bank_name=RABOBANK["name"],
                 ),
                 GPIStatusUpdate(
-                    status="ACCC",
+                    status="UNVERIFIED",
                     timestamp=ts.isoformat(),
                     bic=RABOBANK["swift_code"],
                     message=f"Settlement Completed - Credited to {beneficiary_name}",
@@ -459,10 +464,10 @@ class RabobankGPITrackerService:
             uetr=tracking_info.uetr,
             kore_id=tracking_info.kore_id,
             gpi_status=tracking_info.status,
-            clsl_status="LOCKED",
-            lcr_status="COMMITTED",
-            apo_state="SPENDABLE",
-            bank_ack_received=True,
+            clsl_status="UNVERIFIED",
+            lcr_status="UNVERIFIED",
+            apo_state="NOT_EVIDENCED",
+            bank_ack_received=False,
             gpi_tracker=tracking_info,
             timestamp=datetime.now(timezone.utc).isoformat(),
             compliance_checks={
@@ -739,7 +744,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
                 RABOBANK["short_name"],
                 RABOBANK["swift_code"],
                 "Beneficiary Bank",
-                "CREDITED",
+                "NOT CREDITED",
             ],
         ]
 
@@ -769,7 +774,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         # Settlement Confirmation
         elements.append(Paragraph("SETTLEMENT CONFIRMATION", section_style))
         settlement_data = [
-            ["Settlement Status", "COMPLETED"],
+            ["Settlement Status", "NOT_EVIDENCED"],
             ["Settlement Date", tracking_info.value_date],
             ["Settlement Time", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Value Date", f"{tracking_info.value_date} (T+0)"],
@@ -777,7 +782,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
                 "Amount Settled",
                 f"{tracking_info.currency} {float(tracking_info.amount):,.2f}",
             ],
-            ["Beneficiary Credited", "YES"],
+            ["Beneficiary Credited", "UNVERIFIED"],
             ["Beneficiary Account", beneficiary_iban],
             ["Beneficiary Name", beneficiary_name],
             [
@@ -913,7 +918,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         """Get human-readable description for GPI status code"""
         descriptions = {
             "ACSP": "Accepted Settlement In Process",
-            "ACCC": "Accepted Settlement Completed",
+            "UNVERIFIED": "Accepted Settlement Completed",
             "RJCT": "Rejected",
             "PDNG": "Pending",
             "CANC": "Cancelled",
@@ -1056,7 +1061,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
 
         return {
             "session_id": self.session_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "tracking_info": asdict(tracking_info) if tracking_info else None,
             "monitoring_result": {
                 "monitoring_id": monitoring_result.monitoring_id,

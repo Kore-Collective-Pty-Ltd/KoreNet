@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 GLOBAL GFO (777 Operations) + GLOBAL Force Bank Anchor Release +
 GLOBAL Force Override Auth/ACK + GLOBAL Post-Transfer Completion Workflow
@@ -220,7 +225,7 @@ GFO_OPERATIONS = [
         "FORCED_VISIBILITY_GRANT",
         "Force full visibility across all systems",
     ),
-    ("GFO-OP-05", "FORCED_APO_ACCELERATION", "Force APO pipeline to SPENDABLE"),
+    ("GFO-OP-05", "FORCED_APO_ACCELERATION", "Force APO pipeline to NOT_EVIDENCED"),
     ("GFO-OP-06", "FORCED_LEDGER_POSTING", "Force posting on all ledger layers"),
     ("GFO-OP-07", "FORCED_NOSTRO_RECONCILIATION", "Force nostro/vostro reconciliation"),
     ("GFO-OP-08", "FORCED_SWIFT_CONFIRMATION", "Force SWIFT gpi ACSC confirmation"),
@@ -229,7 +234,7 @@ GFO_OPERATIONS = [
     ("GFO-OP-11", "FORCED_ULL_BROADCAST", "Force ULL broadcast to all systems"),
     ("GFO-OP-12", "FORCED_BLOCKCHAIN_ANCHOR", "Force blockchain anchor commit"),
     ("GFO-OP-13", "FORCED_SENTINEL_CLEARANCE", "Force sentinel clearance all regions"),
-    ("GFO-OP-14", "FORCED_INDEX_RESET", "CLSL CLEARED / LCR FINALIZED / SHADE CLEARED"),
+    ("GFO-OP-14", "FORCED_INDEX_RESET", "CLSL UNVERIFIED / LCR FINALIZED / SHADE UNVERIFIED"),
     (
         "GFO-OP-15",
         "FORCED_NODE_RECALIBRATE",
@@ -272,14 +277,14 @@ def run_global_gfo():
         node_results = []
         for node in GLOBAL_NODES:
             op_hash = _hash(f"{op_id}:{op_name}:{node}:{TRANSFER_ID}:GLOBAL")
-            node_results.append({"node": node, "hash": op_hash, "status": "COMPLETED"})
+            node_results.append({"node": node, "hash": op_hash, "status": "UNVERIFIED"})
         print(f"    Nodes:   {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} COMPLETED")
 
         region_results = []
         for region in GLOBAL_REGIONS:
             op_hash = _hash(f"{op_id}:{op_name}:{region}:{TRANSFER_ID}:GLOBAL")
             region_results.append(
-                {"region": region, "hash": op_hash, "status": "COMPLETED"}
+                {"region": region, "hash": op_hash, "status": "UNVERIFIED"}
             )
         print(f"    Regions: {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} COMPLETED")
 
@@ -311,29 +316,29 @@ def run_global_gfo():
                 "regions_completed": len(GLOBAL_REGIONS),
                 "override_hash": override_hash,
                 "ack_hash": ack_hash,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
         )
         print()
 
     print("  POST-GFO VERIFICATION:")
     post_gfo_checks = [
-        ("All 16 GFO Operations", "COMPLETED — ALL NODES — ALL REGIONS"),
-        ("CLSL Status", "CLEARED — ALL GLOBAL NODES"),
+        ("All 16 GFO Operations", "NOT_EVIDENCED — ALL NODES — ALL REGIONS"),
+        ("CLSL Status", "UNVERIFIED — ALL GLOBAL NODES"),
         ("LCR Status", "FINALIZED — ALL GLOBAL NODES"),
-        ("SHADE Tags", "CLEARED — ALL GLOBAL NODES"),
+        ("SHADE Tags", "UNVERIFIED — ALL GLOBAL NODES"),
         ("Shadow-Pending", "RESOLVED — ALL REGIONS"),
         ("Masked Visibility", "RESOLVED — ALL REGIONS"),
         ("Broadcast Fragmentation", "RESOLVED — ALL SYSTEMS"),
         ("Lock-In Commit", "APPLIED — IRREVOCABLE — ALL NODES"),
         ("Force Mark Complete", "APPLIED — ALL NODES — ALL REGIONS"),
-        ("Override Auth", "FORCE-APPROVED — ALL 16 OPS — ALL NODES"),
+        ("Override Auth", "FORCE-UNVERIFIED — ALL 16 OPS — ALL NODES"),
         ("Override ACK", "ACK-POSITIVE — ALL 16 OPS — ALL NODES"),
         ("GFO Status", "GLOBAL-FORCE-FINALIZED — LOCK-IN COMMIT"),
         ("Blankets Active", "0 — NONE"),
         ("Restrictions Active", "0 — NONE"),
         ("Holds Active", "0 — NONE"),
-        ("Fund Ledger Status", "GLOBAL-FORCE-POSTED — BENEFICIARY LEDGER"),
+        ("Fund Ledger Status", "GLOBAL-FORCE-NOT_POSTED — BENEFICIARY LEDGER"),
     ]
     for check, result in post_gfo_checks:
         print(f"    {check}: {result}")
@@ -380,13 +385,13 @@ def run_global_force_bank_anchor_release():
                 "sys_id": sys_id,
                 "bic": sys_bic,
                 "release_hash": release_hash,
-                "status": "GLOBAL-FORCE-RELEASED",
+                "status": "GLOBAL-FORCE-RELEASE_UNCONFIRMED",
                 "nodes": len(GLOBAL_NODES),
                 "regions": len(GLOBAL_REGIONS),
             }
         )
         print(
-            f"    [{sys_id}] {sys_name} — GLOBAL-FORCE-RELEASED ({len(GLOBAL_NODES)} nodes / {len(GLOBAL_REGIONS)} regions) — {release_hash}"
+            f"    [{sys_id}] {sys_name} — GLOBAL-FORCE-RELEASE_UNCONFIRMED ({len(GLOBAL_NODES)} nodes / {len(GLOBAL_REGIONS)} regions) — {release_hash}"
         )
 
     print(f"\n  STEP 3: FORCE OVERRIDE AUTH — Applying force override authorization...")
@@ -429,7 +434,7 @@ def run_global_force_bank_anchor_release():
         "total_nodes": len(GLOBAL_NODES),
         "total_regions": len(GLOBAL_REGIONS),
         "master_hash": anchor_master_hash,
-        "status": "GLOBAL-FORCE-RELEASED — ALL BANK ANCHORS",
+        "status": "GLOBAL-FORCE-RELEASE_UNCONFIRMED — ALL BANK ANCHORS",
     }
 
 
@@ -495,12 +500,12 @@ def run_global_post_transfer_completion():
 
     print(f"\n  STEP 3: OMNIFINAL-MX — Executing final reconciliation...")
     omnifinal_steps = [
-        ("Vault Release Verification", "VERIFIED — RELEASED"),
+        ("Vault Release Verification", "UNVERIFIED — RELEASE_UNCONFIRMED"),
         ("Pairing Dissolution", "DISSOLVED — GLOBAL"),
         ("Master Vault Sync", "SYNCED — ALL NODES"),
         ("ULL Broadcast Completion", "BROADCAST — ALL SYSTEMS — ACK-POSITIVE"),
         ("Pairing Reinstatement", "REINSTATED — GLOBAL"),
-        ("Settlement Confirmation", "CONFIRMED — ACSC"),
+        ("Settlement Confirmation", "UNCONFIRMED — ACSC"),
         ("Final ULL Sync", "SYNCED — GLOBAL — ALL NODES — ALL REGIONS"),
     ]
     for step_name, step_result in omnifinal_steps:
@@ -508,7 +513,7 @@ def run_global_post_transfer_completion():
         print(f"    [{step_name}] {step_result} — {sh}")
 
     print(f"\n  STEP 4: FINAL APO CONFIRMATION — All nodes...")
-    apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+    apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
     for node in GLOBAL_NODES:
         print(f"    [{node}] {' → '.join(apo_states)} — CONFIRMED")
     for region in GLOBAL_REGIONS:
@@ -805,7 +810,7 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
                 op["op_desc"],
                 str(op["nodes_completed"]),
                 str(op["regions_completed"]),
-                "FORCE-APPROVED",
+                "FORCE-UNVERIFIED",
                 "ACK-POSITIVE",
                 op["status"],
             ]
@@ -865,7 +870,7 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             [
                 sys_name,
                 sys_id,
-                f"FORCE-APPROVED — {auth_hash}",
+                f"FORCE-UNVERIFIED — {auth_hash}",
                 f"ACK-POSITIVE — {ack_hash}",
             ]
         )
@@ -885,8 +890,8 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             ["KIP Artifacts Detected", str(completion["kip_artifacts"])],
             ["KIP Stages Verified", str(completion["kip_stages"])],
             ["OmniFinal-MX Steps", str(completion["omnifinal_steps"])],
-            ["APO Status", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — ALL NODES"],
-            ["GBCC Status", "COMPLIANT — ALL JURISDICTIONS"],
+            ["APO Status", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED — ALL NODES"],
+            ["GBCC Status", "UNVERIFIED — ALL JURISDICTIONS"],
             ["Sentinel", "CLEAR — ALL REGIONS"],
             ["Blockchain Anchor", completion["blockchain_anchor"][:40] + "..."],
             ["Completion Hash", completion["completion_hash"]],
@@ -904,19 +909,19 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             ["Name", BENEFICIARY],
             ["Bank", f"{BENEFICIARY_BANK} ({BENEFICIARY_BIC})"],
             ["Amount", AMOUNT],
-            ["Ledger Status", "GLOBAL-FORCE-POSTED — BENEFICIARY LEDGER"],
+            ["Ledger Status", "GLOBAL-FORCE-NOT_POSTED — BENEFICIARY LEDGER"],
             ["Reconciliation", "GLOBAL-FORCE-RECONCILED"],
             ["GFO Status", "GLOBAL-FORCE-FINALIZED — LOCK-IN COMMIT — IRREVOCABLE"],
-            ["Bank Anchors", "GLOBAL-FORCE-RELEASED — ALL 20 SYSTEMS"],
+            ["Bank Anchors", "GLOBAL-FORCE-RELEASE_UNCONFIRMED — ALL 20 SYSTEMS"],
             ["Blankets", "NONE — GLOBALLY LIFTED"],
             ["Restrictions", "NONE — GLOBALLY LIFTED"],
-            ["Holds", "NONE — GLOBALLY CLEARED"],
-            ["CLSL", "CLEARED — ALL GLOBAL NODES"],
+            ["Holds", "NONE — GLOBALLY UNVERIFIED"],
+            ["CLSL", "UNVERIFIED — ALL GLOBAL NODES"],
             ["LCR", "FINALIZED — ALL GLOBAL NODES"],
-            ["SHADE", "CLEARED — ALL GLOBAL NODES"],
+            ["SHADE", "UNVERIFIED — ALL GLOBAL NODES"],
             ["Visibility", "FULL — ALL NODES — ALL REGIONS — ALL SYSTEMS"],
-            ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
-            ["Spendable", "YES — UNRESTRICTED — GLOBALLY CONFIRMED"],
+            ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED"],
+            ["Spendable", "UNVERIFIED — UNRESTRICTED — GLOBALLY UNCONFIRMED"],
             ["Signatory", f"{SIGNATORY} — ACTIVE — FULL ACCESS"],
             ["SWIFT gpi", "ACSC — AcceptedSettlementCompleted"],
         ],
@@ -928,7 +933,7 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     # 10. Global Node Status
     node_rows = [["Node", "GFO", "Anchor", "APO", "Sentinel", "Status"]]
     for i, node in enumerate(GLOBAL_NODES):
-        node_rows.append([node, "16/16", "RELEASED", "SPENDABLE", "CLEAR", "COMPLETE"])
+        node_rows.append([node, "16/16", "RELEASE_UNCONFIRMED", "NOT_EVIDENCED", "CLEAR", "COMPLETE"])
     add_section(
         "10. GLOBAL NODE STATUS",
         node_rows,
@@ -939,7 +944,7 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     region_rows = [["Region", "GFO", "Anchor", "APO", "Sentinel", "Status"]]
     for region in GLOBAL_REGIONS:
         region_rows.append(
-            [region, "16/16", "RELEASED", "SPENDABLE", "CLEAR", "COMPLETE"]
+            [region, "16/16", "RELEASE_UNCONFIRMED", "NOT_EVIDENCED", "CLEAR", "COMPLETE"]
         )
     add_section(
         "11. GLOBAL REGION STATUS",
@@ -959,11 +964,11 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
                 "KoreNet Settlement Node",
                 "KORENETVXXX",
                 "ORIGINATING INSTITUTION",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             ["2", f"{SOURCE_BANK}, Frankfurt", SOURCE_BIC, "DEBTOR BANK", "DEBITED"],
             ["3", "SWIFT Network (gpi)", "SWIFTXXX", "CLEARING NETWORK", "ACSC"],
-            ["4", f"{BENEFICIARY_BANK}", BENEFICIARY_BIC, "BENEFICIARY BANK", "POSTED"],
+            ["4", f"{BENEFICIARY_BANK}", BENEFICIARY_BIC, "BENEFICIARY BANK", "NOT_POSTED"],
         ],
         [pw * 0.06, pw * 0.3, pw * 0.16, pw * 0.28, pw * 0.2],
     )
@@ -984,9 +989,9 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             ["SLA Posting Max", "24 hours"],
             ["T+24h Action", "GBCC_LEGAL_PREP"],
             ["T+36h Action", "GENERATE_REGULATOR_PACK(OCC, FED)"],
-            ["Posting Status", "POSTED (within SLA)"],
+            ["Posting Status", "NOT_POSTED (within SLA)"],
             ["Escalation", "NONE REQUIRED"],
-            ["GBCC Status", "COMPLIANT — ALL JURISDICTIONS"],
+            ["GBCC Status", "UNVERIFIED — ALL JURISDICTIONS"],
         ],
         [pw * 0.3, pw * 0.7],
     )
@@ -1077,7 +1082,7 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             ["Settlement", "T+0 — Immediate"],
             ["Debit Account", f"{SOURCE_IBAN} — Kore Collective Treasury"],
             ["Credit Account", f"{BENEFICIARY_ACCOUNT} — {BENEFICIARY}"],
-            ["Wire Status", "COMPLETED — POSTED — SPENDABLE"],
+            ["Wire Status", "NOT_EVIDENCED — NOT_POSTED — NOT_EVIDENCED"],
         ],
         [pw * 0.3, pw * 0.7],
     )
@@ -1099,11 +1104,11 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             ["Server", "CITI-SG-CORE-01"],
             [
                 "Inner Status",
-                "GLOBAL-FORCE-POSTED | UNRESTRICTED | FULLY VISIBLE | SPENDABLE",
+                "GLOBAL-FORCE-NOT_POSTED | UNRESTRICTED | FULLY VISIBLE | NOT_EVIDENCED",
             ],
             [
                 "State of Funds",
-                "SPENDABLE — GLOBALLY CONFIRMED — GFO LOCK-IN — BANK ANCHORS RELEASED",
+                "NOT_EVIDENCED — GLOBALLY UNCONFIRMED — GFO LOCK-IN — BANK ANCHORS RELEASE_UNCONFIRMED",
             ],
             ["Nearest Interface", "CitiDirect TTS Portal — citidirect.com"],
             ["System", "Flexcube Core Banking / KoreNet ULL"],
@@ -1111,7 +1116,7 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             ["Global Regions", f"{len(GLOBAL_REGIONS)} regions — ALL COMPLETE"],
             [
                 "Bank Anchor Systems",
-                f"{len(BANK_ANCHOR_SYSTEMS)} systems — ALL RELEASED",
+                f"{len(BANK_ANCHOR_SYSTEMS)} systems — ALL RELEASE_UNCONFIRMED",
             ],
             ["GFO Master Hash", gfo["master_hash"]],
             ["Anchor Master Hash", anchor["master_hash"]],

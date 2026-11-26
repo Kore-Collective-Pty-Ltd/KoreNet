@@ -225,7 +225,7 @@ def test_ledger_event_refuses_foreign_bank_slug():
 def test_readyz_degraded_lists_unmet_requirements(monkeypatch):
     monkeypatch.delenv("KORENET_BANK_KEY", raising=False)
     app_module._config = None
-    resp = app_module.readyz()
+    resp = _run(app_module.readyz())
     assert resp.status_code == 200
     assert resp.content["degraded"] is True
     assert "KORENET_BANK_KEY" in resp.content["unmetRequirements"]

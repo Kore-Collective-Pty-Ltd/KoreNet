@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Generate comprehensive payroll recon for 250 employees: credit lines, ledger, tokens, nostros, vaults."""
 
 from __future__ import annotations
@@ -207,7 +210,7 @@ def load_roster() -> dict[str, dict[str, str]]:
 
 def load_payment_index(roster_ids: set[str]) -> dict[str, dict[str, Any]]:
 
-    """Best SETTLED payment_record per employee."""
+    """Best UNCONFIRMED payment_record per employee."""
 
     index: dict[str, dict[str, Any]] = {}
 
@@ -437,7 +440,9 @@ def build_employee_recon(
 
     net = _estimate_net(gross, currency)
 
-    status = str(payment.get("status") or "SETTLED").upper()
+    # W17-CLEANUP: absent status evidence must not read as SETTLED (which
+    # would fabricate BALANCED/CREDITED recon rows below).
+    status = str(payment.get("status") or "UNCONFIRMED").upper()
 
 
 
@@ -725,7 +730,7 @@ def build_markdown_summary(fleet: dict[str, Any]) -> str:
 
         f"| Employees | {fleet['employeeCount']} |",
 
-        f"| Payment SETTLED | {fleet['settledCount']} |",
+        f"| Payment UNCONFIRMED | {fleet['settledCount']} |",
 
         f"| M1 MATCHED | {fleet['matchedCount']} |",
 

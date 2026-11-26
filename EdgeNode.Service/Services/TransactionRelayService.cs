@@ -76,7 +76,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         }
 
         // Step 1: Jurisdiction routing — resolve entry/exit nodes for this payment
-        var routingDecision = _jurisdictionRouter.RouteTransaction(request);
+        var routingDecision = await _jurisdictionRouter.RouteTransactionAsync(request);
         if (!routingDecision.JurisdictionCompliant)
         {
             Interlocked.Increment(ref _totalFailed);

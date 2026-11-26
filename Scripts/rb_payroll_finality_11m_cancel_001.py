@@ -68,6 +68,68 @@ from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_con
                       sql_errors as _sql_errors)  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# W6-PY-EXEC: durable per-target dispatch dedupe + outcome decisions. Every
+# money-adjacent POST (settlement rollback, GL post-query) is claimed on a
+# stable (payment_id, instruction_hash) BEFORE send — a rerun never
+# double-cancels or double-posts, and an ambiguous prior attempt fails
+# closed as INDETERMINATE.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_RUNBOOK_GUARD = None
+
+
+def _get_guard():
+    global _RUNBOOK_GUARD
+    if _RUNBOOK_GUARD is None:
+        _RUNBOOK_GUARD = PaymentGuard()
+    return _RUNBOOK_GUARD
+
+
+def _guarded_post(payment_id: str, instruction: dict, path: str,
+                  body: dict, token, timeout: int = 120) -> dict:
+    """Claim-then-dispatch wrapper around ``_post_any``.
+
+    Returns the ``_post_any`` result dict, or a structured failure carrying
+    ``idempotency_blocked`` when the durable guard refuses.
+    """
+    try:
+        claim = _get_guard().claim(payment_id, instruction,
+                                   channel=path.rsplit("/", 1)[-1])
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        return {"httpStatus": None, "body": None,
+                "errorBody": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                "idempotency_blocked": type(exc).__name__}
+    if claim.status == "duplicate":
+        return {"httpStatus": None, "body": None, "dedupe_skipped": True,
+                "errorBody": "already dispatched and acknowledged — not resubmitted"}
+    if claim.status == "indeterminate":
+        return {"httpStatus": None, "body": None,
+                "idempotency_blocked": "IndeterminateSubmission",
+                "errorBody": ("prior attempt outcome unknown — reconcile "
+                              "original dispatch, never auto-resubmit")}
+    resp = _post_any(path, body, token, timeout=timeout)
+    _http = resp.get("httpStatus")
+    _resp_body = resp.get("body") or {}
+    if isinstance(_http, int) and 200 <= _http < 300 and (
+            _resp_body.get("success", True)):
+        _outcome = "acknowledged"
+    elif isinstance(_http, int) and 400 <= _http < 500:
+        _outcome = "rejected"
+    else:
+        _outcome = "indeterminate"
+    try:
+        _get_guard().finish(payment_id, instruction, _outcome,
+                            detail=f"HTTP {_http}")
+    except Exception:
+        pass
+    return resp
+
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 RUNBOOK_ID = "RB-PAYROLL-FINALITY-11M-CANCEL-001"
@@ -292,7 +354,9 @@ def fetch_voided_rows(cur):
 
 def cancel_one(row, token) -> dict:
     eid = row["EscrowId"]
-    rb = _post_any(
+    rb = _guarded_post(
+        f"{RUNBOOK_ID}:cancel:{eid}",
+        {"runbook": RUNBOOK_ID, "escrowId": eid, "action": "settlement-rollback"},
         "/api/escrow/ops/settlement/rollback",
         {
             "escrowId": eid,
@@ -303,11 +367,13 @@ def cancel_one(row, token) -> dict:
         token,
         timeout=90,
     )
-    ok = rb.get("httpStatus") == 200
+    ok = rb.get("httpStatus") == 200 or bool(rb.get("dedupe_skipped"))
     return {
         "escrowId": eid,
         "httpStatus": rb.get("httpStatus"),
         "rollbackOk": bool(ok),
+        "dedupeSkipped": bool(rb.get("dedupe_skipped")),
+        "idempotencyBlocked": rb.get("idempotency_blocked"),
         "error": rb.get("errorBody"),
         "apiBase": rb.get("apiBase"),
     }
@@ -344,13 +410,24 @@ def gl_post_one(t: dict, token: str) -> dict:
         "beneficiaryName": t["beneficiaryName"],
         "beneficiaryAccount": t["beneficiaryAccount"],
     }
-    resp = _post_any("/api/treasury/booking/post-query", body, token, timeout=120)
+    resp = _guarded_post(
+        f"{RUNBOOK_ID}:glpost:{t['koreId']}",
+        dict(body),
+        "/api/treasury/booking/post-query",
+        body,
+        token,
+        timeout=120,
+    )
     b = resp.get("body") or {}
-    ok = resp.get("httpStatus") == 200 and b.get("success", True)
+    ok = (
+        resp.get("httpStatus") == 200 and b.get("success", True)
+    ) or bool(resp.get("dedupe_skipped"))
     return {
         "koreId": t["koreId"],
         "httpStatus": resp.get("httpStatus"),
         "ok": ok,
+        "dedupeSkipped": bool(resp.get("dedupe_skipped")),
+        "idempotencyBlocked": resp.get("idempotency_blocked"),
         "status": b.get("status"),
         "postId": b.get("postId"),
         "error": (resp.get("errorBody") or b.get("error") or "")[:300],
@@ -805,7 +882,36 @@ def main() -> int:
         for k, v in results.items()
         if isinstance(v, dict)
     }
-    out = {"summary": _summary}
+
+    # W6-PY-EXEC: durable internal outcome decision for this finality run.
+    # Cancellations and GL posts are ledger-internal/API attestations —
+    # never beneficiary-credit evidence.
+    _total_fail = sum(int(v.get("fail") or 0) for v in results.values()
+                      if isinstance(v, dict))
+    _total_ok = sum(int(v.get("ok") or 0) for v in results.values()
+                    if isinstance(v, dict))
+    record_script_decision(
+        scope=f"{RUNBOOK_ID}:finality-2026-10",
+        decision="fail_closed" if _total_fail else "accept_for_purpose",
+        rule_id="payroll_finality_11m_cancel.run",
+        evidence_ref=str(int(time.time())) if not _total_fail else "",
+        next_authorised_action=(
+            "cancel/finality/GL-post operations recorded; settlement "
+            "claims remain internal — verify bank/credit evidence "
+            "independently"
+            if not _total_fail
+            else "do not resubmit; reconcile failed phases and remediate "
+            "before retry"
+        ),
+        service="rb_payroll_finality_11m_cancel_001",
+    )
+
+    out = {"summary": _summary,
+           "canonicalEvidenceClass": None,
+           "truthNote": (
+               "cancel/finality/GL-post results are ledger-internal and "
+               "API attestations only; not beneficiary-credit evidence"
+           )}
     if "E" in phases:
         out["evidencePack"] = str(pack)
     print(json.dumps(out, indent=2, default=str), flush=True)

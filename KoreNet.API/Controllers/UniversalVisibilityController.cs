@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/uv")]
+    [Authorize]
     public class UniversalVisibilityController : ControllerBase
     {
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

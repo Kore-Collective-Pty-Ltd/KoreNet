@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 NCD Document Pack — ABSA Bank Uganda Limited
 =============================================
@@ -188,7 +191,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
             f" KORENET SOVEREIGN TERMINAL v7.7.7\n"
             f" SESSION: {SESSION_ID} | NODE: CITI-TREASURY-PRIMARY\n"
             f"{'='*72}\n"
-            f" > TRANSFER STATUS: EXECUTED\n"
+            f" > TRANSFER STATUS: UNVERIFIED\n"
             f" > TRANSFER ID: {TRANSFER['transfer_id']}\n"
             f" > KORE ID:     {TRANSFER['kore_id']}\n"
             f" > UETR:        {TRANSFER['uetr']}\n"
@@ -212,9 +215,9 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
             f"{'─'*72}\n"
             f" AMOUNT:     {TRANSFER['currency']} {TRANSFER['amount']:,.2f}\n"
             f" SETTLEMENT: Omnifinal-MX T+0\n"
-            f" APO STATE:  SPENDABLE\n"
+            f" APO STATE:  NOT_EVIDENCED\n"
             f" NODE DESK:  CROSSED\n"
-            f" GPI STATUS: ACCC (Accepted and Credited)\n"
+            f" GPI STATUS: UNVERIFIED (Accepted and Credited)\n"
             f"{'='*72}\n"
             f" TIMESTAMP: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}\n"
             f"{'='*72}"
@@ -240,10 +243,10 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
             f"   Closing Balance:  {TRANSFER['currency']} {TRANSFER['amount']:>14,.2f}\n"
             f"{'─'*72}\n"
             f" STATUS FLAGS:\n"
-            f"   CREDITED:             YES\n"
-            f"   RELEASED:             YES\n"
-            f"   SPENDABLE:            YES\n"
-            f"   SETTLEMENT CONFIRMED: YES\n"
+            f"   NOT CREDITED:             UNVERIFIED\n"
+            f"   RELEASE_UNCONFIRMED:             UNVERIFIED\n"
+            f"   NOT_EVIDENCED:            UNVERIFIED\n"
+            f"   SETTLEMENT UNCONFIRMED: UNVERIFIED\n"
             f"{'─'*72}\n"
             f" NCD POSITION:\n"
             f"   Instrument:  NCD (Immediately Callable)\n"
@@ -761,13 +764,13 @@ def generate_ncd_pdf(
     ts = TIMESTAMP.strftime("%H:%M:%S.%f")[:-3]
     trace_data = [
         ["Step", "Operation", "Entity", "Status", "Timestamp"],
-        ["1", "Fund Transfer Initiated", "Citibank N.A. (CITIUS33XXX)", "COMPLETED", ts],
+        ["1", "Fund Transfer Initiated", "Citibank N.A. (CITIUS33XXX)", "NOT_EVIDENCED", ts],
         ["2", "ABA/FedWire Routing", "Federal Reserve (021000089)", "CROSSED", ts],
-        ["3", "Correspondent Credit", "Citibank N.A. — Acct: 36371524", "CREDITED", ts],
-        ["4", "SWIFT MT103 Dispatched", "CITIUS33XXX \u2192 BARCUGKX", "DELIVERED", ts],
-        ["5", "Beneficiary Credit", f"ABSA Uganda — {TRANSFER['beneficiary']['account_number']}", "CREDITED", ts],
+        ["3", "Correspondent Credit", "Citibank N.A. — Acct: 36371524", "NOT CREDITED", ts],
+        ["4", "SWIFT MT103 Dispatched", "CITIUS33XXX \u2192 BARCUGKX", "UNVERIFIED", ts],
+        ["5", "Beneficiary Credit", f"ABSA Uganda — {TRANSFER['beneficiary']['account_number']}", "NOT CREDITED", ts],
         ["6", "PASA Rail Node Desk", "Settlement Infrastructure", "CROSSED", ts],
-        ["7", "APO Visibility Pipeline", "PENDING \u2192 SPENDABLE", "SPENDABLE", ts],
+        ["7", "APO Visibility Pipeline", "PENDING \u2192 NOT_EVIDENCED", "NOT_EVIDENCED", ts],
         ["8", "NCD Certificate Issued", ncd_cert['issuer'], "ISSUED", ts],
         ["9", "ISIN Registered", ncd_cert['isin_registration']['registrar'], "ACTIVE", ts],
         ["10", "Clearstream Deposit", ncd_cert['depository']['name'], "REGISTERED", ts],

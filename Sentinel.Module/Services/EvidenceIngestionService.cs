@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
@@ -16,13 +16,13 @@ namespace Sentinel.Module.Services;
 /// </summary>
 public class EvidenceIngestionService : IEvidenceIngestionService
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IStateTransitionEngine _stateTransitionEngine;
     private readonly ISlaEngine _slaEngine;
     private readonly ILogger<EvidenceIngestionService> _logger;
 
     public EvidenceIngestionService(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IStateTransitionEngine stateTransitionEngine,
         ISlaEngine slaEngine,
         ILogger<EvidenceIngestionService> logger)
@@ -49,7 +49,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
         try
         {
             // Validate transaction exists
-            var transaction = await _dbContext.Transactions
+            var transaction = await _dbContext.SentinelTransactions
                 .FirstOrDefaultAsync(t => t.Id == request.TransactionId, cancellationToken);
 
             if (transaction == null)
@@ -71,7 +71,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             var payloadHash = ComputePayloadHash(payload);
 
             // Check for duplicate (deduplication by TransactionId + EvidenceType + PayloadHash)
-            var existingObservation = await _dbContext.ExternalObservations
+            var existingObservation = await _dbContext.SentinelExternalObservations
                 .FirstOrDefaultAsync(o =>
                     o.TransactionId == request.TransactionId &&
                     o.EvidenceType == request.EvidenceType &&
@@ -129,7 +129,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             }
 
             // Persist observation
-            _dbContext.ExternalObservations.Add(observation);
+            _dbContext.SentinelExternalObservations.Add(observation);
 
             // Create EVIDENCE_RECEIVED sentinel event
             var sentinelEvent = new SentinelEvent
@@ -197,7 +197,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
         string payloadHash,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.ExternalObservations
+        return await _dbContext.SentinelExternalObservations
             .AnyAsync(o =>
                 o.TransactionId == transactionId &&
                 o.EvidenceType == evidenceType &&
@@ -210,7 +210,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.ExternalObservations
+        return await _dbContext.SentinelExternalObservations
             .Where(o => o.TransactionId == transactionId)
             .OrderBy(o => o.ObservedAt)
             .ToListAsync(cancellationToken);

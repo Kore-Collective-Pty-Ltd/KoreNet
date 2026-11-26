@@ -112,8 +112,18 @@ def test_evidence_pack_corridor_ack():
 
 
 def test_payment_ack_distinct_from_corridor():
-    assert is_payment_bank_ack_satisfied("ACK-EFT-12345", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"})
-    assert not is_payment_bank_ack_satisfied("", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"})
+    env = {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "1"}
+    # W24: provenance is mandatory — a bare "ACK*" string with no dispatch
+    # response no longer satisfies the gate (fail-closed).
+    assert not is_payment_bank_ack_satisfied("ACK-EFT-12345", env)
+    assert not is_payment_bank_ack_satisfied(
+        "ACK-EFT-12345", env, dispatch_response={"unrelated": "field"}
+    )
+    # ACK present in a real dispatch response ack field -> satisfied.
+    assert is_payment_bank_ack_satisfied(
+        "ACK-EFT-12345", env, dispatch_response={"bankAck": "ACK-EFT-12345"}
+    )
+    assert not is_payment_bank_ack_satisfied("", env)
     assert is_payment_bank_ack_satisfied("", {"PAYROLL_REQUIRE_PAYMENT_BANK_ACK": "0"})
 
 

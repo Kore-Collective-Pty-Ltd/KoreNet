@@ -33,10 +33,7 @@ public static class DependencyInjection
         // Register database context - SQL Server via KoreDb provider-neutral resolution.
         // PostgreSQL is no longer an application persistence provider; the legacy
         // pgConnectionString arguments are ignored by UseKoreDb.
-        var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+        var connectionString = KoreDb.ResolveConnectionString(configuration, "LedgerFinalityDb");
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
@@ -152,7 +149,7 @@ public static class DependencyInjection
         || (ex.InnerException is not null && IsTransientStartupFailure(ex.InnerException));
 
     /// <summary>
-    /// The pre-2026-10-06 migrations were scaffolded against Npgsql (jsonb column
+    /// The pre-2026-10-06 migrations used the retired database dialect (jsonb column
     /// types, Postgres DDL) and cannot execute on SQL Server. The
     /// 20261006005919_SqlServerBaseline migration recreates the full schema, so
     /// the legacy migrations are recorded as applied without running them.

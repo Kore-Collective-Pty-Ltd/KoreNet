@@ -153,6 +153,20 @@ packages* only), **no canonical 12-dimension Truth Object/graph** (§10–§11),
 **no composite delivery-finality vector**. Treasury/Jubilee orchestration
 absent; `korenet-omega777` not wired into the umbrella chart.
 
+> **Update (post-#8203 + omega777 wiring):** the cascade engine
+> (`KoreNet.OmegaEngine/Cascades` — idempotent, causal ordering, retry,
+> dead-letter, compensation, approval gates, `omega_cascade` SQL schema),
+> H0–HΩ harmonic seals (`Harmonic/` — recursive compose, `omega_seal` schema),
+> the 12-dimension truth graph (`TruthMesh/` — now exposed via `/omega/truth/*`
+> endpoints with durable `omega_truth` persistence), the composite finality
+> vector (`Common.Fabric/Finality/PaymentFinalityVector.cs`) and Jubilee
+> eligibility (`Engines/JubileeEngine.cs`) are all implemented in code, and
+> `korenet-omega777` now has an umbrella subchart (`charts/omega777`, disabled
+> pending adoption of the standalone manifest). Remaining gap is operational:
+> `omega-engine`/`omega777` charts are `enabled: false` and the SQL schemas
+> (`omega-cascade-store.sql`, `omega-truth-store.sql`, `omega-endstate-store.sql`,
+> `omega-mqsga-audit-store.sql`) must be applied before durable mode activates.
+
 ### Ω06 OMEGAUNIFICATION — registries — PARTIAL
 
 | Component | Kind | Evidence |
