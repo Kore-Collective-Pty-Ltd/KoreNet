@@ -225,6 +225,8 @@ spec:
                   key: servicebus-connection-string
             - name: Events__ServiceBus__TopicName
               value: "korenet-events"
+            - name: Events__ServiceBus__DefaultQueue
+              value: "korenet-events"
             # Sovereign corridor (USDT / Kraken / Web3) — secret-backed, non-overridable
             - name: REDIS_CONNECTION_STRING
               valueFrom:
