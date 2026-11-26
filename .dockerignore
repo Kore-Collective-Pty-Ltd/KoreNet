@@ -444,3 +444,10 @@ services/sentinel-omniview/**/obj
 !Infrastructure/migration-runner/**
 !Infrastructure/k8s/migrations/
 !Infrastructure/k8s/migrations/**
+
+# --- globalpipelines image build context (last-match-wins) ---
+# deploy/globalpipelines/Dockerfile COPYs deploy/globalpipelines/requirements.txt
+# but the broad `deploy/` rule above strips it from a repo-root `az acr build`
+# context. Re-include the directory so the image builds reproducibly.
+!deploy/globalpipelines/
+!deploy/globalpipelines/**
