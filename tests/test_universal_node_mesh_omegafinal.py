@@ -315,6 +315,20 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "Queued a build with ID:" in workflow
     assert '[[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]' in workflow
     assert "git archive --format=tar HEAD" in workflow
+    assert (
+        "Validate staged universal-core container without registry credentials" in workflow
+    )
+    for dependency in (
+        "Fabric.Data",
+        "RailSync.Contracts",
+        "Directory.Build.props",
+        "Directory.Build.targets",
+        "Directory.Packages.props",
+        "global.json",
+        "NuGet.config",
+    ):
+        assert workflow.count(f"            {dependency} ") == 2
+    assert "Fabric.Data/Protos " not in workflow
     assert 'pushd "${DOTNET_CONTEXT}"' in workflow
     assert 'pushd "${BITCOIN_CONTEXT}"' in workflow
     assert "git archive --format=tar HEAD -- Infrastructure/docker/kbtcnode" in workflow
