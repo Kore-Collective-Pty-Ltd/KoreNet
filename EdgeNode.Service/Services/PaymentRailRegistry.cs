@@ -167,7 +167,7 @@ public sealed class PaymentRailRegistry : IPaymentRailRegistry
             Code = "FEDNOW", Name = "FedNow Service",
             Jurisdiction = "US", Currency = "USD", RailType = "RTC",
             SettlementSpeed = "T+0", IsRtgs = false, RequiresSarbApproval = false,
-            MaxTransactionLimit = 500_000m,
+            MaxTransactionLimit = 10_000_000m,
             SupportedMessageFormats = ["ISO20022"]
         },
         ["CHAPS"] = new PaymentRail

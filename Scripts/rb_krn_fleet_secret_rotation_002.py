@@ -37,15 +37,28 @@ import os
 import secrets
 import subprocess
 import sys
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 RUNBOOK_ID = "RB-KRN-FLEET-SECRET-ROTATION-002"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
-ROLLOUT_TIMEOUT = "300s"
-EVIDENCE_SUBDIR = Path("deployments") / "sovereign_evidence" / "fleet_secret_rotation" / RUNBOOK_ID
+# Slow-starting consumers (SQL/MI-token readiness gates) need >300s after a
+# mass restart — observed korenet-approvals and teams-approval-integration
+# taking ~10min to ready when 693 deployments restart concurrently, which
+# false-failed rollout status and forced full rollback (corr 4ff6e588).
+ROLLOUT_TIMEOUT = "900s"
+# Mass-restart verification is I/O-bound on the API server; parallel
+# rollout-status checks cut wall time from hours to minutes. Restart
+# issuance stays modest to avoid hammering the API server.
+ROLLOUT_WAIT_WORKERS = 24
+RESTART_WORKERS = 10
+EVIDENCE_SUBDIR = (
+    Path("deployments") / "sovereign_evidence" / "fleet_secret_rotation" / RUNBOOK_ID
+)
 
 # Secret kinds whose pods carry credentials -> restart discovery scans Deployments.
 WORKLOAD_KINDS = ("Deployment",)
@@ -65,16 +78,32 @@ KEY_PLAN: List[Dict[str, Any]] = [
         "strategy": "mirror-of",
         "mirrorOf": {"secret": "korenet-secrets", "key": "jwt-secret-key"},
     },
-    {"secret": "korenet-secrets", "key": "UNIVERSAL_LICK_HMAC_KEY", "strategy": "fresh-random"},
+    {
+        "secret": "korenet-secrets",
+        "key": "UNIVERSAL_LICK_HMAC_KEY",
+        "strategy": "fresh-random",
+    },
     {
         "secret": "korenet-secrets",
         "key": "KORE_LICK_HMAC_KEY",
         "strategy": "mirror-of",
         "mirrorOf": {"secret": "korenet-secrets", "key": "UNIVERSAL_LICK_HMAC_KEY"},
     },
-    {"secret": "korenet-secrets", "key": "SENTINEL_LICK_MASTER_SECRET", "strategy": "fresh-random"},
-    {"secret": "korenet-secrets", "key": "korevault-jwt-secret", "strategy": "fresh-random"},
-    {"secret": "korenet-secrets", "key": "korevault-hmac-key", "strategy": "fresh-random"},
+    {
+        "secret": "korenet-secrets",
+        "key": "SENTINEL_LICK_MASTER_SECRET",
+        "strategy": "fresh-random",
+    },
+    {
+        "secret": "korenet-secrets",
+        "key": "korevault-jwt-secret",
+        "strategy": "fresh-random",
+    },
+    {
+        "secret": "korenet-secrets",
+        "key": "korevault-hmac-key",
+        "strategy": "fresh-random",
+    },
     {
         "secret": "korenet-secrets",
         "key": "OVEX_JWT_TOKEN",
@@ -110,13 +139,24 @@ KEY_PLAN: List[Dict[str, Any]] = [
     },
     # Live 2026-10-24: the joke literals also sit in korenet-sql-connection and
     # korenet-api-vector-zulu-credentials.
-    {"secret": "korenet-sql-connection", "key": "VECTOR_ZULU_JWT_SECRET", "strategy": "fresh-random"},
-    {"secret": "korenet-sql-connection", "key": "VECTOR_ZULU_LICK_KEY", "strategy": "fresh-random"},
+    {
+        "secret": "korenet-sql-connection",
+        "key": "VECTOR_ZULU_JWT_SECRET",
+        "strategy": "fresh-random",
+    },
+    {
+        "secret": "korenet-sql-connection",
+        "key": "VECTOR_ZULU_LICK_KEY",
+        "strategy": "fresh-random",
+    },
     {
         "secret": "korenet-api-vector-zulu-credentials",
         "key": "VECTOR_ZULU_JWT_SECRET",
         "strategy": "mirror-of",
-        "mirrorOf": {"secret": "korenet-sql-connection", "key": "VECTOR_ZULU_JWT_SECRET"},
+        "mirrorOf": {
+            "secret": "korenet-sql-connection",
+            "key": "VECTOR_ZULU_JWT_SECRET",
+        },
     },
     {
         "secret": "korenet-api-vector-zulu-credentials",
@@ -168,6 +208,7 @@ def kubectl(args: List[str], check: bool = True) -> subprocess.CompletedProcess:
 
 # --- gating -----------------------------------------------------------------
 
+
 def load_context() -> Dict[str, Any]:
     runbook_id = os.environ.get("KORENET_RUNBOOK_ID", "").strip() or RUNBOOK_ID
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "").strip()
@@ -218,11 +259,14 @@ def pnr_preflight() -> None:
     if bool(body.get("killSwitchArmed", body.get("KillSwitchArmed", False))):
         raise SystemExit("FAIL-CLOSED: PNR kill-switch armed — refusing rotation")
     if state not in ("armed", "1"):
-        raise SystemExit(f"FAIL-CLOSED: PNR not Armed (state={state}) — refusing rotation")
+        raise SystemExit(
+            f"FAIL-CLOSED: PNR not Armed (state={state}) — refusing rotation"
+        )
     log("PNR preflight passed (Armed, kill-switch clear)")
 
 
 # --- cluster access -----------------------------------------------------------
+
 
 def all_namespaces() -> List[str]:
     cp = kubectl(["get", "ns", "-o", "jsonpath={.items[*].metadata.name}"])
@@ -241,7 +285,12 @@ def secret_exists(ns: str, secret: str) -> bool:
 def get_key_b64(ns: str, secret: str, key: str) -> Optional[str]:
     cp = kubectl(
         [
-            "get", "secret", secret, "-n", ns, "-o",
+            "get",
+            "secret",
+            secret,
+            "-n",
+            ns,
+            "-o",
             f"jsonpath={{.data.{key}}}",
         ],
         check=False,
@@ -266,7 +315,10 @@ def discover_consumer_deployments(
 
     cp = kubectl(["get", "deployments", "-A", "-o", "json"], check=False)
     if cp.returncode != 0 or not cp.stdout.strip():
-        log("consumer discovery: kubectl get deployments failed", stderr_tail=cp.stderr[-500:])
+        log(
+            "consumer discovery: kubectl get deployments failed",
+            stderr_tail=cp.stderr[-500:],
+        )
         return []
     items = json.loads(cp.stdout).get("items", [])
     for item in items:
@@ -293,9 +345,7 @@ def rebind_literal_envs() -> List[str]:
     rebound: List[str] = []
     for entry in LITERAL_ENV_REBINDS:
         ns, dep, env_name = entry["namespace"], entry["deployment"], entry["env"]
-        cp = kubectl(
-            ["get", "deployment", dep, "-n", ns, "-o", "json"], check=False
-        )
+        cp = kubectl(["get", "deployment", dep, "-n", ns, "-o", "json"], check=False)
         if cp.returncode != 0:
             log(f"rebind: {ns}/{dep} not found — skipping")
             continue
@@ -312,9 +362,7 @@ def rebind_literal_envs() -> List[str]:
         for ci, container in enumerate(containers):
             for ei, env in enumerate(container.get("env", []) or []):
                 if env.get("name") == env_name and "value" in env:
-                    path = (
-                        f"/spec/template/spec/containers/{ci}/env/{ei}"
-                    )
+                    path = f"/spec/template/spec/containers/{ci}/env/{ei}"
                     patch_ops.append(
                         {
                             "op": "replace",
@@ -334,37 +382,79 @@ def rebind_literal_envs() -> List[str]:
         if changed:
             kubectl(
                 [
-                    "patch", "deployment", dep, "-n", ns,
-                    "--type", "json", "-p", json.dumps(patch_ops),
+                    "patch",
+                    "deployment",
+                    dep,
+                    "-n",
+                    ns,
+                    "--type",
+                    "json",
+                    "-p",
+                    json.dumps(patch_ops),
                 ]
             )
             rebound.append(f"{ns}/{dep}:{env_name}")
-            log(f"rebind: {ns}/{dep} env {env_name} -> secretKeyRef {entry['secret']}/{entry['secretKey']}")
+            log(
+                f"rebind: {ns}/{dep} env {env_name} -> secretKeyRef {entry['secret']}/{entry['secretKey']}"
+            )
     return rebound
 
 
 def restart_all(consumers: List[Tuple[str, str]]) -> None:
-    for ns, dep in consumers:
+    def _restart(item: Tuple[str, str]) -> None:
+        ns, dep = item
         kubectl(["rollout", "restart", f"deployment/{dep}", "-n", ns], check=False)
+
+    with ThreadPoolExecutor(max_workers=RESTART_WORKERS) as pool:
+        list(pool.map(_restart, consumers))
     log(f"issued rollout restart to {len(consumers)} consumers")
 
 
-def wait_rollouts(consumers: List[Tuple[str, str]]) -> List[str]:
-    failures: List[str] = []
-    for ns, dep in consumers:
-        cp = kubectl(
-            [
-                "rollout", "status", f"deployment/{dep}", "-n", ns,
-                f"--timeout={ROLLOUT_TIMEOUT}",
-            ],
-            check=False,
+def _rollout_ready(ns: str, dep: str) -> bool:
+    cp = kubectl(
+        [
+            "rollout",
+            "status",
+            f"deployment/{dep}",
+            "-n",
+            ns,
+            f"--timeout={ROLLOUT_TIMEOUT}",
+        ],
+        check=False,
+    )
+    return cp.returncode == 0
+
+
+def _wait_pass(consumers: List[Tuple[str, str]]) -> List[Tuple[str, str]]:
+    def _check(item: Tuple[str, str]) -> Optional[Tuple[str, str]]:
+        ns, dep = item
+        return None if _rollout_ready(ns, dep) else (ns, dep)
+
+    with ThreadPoolExecutor(max_workers=ROLLOUT_WAIT_WORKERS) as pool:
+        return [r for r in pool.map(_check, consumers) if r is not None]
+
+
+def wait_rollouts(consumers: List[Tuple[str, str]], *, retry: bool = True) -> List[str]:
+    failures = _wait_pass(consumers)
+    # A timed-out `rollout status` does NOT stop the rollout — pods keep
+    # progressing while later consumers are checked. Transient SQL lock
+    # contention during the mass restart can false-fail a deployment that
+    # becomes ready minutes later (observed 2026-11-25, corr 4b74928b:
+    # default/kore-jpm-gateway-v2 ready ~26min after restart). Re-check
+    # failures once after a settle delay before declaring rollback. Skipped
+    # on rollback waits — recovery must be fast and bounded.
+    if retry and failures:
+        log(
+            "retrying failed rollouts after settle delay",
+            retryCount=len(failures),
         )
-        if cp.returncode != 0:
-            failures.append(f"{ns}/{dep}")
-    return failures
+        time.sleep(300)
+        failures = _wait_pass(failures)
+    return [f"{ns}/{dep}" for ns, dep in failures]
 
 
 # --- rotation core ------------------------------------------------------------
+
 
 def generate_key_b64() -> str:
     return base64.b64encode(secrets.token_urlsafe(48).encode("utf-8")).decode("ascii")
@@ -411,23 +501,38 @@ def resolve_plan(
             continue
 
         strategy = entry["strategy"]
+        ns_values: Dict[str, str] = {}
         if strategy == "fresh-random":
             value_b64 = generate_key_b64()
         elif strategy == "mirror-of":
             src = entry["mirrorOf"]
-            # Prefer a value generated earlier in this same run so a rotated
-            # source and its mirror cannot diverge; fall back to live state.
-            value_b64 = new_values.get((src["secret"], src["key"]))
-            if not value_b64:
+            # Mirror per target namespace: prefer a value generated earlier in
+            # this same run (rotated source and mirror cannot diverge), then the
+            # source key in the SAME namespace, then any namespace as fallback.
+            # Resolving once globally would copy a stale value from an
+            # unrotated namespace into every target (observed 2026-11-25:
+            # korenet-secrets/jwt-secret picked up a pre-rotation
+            # jwt-secret-key from a non-consumer namespace).
+            global_fallback = new_values.get((src["secret"], src["key"]))
+            if not global_fallback:
                 for ns in namespaces:
-                    value_b64 = get_key_b64(ns, src["secret"], src["key"])
-                    if value_b64:
+                    global_fallback = get_key_b64(ns, src["secret"], src["key"])
+                    if global_fallback:
                         break
-            if not value_b64:
+            for ns in candidate_ns:
+                value_b64 = new_values.get((src["secret"], src["key"])) or get_key_b64(
+                    ns, src["secret"], src["key"]
+                )
+                if not value_b64:
+                    value_b64 = global_fallback
+                if value_b64:
+                    ns_values[ns] = value_b64
+            if not ns_values:
                 skipped.append(
                     f"{selector} skipped — mirror source {src['secret']}:{src['key']} empty everywhere"
                 )
                 continue
+            value_b64 = next(iter(ns_values.values()))
         elif strategy == "operator-provided":
             raw = str(params.get(entry["parameterName"]) or "").strip()
             if not raw:
@@ -441,7 +546,14 @@ def resolve_plan(
             skipped.append(f"{selector} skipped — unknown strategy {strategy}")
             continue
 
-        ops.append({"entry": entry, "namespaces": candidate_ns, "value_b64": value_b64})
+        ops.append(
+            {
+                "entry": entry,
+                "namespaces": candidate_ns,
+                "value_b64": value_b64,
+                "ns_values": ns_values,
+            }
+        )
         new_values[(entry["secret"], entry["key"])] = value_b64
 
     return ops, skipped
@@ -472,7 +584,12 @@ def restore_snapshot(snap: Dict[str, str]) -> None:
 
 
 def write_evidence(repo_root: Path, payload: Dict[str, Any]) -> Path:
-    root = repo_root / EVIDENCE_SUBDIR
+    evidence_base = os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "").strip()
+    root = (
+        Path(evidence_base) / "fleet_secret_rotation" / RUNBOOK_ID
+        if evidence_base
+        else repo_root / EVIDENCE_SUBDIR
+    )
     root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = root / f"execution_summary_{stamp}.json"
@@ -483,7 +600,9 @@ def write_evidence(repo_root: Path, payload: Dict[str, Any]) -> Path:
 def main() -> int:
     ctx = load_context()
     params = ctx["params"]
-    repo_root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
+    repo_root = Path(
+        os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1])
+    ).resolve()
 
     pnr_preflight()
 
@@ -495,6 +614,26 @@ def main() -> int:
     )
     rebind_targets = {(e["namespace"], e["deployment"]) for e in LITERAL_ENV_REBINDS}
     consumers = sorted(set(discovered) | rebind_targets)
+
+    # Deployments that cannot currently reach Ready (e.g. pre-existing
+    # #7978 PG-fallout crashloopers) would fail rollout verification forever
+    # and force a full rollback of an otherwise-good rotation (observed
+    # 2026-11-25/26, corrs 4b74928b/00a02107/a6ed93df). operators may exclude
+    # them via parameters.excludeDeployments (["ns/name", ...]); excluded
+    # workloads are not restarted and not rollout-checked, and still resolve
+    # rotated values on their next natural pod start.
+    excluded_raw = params.get("excludeDeployments")
+    excluded: set = set()
+    if excluded_raw is not None:
+        if not isinstance(excluded_raw, list) or not all(
+            isinstance(x, str) for x in excluded_raw
+        ):
+            raise SystemExit(
+                "FAIL-CLOSED: parameters.excludeDeployments must be a list of 'ns/name' strings"
+            )
+        excluded = set(excluded_raw)
+    if excluded:
+        consumers = [c for c in consumers if f"{c[0]}/{c[1]}" not in excluded]
 
     approved = parse_bool(params.get("approvedExecution"))
     dry_run = parse_bool(params.get("dryRun"), default=not approved)
@@ -513,8 +652,10 @@ def main() -> int:
             ],
             skipped=skipped,
             consumers=[f"{ns}/{d}" for ns, d in consumers],
+            excludedDeployments=sorted(excluded),
             literalRebinds=[
-                f"{e['namespace']}/{e['deployment']}:{e['env']}" for e in LITERAL_ENV_REBINDS
+                f"{e['namespace']}/{e['deployment']}:{e['env']}"
+                for e in LITERAL_ENV_REBINDS
             ],
         )
         write_evidence(
@@ -527,6 +668,7 @@ def main() -> int:
                 "plannedKeys": len(ops),
                 "skipped": skipped,
                 "consumers": [f"{ns}/{d}" for ns, d in consumers],
+                "excludedDeployments": sorted(excluded),
             },
         )
         return 0
@@ -534,8 +676,11 @@ def main() -> int:
     try:
         for op in ops:
             e = op["entry"]
+            ns_values = op.get("ns_values") or {}
             for ns in op["namespaces"]:
-                patch_key_b64(ns, e["secret"], e["key"], op["value_b64"])
+                patch_key_b64(
+                    ns, e["secret"], e["key"], ns_values.get(ns) or op["value_b64"]
+                )
             log(
                 f"patched {e['secret']}/{e['key']} in {len(op['namespaces'])} namespace(s)",
                 namespaces=op["namespaces"],
@@ -548,23 +693,28 @@ def main() -> int:
         restart_all(consumers)
         failures = wait_rollouts(consumers)
 
-        # Negative verify: no targeted key still equals its snapshotted value
-        # (old literal retired). Skipped for keys that were '__ABSENT__'.
+        # Positive verify: every targeted key holds its expected post-rotation
+        # value. Per-namespace mirror-of values are compared against their own
+        # ns_values entry — a mirror whose source was not itself rotated in a
+        # namespace legitimately resolves to the pre-existing value, so a
+        # "differs from snapshot" check would false-positive and force rollback
+        # (observed 2026-11-25, corr d7372120).
         stale = []
         for op in ops:
             e = op["entry"]
+            ns_values = op.get("ns_values") or {}
             for ns in op["namespaces"]:
                 ident = f"{ns}|{e['secret']}|{e['key']}"
-                old = snap.get(ident)
+                expected = ns_values.get(ns) or op["value_b64"]
                 now = get_key_b64(ns, e["secret"], e["key"])
-                if old not in (None, "__ABSENT__") and now == old:
+                if now != expected:
                     stale.append(ident)
 
         if failures or stale:
             log("VERIFY FAILED", rolloutFailures=failures, staleKeys=stale)
             restore_snapshot(snap)
             restart_all(consumers)
-            wait_rollouts(consumers)
+            wait_rollouts(consumers, retry=False)
             write_evidence(
                 repo_root,
                 {
@@ -590,6 +740,7 @@ def main() -> int:
                     f"{op['entry']['secret']}:{op['entry']['key']}" for op in ops
                 ],
                 "consumers": [f"{ns}/{d}" for ns, d in consumers],
+                "excludedDeployments": sorted(excluded),
                 "literalRebinds": rebound,
                 "skipped": skipped,
             },
@@ -601,7 +752,7 @@ def main() -> int:
         try:
             restore_snapshot(snap)
             restart_all(consumers)
-            wait_rollouts(consumers)
+            wait_rollouts(consumers, retry=False)
         finally:
             write_evidence(
                 repo_root,
