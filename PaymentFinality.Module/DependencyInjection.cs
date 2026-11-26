@@ -18,7 +18,7 @@ namespace PaymentFinality.Module
     /// All services use real external integrations.
     /// 
     /// Uses Azure managed services:
-    /// - Azure PostgreSQL for database
+    /// - Azure SQL for database
     /// - Azure Cache for Redis for caching
     /// - Azure Service Bus for messaging (no RabbitMQ)
     /// </summary>
@@ -98,6 +98,7 @@ namespace PaymentFinality.Module
             services.AddScoped<IPostingSentinelService, PostingSentinelService>();
             services.AddScoped<IBookingClassificationService, BookingClassificationService>();
             services.AddScoped<IReconciliationEngineService, ReconciliationEngineService>();
+            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
 
             // Register parallel processor service - "paralel 30" implementation
             services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();
