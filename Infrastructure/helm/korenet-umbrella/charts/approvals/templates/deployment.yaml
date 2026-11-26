@@ -17,7 +17,6 @@ spec:
     metadata:
       labels: {{ include "approvals.selectorLabels" . | nindent 8 }}
         orchestration: military
-        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "approvals.fullname" . ) }}
       {{- if .Values.secretProvider.enabled }}
@@ -55,11 +54,11 @@ spec:
               secretKeyRef:
                 name: korenet-api-vector-zulu-credentials
                 key: VECTOR_ZULU_LICK_KEY
-          - name: ConnectionStrings__KoreNetDb
+          - name: ConnectionStrings__PostgresConnection
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: sql-connection-string
+                key: postgres-connection-string
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -79,7 +78,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: MicrosoftGraph__ClientId
+                key: azure-client-id
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
@@ -100,44 +99,23 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: Teams__ApprovalPersistence__ExpectedDatabase
-            value: korenet_fabric
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef:
-                name: korenet-secrets
-                key: database-connection-string
-          - name: ConnectionStrings__GenesisDb
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: ConnectionStrings__GenesisDb
-          - name: ConnectionStrings__PostgresConnection
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: ConnectionStrings__PostgresConnection
-          - name: ConnectionStrings__DefaultConnection
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: ConnectionStrings__DefaultConnection
+                name: korenet-sql-connection
+                key: ConnectionStrings__FabricDb
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                name: korenet-secrets
-                key: sql-connection-string
-          - name: KORENET_DB_PROVIDER
-            value: "sqlserver"
-          - name: KORE_DB_PROVIDER
-            value: "sqlserver"
-          - name: FABRIC_DB_PROVIDER
-            value: "sqlserver"
-          - name: ConnectionStrings__FabricSqlDb
+                name: korenet-sql-connection
+                key: KORENET_SQL_CONNECTION_STRING
+          - name: SentinelLedgerFinality__WorkersEnabled
+            value: "false"
+          - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                name: korenet-sql-connection
-                key: ConnectionStrings__FabricSqlDb
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

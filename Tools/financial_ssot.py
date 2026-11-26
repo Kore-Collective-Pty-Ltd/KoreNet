@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-KoreNet Financial SSOT - Azure SQL (KoreNetProd) single source of truth.
+KoreNet Financial SSOT - PostgreSQL single source of truth.
 
 All value-linked transactional records (NCDs, corporate NCDs, bonds, T-bills,
 vaults, payments, transfers, overdrafts, courtesy deposits) are read from
-crm.financial_ssot in KoreNetProd.
+financial_ssot in korenet_crm from 2026-05-24 onward.
 
-Set KORENET_SQL_CONNECTION_STRING (or SQL_CONNECTION_STRING /
-ConnectionStrings__FabricSqlDb) before use.
+Set KORENET_CRM_PG_CONNECTION_STRING (or KORENET_PG_CONNECTION_STRING) before use.
 """
 
 from __future__ import annotations
@@ -19,15 +18,15 @@ from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Generator, Iterable, List, Optional
+from urllib.parse import urlparse, urlunparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+SCHEMA_SQL = REPO_ROOT / "db" / "migrations" / "20260524_financial_ssot.sql"
 
 import sys
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-if str(REPO_ROOT / "Scripts") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
 try:
     from dotenv import load_dotenv
@@ -45,61 +44,109 @@ _BUCKET_TO_RECORD_TYPE = {
     "other_instruments": "OTHER",
 }
 
-SSOT_TABLE = "crm.financial_ssot"
-
 
 def _connection_string() -> str:
-    """Resolve the SQL Server DSN. Raises if unavailable (no JSON fallbacks)."""
+    """Resolve CRM Postgres DSN. Raises if unavailable (no JSON fallbacks)."""
     resolved = _resolve_connection_string()
     if not resolved:
         raise RuntimeError(
-            "Azure SQL SSOT required. Set KORENET_SQL_CONNECTION_STRING or ensure "
-            "kubectl access to korenet-secrets "
-            "(database-connection-string / sql-connection-string)."
+            "PostgreSQL SSOT required. Set KORENET_CRM_PG_CONNECTION_STRING or ensure "
+            "kubectl access to korenet-secrets (KORENET_CRM_PG_CONNECTION_STRING / "
+            "ConnectionStrings__FabricDb with Database=korenet_crm)."
         )
-    return _ensure_prod_database(resolved)
+    return resolved
 
 
 def _resolve_connection_string() -> str:
-    from _sql_env import try_sql_connection_string
-
-    resolved = try_sql_connection_string()
-    if resolved:
-        return resolved
     for key in (
-        "KORENET_CRM_SQL_CONNECTION_STRING",
-        "ConnectionStrings__FabricDb",
-        "FABRIC_DB_CONNECTION_STRING",
-        "DATABASE_CONNECTION_STRING",
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
     ):
         val = os.environ.get(key, "").strip()
         if val:
-            return val
+            return _ensure_crm_database(val)
+
+    fabric = os.environ.get("ConnectionStrings__FabricDb", "").strip() or os.environ.get(
+        "FABRIC_DB_CONNECTION_STRING", ""
+    ).strip()
+    if fabric:
+        return _ensure_crm_database(fabric)
+
     return _load_connection_from_k8s_secret()
 
 
-def _ensure_prod_database(conn_str: str) -> str:
-    """Repoint the connstring's Database at KoreNetProd (consolidated SSOT)."""
-    import re
+def _ensure_crm_database(conn_str: str) -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        normalize_pg_connection_string,
+    )
 
     conn_str = conn_str.strip()
-    if re.search(r"(?i)(^|;)\s*database\s*=", conn_str):
-        return re.sub(
-            r"(?i)(^|;)\s*database\s*=[^;]*", r"\1Database=KoreNetProd", conn_str
-        )
-    return conn_str + ";Database=KoreNetProd"
+    if conn_str.startswith("postgresql://") or conn_str.startswith("postgres://"):
+        base = conn_str.split(";")[0]
+        parsed = urlparse(base)
+        out = urlunparse((parsed.scheme, parsed.netloc, "/korenet_crm", "", "", ""))
+    else:
+        parts = [p.strip() for p in conn_str.split(";") if p.strip()]
+        out_parts: List[str] = []
+        replaced = False
+        for part in parts:
+            lower = part.lower()
+            if lower.startswith("database=") or lower.startswith("dbname="):
+                out_parts.append("Database=korenet_crm")
+                replaced = True
+            else:
+                out_parts.append(part)
+        if not replaced:
+            out_parts.append("Database=korenet_crm")
+        out = ";".join(out_parts)
+    return normalize_pg_connection_string(out)
+
+
+def _parse_dsn(dsn: str) -> Dict[str, Any]:
+    dsn = dsn.strip()
+    if dsn.startswith("postgresql://") or dsn.startswith("postgres://"):
+        base = dsn.split(";")[0]
+        if "sslmode=" not in base:
+            base = f"{base}?sslmode=require" if "?" not in base else f"{base}&sslmode=require"
+        return {"dsn": base}
+
+    params: Dict[str, Any] = {}
+    if ";" in dsn and "=" in dsn:
+        for part in dsn.split(";"):
+            part = part.strip()
+            if not part or "=" not in part:
+                continue
+            k, v = part.split("=", 1)
+            k = k.strip().lower()
+            v = v.strip()
+            if k in ("host", "server"):
+                params["host"] = v
+            elif k in ("database", "dbname"):
+                params["dbname"] = v
+            elif k in ("username", "user", "uid"):
+                params["user"] = v
+            elif k in ("password", "pwd"):
+                params["password"] = v
+            elif k == "port":
+                params["port"] = v
+            elif k in ("sslmode", "ssl mode"):
+                params["sslmode"] = v.lower()
+    else:
+        params["dsn"] = dsn
+    return params
 
 
 def _load_connection_from_k8s_secret() -> str:
     import base64
+    import json
     import subprocess
 
     secret_keys = (
-        "KORENET_SQL_CONNECTION_STRING",
-        "SQL_CONNECTION_STRING",
-        "database-connection-string",
-        "sql-connection-string",
-        "ConnectionStrings__FabricSqlDb",
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+        "ConnectionStrings__FabricDb",
     )
     for ns in ("default", "korenet"):
         proc = subprocess.run(
@@ -115,7 +162,7 @@ def _load_connection_from_k8s_secret() -> str:
                 continue
             raw = base64.b64decode(data[key]).decode("utf-8").strip()
             if raw:
-                return raw
+                return _ensure_crm_database(raw)
     return ""
 
 
@@ -126,20 +173,25 @@ def is_configured() -> bool:
         return False
 
 
-def require_sql() -> str:
-    return _connection_string()
-
-
-# Compat alias — kept so existing importers do not break; returns a SQL connstring.
-def require_postgres() -> str:  # noqa: D401 - retired name, SQL-backed now
+def require_postgres() -> str:
     return _connection_string()
 
 
 @contextmanager
-def connect(database: str = "KoreNetProd") -> Generator[Any, None, None]:
-    from _sql_env import connect as sql_connect
+def connect(database: str = "korenet_crm") -> Generator[Any, None, None]:
+    import psycopg2
 
-    conn = sql_connect(require_sql(), database=database or None)
+    dsn = require_postgres()
+    params = _parse_dsn(dsn)
+
+    if "dsn" in params:
+        conn = psycopg2.connect(params["dsn"])
+    else:
+        if database:
+            params["dbname"] = database
+        if "sslmode" not in params:
+            params["sslmode"] = "require"
+        conn = psycopg2.connect(**params)
     conn.autocommit = False
     try:
         yield conn
@@ -151,58 +203,11 @@ def connect(database: str = "KoreNetProd") -> Generator[Any, None, None]:
         conn.close()
 
 
-_SCHEMA_DDL = """
-IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'crm')
-    EXEC (N'CREATE SCHEMA crm');
-IF OBJECT_ID(N'crm.financial_ssot', 'U') IS NULL
-CREATE TABLE crm.financial_ssot (
-    id                  uniqueidentifier NOT NULL CONSTRAINT DF_financial_ssot_id DEFAULT newid() PRIMARY KEY,
-    record_id           nvarchar(200) NOT NULL,
-    record_type         nvarchar(50)  NOT NULL,
-    category            nvarchar(50)  NOT NULL CONSTRAINT DF_financial_ssot_cat DEFAULT 'instrument',
-    name                nvarchar(400),
-    issuer              nvarchar(400),
-    holder              nvarchar(400),
-    currency            char(3)       CONSTRAINT DF_financial_ssot_ccy DEFAULT 'USD',
-    amount              numeric(24, 4),
-    face_value          numeric(24, 4),
-    isin                nvarchar(20),
-    cusip               nvarchar(20),
-    instrument_kore_id  nvarchar(100),
-    uetr                nvarchar(36),
-    status              nvarchar(30)  CONSTRAINT DF_financial_ssot_status DEFAULT 'ACTIVE',
-    issue_date          date,
-    maturity_date       date,
-    sector              nvarchar(100),
-    country             nvarchar(100),
-    source_system       nvarchar(100) NOT NULL,
-    source_path         nvarchar(500),
-    metadata            nvarchar(max) CONSTRAINT DF_financial_ssot_meta DEFAULT '{}'
-                        CHECK (ISJSON(metadata) = 1),
-    ssot_effective_from date NOT NULL CONSTRAINT DF_financial_ssot_eff DEFAULT CAST(getdate() AS date),
-    imported_at         datetimeoffset CONSTRAINT DF_financial_ssot_imp DEFAULT sysdatetimeoffset(),
-    updated_at          datetimeoffset CONSTRAINT DF_financial_ssot_upd DEFAULT sysdatetimeoffset(),
-    CONSTRAINT financial_ssot_uq UNIQUE (record_id, source_system)
-);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_record_type_idx'
-    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
-    CREATE INDEX financial_ssot_record_type_idx ON crm.financial_ssot (record_type);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_isin_idx'
-    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
-    CREATE INDEX financial_ssot_isin_idx ON crm.financial_ssot (isin) WHERE isin IS NOT NULL;
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_category_idx'
-    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
-    CREATE INDEX financial_ssot_category_idx ON crm.financial_ssot (category);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'financial_ssot_source_idx'
-    AND object_id = OBJECT_ID(N'crm.financial_ssot'))
-    CREATE INDEX financial_ssot_source_idx ON crm.financial_ssot (source_system);
-"""
-
-
 def ensure_schema() -> None:
+    sql = SCHEMA_SQL.read_text(encoding="utf-8")
     with connect() as conn:
         with conn.cursor() as cur:
-            cur.execute(_SCHEMA_DDL)
+            cur.execute(sql)
 
 
 def _parse_date(raw: Any) -> Optional[date]:
@@ -214,47 +219,41 @@ def _parse_date(raw: Any) -> Optional[date]:
         return None
 
 
-def _update_params(record: Dict[str, Any]) -> tuple:
-    return (
-        record["record_type"], record["category"], record.get("name"),
-        record.get("issuer"), record.get("holder"), record.get("currency"),
-        record.get("amount"), record.get("face_value"), record.get("isin"),
-        record.get("cusip"), record.get("instrument_kore_id"), record.get("uetr"),
-        record.get("status"), record.get("issue_date"), record.get("maturity_date"),
-        record.get("sector"), record.get("country"), record.get("source_path"),
-        json.dumps(record.get("metadata") or {}),
-        record["record_id"], record["source_system"],
-    )
-
-
-def _insert_params(record: Dict[str, Any]) -> tuple:
-    return (
-        record["record_id"], record["record_type"], record["category"],
-        record.get("name"), record.get("issuer"), record.get("holder"),
-        record.get("currency"), record.get("amount"), record.get("face_value"),
-        record.get("isin"), record.get("cusip"), record.get("instrument_kore_id"),
-        record.get("uetr"), record.get("status"), record.get("issue_date"),
-        record.get("maturity_date"), record.get("sector"), record.get("country"),
-        record["source_system"], record.get("source_path"),
-        json.dumps(record.get("metadata") or {}),
-    )
-
-
-_UPSERT_SQL = f"""
-UPDATE {SSOT_TABLE} SET
-    record_type = ?, category = ?, name = ?, issuer = ?, holder = ?,
-    currency = ?, amount = ?, face_value = ?, isin = ?, cusip = ?,
-    instrument_kore_id = ?, uetr = ?, status = ?, issue_date = ?,
-    maturity_date = ?, sector = ?, country = ?, source_path = ?,
-    metadata = ?, updated_at = sysdatetimeoffset()
-WHERE record_id = ? AND source_system = ?;
-IF @@ROWCOUNT = 0
-INSERT INTO {SSOT_TABLE} (
+_UPSERT_SQL = """
+INSERT INTO financial_ssot (
     record_id, record_type, category, name, issuer, holder,
     currency, amount, face_value, isin, cusip, instrument_kore_id,
     uetr, status, issue_date, maturity_date, sector, country,
-    source_system, source_path, metadata
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    source_system, source_path, metadata, updated_at
+) VALUES (
+    %(record_id)s, %(record_type)s, %(category)s, %(name)s,
+    %(issuer)s, %(holder)s, %(currency)s, %(amount)s,
+    %(face_value)s, %(isin)s, %(cusip)s, %(instrument_kore_id)s,
+    %(uetr)s, %(status)s, %(issue_date)s, %(maturity_date)s,
+    %(sector)s, %(country)s, %(source_system)s, %(source_path)s,
+    %(metadata)s::jsonb, NOW()
+)
+ON CONFLICT (record_id, source_system) DO UPDATE SET
+    record_type = EXCLUDED.record_type,
+    category = EXCLUDED.category,
+    name = EXCLUDED.name,
+    issuer = EXCLUDED.issuer,
+    holder = EXCLUDED.holder,
+    currency = EXCLUDED.currency,
+    amount = EXCLUDED.amount,
+    face_value = EXCLUDED.face_value,
+    isin = EXCLUDED.isin,
+    cusip = EXCLUDED.cusip,
+    instrument_kore_id = EXCLUDED.instrument_kore_id,
+    uetr = EXCLUDED.uetr,
+    status = EXCLUDED.status,
+    issue_date = EXCLUDED.issue_date,
+    maturity_date = EXCLUDED.maturity_date,
+    sector = EXCLUDED.sector,
+    country = EXCLUDED.country,
+    source_path = EXCLUDED.source_path,
+    metadata = EXCLUDED.metadata,
+    updated_at = NOW()
 """
 
 
@@ -264,7 +263,10 @@ def upsert_record(record: Dict[str, Any], *, dry_run: bool = False) -> str:
         return record_id
     with connect() as conn:
         with conn.cursor() as cur:
-            cur.execute(_UPSERT_SQL, _update_params(record) + _insert_params(record))
+            cur.execute(
+                _UPSERT_SQL,
+                {**record, "metadata": json.dumps(record.get("metadata") or {})},
+            )
     return record_id
 
 
@@ -277,7 +279,10 @@ def upsert_many(records: Iterable[Dict[str, Any]], *, dry_run: bool = False) -> 
     with connect() as conn:
         with conn.cursor() as cur:
             for rec in batch:
-                cur.execute(_UPSERT_SQL, _update_params(rec) + _insert_params(rec))
+                cur.execute(
+                    _UPSERT_SQL,
+                    {**rec, "metadata": json.dumps(rec.get("metadata") or {})},
+                )
     return len(batch)
 
 
@@ -286,13 +291,15 @@ def list_records(
     record_types: Optional[List[str]] = None,
     exclude_kore_issuer: bool = False,
 ) -> List[Dict[str, Any]]:
+    import psycopg2.extras
+
     clauses = ["1=1"]
     params: List[Any] = []
     if record_types:
-        clauses.append("record_type IN (SELECT CAST(value AS nvarchar(50)) FROM STRING_SPLIT(?, ','))")
-        params.append(",".join(record_types))
+        clauses.append("record_type = ANY(%s)")
+        params.append(record_types)
     if exclude_kore_issuer:
-        clauses.append("(issuer IS NULL OR issuer NOT LIKE ?)")
+        clauses.append("(issuer IS NULL OR issuer NOT ILIKE %s)")
         params.append("%kore%")
 
     sql = f"""
@@ -300,18 +307,14 @@ def list_records(
                amount, face_value, isin, cusip, instrument_kore_id, uetr,
                status, issue_date, maturity_date, sector, country,
                source_system, source_path, metadata, imported_at, updated_at
-        FROM {SSOT_TABLE}
+        FROM financial_ssot
         WHERE {' AND '.join(clauses)}
-        ORDER BY CASE WHEN face_value IS NULL THEN 1 ELSE 0 END,
-                 face_value DESC, issuer, record_id
+        ORDER BY face_value DESC NULLS LAST, issuer, record_id
     """
     with connect() as conn:
-        cur = conn.dict_cursor()
-        try:
-            cur.execute(sql, tuple(params))
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(sql, params)
             rows = cur.fetchall()
-        finally:
-            cur.close()
 
     out = []
     for row in rows:
@@ -329,7 +332,7 @@ def count_by_type() -> Dict[str, int]:
     with connect() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                f"SELECT record_type, COUNT(*) FROM {SSOT_TABLE} "
+                "SELECT record_type, COUNT(*) FROM financial_ssot "
                 "GROUP BY record_type ORDER BY record_type"
             )
             return {r[0]: r[1] for r in cur.fetchall()}

@@ -39,12 +39,6 @@ serviceAccount:
   name: "korenet-deploy"
 
 env:
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-        optional: true
   - name: KORENET_API_URL
     value: "https://api.korenet.cloud/api/v1"
   - name: BLOCKCHAIN_MODE
@@ -61,7 +55,7 @@ livenessProbe: {}
 
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/ready
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10

@@ -2,7 +2,6 @@ using Fabric.Data.Data;
 using Fabric.Data.Entities.Ops;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
-using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Tests;
 
@@ -21,7 +20,7 @@ public sealed class EventDedupeIdempotencyIndexTests
     {
         // Model building does not open a connection; the string only selects the provider.
         var options = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseKoreDb("Host=localhost;Database=model_only;Username=none;Password=none")
+            .UseSqlServer("Server=localhost;Database=model_only;User Id=none;Password=none;Encrypt=False")
             .Options;
         return new FabricDbContext(options);
     }

@@ -39,9 +39,3 @@ implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_omega_control_plane_image_build_001.py
   workflow: .github/workflows/omega-control-plane-image-build.yml
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

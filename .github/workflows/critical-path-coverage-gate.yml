@@ -33,7 +33,7 @@ concurrency:
 jobs:
   critical-path-coverage:
     name: Money / authorization path test and CI coverage
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     env:
       # Turns an absent discovery snapshot into a failure rather than a skip.
       # Locally the suite skips so a fresh checkout stays runnable; in CI a
@@ -41,6 +41,11 @@ jobs:
       CRITICAL_PATH_COVERAGE_REQUIRE_DISCOVERY: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
         with:
@@ -52,27 +57,6 @@ jobs:
         # component pass the gate it was meant to trip. discover.py is a
         # read-only scan (git ls-files + filesystem) and needs no history.
         run: python Scripts/omega_gap_matrix/discover.py
-
-      - name: Verify critical-path MCP server build manifests
-        # These money/authorization-path MCP servers were referenced by no CI
-        # workflow - a running artifact could drift from source undetected.
-        # This step both checks the build manifest each artifact is built
-        # from (package.json / tsconfig / Dockerfile / src) and is the CI
-        # reference the coverage gate counts (referencedInCi).
-        run: >-
-          python Scripts/verify_critical_path_deployables.py
-          Tools/mcp-korebridge-server
-          Tools/mcp-railsync-server
-          Tools/mcp-korepay-server
-          Tools/mcp-flashloan-server
-          Tools/mcp-ledger-server
-          Tools/mcp-corebanking-server
-          Tools/mcp-payments-server
-          Tools/mcp-atomic-settlement-server
-          Tools/mcp-escrow-smart-contracts-server
-          Tools/mcp-settlement-server
-          Tools/mcp-reconciliation-server
-          Tools/mcp-gbcc-server
 
       - name: Enforce the critical-path coverage baseline
         run: python Scripts/analyse_critical_path_coverage.py

@@ -8,13 +8,7 @@ import re
 import subprocess
 from datetime import date
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 OUT = os.path.join("artifacts", "onboarding")
 LETTERS = os.path.join(OUT, "welcome_letters")
@@ -78,7 +72,7 @@ def main() -> None:
     ).stdout
     pw = re.search(r"Password=([^;]+)", cs).group(1)
 
-    conn = _sql_connect(
+    conn = psycopg2.connect(
         host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
         user="bryanadmin", password=pw, sslmode="require", connect_timeout=30,
     )
@@ -87,10 +81,10 @@ def main() -> None:
         """SELECT e.employee_id, e.full_name, e.position, e.department, e.email,
                   e.username, e.start_date, e.bank_name, e.account_number,
                   e.m365_object_id, e.welcome_sent_at,
-                  (SELECT u.m365_user_id FROM dbo.crm_m365_users u
+                  (SELECT u.m365_user_id FROM public.crm_m365_users u
                     WHERE lower(u.email) = lower(e.email)
                       AND u.m365_user_id NOT LIKE 'local-%' LIMIT 1)
-           FROM dbo.crm_payroll_employees e
+           FROM public.crm_payroll_employees e
            WHERE e.status = 'ACTIVE'
            ORDER BY e.full_name"""
     )

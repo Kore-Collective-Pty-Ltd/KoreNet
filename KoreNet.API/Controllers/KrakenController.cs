@@ -167,7 +167,7 @@ public class KrakenController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "Kraken", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Kraken");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>

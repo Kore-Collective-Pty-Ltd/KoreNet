@@ -1,21 +1,23 @@
 using System.Collections.Concurrent;
+using System.Data.Common;
 using KoreLedger.Core.Models;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
 
 namespace KoreLedger.Core.Services;
 
-/// <summary>Ledger parity, credit line, and exposure management — backed by SqlServer (PostgreSQL arm retained until WO-2026-1005 WS-07; in-memory for tests).</summary>
+/// <summary>Ledger parity, credit line, and exposure management — backed by SQL Server (or in-memory for tests).</summary>
 public sealed class LedgerService : IDisposable
 {
-    private readonly LedgerDb? _dataSource;
+    private readonly DbDataSource? _dataSource;
     private readonly ILogger<LedgerService> _logger;
     private readonly bool _inMemory;
     private readonly ConcurrentBag<LedgerEntry> _entries = new();
     private readonly ConcurrentDictionary<string, decimal> _creditLimits = new();
     private bool _disposed;
 
-    /// <summary>Production constructor — backed by the configured provider.</summary>
-    public LedgerService(LedgerDb dataSource, ILogger<LedgerService> logger)
+    /// <summary>Production constructor — backed by SQL Server.</summary>
+    public LedgerService(DbDataSource dataSource, ILogger<LedgerService> logger)
     {
         _dataSource = dataSource ?? throw new ArgumentNullException(nameof(dataSource));
         _logger = logger;
@@ -29,35 +31,33 @@ public sealed class LedgerService : IDisposable
         _inMemory = true;
     }
 
-    public static async Task EnsureSchemaAsync(LedgerDb dataSource)
+    public static async Task EnsureSchemaAsync(DbDataSource dataSource)
     {
         await using var conn = await dataSource.OpenConnectionAsync();
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            IF OBJECT_ID(N'dbo.ledger_entries', N'U') IS NULL
+            IF OBJECT_ID(N'dbo.ledger_entries', 'U') IS NULL
             CREATE TABLE dbo.ledger_entries (
-                entry_id       NVARCHAR(64)   NOT NULL,
-                account_id     NVARCHAR(256)  NOT NULL,
-                transaction_id NVARCHAR(256)  NOT NULL,
-                entry_type     NVARCHAR(64)   NOT NULL,
-                amount         DECIMAL(28,10) NOT NULL,
-                currency       NVARCHAR(8)    NOT NULL,
-                status         NVARCHAR(32)   NOT NULL DEFAULT 'Posted',
-                posted_at      DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
-                narrative      NVARCHAR(MAX)  NULL,
-                correlation_id NVARCHAR(256)  NULL,
-                CONSTRAINT PK_ledger_entries PRIMARY KEY (entry_id)
+                entry_id       nvarchar(64)   NOT NULL CONSTRAINT PK_ledger_entries PRIMARY KEY,
+                account_id     nvarchar(128)  NOT NULL,
+                transaction_id nvarchar(128)  NOT NULL,
+                entry_type     nvarchar(64)   NOT NULL,
+                amount         decimal(38,10) NOT NULL,
+                currency       nvarchar(8)    NOT NULL,
+                status         nvarchar(32)   NOT NULL CONSTRAINT DF_ledger_entries_status DEFAULT 'Posted',
+                posted_at      datetimeoffset NOT NULL CONSTRAINT DF_ledger_entries_posted_at DEFAULT SYSDATETIMEOFFSET(),
+                narrative      nvarchar(max)  NULL,
+                correlation_id nvarchar(64)   NULL
             );
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_ledger_account' AND object_id = OBJECT_ID(N'dbo.ledger_entries'))
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ledger_account' AND object_id = OBJECT_ID(N'dbo.ledger_entries'))
             CREATE INDEX ix_ledger_account ON dbo.ledger_entries(account_id);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_ledger_transaction' AND object_id = OBJECT_ID(N'dbo.ledger_entries'))
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_ledger_transaction' AND object_id = OBJECT_ID(N'dbo.ledger_entries'))
             CREATE INDEX ix_ledger_transaction ON dbo.ledger_entries(transaction_id);
-            IF OBJECT_ID(N'dbo.credit_limits', N'U') IS NULL
+            IF OBJECT_ID(N'dbo.credit_limits', 'U') IS NULL
             CREATE TABLE dbo.credit_limits (
-                institution_id NVARCHAR(256)  NOT NULL,
-                credit_limit   DECIMAL(28,10) NOT NULL DEFAULT 0,
-                updated_at     DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
-                CONSTRAINT PK_credit_limits PRIMARY KEY (institution_id)
+                institution_id nvarchar(128)  NOT NULL CONSTRAINT PK_credit_limits PRIMARY KEY,
+                credit_limit   decimal(38,10) NOT NULL CONSTRAINT DF_credit_limits_limit DEFAULT 0,
+                updated_at     datetimeoffset NOT NULL CONSTRAINT DF_credit_limits_updated DEFAULT SYSDATETIMEOFFSET()
             );
             """;
         await cmd.ExecuteNonQueryAsync();
@@ -102,7 +102,7 @@ public sealed class LedgerService : IDisposable
         cmd.AddParam("currency",       entry.Currency);
         cmd.AddParam("status",         entry.Status);
         cmd.AddParam("postedAt",       entry.PostedAt);
-        cmd.AddParam("narrative",      (object?)entry.Narrative ?? DBNull.Value);
+        cmd.AddParam("narrative",      entry.Narrative);
         await cmd.ExecuteNonQueryAsync();
 
         _logger.LogInformation("Posted {EntryType} entry {EntryId} for account {AccountId}: {Amount} {Currency}",
@@ -173,10 +173,12 @@ public sealed class LedgerService : IDisposable
         await using var conn = await _dataSource!.OpenConnectionAsync();
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            UPDATE dbo.credit_limits SET credit_limit = @limit, updated_at = SYSUTCDATETIME() WHERE institution_id = @id;
+            UPDATE dbo.credit_limits
+            SET credit_limit = @limit, updated_at = SYSDATETIMEOFFSET()
+            WHERE institution_id = @id;
             IF @@ROWCOUNT = 0
-            INSERT INTO dbo.credit_limits (institution_id, credit_limit, updated_at)
-            VALUES (@id, @limit, SYSUTCDATETIME())
+                INSERT INTO dbo.credit_limits (institution_id, credit_limit, updated_at)
+                VALUES (@id, @limit, SYSDATETIMEOFFSET());
             """;
         cmd.AddParam("id",    institutionId);
         cmd.AddParam("limit", limit);
@@ -242,6 +244,6 @@ public sealed class LedgerService : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        // LedgerDb lifetime is managed by DI container
+        // DbDataSource lifetime is managed by DI container
     }
 }

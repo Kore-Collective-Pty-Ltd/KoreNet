@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 """Reset password and immediately apply migration"""
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
 import subprocess
 import json
 import os

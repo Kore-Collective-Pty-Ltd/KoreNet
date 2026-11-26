@@ -239,7 +239,7 @@ secretProvider:
       - |
         objectName: FabricDb-ConnectionString
         objectType: secret
-        objectAlias: KORENET_SQL_CONNECTION_STRING
+        objectAlias: POSTGRES_CONNECTION_STRING
       - |
         objectName: ServiceBus-ConnectionString
         objectType: secret
@@ -264,12 +264,12 @@ secretProvider:
     - APPROVALS_EVENTHUB_CONNECTION_STRING
 probes:
   readiness:
-    path: /healthz
+    path: /health/ready
     port: 8080
     initialDelaySeconds: 10
     periodSeconds: 15
   liveness:
-    path: /healthz
+    path: /health/live
     port: 8080
     initialDelaySeconds: 15
     periodSeconds: 30

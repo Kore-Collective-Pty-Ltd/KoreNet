@@ -1,6 +1,6 @@
 bankCode: TYME
 bankName: "TymeBank Limited"
-swiftCode: "TYMEZAJJ"
+swiftCode: "CBZAZAJJ"
 baseCurrency: "ZAR"
 ledgerModelType: "DIRECT"
 

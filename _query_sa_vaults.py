@@ -33,10 +33,6 @@ banks we care about; KoreNet-custodied ZAR vaults default to the KORENET
 bucket and anything still unmatched goes to OTHER_SA.
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import json
 import os
 import re

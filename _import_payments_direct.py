@@ -7,10 +7,6 @@ Import global_payments_data.json directly into CRM PostgreSQL tables:
 Run from inside the CRM pod:
   python3 /tmp/import_payments_direct.py
 """
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
 import asyncio
 import json
 import os

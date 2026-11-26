@@ -59,12 +59,12 @@ fi
 
 if [ -n "$FABRIC_POD" ]; then
     echo "Found Fabric.Data pod: $FABRIC_POD"
-
+    
     # Check the pod's environment
     echo ""
     echo "Pod environment variables:"
     kubectl exec -n default "$FABRIC_POD" -- env | grep -E "(API|URL|PORT|HOST)" 2>/dev/null | head -20 || true
-
+    
     # Try to curl the internal endpoint
     echo ""
     echo "Testing internal health endpoint..."
@@ -80,3 +80,4 @@ if [ -n "$FABRIC_SVC" ]; then
     echo "Found service: $FABRIC_SVC"
     kubectl get svc "$FABRIC_SVC" -n default -o yaml | grep -E "(port|targetPort)" || true
 fi
+

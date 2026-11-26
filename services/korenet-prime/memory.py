@@ -22,8 +22,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-import db
 import embeddings
+
+import db
+from runtime import durable_required, report_failure
 
 VALID_SCOPES = ("session", "agent", "org")
 
@@ -38,17 +40,35 @@ def _dt(expires_epoch: Optional[float]):
     return datetime.fromtimestamp(expires_epoch, tz=timezone.utc)
 
 
+class _Unavailable:
+    """Fail-closed backend for required durable scopes lacking SQL authority."""
+
+    def put(self, *args, **kwargs):
+        raise RuntimeError("durable memory backend is unavailable")
+
+    def get(self, *args, **kwargs):
+        raise RuntimeError("Durable memory backend is unavailable")
+
+    def scan(self, *args, **kwargs):
+        raise RuntimeError("Durable memory backend is unavailable")
+
+
 class _InMemoryBackend:
     """Thread-safe in-memory KV with TTL and stored embeddings."""
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
-        self._data: Dict[str, Dict[str, Dict[str, Any]]] = {
-            s: {} for s in VALID_SCOPES
-        }
+        self._data: Dict[str, Dict[str, Dict[str, Any]]] = {s: {} for s in VALID_SCOPES}
 
-    def put(self, scope: str, key: str, value: Any, meta: Dict[str, Any],
-            ttl: Optional[int], embedding: Optional[List[float]]) -> None:
+    def put(
+        self,
+        scope: str,
+        key: str,
+        value: Any,
+        meta: Dict[str, Any],
+        ttl: Optional[int],
+        embedding: Optional[List[float]],
+    ) -> None:
         expires = _now() + ttl if ttl else None
         with self._lock:
             self._data[scope][key] = {
@@ -102,8 +122,15 @@ class _RedisBackend:
     def _k(scope: str, key: str) -> str:
         return f"knp:mem:{scope}:{key}"
 
-    def put(self, scope: str, key: str, value: Any, meta: Dict[str, Any],
-            ttl: Optional[int], embedding: Optional[List[float]]) -> None:
+    def put(
+        self,
+        scope: str,
+        key: str,
+        value: Any,
+        meta: Dict[str, Any],
+        ttl: Optional[int],
+        embedding: Optional[List[float]],
+    ) -> None:
         payload = json.dumps({"value": value, "meta": meta, "embedding": embedding})
         name = self._k(scope, key)
         if ttl:
@@ -127,7 +154,7 @@ class _RedisBackend:
             rec = json.loads(raw)
             out.append(
                 {
-                    "key": name[len(prefix):],
+                    "key": name[len(prefix) :],
                     "value": rec["value"],
                     "meta": rec.get("meta", {}),
                     "embedding": rec.get("embedding"),
@@ -141,8 +168,15 @@ class _RedisBackend:
 class _SqlBackend:
     """SQL Server-backed durable KV for the ``agent``/``org`` scopes."""
 
-    def put(self, scope: str, key: str, value: Any, meta: Dict[str, Any],
-            ttl: Optional[int], embedding: Optional[List[float]]) -> None:
+    def put(
+        self,
+        scope: str,
+        key: str,
+        value: Any,
+        meta: Dict[str, Any],
+        ttl: Optional[int],
+        embedding: Optional[List[float]],
+    ) -> None:
         pool = db.get_pool()
         expires = _dt(_now() + ttl) if ttl else None
         value_json = json.dumps(value)
@@ -231,8 +265,11 @@ class _MemoryMcpBackend:
     """
 
     _REQUIRED_META = ("agentId", "tenantId", "classification", "correlationId")
-    _SCOPE_MEMORY_TYPE = {"session": "episodic", "agent": "semantic",
-                          "org": "collective"}
+    _SCOPE_MEMORY_TYPE = {
+        "session": "episodic",
+        "agent": "semantic",
+        "org": "collective",
+    }
 
     def __init__(self, url: str, timeout: float) -> None:
         self._url = url
@@ -254,15 +291,28 @@ class _MemoryMcpBackend:
         with urllib.request.urlopen(request, timeout=self._timeout) as resp:
             body = json.loads(resp.read().decode("utf-8") or "{}")
         if body.get("error"):
-            raise RuntimeError(f"memory MCP '{tool}' rejected the call: {body['error']}")
+            raise RuntimeError(
+                f"memory MCP '{tool}' rejected the call: {body['error']}"
+            )
         result = body.get("result") or {}
         content = result.get("content") or []
-        if content and isinstance(content[0], dict) and content[0].get("type") == "text":
+        if (
+            content
+            and isinstance(content[0], dict)
+            and content[0].get("type") == "text"
+        ):
             return json.loads(content[0].get("text") or "{}")
         return result
 
-    def put(self, scope: str, key: str, value: Any, meta: Dict[str, Any],
-            ttl: Optional[int], embedding: Optional[List[float]]) -> None:
+    def put(
+        self,
+        scope: str,
+        key: str,
+        value: Any,
+        meta: Dict[str, Any],
+        ttl: Optional[int],
+        embedding: Optional[List[float]],
+    ) -> None:
         missing = [f for f in self._REQUIRED_META if not (meta or {}).get(f)]
         if missing:
             raise ValueError(
@@ -342,15 +392,28 @@ class MemoryFabric:
         self._pg = None
         self._mcp = None
         self._degraded: List[str] = []
+        self._unavailable = _Unavailable()
+        self._require_durable = durable_required()
 
         import logging as _logging
         import os as _os
 
         _log = _logging.getLogger("korenet-prime")
-
-        self._require_durable = _os.getenv(
-            "KORENET_MEMORY_REQUIRE_DURABLE", ""
-        ).strip().lower() in ("1", "true", "yes")
+        self._mode = _os.getenv("KORENET_MEMORY_BACKEND_MODE", "auto").strip()
+        if self._mode not in ("auto", "sqlserver"):
+            raise ValueError("Unsupported configured memory backend mode")
+        if self._mode == "sqlserver":
+            if _os.getenv("REDIS_URL", "").strip():
+                raise ValueError("SQL-only memory mode cannot also configure REDIS_URL")
+            self._require_durable = True
+            if db.is_configured():
+                try:
+                    if db.get_pool() is not None:
+                        self._pg = _SqlBackend()
+                except Exception as error:
+                    self._degraded.append("sqlserver")
+                    report_failure("korenet_prime.memory.sql_unavailable", error)
+            return
         mcp_url = _os.getenv("MEMORY_MCP_URL", "").strip()
         if mcp_url:
             self._mcp = _MemoryMcpBackend(
@@ -368,15 +431,19 @@ class MemoryFabric:
             except Exception as exc:  # unreachable/bad Redis -> degrade
                 self._redis = None
                 self._degraded.append("redis")
-                _log.warning(json.dumps({
-                    "korenet_event": {
-                        "eventType": "korenet_prime.memory.redis_degraded",
-                        "reason": str(exc)[:200],
-                        "topic": "korenet-infrastructure-errors",
-                        "severity": "MEDIUM",
-                    },
-                    "service": "korenet-prime",
-                }))
+                _log.warning(
+                    json.dumps(
+                        {
+                            "korenet_event": {
+                                "eventType": "korenet_prime.memory.redis_degraded",
+                                "reasonType": type(exc).__name__,
+                                "topic": "korenet-infrastructure-errors",
+                                "severity": "MEDIUM",
+                            },
+                            "service": "korenet-prime",
+                        }
+                    )
+                )
         if db.is_configured():
             try:
                 db.get_pool()  # eager schema init
@@ -384,18 +451,26 @@ class MemoryFabric:
             except Exception as exc:  # unreachable/bad SQL Server -> degrade
                 self._pg = None
                 self._degraded.append("sqlserver")
-                _log.warning(json.dumps({
-                    "korenet_event": {
-                        "eventType": "korenet_prime.memory.sqlserver_degraded",
-                        "reason": str(exc)[:200],
-                        "topic": "korenet-infrastructure-errors",
-                        "severity": "MEDIUM",
-                    },
-                    "service": "korenet-prime",
-                }))
+                _log.warning(
+                    json.dumps(
+                        {
+                            "korenet_event": {
+                                "eventType": "korenet_prime.memory.sqlserver_degraded",
+                                "reasonType": type(exc).__name__,
+                                "topic": "korenet-infrastructure-errors",
+                                "severity": "MEDIUM",
+                            },
+                            "service": "korenet-prime",
+                        }
+                    )
+                )
 
     # -- backend selection ---------------------------------------------------
     def _backend(self, scope: str):
+        if self._mode == "sqlserver":
+            if scope == "session":
+                return self._inmem
+            return self._pg if self._pg is not None else self._unavailable
         if scope == "session" and self._redis is not None:
             return self._redis
         # The canonical audited durable path (Knowledge Memory Fabric MCP)
@@ -404,6 +479,8 @@ class MemoryFabric:
             return self._mcp
         if scope in ("agent", "org") and self._pg is not None:
             return self._pg
+        if scope in ("agent", "org") and self._require_durable:
+            return self._unavailable
         return self._inmem
 
     def backends(self) -> Dict[str, str]:
@@ -412,6 +489,22 @@ class MemoryFabric:
             return type(b).__name__.lstrip("_")
 
         return {s: name(s) for s in VALID_SCOPES}
+
+    def restore_required_sql(self) -> bool:
+        """Recover authoritative SQL explicitly, without copying volatile records."""
+        if not self._require_durable or self._pg is not None:
+            return False
+        if not db.is_configured():
+            return False
+        try:
+            if db.get_pool() is None:
+                return False
+        except Exception as error:
+            report_failure("korenet_prime.memory.sql_unavailable", error)
+            return False
+        self._pg = _SqlBackend()
+        self._degraded = [name for name in self._degraded if name != "sqlserver"]
+        return True
 
     def degraded(self) -> List[str]:
         """Backends that were configured but fell back to in-memory (fail-open)."""
@@ -422,14 +515,23 @@ class MemoryFabric:
         return scope in VALID_SCOPES
 
     # -- operations ----------------------------------------------------------
-    def put(self, scope: str, key: str, value: Any, ttl: Optional[int],
-            meta: Optional[Dict[str, Any]]) -> bool:
+    def put(
+        self,
+        scope: str,
+        key: str,
+        value: Any,
+        ttl: Optional[int],
+        meta: Optional[Dict[str, Any]],
+    ) -> bool:
         """Store a record. Returns True if an embedding was computed/stored."""
         if not self.valid_scope(scope):
             raise ValueError(f"unknown memory scope: {scope}")
         backend = self._backend(scope)
-        if (scope in ("agent", "org") and self._require_durable
-                and backend is self._inmem):
+        if (
+            scope in ("agent", "org")
+            and self._require_durable
+            and backend is self._inmem
+        ):
             raise ValueError(
                 "KORENET_MEMORY_REQUIRE_DURABLE is set but no durable backend "
                 "(MEMORY_MCP_URL or SQL Server) is configured"
@@ -446,7 +548,9 @@ class MemoryFabric:
             raise ValueError(f"unknown memory scope: {scope}")
         return self._backend(scope).get(scope, key)
 
-    def search(self, scope: str, query: str, limit: int) -> Tuple[List[Dict[str, Any]], str]:
+    def search(
+        self, scope: str, query: str, limit: int
+    ) -> Tuple[List[Dict[str, Any]], str]:
         """Return (results, mode). ``mode`` is 'semantic' or 'lexical'."""
         if not self.valid_scope(scope):
             raise ValueError(f"unknown memory scope: {scope}")

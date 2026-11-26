@@ -85,29 +85,6 @@ declare -a OPTIONAL_KV_PAIRS=(
     "azure-tenant-id:azure-tenant-id"
     "azure-client-id:azure-client-id"
     "azure-client-secret:azure-client-secret"
-    # SA bank-rail connector credentials. RailDispatcher resolves these
-    # per-BIC envs (SA_BANK_ENV_PREFIX) ahead of the generic KORENET_CLIENT_*
-    # pair, so each rail authenticates with its own bank-issued client creds.
-    "client-id:KORENET_CLIENT_ID"
-    "client-secret:KORENET_CLIENT_SECRET"
-    "ABSA-CLIENT-ID:ABSA_CLIENT_ID"
-    "ABSA-CLIENT-SECRET:ABSA_CLIENT_SECRET"
-    "FNB-CLIENT-ID:FNB_CLIENT_ID"
-    "FNB-CLIENT-SECRET:FNB_CLIENT_SECRET"
-    "CAPITEC-CLIENT-ID:CAPITEC_CLIENT_ID"
-    "CAPITEC-CLIENT-SECRET:CAPITEC_CLIENT_SECRET"
-    "STANDARD-BANK-CLIENT-ID:STANDARD_BANK_CLIENT_ID"
-    "STANDARD-BANK-CLIENT-SECRET:STANDARD_BANK_CLIENT_SECRET"
-    "STANDARD-BANK-API-KEY:STANDARD_BANK_API_KEY"
-    "STANDARD-BANK-API-BASE-URL:STANDARD_BANK_API_BASE_URL"
-    "NEDBANK-CLIENT-ID:NEDBANK_CLIENT_ID"
-    "NEDBANK-CLIENT-SECRET:NEDBANK_CLIENT_SECRET"
-    "investec-client-id:INVESTEC_CLIENT_ID"
-    "investec-client-secret:INVESTEC_CLIENT_SECRET"
-    "TYME-BANK-CLIENT-ID:TYME_BANK_CLIENT_ID"
-    "TYME-BANK-CLIENT-SECRET:TYME_BANK_CLIENT_SECRET"
-    "BANK-ZERO-CLIENT-ID:BANK_ZERO_CLIENT_ID"
-    "BANK-ZERO-CLIENT-SECRET:BANK_ZERO_CLIENT_SECRET"
 )
 
 # Required: refuse to write placeholders into production.

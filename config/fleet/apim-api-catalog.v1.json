@@ -560,6 +560,19 @@
       ]
     },
     {
+      "id": "service-mcp-postgres",
+      "displayName": "KoreNet mcp-postgres API",
+      "path": "ecosystem/mcp-postgres",
+      "backendUrl": "https://mcp-postgres.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "mcp-fleet",
+      "serviceKey": "mcp-postgres",
+      "aliases": [
+        "postgres-mcp"
+      ]
+    },
+    {
       "id": "service-mcp-redis",
       "displayName": "KoreNet mcp-redis API",
       "path": "ecosystem/mcp-redis",
@@ -570,19 +583,6 @@
       "serviceKey": "mcp-redis",
       "aliases": [
         "redis-mcp"
-      ]
-    },
-    {
-      "id": "service-mcp-sql",
-      "displayName": "KoreNet mcp-sql API",
-      "path": "ecosystem/mcp-sql",
-      "backendUrl": "https://mcp-sql.korenet.cloud",
-      "contract": "wildcard",
-      "openapi": null,
-      "domain": "mcp-fleet",
-      "serviceKey": "mcp-sql",
-      "aliases": [
-        "sql-mcp"
       ]
     },
     {
@@ -666,6 +666,33 @@
         "payments-sa",
         "paymentdiagnostics",
         "paymentreconciliation"
+      ]
+    },
+    {
+      "id": "service-quest-dashboard",
+      "displayName": "KoreNet quest-dashboard API",
+      "path": "ecosystem/quest-dashboard",
+      "backendUrl": "https://quest.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "quest-dashboard",
+      "aliases": [
+        "quest-dash"
+      ]
+    },
+    {
+      "id": "service-signing",
+      "displayName": "KoreNet signing API",
+      "path": "ecosystem/signing",
+      "backendUrl": "https://signing.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "signing",
+      "aliases": [
+        "signing-portal",
+        "sovereign-signing-portal"
       ]
     },
     {
@@ -1280,6 +1307,19 @@
       ]
     },
     {
+      "id": "service-mcp-postgres",
+      "displayName": "KoreNet mcp-postgres API",
+      "path": "ecosystem/mcp-postgres",
+      "backendUrl": "https://mcp-postgres.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "mcp-fleet",
+      "serviceKey": "mcp-postgres",
+      "aliases": [
+        "postgres-mcp"
+      ]
+    },
+    {
       "id": "service-mcp-redis",
       "displayName": "KoreNet mcp-redis API",
       "path": "ecosystem/mcp-redis",
@@ -1290,19 +1330,6 @@
       "serviceKey": "mcp-redis",
       "aliases": [
         "redis-mcp"
-      ]
-    },
-    {
-      "id": "service-mcp-sql",
-      "displayName": "KoreNet mcp-sql API",
-      "path": "ecosystem/mcp-sql",
-      "backendUrl": "https://mcp-sql.korenet.cloud",
-      "contract": "wildcard",
-      "openapi": null,
-      "domain": "mcp-fleet",
-      "serviceKey": "mcp-sql",
-      "aliases": [
-        "sql-mcp"
       ]
     },
     {
@@ -1389,6 +1416,33 @@
       ]
     },
     {
+      "id": "service-quest-dashboard",
+      "displayName": "KoreNet quest-dashboard API",
+      "path": "ecosystem/quest-dashboard",
+      "backendUrl": "https://quest.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "quest-dashboard",
+      "aliases": [
+        "quest-dash"
+      ]
+    },
+    {
+      "id": "service-signing",
+      "displayName": "KoreNet signing API",
+      "path": "ecosystem/signing",
+      "backendUrl": "https://signing.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "signing",
+      "aliases": [
+        "signing-portal",
+        "sovereign-signing-portal"
+      ]
+    },
+    {
       "id": "service-smartcontracts",
       "displayName": "KoreNet smartcontracts API",
       "path": "ecosystem/smartcontracts",
@@ -1471,8 +1525,8 @@
   ],
   "coverage": {
     "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-    "publicServiceCount": 51,
-    "apiCount": 57,
+    "publicServiceCount": 53,
+    "apiCount": 59,
     "requiredClasses": [
       "unified",
       "fastapi",

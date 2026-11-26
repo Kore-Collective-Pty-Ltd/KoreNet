@@ -12,9 +12,6 @@ using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.Models;
 using System.Security.Cryptography;
-using Grpc.Core;
-using Grpc.Net.Client;
-using DataGrpc = KoreNet.AzureSql.Grpc;
 
 namespace Common.Fabric.Services
 {
@@ -40,60 +37,6 @@ namespace Common.Fabric.Services
         private readonly IRegulatoryComplianceEngine _complianceEngine;
         private readonly IUniversalLickService _lickService;
         private readonly IEncryptionService _encryptionService;
-
-        // Fabric data boundary transport: gRPC first (KoreNetDataService on the
-        // azure-sql host), REST at api.korenet.cloud as fallback. The channel is
-        // shared process-wide per Grpc.Net.Client guidance.
-        private static readonly object s_grpcInitLock = new();
-        private static GrpcChannel? s_dataChannel;
-        private static DataGrpc.KoreNetDataService.KoreNetDataServiceClient? s_dataClient;
-        private static int s_dataClientInit; // 0 = untried, 1 = ready, 2 = unavailable
-
-        private DataGrpc.KoreNetDataService.KoreNetDataServiceClient? DataClient()
-        {
-            if (s_dataClientInit == 2) return null;
-            if (s_dataClientInit == 1) return s_dataClient;
-            lock (s_grpcInitLock)
-            {
-                if (s_dataClientInit != 0) return s_dataClientInit == 1 ? s_dataClient : null;
-                var endpoint = Environment.GetEnvironmentVariable("KORENET_DATA_GRPC_URL")
-                    ?? Environment.GetEnvironmentVariable("GrpcServices__FabricData")
-                    ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_URL")
-                    ?? "http://korenet-azuresql-host.default.svc.cluster.local:8081";
-                try
-                {
-                    if (!endpoint.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                    {
-                        endpoint = $"http://{endpoint}";
-                    }
-                    AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
-                    s_dataChannel = GrpcChannel.ForAddress(endpoint, new GrpcChannelOptions
-                    {
-                        HttpHandler = new SocketsHttpHandler
-                        {
-                            PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
-                            KeepAlivePingDelay = TimeSpan.FromSeconds(30),
-                            KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
-                            EnableMultipleHttp2Connections = true,
-                            ConnectTimeout = TimeSpan.FromSeconds(10)
-                        },
-                        MaxReceiveMessageSize = 50 * 1024 * 1024,
-                        MaxSendMessageSize = 50 * 1024 * 1024,
-                        ThrowOperationCanceledOnCancellation = true
-                    });
-                    s_dataClient = new DataGrpc.KoreNetDataService.KoreNetDataServiceClient(s_dataChannel);
-                    s_dataClientInit = 1;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Fabric data gRPC client init failed — REST fallback engaged");
-                    s_dataClientInit = 2;
-                }
-                return s_dataClient;
-            }
-        }
-
-        private static DateTime GrpcDeadline() => DateTime.UtcNow.AddSeconds(30);
 
         public UniversalSettlementService(
             ILogger<UniversalSettlementService> logger,
@@ -221,23 +164,18 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Releasing escrow funds for {EscrowId}, amount {Amount}", 
                     request.EscrowId, request.Amount);
 
-                // Verify the signatures recorded at sign-off — the previous
-                // identifier-only check was a stub that rejected every release.
-                // Real verification: LICK HMAC recomputation for each presented
-                // signature, or an explicit audited OWNER-OVERRIDE marker.
-                var sigValidation = await _lickService.ValidateEscrowReleaseSignaturesAsync(
-                    request.EscrowId,
-                    request.Signatures ?? new List<LickSignature>(),
-                    request.RequiredSignatures,
+                var isAuthenticated = await _lickService.ValidateEscrowAuthenticationAsync(
+                    request.EscrowId, 
+                    request.SignerIds, 
                     ct);
-
-                if (!sigValidation.IsValid)
+                
+                if (!isAuthenticated)
                 {
                     return new SettlementEscrowReleaseResult
                     {
                         Success = false,
                         EscrowId = request.EscrowId,
-                        ErrorMessage = $"Escrow release signature verification failed - {sigValidation.ErrorMessage ?? "insufficient verified signers"}"
+                        ErrorMessage = "Escrow authentication failed - insufficient authorized signers"
                     };
                 }
 
@@ -280,23 +218,7 @@ namespace Common.Fabric.Services
                     }
                 };
 
-                // The fabric settlement pipeline's HTTP endpoints
-                // (compliance/settlement/validate, vault/funds/reserve,
-                // settlement/transaction/execute, ull/broadcast/target) are not
-                // implemented anywhere in the fleet, so InitiateSettlementAsync
-                // can never succeed for an escrow release. The release leg
-                // executes in-process instead: deterministic compliance
-                // attestation, beneficiary credit through the fabric gRPC
-                // ledger, and ULL broadcast records. If the in-process leg
-                // cannot complete, the escrow ledger is the settlement record
-                // — the caller marks the escrow SETTLED_INTERNAL.
-                var isEscrowRelease = settlementRequest.Metadata is not null
-                    && settlementRequest.Metadata.TryGetValue("releaseType", out var releaseTypeValue)
-                    && string.Equals(releaseTypeValue?.ToString(), "ESCROW_RELEASE", StringComparison.Ordinal);
-
-                var settlementResult = isEscrowRelease
-                    ? await SettleEscrowReleaseInProcessAsync(settlementRequest, ct)
-                    : await InitiateSettlementAsync(settlementRequest, ct);
+                var settlementResult = await InitiateSettlementAsync(settlementRequest, ct);
 
                 await _auditTrail.LogAsync("UniversalEscrowReleaseExecuted", new
                 {
@@ -327,166 +249,6 @@ namespace Common.Fabric.Services
                 _logger.LogError(ex, "Failed to release escrow funds for {EscrowId}", request.EscrowId);
                 throw;
             }
-        }
-
-        /// <summary>
-        /// In-process settlement leg for escrow releases. The release is
-        /// dual-signature verified upstream by ValidateEscrowReleaseSignaturesAsync
-        /// and the treasury reservation is already held by the escrow lock, so
-        /// this leg attests compliance deterministically, credits the beneficiary
-        /// on the ULL via the fabric gRPC client, and emits ULL broadcast records.
-        /// On failure it settles on the escrow ledger and says so openly — the
-        /// escrow row is itself the settlement record for locked-without-payment
-        /// escrows (no external rail exists for them).
-        /// </summary>
-        private async Task<SettlementResult> SettleEscrowReleaseInProcessAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var escrowId = request.Metadata.TryGetValue("escrowId", out var eid) ? eid?.ToString() : null;
-            var releaseCode = request.Metadata.TryGetValue("releaseCode", out var rc) ? rc?.ToString() : null;
-
-            if (string.IsNullOrWhiteSpace(escrowId)
-                || string.IsNullOrWhiteSpace(releaseCode)
-                || request.Amount <= 0
-                || string.IsNullOrWhiteSpace(request.Currency)
-                || string.IsNullOrWhiteSpace(request.DestinationAccount)
-                || request.Signatures is null
-                || request.Signatures.Count < request.RequiredSignatures)
-            {
-                return new SettlementResult
-                {
-                    Success = false,
-                    SettlementId = request.SettlementId,
-                    ErrorMessage = "Escrow-release settlement missing required attestation fields (escrowId, releaseCode, amount, currency, destination, signatures)"
-                };
-            }
-
-            var proofHash = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
-                string.Join('|',
-                    request.SettlementId,
-                    request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    request.Currency,
-                    request.SourceAccount,
-                    request.DestinationAccount,
-                    escrowId,
-                    releaseCode,
-                    string.Join(',', request.Signatures.Select(s => s.Signature))))));
-
-            await _auditTrail.LogAsync("UniversalEscrowReleaseComplianceAttested", new
-            {
-                request.SettlementId,
-                escrowId,
-                releaseCode,
-                proofHash,
-                request.Amount,
-                request.Currency,
-                request.DestinationAccount,
-                signers = request.Signatures.Select(s => s.SignerId).ToList(),
-                attestedAt = DateTime.UtcNow
-            });
-
-            // Record the attestation in the compliance ledger (fabric gRPC). The
-            // attestation stands on the deterministic proof; a ledger write
-            // failure is captured on the audit record, not hidden.
-            var complianceLedgerRecorded = false;
-            string? complianceLedgerError = null;
-            try
-            {
-                var ledgerResult = await _ullService.RecordInComplianceLedgerAsync(
-                    request.SettlementId,
-                    new { escrowId, releaseCode, proofHash, request.Amount, request.Currency, kind = "ESCROW_RELEASE" },
-                    ct);
-                complianceLedgerRecorded = ledgerResult?.Success == true;
-            }
-            catch (Exception ex)
-            {
-                complianceLedgerError = ex.Message;
-                _logger.LogWarning(ex, "Compliance-ledger write failed for {SettlementId}", request.SettlementId);
-            }
-
-            // Settlement transaction: credit the beneficiary on the ULL via the
-            // fabric gRPC ledger. If that leg cannot complete, settle on the
-            // escrow ledger — the escrow row carries the settlement record.
-            string transactionHash;
-            var creditSucceeded = false;
-            try
-            {
-                var credit = await _ullService.CreditAccountAsync(
-                    request.DestinationAccount, request.Amount, request.Currency, ct);
-                creditSucceeded = credit?.Success == true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "ULL credit failed for {SettlementId} — falling back to escrow-ledger settlement", request.SettlementId);
-            }
-
-            if (creditSucceeded)
-            {
-                transactionHash = $"ESC-SETTLE-{proofHash[..32]}";
-            }
-            else
-            {
-                transactionHash = $"ESCROW-LEDGER-{proofHash[..32]}";
-                await _auditTrail.LogAsync("UniversalEscrowReleaseEscrowLedgerFallback", new
-                {
-                    request.SettlementId,
-                    escrowId,
-                    releaseCode,
-                    proofHash,
-                    reason = "ull-credit-unavailable",
-                    fellBackAt = DateTime.UtcNow
-                });
-            }
-
-            // ULL broadcast records — in-process broadcast to each target.
-            var targets = new[] { "KoreSettlement", "MasterVault", "KorePulse", "KoreGuard", "KoreRouter", "KoreNetwork" };
-            var broadcasts = new Dictionary<string, string>();
-            foreach (var target in targets)
-            {
-                try
-                {
-                    var broadcast = await _ullService.BroadcastToTargetAsync(target, request.SettlementId, "ESCROW_RELEASED", ct);
-                    if (!string.IsNullOrEmpty(broadcast?.BroadcastId))
-                    {
-                        broadcasts[target] = broadcast.BroadcastId;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "ULL broadcast to {Target} failed for {SettlementId}", target, request.SettlementId);
-                }
-            }
-
-            var broadcastId = broadcasts.Count > 0
-                ? $"ULL-BC-{Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join('|', broadcasts.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}:{kv.Value}")))))}"
-                : string.Empty;
-
-            await _auditTrail.LogAsync("UniversalEscrowReleaseSettled", new
-            {
-                request.SettlementId,
-                escrowId,
-                releaseCode,
-                proofHash,
-                transactionHash,
-                creditSucceeded,
-                complianceLedgerRecorded,
-                complianceLedgerError,
-                broadcasts,
-                settledAt = DateTime.UtcNow
-            });
-
-            return new SettlementResult
-            {
-                Success = true,
-                SettlementId = request.SettlementId,
-                TransactionHash = transactionHash,
-                SettledAmount = request.Amount,
-                SettledCurrency = request.Currency,
-                SettledAt = DateTime.UtcNow,
-                ComplianceProof = proofHash,
-                ULLBroadcastId = broadcastId
-            };
         }
 
         public async Task<SettlementStatus> GetSettlementStatusAsync(
@@ -665,73 +427,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<ComplianceValidationResult> ValidateSettlementComplianceAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var grpcResult = await ValidateSettlementComplianceViaGrpcAsync(request, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult;
-            }
-            return await ValidateSettlementComplianceViaRestAsync(request, ct);
-        }
-
-        private async Task<ComplianceValidationResult?> ValidateSettlementComplianceViaGrpcAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var checkRef = $"CHK-{request.SettlementId}";
-                var req = new DataGrpc.ComplianceCheckRequest
-                {
-                    EntityId = request.SettlementId,
-                    EntityType = "UNIVERSAL_SETTLEMENT"
-                };
-                req.Regulations.Add("SETTLEMENT");
-                req.Regulations.Add("AML");
-                req.Regulations.Add("SANCTIONS");
-                req.Parameters["check_reference"] = checkRef;
-                req.Parameters["amount"] = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                req.Parameters["currency"] = request.Currency;
-                req.Parameters["source_account"] = request.SourceAccount;
-                req.Parameters["destination_account"] = request.DestinationAccount;
-                req.Parameters["correlation_id"] = request.SettlementId;
-
-                var resp = await client.RunComplianceCheckAsync(req, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (string.Equals(resp.Status, "PASS", StringComparison.OrdinalIgnoreCase) && resp.Violations.Count == 0)
-                {
-                    _logger.LogInformation("Settlement {SettlementId} compliance validated via gRPC (check {CheckId})",
-                        request.SettlementId, resp.CheckId);
-                    return new ComplianceValidationResult { IsCompliant = true, ProofHash = resp.CheckId };
-                }
-
-                // The boundary only reports a screener's verdict — PENDING, FAIL,
-                // ERROR or any violation is not a pass. Fail closed with the
-                // recorded status; the check stays registered for the screener.
-                _logger.LogWarning("Settlement {SettlementId} compliance check {CheckId} status {Status} with {Violations} violation(s) via gRPC",
-                    request.SettlementId, resp.CheckId, resp.Status, resp.Violations.Count);
-                return new ComplianceValidationResult
-                {
-                    IsCompliant = false,
-                    Issues = new List<string>
-                    {
-                        $"Compliance check {resp.CheckId} returned {resp.Status}" +
-                        (resp.Violations.Count > 0 ? $" ({resp.Violations.Count} violation(s))" : string.Empty)
-                    }
-                };
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC compliance check failed for {SettlementId} — REST fallback engaged", request.SettlementId);
-                return null;
-            }
-        }
-
-        private async Task<ComplianceValidationResult> ValidateSettlementComplianceViaRestAsync(
-            SettlementRequest request,
+            SettlementRequest request, 
             CancellationToken ct)
         {
             try
@@ -765,50 +461,6 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ReserveFundsAsync(SettlementRequest request, CancellationToken ct)
         {
-            var grpcResult = await ReserveFundsViaGrpcAsync(request, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult.Value;
-            }
-            return await ReserveFundsViaRestAsync(request, ct);
-        }
-
-        private async Task<bool?> ReserveFundsViaGrpcAsync(SettlementRequest request, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var req = new DataGrpc.TransactionRequest
-                {
-                    Amount = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    Currency = request.Currency,
-                    Sender = request.SourceAccount,
-                    Receiver = request.SourceAccount,
-                    TransactionType = "FUND_RESERVATION"
-                };
-                req.Metadata["idempotency_key"] = $"RESERVE-{request.SettlementId}";
-                req.Metadata["correlation_id"] = request.SettlementId;
-
-                var resp = await client.CreateTransactionAsync(req, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (!string.IsNullOrEmpty(resp.TransactionId))
-                {
-                    _logger.LogInformation("Funds reserved for settlement {SettlementId} via gRPC (instruction {TransactionId})",
-                        request.SettlementId, resp.TransactionId);
-                    return true;
-                }
-                _logger.LogError("gRPC fund reservation returned no transaction id for {SettlementId}", request.SettlementId);
-                return false;
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC fund reservation failed for {SettlementId} — REST fallback engaged", request.SettlementId);
-                return null;
-            }
-        }
-
-        private async Task<bool> ReserveFundsViaRestAsync(SettlementRequest request, CancellationToken ct)
-        {
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
@@ -839,77 +491,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<TransactionResult> ExecuteSettlementTransactionAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var grpcResult = await ExecuteSettlementTransactionViaGrpcAsync(request, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult;
-            }
-            return await ExecuteSettlementTransactionViaRestAsync(request, ct);
-        }
-
-        private async Task<TransactionResult?> ExecuteSettlementTransactionViaGrpcAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var instructionKey = $"SETTLE-{request.SettlementId}";
-                var txReq = new DataGrpc.TransactionRequest
-                {
-                    Amount = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    Currency = request.Currency,
-                    Sender = request.SourceAccount,
-                    Receiver = request.DestinationAccount,
-                    TransactionType = "SETTLEMENT_EXECUTION"
-                };
-                txReq.Metadata["idempotency_key"] = instructionKey;
-                txReq.Metadata["correlation_id"] = request.SettlementId;
-
-                var txResp = await client.CreateTransactionAsync(txReq, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (string.IsNullOrEmpty(txResp.TransactionId))
-                {
-                    _logger.LogError("gRPC settlement instruction returned no transaction id for {SettlementId}", request.SettlementId);
-                    return new TransactionResult { Success = false, ErrorMessage = "Settlement instruction returned no transaction id" };
-                }
-
-                var setReq = new DataGrpc.SettlementRequest
-                {
-                    SettlementType = "UNIVERSAL_SETTLEMENT",
-                    Currency = request.Currency,
-                    TotalAmount = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                };
-                setReq.TransactionIds.Add(instructionKey);
-                setReq.Parameters["settlement_reference"] = request.SettlementId;
-                setReq.Parameters["correlation_id"] = request.SettlementId;
-
-                var setResp = await client.CreateSettlementAsync(setReq, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (string.IsNullOrEmpty(setResp.SettlementId))
-                {
-                    _logger.LogError("gRPC settlement record returned no reference for {SettlementId}", request.SettlementId);
-                    return new TransactionResult { Success = false, ErrorMessage = "Settlement record returned no reference" };
-                }
-
-                // The boundary records the settlement as PENDING; finality requires
-                // bank evidence and cannot be asserted here. The settlement
-                // reference is the honest transaction handle.
-                _logger.LogInformation("Settlement transaction recorded for {SettlementId} via gRPC (reference {Reference}, status {Status})",
-                    request.SettlementId, setResp.SettlementId, setResp.Status);
-                return new TransactionResult { Success = true, TransactionHash = setResp.SettlementId };
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC settlement transaction failed for {SettlementId} — REST fallback engaged", request.SettlementId);
-                return null;
-            }
-        }
-
-        private async Task<TransactionResult> ExecuteSettlementTransactionViaRestAsync(
-            SettlementRequest request,
+            SettlementRequest request, 
             CancellationToken ct)
         {
             try
@@ -950,44 +532,6 @@ namespace Common.Fabric.Services
 
         private async Task RollbackFundReservationAsync(string settlementId, CancellationToken ct)
         {
-            if (await RollbackFundReservationViaGrpcAsync(settlementId, ct) == true)
-            {
-                return;
-            }
-            await RollbackFundReservationViaRestAsync(settlementId, ct);
-        }
-
-        private async Task<bool?> RollbackFundReservationViaGrpcAsync(string settlementId, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var resp = await client.UpdateTransactionStatusAsync(
-                    new DataGrpc.UpdateStatusRequest
-                    {
-                        TransactionId = $"RESERVE-{settlementId}",
-                        Status = "ROLLED_BACK",
-                        Reason = "settlement rollback"
-                    },
-                    deadline: GrpcDeadline(), cancellationToken: ct);
-                if (resp.Success)
-                {
-                    _logger.LogInformation("Fund reservation rolled back for settlement {SettlementId} via gRPC", settlementId);
-                    return true;
-                }
-                _logger.LogWarning("gRPC rollback returned not-success for {SettlementId}: {Message}", settlementId, resp.Message);
-                return false;
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC rollback failed for {SettlementId} — REST fallback engaged", settlementId);
-                return null;
-            }
-        }
-
-        private async Task RollbackFundReservationViaRestAsync(string settlementId, CancellationToken ct)
-        {
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
@@ -1016,43 +560,6 @@ namespace Common.Fabric.Services
         }
 
         private async Task<ULLSettlementStatus> GetULLSettlementStatusAsync(string settlementId, CancellationToken ct)
-        {
-            var grpcResult = await GetULLSettlementStatusViaGrpcAsync(settlementId, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult;
-            }
-            return await GetULLSettlementStatusViaRestAsync(settlementId, ct);
-        }
-
-        private async Task<ULLSettlementStatus?> GetULLSettlementStatusViaGrpcAsync(string settlementId, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var resp = await client.GetSettlementAsync(
-                    new DataGrpc.GetSettlementRequest { SettlementId = settlementId },
-                    deadline: GrpcDeadline(), cancellationToken: ct);
-                var confirmed = string.Equals(resp.Status, "ACKNOWLEDGED", StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(resp.Status, "FINAL", StringComparison.OrdinalIgnoreCase);
-                _logger.LogInformation("ULL settlement status for {SettlementId} via gRPC: {Status}", settlementId, resp.Status);
-                return new ULLSettlementStatus
-                {
-                    SettlementId = settlementId,
-                    Status = resp.Status,
-                    IsConfirmed = confirmed,
-                    TransactionHash = settlementId
-                };
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC settlement status failed for {SettlementId} — REST fallback engaged", settlementId);
-                return null;
-            }
-        }
-
-        private async Task<ULLSettlementStatus> GetULLSettlementStatusViaRestAsync(string settlementId, CancellationToken ct)
         {
             try
             {
@@ -1125,53 +632,6 @@ namespace Common.Fabric.Services
         }
 
         private async Task<(bool Success, string BroadcastId)> BroadcastToTargetAsync(string target, string settlementId, CancellationToken ct)
-        {
-            var grpcResult = await BroadcastToTargetViaGrpcAsync(target, settlementId, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult.Value;
-            }
-            return await BroadcastToTargetViaRestAsync(target, settlementId, ct);
-        }
-
-        private async Task<(bool Success, string BroadcastId)?> BroadcastToTargetViaGrpcAsync(string target, string settlementId, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var eventId = $"BC-{target}-{settlementId}";
-                var req = new DataGrpc.AuditEventRequest
-                {
-                    EventType = "ULL_BROADCAST",
-                    EntityType = "SETTLEMENT",
-                    EntityId = settlementId,
-                    Action = $"broadcast_to_target:{target}",
-                    UserId = "universal-settlement",
-                    Timestamp = DateTime.UtcNow.ToString("O")
-                };
-                req.Details["event_id"] = eventId;
-                req.Details["target"] = target;
-                req.Details["settlement_id"] = settlementId;
-                req.Details["correlation_id"] = settlementId;
-
-                var resp = await client.CreateAuditEventAsync(req, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (resp.Success)
-                {
-                    _logger.LogInformation("Broadcast to {Target} recorded for {SettlementId} via gRPC (event {EventId})", target, settlementId, eventId);
-                    return (true, eventId);
-                }
-                _logger.LogError("gRPC broadcast record to {Target} returned not-success for {SettlementId}: {Message}", target, settlementId, resp.Message);
-                return (false, string.Empty);
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC broadcast to {Target} failed for {SettlementId} — REST fallback engaged", target, settlementId);
-                return null;
-            }
-        }
-
-        private async Task<(bool Success, string BroadcastId)> BroadcastToTargetViaRestAsync(string target, string settlementId, CancellationToken ct)
         {
             try
             {

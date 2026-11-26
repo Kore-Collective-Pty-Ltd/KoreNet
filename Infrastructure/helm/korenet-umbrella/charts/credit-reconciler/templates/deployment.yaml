@@ -28,6 +28,8 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
@@ -46,11 +48,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: REDIS_CONNECTION_STRING
-            - name: ConnectionStrings__KoreNetDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: ConnectionStrings__PostgresConnection
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -78,28 +80,28 @@ spec:
                   key: KORENET_SIGNING_KEY
           startupProbe:
             httpGet:
-              path: /healthz
+              path: /health/live
               port: 8080
             initialDelaySeconds: 30
-            periodSeconds: 10
-            timeoutSeconds: 10
-            failureThreshold: 60
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 20
           livenessProbe:
             httpGet:
-              path: /healthz
+              path: /health/live
               port: 8080
             initialDelaySeconds: 0
             periodSeconds: 20
-            timeoutSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /health/ready
               port: 8080
             initialDelaySeconds: 0
             periodSeconds: 10
             timeoutSeconds: 10
-            failureThreshold: 3
+            failureThreshold: 6
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

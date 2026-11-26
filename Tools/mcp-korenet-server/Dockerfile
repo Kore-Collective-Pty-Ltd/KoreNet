@@ -13,10 +13,6 @@ RUN npm run build
 FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet MCP KoreNet Observability Server"
-LABEL org.korenet.delivery.profile="omegafinal"
-LABEL org.korenet.branding.profile="omega_full"
-LABEL org.korenet.brand="KoreNet"
-LABEL org.korenet.sovereignty="sovereign"
 
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 

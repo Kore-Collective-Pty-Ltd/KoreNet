@@ -168,17 +168,17 @@ def check_port_availability(port):
 def check_service_health(service_name, service_config):
     """Check health of a specific service"""
 
-
+    
 
     # print(f"\n🔍 Checking {service_name}...")
 
-
+    
 
 #     port = service_config['port']
 
 #     port_open = check_port_availability(port)
 
-
+    
 
 #     status = {
 
@@ -198,7 +198,7 @@ def check_service_health(service_name, service_config):
 
     # }
 
-
+    
 
 #     if not port_open:
 
@@ -210,11 +210,11 @@ def check_service_health(service_name, service_config):
 
 #         return status
 
-
+    
 
 #     print(f"   ✅ Port {port} is open")
 
-
+    
 
 #     if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
 
@@ -223,21 +223,21 @@ def check_service_health(service_name, service_config):
 
 #             start_time = datetime.now()
 
-#
+#             
 
 #             response = requests.get(health_url, timeout=5)
 
-#
+#             
 
 #             end_time = datetime.now()
 
 #             response_time = (end_time - start_time).total_seconds() * 1000
 
-#
+#             
 
 #             status["response_time_ms"] = round(response_time, 2)
 
-#
+#             
 
 #             if response.status_code == 200:
 
@@ -245,7 +245,7 @@ def check_service_health(service_name, service_config):
 
 #                 status["health_status"] = "HEALTHY"
 
-#
+#                 
 
                 # try:
 #                     health_data = response.json()
@@ -256,7 +256,7 @@ def check_service_health(service_name, service_config):
 
 #                     status["health_data"] = response.text
 
-#
+#                     
 
 #             else:
 
@@ -266,7 +266,7 @@ def check_service_health(service_name, service_config):
 
 #                 status["error"] = f"HTTP {response.status_code}"
 
-#
+#                 
 
 #         except Exception as e:
 
@@ -276,7 +276,7 @@ def check_service_health(service_name, service_config):
 
 #             status["error"] = str(e)
 
-
+    
 
 #     elif service_config['url'].startswith('grpc://'):
 
@@ -284,7 +284,7 @@ def check_service_health(service_name, service_config):
 
 #         status["health_status"] = "GRPC_UNKNOWN"
 
-
+    
 
 #     else:
 
@@ -292,7 +292,7 @@ def check_service_health(service_name, service_config):
 
 #         status["health_status"] = "NO_HEALTH_CHECK"
 
-
+    
 
 #     return status
 
@@ -303,23 +303,23 @@ def check_service_health(service_name, service_config):
 
     # """Check production service endpoints"""
 
-
+    
 
     # print(f"\n🌐 CHECKING PRODUCTION SERVICES")
 
 #     print("=" * 60)
 
-
+    
 
 #     production_status = {}
 
-
+    
 
 #     for service_name, url in PRODUCTION_SERVICES.items():
 
 #         print(f"\n🔍 Checking {service_name} ({url})...")
 
-#
+#         
 
         # try:
 #             start_time = datetime.now()
@@ -328,11 +328,11 @@ def check_service_health(service_name, service_config):
 
 #             end_time = datetime.now()
 
-#
+#             
 
 #             response_time = (end_time - start_time).total_seconds() * 1000
 
-#
+#             
 
 #             status = {
 
@@ -346,7 +346,7 @@ def check_service_health(service_name, service_config):
 
             # }
 
-#
+#             
 
 #             if response.status_code < 400:
 
@@ -360,11 +360,11 @@ def check_service_health(service_name, service_config):
 
 #                 print(f"   ❌ Server error ({response.status_code}) - {response_time:.2f}ms")
 
-#
+#                 
 
 #             production_status[service_name] = status
 
-#
+#             
 
 #         except Exception as e:
 
@@ -384,7 +384,7 @@ def check_service_health(service_name, service_config):
 
             # }
 
-
+    
 
 #     return production_status
 
@@ -394,20 +394,20 @@ def check_service_health(service_name, service_config):
 
     # """Check for running .NET processes"""
 
-
+    
 
     # print(f"\n🔧 CHECKING .NET PROCESSES")
 
 #     print("=" * 40)
 
-
+    
 
     # try:
 #         result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
 
 #         processes = result.stdout
 
-#
+#         
 
 #         dotnet_processes = []
 
@@ -417,7 +417,7 @@ def check_service_health(service_name, service_config):
 
 #                 dotnet_processes.append(line.strip())
 
-#
+#         
 
 #         if dotnet_processes:
 
@@ -431,11 +431,11 @@ def check_service_health(service_name, service_config):
 
 #             print("❌ No KoreNet .NET processes found")
 
-#
+#             
 
 #         return dotnet_processes
 
-#
+#         
 
 #     except Exception as e:
 
@@ -450,24 +450,24 @@ def check_service_health(service_name, service_config):
 
     # """Check for running Docker containers"""
 
-
+    
 
     # print(f"\n🐳 CHECKING DOCKER CONTAINERS")
 
 #     print("=" * 40)
 
-
+    
 
     # try:
 #         result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
 
-#
+#         
 
 #         if result.returncode == 0:
 
 #             containers = result.stdout
 
-#
+#             
 
 #             korenet_containers = []
 
@@ -477,7 +477,7 @@ def check_service_health(service_name, service_config):
 
 #                     korenet_containers.append(line.strip())
 
-#
+#             
 
 #             if korenet_containers:
 
@@ -491,7 +491,7 @@ def check_service_health(service_name, service_config):
 
 #                 print("❌ No KoreNet Docker containers found")
 
-#
+#                 
 
 #             return korenet_containers
 
@@ -501,7 +501,7 @@ def check_service_health(service_name, service_config):
 
 #             return []
 
-#
+#             
 
 #     except Exception as e:
 
@@ -516,24 +516,24 @@ def check_service_health(service_name, service_config):
 
     # """Check for Kubernetes pods"""
 
-
+    
 
     # print(f"\n☸️  CHECKING KUBERNETES PODS")
 
 #     print("=" * 40)
 
-
+    
 
     # try:
 #         result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
 
-#
+#         
 
 #         if result.returncode == 0:
 
 #             pods = result.stdout
 
-#
+#             
 
 #             korenet_pods = []
 
@@ -543,7 +543,7 @@ def check_service_health(service_name, service_config):
 
 #                     korenet_pods.append(line.strip())
 
-#
+#             
 
 #             if korenet_pods:
 
@@ -557,7 +557,7 @@ def check_service_health(service_name, service_config):
 
 #                 print("❌ No KoreNet Kubernetes pods found")
 
-#
+#                 
 
 #             return korenet_pods
 
@@ -567,7 +567,7 @@ def check_service_health(service_name, service_config):
 
 #             return []
 
-#
+#             
 
 #     except Exception as e:
 
@@ -581,7 +581,7 @@ def check_service_health(service_name, service_config):
 
     # """Generate comprehensive status report"""
 
-
+    
 
     # report = {
 
@@ -653,7 +653,7 @@ def check_service_health(service_name, service_config):
 
     # }
 
-
+    
 
 #     filename = f"korenet_comprehensive_status_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
@@ -661,7 +661,7 @@ def check_service_health(service_name, service_config):
 
 #         json.dump(report, f, indent=2)
 
-
+    
 
 #     print(f"\n📄 Comprehensive status report saved: {filename}")
 
@@ -677,7 +677,7 @@ def check_service_health(service_name, service_config):
 
 #     print("🔍 Checking all modules, components, and services")
 
-
+    
 
 #     print("\n" + "="*80)
 
@@ -685,7 +685,7 @@ def check_service_health(service_name, service_config):
 
 #     print("="*80)
 
-
+    
 
 #     local_service_status = []
 
@@ -695,11 +695,11 @@ def check_service_health(service_name, service_config):
 
 #         local_service_status.append(status)
 
-
+    
 
 #     production_service_status = check_production_services()
 
-
+    
 
 #     dotnet_processes = check_dotnet_processes()
 
@@ -707,17 +707,17 @@ def check_service_health(service_name, service_config):
 
 #     k8s_pods = check_kubernetes_pods()
 
-
+    
 
 #     report_file, report_data = generate_comprehensive_status_report(
 
-#         local_service_status, production_service_status,
+#         local_service_status, production_service_status, 
 
 #         dotnet_processes, docker_containers, k8s_pods
 
 #     )
 
-
+    
 
 #     print("\n" + "="*80)
 
@@ -725,7 +725,7 @@ def check_service_health(service_name, service_config):
 
 #     print("="*80)
 
-
+    
 
 #     healthy_local = len([s for s in local_service_status if s["health_status"] == "HEALTHY"])
 
@@ -735,7 +735,7 @@ def check_service_health(service_name, service_config):
 
 #     total_prod = len(production_service_status)
 
-
+    
 
 #     print(f"🏠 Local Services: {healthy_local}/{total_local} healthy")
 
@@ -747,11 +747,11 @@ def check_service_health(service_name, service_config):
 
 #     print(f"☸️  Kubernetes Pods: {len(k8s_pods)} running")
 
-
+    
 
 #     overall_status = report_data["korenet_comprehensive_status_report"]["overall_status"]
 
-
+    
 
 #     print(f"\n📊 Overall Status:")
 
@@ -761,11 +761,11 @@ def check_service_health(service_name, service_config):
 
 #     print(f"   Deployment Status: {overall_status['deployment_status']}")
 
-
+    
 
 #     print(f"\n📄 Detailed Report: {report_file}")
 
-
+    
 
 #     if healthy_local == 0 and len(dotnet_processes) == 0:
 
@@ -791,7 +791,7 @@ def check_service_health(service_name, service_config):
 
     # }
 
-
+    
 
 #     if not port_open:
 
@@ -803,11 +803,11 @@ def check_service_health(service_name, service_config):
 
 #         return status
 
-
+    
 
 #     print(f"   ✅ Port {port} is open")
 
-
+    
 
 #     if service_config['health_endpoint'] and not service_config['url'].startswith('grpc://'):
 
@@ -816,21 +816,21 @@ def check_service_health(service_name, service_config):
 
 #             start_time = datetime.now()
 
-#
+#             
 
 #             response = requests.get(health_url, timeout=5)
 
-#
+#             
 
 #             end_time = datetime.now()
 
 #             response_time = (end_time - start_time).total_seconds() * 1000
 
-#
+#             
 
 #             status["response_time_ms"] = round(response_time, 2)
 
-#
+#             
 
 #             if response.status_code == 200:
 
@@ -838,7 +838,7 @@ def check_service_health(service_name, service_config):
 
 #                 status["health_status"] = "HEALTHY"
 
-#
+#                 
 
                 # try:
 #                     health_data = response.json()
@@ -849,7 +849,7 @@ def check_service_health(service_name, service_config):
 
 #                     status["health_data"] = response.text
 
-#
+#                     
 
 #             else:
 
@@ -859,7 +859,7 @@ def check_service_health(service_name, service_config):
 
 #                 status["error"] = f"HTTP {response.status_code}"
 
-#
+#                 
 
 #         except Exception as e:
 
@@ -869,7 +869,7 @@ def check_service_health(service_name, service_config):
 
 #             status["error"] = str(e)
 
-
+    
 
 #     elif service_config['url'].startswith('grpc://'):
 
@@ -877,7 +877,7 @@ def check_service_health(service_name, service_config):
 
 #         status["health_status"] = "GRPC_UNKNOWN"
 
-
+    
 
 #     else:
 
@@ -885,7 +885,7 @@ def check_service_health(service_name, service_config):
 
 #         status["health_status"] = "NO_HEALTH_CHECK"
 
-
+    
 
 #     return status
 
@@ -896,23 +896,23 @@ def check_service_health(service_name, service_config):
 
     # """Check production service endpoints"""
 
-
+    
 
     # print(f"\n🌐 CHECKING PRODUCTION SERVICES")
 
 #     print("=" * 60)
 
-
+    
 
 #     production_status = {}
 
-
+    
 
 #     for service_name, url in PRODUCTION_SERVICES.items():
 
 #         print(f"\n🔍 Checking {service_name} ({url})...")
 
-#
+#         
 
         # try:
 #             start_time = datetime.now()
@@ -921,11 +921,11 @@ def check_service_health(service_name, service_config):
 
 #             end_time = datetime.now()
 
-#
+#             
 
 #             response_time = (end_time - start_time).total_seconds() * 1000
 
-#
+#             
 
 #             status = {
 
@@ -939,7 +939,7 @@ def check_service_health(service_name, service_config):
 
             # }
 
-#
+#             
 
 #             if response.status_code < 400:
 
@@ -953,11 +953,11 @@ def check_service_health(service_name, service_config):
 
 #                 print(f"   ❌ Server error ({response.status_code}) - {response_time:.2f}ms")
 
-#
+#                 
 
 #             production_status[service_name] = status
 
-#
+#             
 
 #         except Exception as e:
 
@@ -977,7 +977,7 @@ def check_service_health(service_name, service_config):
 
             # }
 
-
+    
 
 #     return production_status
 
@@ -987,20 +987,20 @@ def check_service_health(service_name, service_config):
 
     # """Check for running .NET processes"""
 
-
+    
 
     # print(f"\n🔧 CHECKING .NET PROCESSES")
 
 #     print("=" * 40)
 
-
+    
 
     # try:
 #         result = subprocess.run(['ps', 'aux'], capture_output=True, text=True)
 
 #         processes = result.stdout
 
-#
+#         
 
 #         dotnet_processes = []
 
@@ -1010,7 +1010,7 @@ def check_service_health(service_name, service_config):
 
 #                 dotnet_processes.append(line.strip())
 
-#
+#         
 
 #         if dotnet_processes:
 
@@ -1024,11 +1024,11 @@ def check_service_health(service_name, service_config):
 
 #             print("❌ No KoreNet .NET processes found")
 
-#
+#             
 
 #         return dotnet_processes
 
-#
+#         
 
 #     except Exception as e:
 
@@ -1043,24 +1043,24 @@ def check_service_health(service_name, service_config):
 
     # """Check for running Docker containers"""
 
-
+    
 
     # print(f"\n🐳 CHECKING DOCKER CONTAINERS")
 
 #     print("=" * 40)
 
-
+    
 
     # try:
 #         result = subprocess.run(['docker', 'ps'], capture_output=True, text=True)
 
-#
+#         
 
 #         if result.returncode == 0:
 
 #             containers = result.stdout
 
-#
+#             
 
 #             korenet_containers = []
 
@@ -1070,7 +1070,7 @@ def check_service_health(service_name, service_config):
 
 #                     korenet_containers.append(line.strip())
 
-#
+#             
 
 #             if korenet_containers:
 
@@ -1084,7 +1084,7 @@ def check_service_health(service_name, service_config):
 
 #                 print("❌ No KoreNet Docker containers found")
 
-#
+#                 
 
 #             return korenet_containers
 
@@ -1094,7 +1094,7 @@ def check_service_health(service_name, service_config):
 
 #             return []
 
-#
+#             
 
 #     except Exception as e:
 
@@ -1109,24 +1109,24 @@ def check_service_health(service_name, service_config):
 
     # """Check for Kubernetes pods"""
 
-
+    
 
     # print(f"\n☸️  CHECKING KUBERNETES PODS")
 
 #     print("=" * 40)
 
-
+    
 
     # try:
 #         result = subprocess.run(['kubectl', 'get', 'pods', '-A'], capture_output=True, text=True)
 
-#
+#         
 
 #         if result.returncode == 0:
 
 #             pods = result.stdout
 
-#
+#             
 
 #             korenet_pods = []
 
@@ -1136,7 +1136,7 @@ def check_service_health(service_name, service_config):
 
 #                     korenet_pods.append(line.strip())
 
-#
+#             
 
 #             if korenet_pods:
 
@@ -1150,7 +1150,7 @@ def check_service_health(service_name, service_config):
 
 #                 print("❌ No KoreNet Kubernetes pods found")
 
-#
+#                 
 
 #             return korenet_pods
 
@@ -1160,7 +1160,7 @@ def check_service_health(service_name, service_config):
 
 #             return []
 
-#
+#             
 
 #     except Exception as e:
 
@@ -1174,7 +1174,7 @@ def check_service_health(service_name, service_config):
 
     # """Generate comprehensive status report"""
 
-
+    
 
     # report = {
 
@@ -1246,7 +1246,7 @@ def check_service_health(service_name, service_config):
 
     # }
 
-
+    
 
 #     filename = f"korenet_comprehensive_status_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
 
@@ -1254,7 +1254,7 @@ def check_service_health(service_name, service_config):
 
 #         json.dump(report, f, indent=2)
 
-
+    
 
 #     print(f"\n📄 Comprehensive status report saved: {filename}")
 
@@ -1270,7 +1270,7 @@ def check_service_health(service_name, service_config):
 
 #     print("🔍 Checking all modules, components, and services")
 
-
+    
 
 #     print("\n" + "="*80)
 
@@ -1278,7 +1278,7 @@ def check_service_health(service_name, service_config):
 
 #     print("="*80)
 
-
+    
 
 #     local_service_status = []
 
@@ -1288,11 +1288,11 @@ def check_service_health(service_name, service_config):
 
 #         local_service_status.append(status)
 
-
+    
 
 #     production_service_status = check_production_services()
 
-
+    
 
 #     dotnet_processes = check_dotnet_processes()
 
@@ -1300,17 +1300,17 @@ def check_service_health(service_name, service_config):
 
 #     k8s_pods = check_kubernetes_pods()
 
-
+    
 
 #     report_file, report_data = generate_comprehensive_status_report(
 
-#         local_service_status, production_service_status,
+#         local_service_status, production_service_status, 
 
 #         dotnet_processes, docker_containers, k8s_pods
 
 #     )
 
-
+    
 
 #     print("\n" + "="*80)
 
@@ -1318,7 +1318,7 @@ def check_service_health(service_name, service_config):
 
 #     print("="*80)
 
-
+    
 
 #     healthy_local = len([s for s in local_service_status if s["health_status"] == "HEALTHY"])
 
@@ -1328,7 +1328,7 @@ def check_service_health(service_name, service_config):
 
 #     total_prod = len(production_service_status)
 
-
+    
 
 #     print(f"🏠 Local Services: {healthy_local}/{total_local} healthy")
 
@@ -1340,11 +1340,11 @@ def check_service_health(service_name, service_config):
 
 #     print(f"☸️  Kubernetes Pods: {len(k8s_pods)} running")
 
-
+    
 
 #     overall_status = report_data["korenet_comprehensive_status_report"]["overall_status"]
 
-
+    
 
 #     print(f"\n📊 Overall Status:")
 
@@ -1354,11 +1354,11 @@ def check_service_health(service_name, service_config):
 
 #     print(f"   Deployment Status: {overall_status['deployment_status']}")
 
-
+    
 
 #     print(f"\n📄 Detailed Report: {report_file}")
 
-
+    
 
 #     if healthy_local == 0 and len(dotnet_processes) == 0:
 
@@ -1379,3 +1379,4 @@ def check_service_health(service_name, service_config):
 #         print("\n✅ ALL SERVICES OPERATIONAL")
 
 #         sys.exit(0)
+

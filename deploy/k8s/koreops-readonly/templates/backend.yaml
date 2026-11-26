@@ -36,6 +36,11 @@ spec:
           env:
             - {name: ASPNETCORE_ENVIRONMENT, value: Production}
             - {name: ASPNETCORE_URLS, value: 'http://+:8080'}
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "backend.secrets.postgres.name is required" .Values.backend.secrets.postgres.name | quote }}
+                  key: {{ required "backend.secrets.postgres.key is required" .Values.backend.secrets.postgres.key | quote }}
             - name: KORENET_JWT_SECRET
               valueFrom:
                 secretKeyRef:

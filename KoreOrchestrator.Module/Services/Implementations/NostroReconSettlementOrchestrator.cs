@@ -48,7 +48,6 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     private static readonly ConcurrentDictionary<string, HonourAllPaymentsResult> _runHistory = new();
     private const int MaxRunHistorySize = 100;
     private const int DefaultParallelism = 40;
-    private const int DefaultFetchParallelism = 20;
 
     public NostroReconSettlementOrchestrator(
         ILogger<NostroReconSettlementOrchestrator> logger,
@@ -312,20 +311,13 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             DryRun = true
         };
 
-        // Fan out the three upstream fetches concurrently — each is read-only and
-        // independent; sequential awaits multiplied total latency.
-        var paymentsTask = FetchAllPaymentsAsync(honourRequest, ct);
-        var reconStatusTask = FetchNostroReconStatusAsync(honourRequest, ct);
-        var positionsTask = FetchNostroPositionsAsync(honourRequest, ct);
-        await Task.WhenAll(paymentsTask, reconStatusTask, positionsTask);
-
-        var payments = paymentsTask.Result;
+        var payments = await FetchAllPaymentsAsync(honourRequest, ct);
 
         // Fetch last known nostro recon status (read-only — does NOT trigger mutating reconciliation)
-        var nostroReconResults = reconStatusTask.Result;
+        var nostroReconResults = await FetchNostroReconStatusAsync(honourRequest, ct);
 
         // Fetch nostro positions
-        var nostroPositions = positionsTask.Result;
+        var nostroPositions = await FetchNostroPositionsAsync(honourRequest, ct);
         response.NostroPositions = nostroPositions;
 
         // Build unified view for each payment in parallel
@@ -641,54 +633,28 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 _logger.LogInformation("NostroReconSettlement: Found {Count} settlement batches", batches.Count);
 
-                // Fetch entries for each batch — bounded parallel fan-out.
-                // Sequential iteration was ~0.3s per batch and exceeded caller timeouts.
-                var fetchParallelism = _configuration.GetValue(
-                    "NostroRecon:FetchParallelism", DefaultFetchParallelism);
-                using var batchSemaphore = new SemaphoreSlim(fetchParallelism);
-                var entryBags = new ConcurrentBag<List<Dictionary<string, object>>>();
-
-                var batchTasks = batches.Select(async batch =>
+                // Fetch entries for each batch
+                foreach (var batch in batches)
                 {
                     var batchId = batch.GetValueOrDefault("batch_id")?.ToString() ?? "";
-                    if (string.IsNullOrEmpty(batchId)) return;
+                    if (string.IsNullOrEmpty(batchId)) continue;
 
-                    await batchSemaphore.WaitAsync(ct);
-                    try
+                    var entryResponse = await CreateHttpClient().GetAsync(
+                        $"{_fabricApiEndpoint}/entities/settlement_entry?batch_id={Uri.EscapeDataString(batchId)}&limit=1000", ct);
+
+                    if (entryResponse.IsSuccessStatusCode)
                     {
-                        var entryResponse = await CreateHttpClient().GetAsync(
-                            $"{_fabricApiEndpoint}/entities/settlement_entry?batch_id={Uri.EscapeDataString(batchId)}&limit=1000", ct);
-
-                        if (!entryResponse.IsSuccessStatusCode) return;
-
                         var entries = await entryResponse.Content
                             .ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
 
-                        var batchStatus = batch.GetValueOrDefault("status")?.ToString() ?? "Unknown";
-                        var merged = new List<Dictionary<string, object>>(entries.Count);
                         foreach (var entry in entries)
                         {
                             entry["_batch_id"] = batchId;
-                            entry["_batch_status"] = batchStatus;
-                            merged.Add(entry);
+                            entry["_batch_status"] = batch.GetValueOrDefault("status")?.ToString() ?? "Unknown";
+                            allPayments.Add(entry);
                         }
-                        if (merged.Count > 0) entryBags.Add(merged);
                     }
-                    catch (Exception ex) when (!ct.IsCancellationRequested)
-                    {
-                        _logger.LogWarning(ex,
-                            "NostroReconSettlement: settlement entries unavailable for batch {BatchId} — continuing",
-                            batchId);
-                    }
-                    finally
-                    {
-                        batchSemaphore.Release();
-                    }
-                });
-                await Task.WhenAll(batchTasks);
-
-                foreach (var entries in entryBags)
-                    allPayments.AddRange(entries);
+                }
             }
 
             // Also fetch payment entities directly (historical payments)
@@ -784,17 +750,11 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             var accounts = await response.Content
                 .ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
 
-            var fetchParallelism = _configuration.GetValue(
-                "NostroRecon:FetchParallelism", DefaultFetchParallelism);
-            using var positionSemaphore = new SemaphoreSlim(fetchParallelism);
-            var positionBag = new ConcurrentBag<NostroPositionSummary>();
-
-            var positionTasks = accounts.Select(async acct =>
+            foreach (var acct in accounts)
             {
                 var nostroId = acct.GetValueOrDefault("nostro_id")?.ToString() ?? "";
-                if (string.IsNullOrEmpty(nostroId)) return;
+                if (string.IsNullOrEmpty(nostroId)) continue;
 
-                await positionSemaphore.WaitAsync(ct);
                 try
                 {
                     var posResponse = await CreateHttpClient().GetAsync(
@@ -808,7 +768,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     var pendingIn = decimal.TryParse(pos?.GetValueOrDefault("pending_in")?.ToString(), out var pi) ? pi : 0m;
                     var pendingOut = decimal.TryParse(pos?.GetValueOrDefault("pending_out")?.ToString(), out var po) ? po : 0m;
 
-                    positionBag.Add(new NostroPositionSummary
+                    positions.Add(new NostroPositionSummary
                     {
                         NostroId = nostroId,
                         BankId = acct.GetValueOrDefault("bank_id")?.ToString() ?? "",
@@ -837,7 +797,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         (acct.GetValueOrDefault("pending_debit") ?? acct.GetValueOrDefault("pending_out"))?.ToString(),
                         System.Globalization.NumberStyles.Any,
                         System.Globalization.CultureInfo.InvariantCulture, out var fbpo) ? fbpo : 0m;
-                    positionBag.Add(new NostroPositionSummary
+                    positions.Add(new NostroPositionSummary
                     {
                         NostroId = nostroId,
                         BankId = acct.GetValueOrDefault("bank_id")?.ToString() ?? "",
@@ -851,14 +811,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         LastReconciledAt = DateTime.UtcNow
                     });
                 }
-                finally
-                {
-                    positionSemaphore.Release();
-                }
-            });
-            await Task.WhenAll(positionTasks);
-
-            positions.AddRange(positionBag);
+            }
         }
         catch (Exception ex)
         {

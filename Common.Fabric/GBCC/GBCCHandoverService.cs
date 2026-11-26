@@ -10,7 +10,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Persistence;
-using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.GBCC
 {

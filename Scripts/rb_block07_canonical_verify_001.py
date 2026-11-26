@@ -21,7 +21,6 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 RUNBOOK_ID = "RB-BLOCK07-CANONICAL-VERIFY-001"
@@ -167,26 +166,20 @@ def main() -> None:
 
 
 def _write_anchor(parameters, envelope, result, target: Path):
-    import korenet_mssql
+    import psycopg2
+
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("anchorOnCanonical requires KORENET_PG_CONNECTION_STRING")
 
     payload = envelope.get("evidence") or {}
     burn = payload.get("m1_burn") or {}
     fields = {
-        "id": str(uuid.uuid4()),
         "anchor_id": str(uuid.uuid4()),
         "anchor_type": "block07-genesis",
         "anchor_hash": result.commitment,
         "payload_hash": envelope.get("canonical_sha256"),
-        "payload_type": "block07-sovereign-genesis-evidence",
-        "payload_json": json.dumps(envelope, sort_keys=True, default=str),
         "previous_anchor_hash": payload.get("previous_block_hash"),
-        "genesis_block": int(payload.get("anchor_block") or 0),
-        "genesis_timestamp": payload.get("finished_at")
-        or datetime.now(timezone.utc).isoformat(),
-        "signature_algorithm": envelope.get("sovereign_signature_algorithm", "RS256"),
-        "signature": envelope.get("sovereign_signature_base64")
-        or envelope.get("lick_signature_hex"),
-        "signer_identity": envelope.get("signer_key_id"),
         "blockchain_network": "korechain",
         "blockchain_block_number": payload.get("anchor_block"),
         "blockchain_tx_hash": burn.get("tx_hash"),
@@ -202,37 +195,42 @@ def _write_anchor(parameters, envelope, result, target: Path):
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    connection = korenet_mssql.connect()
-    try:
-        cursor = connection.cursor()
-        cursor.execute(
-            "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
-            "WHERE TABLE_SCHEMA = 'ledger' AND TABLE_NAME = 'genesis_anchors'"
+    if raw_connection.startswith(("postgres://", "postgresql://")):
+        connection = psycopg2.connect(raw_connection)
+    else:
+        values = {}
+        for item in raw_connection.split(";"):
+            if "=" in item:
+                key, value = item.split("=", 1)
+                values[key.strip().lower().replace(" ", "")] = value.strip()
+        connection = psycopg2.connect(
+            host=values.get("host") or values.get("server"),
+            port=values.get("port", "5432"),
+            dbname=values.get("database"),
+            user=values.get("username") or values.get("userid") or values.get("user"),
+            password=values.get("password"),
+            sslmode="require",
         )
-        available = {row[0] for row in cursor.fetchall()}
-        if "genesis_sequence" in available:
+    with connection:
+        with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT ISNULL(MAX(genesis_sequence), 0) + 1 "
-                "FROM ledger.genesis_anchors"
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = 'ledger' AND table_name = 'genesis_anchors'"
             )
-            fields["genesis_sequence"] = int(cursor.fetchone()[0])
-        bound = {k: v for k, v in fields.items() if k in available and v is not None}
-        if not bound:
-            fail("ledger.genesis_anchors exposes none of the expected columns")
-        columns = ", ".join(f"[{c}]" for c in bound)
-        placeholders = ", ".join(["?"] * len(bound))
-        cursor.execute(
-            f"INSERT INTO ledger.genesis_anchors ({columns}) VALUES ({placeholders})",
-            list(bound.values()),
-        )
-        connection.commit()
-    finally:
-        connection.close()
+            available = {row[0] for row in cursor.fetchall()}
+            bound = {k: v for k, v in fields.items() if k in available and v is not None}
+            if not bound:
+                fail("ledger.genesis_anchors exposes none of the expected columns")
+            columns = ", ".join(f'"{c}"' for c in bound)
+            placeholders = ", ".join(["%s"] * len(bound))
+            cursor.execute(
+                f'INSERT INTO ledger.genesis_anchors ({columns}) VALUES ({placeholders})',
+                list(bound.values()),
+            )
     return {
         "status": "ANCHORED",
         "anchorId": fields["anchor_id"],
         "table": "ledger.genesis_anchors",
-        "dataAuthority": "mssql-azure-sql",
         "evidencePack": str(target),
     }
 

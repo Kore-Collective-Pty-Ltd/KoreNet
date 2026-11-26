@@ -23,15 +23,16 @@ if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
+from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
-from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 app = Flask(__name__)
 
 # UX enhancement layer (fail-safe; injected by patch_portals_ux)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="Command Dashboard")
 except Exception:
     pass
@@ -42,9 +43,10 @@ CORS(app)
 def _fail_closed_synthetic_ops():
     if request.method == "OPTIONS":
         return None
-    if request.path.startswith("/api/v1/ops/"):
+    if request.path.startswith("/api/v1/ops/") and request.path != "/api/v1/ops/reconcile":
         return reject_synthetic(request.path)
     return None
+
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="KoreOps Dashboard · ops.korenet.cloud")
@@ -73,7 +75,7 @@ BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 OMEGA_ULTRA_MODE = os.getenv("OMEGA_ULTRA_MODE", "enabled")
 OMEGA_ULTRA_VARIANT = os.getenv("OMEGA_ULTRA_VARIANT", "omega_ultra_prime_infinity")
 OMEGA_ULTRA_SOVEREIGN_ENABLED = (
-  os.getenv("OMEGA_ULTRA_SOVEREIGN_ENABLED", "true").lower() == "true"
+    os.getenv("OMEGA_ULTRA_SOVEREIGN_ENABLED", "true").lower() == "true"
 )
 
 SERVICES = [
@@ -557,6 +559,11 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 
 @app.route("/")
 def dashboard():
+    if (
+        request.accept_mimetypes.best_match(["text/html", "application/json"])
+        == "application/json"
+    ):
+        return commandos_landing()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     return render_template_string(
         COMMAND_TEMPLATE,
@@ -569,7 +576,7 @@ def dashboard():
     )
 
 
-def _sidebar(active=""):
+def _nav_sections():
     links = [
         (
             "Command",
@@ -583,6 +590,7 @@ def _sidebar(active=""):
             "Orchestration",
             [
                 ("Pipeline", "/orchestration"),
+                ("Workflow Fabric", "/workflow-fabric"),
                 ("Escrow", "/escrow"),
                 ("Reconciliation", "/reconciliation"),
                 ("Corridors", "/corridors"),
@@ -618,6 +626,65 @@ def _sidebar(active=""):
         ),
         ("System", [("Command Log", "/logs"), ("Configuration", "/config")]),
     ]
+    from consoles import nav_entries
+
+    for section, label, href in nav_entries():
+        group = next((items for name, items in links if name == section), None)
+        if group is None:
+            group = []
+            links.insert(len(links) - 1, (section, group))
+        group.append((label, href))
+    return links
+
+
+# (desk, URL env, LICK key env); only presence is reported, never values.
+COMMANDOS_UPSTREAMS = [
+    ("Workflow Fabric", "WORKFLOW_FABRIC_URL", "WORKFLOW_FABRIC_LICK_KEY"),
+    ("KoreNext", "KORENEXT_URL", "KORENEXT_DESK_LICK_KEY"),
+    ("Genesis Block07", "GENESIS_BLOCK07_URL", "GENESIS_BLOCK07_DESK_LICK_KEY"),
+    ("Omega777", "OMEGA777_URL", "OMEGA777_DESK_LICK_KEY"),
+    ("KoreApprovals", "KOREAPPROVALS_URL", "KOREAPPROVALS_LICK_KEY"),
+    ("OmegaOmega Portal", "OMEGA_PORTAL_URL", "OMEGA_COMMAND_DESK_LICK_KEY"),
+    ("KoreNet.API", "KORENET_API_URL", None),
+]
+
+
+@app.route("/api/commandos")
+def commandos_landing():
+    upstreams = []
+    for name, url_env, key_env in COMMANDOS_UPSTREAMS:
+        missing = [
+            env
+            for env in (url_env, key_env)
+            if env and not os.environ.get(env, "").strip()
+        ]
+        upstreams.append(
+            {
+                "name": name,
+                "status": "activation-required" if missing else "configured",
+                "missing": missing,
+            }
+        )
+    return jsonify(
+        {
+            "portal": "KoreNet Commandos",
+            "service": "command-dashboard",
+            "generatedAt": datetime.now(timezone.utc).isoformat(),
+            "health": {"live": "/health", "ready": "/health/ready"},
+            "sections": [
+                {
+                    "name": section,
+                    "desks": [{"label": label, "path": href} for label, href in items],
+                }
+                for section, items in _nav_sections()
+            ],
+            "upstreams": upstreams,
+        }
+    )
+
+
+def _sidebar(active=""):
+    links = _nav_sections()
     html = ""
     for section, items in links:
         html += f'<div class="section">{section}</div>'
@@ -1025,7 +1092,11 @@ def reconciliation_page():
       fetch('/api/v1/ops/reconcile', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(r=>r.json()).then(d=>{
         const el = document.getElementById('reconResult');
         el.className = 'result-box active';
-        el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Run ID</span><span class="q-val q-cyan">'+d.runId+'</span></div><div class="q-metric"><span class="q-label">Type</span><span class="q-val q-green">'+d.type+'</span></div><div class="q-metric"><span class="q-label">Matched</span><span class="q-val q-green">'+d.matched+'</span></div><div class="q-metric"><span class="q-label">Breaks</span><span class="q-val q-green">'+d.breaks+'</span></div><div class="q-metric"><span class="q-label">Duration</span><span class="q-val q-gold">'+d.duration+'</span></div><div class="q-metric"><span class="q-label">LICK</span><span class="q-val q-purple">'+d.lick_signature+'</span></div>';
+        if (!d.success) {
+          el.innerHTML = '<h3>Reconciliation Failed</h3><div class="q-metric"><span class="q-label">Error</span><span class="q-val q-gold">'+(d.error||'UPSTREAM_ERROR')+'</span></div><div class="q-metric"><span class="q-label">Detail</span><span class="q-val">'+(d.detail||d.errorMessage||'no detail')+'</span></div>';
+          return;
+        }
+        el.innerHTML = '<h3>Reconciliation Complete</h3><div class="q-metric"><span class="q-label">Reconciliation ID</span><span class="q-val q-cyan">'+d.reconciliationId+'</span></div><div class="q-metric"><span class="q-label">Matched</span><span class="q-val q-green">'+d.matchedEntries+'</span></div><div class="q-metric"><span class="q-label">Unmatched</span><span class="q-val q-gold">'+d.unmatchedEntries+'</span></div><div class="q-metric"><span class="q-label">Discrepancies</span><span class="q-val q-gold">'+d.discrepancies+'</span></div><div class="q-metric"><span class="q-label">Reconciled At</span><span class="q-val q-purple">'+d.reconciledAt+'</span></div>';
       });
     }
     </script>"""
@@ -1823,19 +1894,6 @@ def api_escrow():
     return jsonify(payload), status
 
 
-@app.route("/api/v1/ops/reconcile", methods=["POST"])
-def api_reconcile():
-    payload, status = unimplemented_write(
-        "reconciliation.run",
-        "the reconciliation store, the ledger posting engine and the nostro feeds",
-        previously=(
-            "COMPLETE with hardcoded matched counts, breaks 0, a minted RECON- run id "
-            "and a LICK-REC- signature, without reconciling anything"
-        ),
-    )
-    return jsonify(payload), status
-
-
 @app.route("/health")
 def health():
     return jsonify(
@@ -1843,7 +1901,7 @@ def health():
             "status": "healthy",
             "service": "command-dashboard",
             "version": "7.7.9",
-      "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign-omega-ultra",
+            "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign-omega-ultra",
             "lick_variants": [
                 "standard",
                 "uv",
@@ -1851,13 +1909,13 @@ def health():
                 "primeval-grandmaster",
                 "celestial-sovereign-quantum",
                 "genesis",
-        "omega_ultra_prime_infinity",
+                "omega_ultra_prime_infinity",
             ],
-      "omega_ultra": {
-        "mode": OMEGA_ULTRA_MODE,
-        "variant": OMEGA_ULTRA_VARIANT,
-        "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
-      },
+            "omega_ultra": {
+                "mode": OMEGA_ULTRA_MODE,
+                "variant": OMEGA_ULTRA_VARIANT,
+                "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
+            },
             "orchestration": "active",
             "cross_integration": 28,
             "pages": [
@@ -1979,6 +2037,15 @@ def internal_error(e):
         ),
         500,
     )
+
+
+from workflow_fabric import register_workflow_fabric  # noqa: E402
+
+register_workflow_fabric(app, page=_page)
+
+from consoles import register_all as register_consoles  # noqa: E402
+
+register_consoles(app, page=_page)
 
 
 if __name__ == "__main__":

@@ -150,15 +150,10 @@ kn-purge/
 # Local environment and operational state; never commit.
 .env
 .buildctx-executor/
-.build-*/
 run-artifacts/
 
-# Case-collision guard for lowercase scripts/ now lives in
-# tests/test_tracked_path_case_collisions.py — a gitignore pattern case-folds
-# onto Scripts/ on Windows/macOS and silently skipped every new Scripts/ file.
-
-# Live Kubernetes Secret manifests with real values; commit *.example.yaml only.
-user-portal/aks/secret.yaml
+# Case-collision guard: lowercase scripts/ was a duplicate of Scripts/ (removed)
+/scripts/
 
 # Nested scratch clone of this repo (not a real submodule) - untracked
 korenet-fresh/
@@ -184,3 +179,25 @@ _verify_main/
 *.db
 *.sqlite
 *.sqlite3
+infra/agent-registry/provision-results.json
+
+
+# All-payments Omega LICK UV output (generated on demand; archived 2026-10-05)
+all_payments_omega_lick_uv_output/
+
+# Rendered umbrella output (helm template); contains resolved secret values
+Infrastructure/helm/korenet-umbrella/rendered*.yaml
+
+# Generated custody/bank deliverable packs + payment-exec artifacts (2026-11-18 review)
+# Intentionally untracked: PII, bank-confidential outputs, financial-exec scripts.
+/ABN_AMRO_KORENET_BRANDED/
+/pnc_gg_custody_vaults_*/
+/omega-test/
+/FNB_500B_Sovereign_Vault_*
+/generate_fnb_500b_vault_certificate.py
+/execute_10k_zar_*.py
+/bw_maiden_10k_stdbank_intrabank_result_*.json
+/_tier3_extract.py
+/Infrastructure/blockchain/rendered/tiered-fleet/tier3-only/
+/services/treasury-token-control-plane/data/
+/services/treasury-token-control-plane/symbolic/

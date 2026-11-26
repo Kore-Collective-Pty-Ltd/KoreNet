@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Create 10B USD Vault for Equity Bank Uganda with LENS ADVOCATES account pairing and escrow facilities
 Complete workflow: Vault Creation → Bank Pairing → Escrow Setup → 20M USD Deposit → 10M USD T+0 Release

@@ -49,6 +49,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Azure Login
         uses: azure/login@v2
@@ -120,8 +125,8 @@ jobs:
         run: |
           kubectl -n "${NS}" create secret generic korenet-secrets \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
-            --from-literal=sql-connection-string="${{ secrets.KORENET_SQL_CONNECTION_STRING }}" \
-            --from-literal=KORENET_SQL_CONNECTION_STRING="${{ secrets.KORENET_SQL_CONNECTION_STRING }}" \
+            --from-literal=postgres-password="${{ secrets.POSTGRES_PASSWORD }}" \
+            --from-literal=postgres-user-password="${{ secrets.POSTGRES_USER_PASSWORD }}" \
             --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
@@ -156,8 +161,8 @@ jobs:
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
-          kubectl -n "${NS}" create secret generic sql-credentials \
-            --from-literal=connection-string="${{ secrets.KORENET_SQL_CONNECTION_STRING }}" \
+          kubectl -n "${NS}" create secret generic postgresql-credentials \
+            --from-literal=connection-string="postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@postgresql:5432/korenet" \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl -n "${NS}" create secret generic governance-config \
@@ -208,6 +213,7 @@ jobs:
             --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
             --set fabric-data.enabled=true \
             --set controlcenter.enabled=true \
+            --set postgresql.enabled=false \
             --set rabbitmq.enabled=false \
             --set redis.enabled=false \
             --set bitcoin-node.enabled=true \

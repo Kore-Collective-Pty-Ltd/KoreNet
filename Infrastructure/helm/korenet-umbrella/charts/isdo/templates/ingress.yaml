@@ -3,7 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "isdo.fullname" . }}
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ .Values.global.namespace | default "default" }}
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"

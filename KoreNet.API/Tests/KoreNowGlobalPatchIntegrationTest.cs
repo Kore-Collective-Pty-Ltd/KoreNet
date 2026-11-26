@@ -47,7 +47,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -89,7 +89,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -119,7 +119,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -141,7 +141,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             var usdAccount = accounts.FirstOrDefault(a => a.Currency == "USD" && a.Swift == "CHASUS33");
 
@@ -165,7 +165,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -201,7 +201,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -245,7 +245,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -289,7 +289,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -315,7 +315,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -329,7 +329,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             Assert.Contains("KoreSat", systems);
 
@@ -377,7 +377,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -413,7 +413,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -427,7 +427,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             Assert.Contains("SWIFT", paymentSystems);
 
@@ -459,7 +459,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -473,7 +473,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             Assert.Contains("Binance", exchanges);
 
@@ -507,7 +507,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             response.EnsureSuccessStatusCode();
 
@@ -547,7 +547,7 @@ namespace KoreNet.API.Tests
 
 
 
-
+            
 
             Assert.NotNull(service);
 
@@ -558,3 +558,4 @@ namespace KoreNet.API.Tests
     }
 
 }
+

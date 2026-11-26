@@ -1,0 +1,47 @@
+{{- if .Values.bankAgent.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "korenet-edge.fullname" . }}-bank-agent
+  labels:
+    app.kubernetes.io/name: korenet-bank-agent
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    korenet.io/component: bank-agent
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: korenet-bank-agent
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # In-cluster only: ingestor + universal-settlement callbacks. No public
+    # egress — this node never calls the bank; the bank connects when it
+    # grants access.
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Service Bus AMQPS for the optional pull path.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 5671
+{{- end }}

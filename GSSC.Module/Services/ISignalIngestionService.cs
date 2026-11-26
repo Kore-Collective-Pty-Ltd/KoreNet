@@ -1,4 +1,4 @@
-using GSSC.Module.Entities;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 
 namespace GSSC.Module.Services;

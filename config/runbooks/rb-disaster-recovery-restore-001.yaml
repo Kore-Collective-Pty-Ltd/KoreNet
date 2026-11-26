@@ -238,5 +238,3 @@ escalation:
     HALT, keep the stack read-only, publish the failing gate to
     korenet-infrastructure-errors (CRITICAL) and post a Teams alert requesting human
     review. Never re-arm the value plane on a partially-verified recovery.
-
-scriptPath: Scripts/execute_disaster_recovery_restore_001.py

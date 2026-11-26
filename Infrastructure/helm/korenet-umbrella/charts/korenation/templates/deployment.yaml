@@ -42,7 +42,7 @@ spec:
           # so that Kubernetes last-one-wins semantics keep the
           # critical secret-backed env vars below authoritative).
           {{- if and .Values.env (kindIs "slice" .Values.env) }}
-          {{- $reservedEnvNames := list "ConnectionStrings__KoreNetDb" "KORENET_SQL_CONNECTION_STRING" "SERVICEBUS_CONNECTION_STRING" "AZURE_SERVICEBUS_CONNECTION_STRING" "AZURE_TENANT_ID" "AZURE_CLIENT_ID" "AZURE_CLIENT_SECRET" "ConnectionStrings__ServiceBus" "JWT__SecretKey" "DATABASE_CONNECTION_STRING" "ConnectionStrings__FabricDb" "ENCRYPTION_KEY" "HMAC_KEY" "AzureServiceBus__ConnectionString" "MicrosoftGraph__TenantId" "MicrosoftGraph__ClientId" "MicrosoftGraph__ClientSecret" }}
+          {{- $reservedEnvNames := list "ConnectionStrings__PostgresConnection" "POSTGRES_CONNECTION_STRING" "SERVICEBUS_CONNECTION_STRING" "AZURE_SERVICEBUS_CONNECTION_STRING" "AZURE_TENANT_ID" "AZURE_CLIENT_ID" "AZURE_CLIENT_SECRET" "ConnectionStrings__ServiceBus" "JWT__SecretKey" "DATABASE_CONNECTION_STRING" "ConnectionStrings__FabricDb" "ENCRYPTION_KEY" "HMAC_KEY" "AzureServiceBus__ConnectionString" "MicrosoftGraph__TenantId" "MicrosoftGraph__ClientId" "MicrosoftGraph__ClientSecret" }}
           {{- range .Values.env }}
           {{- if not (has .name $reservedEnvNames) }}
           {{- toYaml (list .) | nindent 10 }}
@@ -52,16 +52,16 @@ spec:
           # Critical secret-backed env vars — always injected regardless of
           # whether .Values.env is set by the operator. This keeps the
           # fail-closed C# services from starting with missing credentials.
-          - name: ConnectionStrings__KoreNetDb
+          - name: ConnectionStrings__PostgresConnection
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: sql-connection-string
-          - name: KORENET_SQL_CONNECTION_STRING
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: sql-connection-string
+                key: postgres-connection-string
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:

@@ -1,0 +1,132 @@
+# KoreNet Omega 20/20 certification store CI/CD (OIDC only).
+#
+# Builds and tests the certification machinery — the MSSQL store, the gRPC
+# boundary, the continuous worker, and the OmegaEngine capabilities — on every
+# change to those paths. On main it also builds the korenet-azuresql-host
+# image in ACR; deploying it rides the DEPLOY WAVES 001 runbook and is not
+# done by this workflow.
+#
+# submit-probe-evidence runs only when vars.OMEGA_CERTIFICATION_GRPC_ENDPOINT
+# is set: the probe client submits each capability's self-verification digest
+# to the live registry. Until the endpoint exists, the job skips itself rather
+# than fabricate evidence.
+name: omega-certification-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/KoreNet.AzureSql/**'
+      - 'src/KoreNet.AzureSql.Host/**'
+      - 'src/KoreNet.AzureSql.Tests/**'
+      - 'KoreNet.OmegaEngine/**'
+      - 'KoreNet.OmegaEngine.Tests/**'
+      - 'Tools/OmegaProbeClient/**'
+      - '.github/workflows/omega-certification-cicd.yml'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+  pull_request:
+    paths:
+      - 'src/KoreNet.AzureSql/**'
+      - 'src/KoreNet.AzureSql.Host/**'
+      - 'src/KoreNet.AzureSql.Tests/**'
+      - 'KoreNet.OmegaEngine/**'
+      - 'KoreNet.OmegaEngine.Tests/**'
+      - 'Tools/OmegaProbeClient/**'
+      - '.github/workflows/omega-certification-cicd.yml'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Override image tag (default: 1.0.0-YYYYMMDD-sha)'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  HOST_IMAGE: korenet-azuresql-host
+  # Outside the workspace: build-and-push uploads the repository root to ACR,
+  # so a config dir under it would ship the Azure token cache in the context.
+  AZURE_CONFIG_DIR: /tmp/azcli-omega-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build certification store, host, engine, and probe client
+        run: |
+          dotnet build src/KoreNet.AzureSql/KoreNet.AzureSql.csproj -v q
+          dotnet build src/KoreNet.AzureSql.Host/KoreNet.AzureSql.Host.csproj -v q
+          dotnet build KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj -v q
+          dotnet build Tools/OmegaProbeClient/OmegaProbeClient.csproj -v q
+      - name: Run certification test suites
+        run: |
+          dotnet test src/KoreNet.AzureSql.Tests/KoreNet.AzureSql.Tests.csproj --nologo -v q
+          dotnet test KoreNet.OmegaEngine.Tests/KoreNet.OmegaEngine.Tests.csproj --nologo -v q
+
+  build-and-push:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build host image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$HOST_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file src/KoreNet.AzureSql.Host/Dockerfile \
+            .
+
+  submit-probe-evidence:
+    needs: build-and-push
+    if: vars.OMEGA_CERTIFICATION_GRPC_ENDPOINT != ''
+    runs-on: ubuntu-latest
+    env:
+      OMEGA_CERTIFICATION_GRPC_ENDPOINT: ${{ vars.OMEGA_CERTIFICATION_GRPC_ENDPOINT }}
+      OMEGA_GRPC_TOKEN: ${{ secrets.OMEGA_GRPC_TOKEN }}
+      OMEGA_PROBE_PRODUCER: github-actions:${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Submit capability probes to the certification registry
+        run: dotnet run --project Tools/OmegaProbeClient/OmegaProbeClient.csproj

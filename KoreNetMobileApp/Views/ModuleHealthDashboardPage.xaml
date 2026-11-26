@@ -6,6 +6,10 @@
              Title="Module Health"
              BackgroundColor="{StaticResource PageBackgroundColor}">
 
+    <ContentPage.BindingContext>
+        <viewmodels:ModuleHealthDashboardViewModel />
+    </ContentPage.BindingContext>
+
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="16">
             

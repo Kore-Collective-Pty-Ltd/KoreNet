@@ -114,7 +114,8 @@ def candidate_strings(owner):
             if not names.issubset({"i", "k", "field", "col", "params", "vals"}):
                 continue
             fields = identifiers if names.intersection({"k", "field", "col"}) else {""}
-            for index, field in itertools.product(range(1, 65), fields):
+            # enumerate()-driven f"{k}=${i+1}" SET clauses bind $1 at i=0.
+            for index, field in itertools.product(range(0, 65), fields):
                 scope = {
                     "i": index,
                     "k": field,
@@ -127,7 +128,7 @@ def candidate_strings(owner):
                     value = fragment_value(node, scope)
                 except (KeyError, TypeError, ValueError):
                     continue
-                if len(value) < 600:
+                if len(value) < 600 and not re.search(r"\$0(?!\d)", value):
                     result.add(value)
     return result, identifiers
 

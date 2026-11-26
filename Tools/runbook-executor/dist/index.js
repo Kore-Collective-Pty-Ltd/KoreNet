@@ -107,6 +107,7 @@ const korenetCloudM365Runbook_1 = require("./korenetCloudM365Runbook");
 const korebankSiteRolloutRunbook_1 = require("./korebankSiteRolloutRunbook");
 const paylockxSiteDeployRunbook_1 = require("./paylockxSiteDeployRunbook");
 const scriptRunbookRegistry_1 = require("./scriptRunbookRegistry");
+const chatGadgetRolloutRegistration_1 = require("./chatGadgetRolloutRegistration");
 const apiDeploymentRolloutRunbook_1 = require("./apiDeploymentRolloutRunbook");
 const defaultKoreNetApiRolloutRunbook_1 = require("./defaultKoreNetApiRolloutRunbook");
 const infrastructureFastApiRolloutRunbook_1 = require("./infrastructureFastApiRolloutRunbook");
@@ -122,7 +123,9 @@ const fnbWorkerRolloutRunbook_1 = require("./fnbWorkerRolloutRunbook");
 const apiRedisAliasRunbook_1 = require("./apiRedisAliasRunbook");
 const questKorebridgeRepairRunbook_1 = require("./questKorebridgeRepairRunbook");
 const cardportalOrphanHpaRunbook_1 = require("./cardportalOrphanHpaRunbook");
+const blockscoutDuplicateReleaseRunbook_1 = require("./blockscoutDuplicateReleaseRunbook");
 const evidenceStorageMigrationRunbook_1 = require("./evidenceStorageMigrationRunbook");
+const pcfPreservationStorageRunbook_1 = require("./pcfPreservationStorageRunbook");
 const wildcardTlsRefreshRunbook_1 = require("./wildcardTlsRefreshRunbook");
 const investecPbSecretProvisionRunbook_1 = require("./investecPbSecretProvisionRunbook");
 const managedDbSecretSyncRunbook_1 = require("./managedDbSecretSyncRunbook");
@@ -186,7 +189,6 @@ function assertHandlerPresent(scriptPath, runbookId) {
 const DEFER_PHASE0_ARTIFACTS = process.env['RUNBOOK_EXECUTOR_DEFER_PHASE0'] === 'true';
 let _approvalNonceStore;
 let _approvalReceiptSigner;
-let _trustedAuthorities;
 function getApprovalNonceStore() {
     if (!_approvalNonceStore)
         _approvalNonceStore = (0, approvalNonceStore_1.loadApprovalNonceStoreFromEnv)();
@@ -198,9 +200,7 @@ function getApprovalReceiptSigner() {
     return _approvalReceiptSigner;
 }
 function getTrustedAuthorities() {
-    if (!_trustedAuthorities)
-        _trustedAuthorities = (0, approvalEnvelope_1.loadTrustedAuthoritiesFromEnv)();
-    return _trustedAuthorities;
+    return (0, approvalEnvelope_1.loadTrustedAuthoritiesFromEnv)();
 }
 // Preserve the historical fail-closed-at-startup contract UNLESS the operator has
 // explicitly opted into deferral. In eager mode a missing artifact still crashes
@@ -5812,6 +5812,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'Dry-run by default. Only akskoreneet/korenet/cardportal HPA, only if Argo marks it requiresPruning and its Deployment target is absent. Persists original HPA before UID/resource-version guarded deletion; no workload changes or broad pruning. Shared signed approval, PNR and audit boundary applies.',
     },
     {
+        runbookId: blockscoutDuplicateReleaseRunbook_1.BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID,
+        title: 'Duplicate Blockscout Helm Release Retirement',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BLOCKSCOUT_DUPLICATE_RELEASE', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'in-process-exact-target-cleanup',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['execute'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Dry-run by default. Deletes only the named objects of non-Argo Helm release korenet/korenet-akskoreneet-korechain-blockscout-backend (2 Deployments, 2 Services, SecretProviderClass, 3 Helm release records) after confirming each is owned by that release and not Argo, the live Argo explorer is available, the shared ServiceAccount korechain-blockscout exists, and nothing routes to the duplicate. UID/resource-version guarded; snapshot persisted first; release-record data never persisted. Databases untouched.',
+    },
+    {
         runbookId: evidenceStorageMigrationRunbook_1.EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID,
         title: 'Executor Evidence Persistent Volume Migration',
         registered: true,
@@ -7372,6 +7392,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'Disabled pending reviewed deployment. Plan-only by default; exact-hash chip SQL artifacts, optional read-only PostgreSQL chip_events port, immutable two-service rollout, TLS evidence and independent consumer application receipt verification. No global migration, financial state, RBAC, secrets or bank instructions. Existing executor gates remain unchanged.',
     },
     {
+        ...pcfPreservationStorageRunbook_1.pcfPreservationStorageRegistration,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_PRESERVATION_STORAGE', true),
+    },
+    {
         runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
         title: 'PCF Operational State Schema Preparation',
         registered: true,
@@ -7645,6 +7669,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         implementationStatus: 'READY',
         note: 'Image-only default/inspectorgadget rollout; dry-run by default, exact baseline, immutable digest, canonical OpenAPI route checks, and concurrent-change-safe rollback. Rejects GitOps ownership.',
     },
+    ...(0, chatGadgetRolloutRegistration_1.chatGadgetRolloutRegistrations)(),
     {
         runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
         title: 'Azure DevOps MCP Fleet Pipeline Setup',
@@ -10164,6 +10189,10 @@ function createMcpServer() {
                                     note: 'Scoped chip metadata SQL migration and rollout; PostgreSQL is a read-only optional source. Downstream application receipts are required; broker acceptance is not success.',
                                 },
                                 {
+                                    ...pcfPreservationStorageRunbook_1.pcfPreservationStorageRegistration,
+                                    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_PRESERVATION_STORAGE', true),
+                                },
+                                {
                                     runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
                                     title: 'PCF Operational State Schema Preparation',
                                     executable: true,
@@ -10272,6 +10301,7 @@ function createMcpServer() {
                                     risk: 'HIGH',
                                     note: 'Dry-run by default; immutable Inspector Gadget image, baseline UID/image, replica and canonical route verification, guarded rollback.',
                                 },
+                                ...(0, chatGadgetRolloutRegistration_1.chatGadgetRolloutRegistrations)(),
                                 {
                                     runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
                                     title: 'Azure DevOps MCP Fleet Pipeline Setup — fixed KoreNet project/repository/YAML, idempotent conflict detection',
@@ -12826,6 +12856,59 @@ function createMcpServer() {
                         + 'Review the run/section status and tenant scoping before retrying.');
                 }
             }
+            else if (runbookId === pcfPreservationStorageRunbook_1.PCF_PRESERVATION_STORAGE_ID) {
+                const dispatched = await (0, pcfPreservationStorageRunbook_1.dispatchPcfPreservationStorage)(parameters, corrId, confirmationPhrase, {
+                    env: process.env, kube: pcfPreservationStorageRunbook_1.pcfPreservationKube,
+                    beforeCommit: async () => {
+                        const assertApproved = () => {
+                            if (!executionStore || !executionClaimed || executionRecorded)
+                                throw new Error('PCF storage durable execution tracking unavailable');
+                            if (parseBooleanEnv('RUNBOOK_DISABLE_PCF_PRESERVATION_STORAGE', true)
+                                || !(0, changeFreeze_1.evaluateChangeFreeze)(runbookId).allowed)
+                                throw new Error('PCF storage disabled or frozen');
+                            const authorities = (0, approvalEnvelope_1.loadTrustedAuthoritiesFromEnv)();
+                            for (const envelope of checkerApprovalEnvelope ? [approvalEnvelope, checkerApprovalEnvelope] : [approvalEnvelope]) {
+                                const authority = authorities.find(entry => entry.authorityId === envelope.authorityId);
+                                if (!(Date.parse(envelope.expiresAt) > Date.now()) || !authority?.enabled
+                                    || !authority.roles.includes(envelope.authorityRole)
+                                    || !authority.sourceChannels.includes(envelope.sourceChannel)
+                                    || !authority.algorithms.includes(envelope.algorithm))
+                                    throw new Error('PCF storage approval no longer valid');
+                            }
+                        };
+                        assertApproved();
+                        const decision = await (0, pnrPreflight_1.checkPnrPreflight)({ ...(0, pnrPreflight_1.loadPreflightConfigFromEnv)(), pnrPreflightDisabled: false });
+                        if (!decision.allowed)
+                            throw new Error('PCF storage PNR preflight refused');
+                        assertApproved();
+                    },
+                    report: async (event) => {
+                        log(corrId, 'HIGH', 'PCF storage provisioning', event);
+                        await Promise.all([
+                            publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event),
+                            (0, teamsAlert_1.postTeamsAlert)(TEAMS_WEBHOOK_URL, { correlationId: corrId, severity: 'HIGH',
+                                topic: 'korenet-infrastructure-errors', event: zod_1.z.string().parse(event.eventType),
+                                runbookId, status: zod_1.z.string().parse(event.outcome) }),
+                        ]);
+                    },
+                });
+                const outcome = JSON.parse(dispatched.stdoutTail);
+                if (dispatched.status !== 'COMPLETED') {
+                    const unknown = outcome.outcome === 'UNKNOWN_RECONCILIATION_REQUIRED';
+                    if (!executionStore || !executionClaimed)
+                        throw new Error('PCF storage execution persistence unavailable');
+                    await executionStore.finish(executionTenant, corrId, unknown ? 'UNKNOWN' : 'FAILED', {
+                        runbookId, correlationId: corrId, reconciliation: dispatched, retryAllowed: false,
+                    });
+                    executionRecorded = true;
+                    return { isError: true, content: [{ type: 'text', text: JSON.stringify({
+                                    status: unknown ? 'UNKNOWN' : 'FAILED', runbookId, correlationId: corrId,
+                                    reconciliation: dispatched, retryAllowed: false,
+                                }) }] };
+                }
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+                    runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+            }
             else if (runbookId === evidenceStorageMigrationRunbook_1.EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID) {
                 const dispatched = (0, evidenceStorageMigrationRunbook_1.dispatchEvidenceStorageMigrationRunbook)(corrId, confirmationPhrase, runbookId, parameters);
                 result = {
@@ -12845,6 +12928,23 @@ function createMcpServer() {
             }
             else if (runbookId === cardportalOrphanHpaRunbook_1.CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID) {
                 const dispatched = (0, cardportalOrphanHpaRunbook_1.dispatchCardportalOrphanHpaRunbook)(corrId, confirmationPhrase, runbookId, parameters);
+                result = {
+                    status: dispatched.status,
+                    message: buildRunbookExecutionMessage(runbookId, dispatched),
+                    runbookId,
+                    correlationId: corrId,
+                    executedAt: new Date().toISOString(),
+                    script: dispatched,
+                };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+                        event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+                    });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+                }
+            }
+            else if (runbookId === blockscoutDuplicateReleaseRunbook_1.BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID) {
+                const dispatched = (0, blockscoutDuplicateReleaseRunbook_1.dispatchBlockscoutDuplicateReleaseRunbook)(corrId, confirmationPhrase, runbookId, parameters);
                 result = {
                     status: dispatched.status,
                     message: buildRunbookExecutionMessage(runbookId, dispatched),
@@ -14722,8 +14822,10 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated Redis rollout diagnostics`);
                 }
             }
-            else if (scriptRunbookRegistry_1.SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
-                const dispatched = dispatchSimplePythonRunbook(scriptRunbookRegistry_1.SCRIPT_RUNBOOK_SCRIPTS[runbookId], corrId, confirmationPhrase, runbookId, parameters);
+            else if (chatGadgetRolloutRegistration_1.CHAT_GADGET_SCRIPT_HANDLERS[runbookId] || scriptRunbookRegistry_1.SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
+                const dispatched = chatGadgetRolloutRegistration_1.CHAT_GADGET_SCRIPT_HANDLERS[runbookId]
+                    ? await dispatchSimplePythonRunbookAsync(chatGadgetRolloutRegistration_1.CHAT_GADGET_SCRIPT_HANDLERS[runbookId], corrId, confirmationPhrase, runbookId, parameters)
+                    : dispatchSimplePythonRunbook(scriptRunbookRegistry_1.SCRIPT_RUNBOOK_SCRIPTS[runbookId], corrId, confirmationPhrase, runbookId, parameters);
                 result = {
                     status: dispatched.status,
                     message: buildRunbookExecutionMessage(runbookId, dispatched),
@@ -14990,6 +15092,7 @@ const checkExecutorReadiness = (0, executorReadiness_1.createExecutorReadiness)(
         if (!SB_NAMESPACE_FQDN)
             throw new Error('SERVICE_BUS_NAMESPACE_FQDN not set');
         zod_1.z.string().uuid().parse(process.env['EXECUTOR_TENANT_ID']);
+        getTrustedAuthorities();
     },
     approvalReplay: async () => { await getApprovalNonceStore().assertReady(); },
     persistence: async () => {

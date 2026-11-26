@@ -1,6 +1,5 @@
 const DNS_LABEL = /^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?$/;
 const EXECUTOR_IMAGE = /^korenetsacr\.azurecr\.io\/mcp\/runbook-executor@sha256:[a-f0-9]{64}$/;
-const PREVIOUS_EXECUTOR_IMAGE = /^korenetsacr\.azurecr\.io\/(?:mcp\/runbook-executor|mcp-runbook-executor)@sha256:[a-f0-9]{64}$/;
 
 export type SelfRolloutJobInput = {
   correlationId: string;
@@ -15,114 +14,76 @@ export type SelfRolloutJobInput = {
 const ROLLOUT_SCRIPT = `
 set -eu
 sleep "$HANDOFF_DELAY_SECONDS"
-LOCK_HOLDER="self-rollout:$CORRELATION_ID"
-LEASE_ACQUIRED=""
+LEASE_NAME="runbook-executor-deploy-lock"
 
-rfc3339_now() { date -u +%Y-%m-%dT%H:%M:%S.000000Z; }
-
-rt_epoch() {
-  t="$(printf '%s' "$1" | sed 's/T/ /; s/\\.[0-9]*//; s/Z$//; s/+00:00$//')"
-  date -u -d "$t" +%s 2>/dev/null || printf '0'
-}
-
-create_lease() {
-  now="$(rfc3339_now)"
-  kubectl -n "$TARGET_NAMESPACE" create -f - >/dev/null <<EOF || return 1
-apiVersion: coordination.k8s.io/v1
-kind: Lease
-metadata:
-  name: $DEPLOY_LOCK
-  namespace: $TARGET_NAMESPACE
-spec:
-  holderIdentity: "$LOCK_HOLDER"
-  acquireTime: "$now"
-  renewTime: "$now"
-  leaseDurationSeconds: $LOCK_DURATION_SECONDS
-EOF
-  return 0
-}
-
-claim_lease() {
-  kubectl -n "$TARGET_NAMESPACE" patch lease "$DEPLOY_LOCK" --type=merge \
-    -p "$(printf '{"spec":{"holderIdentity":"%s","renewTime":"%s","leaseDurationSeconds":%s}}' "$LOCK_HOLDER" "$(rfc3339_now)" "$LOCK_DURATION_SECONDS")" >/dev/null 2>&1 || return 1
-  live="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.holderIdentity}' 2>/dev/null || true)"
-  [ "$live" = "$LOCK_HOLDER" ]
-}
-
-wait_for_lease_visibility() {
-  j=0
-  while [ "$j" -lt 40 ]; do
-    j=$((j + 1))
-    live="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.holderIdentity}' 2>/dev/null || true)"
-    if [ "$live" = "$LOCK_HOLDER" ]; then return 0; fi
-    sleep 0.25
-  done
-  return 1
-}
-
+# executor-deploy-guard admits writes to the executor Deployment only while
+# the coordination.k8s.io Lease is held and the deployment carries
+# deploy.korenet/lock-holder equal to the live holderIdentity. Acquire the
+# lease first, stamp every write with the holder annotation, release on exit.
 acquire_lease() {
-  i=0
-  while [ "$i" -lt 12 ]; do
-    i=$((i + 1))
-    if ! kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o name >/dev/null 2>&1; then
-      if create_lease && wait_for_lease_visibility; then return 0; fi
+  deadline=$(( $(date +%s) + 240 ))
+  while [ "$(date +%s)" -lt "$deadline" ]; do
+    current="$(kubectl -n "$TARGET_NAMESPACE" get lease "$LEASE_NAME" -o jsonpath='{.spec.holderIdentity}' 2>/dev/null || true)"
+    if [ -z "$current" ]; then
+      now="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
+      if printf '{"apiVersion":"coordination.k8s.io/v1","kind":"Lease","metadata":{"name":"%s","namespace":"%s"},"spec":{"holderIdentity":"%s","leaseDurationSeconds":600,"renewTime":"%s"}}' "$LEASE_NAME" "$TARGET_NAMESPACE" "$DEPLOY_LOCK_HOLDER" "$now" | kubectl create -f - >/dev/null 2>&1; then
+        return 0
+      fi
+      sleep 5
       continue
     fi
-    holder="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.holderIdentity}' 2>/dev/null || true)"
-    if [ "$holder" = "$LOCK_HOLDER" ] && wait_for_lease_visibility; then return 0; fi
-    if [ -z "$holder" ]; then
-      if claim_lease && wait_for_lease_visibility; then return 0; fi
-      continue
+    if [ "$current" = "$DEPLOY_LOCK_HOLDER" ]; then
+      return 0
     fi
-    renew="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.renewTime}' 2>/dev/null || true)"
-    if [ -z "$renew" ]; then renew="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.acquireTime}' 2>/dev/null || true)"; fi
-    dur="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.leaseDurationSeconds}' 2>/dev/null || true)"
-    if [ -z "$dur" ]; then dur=15; fi
-    exp="$(rt_epoch "$renew")"
-    if [ "$exp" -gt 0 ] && [ $((exp + dur)) -lt "$(date -u +%s)" ]; then
-      printf 'deploy lock held by %s but expired; claiming\n' "$holder"
-      if claim_lease && wait_for_lease_visibility; then return 0; fi
-      continue
+    renew="$(kubectl -n "$TARGET_NAMESPACE" get lease "$LEASE_NAME" -o jsonpath='{.spec.renewTime}' 2>/dev/null || true)"
+    duration="$(kubectl -n "$TARGET_NAMESPACE" get lease "$LEASE_NAME" -o jsonpath='{.spec.leaseDurationSeconds}' 2>/dev/null || true)"
+    [ -n "$duration" ] || duration=600
+    renew_epoch=0
+    if [ -n "$renew" ]; then
+      renew_epoch="$(date -u -d "$renew" +%s 2>/dev/null || echo 0)"
     fi
-    printf 'deploy lock held by %s; waiting\n' "$holder"
-    sleep 5
+    if [ $(( $(date -u +%s) - renew_epoch )) -ge "$duration" ]; then
+      now="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
+      if kubectl -n "$TARGET_NAMESPACE" patch lease "$LEASE_NAME" --type=merge -p "$(printf '{"spec":{"holderIdentity":"%s","leaseDurationSeconds":600,"renewTime":"%s"}}' "$DEPLOY_LOCK_HOLDER" "$now")" >/dev/null 2>&1; then
+        return 0
+      fi
+    fi
+    sleep 10
   done
+  echo "deploy lock lease not acquired within budget" >&2
   return 1
 }
 
 release_lease() {
-  [ -n "$LEASE_ACQUIRED" ] || return 0
-  holder="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.holderIdentity}' 2>/dev/null || true)"
-  if [ "$holder" = "$LOCK_HOLDER" ]; then
-    kubectl -n "$TARGET_NAMESPACE" delete lease "$DEPLOY_LOCK" >/dev/null 2>&1 || true
+  current="$(kubectl -n "$TARGET_NAMESPACE" get lease "$LEASE_NAME" -o jsonpath='{.spec.holderIdentity}' 2>/dev/null || true)"
+  if [ "$current" = "$DEPLOY_LOCK_HOLDER" ]; then
+    kubectl -n "$TARGET_NAMESPACE" delete lease "$LEASE_NAME" >/dev/null 2>&1 || true
   fi
 }
 trap release_lease EXIT
 
-restore_restart_marker() {
-  if [ -n "$PREVIOUS_RESTART_MARKER" ]; then
-    kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=merge -p "$(printf '{"spec":{"template":{"metadata":{"annotations":{"korenet.cloud/self-rollout-id":"%s"}}}}}' "$PREVIOUS_RESTART_MARKER")"
-  else
-    kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=json -p='[{"op":"remove","path":"/spec/template/metadata/annotations/korenet.cloud~1self-rollout-id"}]' || true
+# Single atomic strategic patch: lock-holder annotation + pod image +
+# restart marker (null removes the annotation, matching prior behavior).
+write_deployment() {
+  marker_json='null'
+  if [ -n "$2" ]; then
+    marker_json="\\"$2\\""
   fi
+  kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=strategic -p "$(printf '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"%s"}},"spec":{"template":{"metadata":{"annotations":{"korenet.cloud/self-rollout-id":%s}},"spec":{"containers":[{"name":"%s","image":"%s"}]}}}}' "$DEPLOY_LOCK_HOLDER" "$marker_json" "$TARGET_CONTAINER" "$1")" >/dev/null
 }
-apply_image() {
-  kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=strategic -p "$(printf '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"%s"}},"spec":{"template":{"spec":{"containers":[{"name":"%s","image":"%s"}]}}}}' "$LOCK_HOLDER" "$TARGET_CONTAINER" "$1")"
-}
+
 rollback() {
-  apply_image "$PREVIOUS_IMAGE"
-  restore_restart_marker
-  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s
+  write_deployment "$PREVIOUS_IMAGE" "$PREVIOUS_RESTART_MARKER" || true
+  kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || true
 }
 rollout_failed() {
   rollback
   exit 1
 }
-acquire_lease || { echo "deploy lock not acquired: $DEPLOY_LOCK held by another writer or create/claim failed"; exit 1; }
-LEASE_ACQUIRED=1
-apply_image "$TARGET_IMAGE" || rollout_failed
-kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=merge -p "$(printf '{"spec":{"template":{"metadata":{"annotations":{"korenet.cloud/self-rollout-id":"%s"}}}}}' "$CORRELATION_ID")" || rollout_failed
-kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=900s || rollout_failed
+
+acquire_lease || exit 1
+write_deployment "$TARGET_IMAGE" "$CORRELATION_ID" || rollout_failed
+kubectl -n "$TARGET_NAMESPACE" rollout status "deployment/$TARGET_DEPLOYMENT" --timeout=300s || rollout_failed
 ACTUAL_IMAGE="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.spec.containers[?(@.name=='$TARGET_CONTAINER')].image}")"
 test "$ACTUAL_IMAGE" = "$TARGET_IMAGE" || rollout_failed
 ACTUAL_RESTART_MARKER="$(kubectl -n "$TARGET_NAMESPACE" get deployment "$TARGET_DEPLOYMENT" -o "jsonpath={.spec.template.metadata.annotations.korenet\\.cloud/self-rollout-id}")"
@@ -138,7 +99,7 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
   assertDnsLabel(input.namespace, 'namespace');
   assertDnsLabel(input.deployment, 'deployment');
   assertDnsLabel(input.container, 'container');
-  if (!PREVIOUS_EXECUTOR_IMAGE.test(input.previousImage)) {
+  if (!EXECUTOR_IMAGE.test(input.previousImage)) {
     throw new Error('previousImage must be an immutable runbook-executor digest');
   }
   if (!EXECUTOR_IMAGE.test(input.targetImage)) {
@@ -168,8 +129,8 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
     },
     spec: {
       backoffLimit: 0,
-      activeDeadlineSeconds: 2000,
-      ttlSecondsAfterFinished: 86400,
+      activeDeadlineSeconds: 600,
+      ttlSecondsAfterFinished: 600,
       template: {
         metadata: {
           labels: {
@@ -181,20 +142,6 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
           restartPolicy: 'Never',
           serviceAccountName: 'mcp-runbook-executor-sa',
           automountServiceAccountToken: true,
-          affinity: {
-            podAffinity: {
-              requiredDuringSchedulingIgnoredDuringExecution: [{
-                labelSelector: {
-                  matchExpressions: [{
-                    key: 'app',
-                    operator: 'In',
-                    values: [input.deployment],
-                  }],
-                },
-                topologyKey: 'kubernetes.io/hostname',
-              }],
-            },
-          },
           securityContext: {
             runAsNonRoot: true,
             runAsUser: 1000,
@@ -215,8 +162,10 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
               { name: 'PREVIOUS_RESTART_MARKER', value: input.previousRestartMarker },
               { name: 'TARGET_IMAGE', value: input.targetImage },
               { name: 'CORRELATION_ID', value: input.correlationId },
-              { name: 'DEPLOY_LOCK', value: 'runbook-executor-deploy-lock' },
-              { name: 'LOCK_DURATION_SECONDS', value: '1900' },
+              {
+                name: 'DEPLOY_LOCK_HOLDER',
+                value: `system:serviceaccount:${input.namespace}:mcp-runbook-executor-sa:${input.correlationId}`,
+              },
               { name: 'HANDOFF_DELAY_SECONDS', value: '20' },
             ],
             securityContext: {
@@ -242,33 +191,4 @@ export function selfRolloutJobName(job: Record<string, unknown>): string {
   const name = metadata?.['name'];
   if (typeof name !== 'string') throw new Error('Self-rollout Job has no name');
   return name;
-}
-
-export function selfRolloutHandoff(job: Record<string, unknown>, createdJson: string) {
-  const expected = job as { metadata: { name: string; namespace: string; annotations: Record<string, string> };
-    spec: { template: { spec: { containers: Array<{ name: string; image: string; env: Array<{ name: string; value: string }> }> } } } };
-  const created: unknown = JSON.parse(createdJson);
-  if (!created || typeof created !== 'object') throw new Error('Created rollout Job identity is unavailable');
-  const observed = created as { apiVersion?: string; kind?: string;
-    metadata?: { name?: string; namespace?: string; uid?: string; annotations?: Record<string, string> };
-    spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string;
-      env?: Array<{ name?: string; value?: string }> }> } } } };
-  const metadata = observed.metadata;
-  const correlationId = expected.metadata.annotations['korenet.cloud/correlation-id'];
-  if (observed.apiVersion !== 'batch/v1' || observed.kind !== 'Job'
-    || metadata?.name !== expected.metadata.name || metadata.namespace !== expected.metadata.namespace
-    || !metadata.uid || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(metadata.uid)
-    || metadata.annotations?.['korenet.cloud/correlation-id'] !== correlationId)
-    throw new Error('Created rollout Job identity does not match the approved handoff');
-  const expectedContainer = expected.spec.template.spec.containers[0];
-  const observedContainer = observed.spec?.template?.spec?.containers?.find(container => container.name === expectedContainer.name);
-  if (observedContainer?.image !== expectedContainer.image || !expectedContainer.env.every(entry =>
-    observedContainer.env?.some(value => value.name === entry.name && value.value === entry.value)))
-    throw new Error('Created rollout Job scope differs from the approved handoff');
-  const env = new Map(expectedContainer.env.map(entry => [entry.name, entry.value]));
-  return { schema: 'korenet.executor-rollout-handoff/v1', correlationId,
-    job: { name: metadata.name, namespace: metadata.namespace, uid: metadata.uid },
-    target: { namespace: env.get('TARGET_NAMESPACE'), deployment: env.get('TARGET_DEPLOYMENT'),
-      container: env.get('TARGET_CONTAINER'), image: env.get('TARGET_IMAGE') },
-    previousImage: env.get('PREVIOUS_IMAGE'), outcomeVerified: false, retryAllowed: false };
 }

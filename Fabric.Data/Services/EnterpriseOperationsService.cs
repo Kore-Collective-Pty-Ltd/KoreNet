@@ -80,8 +80,8 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "sql-primary-0";
-                component.ReplicaNodes = new List<string> { "sql-replica-1", "sql-replica-2", "sql-replica-3" };
+                component.PrimaryNode = "postgres-primary-0";
+                component.ReplicaNodes = new List<string> { "postgres-replica-1", "postgres-replica-2", "postgres-replica-3" };
                 component.ReplicationLag = 0.05; // 50ms lag
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;

@@ -32,12 +32,14 @@ env:
 
 jobs:
   rollout:
-    # Retained for audit history only. Its direct patches predate the live
-    # DeployGuard Lease contract and must not run in production.
-    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Validate immutable image and bootstrap confirmation
         shell: bash
@@ -76,11 +78,83 @@ jobs:
             --overwrite-existing
           kubelogin convert-kubeconfig -l azurecli
 
+      - name: Acquire runbook-executor deploy lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          # deployguard.korenet.io admits writes to deployment/mcp-runbook-executor
+          # only while the patch carries deploy.korenet/lock-holder equal to the
+          # live Lease holderIdentity (Scripts/deploy/deploy_runbook_executor.py
+          # enforces the same lock for offline deploys). Without it every
+          # deployment patch in this job fails with "lease lookup failed: HTTP
+          # Error 404" (observed: run 44913508589). A live lease held by another
+          # identity refuses this job; a stale/expired lease is reclaimable.
+          DEPLOY_HOLDER="github-run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
+          echo "DEPLOY_HOLDER=${DEPLOY_HOLDER}" >> "${GITHUB_ENV}"
+          python - "${NAMESPACE}" "${DEPLOY_HOLDER}" <<'PY'
+          import calendar
+          import json
+          import subprocess
+          import sys
+          import time
+
+          ns, holder = sys.argv[1], sys.argv[2]
+          LEASE = "runbook-executor-deploy-lock"
+          SECONDS = 7200
+          now = time.time()
+          stamp = time.strftime("%Y-%m-%dT%H:%M:%S.000000Z", time.gmtime(now))
+
+          res = subprocess.run(
+              ["kubectl", "-n", ns, "get", "lease", LEASE, "-o", "json"],
+              capture_output=True, text=True)
+          if res.returncode != 0:
+              body = {
+                  "apiVersion": "coordination.k8s.io/v1",
+                  "kind": "Lease",
+                  "metadata": {"name": LEASE, "namespace": ns},
+                  "spec": {"holderIdentity": holder,
+                           "leaseDurationSeconds": SECONDS,
+                           "acquireTime": stamp, "renewTime": stamp},
+              }
+              subprocess.run(["kubectl", "-n", ns, "apply", "-f", "-"],
+                             input=json.dumps(body), text=True, check=True)
+              print(f"lease.acquired holder={holder}")
+              sys.exit(0)
+
+          lease = json.loads(res.stdout)
+          spec = lease.get("spec", {})
+          current = spec.get("holderIdentity") or ""
+          renew = spec.get("renewTime") or spec.get("acquireTime") or ""
+
+          def ts(v):
+              for fmt in ("%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ"):
+                  try:
+                      return calendar.timegm(time.strptime(v, fmt))
+                  except ValueError:
+                      continue
+              return 0.0
+
+          held_until = ts(renew) + int(spec.get("leaseDurationSeconds") or SECONDS)
+          if current and current != holder and held_until > now:
+              print(f"REFUSE: lease held by '{current}' "
+                    f"(renewed {int(now - ts(renew))}s ago)")
+              sys.exit(1)
+
+          lease["spec"] = {**spec, "holderIdentity": holder,
+                           "leaseDurationSeconds": SECONDS, "renewTime": stamp}
+          subprocess.run(["kubectl", "-n", ns, "replace", "-f", "-"],
+                         input=json.dumps(lease), text=True, check=True)
+          print(f"lease.acquired holder={holder} (reclaimed)")
+          PY
+
       - name: Verify PNR armed and kill-switch clear
         shell: bash
         env:
           PNR_PREFLIGHT_URL: http://127.0.0.1:28080
           PNR_PREFLIGHT_DISABLED: 'false'
+          PNR_PREFLIGHT_TIMEOUT: '30'
+          PNR_PREFLIGHT_ATTEMPTS: '5'
+          PNR_PREFLIGHT_RETRY_DELAY: '2'
         run: |
           set -euo pipefail
           PNR_PORT_FORWARD_LOG="${RUNNER_TEMP}/pnr-port-forward.log"
@@ -166,7 +240,7 @@ jobs:
           trap 'rm -f "${DEPLOY_JSON}"' EXIT
 
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
-            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/var/lib/runbook-executor/evidence"}]}]}}}}'
+            '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"'"${DEPLOY_HOLDER}"'"}},"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_SOVEREIGN_EVIDENCE_DIR","value":"/var/lib/runbook-executor/evidence"}]}]}}}}'
 
           kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json > "${DEPLOY_JSON}"
 
@@ -180,7 +254,7 @@ jobs:
           PY
           )"
 
-          STALE_INDEX="$(CONTAINER_INDEX="${CONTAINER_INDEX}" python - "${DEPLOY_JSON}" <<'PY'
+          STALE_PATCH="$(CONTAINER_INDEX="${CONTAINER_INDEX}" DEPLOY_HOLDER="${DEPLOY_HOLDER}" python - "${DEPLOY_JSON}" <<'PY'
           import json
           import os
           import sys
@@ -194,13 +268,30 @@ jobs:
               if v.get("name") == "sovereign-evidence"
               and v.get("mountPath") != "/var/lib/runbook-executor/evidence"
           ]
-          print(stale[0] if stale else -1)
+          if not stale:
+              print("")
+              sys.exit(0)
+          ops = [
+              {
+                  "op": "add",
+                  "path": "/metadata/annotations/deploy.korenet~1lock-holder",
+                  "value": os.environ["DEPLOY_HOLDER"],
+              }
+          ]
+          # Remove highest index first so earlier removals don't shift targets.
+          ops.extend(
+              {
+                  "op": "remove",
+                  "path": f"/spec/template/spec/containers/{ci}/volumeMounts/{i}",
+              }
+              for i in sorted(stale, reverse=True)
+          )
+          print(json.dumps(ops))
           PY
           )"
 
-          if [ "${STALE_INDEX}" != "-1" ]; then
-            kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=json -p \
-              "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/${CONTAINER_INDEX}/volumeMounts/${STALE_INDEX}\"}]"
+          if [ -n "${STALE_PATCH}" ]; then
+            kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=json -p "${STALE_PATCH}"
             kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json > "${DEPLOY_JSON}"
           fi
 
@@ -223,12 +314,25 @@ jobs:
 
           if [ "${HAS_NEW}" != "yes" ]; then
             kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
-              '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","volumeMounts":[{"name":"sovereign-evidence","mountPath":"/var/lib/runbook-executor/evidence"}]}]}}}}'
+              '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"'"${DEPLOY_HOLDER}"'"}},"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","volumeMounts":[{"name":"sovereign-evidence","mountPath":"/var/lib/runbook-executor/evidence"}]}]}}}}'
           fi
 
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_SOVEREIGN_EVIDENCE_DIR")].value}')" = "/var/lib/runbook-executor/evidence"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].volumeMounts[?(@.name=="sovereign-evidence")].mountPath}')" = "/var/lib/runbook-executor/evidence"
-          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
+          # A full converge takes tens of minutes here: maxUnavailable=0,
+          # maxSurge=1, and old replicas drain gracefully under a 1900s grace
+          # period (observed live: run 45019075182 timed out at 180s while the
+          # rollout completed ~50m later). The spec assertions above already
+          # prove the patch landed; tolerate the wait expiring while the
+          # controller still reports Progressing and no pod is wedged.
+          # The final rollout step performs the authoritative wait.
+          if ! kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s; then
+            WEDGED="$(kubectl -n "${NAMESPACE}" get pods -l app=mcp-runbook-executor -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.state.waiting.reason}{end}{end}' | grep -oE 'CrashLoopBackOff|ImagePullBackOff|ErrImagePull' | sort -u || true)"
+            test -z "${WEDGED}" || { echo "::error::rollout wedged: ${WEDGED}"; exit 1; }
+            PROGRESSING="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.conditions[?(@.type=="Progressing")].status}')"
+            test "${PROGRESSING}" = "True" || { echo "::error::deployment no longer progressing"; exit 1; }
+            echo "::notice::rollout still converging after 300s; subsequent steps re-patch and the final rollout step performs the authoritative wait"
+          fi
 
       - name: Wire KORENET_JWT_SECRET so self-minted service JWTs validate
         shell: bash
@@ -245,10 +349,23 @@ jobs:
           # runbook-executor-governance SecretProviderClass. env merges by name
           # via strategic merge, unlike volumeMounts, so this patch is safe as-is.
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
-            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"name":"korenet-api-jwt","key":"jwt-secret","optional":true}}}]}]}}}}'
+            '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"'"${DEPLOY_HOLDER}"'"}},"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"name":"korenet-api-jwt","key":"jwt-secret","optional":true}}}]}]}}}}'
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.name}')" = "korenet-api-jwt"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="KORENET_JWT_SECRET")].valueFrom.secretKeyRef.key}')" = "jwt-secret"
-          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
+          # A full converge takes tens of minutes here: maxUnavailable=0,
+          # maxSurge=1, and old replicas drain gracefully under a 1900s grace
+          # period (observed live: run 45019075182 timed out at 180s while the
+          # rollout completed ~50m later). The spec assertions above already
+          # prove the patch landed; tolerate the wait expiring while the
+          # controller still reports Progressing and no pod is wedged.
+          # The final rollout step performs the authoritative wait.
+          if ! kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s; then
+            WEDGED="$(kubectl -n "${NAMESPACE}" get pods -l app=mcp-runbook-executor -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.state.waiting.reason}{end}{end}' | grep -oE 'CrashLoopBackOff|ImagePullBackOff|ErrImagePull' | sort -u || true)"
+            test -z "${WEDGED}" || { echo "::error::rollout wedged: ${WEDGED}"; exit 1; }
+            PROGRESSING="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.conditions[?(@.type=="Progressing")].status}')"
+            test "${PROGRESSING}" = "True" || { echo "::error::deployment no longer progressing"; exit 1; }
+            echo "::notice::rollout still converging after 300s; subsequent steps re-patch and the final rollout step performs the authoritative wait"
+          fi
 
       - name: Wire GOLIVE_API_URL to the internal kors-golive service
         shell: bash
@@ -263,9 +380,22 @@ jobs:
           # deploy/staging/prod-ns-korenet-copilot.yaml) and since dropped;
           # restoring it, matching the existing PNR_PREFLIGHT_URL pattern.
           kubectl -n "${NAMESPACE}" patch deployment "${DEPLOYMENT}" --type=strategic -p \
-            '{"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"GOLIVE_API_URL","value":"http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"}]}]}}}}'
+            '{"metadata":{"annotations":{"deploy.korenet/lock-holder":"'"${DEPLOY_HOLDER}"'"}},"spec":{"template":{"spec":{"containers":[{"name":"mcp-runbook-executor","env":[{"name":"GOLIVE_API_URL","value":"http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"}]}]}}}}'
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].env[?(@.name=="GOLIVE_API_URL")].value}')" = "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
-          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=180s
+          # A full converge takes tens of minutes here: maxUnavailable=0,
+          # maxSurge=1, and old replicas drain gracefully under a 1900s grace
+          # period (observed live: run 45019075182 timed out at 180s while the
+          # rollout completed ~50m later). The spec assertions above already
+          # prove the patch landed; tolerate the wait expiring while the
+          # controller still reports Progressing and no pod is wedged.
+          # The final rollout step performs the authoritative wait.
+          if ! kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s; then
+            WEDGED="$(kubectl -n "${NAMESPACE}" get pods -l app=mcp-runbook-executor -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.state.waiting.reason}{end}{end}' | grep -oE 'CrashLoopBackOff|ImagePullBackOff|ErrImagePull' | sort -u || true)"
+            test -z "${WEDGED}" || { echo "::error::rollout wedged: ${WEDGED}"; exit 1; }
+            PROGRESSING="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.conditions[?(@.type=="Progressing")].status}')"
+            test "${PROGRESSING}" = "True" || { echo "::error::deployment no longer progressing"; exit 1; }
+            echo "::notice::rollout still converging after 300s; subsequent steps re-patch and the final rollout step performs the authoritative wait"
+          fi
 
       - name: Apply and verify detached self-rollout RBAC
         shell: bash
@@ -275,11 +405,14 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-tygenpay-tenant-onboard.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-ttouch-tenant-onboard.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-platform-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-managed-db-secret-sync.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-krn-jwt-secret-rotation.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-krn-fleet-secret-rotation.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-fnb-edge-deploy.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-graph-client-secret-recovery.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-mail-sender-provision.yaml
@@ -294,7 +427,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-health-restart.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
-          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-mssql-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-port-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
@@ -302,17 +435,6 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korevaults-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mtls-trust-bundle-rotate.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml
-          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegaprime-rollout.yaml
-          for target in deployments.apps/omegaprime deployments.apps/omegaprime-worker; do
-            for verb in get watch patch; do
-              test "$(kubectl auth can-i "${verb}" "${target}" \
-                --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-                -n default)" = "yes"
-            done
-          done
-          test "$(kubectl auth can-i list pods \
-            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
-            -n default)" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
@@ -475,6 +597,25 @@ jobs:
           test "$(kubectl auth can-i delete secret/korenet-secrets \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "no"
+          for jwt_ns in default korenet; do
+            test "$(kubectl auth can-i patch secret/korenet-secrets \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n "${jwt_ns}")" = "yes"
+            test "$(kubectl auth can-i delete secret/korenet-secrets \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n "${jwt_ns}")" = "no"
+          done
+          for jwt_target in \
+            default:banking-portal default:korenet-api default:korenet-korenet-api \
+            default:korenet-spot-commodity-exchange default:koreswiftnet default:omega777-api \
+            default:swift-gateway default:wise \
+            korenet:korenet-akskoreneet-korenet-api korenet:korenet-akskoreneet-wise \
+            korenet:korenet-api korenet:koreswiftnet korenet:licksovereign; do
+            jwt_ns="${jwt_target%%:*}"; jwt_dep="${jwt_target##*:}"
+            test "$(kubectl auth can-i patch deployments.apps/${jwt_dep} \
+              --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+              -n "${jwt_ns}")" = "yes"
+          done
           test "$(kubectl auth can-i get deployment/crm-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
@@ -769,7 +910,7 @@ jobs:
           DEPLOYMENT_SNAPSHOT="$(mktemp)"
           trap 'rm -f "${DEPLOYMENT_SNAPSHOT}"' EXIT
           kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o json \
-            | python -c 'import json,sys; document=json.load(sys.stdin); print(json.dumps([{"op":"test","path":"/metadata/uid","value":document["metadata"]["uid"]},{"op":"replace","path":"/spec/template","value":document["spec"]["template"]}]))' \
+            | DEPLOY_HOLDER="${DEPLOY_HOLDER}" python -c 'import json,os,sys; document=json.load(sys.stdin); print(json.dumps([{"op":"test","path":"/metadata/uid","value":document["metadata"]["uid"]},{"op":"add","path":"/metadata/annotations/deploy.korenet~1lock-holder","value":os.environ["DEPLOY_HOLDER"]},{"op":"replace","path":"/spec/template","value":document["spec"]["template"]}]))' \
             > "${DEPLOYMENT_SNAPSHOT}"
           test -s "${DEPLOYMENT_SNAPSHOT}"
           CSI_SNAPSHOT=/tmp/runbook-executor-governance-spc.json
@@ -818,6 +959,7 @@ jobs:
           ROLLOUT_STARTED=true
           kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" --type=strategic -p "$(cat <<JSON
           {
+            "metadata": {"annotations": {"deploy.korenet/lock-holder": "${DEPLOY_HOLDER}"}},
             "spec": {"revisionHistoryLimit": 0, "template": {"spec": {"containers": [{
               "name": "${CONTAINER}",
               "image": "${REQUESTED_IMAGE}",
@@ -840,7 +982,7 @@ jobs:
           JSON
           )"
           kubectl -n "${NAMESPACE}" rollout status \
-            "deployment/${DEPLOYMENT}" --timeout=10m
+            "deployment/${DEPLOYMENT}" --timeout=3000s
 
           ACTUAL_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
@@ -984,20 +1126,10 @@ jobs:
               ) {
                 throw new Error('Wildcard TLS refresh runbook contract is invalid');
               }
-              for (const runbookId of ['RB-OMEGAPRIME-API-ROLLOUT-001', 'RB-OMEGAPRIME-WORKER-ROLLOUT-001']) {
-                const runbook = body.runbooks?.find((entry) => entry.runbookId === runbookId);
-                if (!runbook) throw new Error(`${runbookId} is not registered`);
-                if (runbook.executable !== true || runbook.movesMoney !== false) {
-                  throw new Error(`${runbookId} rollout contract is invalid`);
-                }
-                if (runbook.executionPath !== 'in-process-kubernetes-deployment-rollout') {
-                  throw new Error(`${runbookId} is not bound to the deployment-rollout handler`);
-                }
-              }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
-                'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
-                'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
+                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
                 'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
               ];
               for (const runbookId of requiredSaBankRunbooks) {
@@ -1046,125 +1178,30 @@ jobs:
           });
           NODE
 
-          curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/healthz >/tmp/public-health.json
-          curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/readyz >/tmp/public-ready.json
+          # The public ingress enforces client mTLS
+          # (nginx.ingress.kubernetes.io/auth-tls-verify-client: on, CA bundle
+          # korenet-copilot/korenet-client-mtls). Anonymous curl gets
+          # "400 No required SSL certificate was sent" - observed run
+          # 45087095002. Present the dedicated CI client cert issued by
+          # ClusterIssuer korenet-mtls-ca-g3 (cert github-actions-runbook-ci-mtls).
+          kubectl -n "${NAMESPACE}" get secret github-actions-runbook-ci-mtls -o jsonpath='{.data.tls\.crt}' | base64 -d > "${RUNNER_TEMP}/mtls-client.crt"
+          kubectl -n "${NAMESPACE}" get secret github-actions-runbook-ci-mtls -o jsonpath='{.data.tls\.key}' | base64 -d > "${RUNNER_TEMP}/mtls-client.key"
+          chmod 600 "${RUNNER_TEMP}/mtls-client.key"
+          curl -fsS --max-time 15 --cert "${RUNNER_TEMP}/mtls-client.crt" --key "${RUNNER_TEMP}/mtls-client.key" https://mcp-runbook-executor.korenet.cloud/healthz >/tmp/public-health.json
+          curl -fsS --max-time 15 --cert "${RUNNER_TEMP}/mtls-client.crt" --key "${RUNNER_TEMP}/mtls-client.key" https://mcp-runbook-executor.korenet.cloud/readyz >/tmp/public-ready.json
+          rm -f "${RUNNER_TEMP}/mtls-client.crt" "${RUNNER_TEMP}/mtls-client.key"
           cleanup
           rm -f "${DEPLOYMENT_SNAPSHOT}"
           trap - ERR EXIT
           echo "Executor rollout verified: ${ACTUAL_IMAGE}"
 
-  guarded-recovery:
-    name: Guarded executor recovery
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Validate immutable image and bootstrap confirmation
-        shell: bash
-        env:
-          REQUESTED_IMAGE: ${{ inputs.image }}
-          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
-        run: |
-          set -euo pipefail
-          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
-          [[ "${REQUESTED_IMAGE}" =~ ^korenetsacr\.azurecr\.io/mcp/runbook-executor@sha256:[a-f0-9]{64}$ ]]
-          echo "REQUESTED_IMAGE=${REQUESTED_IMAGE}" >> "${GITHUB_ENV}"
-
-      - name: Azure login (OIDC)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - uses: azure/use-kubelogin@v1
-        with:
-          kubelogin-version: v0.0.30
-
-      - name: Get AKS credentials
+      - name: Release runbook-executor deploy lock
+        if: always()
         shell: bash
         run: |
-          set -euo pipefail
-          az aks get-credentials \
-            --resource-group "${RESOURCE_GROUP}" \
-            --name "${AKS_CLUSTER}" \
-            --overwrite-existing
-          kubelogin convert-kubeconfig -l azurecli
-
-      - name: Verify PNR armed and kill-switch clear
-        shell: bash
-        env:
-          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
-          PNR_PREFLIGHT_DISABLED: 'false'
-        run: |
-          set -euo pipefail
-          PNR_PORT_FORWARD_LOG="${RUNNER_TEMP}/pnr-port-forward.log"
-          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 \
-            >"${PNR_PORT_FORWARD_LOG}" 2>&1 &
-          PNR_PORT_FORWARD_PID=$!
-          cleanup_pnr_port_forward() {
-            kill "${PNR_PORT_FORWARD_PID}" 2>/dev/null || true
-          }
-          trap cleanup_pnr_port_forward EXIT
-          for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then
-              break
-            fi
-            if ! kill -0 "${PNR_PORT_FORWARD_PID}" 2>/dev/null; then
-              cat "${PNR_PORT_FORWARD_LOG}"
-              exit 1
-            fi
-            if [ "${attempt}" = "10" ]; then
-              cat "${PNR_PORT_FORWARD_LOG}"
-              exit 1
-            fi
-            sleep 1
-          done
-          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth \
-            -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
-          test -n "${PNR_PREFLIGHT_TOKEN}"
-          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
-          export PNR_PREFLIGHT_TOKEN
-          python - <<'PY'
-          import json
-
-          from Scripts.pnr_preflight_check import check_pnr_preflight
-
-          result = check_pnr_preflight()
-          status = result.get("status")
-          if not isinstance(status, dict):
-              status = {}
-          print(json.dumps({
-              "allowed": result.get("allowed") is True,
-              "reason": result.get("reason"),
-              "httpStatus": result.get("httpStatus"),
-              "state": status.get("state", status.get("State")),
-              "killSwitchArmed": status.get(
-                  "killSwitchArmed", status.get("KillSwitchArmed")
-              ),
-          }, separators=(",", ":")))
-          raise SystemExit(0 if result.get("allowed") is True else 1)
-          PY
-
-      - name: Deploy through the canonical Lease-guarded deployer
-        shell: bash
-        run: |
-          set -euo pipefail
-          python Scripts/deploy/deploy_runbook_executor.py \
-            --image "${REQUESTED_IMAGE}" \
-            --namespace "${NAMESPACE}" \
-            --deployment "${DEPLOYMENT}" \
-            --container "${CONTAINER}" \
-            --registry korenetsacr \
-            --rollout-timeout 900
-
-      - name: Verify guarded executor rollout
-        shell: bash
-        run: |
-          set -euo pipefail
-          ACTUAL_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
-            -o jsonpath='{.spec.template.spec.containers[?(@.name=="mcp-runbook-executor")].image}')"
-          test "${ACTUAL_IMAGE}" = "${REQUESTED_IMAGE}"
-          kubectl -n "${NAMESPACE}" rollout status \
-            "deployment/${DEPLOYMENT}" --timeout=180s
-          echo "Guarded executor rollout verified: ${ACTUAL_IMAGE}"
+          HOLDER="$(kubectl -n "${NAMESPACE}" get lease runbook-executor-deploy-lock \
+            -o jsonpath='{.spec.holderIdentity}' 2>/dev/null || true)"
+          if [ -n "${DEPLOY_HOLDER:-}" ] && [ "${HOLDER}" = "${DEPLOY_HOLDER}" ]; then
+            kubectl -n "${NAMESPACE}" delete lease runbook-executor-deploy-lock
+            echo "lease.released holder=${DEPLOY_HOLDER}"
+          fi

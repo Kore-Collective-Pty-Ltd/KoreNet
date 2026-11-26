@@ -7,8 +7,10 @@ metadata:
     {{- include "korenet-edge.labels" . | nindent 4 }}
     korenet.io/component: mtls-gateway
 spec:
-  type: LoadBalancer
+  type: {{ .Values.gateway.serviceType | default "ClusterIP" }}
+  {{- if ne (.Values.gateway.serviceType | default "ClusterIP") "ClusterIP" }}
   externalTrafficPolicy: Local
+  {{- end }}
   selector:
     app.kubernetes.io/name: korenet-edge-gateway
     app.kubernetes.io/instance: {{ .Release.Name }}

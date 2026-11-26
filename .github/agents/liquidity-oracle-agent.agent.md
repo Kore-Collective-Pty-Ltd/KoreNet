@@ -3,7 +3,7 @@ name: Liquidity Oracle Agent
 description: Read-only liquidity, reserves, market, and provenance intelligence for the KoreNet orchestration fleet.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreoracle-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreoracle-mcp/*', 'memory-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

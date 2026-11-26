@@ -1,6 +1,6 @@
 runbookId: RB-MCP-GENESIS-ROLLOUT-001
 title: Genesis MCP Scoped Immutable Image Rollout
-version: "1.0.0"
+version: "1.0.1"
 status: IMPLEMENTED_PENDING_DEPLOYMENT
 risk: HIGH
 registration:
@@ -43,6 +43,9 @@ target:
   deployment: mcp-genesis
   container: mcp-genesis
   imageRepository: korenetsacr.azurecr.io/mcp/genesis
+  imageRepositories:
+    - korenetsacr.azurecr.io/mcp/genesis
+    - korenetsacr.azurecr.io/genesis
 effects:
   imageOnly: true
   deploys: true
@@ -60,10 +63,10 @@ parametersSchema:
   properties:
     image:
       type: string
-      pattern: '^korenetsacr\.azurecr\.io/mcp/genesis@sha256:[a-f0-9]{64}$'
+      pattern: '^korenetsacr\.azurecr\.io/(mcp/)?genesis@sha256:[a-f0-9]{64}$'
     rollbackImage:
       type: string
-      pattern: '^korenetsacr\.azurecr\.io/mcp/genesis@sha256:[a-f0-9]{64}$'
+      pattern: '^korenetsacr\.azurecr\.io/(mcp/)?genesis@sha256:[a-f0-9]{64}$'
     sourceCommit:
       type: string
       pattern: '^[a-f0-9]{40}$'
@@ -124,6 +127,7 @@ preflight:
   - Confirm registered executor implementation and fixed target identity.
   - Verify approved source lineage and required CI results; do not waive failed checks.
   - Verify candidate manifest and runtime image contents match reviewed source.
+  - Read manifest/blob provenance from the exact declared genesis or mcp/genesis repository; never fall back to another repository.
   - Verify current ready pod imageIDs attest rollback digest from the exact repository.
   - Bind deployment UID, full spec, owned pods and observation time to the approval snapshot.
   - Verify the same approved identity and TLS controls on all probes; do not weaken ingress.

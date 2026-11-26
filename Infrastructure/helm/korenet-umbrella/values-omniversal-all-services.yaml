@@ -28,19 +28,20 @@ global:
     korenetApi: korenet-api.korenet.svc.cluster.local
     azureServiceBus: korenet-servicebus.servicebus.windows.net
     redisMaster: korenet-redis.redis.cache.windows.net
-    azureSql: korenet-sql-san-prod.database.windows.net
+    postgres: korenetprog.postgres.database.azure.com
     korechainApi: korechain-api.korenet.svc.cluster.local
     korechainListener: korechain-listener.korenet.svc.cluster.local
   
   database:
-    host: korenet-sql-san-prod.database.windows.net
-    port: 1433
-    name: KoreNetProd
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    name: korenet_fabric
+    username: bryanadmin
     sslMode: Require
-    # Inject the full Azure SQL connection string from Azure Key Vault or other
+    # Inject the full Azure PostgreSQL connection string from Azure Key Vault or other
     # external secret material at deploy time. The umbrella chart will not compose it.
     connectionString: ""
-    sqlConnectionString: ""
+    postgresConnectionString: ""
   
   security:
     jwtSecretName: korenet-secrets
@@ -538,8 +539,8 @@ saharaIngress:
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 
-azureSql:
-  # Disabled: Azure SQL (KoreNetProd) only.
+postgresql:
+  # Disabled: Azure PostgreSQL Flexible Server only.
   enabled: false
 
 rabbitmq:

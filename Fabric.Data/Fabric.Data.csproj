@@ -19,7 +19,6 @@
     <!-- Files excluded: anything that uses Common.Fabric.* (circular: Common.Fabric → Fabric.Data) -->
     <Compile Include="Data/**/*.cs" />
     <Compile Include="Entities/**/*.cs" />
-    <Compile Include="Migrations/*.cs" />
     <Compile Include="DependencyInjection.cs" />
     <!-- Autonomy latch: EF Core only, no Common.Fabric deps -->
     <Compile Include="Gates/**/*.cs" />
@@ -53,9 +52,8 @@
     <Compile Include="Repositories/Dashboard/IEscalationEventRepository.cs" />
     <Compile Include="Repositories/Dashboard/TransactionCaseRepository.cs" />
     <Compile Include="Repositories/Dashboard/EscalationEventRepository.cs" />
-    <!-- Repositories/Services/*: all use Common.Fabric -> compiled by Fabric.Host -->
-    <!-- Services/*: all use Common.Fabric -> compiled by Fabric.Host -->
-    <!-- Program.cs, Endpoints/*, Extensions/*: the service host -> compiled by Fabric.Host -->
+    <!-- Repositories/Services/*: all use Common.Fabric → EXCLUDED -->
+    <!-- Services/*: all use Common.Fabric → EXCLUDED -->
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
@@ -83,14 +81,11 @@
     <!-- Entities only. Referencing RailSync.Module (a Web SDK app) leaked its
          Program type into every downstream consumer as CS0436. -->
     <ProjectReference Include="../RailSync.Contracts/RailSync.Contracts.csproj" />
-    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  </ItemGroup>
-  <ItemGroup>
   </ItemGroup>
 </Project>

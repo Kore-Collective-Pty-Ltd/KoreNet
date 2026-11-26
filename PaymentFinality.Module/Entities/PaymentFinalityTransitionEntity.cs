@@ -99,7 +99,7 @@ namespace PaymentFinality.Module.Entities
         public string? ReconciliationRef { get; set; }
 
         /// <summary>Evidence references as JSON array</summary>
-        [Column("evidence_refs", TypeName = "nvarchar(max)")]
+        [Column("evidence_refs", TypeName = "jsonb")]
         public string? EvidenceRefs { get; set; }
 
         /// <summary>SHA-256 hash of evidence for integrity</summary>
@@ -125,7 +125,7 @@ namespace PaymentFinality.Module.Entities
         public string? ValidationResult { get; set; }
 
         /// <summary>Validation errors as JSON array</summary>
-        [Column("validation_errors", TypeName = "nvarchar(max)")]
+        [Column("validation_errors", TypeName = "jsonb")]
         public string? ValidationErrors { get; set; }
 
         #endregion
@@ -163,7 +163,7 @@ namespace PaymentFinality.Module.Entities
         public string? TriggeredBy { get; set; }
 
         /// <summary>Evidence as JSON (alias for service compatibility)</summary>
-        [Column("evidence_json", TypeName = "nvarchar(max)")]
+        [Column("evidence_json", TypeName = "jsonb")]
         public string? EvidenceJson { get; set; }
 
         /// <summary>Audit hash for integrity verification</summary>
@@ -172,7 +172,7 @@ namespace PaymentFinality.Module.Entities
         public string? AuditHash { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

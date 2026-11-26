@@ -245,7 +245,7 @@ namespace KoreNet.API.Services
             {
                 Name = "Database",
                 Status = "HEALTHY",
-                Message = "SQL connection pool active",
+                Message = "PostgreSQL connection pool active",
                 ResponseTimeMs = 2
             };
         }

@@ -71,6 +71,7 @@ spec:
               port: health
             initialDelaySeconds: 15
             periodSeconds: 20
+            timeoutSeconds: 15
             failureThreshold: 3
           readinessProbe:
             httpGet:
@@ -78,6 +79,7 @@ spec:
               port: health
             initialDelaySeconds: 10
             periodSeconds: 10
+            timeoutSeconds: 15
             failureThreshold: 3
           volumeMounts:
             - name: tmp

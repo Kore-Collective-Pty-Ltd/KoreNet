@@ -13,16 +13,15 @@ public partial class TransferViewModel : ObservableObject
     private readonly IAuthenticationService _authService;
     private readonly IPdfGenerationService _pdfService;
     private readonly IEscrowService _escrowService;
-    private string _draftScope = $"transfer-create:{Guid.NewGuid():N}";
 
     [ObservableProperty]
     private bool _isBusy;
 
     [ObservableProperty]
-    private Vault? _fromVault;
+    private Guid _fromVaultId;
 
     [ObservableProperty]
-    private Vault? _toVault;
+    private Guid? _toVaultId;
 
     [ObservableProperty]
     private string _toAddress = string.Empty;
@@ -87,13 +86,13 @@ public partial class TransferViewModel : ObservableObject
     [RelayCommand]
     private async Task CreateTransfer()
     {
-        if (FromVault is null || Amount <= 0)
+        if (FromVaultId == Guid.Empty || Amount <= 0)
         {
             await ShowAlert("Please fill in all required fields");
             return;
         }
 
-        if (ToVault is null && string.IsNullOrWhiteSpace(ToAddress))
+        if (ToVaultId == null && string.IsNullOrWhiteSpace(ToAddress))
         {
             await ShowAlert("Please specify destination vault or address");
             return;
@@ -104,15 +103,17 @@ public partial class TransferViewModel : ObservableObject
         {
             var transfer = new Transfer
             {
-                FromVaultId = FromVault.VaultId,
-                ToVaultId = ToVault?.VaultId,
+                FromVaultId = FromVaultId,
+                ToVaultId = ToVaultId,
                 ToAddress = ToAddress,
                 Amount = Amount,
                 Currency = SelectedCurrency,
-                Network = SelectedNetwork
+                Network = SelectedNetwork,
+                Status = "Pending",
+                CreatedAt = DateTime.UtcNow
             };
 
-            var response = await _apiService.CreateTransferAsync(transfer, _draftScope);
+            var response = await _apiService.CreateTransferAsync(transfer);
 
             if (response.Success && response.Data != null)
             {
@@ -120,33 +121,31 @@ public partial class TransferViewModel : ObservableObject
 
                 if (UseEscrow)
                 {
-                    await _escrowService.CreateEscrowAsync(response.Data.Id, Amount, SelectedCurrency,
-                        $"escrow-create:{response.Data.Id}");
+                    await _escrowService.CreateEscrowAsync(response.Data.Id, Amount, SelectedCurrency);
                 }
 
-                var pdfPath = await _pdfService.GenerateTransferSummaryPdfAsync(response.Data);
+                var pdfPath = await _pdfService.GenerateTransferProofPdfAsync(response.Data);
                 if (!string.IsNullOrEmpty(pdfPath))
                 {
+                    await ShowAlert($"Transfer created with proof: {Path.GetFileName(pdfPath)}");
                     await Share.RequestAsync(new ShareFileRequest
                     {
-                        Title = "Share transfer record (internal copy)",
+                        Title = "Share Transfer Proof",
                         File = new ShareFile(pdfPath)
                     });
                 }
+                else
+                {
+                    await ShowAlert("Transfer created successfully");
+                }
 
-                await ShowAlert("Transfer submitted. Status will update as the backend confirms each stage.");
-
-                _draftScope = $"transfer-create:{Guid.NewGuid():N}";
                 ToAddress = string.Empty;
-                ToVault = null;
+                ToVaultId = null;
                 Amount = 0;
             }
             else
             {
-                var error = response.Error;
-                await ShowAlert(error is not null
-                    ? $"{error.UserMessage}\n\nReference: {error.ReferenceId}"
-                    : "Transfer could not be submitted.");
+                await ShowAlert($"Failed to create transfer: {response.Message}");
             }
         }
         catch (Exception ex)
@@ -165,9 +164,11 @@ public partial class TransferViewModel : ObservableObject
         await LoadTransfers();
     }
 
-    private static Task ShowAlert(string message)
+    private async Task ShowAlert(string message)
     {
-        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
-        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Transfers", message, "OK");
+        if (Application.Current?.MainPage != null)
+        {
+            await Application.Current.MainPage.DisplayAlert("Transfers", message, "OK");
+        }
     }
 }

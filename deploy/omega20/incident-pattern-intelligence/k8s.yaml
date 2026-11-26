@@ -71,7 +71,7 @@ spec:
           objectName: ipi-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega20-ipi-secrets
@@ -83,8 +83,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: ipi-lick-key
           key: IPI_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -96,7 +96,7 @@ namespace KoreNet.API.Services.Gateway
             new() { Key = "control-plane", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_CONTROL_PLANE_RPC_URL", DefaultBaseUrl = "https://mcp-control-plane.korenet.cloud/mcp", Description = "Control-plane MCP (service health)." },
             new() { Key = "github",      Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_GITHUB_URL",      DefaultBaseUrl = "https://mcp-github.korenet.cloud/mcp",      Description = "GitHub MCP (repo/PR/actions read)." },
             new() { Key = "fabric-proxy", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_FABRIC_PROXY_URL", DefaultBaseUrl = "https://mcp-fabric-proxy.korenet.cloud/mcp", Description = "Fabric-proxy MCP (governed writes)." },
-            new() { Key = "sql",         Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_SQL_URL",         DefaultBaseUrl = "https://mcp-sql.korenet.cloud/mcp",       Description = "Azure SQL MCP (read-only SELECT)." },
+            new() { Key = "postgres",    Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_POSTGRES_URL",    DefaultBaseUrl = "https://mcp-postgres.korenet.cloud/mcp",    Description = "Postgres MCP (read-only SELECT)." },
             new() { Key = "devin",       Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_DEVIN_URL",       DefaultBaseUrl = "https://mcp-devin.korenet.cloud/mcp",       Description = "Devin automation MCP (gated session)." },
             new() { Key = "logicapps",   Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_LOGICAPPS_URL",   DefaultBaseUrl = "https://mcp-logicapps.korenet.cloud/mcp",   Description = "Logic Apps MCP (subscription-wide read discovery; triggerRun is PNR-gated)." },
 

@@ -12,13 +12,13 @@ public sealed class TeamsApprovalPersistenceHealthCheck(IServiceScopeFactory sco
         {
             using var scope = scopes.CreateScope();
             var database = scope.ServiceProvider.GetRequiredService<TeamsApprovalDbContext>();
-            await database.Database.ExecuteSqlRawAsync("""
-                SELECT a.id, d.id, c.id, l.id, o.id
-                FROM teams.teams_approval a, teams.teams_approval_decision d,
-                     teams.teams_case c, teams.teams_audit_log l, teams.teams_approval_outbox o, teams.teams_card_nonce n
-                LIMIT 0
-                """, cancellationToken);
-            var deadline = DateTime.UtcNow.AddMinutes(-5);
+            var tail = database.Database.IsSqlServer() ? "WHERE 1 = 0" : "LIMIT 0";
+            await database.Database.ExecuteSqlRawAsync(
+                "SELECT a.id, d.id, c.id, l.id, o.id " +
+                "FROM teams.teams_approval a, teams.teams_approval_decision d, " +
+                "teams.teams_case c, teams.teams_audit_log l, teams.teams_approval_outbox o, teams.teams_card_nonce n " + tail,
+                cancellationToken);
+            var deadline = DateTimeOffset.UtcNow.AddMinutes(-5);
             if (await database.Outbox.AnyAsync(entry => (!entry.BusDelivered || !entry.TeamsDelivered)
                 && entry.CreatedAt < deadline, cancellationToken))
                 return HealthCheckResult.Unhealthy("Approval notifications are overdue; durable records retained");

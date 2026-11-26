@@ -6,35 +6,36 @@ Includes STP, ledger sync, nostro, escrow, securities lending, vault 100 sync
 Card services, tokenization, and complete deployment with ULL broadcasting
 """
 
-import requests
-import json
-import time
-import os
-import hmac
 import hashlib
-import uuid
+import hmac
+import json
+import os
 import subprocess
+import time
+import uuid
 from datetime import datetime
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 VAULT_BASE_URL = "https://vault.korenet.cloud/api"
 
 TYME_BANK_CONFIG = {
     "bankName": "Tyme Bank",
-    "swiftCode": "TYMEZAJJ",
+    "swiftCode": "CBZAZAJJ",
     "branchCode": "678910",
     "accountHolder": "Kore Collective Pty Ltd",
     "currency": "ZAR",
@@ -447,7 +448,9 @@ def get_tokenized_pan(vault_id, jwt_token, hmac_key):
         elif status_code:
             print(f"⚠️ Failed to tokenize via {endpoint}: {status_code}")
 
-    raise RuntimeError("Failed to obtain authentication token from API. Cannot proceed without valid token.")
+    raise RuntimeError(
+        "Failed to obtain authentication token from API. Cannot proceed without valid token."
+    )
 
 
 def register_with_issuer(vault_id, tokenized_pan, jwt_token, hmac_key):
@@ -603,7 +606,9 @@ def register_with_bank(vault_id, jwt_token, hmac_key):
         elif status_code:
             print(f"⚠️ Failed to register with bank via {endpoint}: {status_code}")
 
-    raise RuntimeError("Failed to create Tyme account via API. Cannot proceed without valid account number.")
+    raise RuntimeError(
+        "Failed to create Tyme account via API. Cannot proceed without valid account number."
+    )
 
 
 def sync_with_korenet_ecosystem(vault_id, jwt_token, hmac_key):

@@ -1,9 +1,9 @@
 # Sovereign Multi-Chain Liquidity - System Overview
 
-**Document class:** Architecture overview (non-executable)
-**System:** Treasury-controlled multi-chain liquidity
-**Vaults:** VII (BTC), VIII (ETH), IX (USDC/USDT), X (bridge escrow)
-**Assets:** BTC, ETH, USDC, USDT, KBTC (wrapped BTC)
+**Document class:** Architecture overview (non-executable)  
+**System:** Treasury-controlled multi-chain liquidity  
+**Vaults:** VII (BTC), VIII (ETH), IX (USDC/USDT), X (bridge escrow)  
+**Assets:** BTC, ETH, USDC, USDT, KBTC (wrapped BTC)  
 
 ---
 
@@ -417,3 +417,5 @@ M0 reserves ??? M2 vault buckets ??? M3 pools ??? M4 swaps/bridges
 | Version | Date         | Author              | Change                  |
 | ------- | ------------ | ------------------- | ----------------------- |
 | 1.0.0   | `<DOC_DATE>` | Treasury Governance | Initial system overview |
+
+

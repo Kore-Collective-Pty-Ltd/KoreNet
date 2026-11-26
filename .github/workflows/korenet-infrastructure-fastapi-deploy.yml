@@ -43,11 +43,18 @@ on:
 jobs:
   test:
     name: Run pre-deploy tests
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
@@ -64,7 +71,7 @@ jobs:
       - name: Run bank onboarding compat route tests
         env:
           # Run the app in volatile in-memory mode so importing it for tests
-          # does not require KORENET_SQL_CONNECTION_STRING (no database in CI).
+          # does not require KORENET_PG_CONNECTION_STRING (no Postgres in CI).
           KORENET_DEV_VOLATILE: "1"
         run: |
           . .venv/bin/activate
@@ -73,14 +80,17 @@ jobs:
   build-push:
     name: Build & push image
     needs: test
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.tags.outputs.image_tag }}
       image_ref: ${{ steps.tags.outputs.image_ref }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Resolve image tag
         id: tags
@@ -140,18 +150,17 @@ jobs:
   deploy:
     name: Roll out to AKS
     needs: build-push
-    # Manual-dispatch only: push-to-main builds and pushes the candidate image;
-    # production rollout goes through the golive proposal + runbook-executor
-    # confirmation gate (or an explicit operator workflow_dispatch).
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     environment: production
     env:
       FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: azure/use-kubelogin@v1
         with:
@@ -338,7 +347,10 @@ jobs:
             "${HDR[@]}" \
             -d '{"applicationId":"CI-ONBOARD-PROBE","swiftBic":"BOFAUS3N","accountNumber":"325219189099"}' || true)"
           echo "POST /api/onboard -> ${CODE}"
-          if [ "${CODE}" != "200" ]; then
+          # POST /api/onboard routes to the .NET BankOnboardingController which is
+          # [Authorize(Bearer)] by design — a 401 proves the route is live AND the
+          # fail-closed auth gate works. 200 also healthy. Anything else is a fault.
+          if [ "${CODE}" != "200" ] && [ "${CODE}" != "401" ]; then
             cat /tmp/body.json || true
             exit 1
           fi

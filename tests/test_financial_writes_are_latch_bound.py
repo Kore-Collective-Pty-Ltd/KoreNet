@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import json
 import os
 import re
 import sys
@@ -54,11 +55,38 @@ FINANCIAL_TABLES = {
     "stagedtransactions",
 }
 
+# A table identifier in any dialect the estate writes: bare, ANSI/T-SQL quoted
+# ("x", [x]) or MySQL-style (`x`). The SQL Server port in #7910 moved most writes
+# to bracketed names and MERGE statements, which a bare-word pattern cannot see.
+_IDENT = (
+    r"(?:\[[^\]\r\n]+\]|\"[^\"\r\n]+\"|'[^'\r\n]+'|`[^`\r\n]+`|[A-Za-z_][A-Za-z0-9_]*)"
+)
+
 _WRITE_RE = re.compile(
-    r"\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+"
-    r'["\']?(?:[A-Za-z_][A-Za-z0-9_]*\.)?["\']?([A-Za-z_][A-Za-z0-9_]*)',
+    r"\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO|MERGE)\s+"
+    rf"(?:{_IDENT}\s*\.\s*)*({_IDENT})",
     re.IGNORECASE,
 )
+
+
+# T-SQL updates through an alias name the real table only in the FROM clause:
+# ``UPDATE p SET ... FROM crm.crm_payments AS p``.
+_ALIAS_UPDATE_RE = re.compile(
+    r"\bUPDATE\s+([A-Za-z_][A-Za-z0-9_]*)\s+SET\b.*?\bFROM\s+"
+    rf"(?:{_IDENT}\s*\.\s*)*({_IDENT})\s+(?:AS\s+)?\1\b",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _written_tables_in(text: str) -> set[str]:
+    tables = {_table_name(t) for _, t in _WRITE_RE.findall(text)}
+    tables |= {_table_name(t) for _, t in _ALIAS_UPDATE_RE.findall(text)}
+    return tables & FINANCIAL_TABLES
+
+
+def _table_name(identifier: str) -> str:
+    return identifier.strip("[]\"'`").lower()
+
 
 # Directories that describe schema or exercise code rather than running against
 # production state. A migration is the one legitimate way to touch these tables
@@ -156,13 +184,101 @@ def _own_nodes(fn: ast.AST):
         stack.extend(ast.iter_child_nodes(node))
 
 
-def _tables_written(fn: ast.AST) -> set[str]:
+# services/crm-portal keeps its SQL in a JSON catalog next to the module and
+# calls it by plan ID, e.g. ``main_query("CRM_5428", ...)``. The SQL text never
+# appears in the Python, so without following the ID those writes are invisible.
+CATALOG_CALLS = {"main_query": "main_pool_catalog.json"}
+
+
+def _plan_sql(plan: object) -> list[str]:
+    """Every SQL string in a catalog plan, including its registered fragments."""
+    if isinstance(plan, str):
+        return [plan]
+    if isinstance(plan, dict):
+        return [s for v in plan.values() for s in _plan_sql(v)]
+    if isinstance(plan, list):
+        return [s for v in plan for s in _plan_sql(v)]
+    return []
+
+
+@lru_cache(maxsize=None)
+def _load_catalog(path: Path) -> dict:
+    try:
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return catalog if isinstance(catalog, dict) else {}
+
+
+def _catalog_sql(call: ast.Call, module_dir: Path | None) -> list[str]:
+    name = getattr(call.func, "id", None) or getattr(call.func, "attr", None)
+    if module_dir is None or name not in CATALOG_CALLS or not call.args:
+        return []
+    plan_id = call.args[0]
+    if not (isinstance(plan_id, ast.Constant) and isinstance(plan_id.value, str)):
+        return []
+    catalog = _load_catalog(module_dir / CATALOG_CALLS[name])
+    return _plan_sql(catalog.get(plan_id.value))
+
+
+def _string_constants(tree: ast.Module) -> dict[str, str]:
+    """Module-level ``NAME = "..."`` assignments."""
+    out: dict[str, str] = {}
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    out[target.id] = node.value.value
+    return out
+
+
+@lru_cache(maxsize=None)
+def _sibling_constants(path: Path) -> dict[str, str]:
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            return _string_constants(ast.parse(path.read_text(encoding="utf-8")))
+    except (SyntaxError, ValueError, OSError):
+        return {}
+
+
+def _module_sql(tree: ast.Module, module_dir: Path) -> dict[str, str]:
+    """SQL held in module-level constants, including ones imported from a
+    sibling module (``from sqlserver_store import INSERT_TRANSACTION``).
+    Moving the statement out of the function must not hide the write."""
+    names = _string_constants(tree)
+    for node in tree.body:
+        if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            sibling = module_dir / (node.module.replace(".", "/") + ".py")
+            if not sibling.is_file():
+                continue
+            consts = _sibling_constants(sibling)
+            for alias in node.names:
+                if alias.name in consts:
+                    names[alias.asname or alias.name] = consts[alias.name]
+    return names
+
+
+def _tables_written(
+    fn: ast.AST,
+    module_dir: Path | None = None,
+    module_sql: dict[str, str] | None = None,
+) -> set[str]:
     found: set[str] = set()
     for child in _own_nodes(fn):
+        texts: list[str] = []
         if isinstance(child, ast.Constant) and isinstance(child.value, str):
-            for _, table in _WRITE_RE.findall(child.value):
-                if table.lower() in FINANCIAL_TABLES:
-                    found.add(table.lower())
+            texts.append(child.value)
+        elif isinstance(child, ast.Name) and module_sql and child.id in module_sql:
+            texts.append(module_sql[child.id])
+        elif isinstance(child, ast.Call):
+            texts.extend(_catalog_sql(child, module_dir))
+        for text in texts:
+            found |= _written_tables_in(text)
     return found
 
 
@@ -172,6 +288,19 @@ def _calls_latch(fn: ast.AST) -> bool:
             name = getattr(child.func, "id", None) or getattr(child.func, "attr", None)
             if name in LATCH_CALLS:
                 return True
+    return False
+
+
+_FROM_IMPORT_RE = re.compile(r"^from\s+([A-Za-z_][\w.]*)\s+import\b", re.MULTILINE)
+
+
+def _imports_sibling_sql(source: str, module_dir: Path) -> bool:
+    for module in _FROM_IMPORT_RE.findall(source):
+        sibling = module_dir / (module.replace(".", "/") + ".py")
+        if sibling.is_file() and any(
+            _written_tables_in(text) for text in _sibling_constants(sibling).values()
+        ):
+            return True
     return False
 
 
@@ -198,7 +327,11 @@ def find_unbound_writes(root: Path = REPO_ROOT) -> tuple[str, ...]:
         # Parsing every file dominates the runtime and nearly none of them
         # mention a financial table. Cheap reject first.
         lowered = source.lower()
-        if not any(t in lowered for t in FINANCIAL_TABLES):
+        if (
+            not any(t in lowered for t in FINANCIAL_TABLES)
+            and not any(f"{call}(" in source for call in CATALOG_CALLS)
+            and not _imports_sibling_sql(source, py.parent)
+        ):
             continue
 
         try:
@@ -211,6 +344,7 @@ def find_unbound_writes(root: Path = REPO_ROOT) -> tuple[str, ...]:
             continue
 
         seen: dict[str, int] = {}
+        module_sql = _module_sql(tree, py.parent)
 
         # A latch call in an enclosing function does protect a write in a nested
         # one, so guarded ancestors are carried down.
@@ -220,7 +354,7 @@ def find_unbound_writes(root: Path = REPO_ROOT) -> tuple[str, ...]:
                     ordinal = seen.get(child.name, 0)
                     seen[child.name] = ordinal + 1
                     here = guarded or _calls_latch(child)
-                    if _tables_written(child) and not here:
+                    if _tables_written(child, py.parent, module_sql) and not here:
                         unbound.append(f"{rel.as_posix()}::{child.name}#{ordinal}")
                     visit(child, here)
                 else:
@@ -291,6 +425,65 @@ def test_detector_treats_a_latch_call_as_binding(tmp_path):
     )
     found = find_unbound_writes.__wrapped__(tmp_path)
     assert not found, f"flagged a latch-bound write: {found}"
+
+
+def test_detector_sees_sql_server_dialect_writes(tmp_path):
+    """Bracketed, quoted and MERGE writes are writes: the T-SQL port must not
+    let a financial write slip past the gate by changing its quoting."""
+    (tmp_path / "probe.py").write_text(
+        "def bracketed(cur):\n"
+        "    cur.execute('UPDATE [dbo].[TreasuryTransfers] SET Status = ?')\n"
+        "def quoted(cur):\n"
+        "    cur.execute('INSERT INTO dbo.\"BankAccountPairings\" (Id) VALUES (?)')\n"
+        "def merged(cur):\n"
+        "    cur.execute('MERGE dbo.linked_bank_accounts WITH (HOLDLOCK) AS t USING s ON 1=0')\n"
+        "def not_financial(cur):\n"
+        "    cur.execute('MERGE dbo.[CardRecords] AS t USING s ON 1=0')\n",
+        encoding="utf-8",
+    )
+    found = find_unbound_writes.__wrapped__(tmp_path)
+    assert set(found) == {
+        "probe.py::bracketed#0",
+        "probe.py::quoted#0",
+        "probe.py::merged#0",
+    }
+
+
+def test_detector_follows_sql_moved_out_of_the_function(tmp_path):
+    """Moving the SQL text to a catalog, a module constant or a sibling module
+    does not stop it being a write; the gate must still see it."""
+    (tmp_path / "main_pool_catalog.json").write_text(
+        json.dumps(
+            {
+                "CRM_1": {"sql": "UPDATE p SET status = 1 FROM crm.crm_payments AS p"},
+                "CRM_2": {"sql": "SELECT 1 FROM crm.crm_payments"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "store.py").write_text(
+        'INSERT_TX = "INSERT INTO dbo.transactions (id) VALUES (?)"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "probe.py").write_text(
+        "from store import INSERT_TX\n"
+        'LOCAL = "UPDATE [dbo].[vaults] SET x = ?"\n'
+        "def via_catalog(conn):\n"
+        "    conn.execute(*main_query('CRM_1', (), ()))\n"
+        "def catalog_read(conn):\n"
+        "    conn.fetch(*main_query('CRM_2', (), ()))\n"
+        "def via_import(conn):\n"
+        "    conn.execute(INSERT_TX)\n"
+        "def via_local(conn):\n"
+        "    conn.execute(LOCAL)\n",
+        encoding="utf-8",
+    )
+    found = find_unbound_writes.__wrapped__(tmp_path)
+    assert set(found) == {
+        "probe.py::via_catalog#0",
+        "probe.py::via_import#0",
+        "probe.py::via_local#0",
+    }
 
 
 def test_repeated_function_names_get_distinct_keys():

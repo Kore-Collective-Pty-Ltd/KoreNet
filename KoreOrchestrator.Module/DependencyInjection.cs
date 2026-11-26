@@ -95,8 +95,7 @@ public static class DependencyInjection
         services.AddSingleton<ISentinelPersonaService, SentinelPersonaService>();
         services.AddSingleton<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestratorService>();
 
-        services.AddHttpClient("NostroReconSettlementOrchestrator",
-            client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddHttpClient("NostroReconSettlementOrchestrator");
         services.AddSingleton<INostroReconSettlementOrchestrator, NostroReconSettlementOrchestrator>();
 
         // Register services needed by KIPWorkflowService → FinalPackPdfService dependency chain
@@ -104,25 +103,8 @@ public static class DependencyInjection
         services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
         services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
 
-        // KIPWorkflowService + EscrowService consume the shared settlement service;
-        // all of its ctor deps are resolvable in this host (AddCommonFabric /
-        // AddUniversalLiquidityLedger). Registered here rather than via
-        // AddSurvivableFinancialOS, which requires KoreNet.API-only dependencies.
-        services.AddScoped<Common.Fabric.Services.IUniversalSettlementService,
-            Common.Fabric.Services.UniversalSettlementService>();
-
-        // PASA rail execution — thin HTTP host (same pattern as KoreNet.API's
-        // PasaRailExecutionServiceHost); fails closed when a gateway is unconfigured.
-        services.AddHttpClient<IPasaRailExecutionService,
-            Infrastructure.PasaRailExecutionServiceHost>(c =>
-            c.Timeout = TimeSpan.FromSeconds(30));
-
-        // UETR Search — consumed as optional cross-module dependency by many modules.
-        // Registered under both the module-local and the shared KoreNet.Messaging
-        // abstraction so in-process composed consumers resolve the local impl.
-        services.AddScoped<KoreOrchestratorUetrSearchService>();
-        services.AddScoped<IKoreOrchestratorUetrSearchService>(sp => sp.GetRequiredService<KoreOrchestratorUetrSearchService>());
-        services.AddScoped<KoreNet.Messaging.Abstractions.IKoreOrchestratorUetrSearchService>(sp => sp.GetRequiredService<KoreOrchestratorUetrSearchService>());
+        // UETR Search — consumed as optional cross-module dependency by many modules
+        services.AddScoped<IKoreOrchestratorUetrSearchService, KoreOrchestratorUetrSearchService>();
 
         return services;
     }

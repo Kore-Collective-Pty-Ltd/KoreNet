@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
-using KoreNet.Common.Persistence;
 
 namespace Fabric.Data
 {
@@ -47,7 +46,7 @@ namespace Fabric.Data
 
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
-            var fabricDbCs = ResolveFabricDbConnectionString(cfg, KoreDb.Provider(cfg));
+            var fabricDbCs = ResolveFabricDbConnectionString(cfg, provider: null);
 
             services.AddDbContext<FabricDbContext>((sp, o) =>
             {

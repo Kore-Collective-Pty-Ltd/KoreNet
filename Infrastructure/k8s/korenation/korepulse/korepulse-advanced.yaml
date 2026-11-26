@@ -395,7 +395,7 @@ metadata:
   namespace: korepulse
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-msteams
   pullPolicy: Always
-  tag: "77.7.7-bridge3"
+  tag: "77.7.7"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -116,10 +116,11 @@ env:
       secretKeyRef:
         name: azure-foundry-credentials
         key: api-key
-  # RETIRED: BOT_SECRET_GENERALBENJII removed — general-benjii is superseded by
-  # benjii-prime (infra/agent-registry/agents.yaml). A stale secretKeyRef to a
-  # purged key fails pod env resolution (CrashLoop) and routes Teams traffic to
-  # a dead identity.
+  - name: BOT_SECRET_GENERALBENJII
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-general-benjii
   - name: BOT_SECRET_ADMIRALTOGO
     valueFrom:
       secretKeyRef:
@@ -195,7 +196,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: bot-secret-bryan-fury
-  # RETIRED: BOT_SECRET_BENJII removed — benjii is superseded by benjii-prime.
+  - name: BOT_SECRET_BENJII
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-benjii
   - name: BOT_SECRET_LORDVADER
     valueFrom:
       secretKeyRef:
@@ -326,84 +331,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: bot-secret-tokoloshe
-  # Remaining production fleet personas (12 agents referenced by
-  # MSTeamsNotification.Module/appsettings.json BotAgents 0-52 but previously
-  # unwired here -> MultiBotAuthentication silently skipped them, so their bots
-  # could not authenticate Bot Framework calls). optional: true keeps pod startup
-  # non-blocking if a korenet-secrets key is not yet provisioned; the persona
-  # simply stays unregistered until the key lands.
-  - name: BOT_SECRET_AUTONOMOUSOPERATOR
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-autonomous-operator
-        optional: true
-  - name: BOT_SECRET_BENJIIPRIME
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-benjii-prime
-        optional: true
-  - name: BOT_SECRET_CHAININDEXAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-chain-index-agent
-        optional: true
-  - name: BOT_SECRET_CORRIDORAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-corridor-agent
-        optional: true
-  - name: BOT_SECRET_GRAPHAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-graph-agent
-        optional: true
-  - name: BOT_SECRET_HYDRATIONAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-hydration-agent
-        optional: true
-  - name: BOT_SECRET_KOREOPS01
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-kore-ops-01
-        optional: true
-  - name: BOT_SECRET_LIQUIDITYAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-liquidity-agent
-        optional: true
-  - name: BOT_SECRET_LIQUIDITYORACLEAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-liquidity-oracle-agent
-        optional: true
-  - name: BOT_SECRET_ORCHESTRATOR
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-orchestrator
-        optional: true
-  - name: BOT_SECRET_SETTLEMENTRECONCILIATIONAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-settlement-reconciliation-agent
-        optional: true
-  - name: BOT_SECRET_TOPOLOGYAGENT
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: bot-secret-topology-agent
-        optional: true
 resources:
   limits:
     cpu: 1000m

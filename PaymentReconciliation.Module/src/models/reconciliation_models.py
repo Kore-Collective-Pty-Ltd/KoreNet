@@ -1,7 +1,7 @@
 """
 Universal Payment Reconciliation Database Models
 Supports all 14 banks via provider field
-Azure SQL / SQL Server (KoreNetProd) — PostgreSQL retired.
+Compatible with KoreNet PostgreSQL database
 """
 
 import enum
@@ -23,40 +23,9 @@ from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from sqlalchemy.sql import func
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
-
-
-def _engine_url():
-    if not DATABASE_URL:
-        raise RuntimeError(
-            "DATABASE_URL is required (mssql+pyodbc:// URL or ADO "
-            "Server=...; connection string) — PostgreSQL is retired"
-        )
-    if DATABASE_URL.lower().startswith(("postgres://", "postgresql://")):
-        raise ValueError("PostgreSQL DSN rejected — Azure SQL/SQL Server only")
-    if DATABASE_URL.startswith("mssql"):
-        return DATABASE_URL
-    # ADO-style Server=tcp:host,1433;Database=...;User Id=...;Password=...
-    from sqlalchemy.engine import URL
-
-    kv = {}
-    for part in DATABASE_URL.split(";"):
-        if "=" in part:
-            k, _, v = part.partition("=")
-            kv[k.strip().lower()] = v.strip()
-    odbc_parts = {
-        "Driver": "{ODBC Driver 18 for SQL Server}",
-        "SERVER": kv.get("server") or kv.get("data source") or kv.get("host", ""),
-        "DATABASE": kv.get("database") or kv.get("initial catalog", "KoreNetProd"),
-        "UID": kv.get("user id") or kv.get("uid") or kv.get("username", ""),
-        "PWD": kv.get("password") or kv.get("pwd", ""),
-        "Encrypt": "yes",
-        "TrustServerCertificate": "no",
-    }
-    odbc = ";".join(f"{k}={v}" for k, v in odbc_parts.items() if v != "")
-    return URL.create("mssql+pyodbc", query={"odbc_connect": odbc})
-
-
-engine = create_engine(_engine_url(), echo=False, pool_pre_ping=True)
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL must be set; no default credentials are permitted")
+engine = create_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
 Session = sessionmaker(bind=engine)
 Base = declarative_base()
 

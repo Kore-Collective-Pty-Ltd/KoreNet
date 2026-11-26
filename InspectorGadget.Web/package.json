@@ -10,14 +10,14 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0"
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.25.0",
-    "axios": "^1.20.0",
+    "@azure/msal-browser": "5.28.0",
+    "axios": "^1.7.7",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.445.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-leaflet": "^4.2.1",
-    "react-router-dom": "^6.30.6",
+    "react-router-dom": "^6.26.2",
     "recharts": "^2.12.7"
   },
   "devDependencies": {

@@ -65,7 +65,7 @@ namespace KoreNet.API.Services
 
                 var vaultKoreId = _koreIdService.GenerateVaultKoreId();
 
-
+                
                 var initData = new VaultInitializationData
                 {
                     VaultKoreId = vaultKoreId,
@@ -96,19 +96,19 @@ namespace KoreNet.API.Services
                 {
                     await _koreIdComplianceService.EnableKycKybAmlComplianceAsync(vaultKoreId, request.OwnerKoreId);
 
-
+                    
                     if (deploymentConfig.Layers.KoreID.BiometricAuth)
                     {
                         await _koreIdComplianceService.EnableBiometricVerificationAsync(vaultKoreId);
                     }
 
-
+                    
                     if (deploymentConfig.Layers.KoreID.SovereignId)
                     {
                         await _koreIdComplianceService.IntegrateWithCentralBankIdSystemsAsync(vaultKoreId, new[] { "Africa", "Europe", "Asia", "South America", "North America", "Australia" });
                     }
 
-
+                    
                     await _koreIdComplianceService.EnableGlobalAmlKycApisAsync(vaultKoreId);
                 }
 
@@ -117,7 +117,7 @@ namespace KoreNet.API.Services
                     await _koreVaultSecurityService.EnableMultiSigSecurityAsync(vaultKoreId, request.CoSigners, request.SignatureThreshold);
                     await _koreVaultSecurityService.EnableSmartContractLockUnlockAsync(vaultKoreId);
 
-
+                    
                     if (deploymentConfig.Layers.KoreVault.TokenizedAssets)
                     {
                         await _koreVaultSecurityService.EnableCrossChainAssetBindingAsync(vaultKoreId, new[] { "Ethereum", "Polygon", "BSC", "Avalanche", "Solana", "Bitcoin" });
@@ -166,7 +166,7 @@ namespace KoreNet.API.Services
                 using var httpClient = new HttpClient();
                 httpClient.BaseAddress = new Uri("https://api.korenet.cloud/v1/");
                 httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-VaultSetup/1.0");
-
+                
                 var requestPayload = new
                 {
                     bankName = bankName,
@@ -176,7 +176,7 @@ namespace KoreNet.API.Services
                     source = "KoreNet-VaultSetup"
                 };
 
-
+                
                 var jsonContent = new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(requestPayload),
                     System.Text.Encoding.UTF8,
@@ -184,7 +184,7 @@ namespace KoreNet.API.Services
                 );
 
                 var response = await httpClient.PostAsync("bank-actions/trigger", jsonContent);
-
+                
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Successfully triggered bank-side action {Action} for {BankName}", action, bankName);
@@ -206,7 +206,7 @@ namespace KoreNet.API.Services
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
             var krptId = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-
+            
             var krptPayload = new
             {
                 krpt_header = new
@@ -357,3 +357,4 @@ namespace KoreNet.API.Services
         public object Payload { get; set; }
     }
 }
+

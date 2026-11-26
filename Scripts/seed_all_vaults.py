@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import korenet_mssql  # noqa: E402
+
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 try:
@@ -135,7 +136,7 @@ def _load_external_vault_defs(seen_ids):
                     break
             nostro_ref = reg.get("nostroRef") or ""
             nostro_parts = nostro_ref.split("-")
-            # currency is the trailing ISO token: "NOSTRO-EIB-USD-001" -> USD,
+            # currency is the trailing ISO code: "NOSTRO-EIB-USD-001" -> USD,
             # "NOSTRO-OMEGA777-CITI-AT-INV-ZAR" -> ZAR (not the bank code INV)
             nostro_ccy = next(
                 (p for p in reversed(nostro_parts) if re.fullmatch(r"[A-Za-z]{3}", p)),
@@ -194,9 +195,11 @@ def _load_external_vault_defs(seen_ids):
                             or entry.get("seed_balance_row") is True,
                             # Optional declared topology state — when absent the
                             # UPDATE must leave IsLocked / compliance level as-is.
-                            "is_locked": entry.get("is_locked")
-                            if "is_locked" in entry
-                            else entry.get("locked"),
+                            "is_locked": (
+                                entry.get("is_locked")
+                                if "is_locked" in entry
+                                else entry.get("locked")
+                            ),
                             "compliance_level": entry.get("compliance_level")
                             or entry.get("regulatory_compliance_level"),
                         }
@@ -1360,6 +1363,21 @@ VAULTS = [
 ]
 
 
+def _require_open_transaction(cur):
+    """Abort seeding once SQL Server has rolled back the seeding transaction.
+
+    A caught per-row error such as a deadlock victim (1205) rolls back the
+    whole transaction, dropping earlier rows and the autonomy latch lock;
+    continuing would commit later rows without the latch.
+    """
+    cur.execute("SELECT XACT_STATE()")
+    if cur.fetchone()[0] != 1:
+        raise RuntimeError(
+            "FAIL-CLOSED: vault seeding transaction was rolled back; "
+            "aborting without the autonomy latch held"
+        )
+
+
 def seed_vaults():
     """Seed all vaults into both Vaults and vaults tables."""
     seen_ids = {v["id"] for v in VAULTS}
@@ -1374,7 +1392,9 @@ def seed_vaults():
         len(rtn_corridors),
     )
 
-    conn = korenet_mssql.connect(autocommit=True)
+    # One transaction: the latch row lock taken by require_autonomy is held
+    # until the final commit, so a HALT cannot interleave with the seeding.
+    conn = korenet_mssql.connect(autocommit=False)
     cur = conn.cursor()
     require_autonomy(cur, "bank_vault_seeding", dialect="mssql")
 
@@ -1436,6 +1456,7 @@ def seed_vaults():
             inserted_ef += 1
         except Exception as e:
             logger.warning("EF table skip %s: %s", v["id"], e)
+            _require_open_transaction(cur)
 
         # ── Python table (korenet.vaults) ─────────────────────────────────
         try:
@@ -1478,6 +1499,7 @@ def seed_vaults():
             inserted_py += 1
         except Exception as e:
             logger.warning("PY table skip %s: %s", v["id"], e)
+            _require_open_transaction(cur)
 
         # ── Declared-balance row (fabric.VaultBalances) — opt-in per vault ───
         # Only vaults flagged seedVaultBalanceRow get a declared-balance row;
@@ -1508,7 +1530,9 @@ def seed_vaults():
                 inserted_bal += 1
             except Exception as e:
                 logger.warning("VaultBalances skip %s: %s", v["id"], e)
+                _require_open_transaction(cur)
 
+    conn.commit()
     cur.close()
     conn.close()
 

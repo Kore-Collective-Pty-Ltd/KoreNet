@@ -21,6 +21,11 @@ spec:
               value: "{{ .Values.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
             - name: BUS__TOPICEVENTS
               value: "{{ .Values.env.BUS__TOPICEVENTS }}"
+            - name: DATA__POSTGRESCONNECTIONSTRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgresConnectionString
             - name: KEYVAULT__VAULTURI
               value: "{{ .Values.env.KEYVAULT__VAULTURI }}"
             - name: EXECUTION__ENABLED

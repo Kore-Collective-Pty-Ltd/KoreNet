@@ -88,6 +88,35 @@ def test_get_balance_and_transactions():
     )
 
 
+def test_transaction_decimals_are_not_rounded_by_gateway_serialization():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/oauth2/token"):
+            return httpx.Response(200, json={"access_token": "tok", "expires_in": 1800})
+        return httpx.Response(
+            200,
+            content=b'{"data":{"transactions":[{"amount":12345678901234567890.123456789012345678,"postingDate":"2026-01-02"}]}}',
+        )
+
+    result = _client(handler).get_transactions("A1")
+    assert result["data"]["transactions"][0]["amount"] == (
+        "12345678901234567890.123456789012345678"
+    )
+    assert result["data"]["transactions"][0]["postingDate"] == "2026-01-02"
+
+
+@pytest.mark.parametrize("value", [b"NaN", b"Infinity", b"-Infinity"])
+def test_non_finite_transaction_values_fail_closed(value):
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/oauth2/token"):
+            return httpx.Response(200, json={"access_token": "tok", "expires_in": 1800})
+        return httpx.Response(
+            200, content=b'{"data":{"transactions":[{"amount":' + value + b"}]}}"
+        )
+
+    with pytest.raises(InvestecError, match="inexact value"):
+        _client(handler).get_transactions("A1")
+
+
 def test_get_beneficiaries_uses_official_profile_account_path():
     c = _client()
     result = c.get_beneficiaries("P1", "A1")
@@ -124,3 +153,62 @@ def test_token_failure_raises():
     c = _client(handler)
     with pytest.raises(InvestecError):
         c.get_accounts()
+
+
+@pytest.mark.parametrize("code", ["invalid_client", "invalid_api_key", "access_denied"])
+def test_oauth_rejection_preserves_only_allowlisted_diagnostics(code):
+    calls = []
+    request_id = "00000000-0000-0000-0000-000000000003"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        return httpx.Response(
+            403,
+            headers={"x-request-id": request_id},
+            json={
+                "error": code,
+                "error_description": "private-client-secret",
+                "access_token": "private-token",
+            },
+        )
+
+    with pytest.raises(InvestecError) as raised:
+        _client(handler).get_accounts()
+    assert calls == ["/identity/v2/oauth2/token"]
+    assert raised.value.status == 403
+    assert raised.value.diagnostics == {
+        "stage": "oauth-token",
+        "providerCode": code,
+        "providerRequestId": request_id,
+        "providerResponseFormat": "json",
+    }
+    assert "private-" not in str(raised.value) + str(raised.value.diagnostics)
+
+
+@pytest.mark.parametrize(
+    "body,content_type,response_format",
+    [
+        (b"<html>private-waf-body</html>", "text/html", "non-json"),
+        (b"private-invalid-json", "application/json", "invalid-json"),
+        (b'{"error":"private-unknown-code"}', "application/json", "json"),
+    ],
+)
+def test_unknown_rejection_reason_is_not_guessed_or_exposed(
+    body, content_type, response_format
+):
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            403,
+            content=body,
+            headers={
+                "content-type": content_type,
+                "x-request-id": "private-invalid-request-id",
+            },
+        )
+
+    with pytest.raises(InvestecError) as raised:
+        _client(handler).get_accounts()
+    assert raised.value.diagnostics["providerCode"] is None
+    assert raised.value.diagnostics["providerRequestId"] is None
+    assert raised.value.diagnostics["providerResponseFormat"] == response_format
+    assert "private-" not in str(raised.value) + str(raised.value.diagnostics)

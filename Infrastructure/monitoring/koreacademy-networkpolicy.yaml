@@ -15,7 +15,7 @@
 #   - 443 to Azure (Microsoft 365 / Graph, Key Vault, Azure OpenAI, Service Bus,
 #     ACR) and any external sovereign-stack HTTPS endpoint
 #   - 8000/8080 to in-cluster backends (korenet-api and sibling portals)
-#   - 1433 to the SQL Server learner/credential store
+#   - 5432 to the PostgreSQL learner/credential store
 #
 # NOTE: enforcement requires a network-policy-capable CNI (Azure NPM / Calico).
 # Where the CNI does not enforce NetworkPolicy this manifest is a safe no-op.
@@ -73,7 +73,7 @@ spec:
         - protocol: TCP
           port: 53
     # In-cluster backends (korenet-api :8000, sibling portals :8080), external
-    # Azure / sovereign-stack HTTPS (:443) and the SQL Server store (:1433).
+    # Azure / sovereign-stack HTTPS (:443) and the PostgreSQL store (:5432).
     # Destination is intentionally unconstrained: the portal is an aggregation
     # point that fans out to many backends and Azure-managed endpoints.
     - ports:
@@ -84,4 +84,4 @@ spec:
         - protocol: TCP
           port: 8080
         - protocol: TCP
-          port: 1433
+          port: 5432

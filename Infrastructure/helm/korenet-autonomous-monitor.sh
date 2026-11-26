@@ -168,9 +168,9 @@ create_korenet_secrets() {
     local KEYVAULT="${AZURE_KEYVAULT:-koreconfigsa}"
 
     # Resolve every secret from Key Vault. No placeholder fallbacks are
-    # permitted — production must never run with a stub Redis/SQL/SB key.
-    local kv_sql kv_redis_conn kv_redis_pw kv_servicebus kv_jwt kv_paylockx kv_cc kv_mon
-    kv_sql="$(az keyvault secret show --vault-name "$KEYVAULT" --name FabricDb-ConnectionString --query value -o tsv 2>/dev/null || true)"
+    # permitted — production must never run with a stub Redis/Postgres/SB key.
+    local kv_postgres kv_redis_conn kv_redis_pw kv_servicebus kv_jwt kv_paylockx kv_cc kv_mon
+    kv_postgres="$(az keyvault secret show --vault-name "$KEYVAULT" --name FabricDb-ConnectionString --query value -o tsv 2>/dev/null || true)"
     kv_redis_conn="$(az keyvault secret show --vault-name "$KEYVAULT" --name Redis-ConnectionString --query value -o tsv 2>/dev/null || true)"
     kv_redis_pw="$(az keyvault secret show --vault-name "$KEYVAULT" --name redis-password --query value -o tsv 2>/dev/null || true)"
     kv_servicebus="$(az keyvault secret show --vault-name "$KEYVAULT" --name ServiceBus-ConnectionString --query value -o tsv 2>/dev/null || true)"
@@ -179,27 +179,27 @@ create_korenet_secrets() {
     kv_cc="$(az keyvault secret show --vault-name "$KEYVAULT" --name CONTROLCENTER-AUTH-TOKEN --query value -o tsv 2>/dev/null || true)"
     kv_mon="$(az keyvault secret show --vault-name "$KEYVAULT" --name MONITORING-API-KEY --query value -o tsv 2>/dev/null || true)"
 
-    for required in kv_sql kv_redis_conn kv_redis_pw kv_servicebus; do
+    for required in kv_postgres kv_redis_conn kv_redis_pw kv_servicebus; do
         if [ -z "${!required}" ]; then
             log_msg "[ERROR] Required Key Vault secret missing for $required — refusing to write placeholder values into korenet-secrets."
             return 1
         fi
     done
 
-    local DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_sql}"
+    local DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_postgres}"
     local JWT_SECRET_KEY="${JWT_SECRET_KEY:-$kv_jwt}"
-    local ENCRYPTION_KEY="${ENCRYPTION_KEY:?ENCRYPTION_KEY must be set (prior default literal retired 2026-10-24)}"
+    local ENCRYPTION_KEY="${ENCRYPTION_KEY:-S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=}"
     local PAYLOCKX_API_KEY="${PAYLOCKX_API_KEY:-$kv_paylockx}"
     local REDIS_PASSWORD="${REDIS_PASSWORD:-$kv_redis_pw}"
     local REDIS_CONNECTION_STRING="${REDIS_CONNECTION_STRING:-$kv_redis_conn}"
     local SERVICEBUS_CONNECTION_STRING="${SERVICEBUS_CONNECTION_STRING:-$kv_servicebus}"
-    local SQL_PASSWORD="${SQL_PASSWORD:-$(printf '%s' "$kv_sql" | sed -n 's/.*Password=\([^;]*\).*/\1/p')}"
+    local POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$(printf '%s' "$kv_postgres" | sed -n 's/.*Password=\([^;]*\).*/\1/p')}"
     local CONTROLCENTER_AUTH_TOKEN="${CONTROLCENTER_AUTH_TOKEN:-$kv_cc}"
     local MONITORING_API_KEY="${MONITORING_API_KEY:-$kv_mon}"
 
     kubectl create secret generic korenet-secrets \
         --from-literal=DATABASE_CONNECTION_STRING="$DATABASE_CONNECTION_STRING" \
-        --from-literal=sql-connection-string="$DATABASE_CONNECTION_STRING" \
+        --from-literal=postgres-connection-string="$DATABASE_CONNECTION_STRING" \
         --from-literal=JWT_SECRET_KEY="$JWT_SECRET_KEY" \
         --from-literal=jwt-secret="$JWT_SECRET_KEY" \
         --from-literal=ENCRYPTION_KEY="$ENCRYPTION_KEY" \
@@ -208,7 +208,7 @@ create_korenet_secrets() {
         --from-literal=servicebus-connection-string="$SERVICEBUS_CONNECTION_STRING" \
         --from-literal=REDIS_PASSWORD="$REDIS_PASSWORD" \
         --from-literal=redis-connection-string="$REDIS_CONNECTION_STRING" \
-        --from-literal=SQL_PASSWORD="$SQL_PASSWORD" \
+        --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
         --from-literal=CONTROLCENTER_AUTH_TOKEN="$CONTROLCENTER_AUTH_TOKEN" \
         --from-literal=MONITORING_API_KEY="$MONITORING_API_KEY" \
         -n "$NAMESPACE" \

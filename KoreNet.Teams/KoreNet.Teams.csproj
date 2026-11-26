@@ -17,11 +17,13 @@
 
   <ItemGroup>
     <!-- Microsoft Graph SDK for Teams messaging -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
     <PackageReference Include="Microsoft.Graph" Version="5.56.0" />
-    <PackageReference Include="Azure.Identity" Version="1.14.2" />
+    <PackageReference Include="Azure.Identity" Version="1.14.1" />
     
     <!-- Azure Service Bus for event processing -->
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     
     <!-- Azure Blob Storage for escalation packs -->
     <PackageReference Include="Azure.Storage.Blobs" Version="12.21.2" />

@@ -38,7 +38,7 @@ A production-accurate, self-hydrating, multi-cluster deployment system for KoreN
   - inventories/secret_inventory.json
 
 ### 4. Infra truth extraction
-- resolve subscription, tenant, resource group, ACR login server, Key Vault URI, Azure SQL host, Service Bus namespace, Graph tenant/client IDs
+- resolve subscription, tenant, resource group, ACR login server, Key Vault URI, PostgreSQL host, Service Bus namespace, Graph tenant/client IDs
 - write outputs to:
   - inventories/infra_inventory.json
 
@@ -61,7 +61,7 @@ The orchestrator must:
 - unresolved secret refs
 - missing EventBus namespace
 - missing Graph tenant or client id where graph-enabled services exist
-- missing Azure SQL host for services requiring data access
+- missing PostgreSQL host for services requiring data access
 
 ## Definition of Done
 - `charts/korenet-umbrella/values.hydrated.yaml` contains real deployment values

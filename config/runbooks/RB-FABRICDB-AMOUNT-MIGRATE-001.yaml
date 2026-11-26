@@ -42,13 +42,13 @@ target:
   subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
   resourceGroup: korenetprod
   server: korenetprog
-  host: korenet-sql-san-prod.database.windows.net
-  port: 1433
+  host: korenetprog.postgres.database.azure.com
+  port: 5432
   database: korenet_fabric
   provider: PostgreSQL
 artifact:
   path: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
-  sha256: 57ff92999164403c2a6b0801125213868f825c315d8a89f839dc7e2bcf77020f
+  sha256: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
   sourceCommitRequired: true
   expectedPreexistingRelations: [public.ShadowLedgerEntries]
   addedSchema: fabric_migration
@@ -76,13 +76,13 @@ parametersSchema:
   required: [host, database, migrationPath, migrationSha256, sourceCommit, expectedColumnsSha256, correlationId, idempotencyKey, execute]
   properties:
     host:
-      const: korenet-sql-san-prod.database.windows.net
+      const: korenetprog.postgres.database.azure.com
     database:
       const: korenet_fabric
     migrationPath:
       const: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
     migrationSha256:
-      const: 57ff92999164403c2a6b0801125213868f825c315d8a89f839dc7e2bcf77020f
+      const: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
     sourceCommit:
       type: string
       pattern: '^[a-f0-9]{40}$'

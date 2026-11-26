@@ -148,7 +148,7 @@ namespace KoreNet.API.Controllers
 
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
 
             var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{transferId[^8..]}";
 

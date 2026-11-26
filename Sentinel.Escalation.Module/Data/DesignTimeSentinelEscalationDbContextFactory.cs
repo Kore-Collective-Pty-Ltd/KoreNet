@@ -10,8 +10,6 @@ namespace Sentinel.Escalation.Module.Data
         public SentinelDbContext CreateDbContext(string[] args)
         {
             var cs = Environment.GetEnvironmentVariable("SENTINEL_ESCALATION_DB_CONNECTION")
-                     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-                     ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
                      ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                      ?? Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb");
 

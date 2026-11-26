@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using GSSC.Module.Data;
-using GSSC.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,12 +10,12 @@ namespace GSSC.Module.Services;
 
 public sealed class ModeTransitionService : IModeTransitionService
 {
-    private readonly GSSCDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly IEvidencePacketService _evidence;
     private readonly ISimulationContext _simCtx;
     private readonly ILogger<ModeTransitionService> _logger;
 
-    public ModeTransitionService(GSSCDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<ModeTransitionService> logger)
+    public ModeTransitionService(FabricDbContext db, IEvidencePacketService evidence, ISimulationContext simCtx, ILogger<ModeTransitionService> logger)
     {
         _db = db;
         _evidence = evidence;
@@ -26,7 +26,7 @@ public sealed class ModeTransitionService : IModeTransitionService
     public async Task<ModeSnapshot> GetCurrentModeAsync()
     {
         var isSimulation = _simCtx.IsSimulation;
-        var latest = await _db.SystemicModes
+        var latest = await _db.GsscSystemicModes
             .Where(m => m.IsSimulation == isSimulation)
             .OrderByDescending(m => m.TransitionedAt)
             .FirstOrDefaultAsync();
@@ -85,7 +85,7 @@ public sealed class ModeTransitionService : IModeTransitionService
             TransitionedAt = DateTime.UtcNow
         };
 
-        _db.SystemicModes.Add(modeEntity);
+        _db.GsscSystemicModes.Add(modeEntity);
         await _db.SaveChangesAsync();
 
         _logger.LogWarning("GSSC Mode transition: {From} -> {To} (SRI={SRI}, reason={Reason})",
@@ -113,7 +113,7 @@ public sealed class ModeTransitionService : IModeTransitionService
 
     public async Task<List<ModeSnapshot>> GetModeHistoryAsync(int limit)
     {
-        var modes = await _db.SystemicModes
+        var modes = await _db.GsscSystemicModes
             .Where(m => !m.IsSimulation)
             .OrderByDescending(m => m.TransitionedAt)
             .Take(limit)

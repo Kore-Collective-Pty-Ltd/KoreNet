@@ -9,27 +9,28 @@ spec:
     spec:
       restartPolicy: Never
       containers:
-        - name: sqlcmd
-          image: mcr.microsoft.com/mssql-tools:latest
+        - name: psql
+          image: postgres:16-alpine
           command:
             - sh
             - -c
             - |
               conn="$DATABASE_URL"
-              SRV=$(echo "$conn" | sed -n 's/.*Server=tcp:\([^;,]*\)[;,]\{0,1\}\([0-9]*\).*/\1,\2/p' | sed 's/,$//')
-              DB=$(echo "$conn" | sed -n 's/.*Database=\([^;]*\).*/\1/p' | tr -d ' ')
-              USR=$(echo "$conn" | sed -n 's/.*User Id=\([^;]*\).*/\1/p' | tr -d ' ')
-              USR=${USR:-$(echo "$conn" | sed -n 's/.*Username=\([^;]*\).*/\1/p' | tr -d ' ')}
-              PWD=$(echo "$conn" | sed -n 's/.*Password=\([^;]*\).*/\1/p' | sed 's/^ *//')
+              PGHOST=$(echo "$conn" | sed -n 's/.*Host=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPORT=$(echo "$conn" | sed -n 's/.*Port=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGDATABASE=$(echo "$conn" | sed -n 's/.*Database=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGUSER=$(echo "$conn" | sed -n 's/.*Username=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPASSWORD=$(echo "$conn" | sed -n 's/.*Password=\([^;]*\).*/\1/p' | sed 's/^ *//')
+              export PGHOST PGPORT="${PGPORT:-5432}" PGDATABASE PGUSER PGPASSWORD PGSSLMODE=require
               echo "=== migration history ==="
-              sqlcmd -S "$SRV" -d "$DB" -U "$USR" -P "$PWD" -C -h -1 -W -Q "SET NOCOUNT ON; SELECT [MigrationId] FROM [__EFMigrationsHistory] WHERE [MigrationId] = '20260524000001_SeedBankingPortalLinkedAccounts'"
+              psql -tAc "SELECT \"MigrationId\" FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '20260524000001_SeedBankingPortalLinkedAccounts'"
               echo "=== row counts ==="
-              sqlcmd -S "$SRV" -d "$DB" -U "$USR" -P "$PWD" -C -h -1 -W -Q "SET NOCOUNT ON; SELECT 'linked_bank_accounts|' + CAST(COUNT(*) AS VARCHAR) FROM linked_bank_accounts"
-              sqlcmd -S "$SRV" -d "$DB" -U "$USR" -P "$PWD" -C -h -1 -W -Q "SET NOCOUNT ON; SELECT 'fx_rates|' + CAST(COUNT(*) AS VARCHAR) FROM fx_rates"
-              sqlcmd -S "$SRV" -d "$DB" -U "$USR" -P "$PWD" -C -h -1 -W -Q "SET NOCOUNT ON; SELECT 'payment_rails|' + CAST(COUNT(*) AS VARCHAR) FROM canonical_payment_rail_sync_state"
+              psql -tAc "SELECT 'linked_bank_accounts|' || COUNT(*)::text FROM linked_bank_accounts"
+              psql -tAc "SELECT 'fx_rates|' || COUNT(*)::text FROM fx_rates"
+              psql -tAc "SELECT 'payment_rails|' || COUNT(*)::text FROM canonical_payment_rail_sync_state"
           env:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string

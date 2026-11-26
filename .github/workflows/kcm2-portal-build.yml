@@ -12,7 +12,7 @@ on:
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
       - 'Directory.Packages.props'
-      - 'NuGet.Config'
+      - 'NuGet.config'
       - 'global.json'
       - '.editorconfig'
       - 'config/fleet/kcm-upstream-sources.v1.json'
@@ -36,13 +36,6 @@ jobs:
     runs-on: [self-hosted, linux, x64]
     environment: production
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
-
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
@@ -63,20 +56,25 @@ jobs:
           grep -Fq 'Fleet, topology and recovery evidence' CardManagementPortal.Module/wwwroot/control-center.html
           grep -Fq -- '--kcm-forest: #123d32' CardManagementPortal.Module/wwwroot/css/kcm-suite.css
           grep -Fq -- '--kcm-gold: #c99d43' CardManagementPortal.Module/wwwroot/css/kcm-suite.css
+          test -f CardManagementPortal.Module/wwwroot/cards-oversight.html
+          grep -Fq 'KCM2 | Cards Oversight' CardManagementPortal.Module/wwwroot/cards-oversight.html
+          grep -Fq '/api/bff/cards/oversight/summary' CardManagementPortal.Module/wwwroot/cards-oversight.html
+          grep -Fq 'HttpGet("bff/cards/oversight/summary")' CardManagementPortal.Module/Controllers/CardPortalBFFController.cs
           test -f config/fleet/kcm-upstream-sources.v1.json
           if grep -Fq 'World Expert Omniversal' CardManagementPortal.Module/wwwroot/index.html; then
             echo 'KCM2 root reverted to the legacy visual shell'
             exit 1
           fi
 
-      - name: Azure login with OIDC
+      # Fleet-standard auth: service-principal creds secret (matches build-and-push.yml /
+      # build-brain-layer.yml). OIDC federated assertions expire ~5 min after login and
+      # `az acr build` ran ~16 min, dying mid-build on AADSTS700024.
+      - name: Azure login
         uses: azure/login@v2
         env:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}-${{ github.run_attempt }}
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Prepare minimal KCM2 build context
         shell: bash
@@ -85,7 +83,7 @@ jobs:
           CONTEXT="${RUNNER_TEMP}/kcm2-acr-context-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           rm -rf "$CONTEXT"
           mkdir -p "$CONTEXT/config/fleet"
-          cp Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.Config global.json .editorconfig "$CONTEXT/"
+          cp Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.config global.json .editorconfig "$CONTEXT/"
           cp -a CardManagementPortal.Module "$CONTEXT/"
           cp -a Common.Fabric "$CONTEXT/"
           cp -a KoreNet.Common "$CONTEXT/"

@@ -67,7 +67,7 @@ spec:
           objectName: churn-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega40-churn-secrets
@@ -79,8 +79,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: churn-lick-key
           key: CHURN_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment

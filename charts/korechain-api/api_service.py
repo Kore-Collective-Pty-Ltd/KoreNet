@@ -261,18 +261,18 @@ def create_block(data: Dict[str, Any]) -> Dict[str, Any]:
     previous_block = get_block(block_count - 1) if block_count > 0 else None
     previous_hash = previous_block["hash"] if previous_block else "0" * 64
     block_index = block_count
-    timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
-
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
+    
     block_data = {
         "index": block_index,
         "timestamp": timestamp,
         "data": data,
         "previousHash": previous_hash
     }
-
+    
     block_hash = compute_hash(json.dumps(block_data, sort_keys=True))
     block_data["hash"] = block_hash
-
+    
     store_block(block_data)
     return block_data
 
@@ -317,7 +317,7 @@ async def anchor_transaction(request: AnchorRequest):
         # Use koreId as fallback for trn if trn is not provided
         trn = request.trn or request.koreId or f"TRN-{request.uetr[:8]}"
         logger.info(f"Anchoring transaction UETR: {request.uetr}, TRN: {trn}")
-
+        
         # Create anchor data
         anchor_data = {
             "type": "ULL_ANCHOR",
@@ -330,12 +330,12 @@ async def anchor_transaction(request: AnchorRequest):
             "beneficiary": request.beneficiary,
             "metadata": request.metadata or {},
             "artifacts": request.artifacts or [],
-            "anchoredAt": datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
+            "anchoredAt": datetime.now(timezone.utc).isoformat() + "Z"
         }
-
+        
         # Create block with anchor data
         block = create_block(anchor_data)
-
+        
         # Store anchor reference with Redis persistence
         store_anchor(request.uetr, {
             "anchorHash": block["hash"],
@@ -343,7 +343,7 @@ async def anchor_transaction(request: AnchorRequest):
             "trn": trn,
             "timestamp": block["timestamp"]
         })
-
+        
         logger.info(
             "Local hash-chain record written for UETR %s at index %s: %s",
             request.uetr, block["index"], block["hash"],
@@ -392,7 +392,7 @@ async def broadcast_anchor(request: BroadcastRequest):
             "Broadcast request received (not transmitted) for anchor %s, declared targets: %s",
             anchor_hash, request.targetNetworks,
         )
-
+        
         # Find the anchor by anchorHash, txHash, or uetr (using Redis persistence)
         anchor_found = None
         if request.uetr:
@@ -406,7 +406,7 @@ async def broadcast_anchor(request: BroadcastRequest):
                     anchor_found = anchor.copy()
                     anchor_found["uetr"] = uetr
                     break
-
+        
         # No anchor record matched. Do NOT invent an anchorHash - report the miss.
         if not anchor_found:
             logger.warning(
@@ -431,7 +431,7 @@ async def broadcast_anchor(request: BroadcastRequest):
             "anchorResolved": anchor_found is not None,
             "anchorHash": (anchor_found or {}).get("anchorHash"),
             "broadcasts": broadcast_results,
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "evidence_basis": (
                 "Request recorded only. korechain-api holds no RPC or gateway client for "
                 "any target network, so no transmission, confirmation or network "
@@ -452,7 +452,7 @@ async def get_anchor_by_uetr(uetr: str):
     anchor = get_anchor(uetr)
     if not anchor:
         raise HTTPException(status_code=404, detail="Anchor not found")
-
+    
     return {
         "success": True,
         "uetr": uetr,
@@ -472,7 +472,7 @@ async def get_block_by_index(block_index: int):
     block = get_block(block_index)
     if not block:
         raise HTTPException(status_code=404, detail="Block not found")
-
+    
     return block
 
 
@@ -491,7 +491,7 @@ async def chain_status():
         "validatorCount": None,
         "peerCount": None,
         "finalizedHeight": None,
-        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "evidence_basis": (
             "blockHeight/totalAnchors are counted from the active storage backend and "
             "redisConnected comes from a live PING. validatorCount, peerCount and "
@@ -529,7 +529,7 @@ async def validate_integrity():
         "failureReason": failure_reason,
         "blockHeight": get_block_count(),
         "storage": storage_state(),
-        "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "evidence_basis": (
             "Every block read from the active storage backend had its SHA-256 digest "
             "recomputed from its body and its previousHash compared to the preceding "
@@ -554,11 +554,11 @@ async def add_audit_event(request: AuditEventRequest):
             "description": request.description,
             "status": request.status,
             "metadata": request.metadata or {},
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00","Z")
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
-
+        
         block = create_block(audit_event)
-
+        
         return {
             "eventId": event_id,
             "blockHash": block["hash"],
@@ -593,7 +593,7 @@ async def get_audit_events(
                 "blockHash": block["hash"],
                 "blockHeight": block["index"]
             })
-
+    
     return {"events": events, "count": len(events)}
 
 

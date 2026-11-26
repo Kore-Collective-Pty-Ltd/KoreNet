@@ -1,0 +1,348 @@
+{
+  "matrix": "KORE OMEGA MASTER DIRECTIVE — IMPLEMENTATION COVERAGE MATRIX",
+  "generated": "2026-10-29",
+  "method": "brownfield repository verification. Every classification cites a repository path verified in this assessment. IMPLEMENTED_UNVERIFIED means real code exists but no production/test evidence was verified. DISCOVERED (seed register) is never treated as certified.",
+  "prior_assessments": [
+    "docs/omega-gap-matrix/ (2026-09-13, 100-family register, tier 0-14 scoring)",
+    "certification/OMEGA_CERTIFICATION.md (NOT_CERTIFIED, all 16 gates NOT_RUN)",
+    "src/KoreNet.AzureSql/Omega/OmegaSeedProfiles.cs (20 profiles, all DISCOVERED, none certified)"
+  ],
+  "classifications": [
+    "VERIFIED_PRODUCTION",
+    "IMPLEMENTED_UNVERIFIED",
+    "PARTIAL",
+    "MISCONFIGURED",
+    "MISSING",
+    "BLOCKED",
+    "DEPRECATED"
+  ],
+  "capabilities": [
+    {
+      "directive_section": "3",
+      "capability": "OmegaTranscendental — universal convergence and architectural evolution",
+      "seed_profile": "OMEGA-01",
+      "status": "PARTIAL",
+      "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaTranscendental.cs (implemented 2026-10-29: drift/duplicate/missing-interface detection, §3.4 circular-assurance rejection)",
+        "Sentinel.Module/Services/TranscendentalService.cs",
+        "Sentinel.Module/Services/ITranscendentalService.cs",
+        "KoreNet.OmegaEngine/Capabilities/OmegaConvergenceService.cs (Ω07 convergence logic: desired-vs-actual digest reconciliation)",
+        "src/KoreNet.AzureSql/Omega/OmegaSeedProfiles.cs (seeded to Scripts/execute_omniversal_final_state_5x_parallel80.py only)"
+      ],
+      "gaps": "Capability implemented (drift, duplicates, missing interfaces, assurance-chain verification). Still missing: Desired-State-Manifest feed, live component register wiring, convergence governance workflow.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "4",
+      "capability": "OmegaCelestial — global sovereign and institutional federation",
+      "seed_profile": "OMEGA-02",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaCelestial.cs (implemented 2026-10-29: jurisdictional policy enforcement, mandate/scope verification, delegation subset-check, connectivity-evidence requirement)",
+        "CelestialQuantumOrchestrator.Module/",
+        "Common.Fabric/Services/CelestialLayerService.cs",
+        "Common.Fabric/Services/OmegaCelestialOrchestrator.cs",
+        "Common.Fabric/Services/OmegaCelestialSovereignQuantumOrchestrator.cs",
+        "Infrastructure/helm/korenet-umbrella/charts/celestial-quantum-orchestrator/"
+      ],
+      "gaps": "Policy/mandate evaluation implemented. Still missing: KoreID-signed mandate verification (signature refs carried as strings), live jurisdictional policy store, federated reconciliation execution, runtime verification.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "5",
+      "capability": "OmegaUltra — hyper-scale optimisation and resilience",
+      "seed_profile": "OMEGA-03",
+      "status": "PARTIAL",
+      "evidence": [
+        "korenet_infrastructure/orchestration/omega_ultra_ecosystem_orchestrator.py",
+        "korenet_infrastructure/services/api_ultra_omega_reliability_engine.py",
+        "Common.Fabric/Models/OmegaUltraModels.cs",
+        "Common.Fabric/Services/OmegaUltraKrptService.cs",
+        "Common.Fabric/Services/OmegaUltraPrimeInfinityService.cs",
+        "Common.Fabric/Services/OmegaUltraVisibilityService.cs",
+        "KoreNet.API/Controllers/OmegaUltraController.cs",
+        "Ananzi chaos-engineering agent (.github/agents/ananzi.agent.md)"
+      ],
+      "gaps": "Capability implemented 2026-10-29 (measured-baseline verdicts, topological wave scheduling, resilience-control findings — KoreNet.OmegaEngine/Capabilities/OmegaUltra.cs). Still missing: live metrics feed, real workload scheduler integration, chaos-test evidence.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "6",
+      "capability": "OmegaPrime — sovereign meta-orchestration",
+      "seed_profile": "OMEGA-04",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "Common.Fabric/Services/OmegaPrimeInfinityService.cs",
+        "Common.Fabric/Services/OmegaOmegaPrimeInfinityService.cs",
+        "Common.Fabric/Models/OmegaPrimeInfinityModels.cs",
+        "KoreOrchestrator.Module/Services/Implementations/OmegaOmegaPrimeInfinityOrchestrationService.cs",
+        "config/runbooks/rb-omegaprime-api-rollout-001.yaml",
+        "config/runbooks/rb-omegaprime-worker-rollout-001.yaml",
+        "Benjii Prime master orchestrator (AGENTS.md authority model)"
+      ],
+      "gaps": "Mode-permission model implemented 2026-10-29 (KoreNet.OmegaEngine/Capabilities/OmegaPrime.cs — OBSERVE/ANALYSE ambient, REMEDIATE/ORCHESTRATE need approval ref + orchestrate permission, ASSURE needs independent assurer; forbidden actions incl. move_funds refused unconditionally). Still missing: enforcement wired into live orchestration paths; services/omegaprime/ is still only __pycache__.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "7",
+      "capability": "Omega777 — multidimensional financial orchestration",
+      "seed_profile": "OMEGA-05",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "korenet-omega777/ (Python service: orchestrator.py, 22 service modules incl. liquidity_engine, treasury_engine, settlement_tracker, monetary_controller, risk_controller)",
+        "korenet-omega777/deploy/k8s-omega777.yaml",
+        "KoreBridge.Module/Controllers/Omega777Controller.cs",
+        "KoreBridge.Module/Services/Omega777BridgeIntegration.cs",
+        "config/fleet/omega777-godmode-eternal-stack.yaml",
+        "OMEGA777_INTEGRATION_PLAN.md"
+      ],
+      "gaps": "Orchestration planner implemented 2026-10-29 (KoreNet.OmegaEngine/Capabilities/Omega777.cs — the 11-stage OBSERVE→OPTIMISE plan with per-step eligibility and ANCHOR gated on settlement-final truth + evidence + anchor authority). Still missing: Python omega777 service integration, umbrella chart entry, execution wiring.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "8",
+      "capability": "OmegaFull — universal completeness verification",
+      "seed_profile": "OMEGA-19",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaFullService.cs (implemented 2026-10-29: requirement-register completeness evaluation, missing-evidence/blocker detection, VERIFIED_COMPLETE/PARTIAL/BLOCKED/FAILED/NOT_IMPLEMENTED verdicts; never completes on health alone)"
+      ],
+      "gaps": "Capability logic implemented and self-verifying; not yet wired to the live requirement register, CI gate, or certification store.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "9",
+      "capability": "OmegaFinal — verified completion and finality",
+      "seed_profile": "OMEGA-20",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaFinalService.cs (implemented 2026-10-29: per-workflow finality requirement sets; workflow-complete vs settlement-final vs availability-confirmed kept distinct; unsupported claims rejected)",
+        "Tools/omegafinal-loader, Tools/omegafinal-verify (pre-existing tooling)",
+        ".github/workflows/omegafinal-release-assessment.yml"
+      ],
+      "gaps": "Not yet consuming PaymentFinality.Module / Sentinel.LedgerFinality evidence feeds; external settlement-finality evidence integration outstanding.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "10-12",
+      "capability": "Universal Ledger Truth Mesh — Truth Object, 12-dimension graph, global truth resolution",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "Common.Fabric/FinancialTruthEnforcement/ (FinancialTruthEnforcementService, ReconciliationService, EconomicFinalityService, SettlementVerificationService, DoubleCreditGuard, GLPostingService, APOStateService — real truth-state machinery)",
+        "Common.Fabric/SettlementTruth/",
+        "src/KoreNet.LedgerTruth/ (deployable host: PreGenesisReadiness, GenesisFinalization, PostGenesisVerification, LedgerTruthDetectionService; helm chart ledger-truth exists)"
+      ],
+      "gaps": "Canonical Truth Object + deterministic serialization + SHA-256 commitment + 12-dimension TruthGraph (indexing, transitive dependency traversal with cycle detection, divergent-fact conflict detection, point-in-time reconstruction) implemented 2026-10-29 (KoreNet.OmegaEngine/TruthMesh/). Still missing: persistence, temporal graph query surface over a live store, wire-up to FinancialTruthEnforcement.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "13-15",
+      "capability": "Truth Cascades — 16 cascade families, cascade-of-cascades, harmonic ripples",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "KoreNet.OmegaEngine/Cascades/ (engine core + all 16 family stage definitions + acyclic trigger graph + CascadeDefinitionRegistry + SqlCascadeStore; Jubilee family implements the §29 workflow with a human approval gate on APPROVE)",
+        "KoreNet.OmegaEngine.Host/ (API host: capability probes, seal create/verify, cascade event submit + run/audit readback, MQSGA audit endpoint; builds clean)",
+        "config/runbooks/rb-universal-sovereign-cascade-001.yaml + Tools/runbook-executor/src/universalSovereignCascadeRunbook.ts (a single governed runbook, not a 16-family engine)",
+        "Tools/runbook-executor/src/cascadeCompletionReceipt.ts (receipt verification only)"
+      ],
+      "gaps": "Definitions + engine + MSSQL store + host endpoints + DomainCascadeHandler (real stage logic for Evidence/Settlement/Harmonic/Jubilee stages, evidence-gated; unimplemented stages fail closed, never fabricate) + omega-engine helm chart done. Missing: remaining family handlers, EventBus wiring, ripple graph, migration applied to a real database.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "16-18",
+      "capability": "Harmonic Alignment + H0-HΩ Seal Protocol + recursive sealing",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "KoreNet.OmegaEngine/Harmonic/ (protocol implemented 2026-10-29: 12-dimension AlignmentVector, H0–HΩ seal objects with evidence/ledger/dependency roots + policy/authority commitments + signature sets + scope/limitations + previous-seal chaining, recursive Compose preserving constituent evidentiary scope and unioning limitations, HΩ gated on complete H0–H5 set)",
+        "KoreNet.OmegaEngine/Capabilities/OmegaResonanceService.cs (Ω12 contract-consistency checking — adjacent concept only)",
+        "Common.Fabric/Services/Phase4SealService.cs, KoreNet.API LickSeal services (document sealing, not the H-tier evidence-root protocol)",
+        "korenet_infrastructure/services/tenant_transcendental_audit_seal.py (audit seal script)",
+        "JPMPrimevalSource.Module/Services/ContinuityHarmonic.cs (naming only)"
+      ],
+      "gaps": "Protocol + signing + SqlSealStore persistence done (omega_seal.seals table in migrations-sql/omega-cascade-store.sql). Missing: asymmetric/HSM signer, Genesis Block 07 anchor submission, transaction→federation orchestration.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "19-20",
+      "capability": "Quantum Infinity Mesh + Omega777 Vault Vortex",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "Common.Fabric/Services/QuantumInfiniteOrchestrator.cs",
+        "CelestialQuantumOrchestrator.Module/",
+        "korenet-omega777/services/liquidity_engine.py, reserve_pool.py, treasury_engine.py",
+        "institutional_vaults/ + KoreVault components (gap matrix F05, BLOCKED on G-P0-008)"
+      ],
+      "gaps": "No mesh coordination framework with explicit ownership/custody/encumbrance classification; double-counting prevention not verified; 'quantum-inspired' computation not implemented (per directive this must also not be claimed).",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "21-23",
+      "capability": "Hyperledger Fabric + PQ crypto + Entangled KoreID",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "chaincode/external-integration/, chaincode/microservice-comm/",
+        "fabric-config/network-config.yaml",
+        "Common.Fabric/Services/QuantumResistantEncryptionService.cs",
+        "KoreID.Module/ + KoreID.Module.Tests/ + koreid-portal/",
+        "mcp-fabric-proxy MCP server (external)"
+      ],
+      "gaps": "No Fabric network deployment evidence (peers/orderers/channels); endorsement-policy enforcement unverified; Entra ID delegated-authority integration unverified; PQ migration readiness undocumented.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "24-25",
+      "capability": "Global Reconciliation Engine + campaigns",
+      "seed_profile": null,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "Common.Fabric/FinancialTruthEnforcement/Services/ReconciliationService.cs",
+        "Common.Fabric/Genesis/Reconcile/ (GenesisReconcileWorker, Planner, AuditService, LogicAppWebhookBridge — full reconcile pipeline)",
+        "Genesis.Reconcile.Service/",
+        ".github/agents/settlement-reconciliation-agent.agent.md",
+        "mcp-recon-intelligence, mcp-settlement-intelligence MCP servers (external)",
+        "Infrastructure/helm/korenet-umbrella/charts/genesis-reconcile/"
+      ],
+      "gaps": "Campaign construct (dry-run → impact analysis → approval → execution → evidence report, §25) not verified as a first-class workflow; probabilistic/UETR-correlation matching unverified.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "26",
+      "capability": "Universal Settlement — finality gateway, MT103/MT199/MT910, pacs.00x/camt.05x, UETR",
+      "seed_profile": null,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "PaymentFinality.Module/ (in-flight changes in working tree)",
+        "Sentinel.LedgerFinality/ + helm chart sentinel-ledger-finality",
+        "Common.Fabric/FinancialTruthEnforcement/Services/EconomicFinalityService.cs",
+        "IFICH.Module/Services/SettlementFinalityService.cs",
+        "AtomicSettlement.Module/",
+        "KoreISO20022.Module/",
+        "Escrow.Module/",
+        "mcp-settlement, mcp-atomic-settlement MCP servers (external)"
+      ],
+      "gaps": "Delivery Finality Vector (instruction→debit→interbank→system-finality→beneficiary-credit→availability) as a single composite not verified; uncommitted working-tree changes in PaymentFinality/Sentinel.LedgerFinality suggest in-flight work.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "27-28",
+      "capability": "Universal Liquidity Ledger + Genesis Block 07 anchoring",
+      "seed_profile": "OMEGA-08",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaGenesis.cs (implemented 2026-10-29: precondition assessment, topological activation order, blockers, MayActivate requires Ready + approval ref)",
+        "GenesisBlock07.Module/",
+        "KoreNation.Genesis/, KoreNation.Genesis.Module/, KoreNation.Genesis.Tests/",
+        "src/KoreNet.Genesis/",
+        "ull_* scripts (ull_anchoring_full_kit.py, ull_broadcast_orchestration.py, ull_final_sync results)",
+        "Infrastructure/helm/korenet-umbrella/charts/genesisblock07/, pre-genesis-readiness/, post-genesis-verification/",
+        "mcp-liquidity-intelligence MCP server (external)"
+      ],
+      "gaps": "Anchoring functionality itself unverified end-to-end (eligible-commitment→anchor→independent-verify); encumbrance/double-counting controls unverified.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "29",
+      "capability": "Global Jubilee and Restitution engine",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "KoreNet.OmegaEngine/Engines/JubileeEngine.cs (landed 2026-10-29 via parallel workstream: legal-authority-gated eligibility sets — fails closed without a legal-authority reference, every output RequiresLegalApproval)"
+      ],
+      "gaps": "Eligibility assessment exists; still missing: DISCOVER→VERIFY→RECONCILE→ELIGIBILITY→APPROVE→EXECUTE→UPDATE→VERIFY→SEAL workflow (§29), creditor-approval records, GETBACK/RRR/Jubilee separation, restitution tracking. Execution remains legally gated.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "30-32",
+      "capability": "Digital twins, temporal reconstruction, AI-assisted reconciliation",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "KoreNet.OmegaEngine/Twins/DigitalTwin.cs (implemented 2026-10-29: read-only snapshot twins, scenario projection, worst-case stress reports; structurally non-authoritative — every projection stamped IsAuthoritative=false and the twin holds a defensive copy, never aliases source)",
+        "Common.Fabric/Genesis/Reconcile/GenesisReconcileAuditService.cs + GenesisReconcileWorker.cs (audit/point-in-time evidence substrate)",
+        "Reconciliation/corridor/liquidity AI agents (.github/agents/) + MASS intelligence correlation"
+      ],
+      "gaps": "Digital twins implemented at engine level; still missing: hosted twin endpoints, twin definitions per domain (ledger/institution/vault/corridor), scenario library. Point-in-time reconstruction exists via TruthGraph.ReconstructAt (§31).",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "33-36",
+      "capability": "MQSGA — independent assurance, audit engine, harmonic audit seal",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "certification/ (OMEGA_CERTIFICATION on Azure SQL: 16-gate model, currently honest NOT_CERTIFIED/all NOT_RUN)",
+        "src/KoreNet.AzureSql/Entities/Omega/OmegaCertification.cs + OmegaCertificationTests",
+        "Scripts/generate_omega_certification.py",
+        "KoreAudit.Module/, InspectorGadget.Module (audit/compliance workflows)",
+        "KoreNet.OmegaEngine/Capabilities/OmegaAutogenesis.cs references mqsga remediation target"
+      ],
+      "gaps": "Audit engine implemented 2026-10-29 (KoreNet.OmegaEngine/Mqsga/): §34 audit kinds, 16-gate evaluation normalized to the full set, audit-complete vs controls-verified kept distinct, §36 independence enforced structurally (self-audit refused), §35 harmonic audit seal bound to report content. Still missing: hosted service/API, real auditor identities + signing, persistent audit store, integration with certification pipeline.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "37-38",
+      "capability": "Agent federation + closed-loop assurance",
+      "seed_profile": null,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        ".github/agents/ (50+ production agent manifests + 3 candidate support agents)",
+        "AGENTS.md Benjii Prime orchestration authority + standing authorisation model",
+        "config/fleet/ service-inventory/hybrid-shared-contract/adapter-profiles (option3 baseline)",
+        "Tools/runbook-executor/ (gated runbook execution, PNR preflight, kill-switch)",
+        "mcp-golive, mcp-control-plane, mcp-eventbus MCP servers (external)"
+      ],
+      "gaps": "The §38 observe→audit→verify→reconcile→orchestrate→propagate→evaluate→complete→reverify loop is not wired end-to-end — it cannot be: cascades, harmonic seal, and MQSGA engine are missing.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "39-40",
+      "capability": "Unified Omega Command Centre + multidimensional visualisation",
+      "seed_profile": null,
+      "status": "PARTIAL",
+      "evidence": [
+        "AdminPortal/ (React; dashboards.ts modified in working tree)",
+        "OmegaOmega.KoreNet.PortalModule/ + helm chart omegaomega-korenet-portal",
+        "GlobalMesh.Dashboard/, itt-dashboard/, live-transaction-dashboard/, InspectorGadget.Web/",
+        "korenet_portal/, user-portal/, koreid-portal/"
+      ],
+      "gaps": "No dedicated Omega-tier consoles (Transcendental/Celestial/Ultra/Prime/777/Full/Final/MQSGA desks); no 2D/3D multidimensional data-driven visualisation engine (§40); Truth Mesh explorer impossible — mesh missing.",
+      "owner": "kore-engineering"
+    },
+    {
+      "directive_section": "41-43",
+      "capability": "Technology standard + parallel workstreams + Deploy Waves 001",
+      "seed_profile": null,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "evidence": [
+        ".NET 10 microservices (net10.0 targets confirmed)",
+        "MSSQL/Azure SQL only — recent commits c78bcbd554/4d9018d5ea dropped PostgreSQL refs per sql-only directive",
+        "Infrastructure/helm/korenet-umbrella/ (60+ charts)",
+        "GitHub Actions workflows + Azure DevOps pipelines",
+        "Tools/runbook-executor (PNR preflight, approval envelope RS256+nonce, confirmation phrase, kill-switch)",
+        "golive-orchestration skill + mcp-golive MCP server",
+        "docs/omega-gap-matrix/11_PARALLEL_WORKSTREAMS.md"
+      ],
+      "gaps": "62 uncommitted files in working tree (in-flight work). Production deployment of Omega-tier services not evidenced; Deploy Waves 001 runbook exists but wave execution evidence unverified.",
+      "owner": "kore-engineering"
+    }
+  ],
+  "summary": {
+    "VERIFIED_PRODUCTION": 0,
+    "IMPLEMENTED_UNVERIFIED": 10,
+    "PARTIAL": 11,
+    "MISSING": 0,
+    "BLOCKED": 0,
+    "DEPRECATED": 0,
+    "note": "Nothing in the estate can be classified VERIFIED_PRODUCTION from repository evidence alone — runtime verification was not performed. Every directive capability now has some implementation except Digital Twins (§30, still zero code). Jubilee eligibility logic landed via a parallel workstream (legally gated). Deepest remaining gaps are wiring, not absence: persistence to live stores, real signatures, hosted surfaces, and runtime verification. The prior 2026-09-13 assessment recorded 21 P0 / 17 P1 open gaps; closures since then are not re-verified here."
+  },
+  "blocked_domains": [
+    "Financial execution (money movement, settlement, ledger, vault state) — gated per AGENTS.md; engineering can proceed, activation requires owner authorisation",
+    "AI governance changes (agent manifests, tool grants, RBAC, gate logic) — always gated",
+    "Jubilee debt extinguishment — requires legal authority; workflow scaffolding buildable"
+  ]
+}

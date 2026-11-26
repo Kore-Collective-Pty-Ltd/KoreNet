@@ -414,6 +414,27 @@ _FLEET: List[Dict[str, Any]] = [
         "tier": 3,
         "capabilities": ["voice", "file-upload", "trickster-intelligence"],
     },
+    {
+        "id": "omegafinal-certification-authority",
+        "name": "OMEGAFINAL Certification Authority",
+        "domain": "governance",
+        "tier": 2,
+        "capabilities": ["certification", "evidence", "separation-of-duties"],
+    },
+    {
+        "id": "omegafinal-librarian",
+        "name": "OMEGAFINAL Librarian",
+        "domain": "governance",
+        "tier": 2,
+        "capabilities": ["library", "catalog-integrity", "search-quality"],
+    },
+    {
+        "id": "omegafinal-training-director",
+        "name": "OMEGAFINAL Training Director",
+        "domain": "governance",
+        "tier": 2,
+        "capabilities": ["training", "competency-matrix", "recertification"],
+    },
 ]
 
 _REGISTRY_LOADED = False
@@ -425,12 +446,10 @@ def _enrich_from_yaml(registry: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         import yaml  # type: ignore
     except Exception:
         return registry
-    candidate = (
-        Path(__file__).resolve().parents[2]
-        / "config"
-        / "fleet"
-        / "service-inventory.option3.yaml"
-    )
+    parents = Path(__file__).resolve().parents
+    if len(parents) < 3:
+        return registry
+    candidate = parents[2] / "config" / "fleet" / "service-inventory.option3.yaml"
     if not candidate.exists():
         return registry
     try:

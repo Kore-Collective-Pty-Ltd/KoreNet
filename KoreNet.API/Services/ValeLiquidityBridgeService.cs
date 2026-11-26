@@ -56,15 +56,6 @@ namespace KoreNet.API.Services
                 ["boc"] = _configuration["Vale:BOCEndpoint"] 
                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:BOCEndpoint must be configured.")
             };
-
-            // Supplementary bank endpoints — any bank configured under
-            // Vale:BankEndpoints:<slug> is bridged. Unconfigured banks fail
-            // closed at call time (no phantom corridor).
-            foreach (var ep in _configuration.GetSection("Vale:BankEndpoints").GetChildren())
-            {
-                if (!string.IsNullOrWhiteSpace(ep.Value))
-                    _bankEndpoints[ep.Key.ToLowerInvariant()] = ep.Value;
-            }
         }
 
         public async Task<ValeBridgeResult> RouteThroughLiquidityBridgeAsync(string fromVaultId, double amount, string currency)
@@ -106,6 +97,17 @@ namespace KoreNet.API.Services
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    if (result.ValueKind != JsonValueKind.Object ||
+                        !result.TryGetProperty("transactionId", out var receipt) ||
+                        receipt.ValueKind != JsonValueKind.String ||
+                        string.IsNullOrWhiteSpace(receipt.GetString()) ||
+                        (result.TryGetProperty("success", out var upstreamSuccess) &&
+                         upstreamSuccess.ValueKind == JsonValueKind.False))
+                    {
+                        _logger.LogError("Vale upstream returned no authenticated transaction reference or refused the operation.");
+                        return new ValeBridgeResult { Success = false, Error = "VALE_REFERENCE_UNVERIFIED" };
+                    }
+                    var verifiedReference = receipt.GetString()!;
 
                     await _auditTrail.LogAsync("ValeLiquidityBridgeRouted", new
                     {
@@ -121,7 +123,7 @@ namespace KoreNet.API.Services
                         Success = true,
                         Route = route,
                         LiquidityProvider = liquidityProvider,
-                        TransactionId = result.TryGetProperty("transactionId", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}"
+                        TransactionId = verifiedReference
                     };
                 }
                 else
@@ -190,8 +192,25 @@ namespace KoreNet.API.Services
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    if (result.ValueKind != JsonValueKind.Object ||
+                        !result.TryGetProperty("transactionId", out var receipt) ||
+                        receipt.ValueKind != JsonValueKind.String ||
+                        string.IsNullOrWhiteSpace(receipt.GetString()) ||
+                        (result.TryGetProperty("success", out var upstreamSuccess) &&
+                         upstreamSuccess.ValueKind == JsonValueKind.False))
+                    {
+                        _logger.LogError("Vale upstream returned no authenticated transaction reference or refused the operation.");
+                        return new ValeFiatToCryptoResult { Success = false, Error = "VALE_REFERENCE_UNVERIFIED" };
+                    }
+                    var verifiedReference = receipt.GetString()!;
 
-                    var vaultId = result.GetProperty("vaultId").GetString() ?? "vale_conversion_vault";
+                    var vaultId = result.TryGetProperty("vaultId", out var upstreamVault)
+                        && upstreamVault.ValueKind == JsonValueKind.String ? upstreamVault.GetString() : null;
+                    if (string.IsNullOrWhiteSpace(vaultId))
+                    {
+                        _logger.LogError("Vale upstream omitted vault identifier; refusing invented destination vault.");
+                        return new ValeFiatToCryptoResult { Success = false, Error = "VALE_VAULT_UNVERIFIED" };
+                    }
 
                     await _auditTrail.LogAsync("ValeFiatToCryptoConversionCompleted", new
                     {
@@ -209,7 +228,7 @@ namespace KoreNet.API.Services
                         VaultId = vaultId,
                         Route = route,
                         ExchangeRate = exchangeRate,
-                        TransactionId = result.TryGetProperty("transactionId", out var tid) ? tid.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}"
+                        TransactionId = verifiedReference
                     };
                 }
                 else

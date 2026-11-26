@@ -1,4 +1,3 @@
-# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/usr/bin/env bash
 # =============================================================================
 # Azure PostgreSQL Flexible Server Provisioning Script
@@ -66,29 +65,29 @@ log_success() { log "SUCCESS" "$@"; }
 # -----------------------------------------------------------------------------
 check_prerequisites() {
     log_info "Checking prerequisites..."
-    
+
     if ! command -v az &> /dev/null; then
         log_error "Azure CLI is not installed. Please install it first."
         exit 1
     fi
-    
+
     if ! az account show &> /dev/null; then
         log_error "Not logged into Azure. Please run 'az login' first."
         exit 1
     fi
-    
+
     if [[ -z "$ADMIN_PW" ]]; then
         log_error "ADMIN_PW environment variable is not set."
         log_info "Set it via: export ADMIN_PW='your-secure-password'"
         exit 1
     fi
-    
+
     # Validate password complexity
     if [[ ${#ADMIN_PW} -lt 8 ]]; then
         log_error "Password must be at least 8 characters long."
         exit 1
     fi
-    
+
     log_success "Prerequisites check passed."
 }
 
@@ -157,14 +156,14 @@ run_command() {
     local description="$1"
     shift
     local cmd=("$@")
-    
+
     log_info "$description"
-    
+
     if [[ "$DRY_RUN" == "true" ]]; then
         log_info "[DRY-RUN] Would execute: ${cmd[*]}"
         return 0
     fi
-    
+
     if "${cmd[@]}"; then
         log_success "$description - completed"
         return 0
@@ -179,12 +178,12 @@ run_command() {
 # -----------------------------------------------------------------------------
 create_resource_group() {
     log_info "Creating resource group: $RG_NAME in $LOCATION"
-    
+
     if az group show --name "$RG_NAME" &> /dev/null; then
         log_warn "Resource group $RG_NAME already exists. Skipping creation."
         return 0
     fi
-    
+
     run_command "Creating resource group" \
         az group create \
             --name "$RG_NAME" \
@@ -197,9 +196,9 @@ create_vnet_and_subnet() {
         log_info "Private endpoint not enabled. Skipping VNet creation."
         return 0
     fi
-    
+
     log_info "Creating VNet and subnet for private access..."
-    
+
     # Create VNet
     if ! az network vnet show --resource-group "$RG_NAME" --name "$VNET_NAME" &> /dev/null; then
         run_command "Creating VNet" \
@@ -212,7 +211,7 @@ create_vnet_and_subnet() {
     else
         log_warn "VNet $VNET_NAME already exists."
     fi
-    
+
     # Create subnet with delegation
     if ! az network vnet subnet show --resource-group "$RG_NAME" --vnet-name "$VNET_NAME" --name "$SUBNET_NAME" &> /dev/null; then
         run_command "Creating subnet with PostgreSQL delegation" \
@@ -225,7 +224,7 @@ create_vnet_and_subnet() {
     else
         log_warn "Subnet $SUBNET_NAME already exists."
     fi
-    
+
     # Create private DNS zone
     local dns_zone_name="${PG_NAME}.private.postgres.database.azure.com"
     if ! az network private-dns zone show --resource-group "$RG_NAME" --name "$dns_zone_name" &> /dev/null; then
@@ -233,7 +232,7 @@ create_vnet_and_subnet() {
             az network private-dns zone create \
                 --resource-group "$RG_NAME" \
                 --name "$dns_zone_name"
-        
+
         run_command "Linking DNS zone to VNet" \
             az network private-dns link vnet create \
                 --resource-group "$RG_NAME" \
@@ -248,12 +247,12 @@ create_vnet_and_subnet() {
 
 create_postgresql_server() {
     log_info "Creating Azure PostgreSQL Flexible Server: $PG_NAME"
-    
+
     if az postgres flexible-server show --resource-group "$RG_NAME" --name "$PG_NAME" &> /dev/null; then
         log_warn "PostgreSQL server $PG_NAME already exists. Skipping creation."
         return 0
     fi
-    
+
     local create_cmd=(
         az postgres flexible-server create
         --resource-group "$RG_NAME"
@@ -268,7 +267,7 @@ create_postgresql_server() {
         --high-availability "$HA_MODE"
         --tags $TAGS
     )
-    
+
     # Add private networking options if enabled
     if [[ "$ENABLE_PRIVATE_ENDPOINT" == "true" ]]; then
         local subnet_id
@@ -277,13 +276,13 @@ create_postgresql_server() {
             --vnet-name "$VNET_NAME" \
             --name "$SUBNET_NAME" \
             --query id -o tsv)
-        
+
         local dns_zone_id
         dns_zone_id=$(az network private-dns zone show \
             --resource-group "$RG_NAME" \
             --name "${PG_NAME}.private.postgres.database.azure.com" \
             --query id -o tsv)
-        
+
         create_cmd+=(
             --subnet "$subnet_id"
             --private-dns-zone "$dns_zone_id"
@@ -292,13 +291,13 @@ create_postgresql_server() {
         # Enable public access and allow Azure services
         create_cmd+=(--public-access "0.0.0.0")
     fi
-    
+
     run_command "Creating PostgreSQL Flexible Server" "${create_cmd[@]}"
 }
 
 configure_server_parameters() {
     log_info "Configuring server parameters for replication support..."
-    
+
     # Enable logical replication for DMS
     run_command "Setting wal_level to logical" \
         az postgres flexible-server parameter set \
@@ -306,21 +305,21 @@ configure_server_parameters() {
             --server-name "$PG_NAME" \
             --name "wal_level" \
             --value "logical"
-    
+
     run_command "Setting max_replication_slots" \
         az postgres flexible-server parameter set \
             --resource-group "$RG_NAME" \
             --server-name "$PG_NAME" \
             --name "max_replication_slots" \
             --value "10"
-    
+
     run_command "Setting max_wal_senders" \
         az postgres flexible-server parameter set \
             --resource-group "$RG_NAME" \
             --server-name "$PG_NAME" \
             --name "max_wal_senders" \
             --value "10"
-    
+
     # Enable useful extensions
     run_command "Enabling shared_preload_libraries" \
         az postgres flexible-server parameter set \
@@ -328,7 +327,7 @@ configure_server_parameters() {
             --server-name "$PG_NAME" \
             --name "shared_preload_libraries" \
             --value "pg_stat_statements,pgaudit"
-    
+
     # Enable logging
     run_command "Enabling log_checkpoints" \
         az postgres flexible-server parameter set \
@@ -336,14 +335,14 @@ configure_server_parameters() {
             --server-name "$PG_NAME" \
             --name "log_checkpoints" \
             --value "on"
-    
+
     run_command "Enabling log_connections" \
         az postgres flexible-server parameter set \
             --resource-group "$RG_NAME" \
             --server-name "$PG_NAME" \
             --name "log_connections" \
             --value "on"
-    
+
     run_command "Enabling log_disconnections" \
         az postgres flexible-server parameter set \
             --resource-group "$RG_NAME" \
@@ -354,7 +353,7 @@ configure_server_parameters() {
 
 create_database() {
     log_info "Creating database: $DATABASE_NAME"
-    
+
     run_command "Creating database" \
         az postgres flexible-server db create \
             --resource-group "$RG_NAME" \
@@ -369,9 +368,9 @@ configure_firewall_rules() {
         log_info "Private endpoint enabled. Skipping firewall rules."
         return 0
     fi
-    
+
     log_info "Configuring firewall rules..."
-    
+
     # Allow Azure services
     run_command "Allowing Azure services" \
         az postgres flexible-server firewall-rule create \
@@ -380,7 +379,7 @@ configure_firewall_rules() {
             --rule-name "AllowAzureServices" \
             --start-ip-address "0.0.0.0" \
             --end-ip-address "0.0.0.0"
-    
+
     # Get current public IP and allow it (for initial setup)
     local current_ip
     current_ip=$(curl -s https://api.ipify.org)
@@ -397,30 +396,30 @@ configure_firewall_rules() {
 
 store_secrets_in_keyvault() {
     log_info "Storing secrets in Key Vault: $KEY_VAULT_NAME"
-    
+
     # Check if Key Vault exists
     if ! az keyvault show --name "$KEY_VAULT_NAME" &> /dev/null; then
         log_warn "Key Vault $KEY_VAULT_NAME not found. Skipping secret storage."
         log_info "Create Key Vault manually or update KEY_VAULT_NAME variable."
         return 0
     fi
-    
+
     # Get server FQDN
     local pg_fqdn
     pg_fqdn=$(az postgres flexible-server show \
         --resource-group "$RG_NAME" \
         --name "$PG_NAME" \
         --query "fullyQualifiedDomainName" -o tsv)
-    
+
     # Store connection string
     local conn_string="Host=${pg_fqdn};Database=${DATABASE_NAME};Username=${ADMIN_USER};Password=${ADMIN_PW};SSLMode=Require"
-    
+
     run_command "Storing connection string in Key Vault" \
         az keyvault secret set \
             --vault-name "$KEY_VAULT_NAME" \
             --name "pg-migration-connstring" \
             --value "$conn_string"
-    
+
     run_command "Storing admin password in Key Vault" \
         az keyvault secret set \
             --vault-name "$KEY_VAULT_NAME" \
@@ -432,12 +431,12 @@ print_summary() {
     log_info "=============================================="
     log_info "Provisioning Summary"
     log_info "=============================================="
-    
+
     if [[ "$DRY_RUN" == "true" ]]; then
         log_info "[DRY-RUN] No resources were created."
         return 0
     fi
-    
+
     # Get server details
     local server_info
     server_info=$(az postgres flexible-server show \
@@ -445,7 +444,7 @@ print_summary() {
         --name "$PG_NAME" \
         --query "{fqdn:fullyQualifiedDomainName,state:state,version:version,sku:sku.name}" \
         -o json 2>/dev/null || echo "{}")
-    
+
     local pg_fqdn
     pg_fqdn=$(echo "$server_info" | jq -r '.fqdn // "N/A"')
     local pg_state
@@ -454,7 +453,7 @@ print_summary() {
     pg_version=$(echo "$server_info" | jq -r '.version // "N/A"')
     local pg_sku
     pg_sku=$(echo "$server_info" | jq -r '.sku // "N/A"')
-    
+
     log_success "PostgreSQL Server provisioned successfully!"
     log_info ""
     log_info "Server Details:"
@@ -483,14 +482,14 @@ print_summary() {
 main() {
     # Create logs directory
     mkdir -p "$(dirname "$LOG_FILE")"
-    
+
     log_info "Starting Azure PostgreSQL provisioning..."
     log_info "Log file: $LOG_FILE"
-    
+
     parse_args "$@"
     load_config
     check_prerequisites
-    
+
     create_resource_group
     create_vnet_and_subnet
     create_postgresql_server
@@ -498,9 +497,9 @@ main() {
     create_database
     configure_firewall_rules
     store_secrets_in_keyvault
-    
+
     print_summary
-    
+
     log_success "Provisioning completed successfully!"
 }
 

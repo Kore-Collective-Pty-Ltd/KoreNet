@@ -180,11 +180,11 @@ def get_teams() -> Optional[Any]:
     return _teams
 
 
-def _publish(topic: str, payload: Dict) -> None:
+def _publish(topic: str, payload: Dict) -> bool:
     """Thread-safe fire-and-forget publish to a Service Bus topic.
 
-    Never raises.  Any failure is logged silently so calling sovereign
-    modules are never blocked by event bus errors.
+    Never raises. Returns True only when Service Bus acknowledges the publish.
+    Failures are logged and sent to the emergency channel when available.
 
     Args:
         topic:   Service Bus topic name  (e.g. "compliance-events")
@@ -192,24 +192,38 @@ def _publish(topic: str, payload: Dict) -> None:
     """
     try:
         bus = get_event_bus()
-        if bus is not None:
+        if bus is None:
+            status = "BUS_UNAVAILABLE"
+        else:
             result = bus.publish(topic, payload)
-            # publish() reports failures via its return status (it never
-            # raises for broker errors). A non-OK status used to be dropped
-            # here silently — route it to the emergency channel instead.
-            if isinstance(result, dict) and result.get("status") == "OK":
-                _record_publish(topic)
-            elif isinstance(result, dict) and result.get("status") != "OK":
-                logger.error(
-                    "_publish non-OK status topic=%s status=%s — routing to Event Hub",
-                    topic, result.get("status"),
-                )
-                _emergency_eh_publish("EVENT_BUS_PUBLISH_FAILURE", {
-                    "topic": topic,
-                    "publish_status": result.get("status"),
-                    "reason": result.get("reason", ""),
-                    "source": "event_bus_singleton._publish",
-                })
+            status = (
+                result.get("status")
+                if isinstance(result, dict)
+                else "INVALID_RESPONSE"
+            )
+            if status == "OK":
+                expected_id = payload.get("event_id")
+                if result.get("topic") == topic and (
+                    not expected_id or result.get("event_id") == expected_id
+                ):
+                    _record_publish(topic)
+                    return True
+                status = "INVALID_ACKNOWLEDGEMENT"
+            elif not isinstance(status, str) or not status:
+                status = "INVALID_RESPONSE"
+        logger.error(
+            "_publish non-OK status topic=%s status=%s — routing to Event Hub",
+            topic,
+            status,
+        )
+        _emergency_eh_publish(
+            "EVENT_BUS_PUBLISH_FAILURE",
+            {
+                "topic": topic,
+                "publish_status": status,
+                "source": "event_bus_singleton._publish",
+            },
+        )
     except Exception as exc:
         logger.error(
             "_publish failed topic=%s: %s — routing error to Event Hub", topic, exc
@@ -220,6 +234,7 @@ def _publish(topic: str, payload: Dict) -> None:
             "error_type": type(exc).__name__,
             "source": "event_bus_singleton._publish",
         })
+    return False
 
 
 def publish_compliance(event_type: str, details: Dict, severity: str = "INFO") -> None:

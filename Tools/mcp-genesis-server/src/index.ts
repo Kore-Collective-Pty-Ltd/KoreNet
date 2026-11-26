@@ -28,8 +28,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import sql from 'mssql';
-
+import { Pool } from 'pg';
+import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -43,6 +43,18 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const GENESIS_EVENT_TOPIC = process.env['GENESIS_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
+const PG_CONNECTION_STRING =
+  process.env['GENESIS_PG_CONNECTION_STRING'] ??
+  process.env['POSTGRES_CONNECTION_STRING'] ??
+  process.env['PG_CONNECTION_STRING'] ??
+  process.env['DATABASE_URL'];
+const PG_HOST = process.env['PGHOST'];
+const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
+const PG_DATABASE = process.env['PGDATABASE'];
+const PG_USER = process.env['PGUSER'];
+const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
+const STATEMENT_TIMEOUT_MS = parseInt(process.env['GENESIS_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
+const POOL_MAX = parseInt(process.env['GENESIS_POOL_MAX'] ?? '5', 10);
 
 const SCHEMA = process.env['GENESIS_SCHEMA'] ?? 'genesis_block';
 // Advisory-lock key that serializes all chain appends across connections.
@@ -114,129 +126,36 @@ async function publishGenesisEvent(evt: { eventType: string; correlationId: stri
 }
 
 // ---------------------------------------------------------------------------
-// Azure SQL connectivity (mssql + Entra workload identity)
+// PostgreSQL connectivity
 // ---------------------------------------------------------------------------
 
-const SQL_CONNECTION_STRING =
-  process.env['GENESIS_SQL_CONNECTION_STRING'] ??
-  process.env['KORENET_SQL_CONNECTION_STRING'] ??
-  process.env['SQL_CONNECTION_STRING'];
-const SQL_SERVER = process.env['SQL_SERVER']; // e.g. korenet-sql-san-prod.database.windows.net
-const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
-const SQL_DATABASE = process.env['SQL_DATABASE'];
-const SQL_AAD_SCOPE = 'https://database.windows.net/.default';
-const STATEMENT_TIMEOUT_MS = parseInt(process.env['GENESIS_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
-const POOL_MAX = parseInt(process.env['GENESIS_POOL_MAX'] ?? '5', 10);
+let pool: Pool | undefined;
 
 function poolConfigured(): boolean {
-  return Boolean(SQL_CONNECTION_STRING || (SQL_SERVER && SQL_DATABASE));
+  return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER));
 }
 
-function translateSql(text: string): string {
-  // Legacy $n placeholders -> @pn; PG-only session/lock helpers mapped to T-SQL.
-  let t = text;
-  if (/^\s*BEGIN\s*$/.test(t) || /^\s*BEGIN\s+TRANSACTION/i.test(t)) return 'BEGIN_TRANSACTION_SENTINEL';
-  if (/^\s*COMMIT\s*$/i.test(t)) return 'COMMIT_SENTINEL';
-  if (/^\s*ROLLBACK\s*$/i.test(t)) return 'ROLLBACK_SENTINEL';
-  if (/^\s*SELECT\s+set_config\(/i.test(t)) return 'NOOP_SENTINEL';
-  t = t.replace(/\$(\d+)/g, '@p$1');
-  return t;
-}
-
-interface CompatResult<T = Record<string, unknown>> { rows: T[]; rowCount: number }
-
-async function runRequest(
-  request: sql.Request,
-  text: string,
-  values: unknown[] | undefined,
-): Promise<CompatResult> {
-  const translated = translateSql(text);
-  if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-  values?.forEach((v, i) => {
-    const name = `p${i + 1}`;
-    if (typeof v === 'bigint') request.input(name, sql.BigInt, v.toString());
-    else if (typeof v === 'number' && Number.isInteger(v)) request.input(name, sql.Int, v);
-    else if (typeof v === 'number') request.input(name, sql.Float, v);
-    else if (typeof v === 'boolean') request.input(name, sql.Bit, v);
-    else if (v instanceof Date) request.input(name, sql.DateTime2, v);
-    else if (v === null || v === undefined) request.input(name, sql.NVarChar(sql.MAX), null);
-    else request.input(name, sql.NVarChar(sql.MAX), String(v));
-  });
-  const r = await request.query(translated);
-  return { rows: r.recordset ?? [], rowCount: r.recordset?.length ?? r.rowsAffected?.[0] ?? 0 };
-}
-
-class CompatClient {
-  private tx?: sql.Transaction;
-  constructor(private readonly p: sql.ConnectionPool) {}
-  async query<T = Record<string, unknown>>(arg: string | { text: string; values?: unknown[] }, values?: unknown[]): Promise<CompatResult<T>> {
-    const text = typeof arg === 'string' ? arg : arg.text;
-    const vals = typeof arg === 'string' ? values : arg.values;
-    const translated = translateSql(text);
-    if (translated === 'BEGIN_TRANSACTION_SENTINEL') {
-      this.tx = new sql.Transaction(this.p);
-      await this.tx.begin();
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'COMMIT_SENTINEL') {
-      try { await this.tx?.commit(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'ROLLBACK_SENTINEL') {
-      try { await this.tx?.rollback(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-    const request = this.tx ? new sql.Request(this.tx) : new sql.Request(this.p);
-    return runRequest(request, text, vals) as Promise<CompatResult<T>>;
-  }
-  release(): void {
-    if (this.tx) { void this.tx.rollback().catch(() => undefined); this.tx = undefined; }
-  }
-}
-
-let pool: sql.ConnectionPool | undefined;
-
-async function getPool(): Promise<sql.ConnectionPool> {
+async function getPool(): Promise<Pool> {
   if (pool) return pool;
   if (!poolConfigured()) {
-    throw new Error('Genesis Azure SQL is not configured: set GENESIS_SQL_CONNECTION_STRING (or KORENET_SQL_CONNECTION_STRING), or SQL_SERVER/SQL_DATABASE for Workload Identity');
+    throw new Error('Genesis PostgreSQL is not configured: set GENESIS_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER for Workload Identity');
   }
-  let config: sql.config;
-  if (SQL_CONNECTION_STRING) {
-    const connEntries: Record<string, string> = Object.fromEntries(SQL_CONNECTION_STRING.split(';').filter((p: string) => p.includes('=')).map((p: string) => { const i = p.indexOf('='); return [p.slice(0, i).trim().toLowerCase(), p.slice(i + 1).trim()]; }));
-    const connAuth = (connEntries['authentication'] ?? '').toLowerCase();
-    if (!connAuth.includes('active directory')) {
-      config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
-    } else {
-      const sm = /^(?:tcp:)?([^,;]+?)(?:,(\d+))?\s*$/i.exec(connEntries['server'] ?? '');
-      config = {
-        server: sm?.[1] ?? '',
-        port: sm?.[2] ? parseInt(sm[2], 10) : 1433,
-        database: connEntries['database'] ?? '',
-        options: { encrypt: true, trustServerCertificate: false },
-        authentication: connAuth.includes('service principal')
-          ? { type: 'azure-active-directory-service-principal-secret', options: { clientId: connEntries['user id'] ?? '', clientSecret: connEntries['password'] ?? '', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-          : connAuth.includes('password')
-            ? { type: 'azure-active-directory-password', options: { userName: connEntries['user id'] ?? '', password: connEntries['password'] ?? '', clientId: connEntries['client id'] ?? process.env['AZURE_CLIENT_ID'] ?? '04b07795-8ddb-461a-bbee-02f9e1bf7b46', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-            : { type: 'azure-active-directory-default', options: {} },
-      } as sql.config;
-    }
+  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
+  if (PG_CONNECTION_STRING) {
+    pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING });
   } else {
-    const token = await credential.getToken(SQL_AAD_SCOPE);
-    if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${SQL_AAD_SCOPE}`);
-    config = {
-      server: SQL_SERVER!, port: SQL_PORT, database: SQL_DATABASE!,
-      options: { encrypt: true, trustServerCertificate: false },
-      authentication: { type: 'azure-active-directory-access-token', options: { token: token.token } },
-    };
+    pool = new Pool({
+      ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true },
+      password: async (): Promise<string> => {
+        const token = await credential.getToken(PG_AAD_SCOPE);
+        if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`);
+        return token.token;
+      },
+    });
   }
-  const p = new sql.ConnectionPool({ ...config, pool: { max: POOL_MAX }, requestTimeout: STATEMENT_TIMEOUT_MS });
-  p.on('error', (err: Error) => { void routeError(uuidv4(), 'GENESIS_POOL_ERROR', `Pool error: ${err.message}`); });
-  pool = await p.connect();
+  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'GENESIS_POOL_ERROR', `Idle client error: ${err.message}`); });
   return pool;
 }
-
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 function assertIdentifier(kind: string, value: string): string {
@@ -248,8 +167,8 @@ const S = assertIdentifier('schema', SCHEMA);
 const ANCHORS = `"${S}"."anchors"`;
 const SNAPSHOTS = `"${S}"."snapshots"`;
 
-async function runReadOnly<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: PoolClient = await (await getPool()).connect();
   try {
     await client.query('BEGIN TRANSACTION READ ONLY');
     await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
@@ -315,14 +234,14 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return gTool('genesis_anchor', corrId, async () => {
         const payloadHash = sha256(JSON.stringify(args.payload));
-        const client: CompatClient = new CompatClient(await getPool());
+        const client: PoolClient = await (await getPool()).connect();
         try {
           await client.query('BEGIN');
           await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
           // Serialize appends: block until we hold the chain lock for this txn.
-          await client.query(`EXEC sp_getapplock @Resource = @p1, @LockMode = 'Exclusive', @LockOwner = 'Transaction'`, [String(CHAIN_LOCK_KEY)]);
+          await client.query('SELECT pg_advisory_xact_lock($1)', [CHAIN_LOCK_KEY]);
           const head = await client.query<{ block_height: string; content_hash: string }>(
-            `SELECT block_height, content_hash FROM ${ANCHORS} ORDER BY block_height DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`
+            `SELECT block_height, content_hash FROM ${ANCHORS} ORDER BY block_height DESC LIMIT 1`
           );
           if (head.rowCount === 0) throw new Error('Genesis chain is not seeded — run sql/schema.sql first (fail-closed)');
           const prevHeight = BigInt(head.rows[0]!.block_height);
@@ -332,8 +251,8 @@ function createMcpServer(): McpServer {
           const ins = await client.query(
             `INSERT INTO ${ANCHORS}
                (block_height, anchor_type, subject_ref, payload_hash, prev_hash, content_hash, agent_id, correlation_id, causation_id, metadata)
-             OUTPUT INSERTED.anchor_id, INSERTED.block_height, INSERTED.anchor_type, INSERTED.subject_ref, INSERTED.payload_hash, INSERTED.prev_hash, INSERTED.content_hash, INSERTED.agent_id, INSERTED.correlation_id, INSERTED.causation_id, INSERTED.metadata, INSERTED.created_at
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+             RETURNING anchor_id, block_height, anchor_type, subject_ref, payload_hash, prev_hash, content_hash, agent_id, correlation_id, causation_id, metadata, created_at`,
             [height.toString(), args.anchorType, args.subjectRef, payloadHash, prevHash, contentHash, args.agentId, corrId, args.causationId ?? corrId, JSON.stringify(args.metadata)]
           );
           await client.query('COMMIT');
@@ -360,7 +279,7 @@ function createMcpServer(): McpServer {
       return gTool('genesis_verifyChain', corrId, async () => {
         const res = await runReadOnly<{ block_height: string; anchor_type: string; subject_ref: string; payload_hash: string; prev_hash: string; content_hash: string }>(
           `SELECT block_height, anchor_type, subject_ref, payload_hash, prev_hash, content_hash
-           FROM ${ANCHORS} WHERE block_height >= $1 ORDER BY block_height ASC OFFSET 0 ROWS FETCH NEXT $2 ROWS ONLY`,
+           FROM ${ANCHORS} WHERE block_height >= $1 ORDER BY block_height ASC LIMIT $2`,
           [fromHeight, maxBlocks]
         );
         let prevHash: string | null = null;
@@ -392,7 +311,7 @@ function createMcpServer(): McpServer {
         if (!anchorId && blockHeight === undefined) throw new Error('Provide anchorId or blockHeight');
         const clause = anchorId ? 'anchor_id = $1' : 'block_height = $1';
         const val = anchorId ?? blockHeight;
-        const res = await runReadOnly(`SELECT * FROM ${ANCHORS} WHERE ${clause} OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, [val]);
+        const res = await runReadOnly(`SELECT * FROM ${ANCHORS} WHERE ${clause} LIMIT 1`, [val]);
         return { correlationId: corrId, found: res.rowCount > 0, anchor: res.rows[0] ?? null };
       }, { anchorId, blockHeight });
     }
@@ -410,7 +329,7 @@ function createMcpServer(): McpServer {
         if (anchorType) { params.push(anchorType); where.push(`anchor_type = $${params.length}`); }
         if (subjectRef) { params.push(subjectRef); where.push(`subject_ref = $${params.length}`); }
         params.push(limit);
-        const res = await runReadOnly(`SELECT * FROM ${ANCHORS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY block_height DESC OFFSET 0 ROWS FETCH NEXT $${params.length} ROWS ONLY`, params);
+        const res = await runReadOnly(`SELECT * FROM ${ANCHORS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY block_height DESC LIMIT $${params.length}`, params);
         return { correlationId: corrId, anchors: res.rows, count: res.rowCount };
       }, { anchorType, subjectRef, limit });
     }
@@ -425,16 +344,16 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return gTool('genesis_snapshot', corrId, async () => {
         const stateHash = sha256(JSON.stringify(state));
-        const client: CompatClient = new CompatClient(await getPool());
+        const client: PoolClient = await (await getPool()).connect();
         try {
           await client.query('BEGIN');
           await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
-          const head = await client.query<{ block_height: string; content_hash: string }>(`SELECT block_height, content_hash FROM ${ANCHORS} ORDER BY block_height DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`);
+          const head = await client.query<{ block_height: string; content_hash: string }>(`SELECT block_height, content_hash FROM ${ANCHORS} ORDER BY block_height DESC LIMIT 1`);
           if (head.rowCount === 0) throw new Error('Genesis chain is not seeded — run sql/schema.sql first (fail-closed)');
           const ins = await client.query(
             `INSERT INTO ${SNAPSHOTS} (label, scope, head_height, head_hash, state, state_hash, agent_id, correlation_id)
-             OUTPUT INSERTED.snapshot_id, INSERTED.label, INSERTED.scope, INSERTED.head_height, INSERTED.head_hash, INSERTED.state_hash, INSERTED.agent_id, INSERTED.correlation_id, INSERTED.created_at
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+             VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8)
+             RETURNING snapshot_id, label, scope, head_height, head_hash, state_hash, agent_id, correlation_id, created_at`,
             [label, scope, head.rows[0]!.block_height, head.rows[0]!.content_hash, JSON.stringify(state), stateHash, agentId, corrId]
           );
           await client.query('COMMIT');
@@ -473,9 +392,9 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return gTool('genesis_getRoot', corrId, async () => {
-        const root = await runReadOnly(`SELECT * FROM ${ANCHORS} WHERE block_height = 0`, []);
-        const head = await runReadOnly(`SELECT block_height, content_hash, created_at FROM ${ANCHORS} ORDER BY block_height DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, []);
-        const total = await runReadOnly(`SELECT COUNT_BIG(*) AS c FROM ${ANCHORS}`, []);
+        const root = await runReadOnly(`SELECT * FROM ${ANCHORS} WHERE block_height = 0 LIMIT 1`, []);
+        const head = await runReadOnly(`SELECT block_height, content_hash, created_at FROM ${ANCHORS} ORDER BY block_height DESC LIMIT 1`, []);
+        const total = await runReadOnly(`SELECT COUNT(*)::bigint AS c FROM ${ANCHORS}`, []);
         return { correlationId: corrId, root: root.rows[0] ?? null, head: head.rows[0] ?? null, totalAnchors: total.rows[0]?.['c'] ?? '0' };
       });
     }
@@ -534,12 +453,12 @@ async function handleMcpHttpRequest(req: Request, res: Response): Promise<void> 
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Genesis Azure SQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Genesis PostgreSQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
   try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }

@@ -84,7 +84,7 @@ public class SwiftAllianceLite2Service : ISwiftAllianceLite2Service
 
         var messageType = appHeader.MessageType ?? DetermineMessageType(cleaned);
 
-        var uetr = userHeader?.Uetr;
+        var uetr = ExtractUetr(userHeader, textFields);
 
         var result = new SwiftAllianceLite2JsonResult
         {
@@ -178,11 +178,7 @@ public class SwiftAllianceLite2Service : ISwiftAllianceLite2Service
 
         var tag108Match = Regex.Match(data, @"108:([^}]+)");
         if (tag108Match.Success)
-            header.MessageUserReference = tag108Match.Groups[1].Value.Trim();
-
-        var tag121Match = Regex.Match(data, @"\{121:([^}]+)\}");
-        if (tag121Match.Success)
-            header.Uetr = tag121Match.Groups[1].Value.Trim();
+            header.Uetr = tag108Match.Groups[1].Value.Trim();
 
         var tag113Match = Regex.Match(data, @"113:([^}]+)");
         if (tag113Match.Success)
@@ -265,6 +261,17 @@ public class SwiftAllianceLite2Service : ISwiftAllianceLite2Service
             trailer.Mac = macMatch.Groups[1].Value;
 
         return trailer;
+    }
+
+    private string? ExtractUetr(SAL2UserHeader? userHeader, Dictionary<string, string> textFields)
+    {
+        if (userHeader?.Uetr != null)
+            return userHeader.Uetr;
+
+        if (textFields.TryGetValue("121", out var uetrField))
+            return uetrField;
+
+        return null;
     }
 
     private string DetermineMessageType(string message)
@@ -376,7 +383,6 @@ public class SAL2ApplicationHeader
 public class SAL2UserHeader
 {
     public string? Uetr { get; set; }
-    public string? MessageUserReference { get; set; }
     public string? BankingPriority { get; set; }
     public string? ValidationFlag { get; set; }
 }

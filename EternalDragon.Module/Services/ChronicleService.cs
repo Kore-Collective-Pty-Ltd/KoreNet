@@ -1,6 +1,6 @@
 using Azure.Messaging.ServiceBus;
-using EternalDragon.Module.Data;
-using EternalDragon.Module.Models;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
@@ -18,13 +18,13 @@ public interface IChronicleService
 
 public sealed class ChronicleService : IChronicleService
 {
-    private readonly EternalDragonDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly ServiceBusSender _sender;
     private readonly ICustodianSigningService _custodianSigning;
     private readonly ILogger<ChronicleService> _logger;
 
     public ChronicleService(
-        EternalDragonDbContext db,
+        FabricDbContext db,
         ServiceBusSender sender,
         ICustodianSigningService custodianSigning,
         ILogger<ChronicleService> logger)
@@ -64,7 +64,7 @@ public sealed class ChronicleService : IChronicleService
             CustodianId = custodianId,
         };
 
-        _db.Chronicles.Add(entry);
+        _db.EternalDragonChronicles.Add(entry);
         await _db.SaveChangesAsync(ct);
 
         _logger.LogInformation(
@@ -78,14 +78,14 @@ public sealed class ChronicleService : IChronicleService
 
     public async Task<ChronicleEntry?> GetAsync(Guid entryId, CancellationToken ct = default)
     {
-        return await _db.Chronicles.AsNoTracking()
+        return await _db.EternalDragonChronicles.AsNoTracking()
             .FirstOrDefaultAsync(x => x.EntryId == entryId, ct);
     }
 
     public async Task<IReadOnlyList<ChronicleEntry>> QueryAsync(
         string entryType, DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default)
     {
-        return await _db.Chronicles.AsNoTracking()
+        return await _db.EternalDragonChronicles.AsNoTracking()
             .Where(x => x.EntryType == entryType && x.RecordedAt >= from && x.RecordedAt <= to)
             .OrderBy(x => x.RecordedAt)
             .ToListAsync(ct);

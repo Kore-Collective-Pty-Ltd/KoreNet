@@ -1,7 +1,6 @@
 using System.Text.Json;
 using KoreIdBankSettlement.Module.Config;
 using KoreIdBankSettlement.Module.Models;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
 
 namespace KoreIdBankSettlement.Module.Services;
@@ -79,7 +78,8 @@ public sealed class PaymentConfirmationReconciler(DownstreamHttpClient http, Mod
         {
             await using var conn = KoreDb.CreateResolved(connString);
             await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = KoreDb.Sql(sql);
             cmd.AddParam("uetr", uetr);
             cmd.AddParam("settlement_reference", (object?)settlement.SettlementReference ?? DBNull.Value);
             cmd.AddParam("bank_swift", (object?)request.BankName ?? DBNull.Value);

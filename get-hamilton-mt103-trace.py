@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Retrieve MT103 SWIFT message trace and slip details for Hamilton Reserve payment
 Transfer ID: e5620e50-598c-47f1-949d-fef243a182b7

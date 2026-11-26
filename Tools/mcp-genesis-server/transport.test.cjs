@@ -8,6 +8,60 @@ const { test } = require('node:test');
 const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
 const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/client/streamableHttp.js');
 const { observeResponseLifecycle } = require('./dist/responseLifecycle.js');
+const { readGenesisRoot } = require('./dist/rootState.js');
+
+test('Genesis root identifies actual SQL evidence storage without claiming EVM completeness', async () => {
+  const statements = [];
+  const result = await readGenesisRoot(async (text, parameters) => {
+    statements.push(text);
+    assert.deepEqual(parameters, []);
+    if (text.includes('DB_NAME()')) return { rows: [{ databaseName: 'KoreNetProd', serverName: 'sql-test' }] };
+    if (text.includes('COUNT_BIG')) return { rows: [{ c: '2' }] };
+    if (text.includes('WHERE block_height = 0')) return { rows: [{ block_height: '0' }] };
+    return { rows: [{ block_height: '1', content_hash: 'test-head' }] };
+  }, 'brain_genesis_block', 'test-correlation');
+  assert.equal(result.chainScope, 'evidence-anchor-hash-chain');
+  assert.equal(result.isEvmChainState, false);
+  assert.deepEqual(result.storage, {
+    provider: 'azure-sql', serverName: 'sql-test', databaseName: 'KoreNetProd', schema: 'brain_genesis_block',
+  });
+  assert.equal(result.totalAnchors, '2');
+  assert.equal(result.root.block_height, '0');
+  assert.equal(result.head.block_height, '1');
+  assert.ok(statements.slice(1).every(text => text.includes('"brain_genesis_block"."anchors"')));
+  assert.ok(statements.every(text => text.startsWith('SELECT ')));
+});
+
+test('Genesis root refuses unknown database identity and invalid counts', async () => {
+  await assert.rejects(readGenesisRoot(async () => ({ rows: [] }), 'genesis_block', 'test'),
+    /database identity/);
+  await assert.rejects(readGenesisRoot(async text => text.includes('DB_NAME()')
+    ? { rows: [{ databaseName: 'KoreNetProd', serverName: 'sql-test' }] } : { rows: [] },
+  'genesis_block', 'test'), /count is unavailable/);
+});
+
+test('Genesis root rejects untrusted schema identifiers before any query', async () => {
+  let queried = false;
+  await assert.rejects(readGenesisRoot(async () => {
+    queried = true; return { rows: [] };
+  }, 'genesis_block"; DROP TABLE anchors;--', 'test'), /Invalid Genesis evidence schema/);
+  assert.equal(queried, false);
+});
+
+test('Genesis root propagates SQL failures rather than reporting an empty chain', async () => {
+  await assert.rejects(readGenesisRoot(async () => { throw new Error('SQL unavailable'); },
+    'genesis_block', 'test'), /SQL unavailable/);
+});
+
+test('Genesis root distinguishes a verified empty store from an unavailable store', async () => {
+  const result = await readGenesisRoot(async text => text.includes('DB_NAME()')
+    ? { rows: [{ databaseName: 'KoreNetProd', serverName: 'sql-test' }] }
+    : text.includes('COUNT_BIG') ? { rows: [{ c: 0 }] } : { rows: [] }, 'genesis_block', 'test');
+  assert.equal(result.totalAnchors, 0);
+  assert.equal(result.root, null);
+  assert.equal(result.head, null);
+  assert.equal(result.isEvmChainState, false);
+});
 
 test('an unfinished real POST response reports interruption exactly once', { timeout: 10000 }, async () => {
   const records = [];
@@ -118,7 +172,7 @@ test('stateless HTTP responses survive alternating replicas without cookies', { 
     const base = servers[0].base;
     const health = await fetch(`${base}/healthz`, { signal: AbortSignal.timeout(5000) });
     assert.equal(health.status, 200);
-    assert.equal((await health.json()).sqlConfigured, false);
+    assert.equal((await health.json()).postgresConfigured, false);
     const readiness = await fetch(`${base}/readyz`, { signal: AbortSignal.timeout(5000) });
     assert.equal(readiness.status, 503);
     await readiness.body.cancel();

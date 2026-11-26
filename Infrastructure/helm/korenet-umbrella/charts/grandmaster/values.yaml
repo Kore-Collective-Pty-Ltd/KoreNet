@@ -96,7 +96,7 @@ affinity:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/ready
     port: 8080
   initialDelaySeconds: 15
   periodSeconds: 5
@@ -779,7 +779,7 @@ grandmasterConfig:
           - liquidity-management
           - t0-settlement
         kore-jpm-simulator-multiverse:
-          enabled: false
+          enabled: true
           endpoint: http://kore-jpm-simulator-multiverse.default.svc.cluster.local:8080
           grpcEndpoint: kore-jpm-simulator-multiverse.default.svc.cluster.local:50051
           features:

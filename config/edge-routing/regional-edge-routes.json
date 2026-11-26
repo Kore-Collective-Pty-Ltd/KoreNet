@@ -10,12 +10,11 @@
     "us_correspondent",
     "apac",
     "middle_east",
-    "emea",
-    "africa_east"
+    "emea"
   ],
   "apacCorrespondentBankCount": 13,
   "usCorrespondentBankCount": 7,
-  "southAfricaBankCount": 19,
+  "southAfricaBankCount": 18,
   "nodes": [
     {
       "edgeId": "edge-usa-eastus",
@@ -1011,134 +1010,6 @@
       "branchCode": "250655",
       "koreNetBankSlug": "rmb",
       "bankKey": "RMB"
-    },
-    {
-      "edgeId": "edge-sarb-southafricanorth",
-      "region": "south_africa",
-      "azureRegion": "southafricanorth",
-      "cluster": "akskoreneet",
-      "localEndpoint": "http://127.0.0.1:18099",
-      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
-      "currency": "ZAR",
-      "rtgs": "SAMOS",
-      "routingPriority": 60,
-      "corridorBank": "South African Reserve Bank",
-      "bic": "SARBZAJP",
-      "koreNetBankSlug": "sarb",
-      "bankKey": "SARB",
-      "note": "Central bank settlement node; onboarding pending SARB/PASA (see sarb_pasa_certification checklist)"
-    },
-    {
-      "edgeId": "edge-goldman-sachs-eastus",
-      "region": "usa",
-      "azureRegion": "eastus",
-      "cluster": "akskoreneet",
-      "localEndpoint": "http://127.0.0.1:18137",
-      "productionEndpoint": "https://api.korenet.cloud",
-      "currency": "USD",
-      "rtgs": "Fedwire",
-      "routingPriority": 22,
-      "corridorBank": "Goldman Sachs Bank USA",
-      "bic": "GSLTUS33",
-      "branchCode": "",
-      "koreNetBankSlug": "goldman-sachs",
-      "bankKey": "GOLDMAN_SACHS",
-      "currencies": [
-        "USD"
-      ],
-      "vaultIds": [
-        "GSLTUS33_CORRIDOR"
-      ]
-    },
-    {
-      "edgeId": "edge-investec-nl-westeurope",
-      "region": "emea",
-      "azureRegion": "westeurope",
-      "cluster": "akskoreneet-westeurope",
-      "localEndpoint": "http://127.0.0.1:18138",
-      "productionEndpoint": "https://api-westeurope.korenet.cloud",
-      "currency": "EUR",
-      "rtgs": "TARGET2",
-      "routingPriority": 69,
-      "corridorBank": "Investec Bank plc (Netherlands)",
-      "bic": "INVENL2X",
-      "branchCode": "",
-      "koreNetBankSlug": "investec-nl",
-      "bankKey": "INVESTEC_NL",
-      "currencies": [
-        "EUR"
-      ],
-      "vaultIds": [
-        "INVENL2X_CORRIDOR"
-      ]
-    },
-    {
-      "edgeId": "edge-investec-uk-westeurope",
-      "region": "emea",
-      "azureRegion": "westeurope",
-      "cluster": "akskoreneet-westeurope",
-      "localEndpoint": "http://127.0.0.1:18139",
-      "productionEndpoint": "https://api-westeurope.korenet.cloud",
-      "currency": "GBP",
-      "rtgs": "CHAPS",
-      "routingPriority": 70,
-      "corridorBank": "Investec Bank plc",
-      "bic": "IVESGB2L",
-      "branchCode": "",
-      "koreNetBankSlug": "investec-uk",
-      "bankKey": "INVESTEC_UK",
-      "currencies": [
-        "GBP"
-      ],
-      "vaultIds": [
-        "IVESGB2L_CORRIDOR"
-      ]
-    },
-    {
-      "edgeId": "edge-bank-of-uganda-southafricanorth",
-      "region": "africa_east",
-      "azureRegion": "southafricanorth",
-      "cluster": "akskoreneet",
-      "localEndpoint": "http://127.0.0.1:18140",
-      "productionEndpoint": "https://api-southafricanorth.korenet.cloud",
-      "currency": "UGX",
-      "rtgs": "UNISS",
-      "routingPriority": 80,
-      "corridorBank": "Bank of Uganda",
-      "bic": "UGBAUGKA",
-      "branchCode": "",
-      "koreNetBankSlug": "bank-of-uganda",
-      "bankKey": "BANK_OF_UGANDA",
-      "currencies": [
-        "UGX"
-      ],
-      "vaultIds": [
-        "UGBAUGKA_CORRIDOR"
-      ],
-      "note": "CSRB ALLOC-087 corridor RTN; account opening pending (PENDING-ACCOUNT-OPENING)"
-    },
-    {
-      "edgeId": "edge-snb-uaenorth",
-      "region": "middle_east",
-      "azureRegion": "uaenorth",
-      "cluster": "akskoreneet",
-      "localEndpoint": "http://127.0.0.1:18141",
-      "productionEndpoint": "https://api-uaenorth.korenet.cloud",
-      "currency": "SAR",
-      "rtgs": "SARIE",
-      "routingPriority": 44,
-      "corridorBank": "The Saudi National Bank",
-      "bic": "NCBKSAJE",
-      "branchCode": "",
-      "koreNetBankSlug": "snb",
-      "bankKey": "SNB",
-      "currencies": [
-        "SAR"
-      ],
-      "vaultIds": [
-        "NCBKSAJE_CORRIDOR"
-      ],
-      "note": "CSRB ALLOC-109-R11 IsDB corridor RTN; account opening pending (PENDING-ACCOUNT-OPENING)"
     }
   ],
   "routes": [
@@ -2414,105 +2285,6 @@
       "to": "edge-usa-eastus",
       "corridor": "APAC-US",
       "rail": "SWIFT",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-usa-eastus",
-      "to": "edge-goldman-sachs-eastus",
-      "corridor": "US-GSLTUS33",
-      "rail": "Fedwire",
-      "vaultId": "GSLTUS33_CORRIDOR",
-      "bic": "GSLTUS33",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-goldman-sachs-eastus",
-      "to": "edge-usa-eastus",
-      "corridor": "GSLTUS33-US",
-      "rail": "Fedwire",
-      "vaultId": "GSLTUS33_CORRIDOR",
-      "bic": "GSLTUS33",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-goldman-sachs-eastus",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "GSLTUS33-CITI",
-      "rail": "SWIFT",
-      "vaultId": "GSLTUS33_CORRIDOR",
-      "bic": "GSLTUS33",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-citibank-ny-eastus",
-      "to": "edge-investec-nl-westeurope",
-      "corridor": "CITI-INVENL2X",
-      "rail": "TARGET2",
-      "vaultId": "INVENL2X_CORRIDOR",
-      "bic": "INVENL2X",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-investec-nl-westeurope",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "INVENL2X-CITI",
-      "rail": "TARGET2",
-      "vaultId": "INVENL2X_CORRIDOR",
-      "bic": "INVENL2X",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-citibank-ny-eastus",
-      "to": "edge-investec-uk-westeurope",
-      "corridor": "CITI-IVESGB2L",
-      "rail": "CHAPS",
-      "vaultId": "IVESGB2L_CORRIDOR",
-      "bic": "IVESGB2L",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-investec-uk-westeurope",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "IVESGB2L-CITI",
-      "rail": "CHAPS",
-      "vaultId": "IVESGB2L_CORRIDOR",
-      "bic": "IVESGB2L",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-citibank-ny-eastus",
-      "to": "edge-bank-of-uganda-southafricanorth",
-      "corridor": "CITI-UGBAUGKA",
-      "rail": "SWIFT",
-      "vaultId": "UGBAUGKA_CORRIDOR",
-      "bic": "UGBAUGKA",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-bank-of-uganda-southafricanorth",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "UGBAUGKA-CITI",
-      "rail": "SWIFT",
-      "vaultId": "UGBAUGKA_CORRIDOR",
-      "bic": "UGBAUGKA",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-citibank-ny-eastus",
-      "to": "edge-snb-uaenorth",
-      "corridor": "CITI-NCBKSAJE",
-      "rail": "SWIFT",
-      "vaultId": "NCBKSAJE_CORRIDOR",
-      "bic": "NCBKSAJE",
-      "latencyTargetMs": 200
-    },
-    {
-      "from": "edge-snb-uaenorth",
-      "to": "edge-citibank-ny-eastus",
-      "corridor": "NCBKSAJE-CITI",
-      "rail": "SWIFT",
-      "vaultId": "NCBKSAJE_CORRIDOR",
-      "bic": "NCBKSAJE",
       "latencyTargetMs": 200
     }
   ]

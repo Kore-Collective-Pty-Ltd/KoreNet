@@ -3,7 +3,7 @@ name: OMEGAFINAL Certification Authority
 description: Coordinates certification evidence for agents, runbooks and library items. Enforces separation of duties — never self-certifies. Emits machine-readable certificates.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'memory-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
 ---
 <!-- korenet:governance:v777 -->
 
