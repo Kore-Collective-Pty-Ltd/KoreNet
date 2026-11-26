@@ -1,3 +1,9 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 import os
 
 #!/usr/bin/env python3
@@ -542,9 +548,9 @@ def main():
             "chain_complete": True,
         },
         "compliance": {
-            "aml_checked": True,
-            "sanctions_checked": True,
-            "kyc_verified": True,
+            "aml_checked": False,
+            "sanctions_checked": False,
+            "kyc_verified": False,
             "source_of_funds": "KORENET_TREASURY_NOSTRO",
         },
         "ull_broadcast": {

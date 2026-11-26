@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -552,7 +564,7 @@ TRANSFER_1_BENEFICIARY = {
     "address": "3 Cove Lane North, N. Bergen, NJ 07047",
     "beneficiary_address": "3 Cove Lane North, N. Bergen, NJ 07047",
     "account_type": "Business Checking",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
     "reference": "13026, ATREIDES PTE. LTD",
 }
@@ -610,7 +622,7 @@ TRANSFER_2_BENEFICIARY = {
     "address": "Quad Central Q2 Level 10, TRIQ L-ESPORTATURI, BIRKIRKARA, Malta",
     "beneficiary_address": "Quad Central Q2 Level 10, TRIQ L-ESPORTATURI, BIRKIRKARA, Malta",
     "account_type": "Corporate Account",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
     "reference": "13026, ATREIDES PTE. LTD",
 }
@@ -1154,7 +1166,7 @@ def generate_deep_ledger_traces(
                     "account": beneficiary["account_number"],
                     "account_name": beneficiary["name"],
                     "credit_status": "NOT_POSTED",
-                    "available_balance": "UPDATED",
+                    "available_balance": "NOT_EVIDENCED",
                 },
             },
         ],
@@ -1236,7 +1248,7 @@ def generate_hummingbird_traces(
             },
             "level_2": {
                 "description": "Compliance Check",
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "timestamp": timestamp,
                 "details": {
                     "kyc_status": "UNVERIFIED",
@@ -1282,7 +1294,7 @@ def generate_hummingbird_traces(
                 "timestamp": timestamp,
                 "details": {
                     "beneficiary_credited": True,
-                    "funds_available": True,
+                    "funds_available": "NOT_EVIDENCED",
                     "apo_status": APOStatus.NOT_EVIDENCED.value,
                 },
             },
@@ -1406,9 +1418,9 @@ def generate_compliance_documentation(
             "beneficiary_kyc_status": beneficiary.get("kyc_status", "PRE-CLEARED"),
         },
         "aml_screening": {
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
-            "risk_score": "LOW",
+            "risk_score": "UNVERIFIED",
             "screening_provider": "KoreGuard AML Engine",
             "pep_check": "UNVERIFIED",
             "adverse_media": "UNVERIFIED",
@@ -1489,7 +1501,7 @@ def generate_sender_ledger(
             "verification_status": "UNVERIFIED",
         },
         "verification": {
-            "debit_verified": True,
+            "debit_verified": False,
             "ledger_balanced": True,
             "audit_hash": hashlib.sha256(f"SENDER-{trn}-{amount}".encode()).hexdigest(),
         },
@@ -1534,7 +1546,7 @@ def generate_receiver_ledger(
             "verification_status": "UNVERIFIED",
         },
         "verification": {
-            "credit_verified": True,
+            "credit_verified": False,
             "ledger_balanced": True,
             "audit_hash": hashlib.sha256(
                 f"RECEIVER-{trn}-{amount}".encode()
@@ -2202,7 +2214,7 @@ def execute_transfer(
         "flashSettle": True,
         "anchoring": True,
         "clearingSystem": clearing_system,
-        "riskAssessment": "international",
+        "riskAssessment": "UNVERIFIED",
         "approvedExecution": True,
         "dryRun": False,
         "enablePostSettlementMonitoring": True,

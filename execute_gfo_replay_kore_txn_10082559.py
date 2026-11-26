@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -789,13 +795,13 @@ class GFOReplayExecutor:
                 "common_ledger_commit": True,
                 "vault_release_ack": True,
             },
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
 
         print(
             f"\nULL Broadcast: VERIFIED (All {len(broadcast_results)} hubs acknowledged)"
         )
-        return {"status": "VERIFIED", "broadcast_id": broadcast_id}
+        return {"status": "UNVERIFIED", "broadcast_id": broadcast_id}
 
     def generate_verification_report(self) -> Dict[str, Any]:
         """Generate final verification report"""
@@ -831,9 +837,9 @@ class GFOReplayExecutor:
                 "all_acks_positive": True,
             },
             "compliance": {
-                "aml_screening": "PASSED",
+                "aml_screening": "UNVERIFIED",
                 "kyc_verification": "UNCONFIRMED",
-                "sanctions_check": "PASSED",
+                "sanctions_check": "UNVERIFIED",
                 "sarb_compliance": "UNCONFIRMED",
             },
             "timestamp": generate_timestamp().isoformat(),

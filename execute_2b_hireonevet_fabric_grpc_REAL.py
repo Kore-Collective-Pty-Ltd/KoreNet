@@ -3,6 +3,12 @@
 REAL PRODUCTION: Execute $2B USD escrow settlement to Hire One Vet
 via KoreNet Fabric gRPC service with LICK authentication
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import hashlib
 import hmac
@@ -617,8 +623,8 @@ def execute_2b_escrow_settlement_via_grpc() -> dict:
             "created_at": response.created_at,
             "completed_at": response.completed_at,
             "final_status": "POSTED_AND_RELEASED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

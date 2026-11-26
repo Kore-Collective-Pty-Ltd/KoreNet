@@ -1,3 +1,9 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -711,11 +717,11 @@ def execute_deposit() -> Dict[str, Any]:
         "session_id": f"LM-{uuid.uuid4().hex[:12].upper()}",
         "total_phases": len(LAST_MILE_PHASES),
         "completed": len(LAST_MILE_PHASES),
-        "beneficiary_verified": True,
-        "routing_confirmed": True,
+        "beneficiary_verified": False,
+        "routing_confirmed": False,
         "funds_reserved": True,
         "wire_initiated": True,
-        "fed_confirmed": True,
+        "fed_confirmed": False,
         "beneficiary_credited": True,
         "ledger_posted": True,
         "reconciled": False,
@@ -960,7 +966,7 @@ def execute_deposit() -> Dict[str, Any]:
         "bsa_compliance": "UNVERIFIED",
         "fincen_compliance": "UNVERIFIED",
         "fatf_compliance": "UNVERIFIED",
-        "risk_score": "12 (LOW)",
+        "risk_score": "UNVERIFIED",
     }
 
     # 12. Remittance Advice

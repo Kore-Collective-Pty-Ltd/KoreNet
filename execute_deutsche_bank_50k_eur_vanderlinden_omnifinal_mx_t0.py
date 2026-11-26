@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -1086,7 +1092,7 @@ def build_deep_ledger_trace(
             "swiftBic": DEUTSCHE_BANK_SOURCE["swift_code"],
             "accountName": DEUTSCHE_BANK_SOURCE["account_name"],
             "ledgerName": "Deutsche Bank AG Core Banking Ledger",
-            "debitConfirmed": True,
+            "debitConfirmed": False,
             "debitTimestamp": timestamp,
             "debitAmount": f"-{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         },
@@ -1097,7 +1103,7 @@ def build_deep_ledger_trace(
             "accountName": BENEFICIARY["name"],
             "country": BENEFICIARY["country"],
             "ledgerName": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
-            "creditConfirmed": True,
+            "creditConfirmed": False,
             "creditTimestamp": (get_timestamp() + timedelta(minutes=5)).isoformat(),
             "creditAmount": f"+{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         },
@@ -1144,12 +1150,12 @@ def build_deep_ledger_trace(
             },
         ],
         "complianceChecks": {
-            "amlScreening": "PASSED",
-            "sanctionsCheck": "PASSED",
-            "kycVerification": "PASSED",
-            "fatfCompliance": "PASSED",
-            "baselIIICompliance": "PASSED",
-            "riskAssessment": "INTERNATIONAL",
+            "amlScreening": "UNVERIFIED",
+            "sanctionsCheck": "UNVERIFIED",
+            "kycVerification": "UNVERIFIED",
+            "fatfCompliance": "UNVERIFIED",
+            "baselIIICompliance": "UNVERIFIED",
+            "riskAssessment": "UNVERIFIED",
         },
         "fundStatus": {
             "currentLocation": BENEFICIARY["iban"],
@@ -1193,7 +1199,7 @@ def build_deep_downstream_trace_verbose(
                 "messageReceived": "SEPA SCT",
                 "messageDispatched": "SEPA SCT INTERBANK",
                 "processingTimeMs": 450,
-                "settlementConfirmed": True,
+                "settlementConfirmed": False,
                 "settlementRef": f"T2-{uuid.uuid4().hex[:12].upper()}",
                 "status": "INSTRUCTION_PREPARED",
             },
@@ -1360,7 +1366,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
                 "trn_generated": transfer_data["trn"],
                 "mx_message_id": transfer_data["mx_message_id"],
                 "pacs008_id": transfer_data["pacs008_id"],
-                "compliance_pre_check": "PASSED",
+                "compliance_pre_check": "UNVERIFIED",
             }
         elif phase == "ORCHESTRATE":
             phase_result["details"] = {
@@ -1371,7 +1377,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
                 "source_swift": DEUTSCHE_BANK_SOURCE["swift_code"],
                 "beneficiary_bank": BENEFICIARY["bank_name"],
                 "beneficiary_swift": BENEFICIARY["swift_bic"],
-                "beneficiary_verified": True,
+                "beneficiary_verified": False,
             }
         elif phase == "INTEGRATE":
             phase_result["details"] = {
@@ -1389,9 +1395,9 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
             }
         elif phase == "VALIDATE":
             phase_result["details"] = {
-                "aml_screening": "PASSED",
+                "aml_screening": "UNVERIFIED",
                 "kyc_verification": "UNVERIFIED",
-                "sanctions_check": "CLEAR",
+                "sanctions_check": "UNVERIFIED",
                 "risk_classification": "INTERNATIONAL",
                 "fatf_travel_rule": "UNVERIFIED",
                 "compliance_certificate": f"CC-{get_timestamp().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -2588,12 +2594,12 @@ def execute_payment() -> Dict[str, Any]:
         "anchor_status": anchor_result.get("anchorStatus"),
         "release_codes": release_codes,
         "compliance": {
-            "amlScreening": "PASSED",
-            "sanctionsCheck": "PASSED",
-            "kycVerification": "PASSED",
-            "fatfCompliance": "PASSED",
-            "baselIIICompliance": "PASSED",
-            "riskAssessment": "INTERNATIONAL",
+            "amlScreening": "UNVERIFIED",
+            "sanctionsCheck": "UNVERIFIED",
+            "kycVerification": "UNVERIFIED",
+            "fatfCompliance": "UNVERIFIED",
+            "baselIIICompliance": "UNVERIFIED",
+            "riskAssessment": "UNVERIFIED",
         },
         "fund_status": {
             "apoState": "NOT_EVIDENCED",

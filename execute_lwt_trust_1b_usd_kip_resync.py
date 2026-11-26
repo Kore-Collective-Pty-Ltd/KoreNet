@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 LWT Trust (LW Dixon Att Trust) 1B USD Callable Bond Comprehensive KIP Resync
 """
@@ -472,7 +478,7 @@ def submit_to_production_rail(self, payload):
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
                 "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"LWT-TRUST-KIP-{timestamp}",
-                "compliance_level": "COMPREHENSIVE_9_SECTION",
+                "compliance_level": "UNVERIFIED",
                 "bond_type": "CALLABLE_BOND",
             },
             "section_1_transaction_core": {
@@ -526,15 +532,15 @@ def submit_to_production_rail(self, payload):
             },
             "section_4_compliance_approvals": {
                 "aml_screening_result": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "screening_id": f"AML-LWT-{timestamp}",
-                    "risk_score": "LOW",
-                    "sanctions_check": "PASSED",
+                    "risk_score": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
                 },
                 "kyc_verification": {
-                    "beneficiary_kyc_status": "VERIFIED",
+                    "beneficiary_kyc_status": "UNVERIFIED",
                     "kyc_reference": f"KYC-LW-DIXON-{timestamp}",
-                    "verification_level": "ENHANCED_DUE_DILIGENCE",
+                    "verification_level": "UNVERIFIED",
                 },
                 "trust_account_compliance": {
                     "attorneys_trust_verification": "VERIFIED",
@@ -546,12 +552,12 @@ def submit_to_production_rail(self, payload):
                     {
                         "authority": "SARB",
                         "approval_reference": f"SARB-APPROVAL-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "authority": "Legal Practice Council",
                         "approval_reference": f"LPC-APPROVAL-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                 ],
                 "callable_bond_compliance": {

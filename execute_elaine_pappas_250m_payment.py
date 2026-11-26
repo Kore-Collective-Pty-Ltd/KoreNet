@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Elaine Pappas 250M USD Payment Orchestration
 ---------------------------------------------
@@ -836,14 +848,14 @@ class ElainePappasPaymentOrchestrator:
                         "account_number"
                     ),
                     "validations": {
-                        "kyc_verified": True,
+                        "kyc_verified": False,
                         "aml_cleared": False,
-                        "sanctions_checked": True,
-                        "compliance_approved": True,
+                        "sanctions_checked": False,
+                        "compliance_approved": False,
                     },
                     "proofOfReserves": {
-                        "source_account_verified": True,
-                        "funds_available": True,
+                        "source_account_verified": False,
+                        "funds_available": "NOT_EVIDENCED",
                         "reserve_ratio": "100%",
                     },
                     "escrowStatus": "released",

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -471,9 +477,9 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
             "status": "NOT_EVIDENCED",
             "completed_at": "2026-01-12T06:31:21.000Z",
             "details": {
-                "beneficiary_verified": True,
+                "beneficiary_verified": False,
                 "routing_validated": True,
-                "swift_code_verified": True,
+                "swift_code_verified": False,
                 "account_format_valid": True,
             },
         },
@@ -484,10 +490,10 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
             "status": "NOT_EVIDENCED",
             "completed_at": "2026-01-12T06:31:22.000Z",
             "details": {
-                "aml_screening": "PASSED",
+                "aml_screening": "UNVERIFIED",
                 "kyc_verification": "UNVERIFIED",
                 "sanctions_check": "UNVERIFIED",
-                "pep_screening": "NO_MATCH",
+                "pep_screening": "UNVERIFIED",
                 "source_of_funds": "UNVERIFIED",
             },
         },
@@ -590,7 +596,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
             "details": {
                 "master_vault_id": "KV-MASTER-USD-500B",
                 "sync_status": "SYNCHRONIZED",
-                "balance_verified": True,
+                "balance_verified": False,
                 "broadcast_targets": [
                     "KoreNetwork",
                     "KorePulse",
@@ -978,7 +984,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
         "compliance_checkpoints": [
             {
                 "checkpoint": "AML_SCREENING",
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "timestamp": "2026-01-12T06:31:22.000Z",
                 "provider": "KoreNet_Compliance_Engine",
             },
@@ -1292,7 +1298,7 @@ def generate_sender_receiver_ledgers() -> Dict[str, Any]:
             }
         ],
         "verification": {
-            "debit_confirmed": True,
+            "debit_confirmed": False,
             "timestamp": "2026-01-12T06:31:21.000Z",
             "authorized_by": "settlement.executor@korenet.vip",
         },
@@ -1346,7 +1352,7 @@ def generate_compliance_certificate() -> Dict[str, Any]:
         "uetr": TRANSACTION["uetr"],
         "compliance_checks": {
             "aml_screening": {
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "provider": "KoreNet_AML_Engine",
                 "timestamp": "2026-01-12T06:31:22.000Z",
             },
@@ -1361,7 +1367,7 @@ def generate_compliance_certificate() -> Dict[str, Any]:
                 "timestamp": "2026-01-12T06:31:22.000Z",
             },
             "pep_screening": {
-                "status": "NO_MATCH",
+                "status": "UNVERIFIED",
                 "provider": "PEP_Database",
                 "timestamp": "2026-01-12T06:31:22.000Z",
             },

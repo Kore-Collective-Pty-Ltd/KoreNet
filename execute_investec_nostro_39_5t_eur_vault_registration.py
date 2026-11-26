@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -54,11 +60,11 @@ INVESTEC_NOSTRO_VAULT = {
         "auto_rollback": True
     },
     "compliance": {
-        "aml_screening": True,
-        "kyc_verification": True,
-        "sanctions_check": True,
-        "fatf_compliant": True,
-        "basel_compliant": True
+        "aml_screening": False,
+        "kyc_verification": False,
+        "sanctions_check": False,
+        "fatf_compliant": False,
+        "basel_compliant": False
     }
 }
 

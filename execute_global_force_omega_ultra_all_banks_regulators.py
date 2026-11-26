@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -836,7 +842,7 @@ class GlobalForceOmegaUltraOrchestrator:
                     "status": "UNCONFIRMED",
                     "posting_type": "DUAL_POSTING",
                 },
-                "global_force_audit": {"status": "COMPLETED_LOCAL", "compliance": "PASSED"},
+                "global_force_audit": {"status": "COMPLETED_LOCAL", "compliance": "UNVERIFIED"},
                 "global_force_ull_broadcast": {
                     "status": "UNCONFIRMED",
                     "targets": len(ULL_BROADCAST_TARGETS),
@@ -1042,7 +1048,7 @@ class GlobalForceOmegaUltraOrchestrator:
             },
             "verification": {
                 "verification_method": "OMNIVISION_UV_LICK_GLOBAL",
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "verification_timestamp": datetime.now(timezone.utc).isoformat(),
                 "auditor": "KoreNet Omega Ultra Global Audit System",
             },
@@ -1085,15 +1091,15 @@ class GlobalForceOmegaUltraOrchestrator:
                 "jurisdiction": "South Africa",
             },
             "kyc_status": {
-                "verification_level": "ENHANCED_DUE_DILIGENCE",
-                "status": "APPROVED",
+                "verification_level": "UNVERIFIED",
+                "status": "UNVERIFIED",
                 "risk_rating": "LOW",
                 "last_review_date": datetime.now(timezone.utc).isoformat(),
             },
             "aml_status": {
-                "screening_status": "CLEARED",
-                "sanctions_check": "PASSED",
-                "pep_check": "PASSED",
+                "screening_status": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
+                "pep_check": "UNVERIFIED",
                 "adverse_media": "NONE",
             },
             "instruction": {
@@ -1104,9 +1110,9 @@ class GlobalForceOmegaUltraOrchestrator:
                 "target_systems": ULL_BROADCAST_TARGETS,
             },
             "compliance_validations": {
-                "basel_iii": "PASSED",
-                "fatf": "PASSED",
-                "ofac": "PASSED",
+                "basel_iii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED",
             },
             "signatories": SIGNATORIES,
             "blockchain_anchor": hashlib.sha256(
@@ -1154,7 +1160,7 @@ class GlobalForceOmegaUltraOrchestrator:
             },
             "verification": {
                 "collateral_coverage_ratio": 1.0,
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
             },
             "signatories": SIGNATORIES,
             "blockchain_anchor": hashlib.sha256(

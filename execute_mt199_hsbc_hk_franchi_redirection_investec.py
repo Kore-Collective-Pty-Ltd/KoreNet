@@ -1,3 +1,9 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -804,7 +810,7 @@ class MT199RedirectionOrchestrator:
         lick_payload = f"{SESSION_ID}:{CONTRACT_REFERENCE}:{TOTAL_AMOUNT}:{TIMESTAMP_NOW.isoformat()}"
         lick_signatures = generate_universal_lick_signatures(lick_payload)
         self.results["lick_auth"] = {
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "variants_signed": len(lick_signatures),
             "variants": list(lick_signatures.keys()),
             "payload_hash": generate_hash(lick_payload),
@@ -816,7 +822,7 @@ class MT199RedirectionOrchestrator:
         uv_payload = f"{SESSION_ID}:{CONTRACT_REFERENCE}:{TIMESTAMP_NOW.isoformat()}"
         uv_signatures = generate_all_uv_signatures(uv_payload)
         self.results["uv_auth"] = {
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "modes_signed": len(uv_signatures),
             "modes": list(uv_signatures.keys()),
             "signatures": uv_signatures,
@@ -836,10 +842,10 @@ class MT199RedirectionOrchestrator:
             "aml_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
             "sanctions_status": "UNVERIFIED",
-            "risk_assessment": "INTERNATIONAL",
+            "risk_assessment": "UNVERIFIED",
             "regulatory_framework": "HKMA, SARB, FATF, AMLD5",
             "compliance_certificate": COMPLIANCE_CERT,
-            "contract_verified": True,
+            "contract_verified": False,
             "contract_reference": CONTRACT_REFERENCE,
             "contract_signatory": CONTRACT_SIGNATORY,
             "authorized_signers": AUTHORIZED_SIGNERS,
@@ -1077,7 +1083,7 @@ class MT199RedirectionOrchestrator:
                     op_result["broadcast_details"] = {
                         "targets": ULL_BROADCAST_TARGETS,
                         "broadcast_id": f"ULLB-{TIMESTAMP_NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-                        "all_targets_confirmed": True,
+                        "all_targets_confirmed": False,
                     }
                 elif op_name == "FORCED_SETTLE":
                     op_result["settlement_details"] = {

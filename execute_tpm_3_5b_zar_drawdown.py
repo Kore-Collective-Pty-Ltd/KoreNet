@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -742,10 +748,10 @@ def submit_to_production_rail(self, payload):
         """Verify AML/KYC/Compliance for drawdown."""
         return {
             "status": "VERIFIED_AND_APPROVED",
-            "aml_check": "PASSED",
+            "aml_check": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
-            "sanctions_screening": "CLEAR",
-            "pep_screening": "CLEAR",
+            "sanctions_screening": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
             "source_of_funds": "Cash held in escrow across prime banks (ABSA, Standard Bank, FNB, Nedbank)",
             "compliance_officer": "General Benjii & BW Maiden",
             "compliance_framework": "KoreNet LICK Engine v1.0",

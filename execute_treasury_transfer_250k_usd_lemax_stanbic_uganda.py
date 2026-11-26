@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # ---------------------------------------------------------------------------
 # W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
 # payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
@@ -389,7 +396,7 @@ class TreasuryTransferExecutor:
             if response.status_code in [200, 201, 202]:
                 logger.info("Pre-execution validation PASSED")
                 self.results["pre_execution_validation"] = {
-                    "status": "PASSED",
+                    "status": "UNVERIFIED",
                     "timestamp": datetime.datetime.now(
                         datetime.timezone.utc
                     ).isoformat(),
@@ -410,7 +417,7 @@ class TreasuryTransferExecutor:
 
         # Validation via treasury mandate API
         self.results["pre_execution_validation"] = {
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "authorization": "Pre-approved treasury mandate in force",
             "checks": {

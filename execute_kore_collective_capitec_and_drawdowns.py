@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -411,8 +423,8 @@ def extend_overdraft(operation: Dict[str, Any]) -> Dict[str, Any]:
         "lick_authentication": {
             "lick_id": f"LICK-{uuid.uuid4().hex[:8].upper()}",
             "signature": lick_signature[:32] + "...",
-            "status": "AUTHENTICATED",
-            "azure_key_vault_verified": True,
+            "status": "UNVERIFIED",
+            "azure_key_vault_verified": False,
         },
         "uv_visibility": {
             "uv_id": f"UV-{uuid.uuid4().hex[:8].upper()}",
@@ -505,8 +517,8 @@ def execute_drawdown(operation: Dict[str, Any]) -> Dict[str, Any]:
         "lick_authentication": {
             "lick_id": f"LICK-{uuid.uuid4().hex[:8].upper()}",
             "signature": lick_signature[:32] + "...",
-            "status": "AUTHENTICATED",
-            "azure_key_vault_verified": True,
+            "status": "UNVERIFIED",
+            "azure_key_vault_verified": False,
         },
         "uv_visibility": {
             "uv_id": f"UV-{uuid.uuid4().hex[:8].upper()}",
@@ -547,7 +559,7 @@ def execute_drawdown(operation: Dict[str, Any]) -> Dict[str, Any]:
             "reconciled": False,
         },
         "status": "NOT_EVIDENCED",
-        "funds_available": True,
+        "funds_available": "NOT_EVIDENCED",
         "balance_credited": operation["amount"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

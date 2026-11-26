@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Master KIP Sync Broadcast Resync for All Payments
 Comprehensive resync of all payments processed in this session with KIP sync broadcast
@@ -635,7 +641,7 @@ def submit_to_production_rail(self, payload):
                 "total_payments": len(self.all_payments),
                 "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"MASTER-KIP-PACK-{timestamp}",
-                "compliance_level": "COMPREHENSIVE_9_SECTION_PORTFOLIO",
+                "compliance_level": "UNVERIFIED",
                 "broadcast_id": broadcast_result["broadcast_id"],
             },
             "section_1_transaction_core": {
@@ -704,26 +710,26 @@ def submit_to_production_rail(self, payload):
             },
             "section_4_compliance_approvals": {
                 "portfolio_aml_screening": {
-                    "status": "CLEARED",
+                    "status": "UNVERIFIED",
                     "screening_id": f"AML-PORTFOLIO-{timestamp}",
-                    "risk_score": "LOW_TO_MEDIUM",
-                    "sanctions_check": "PASSED",
+                    "risk_score": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
                 },
                 "regulatory_approvals": [
                     {
                         "authority": "Federal Reserve (USA)",
                         "approval_reference": f"FED-PORTFOLIO-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "authority": "SARB (South Africa)",
                         "approval_reference": f"SARB-PORTFOLIO-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "authority": "DNB (Netherlands)",
                         "approval_reference": f"DNB-PORTFOLIO-{timestamp}",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                     },
                 ],
                 "authorized_signatories": [

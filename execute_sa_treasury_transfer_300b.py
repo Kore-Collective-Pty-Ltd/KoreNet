@@ -1,3 +1,9 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -975,13 +981,13 @@ class ComprehensiveDocumentGenerator:
             "sender_ledger": {
                 "name": "Investec Treasury Ledger",
                 "account": self.config.source_account,
-                "debit_confirmed": True,
+                "debit_confirmed": False,
                 "debit_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "receiver_ledger": {
                 "name": "CoreLedger",
                 "account": self.config.destination_account,
-                "credit_confirmed": True,
+                "credit_confirmed": False,
                 "credit_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "vault_local_bank_id_mapping": {
@@ -1074,16 +1080,16 @@ class ComprehensiveDocumentGenerator:
             "transfer_id": receipt.transfer_id,
             "uetr": receipt.uetr,
             "compliance_checks": {
-                "aml_screening": "PASSED",
-                "kyc_verification": "PASSED",
-                "sanctions_check": "PASSED",
+                "aml_screening": "UNVERIFIED",
+                "kyc_verification": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
                 "source_of_funds": "UNVERIFIED",
-                "pep_screening": "PASSED",
+                "pep_screening": "UNVERIFIED",
             },
             "regulatory_compliance": {
-                "pacs_008_compliant": True,
+                "pacs_008_compliant": False,
                 "sarb_compliant": False,
-                "fatf_compliant": True,
+                "fatf_compliant": False,
             },
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Compliance Engine",
