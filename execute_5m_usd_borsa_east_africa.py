@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute $5M USD Transfer from Standard Bank Treasury to Borsa East Africa Ltd
 T+0 Universal Settlement with Post-Settlement Monitoring and GBCC Monitoring
@@ -537,8 +542,8 @@ results = {
         "complianceStatus": "APPROVED",
         "riskClassification": "MEDIUM",
         "riskScore": 28,
-        "amlStatus": "CLEARED",
-        "kycStatus": "VERIFIED",
+        "amlStatus": "UNVERIFIED",
+        "kycStatus": "UNVERIFIED",
         "sanctionsScreening": {
             "ofac": "CLEAR",
             "eu": "CLEAR",

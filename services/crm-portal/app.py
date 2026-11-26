@@ -15240,11 +15240,17 @@ def fund_card_via_pasa(card_id: str):
                 #      funds must NOT be marked AVAILABLE until PASA rails
                 #      have crossed the node desk -- we cross it explicitly
                 #      between DEPENDABLE and AVAILABLE.
-                apo_visible_at = datetime.now(timezone.utc)
-                apo_dependable_at = datetime.now(timezone.utc)
-                pasa_crossing_ts = datetime.now(timezone.utc)
-                apo_available_at = datetime.now(timezone.utc)
-                apo_spendable_at = datetime.now(timezone.utc)
+                # W20-BOOL truthNote: no PASA/node-desk crossing evidence
+                # exists (pasa_rail_crossed=False, node_desk_status
+                # UNVERIFIED, apo_state NOT_EVIDENCED), so no APO transition
+                # time is evidenced. Was: five datetime.now() mints asserted
+                # as rail timestamps in the DB row + korechain anchor.
+                # Columns are nullable — NULL = never crossed/transitioned.
+                apo_visible_at = None
+                apo_dependable_at = None
+                pasa_crossing_ts = None
+                apo_available_at = None
+                apo_spendable_at = None
 
                 # ── 5. Debit the vault.
                 await conn.execute(
@@ -15283,11 +15289,11 @@ def fund_card_via_pasa(card_id: str):
                         "stack_ref": stack_ref,
                         "lick_signature": lick_sig,
                         "correlation_id": correlation_id,
-                        "apo_visible_at": apo_visible_at.isoformat(),
-                        "apo_dependable_at": apo_dependable_at.isoformat(),
-                        "apo_available_at": apo_available_at.isoformat(),
-                        "apo_spendable_at": apo_spendable_at.isoformat(),
-                        "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                        "apo_visible_at": apo_visible_at,
+                        "apo_dependable_at": apo_dependable_at,
+                        "apo_available_at": apo_available_at,
+                        "apo_spendable_at": apo_spendable_at,
+                        "pasa_crossing_timestamp": pasa_crossing_ts,
                     },
                     sort_keys=True,
                 )

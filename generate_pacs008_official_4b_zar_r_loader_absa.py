@@ -476,7 +476,9 @@ def build_story(styles, table_style):
         ['Settlement Type', TX['settlement_type']],
         ['Clearing Type', TX['clearing_type']],
         ['Settlement Method', 'CLRG (Clearing System)'],
-        ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
+        # W20-RESIDUAL: was unconditional 'ACSC (Accepted Settlement Completed)' —
+        # a settlement-status claim with no bank/GPI evidence. Relabelled honest.
+        ['Settlement Status', 'UNVERIFIED - ACSC NOT BANK-EVIDENCED'],
         ['Settlement Finality', 'UNVERIFIED'],
         ['Settlement Time', TX['settlement_time']],
         ['SARB Reference', TX['sarb_reference']],

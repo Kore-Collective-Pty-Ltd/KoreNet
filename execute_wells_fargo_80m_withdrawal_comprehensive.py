@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Wells Fargo 80M USD Withdrawal - Complete Release Workflow
 Withdraw 80M USD from wells-fargo-vault-001 to Chase company account
@@ -1150,8 +1155,8 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll balance
                     "blockchain_anchored": True,
                 },
                 "compliance": {
-                    "aml_status": "VERIFIED",
-                    "kyc_status": "VERIFIED",
+                    "aml_status": "UNVERIFIED",
+                    "kyc_status": "UNVERIFIED",
                     "sanctions_check": "CLEAR",
                     "regulatory_approval": "GRANTED",
                 },

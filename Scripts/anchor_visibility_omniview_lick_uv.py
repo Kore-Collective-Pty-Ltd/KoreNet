@@ -9,6 +9,9 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W20-RESIDUAL truthNote: apo_state fallbacks below were 'SPENDABLE' —
+# a fabricated visibility claim when the field is absent. Relabelled to
+# 'NOT_EVIDENCED', matching the UVEnforcement dataclass floor (line ~106).
 """
 ANCHOR VISIBILITY WITH OMNIVIEW + ALL LICK TYPES + UV
 Comprehensive visibility anchoring that combines:
@@ -374,7 +377,7 @@ class ESCAnchorService:
         korechain_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
         
         # Generate posting hash
-        posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', '')}|{transaction.get('apo_state', 'SPENDABLE')}"
+        posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', '')}|{transaction.get('apo_state', 'NOT_EVIDENCED')}"
         posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
         
         # Generate comprehensive visibility anchor hash (includes OMNIVIEW + LICK + UV)
@@ -502,7 +505,7 @@ class AnchorVisibilityOrchestrator:
         uv_enforcement = UVEnforcement(
             enabled=True,
             visibility_status='ENFORCED',
-            apo_state=transaction.get('apo_visibility_state', 'SPENDABLE'),
+            apo_state=transaction.get('apo_visibility_state', 'NOT_EVIDENCED'),
             omniview_status='ACTIVE',
             repair_plan_status='NONE_REQUIRED'
         )
@@ -534,7 +537,7 @@ class AnchorVisibilityOrchestrator:
             currency=transaction.get('currency', 'ZAR'),
             beneficiary_name=transaction.get('beneficiary_name', transaction.get('beneficiary', {}).get('name', '')),
             beneficiary_account=transaction.get('beneficiary_account', transaction.get('beneficiary', {}).get('account_number', '')),
-            apo_state=transaction.get('apo_visibility_state', 'SPENDABLE'),
+            apo_state=transaction.get('apo_visibility_state', 'NOT_EVIDENCED'),
             lick_all_forms={
                 'classic': asdict(lick_forms.classic) if lick_forms.classic else None,
                 'universal': asdict(lick_forms.universal) if lick_forms.universal else None,
