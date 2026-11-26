@@ -216,10 +216,12 @@ def main() -> int:
         )
     else:
         effective_transfers = runtime_transfers_verified(planned_transfers, provided_transfers)
-        status = "SUBMITTED"
+        status = "INSTRUCTION_RECORDED"
         note = (
-            "Execution accepted and submitted for downstream settlement handling. Raw account "
-            "numbers were hash-verified where available and intentionally not persisted."
+            "Instruction recorded under gate — this script performs NO bank rail "
+            "dispatch. Raw account numbers were hash-verified where available and "
+            "intentionally not persisted; no transport ack, settlement, or "
+            "beneficiary credit exists."
         )
 
     total_amount = str(runbook_plan["totals"]["amount"])
@@ -246,15 +248,19 @@ def main() -> int:
         "totals": runbook_plan["totals"],
         "transfers": effective_transfers,
         "parameters": sanitized_parameters,
+        "canonicalEvidenceClass": None,
+        "truthNote": "instruction-recorded only — no transport ack, settlement, or beneficiary credit",
         "interpretationNote": runbook_request["runbook"]["interpretationNote"],
         "note": note,
         "auditTrail": [
             {
                 "timestamp": now_utc_iso(),
-                "action": "EXECUTE_APPROVED" if status == "SUBMITTED" else "VALIDATED_DRY_RUN",
+                "action": "EXECUTE_RECORDED" if status == "INSTRUCTION_RECORDED" else "VALIDATED_DRY_RUN",
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
                 "outcome": status,
+                "canonicalEvidenceClass": None,
+                "truthNote": "instruction-recorded only — no rail dispatch performed by this script",
                 "detail": f"Runbook {status.lower()} under execId {exec_id}",
                 "operatorId": "unknown",
             }

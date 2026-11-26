@@ -1,0 +1,126 @@
+using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+using KoreNet.SAPaymentVisibility.Module.Configuration;
+using KoreNet.SAPaymentVisibility.Module.Data;
+using KoreNet.SAPaymentVisibility.Module.Services;
+using KoreNet.SAPaymentVisibility.Module.Telemetry;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.Configure<SAPaymentVisibilityConfig>(
+    builder.Configuration.GetSection(SAPaymentVisibilityConfig.SectionName));
+
+var config = builder.Configuration.GetSection(SAPaymentVisibilityConfig.SectionName)
+    .Get<SAPaymentVisibilityConfig>() ?? new SAPaymentVisibilityConfig();
+
+var connectionString = config.DatabaseConnectionString;
+if (string.IsNullOrEmpty(connectionString))
+    connectionString = builder.Configuration.GetConnectionString("SAPaymentVisibility");
+
+if (string.IsNullOrEmpty(connectionString))
+    throw new InvalidOperationException("Database connection string is required. Configure SAPaymentVisibility:DatabaseConnectionString or ConnectionStrings:SAPaymentVisibility.");
+
+builder.Services.AddDbContext<SAPaymentVisibilityDbContext>(options =>
+    options
+        .UseNpgsql(connectionString, npgsql =>
+        {
+            npgsql.EnableRetryOnFailure(3);
+            npgsql.CommandTimeout(30);
+        })
+        .AddInterceptors(new UpdatedAtInterceptor()));
+
+builder.Services.AddSingleton<SAVisibilityTelemetry>();
+
+builder.Services.AddScoped<IImmutableAuditLogger, ImmutableAuditLogger>();
+builder.Services.AddScoped<ISAVisibilityEventPublisher, SAVisibilityEventPublisher>();
+builder.Services.AddScoped<ISAPaymentVisibilityStateService, SAPaymentVisibilityStateService>();
+builder.Services.AddScoped<IBankservAfricaReturnReasonParser, BankservAfricaReturnReasonParser>();
+builder.Services.AddScoped<ISamosReconciliationService, SamosReconciliationService>();
+builder.Services.AddScoped<ILedgerPostingVerificationService, LedgerPostingVerificationService>();
+builder.Services.AddScoped<IComplianceHoldDetectionService, ComplianceHoldDetectionService>();
+builder.Services.AddScoped<IValueDateValidationService, ValueDateValidationService>();
+builder.Services.AddScoped<IChannelSyncValidationService, ChannelSyncValidationService>();
+builder.Services.AddScoped<ISuspenseAccountDetectionService, SuspenseAccountDetectionService>();
+
+var otelResource = ResourceBuilder.CreateDefault()
+    .AddService(SAVisibilityTelemetry.ServiceName, serviceVersion: SAVisibilityTelemetry.ServiceVersion);
+
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing =>
+    {
+        tracing
+            .SetResourceBuilder(otelResource)
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddSource(SAVisibilityTelemetry.ServiceName);
+
+        var otlpEndpoint = config.Telemetry.OtlpEndpoint;
+        if (!string.IsNullOrEmpty(otlpEndpoint))
+        {
+            tracing.AddOtlpExporter(options => options.Endpoint = new Uri(otlpEndpoint));
+        }
+    })
+    .WithMetrics(metrics =>
+    {
+        metrics
+            .SetResourceBuilder(otelResource)
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddMeter(SAVisibilityTelemetry.ServiceName);
+
+        var otlpEndpoint = config.Telemetry.OtlpEndpoint;
+        if (!string.IsNullOrEmpty(otlpEndpoint))
+        {
+            metrics.AddOtlpExporter(options => options.Endpoint = new Uri(otlpEndpoint));
+        }
+    });
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+    {
+        Title = "KoreNet SA Payment Visibility API",
+        Version = "7.7.7",
+        Description = "South Africa Payment Visibility - BankservAfrica EFT/RTC, SAMOS reconciliation, compliance hold detection, value date validation, ledger posting verification, channel sync, suspense detection, and immutable audit logging"
+    });
+
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        options.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
+builder.Services.AddHealthChecks();
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<SAPaymentVisibilityDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<SAPaymentVisibilityDbContext>>();
+    try
+    {
+        await db.Database.MigrateAsync();
+        logger.LogInformation("SA Payment Visibility database migration completed successfully");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Database migration failed for SA Payment Visibility");
+        throw;
+    }
+}
+
+app.UseSwagger();
+app.UseSwaggerUI();
+
+app.UseRouting();
+app.MapControllers();
+app.MapHealthChecks("/health");
+
+app.Run();

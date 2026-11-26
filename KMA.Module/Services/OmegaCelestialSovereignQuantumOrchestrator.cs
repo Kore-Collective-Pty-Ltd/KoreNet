@@ -1467,7 +1467,7 @@ namespace KMA.Module.Services
         private async Task<object> ExecuteOmegaQuantumSettlementAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "SETTLED", settlementId = Guid.NewGuid().ToString() };
+            return new { status = "PENDING_SETTLEMENT", settlementId = Guid.NewGuid().ToString(), simulated = true };
         }
 
         private async Task<object> ExecuteOmegaOmniversalSyncAsync(Dictionary<string, object> parameters, CancellationToken ct)

@@ -850,3 +850,32 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 - `$HOME/.local/bin` must be on `PATH` for `uvicorn`, `pytest`, `black`, `isort` to resolve (pip installs there in user mode).
 - The full test suite (`pytest -q`) takes ~2.5 minutes and some tests fail due to missing external services (blockchain nodes, Clearstream auth). This is expected in local dev.
 - The `.NET 10` side (`KoreNet.Solution.sln`) requires .NET SDK 10.0.100 which is not installed in the default Cloud Agent image. Focus Python API work unless .NET setup is explicitly requested.
+
+---
+
+## Standing Payment Flow (owner instruction 2026-11-09)
+
+On all payments going forward:
+
+1. **Book the reservation first** — the source vault reservation must succeed before any dispatch (see `reserveBeforeInstruction` in the Mokoena runbook contract).
+2. **Send via whatever method is selected** — bank rail or DLT/bridge route, no silent fallback.
+3. **Settle via Satoshi settlement** — EmperorSatoshi.Module settlement semantics; `SETTLED` only on authenticated evidence + reconciliation, per the unified PaymentFinality boundary.
+
+---
+
+## Operational Notes — Service Bus / Projection Pipeline (learned 2026-11-15)
+
+- **Shared encryption key is mandatory.** `Common.Fabric.Security.EncryptionService` reads `Encryption:Key` (env `Encryption__Key` / `ENCRYPTION_KEY`, from `korenet-secrets/encryption-key`). A service without it generates an ephemeral key — its published messages are undecryptable to the fleet and dead-letter as "Padding is invalid". Every publisher AND consumer must carry the env.
+- **Topic consumption uses durable subscriptions** via `IMessageBus.SubscribeToTopicAsync` — never `SubscribeAsync` on a topic path (that opens a receiver on the topic itself and cannot receive).
+- **`korenet-api-rtn-projection` is a shared subscription** consumed by both `korenet-api` pods and the `korenet-workers` host (competing consumers, idempotent by design). `EnsureTrackedAsync` tolerates the duplicate-key mint race — do not "fix" this by deduplicating subscriptions.
+- **Fleet patching:** most deployments run the `korenet-api` image under a container named after the service, not `korenet-api` — `kubectl set image` must use the actual container name per deployment.
+- **ACR builds:** stage a filtered context (`.acr-*-ctx`), pass the Dockerfile explicitly (`-f Dockerfile.korenet-api` / `Dockerfile.workers` / `Dockerfile.rtn`) — the repo-root `Dockerfile` is a Python service, not the API.
+- **SQL access:** `korenet-secrets/sql-connection-string` (SQL user auth) is current; `korenet-sql-connection` carries a stale AAD-SP string that throttles/times out in-pod.
+
+## APIM custom gateway domain (gateway.korenet.cloud)
+
+- `gateway.korenet.cloud` CNAME -> `korenet-apim.azure-api.net` (Azure DNS zone `korenet.cloud` in RG `korenetprod`).
+- TLS cert issued by cert-manager (`certificate/gateway-korenet-cloud-tls` in `default` ns, issuer `azure-sp-issuer`, ACME DNS-01).
+- DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
+- APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
+- Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).

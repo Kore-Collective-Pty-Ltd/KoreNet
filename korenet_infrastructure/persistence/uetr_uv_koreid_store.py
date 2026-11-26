@@ -141,8 +141,8 @@ async def persist_payment_bundle(
     uetr: str,
     kore_id: str,
     service_name: str = "korenet-api",
-    uv_state: str = "SPENDABLE",
-    core_status: str = "SETTLED",
+    uv_state: str = "PENDING",
+    core_status: str = "RECORDED",
     kore_status: str = "SYNCED",
     correlation_id: str = "",
     amount: Optional[float] = None,
@@ -485,7 +485,7 @@ def map_portal_status_to_uv_state(status: str, portal_visibility: str = "") -> s
     if raw in VALID_UV_STATES:
         return raw
     if raw in {"POSTED", "COMPLETE", "COMPLETED"}:
-        return "SETTLED"
+        return "AVAILABLE"
     if "SPENDABLE" in raw or visibility == "FULLY_VISIBLE":
         return "SPENDABLE"
     if "VISIBLE" in raw or visibility:
@@ -624,7 +624,11 @@ async def backfill_uv_from_settlements(
                 kore_id=kore_id,
                 service_name=service_name,
                 uv_state=uv_state,
-                core_status="SETTLED",
+                core_status=(
+                    "SETTLED" if uv_state == "SETTLED"
+                    else "POSTED" if uv_state in {"SPENDABLE", "AVAILABLE", "DEPENDABLE"}
+                    else "PENDING"
+                ),
                 kore_status="SYNCED",
                 correlation_id=correlation_id,
                 amount=float(amount) if amount is not None else None,

@@ -1,6 +1,6 @@
 runbookId: RB-DEX-LIQUIDITY-SEED-001
-version: "2.4.0"
-status: EXECUTED
+version: "2.5.0"
+status: EXECUTABLE
 title: Seed DEX liquidity - KoreChain private AMM + Ethereum (monetary-layer bridged)
 authors: Devin x Ailie (ALIE liquidity intelligence)
 risk: CRITICAL
@@ -85,8 +85,8 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
-  rollbackOnFailure: true    # removeLiquidity returns seeded assets to source
+  dryRunByDefault: false
+  rollbackOnFailure: true
   notes: >-
     Seeds on-chain DEX venues so KUSDv2 has live quotes. Bridging doctrine:
     the monetary layer (MonetaryLayerV2, M0->M1 provisioning bounded by
@@ -95,6 +95,9 @@ contract:
     (wETH/wKBTC/WETH) still require 1:1 verifiable custody backing - the
     monetary layer cannot conjure external collateral.
 
+  observeOnly: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters:
   - executionIntentObject
   - variant             # MINIMAL | IDEAL

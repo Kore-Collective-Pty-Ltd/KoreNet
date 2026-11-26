@@ -1,0 +1,73 @@
+{
+  "schema": "korenet.pipeline-project-discovery-catalog/v1",
+  "catalogId": "PIPELINE-PROJECT-DISCOVERY-CATALOG-001",
+  "sourceMapId": "PIPELINE-PROJECT-AUTH-RUNBOOK-001",
+  "records": [
+    {
+      "domain": "kcm1.korenet.cloud",
+      "displayName": "KCM1",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+      "aliases": ["kcm1"]
+    },
+    {
+      "domain": "kcm2.korenet.cloud",
+      "displayName": "KCM2",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+      "aliases": ["kcm2"]
+    },
+    {
+      "domain": "treasury.korenet.cloud",
+      "displayName": "Treasury",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+      "aliases": ["treasury"]
+    },
+    {
+      "domain": "swift.korenet.cloud",
+      "displayName": "SWIFT",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+      "aliases": ["swift"]
+    },
+    {
+      "domain": "crm.korenet.cloud",
+      "displayName": "CRM",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+      "aliases": ["crm"]
+    },
+    {
+      "domain": "ncd.korenet.cloud",
+      "displayName": "NCD",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+      "aliases": ["ncd"]
+    },
+    {
+      "domain": "pog.korenet.cloud",
+      "displayName": "Project Operating Governance",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+      "aliases": ["pog", "project operating governance"]
+    },
+    {
+      "domain": "trading.korenet.cloud",
+      "displayName": "Trading",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+      "aliases": ["trading"]
+    },
+    {
+      "domain": "trading1.korenet.cloud",
+      "displayName": "Trading 1",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+      "aliases": ["trading1", "trading 1"]
+    },
+    {
+      "domain": "korebank.cloud",
+      "displayName": "KoreBank",
+      "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+      "aliases": ["korebank", "payroll website"]
+    },
+    {
+      "domain": "verify.korenet.cloud",
+      "displayName": "KoreNet Verification Portal",
+      "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+      "aliases": ["verification portal", "verify portal"]
+    }
+  ]
+}

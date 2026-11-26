@@ -1,0 +1,110 @@
+@page "/krpt-events"
+@inject Sentinel.OmniView.Console.Services.KrptEventsClient Client
+@using Sentinel.OmniView.Console.Models
+
+<h1>KRPT Event History</h1>
+<p class="text-muted">Recent KRPT triggers ingested from OmniView (ephemeral, per-pod storage)</p>
+
+@if (_loading)
+{
+    <p>Loading KRPT events…</p>
+}
+else if (_events.Count == 0)
+{
+    <p>No KRPT events have been ingested yet.</p>
+}
+else
+{
+    <p>@_events.Count event(s) found.</p>
+    <button @onclick="Refresh" disabled="@_loading">Refresh</button>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Raised (UTC)</th>
+                <th>Ingested (UTC)</th>
+                <th>Name</th>
+                <th>Severity</th>
+                <th>Source</th>
+                <th>Payload</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var evt in _events)
+        {
+            <tr class="@GetSeverityClass(evt.Severity)">
+                <td>@evt.RaisedAtUtc.ToString("u")</td>
+                <td>@evt.IngestedAtUtc.ToString("u")</td>
+                <td>@evt.Name</td>
+                <td>@evt.Severity</td>
+                <td>@evt.SourceSystem</td>
+                <td>
+                    <button @onclick="() => TogglePayload(evt.Id)">
+                        @(_expandedPayloads.Contains(evt.Id) ? "Hide" : "Show")
+                    </button>
+                </td>
+            </tr>
+            @if (_expandedPayloads.Contains(evt.Id))
+            {
+                <tr>
+                    <td colspan="6">
+                        <pre class="payload-json">@FormatJson(evt.PayloadJson)</pre>
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private bool _loading = true;
+    private List<KrptEvent> _events = new();
+    private HashSet<string> _expandedPayloads = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEvents();
+    }
+
+    private async Task LoadEvents()
+    {
+        _loading = true;
+        var events = await Client.GetRecentAsync(100);
+        _events = events.ToList();
+        _loading = false;
+    }
+
+    private async Task Refresh()
+    {
+        await LoadEvents();
+    }
+
+    private void TogglePayload(string id)
+    {
+        if (_expandedPayloads.Contains(id))
+            _expandedPayloads.Remove(id);
+        else
+            _expandedPayloads.Add(id);
+    }
+
+    private string GetSeverityClass(string severity) => severity switch
+    {
+        "critical" => "table-danger",
+        "warn" => "table-warning",
+        _ => ""
+    };
+
+    private string FormatJson(string json)
+    {
+        try
+        {
+            var doc = System.Text.Json.JsonDocument.Parse(json);
+            return System.Text.Json.JsonSerializer.Serialize(doc, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        }
+        catch
+        {
+            return json;
+        }
+    }
+}

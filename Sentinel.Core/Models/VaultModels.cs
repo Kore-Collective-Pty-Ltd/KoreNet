@@ -32,28 +32,6 @@ public class LICKKey
     public List<string> Permissions { get; set; } = new();
 }
 
-public class ApiKey
-{
-    public Guid Id { get; set; }
-    public string KeyId { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string KeyValue { get; set; } = string.Empty;
-    public string KeyHash { get; set; } = string.Empty;
-    public string Module { get; set; } = string.Empty;
-    public string KeyPreview { get; set; } = string.Empty;
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
-    public DateTime? ExpiryDate { get; set; }
-    public DateTime? ExpiresAt { get; set; }
-    public List<string> Permissions { get; set; } = new();
-    public bool IsActive { get; set; } = true;
-    public string CreatedBy { get; set; } = string.Empty;
-    public Guid CreatedBy_Guid { get; set; }
-    public string Environment { get; set; } = "production";
-    public int UsageCount { get; set; } = 0;
-    public DateTime? LastUsed { get; set; }
-    public DateTime CreatedAt => CreatedDate;
-}
-
 public class PaymentApproval
 {
     public string Id { get; set; } = string.Empty;

@@ -1,0 +1,76 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kors-require-dependency-env-vars
+  annotations:
+    policies.kyverno.io/title: Require KORS Dependency Environment Variables
+    policies.kyverno.io/description: >-
+      All KORS service pods must have environment variables for Toggle, LICK, Audit, and Schema Registry endpoints.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-toggle-url
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "kors-*"
+      validate:
+        message: "Container must have TOGGLE_SERVICE_URL environment variable"
+        pattern:
+          spec:
+            containers:
+              - env:
+                  - name: "TOGGLE_SERVICE_URL"
+                    value: "?*"
+    - name: check-lick-url
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "kors-*"
+      validate:
+        message: "Container must have LICK_SERVICE_URL environment variable"
+        pattern:
+          spec:
+            containers:
+              - env:
+                  - name: "LICK_SERVICE_URL"
+                    value: "?*"
+    - name: check-audit-url
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "kors-*"
+      validate:
+        message: "Container must have AUDIT_SERVICE_URL environment variable"
+        pattern:
+          spec:
+            containers:
+              - env:
+                  - name: "AUDIT_SERVICE_URL"
+                    value: "?*"
+    - name: check-schema-url
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - "kors-*"
+      validate:
+        message: "Container must have SCHEMA_REGISTRY_URL environment variable"
+        pattern:
+          spec:
+            containers:
+              - env:
+                  - name: "SCHEMA_REGISTRY_URL"
+                    value: "?*"

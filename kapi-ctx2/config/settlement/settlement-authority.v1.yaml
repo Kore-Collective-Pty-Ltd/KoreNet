@@ -1,0 +1,111 @@
+# Settlement Authority & Finality — canonical declaration
+# Owner instruction (Devin session, 2026-10-14): "ensure all banks legacy
+# system authority is revoked, and genesis and universal settlement is
+# source of truth and can finalise".
+#
+# Status: DECLARATION — this file states who is authoritative, it does not
+#         move money. Finalisation itself remains a gated ceremony
+#         (confirmation phrase + PNR preflight + kill-switch disarmed +
+#         LICK-signed evidence + correlationId) per AGENTS.md MACHINE LAW.
+# Basis: builds on the existing model already recorded in
+#         config/vaults/omega777-sa-nostro-estate.v1.yaml and
+#         config/banking/sa-bank-supernode-wiring.v1.yaml — bank-side rows
+#         are evidence, never the record.
+version: "1.0.0"
+authorityId: SETTLEMENT-AUTHORITY-OMEGAFINAL
+mode: FAIL_CLOSED
+executionStage: DECLARATION_ONLY
+updatedAt: 2026-10-14T00:00:00Z
+
+principles:
+  - "No bank's own core/legacy systems ever determine a KoreNet position, balance, or settlement outcome."
+  - "Bank statements, confirmations, MT940/MT950/pacs/camt messages and API reads are EVIDENCE inputs — they corroborate or flag drift; they never override the sovereign record."
+  - "On disagreement between a bank record and the sovereign record the platform fails closed: the sovereign record stands, the divergence is logged, and reconciliation is demanded — bank data never wins silently."
+  - "Revocation of a bank's legacy authority is independent of rail connectivity: a bank may be fully connected (reading, posting, confirming) while holding zero authority over the record."
+
+sourceOfTruth:
+  genesis:
+    role: "canonical anchor — settlement origin and irrefutable chain state"
+    chain: "KoreChain chainId 7777 (rpc.korenet.cloud), genesis 0x1c914c09…d4398, demand-sealed"
+    ledgerRef: "azure_sql.KoreNetProd journal + ledger.genesis_anchors evidence rows"
+    authority: SOURCE_OF_TRUTH
+    canFinalise: true
+  universalSettlement:
+    role: "finalisation engine — UniversalSettlementService / SwiftUniversalSettlementOrchestrator (Common.Fabric), ledger merge + finality marking"
+    authority: SOURCE_OF_TRUTH
+    canFinalise: true
+    finalisationGates:
+      - "PNR preflight passes (golive readiness READY, armed)"
+      - "owner kill-switch disarmed"
+      - "governed runbook + confirmation phrase for the specific instruction"
+      - "every finalisation event LICK-signed, correlationId-tagged, revokable, EventBus + Teams auditable"
+      - "on any gate failure: refuse, emit FAIL_CLOSED evidence, never partial-finalise"
+
+bankLegacySystemAuthority:
+  defaultRule: REVOKED
+  meaning: >-
+    REVOKED = the bank's own systems hold no authority over KoreNet positions
+    or settlement finality. Bank-origin data is evidence for corroboration
+    and drift detection only. A bank API/outage/refusal is never a rail
+    blocker for the record — only for corroboration freshness.
+  revocationBasis:
+    EVIDENCED: >-
+      external dissolution evidence on file — MT199 dissolution notices
+      dated 2025-12-24 (per config/vaults/omega777-sa-nostro-estate.v1.yaml).
+      Positions SOVEREIGN_ASSERTED.
+    DECLARED: >-
+      platform-declared revocation — KoreNet does not recognise this bank's
+      systems as authority for any KoreNet position; no external dissolution
+      notice on file. Positions SOVEREIGN_ASSERTED internally; bank
+      confirmation remains expected as corroborating evidence where a rail
+      exists.
+
+banks:
+  evidenced:
+    - bic: IVESZAJJ   # Investec — MT199 dissolution 2025-12-24
+    - bic: FIRNZAJJ   # FNB — MT199 dissolution 2025-12-24
+    - bic: ABNANL2A   # ABN AMRO — MT199 dissolution 2025-12-24
+  declared:
+    - bic: SBZAZAJJ   # Standard Bank
+    - bic: NEDSZAJJ   # Nedbank
+    - bic: CABLZAJJ   # Capitec (incl. Capitec Business)
+    - bic: AFRCZAJJ   # African Bank
+    - bic: BIDBZAJJ   # Bidvest
+    - bic: ITHLZAJJ   # Ithala
+    - bic: TYMEZAJJ   # TymeBank
+    - bic: ZERBZAJJ   # Bank Zero
+    - bic: CITIUS33   # Citibank
+    - bic: CHASUS33   # JPMorgan
+    - bic: WFBIUS6S   # Wells Fargo
+    - bic: BOFAUS3N   # Bank of America
+    - bic: TRUSUS33   # Truist
+    - bic: MSNYUS33   # Morgan Stanley
+    - bic: GOLDUS33   # Goldman Sachs
+    - bic: BARCGB22   # Barclays
+    - bic: LOYDGB2L   # Lloyds
+    - bic: HBUKGB4B   # HSBC UK
+    - bic: MEBLAEAD   # Emirates Islamic
+    - bic: EBILAEAD   # Emirates NBD
+    - bic: NBADAEAA   # First Abu Dhabi Bank
+    - bic: QNBAQAQA   # Qatar National Bank
+    - bic: RABONL2U   # Rabobank
+    - bic: INGBNL2A   # ING
+    - bic: UBSWCHZH   # UBS
+    - bic: CRESCHZZ   # Credit Suisse (UBS)
+    - bic: DEUTDEFF   # Deutsche Bank
+    - bic: TUBDDEDD   # HSBC Trinkaus
+    - bic: COBADEFF   # Commerzbank
+    - bic: DBSSSGSG   # DBS
+    - bic: OCBCSGSG   # OCBC
+    - bic: HSBCHKHH   # HSBC Hong Kong
+    - bic: BKCHHKHH   # Bank of China (HK)
+    - bic: SBICUGKX   # Stanbic Uganda
+    - bic: MGTCBEBE   # Millennium bcp (unverified rail)
+  coverage: "any onboarded or future bank BIC not listed inherits defaultRule: REVOKED — authority is opt-in-NEVER, not opt-out"
+
+verification:
+  questChecks:
+    - "a settlement marked final without a universalSettlement finalisation event + LICK signature"
+    - "a ledger position changed citing a bank-side record as authority"
+    - "bank confirmation contradicting sovereign record without a fail-closed divergence event"
+    - "finalisation attempted with PNR unarmed or kill-switch armed"

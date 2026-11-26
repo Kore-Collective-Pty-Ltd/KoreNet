@@ -81,7 +81,7 @@ def get_jwt_secret_from_pod(pod_name, namespace="default"):
 #                 return line.split('=', 1)[1] if '=' in line else None
 
 
-#     return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+#     return os.environ["KORENET_JWT_SECRET"]
 
 
 def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):

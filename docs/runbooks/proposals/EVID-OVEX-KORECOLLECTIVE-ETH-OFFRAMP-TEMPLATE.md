@@ -140,6 +140,11 @@
 | Compliance officer | | | |
 | Compliance reviewer (second pair of eyes) | | | |
 
+*(mandatory: compliance determination with second-pair-of-eyes review —
+screening dispositions are compliance authority, never auto-derived; role:
+compliance officer + independent reviewer; resume automation: the screening
+queries themselves may be automated, the determination may not.)*
+
 ---
 
 ## 10. Handoff to Treasury

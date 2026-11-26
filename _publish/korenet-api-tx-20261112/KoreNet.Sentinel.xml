@@ -1,0 +1,631 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Sentinel</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Sentinel.Controllers.SentinelController">
+            <summary>
+            Controller for Sentinel operations.
+            Phase 4-5: Autonomous anomaly detection and evidence capture.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.GetMode">
+            <summary>
+            Gets the current Sentinel mode.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.GetModeConfig">
+            <summary>
+            Gets the current Sentinel mode configuration.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.ChangeMode(KoreNet.Sentinel.Models.ChangeModeRequest)">
+            <summary>
+            Changes the Sentinel operational mode.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.GetStatus">
+            <summary>
+            Gets the current Sentinel status report.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.DetectAnomaly(KoreNet.Sentinel.Models.DetectAnomalyRequest)">
+            <summary>
+            Detects anomalies for a transaction.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.DetectNonPosting(System.String,System.String,System.String)">
+            <summary>
+            Detects non-posting anomaly for a transaction.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.DetectSoftLock(System.String,System.String,System.String)">
+            <summary>
+            Detects soft lock anomaly for a transaction.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.DetectAvailabilitySuppression(System.String,System.String,System.String)">
+            <summary>
+            Detects availability suppression anomaly for a transaction.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.ScanVault(System.String,System.String)">
+            <summary>
+            Scans a vault for anomalies.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.GetActiveAnomalies(System.String)">
+            <summary>
+            Gets all active anomalies.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.AcknowledgeAnomaly(System.String,System.String)">
+            <summary>
+            Acknowledges an anomaly.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.ResolveAnomaly(System.String,System.String,System.String)">
+            <summary>
+            Resolves an anomaly.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.GenerateOpsPack(KoreNet.Sentinel.Models.GenerateOpsPackRequest)">
+            <summary>
+            Generates an ops pack for an anomaly.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.GetOpsPack(System.String)">
+            <summary>
+            Gets an ops pack by ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.GetOpsPacksForAnomaly(System.String)">
+            <summary>
+            Gets all ops packs for an anomaly.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.ExecuteAutonomous(System.String)">
+            <summary>
+            Executes autonomous actions for an anomaly.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.CanAutoEscalate(System.Int32)">
+            <summary>
+            Checks if auto-escalation is allowed for a tier.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.AutoEscalate(System.String,System.String)">
+            <summary>
+            Auto-escalates an anomaly to the next tier.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Controllers.SentinelController.ApproveHumanGate(System.String,System.String)">
+            <summary>
+            Processes human gate approval.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Enums.SentinelMode">
+            <summary>
+            Sentinel operational modes.
+            Phase 4-5: Autonomous anomaly detection and evidence capture.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.SentinelMode.Observer">
+            <summary>
+            Observer mode - Monitor only, no actions taken.
+            Passive monitoring of transaction states.
+            Logs anomalies without intervention.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.SentinelMode.Active">
+            <summary>
+            Active mode - Generate ops packs.
+            Creates operational packages for detected issues.
+            Generates technical inquiry packs.
+            Prepares escalation documentation.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.SentinelMode.Forensic">
+            <summary>
+            Forensic mode - Auto-capture evidence.
+            Automatically captures evidence on anomaly detection.
+            Generates forensics-report.pdf, event-timeline.json, hash-proof.txt.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.SentinelMode.Autonomous">
+            <summary>
+            Autonomous mode - Policy-bounded execution.
+            Executes within defined policy boundaries.
+            Respects human gates for Tier 5 escalations.
+            Auto-escalates through tiers 0-4.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Enums.AnomalyType">
+            <summary>
+            Types of anomalies detected by Sentinel.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.NonPosting">
+            <summary>
+            Funds arrived but not posted to ledger.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.SoftLock">
+            <summary>
+            Funds locked without clear reason or authorization.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.AvailabilitySuppression">
+            <summary>
+            Funds visible but not available for use.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.PostingDelay">
+            <summary>
+            Posting delay exceeds threshold.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.BalanceMismatch">
+            <summary>
+            Balance mismatch between systems.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.SequenceAnomaly">
+            <summary>
+            Transaction sequence anomaly.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.VisibilityInconsistency">
+            <summary>
+            Visibility state inconsistency.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.AuthorizationAnomaly">
+            <summary>
+            Authorization anomaly detected.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.UndocumentedHold">
+            <summary>
+            Compliance hold without proper documentation.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyType.TimingAnomaly">
+            <summary>
+            System timing anomaly.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Enums.AnomalySeverity">
+            <summary>
+            Severity levels for detected anomalies.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalySeverity.Info">
+            <summary>Informational - no action required</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalySeverity.Low">
+            <summary>Low severity - monitor</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalySeverity.Medium">
+            <summary>Medium severity - attention needed</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalySeverity.High">
+            <summary>High severity - action required</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalySeverity.Critical">
+            <summary>Critical severity - immediate action required</summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Enums.AnomalyStatus">
+            <summary>
+            Status of anomaly detection and resolution.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.Detected">
+            <summary>Anomaly detected, awaiting analysis</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.Investigating">
+            <summary>Anomaly under investigation</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.CapturingEvidence">
+            <summary>Evidence being captured</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.OpsPackGenerated">
+            <summary>Ops pack generated</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.Escalated">
+            <summary>Escalated to higher tier</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.AwaitingHumanAck">
+            <summary>Awaiting human acknowledgment</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.Resolved">
+            <summary>Anomaly resolved</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.Dismissed">
+            <summary>Anomaly dismissed as false positive</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.AnomalyStatus.Closed">
+            <summary>Anomaly closed with no action</summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Enums.OpsPackType">
+            <summary>
+            Types of ops packs that can be generated.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.OpsPackType.TechnicalInquiry">
+            <summary>Technical inquiry pack for initial investigation</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.OpsPackType.OpsEvidence">
+            <summary>Operations evidence pack for escalation</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.OpsPackType.ComplianceNotice">
+            <summary>Compliance notice pack</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.OpsPackType.ExecutiveBrief">
+            <summary>Executive brief pack</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.OpsPackType.RegulatoryReadiness">
+            <summary>Regulatory readiness pack</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.OpsPackType.ForensicBundle">
+            <summary>Forensic evidence bundle</summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Enums.PolicyBoundary">
+            <summary>
+            Policy execution boundaries for autonomous mode.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.PolicyBoundary.None">
+            <summary>No autonomous actions allowed</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.PolicyBoundary.ObserveOnly">
+            <summary>Only observation and logging allowed</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.PolicyBoundary.GeneratePacksOnly">
+            <summary>Can generate packs but not escalate</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.PolicyBoundary.AutoEscalateLow">
+            <summary>Can auto-escalate through tiers 0-2</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.PolicyBoundary.AutoEscalateMedium">
+            <summary>Can auto-escalate through tiers 0-4</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.PolicyBoundary.FullWithHumanGate">
+            <summary>Full autonomous execution with human gate at tier 5</summary>
+        </member>
+        <member name="F:KoreNet.Sentinel.Enums.PolicyBoundary.FullAutonomous">
+            <summary>Full autonomous execution — no human gates, all tiers auto-escalate</summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.DetectedAnomaly">
+            <summary>
+            Represents a detected anomaly in the system.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.SentinelModeConfig">
+            <summary>
+            Sentinel configuration for operational modes.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.OpsPack">
+            <summary>
+            Ops pack generated by Sentinel in Active mode.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.OpsPackSection">
+            <summary>
+            Section within an ops pack.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.OpsPackAttachment">
+            <summary>
+            Attachment to an ops pack.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.OpsPackRecommendation">
+            <summary>
+            Recommendation in an ops pack.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.DetectAnomalyRequest">
+            <summary>
+            Request to detect anomalies for a transaction.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.DetectAnomalyResult">
+            <summary>
+            Result of anomaly detection.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.GenerateOpsPackRequest">
+            <summary>
+            Request to generate an ops pack.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.GenerateOpsPackResult">
+            <summary>
+            Result of ops pack generation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.ChangeModeRequest">
+            <summary>
+            Request to change Sentinel operational mode.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.ChangeModeResult">
+            <summary>
+            Result of mode change.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.SentinelStatusReport">
+            <summary>
+            Sentinel status report.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.NonPostingDetails">
+            <summary>
+            Non-posting anomaly details.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.SoftLockDetails">
+            <summary>
+            Soft lock anomaly details.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Models.AvailabilitySuppressionDetails">
+            <summary>
+            Availability suppression anomaly details.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.AnomalyDetectionService">
+            <summary>
+            Service for detecting anomalies in transactions.
+            Detects non-posting, soft locks, and availability suppression.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.AnomalyDetectionConfig">
+            <summary>
+            Configuration for anomaly detection.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.IAnomalyRepository">
+            <summary>
+            Repository interface for anomaly data.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.PendingTransaction">
+            <summary>
+            Pending transaction for anomaly scanning.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.TransactionState">
+            <summary>
+            Transaction state for anomaly detection.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.LockState">
+            <summary>
+            Lock state for soft lock detection.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.BalanceState">
+            <summary>
+            Balance state for availability suppression detection.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.AutonomousExecutionService">
+            <summary>
+            Service for autonomous policy-bounded execution.
+            Executes within defined policy boundaries and respects human gates.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.AutonomousExecutionConfig">
+            <summary>
+            Configuration for autonomous execution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.IHumanGateRepository">
+            <summary>
+            Repository interface for human gate requests.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.ISentinelModeService">
+            <summary>
+            Service for managing Sentinel operational modes.
+            Supports Observer, Active, Forensic, and Autonomous modes.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.ISentinelModeService.GetCurrentModeAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets the current operational mode.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.ISentinelModeService.GetModeConfigAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets the current mode configuration.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.ISentinelModeService.ChangeModeAsync(KoreNet.Sentinel.Models.ChangeModeRequest,System.Threading.CancellationToken)">
+            <summary>
+            Changes the operational mode.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.ISentinelModeService.GetStatusReportAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets the current status report.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.ISentinelModeService.IsActionAllowedAsync(System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            Validates if an action is allowed under current mode and policy.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.IAnomalyDetectionService">
+            <summary>
+            Service for detecting anomalies in transactions.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.DetectAnomalyAsync(KoreNet.Sentinel.Models.DetectAnomalyRequest,System.Threading.CancellationToken)">
+            <summary>
+            Detects anomalies for a specific transaction.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.DetectNonPostingAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Detects non-posting anomalies (funds arrived but not posted).
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.DetectSoftLockAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Detects soft lock anomalies (funds locked without clear reason).
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.DetectAvailabilitySuppressionAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Detects availability suppression (funds visible but not available).
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.ScanVaultForAnomaliesAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Runs a full anomaly scan for a vault.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.GetActiveAnomaliesAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets all active anomalies.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.AcknowledgeAnomalyAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Acknowledges an anomaly.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAnomalyDetectionService.ResolveAnomalyAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Resolves an anomaly.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.IOpsPackGeneratorService">
+            <summary>
+            Service for generating ops packs in Active mode.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GenerateOpsPackAsync(KoreNet.Sentinel.Models.GenerateOpsPackRequest,System.Threading.CancellationToken)">
+            <summary>
+            Generates an ops pack for an anomaly.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GenerateTechnicalInquiryPackAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Generates a technical inquiry pack.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GenerateOpsEvidencePackAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Generates an ops evidence pack.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GenerateComplianceNoticePackAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Generates a compliance notice pack.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GenerateExecutiveBriefPackAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Generates an executive brief pack.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GenerateRegulatoryReadinessPackAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Generates a regulatory readiness pack.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GetOpsPackAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets an ops pack by ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IOpsPackGeneratorService.GetOpsPacksForAnomalyAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets all ops packs for an anomaly.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.IAutonomousExecutionService">
+            <summary>
+            Service for autonomous policy-bounded execution.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAutonomousExecutionService.ExecuteAutonomousActionsAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Executes autonomous actions for detected anomalies within policy boundaries.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAutonomousExecutionService.CanAutoEscalateAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Checks if autonomous escalation is allowed for the given tier.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAutonomousExecutionService.AutoEscalateAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Executes autonomous escalation to the next tier.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAutonomousExecutionService.RequestHumanGateApprovalAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Requests human gate approval for tier 5 escalation.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Sentinel.Services.IAutonomousExecutionService.ProcessHumanGateApprovalAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Processes human gate approval.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.AutonomousExecutionResult">
+            <summary>
+            Result of autonomous execution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.AutonomousEscalationResult">
+            <summary>
+            Result of autonomous escalation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.HumanGateRequest">
+            <summary>
+            Human gate approval request.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.OpsPackGeneratorService">
+            <summary>
+            Service for generating ops packs in Active mode.
+            Generates technical inquiry, ops evidence, compliance notice, executive brief, and regulatory readiness packs.
+            Language is neutral and regulator-safe.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.IOpsPackRepository">
+            <summary>
+            Repository interface for ops pack data.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.PostgresAnomalyRepository">
+            <summary>
+            PRODUCTION: PostgreSQL-backed anomaly repository.
+            Stores all detected anomalies and related sentinel state in the korenet_fabric database.
+            No in-memory fallback. Fails fast if the database is unreachable.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.SentinelModeService">
+            <summary>
+            Service for managing Sentinel operational modes.
+            Supports Observer, Active, Forensic, and Autonomous modes.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Sentinel.Services.SqlAnomalyRepository">
+            <summary>
+            PRODUCTION: Azure SQL-backed anomaly repository.
+            Stores all detected anomalies and related sentinel state in the korenet_fabric database.
+            No in-memory fallback. Fails fast if the database is unreachable.
+            </summary>
+        </member>
+    </members>
+</doc>

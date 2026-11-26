@@ -7,9 +7,12 @@ metadata:
     app.kubernetes.io/name: mcp-auditor
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/version: {{ .Chart.AppVersion }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     korenet.cloud/access-level: read-only
 spec:
-  replicas: {{ .Values.replicaCount }}
+  replicas: {{ max 2 (.Values.replicaCount | default 2) }}
   selector:
     matchLabels:
       app.kubernetes.io/name: mcp-auditor

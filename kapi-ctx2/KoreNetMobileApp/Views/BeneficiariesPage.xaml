@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
+             x:Class="KoreNetMobileApp.Views.BeneficiariesPage"
+             x:DataType="viewmodel:BeneficiariesViewModel"
+             Title="Beneficiaries">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="8" Padding="10">
+            <Label Text="Beneficiaries" FontSize="24" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="Refresh" Command="{Binding LoadCommand}" BackgroundColor="#0066CC" TextColor="White" />
+                <Button Grid.Column="1" Text="New Beneficiary" Command="{Binding ToggleFormCommand}"
+                        BackgroundColor="#00AA66" TextColor="White" />
+            </Grid>
+
+            <Frame IsVisible="{Binding ShowForm}" Padding="15">
+                <VerticalStackLayout Spacing="8">
+                    <Entry Text="{Binding NewName}" Placeholder="Beneficiary name" />
+                    <Entry Text="{Binding NewAccount}" Placeholder="Account identifier" />
+                    <Entry Text="{Binding NewBank}" Placeholder="Bank identifier (optional)" />
+                    <Button Text="Create" Command="{Binding CreateCommand}"
+                            BackgroundColor="#0066CC" TextColor="White" />
+                    <Label Text="New beneficiaries may be subject to verification and a cooling-off period before first use."
+                           FontSize="11" TextColor="Gray" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="#B00020" FontSize="13"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
+            <CollectionView.EmptyView>
+                <Label Text="No beneficiaries." TextColor="Gray" HorizontalOptions="Center" Margin="0,30" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:Beneficiary">
+                    <Frame Padding="15" Margin="5">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding DisplayName}" FontSize="16" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="Verified" FontSize="12" TextColor="#00AA66"
+                                       IsVisible="{Binding Verified}" />
+                            </Grid>
+                            <Label Text="{Binding AccountIdentifier}" FontSize="12" TextColor="Gray" />
+                            <Label Text="{Binding BankIdentifier}" FontSize="12" />
+                            <Grid ColumnDefinitions="*,*">
+                                <Label Text="{Binding Currency}" FontSize="12" />
+                                <Label Grid.Column="1" Text="{Binding Rail}" FontSize="12" />
+                            </Grid>
+                            <Label Text="{Binding CoolingOffUntil, StringFormat='Cooling-off until: {0:yyyy-MM-dd HH:mm}'}"
+                                   FontSize="11" TextColor="#B00020"
+                                   IsVisible="{Binding CoolingOffUntil, Converter={StaticResource IsNotNullConverter}}" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

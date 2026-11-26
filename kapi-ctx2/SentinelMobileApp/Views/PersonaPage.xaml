@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SentinelMobileApp.Views.PersonaPage"
+             Title="AI Personas">
+    
+    <ScrollView>
+        <VerticalStackLayout Spacing="15" Padding="20">
+            
+            <!-- Persona Selection -->
+            <Frame BackgroundColor="DarkBlue" Padding="15">
+                <VerticalStackLayout>
+                    <Label Text="Select AI Persona" FontSize="20" FontAttributes="Bold" TextColor="White" />
+                    <Picker x:Name="personaPicker" 
+                            ItemsSource="{Binding AvailablePersonas}"
+                            SelectedItem="{Binding SelectedPersona}"
+                            BackgroundColor="White" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Persona Details -->
+            <Frame BackgroundColor="LightBlue" Padding="15" 
+                   IsVisible="{Binding HasSelectedPersona}">
+                <VerticalStackLayout>
+                    <Label Text="{Binding PersonaName}" FontSize="18" FontAttributes="Bold" />
+                    <Label Text="{Binding PersonaRole}" FontSize="14" FontAttributes="Italic" />
+                    <Label Text="{Binding PersonaDescription}" FontSize="12" />
+                    
+                    <Label Text="Specialties:" FontSize="14" FontAttributes="Bold" Margin="0,10,0,5" />
+                    <CollectionView ItemsSource="{Binding PersonaSpecialties}" HeightRequest="100">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="2">
+                                    <Label Text="{Binding}" FontSize="12" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Persona Status -->
+            <Frame BackgroundColor="LightGreen" Padding="15" 
+                   IsVisible="{Binding HasSelectedPersona}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto">
+                    <Label Grid.Row="0" Grid.Column="0" Text="Status:" FontAttributes="Bold" />
+                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding PersonaStatus}" />
+                    
+                    <Label Grid.Row="1" Grid.Column="0" Text="Training Progress:" FontAttributes="Bold" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding TrainingProgress}" />
+                    
+                    <Label Grid.Row="2" Grid.Column="0" Text="Last Training:" FontAttributes="Bold" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding LastTrainingDate}" />
+                </Grid>
+            </Frame>
+
+            <!-- Training Modules -->
+            <Frame BackgroundColor="LightYellow" Padding="15" 
+                   IsVisible="{Binding HasSelectedPersona}">
+                <VerticalStackLayout>
+                    <Label Text="Training Modules" FontSize="16" FontAttributes="Bold" />
+                    <CollectionView ItemsSource="{Binding TrainingModules}" HeightRequest="200">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="10" ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Grid.Column="0">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Description}" FontSize="12" />
+                                        <Label Text="{Binding Difficulty}" FontSize="10" TextColor="Gray" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Train" 
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.TrainModuleCommand}"
+                                            CommandParameter="{Binding Name}"
+                                            BackgroundColor="Orange" TextColor="White" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Persona Actions -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" 
+                  IsVisible="{Binding HasSelectedPersona}">
+                <Button Grid.Column="0" Text="Train All" 
+                        Command="{Binding TrainAllModulesCommand}" 
+                        BackgroundColor="Green" TextColor="White"
+                        IsEnabled="{Binding IsNotBusy}" />
+                
+                <Button Grid.Column="1" Text="Activate" 
+                        Command="{Binding ActivatePersonaCommand}" 
+                        BackgroundColor="Blue" TextColor="White"
+                        IsEnabled="{Binding IsNotBusy}" />
+                
+                <Button Grid.Column="2" Text="Deactivate" 
+                        Command="{Binding DeactivatePersonaCommand}" 
+                        BackgroundColor="Red" TextColor="White"
+                        IsEnabled="{Binding IsNotBusy}" />
+            </Grid>
+
+            <!-- Progress Indicator -->
+            <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                               IsVisible="{Binding IsBusy}"
+                               Color="Blue" />
+
+            <!-- Training Results -->
+            <Frame BackgroundColor="Black" Padding="10" 
+                   IsVisible="{Binding HasTrainingResults}">
+                <VerticalStackLayout>
+                    <Label Text="Training Results" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                    <CollectionView ItemsSource="{Binding TrainingResults}" HeightRequest="150">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="5">
+                                    <Label Text="{Binding}" TextColor="LightGreen" FontFamily="Courier" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Persona Metrics -->
+            <Frame BackgroundColor="LightGray" Padding="15" 
+                   IsVisible="{Binding HasSelectedPersona}">
+                <VerticalStackLayout>
+                    <Label Text="Performance Metrics" FontSize="16" FontAttributes="Bold" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Reliability Score:" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding ReliabilityScore}" />
+                        
+                        <Label Grid.Row="1" Grid.Column="0" Text="Efficiency Score:" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding EfficiencyScore}" />
+                        
+                        <Label Grid.Row="2" Grid.Column="0" Text="Expertise Score:" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding ExpertiseScore}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

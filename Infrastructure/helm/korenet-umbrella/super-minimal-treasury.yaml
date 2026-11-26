@@ -44,10 +44,6 @@ korenet-api:
 
   enabled: true
 
-postgresql:
-
-  enabled: false
-
 redis:
 
   enabled: false

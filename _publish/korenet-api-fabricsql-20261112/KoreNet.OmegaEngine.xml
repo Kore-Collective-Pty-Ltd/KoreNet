@@ -1,0 +1,1956 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.OmegaEngine</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.Omega777Service">
+            <summary>
+            Ω05 Omega777 — multidimensional financial orchestration.
+            </summary>
+            <remarks>
+            Produces the orchestration plan the directive's operating principle
+            requires: OBSERVE → AUTHENTICATE → VERIFY → RECONCILE → RESOLVE → CASCADE →
+            HARMONISE → SEAL → ANCHOR → ASSURE → OPTIMISE. A plan step becomes eligible
+            only when its upstream requirements are met — e.g. ANCHOR is planned only
+            for records that reached settlement-final truth, and SEAL only once the
+            alignment vector is complete. The capability plans; execution of the
+            financial steps themselves remains gated elsewhere.
+            </remarks>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Capabilities.Omega777Service.OperatingPrinciple">
+            <summary>The directive's universal operating principle, in order.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.Omega777Service.Plan(KoreNet.OmegaEngine.Capabilities.Omega777Service.OrchestrationContext)">
+            <summary>
+            Builds the orchestration plan for an event. Steps are always emitted in
+            principle order; each is marked eligible or carries its blocker — a
+            step is never skipped silently and never eligible ahead of its
+            prerequisites.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.Omega777Service.ParallelWaves(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.Omega777Service.PlanStep})">
+            <summary>Stages that may run concurrently once their prerequisites hold.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaAutogenesisService">
+            <summary>
+            Ω18 OmegaAutogenesis — controlled autonomous engineering.
+            </summary>
+            <remarks>
+            Turns failed certification requirements into remediation proposals: each
+            proposal names the failed control, the missing component hypothesis and a
+            bounded action class. Proposals are generated, never executed — the
+            agent-execution boundary in AGENTS.md applies, so a proposal routes to an
+            authorised engineer or governed runbook rather than acting on itself.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaAutogenesisService.Propose(System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.String}})">
+            <summary>
+            Propose remediation for failed requirements. Every proposal requires
+            human approval — there is no auto-execute path by design.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaCapabilityDescriptor">
+            <summary>
+            A certifiable capability's self-description — what the certification
+            registry records as the capability's identity and dependencies.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaCapabilityDescriptor.#ctor(System.String,System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            A certifiable capability's self-description — what the certification
+            registry records as the capability's identity and dependencies.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaCapabilityProbe">
+            <summary>
+            The result of a capability's self-verification probe. The digest commits the
+            probe to the inputs it ran over — certification evidence must be attributable,
+            not asserted (certification store contract).
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaCapabilityProbe.#ctor(System.String,System.Boolean,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Collections.Generic.IReadOnlyList{System.String},System.String)">
+            <summary>
+            The result of a capability's self-verification probe. The digest commits the
+            probe to the inputs it ran over — certification evidence must be attributable,
+            not asserted (certification store contract).
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService">
+            <summary>
+            Implemented by each of the twenty Omega capabilities. A capability that
+            cannot run its self-verification reports Operational=false with the finding
+            — it does not silently pass.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService.ProbeAsync(System.Threading.CancellationToken)">
+            <summary>
+            Deterministic self-verification: the capability runs its own logic over
+            a fixed input corpus and checks the invariants it claims. Proves the
+            implementation actually executes; it does not assert production health.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.IOmegaAggregateCapability">
+            <summary>Marker for capabilities that aggregate over the registry itself —
+            aggregates probe leaf capabilities only, never each other.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaProbeDigest">
+            <summary>
+            Digest helper shared by capability probes — evidence items commit to their
+            inputs so a probe result cannot be detached from what it measured.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaCelestialService">
+            <summary>
+            Ω02 OmegaCelestial — global sovereign and institutional federation.
+            </summary>
+            <remarks>
+            Jurisdiction-aware policy enforcement (§4.2) and cross-domain trust (§4.3).
+            A federation request is admitted only when the institution is federated,
+            the action is permitted in the jurisdiction, data-residency constraints are
+            respected, and a signed mandate covers the action — delegated permissions
+            must be a strict subset of the granting mandate's scope. External records
+            are never assumed: a request without actual connectivity evidence is denied.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaCelestialService.ValidDelegation(KoreNet.OmegaEngine.Capabilities.OmegaCelestialService.Mandate,KoreNet.OmegaEngine.Capabilities.OmegaCelestialService.Mandate)">
+            <summary>
+            §4.3 delegated authority: a delegation is valid only when the delegated
+            permissions are a subset of the delegating mandate's scope and the chain
+            is acyclic (an institution cannot gain authority it delegated away).
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaContinuumService">
+            <summary>
+            Ω09 OmegaContinuum — temporal integrity.
+            </summary>
+            <remarks>
+            Verifies that an ordered event sequence is temporally sound: timestamps are
+            monotonic non-decreasing, sequence versions strictly increase, and no event
+            claims a timestamp in the future beyond the supplied tolerance. A break in
+            temporal order is a finding, never silently re-ordered.
+            </remarks>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaConvergenceService">
+            <summary>
+            Ω07 OmegaConvergence — cross-system state convergence.
+            </summary>
+            <remarks>
+            Compares a desired-state manifest against observed state and classifies
+            every entry: CONVERGED, DRIFTED, MISSING_ACTUAL or MISSING_DESIRED. Nothing
+            is converged by assertion — an entry converges only when desired and actual
+            digests match.
+            </remarks>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaEquilibriumService">
+            <summary>
+            Ω16 OmegaEquilibrium — financial stability.
+            </summary>
+            <remarks>
+            Aggregates reconciliation breaks into a stability index: open BLOCKING and
+            HIGH-severity breaks drag the index toward zero; a fully-reconciled estate
+            scores 1.0. A stale open break beyond its SLA is escalated — silent aging
+            is how a variance becomes a loss.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaEquilibriumService.Assess(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaEquilibriumService.Break},System.DateTimeOffset,System.TimeSpan)">
+            <summary>Compute the stability index over reconciliation breaks.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaEternityService">
+            <summary>
+            Ω15 OmegaEternity — long-term continuity.
+            </summary>
+            <remarks>
+            Verifies the estate's continuity posture: every evidence-class item carries
+            a retention policy, nothing certified-relevant expires inside its required
+            horizon, and coverage of required continuity controls (backup, recovery,
+            retention) is complete. Continuity is measured, not assumed.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaEternityService.Verify(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaEternityService.ContinuityItem},System.DateTimeOffset,System.TimeSpan)">
+            <summary>Check items carry retention and outlive the required horizon.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaFinalService">
+            <summary>
+            Ω20 OmegaFinal — verified completion and finality.
+            </summary>
+            <remarks>
+            Evaluates the finality requirements applicable to a workflow and returns a
+            verdict per finality dimension. The dimensions are deliberately independent:
+            a technical workflow can be complete while the financial transaction it
+            describes remains unsettled, and settlement-finality does not imply
+            beneficiary availability (directive §9, §26). A claim of finality that is
+            not backed by the required evidence is rejected with the missing evidence
+            enumerated — completion is never asserted, only verified.
+            </remarks>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Capabilities.OmegaFinalService.RequirementsByFamily">
+            <summary>
+            Workflow families and the evidence each finality dimension requires.
+            Dimensions with no requirements for a family evaluate NotApplicable.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaFullService">
+            <summary>
+            Ω19 OmegaFull — universal completeness verification.
+            </summary>
+            <remarks>
+            Evaluates a requirement register against presented evidence. A requirement
+            is VERIFIED_COMPLETE only when every required evidence kind is present and
+            every dependency is itself VERIFIED_COMPLETE. Service health and successful
+            compilation are never treated as evidence — a requirement carrying only
+            those markers reports PARTIAL at best (directive §8, §44.25).
+            </remarks>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaFullService.Verdict">
+            <summary>§45 classification set — deliberately the same vocabulary the audit reports.</summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Capabilities.OmegaFullService.NonFunctionalEvidence">
+            <summary>
+            Evidence kinds that are required to carry any completion claim.
+            "health" and "compile" may appear in <see cref="P:KoreNet.OmegaEngine.Capabilities.OmegaFullService.OmegaRequirement.PresentedEvidence"/>
+            but are ignored for verdict purposes.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaGenesisService">
+            <summary>
+            Ω08 OmegaGenesis — initialization and activation.
+            </summary>
+            <remarks>
+            Assesses genesis preconditions and produces the ordered activation
+            sequence. Activation is planned only when every precondition is satisfied
+            and no blocker is open — a partial precondition set yields a readiness
+            report, never a partial activation. The activation itself always requires
+            an authority approval reference; readiness is necessary, never sufficient.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaGenesisService.MayActivate(KoreNet.OmegaEngine.Capabilities.OmegaGenesisService.ReadinessReport,System.String)">
+            <summary>
+            An activation request is valid only against a Ready report AND an
+            authority approval reference — the capability itself never decides to
+            activate.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaNexusService">
+            <summary>
+            Ω10 OmegaNexus — connectivity and interoperability.
+            </summary>
+            <remarks>
+            Builds the capability dependency graph: every declared dependency must
+            resolve to a registered node, every cycle is a finding, and isolated nodes
+            are reported — a capability connected to nothing is not interoperable.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaNexusService.#ctor(System.IServiceProvider)">
+            <summary>DI constructor — resolves the registry lazily so aggregates do
+            not form a circular dependency inside the enumerable.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaNexusService.#ctor(System.Collections.Generic.IEnumerable{KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService})">
+            <summary>Direct constructor — tests and pre-built registries.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaNexusService.Build(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaCapabilityDescriptor})">
+            <summary>Build the graph over the supplied descriptors.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaNexusService.FindCycles(System.Collections.Generic.Dictionary{System.String,System.Collections.Generic.List{System.String}})">
+            <summary>Iterative DFS cycle detection over the dependency graph.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaOmniscienceService">
+            <summary>
+            Ω13 OmegaOmniscience — observability and intelligence.
+            </summary>
+            <remarks>
+            Aggregates probe coverage across the capability set: how many capabilities
+            produced evidence, how many report findings, and what fraction of the
+            estate is observable at all. A capability that cannot be probed is counted
+            as a blind spot — coverage claims never round up over silence.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaOmniscienceService.#ctor(System.IServiceProvider)">
+            <summary>DI constructor — resolves the registry lazily so aggregates do
+            not form a circular dependency inside the enumerable.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaOmniscienceService.#ctor(System.Collections.Generic.IEnumerable{KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService})">
+            <summary>Direct constructor — tests and pre-built registries.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaOmniscienceService.Measure(System.Collections.Generic.IReadOnlyCollection{KoreNet.OmegaEngine.Capabilities.OmegaCapabilityDescriptor},System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaCapabilityProbe})">
+            <summary>Measure observability coverage over a probe set.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaPrimeService">
+            <summary>
+            Ω04 OmegaPrime — sovereign meta-orchestration.
+            </summary>
+            <remarks>
+            The five §6 operating modes are permission-gated: OBSERVE and ANALYSE are
+            ambient; REMEDIATE and ORCHESTRATE require an explicit approval reference;
+            ASSURE requires an independent auditor identity. OmegaPrime can never
+            authorise fund movement, ledger mutation or vault state change, and it
+            cannot grant itself authority it does not already hold — an authorisation
+            request that would widen the caller's permission set is refused, not
+            flagged.
+            </remarks>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Capabilities.OmegaPrimeService.ForbiddenActions">
+            <summary>Action classes OmegaPrime may never authorise regardless of approvals.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaPrimeService.Plan(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Collections.Generic.IReadOnlyList{System.String}})">
+            <summary>
+            Dependency intelligence: orders orchestration steps so every step's
+            dependencies precede it; cyclic orchestration is rejected.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaProbeRunner">
+            <summary>
+            Runs every registered capability's self-verification probe and returns the
+            committed results, ordered by capability id. The runner is transport-free:
+            whoever invoked it (worker, CLI, CI step) maps each probe onto the
+            certification boundary's SubmitOmegaProbe intake — the registry owns how
+            probe evidence is stored and what status it derives.
+            </summary>
+            <remarks>
+            Probes run in registration order but are collected into a stable ordering
+            so the emitted evidence sequence is deterministic. A probe that throws is
+            reported as Operational=false with the exception as its finding — a
+            capability that cannot even self-verify must not appear healthy.
+            </remarks>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaResonanceService">
+            <summary>
+            Ω12 OmegaResonance — harmonic consistency.
+            </summary>
+            <remarks>
+            Every capability declaring the same contract must declare the same contract
+            version — a shared contract id bound to two different versions is a
+            dissonance finding, since callers of the two consumers would disagree about
+            the same interface.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaResonanceService.#ctor(System.IServiceProvider)">
+            <summary>DI constructor — resolves the registry lazily so aggregates do
+            not form a circular dependency inside the enumerable.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaResonanceService.#ctor(System.Collections.Generic.IEnumerable{KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService})">
+            <summary>Direct constructor — tests and pre-built registries.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaResonanceService.Check(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaCapabilityDescriptor})">
+            <summary>Check contract-version consistency across descriptors.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaSingularityService">
+            <summary>
+            Ω11 OmegaSingularity — unified operational state.
+            </summary>
+            <remarks>
+            Projects every registered capability's probe into a single operational
+            state: OPERATIONAL only when all probe cleanly, DEGRADED on findings,
+            FAILED when any capability is non-operational. The projection is worst-case
+            — the matrix cannot present a unified green over a failed component.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaSingularityService.#ctor(System.IServiceProvider)">
+            <summary>DI constructor — resolves the registry lazily so aggregates do
+            not form a circular dependency inside the enumerable.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaSingularityService.#ctor(System.Collections.Generic.IEnumerable{KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService})">
+            <summary>Direct constructor — tests and pre-built registries.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaSingularityService.Project(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaCapabilityProbe})">
+            <summary>Project a set of probe results into the unified state.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaSymmetryService">
+            <summary>
+            Ω14 OmegaSymmetry — financial accounting integrity.
+            </summary>
+            <remarks>
+            Verifies double-entry invariants over journal data: debits equal credits
+            per entry, every line carries a valid direction and positive amount, and a
+            posted entry with an imbalance is a blocking violation — mirroring the
+            ledger schema's CK_journal_entries_balanced constraint in the Azure SQL
+            store.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaSymmetryService.VerifyEntry(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaSymmetryService.JournalLine})">
+            <summary>Verify one journal entry's lines. Posted means balanced.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaSynthesisService">
+            <summary>
+            Ω17 OmegaSynthesis — knowledge and intelligence.
+            </summary>
+            <remarks>
+            Builds a searchable token index over capability metadata: names, scopes and
+            dependency declarations tokenise into an inverted index so a query resolves
+            to the capabilities that actually claim the term — synthesis over what is
+            registered, never over what is imagined.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaSynthesisService.Index(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaCapabilityDescriptor})">
+            <summary>Build the index: token -> capability ids.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaSynthesisService.Query(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Collections.Generic.IReadOnlyList{System.String}},System.String)">
+            <summary>Resolve a query to ranked capability ids (most matched terms first).</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService">
+            <summary>
+            Ω01 OmegaTranscendental — universal convergence and architectural evolution.
+            </summary>
+            <remarks>
+            Compares the observed component estate against a desired-state manifest and
+            classifies divergence: drifted versions, duplicate implementations claiming
+            the same capability, interfaces referenced but never provided, and
+            components with no desired-state entry. §3.4 recursive assurance is
+            enforced separately: an assurance chain is valid only when every conclusion
+            is supported by lower-level evidence and never by itself — circular
+            reasoning is rejected, not flagged.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService.Evaluate(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService.Generation},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            §3.3 generational evolution: each generation's capability set must be a
+            superset of the capabilities seen so far (evolution cannot silently
+            drop capability) and the terminal generation must cover every required
+            capability. A regression is a finding, never averaged away.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService.Assess(System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService.ComponentRecord})">
+            <summary>
+            §3.1 convergence analysis. desired maps componentId -> desired version;
+            components is the observed estate.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService.MissingInterfaces(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService.ComponentRecord},System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            Interface completeness: every interface a component requires must be
+            provided by some component in the estate.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaTranscendentalService.VerifyAssuranceChain(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Collections.Generic.IReadOnlyList{System.String}})">
+            <summary>
+            §3.4 recursive assurance: every conclusion must be supported by distinct
+            lower-level evidence. Self-support and support cycles are rejected.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaUltraService">
+            <summary>
+            Ω03 OmegaUltra — hyper-scale optimisation and resilience.
+            </summary>
+            <remarks>
+            Performance claims are measured, not asserted (§5.5): an improvement is
+            reported only when a baseline and a reproducible measurement both exist.
+            Scheduling is dependency-aware — work items execute in topological waves,
+            and a cyclic workload is rejected rather than half-run. Resilience checks
+            flag components missing the required controls; a flag is a finding, never a
+            pass.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaUltraService.Assess(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaUltraService.Metric})">
+            <summary>§5.1/§5.5 — verdicts only from baseline + measurement pairs.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaUltraService.Schedule(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Collections.Generic.IReadOnlyList{System.String}})">
+            <summary>
+            §5.2 dependency-aware scheduling: work items are grouped into waves —
+            every item in a wave has all dependencies in earlier waves, so waves
+            run in parallel safely. Returns null on a cyclic workload.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaUltraService.VerifyPerformance(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaUltraService.Measurement})">
+            <summary>Every metric must improve on baseline beyond the tolerance band.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaUltraService.VerifyResilience(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Capabilities.OmegaUltraService.ResilienceEvent},System.TimeSpan)">
+            <summary>Resilience score: fraction recovered within the SLA window.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaUltraService.ResilienceFindings(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Collections.Generic.IReadOnlyList{System.String}})">
+            <summary>§5.3 — required resilience controls per component; missing = finding.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaUnificationService">
+            <summary>
+            Ω06 OmegaUnification — ecosystem interoperability.
+            </summary>
+            <remarks>
+            Unifies capability registrations drawn from multiple scopes into a single
+            registry view: identity uniqueness is verified, scope-prefixed aliases are
+            resolved, and any registration claiming an id another entry owns is a
+            finding — two components claiming the same identity is exactly the
+            interoperability failure this capability exists to prevent.
+            </remarks>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Capabilities.OmegaUnificationService.UnifiedView">
+            <summary>The unified view: distinct ids, alias targets, and conflicts.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaUnificationService.UnifiedView.#ctor(System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>The unified view: distinct ids, alias targets, and conflicts.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Capabilities.OmegaUnificationService.Unify(System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.String,System.String}})">
+            <summary>
+            Merge registrations into one identity map. A duplicate id across scopes
+            is a conflict, never silently last-writer-wins.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.AuditOnlyStageHandler">
+            <summary>
+            Default stage handler: executes nothing and reports success — the
+            orchestration plumbing is exercised end-to-end (ordering, dedup, retries,
+            approval gates, dead-letter, compensation, audit) while domain handlers
+            are wired in per family. It never touches financial state; a production
+            family without a real handler must not run on this one.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.CascadeFamily">
+            <summary>§13 — the sixteen cascade families.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.CascadeEvent">
+            <summary>A verified event submitted to a cascade. Idempotent by EventId.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.CascadeEvent.#ctor(System.String,System.String,System.String,KoreNet.OmegaEngine.Cascades.CascadeFamily,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.DateTimeOffset)">
+            <summary>A verified event submitted to a cascade. Idempotent by EventId.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.CascadeStage">
+            <summary>A stage inside a cascade definition.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.CascadeStage.#ctor(System.String,System.String,System.Int32,System.Collections.Generic.IReadOnlyList{System.String},System.Boolean)">
+            <summary>A stage inside a cascade definition.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.CascadeDefinition">
+            <summary>
+            A cascade definition: a family plus its stages. <paramref name="Triggers"/>
+            lists other families a verified completion may trigger — the
+            cascade-of-cascades graph (§14) and must be acyclic.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.CascadeDefinition.#ctor(KoreNet.OmegaEngine.Cascades.CascadeFamily,System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Cascades.CascadeStage},System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Cascades.CascadeFamily})">
+            <summary>
+            A cascade definition: a family plus its stages. <paramref name="Triggers"/>
+            lists other families a verified completion may trigger — the
+            cascade-of-cascades graph (§14) and must be acyclic.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.StageOutcome">
+            <summary>What a stage handler returns after executing.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.StageOutcome.#ctor(System.Boolean,System.String,System.String)">
+            <summary>What a stage handler returns after executing.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.ICascadeStageHandler">
+            <summary>
+            Executes one stage. Implementations must be idempotent: the same event may
+            be replayed and must not double-execute financial effects.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.ICascadeStageHandler.CompensateAsync(KoreNet.OmegaEngine.Cascades.CascadeStage,KoreNet.OmegaEngine.Cascades.CascadeEvent,System.Threading.CancellationToken)">
+            <summary>Reverse a previously succeeded stage. Called in reverse order on failure.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.ICascadeStore">
+            <summary>
+            Durable side of the engine. The in-memory implementation below exists for
+            tests and local wiring; production persistence is MSSQL behind the same
+            contract — the engine does not care which store it holds.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.ICascadeStore.TryRecordEventAsync(System.String)">
+            <summary>Records the event once. Returns false if already seen (dedup).</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.InMemoryCascadeStore">
+            <summary>In-memory store for the engine core and tests.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.CascadeDefinitions">
+            <summary>
+            Canonical stage definitions for the sixteen §13 cascade families and the
+            §14 trigger graph. The trigger graph is acyclic by construction — the
+            registry validates it on creation and refuses a cyclic set.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.CascadeDefinitionRegistry">
+            <summary>Family → definition lookup. Construction fails closed on a cyclic trigger graph.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.CascadeEngine">
+             <summary>
+             §13–14 cascade engine core. Deterministic semantics:
+            
+             - Idempotency: an EventId is processed once; replay returns the stored run.
+             - Causal ordering: stages run in dependency order (topological); independent
+               stages execute in parallel.
+             - Retries: a failed stage is retried up to MaxAttempts, then dead-lettered.
+             - Compensation: on failure, succeeded stages are compensated in reverse order.
+             - Human approval gates: a stage marked RequiresApproval halts the run at
+               AwaitingApproval until <see cref="!:ApproveAsync"/> resumes it.
+             - Cascade-of-cascades (§14): family trigger graphs are validated acyclic —
+               circular dependencies and unbounded recursion are rejected up front.
+             - Unsupported finality propagation is refused: a stage may not assert a
+               finality the event's evidence does not carry.
+             </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.CascadeEngine.FinalitySupported(System.String,KoreNet.OmegaEngine.Cascades.CascadeEvent)">
+            <summary>
+            A stage outcome asserting settlement finality is accepted only when the
+            event carries the corresponding external evidence (§14: no unsupported
+            finality propagation).
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.CascadeEngine.FindCycles(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Cascades.CascadeDefinition})">
+            <summary>§14 — a trigger graph containing a cycle is rejected, never executed.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.CascadeEngine.Approve(System.String)">
+            <summary>Resumes a run halted at an approval gate.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.DomainCascadeHandler">
+            <summary>
+            Domain stage handler: stages with real semantics execute them; stages
+            without an implementation fail closed (dead-letter) rather than fabricate
+            success. Settlement stages verify that the event actually carries the
+            corresponding external evidence — the same vocabulary OmegaFinal uses —
+            so a cascade cannot claim finality without it.
+            </summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Cascades.DomainCascadeHandler.EvidenceRequirement">
+            <summary>Stage → the event evidence ref it requires.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.DomainCascadeHandler.TryGetRequiredEvidence(System.String,System.String@)">
+            <summary>The external evidence ref a stage requires, if any.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.FinancialTruthCascadeHandler">
+            <summary>
+            Financial-truth stage handler: stages that make claims about posted,
+            settled, reconciled or available money are answered by the real
+            FinancialTruthEnforcement services, not by fabricated success markers.
+            The FTE services are registered scoped by AddCommonFabric, so they are
+            resolved lazily inside a per-call scope — when a host never wired them,
+            the stage fails closed (dead-letter) instead of reporting truth it
+            cannot verify. Every other stage delegates to
+            <see cref="T:KoreNet.OmegaEngine.Cascades.DomainCascadeHandler"/>.
+            </summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Cascades.FinancialTruthCascadeHandler.OwnedStages">
+            <summary>Stages this handler owns — everything else goes to the domain handler.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Cascades.FinancialTruthCascadeHandler.Missing(System.String[])">
+            <summary>Missing service → fail closed; the stage may not invent its result.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.ServiceBusCascadeListener">
+            <summary>
+            EventBus ingress for the cascade engine: receives CascadeEvent payloads
+            from a Service Bus topic subscription and submits them to the engine.
+            Idempotency is the engine's — duplicate deliveries re-return the stored
+            run, never double-execute. Messages that fail validation or fail the run
+            are dead-lettered on the bus for operator recovery.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Cascades.SqlCascadeStore">
+            <summary>
+            MSSQL-backed <see cref="T:KoreNet.OmegaEngine.Cascades.ICascadeStore"/>. Talks to an injected
+            <see cref="T:System.Data.Common.DbConnection"/> so the host supplies the authenticated
+            connection (Key Vault / Workload Identity per house rules) — this class
+            never owns credentials. Schema: migrations-sql/omega-cascade-store.sql.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.ObservedComponent">
+            <summary>
+            One component observed in actual state. <see cref="P:KoreNet.OmegaEngine.DesiredState.ObservedComponent.Present"/> distinguishes
+            "the API listed this object" from a tombstone the parser emitted for a
+            deleted-but-still-reported object; only present components can satisfy a
+            desired assertion. <see cref="P:KoreNet.OmegaEngine.DesiredState.ObservedComponent.Metadata"/> carries observed facts (labels,
+            container count) the comparator can check required keys against.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.ObservedComponent.#ctor(System.String,KoreNet.OmegaEngine.DesiredState.DesiredComponentKind,System.String,System.String,System.Int32,System.Int32,System.Boolean,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            One component observed in actual state. <see cref="P:KoreNet.OmegaEngine.DesiredState.ObservedComponent.Present"/> distinguishes
+            "the API listed this object" from a tombstone the parser emitted for a
+            deleted-but-still-reported object; only present components can satisfy a
+            desired assertion. <see cref="P:KoreNet.OmegaEngine.DesiredState.ObservedComponent.Metadata"/> carries observed facts (labels,
+            container count) the comparator can check required keys against.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot">
+            <summary>
+            A point-in-time capture of actual state — the observed half of Ω07
+            OmegaConvergence. Snapshots are evidence: they carry where
+            (<see cref="P:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.ClusterContext"/>) and when (<see cref="P:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.CapturedAtUtc"/>) they
+            were taken, and every item the parser had to skip is accounted for in
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.Warnings"/> so a partial capture cannot masquerade as a clean
+            one.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.#ctor(System.String,System.String,System.DateTimeOffset,System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.DesiredState.ObservedComponent},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            A point-in-time capture of actual state — the observed half of Ω07
+            OmegaConvergence. Snapshots are evidence: they carry where
+            (<see cref="P:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.ClusterContext"/>) and when (<see cref="P:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.CapturedAtUtc"/>) they
+            were taken, and every item the parser had to skip is accounted for in
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.Warnings"/> so a partial capture cannot masquerade as a clean
+            one.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.FromKubectlDeploymentsJson(System.String,System.String,System.Nullable{System.DateTimeOffset})">
+            <summary>
+            Parse <c>kubectl get deploy -o json</c> output into a snapshot of
+            <see cref="F:KoreNet.OmegaEngine.DesiredState.DesiredComponentKind.Deployment"/> observations.
+            </summary>
+            <remarks>
+            Fail-closed throughout: a document that is not valid JSON produces an
+            empty snapshot with a warning (which the comparator reports as
+            Incomplete, never Converged), and every malformed item is skipped with
+            a counted warning rather than guessed at. Field defaults follow
+            Kubernetes semantics — an absent <c>spec.replicas</c> is one replica,
+            an absent <c>status.readyReplicas</c> is zero.
+            </remarks>
+            <param name="json">Raw <c>kubectl get deploy -o json</c> output.</param>
+            <param name="clusterContext">The kube-context the capture came from.</param>
+            <param name="capturedAtUtc">Capture instant; defaults to now. Pass an
+            explicit value in tests so snapshots remain deterministic.</param>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.TryParseDeployment(System.Text.Json.JsonElement,System.Int32,System.Collections.Generic.List{System.String})">
+            <summary>
+            Parse one <c>items[]</c> entry. Returns null for malformed entries and
+            appends the reason to <paramref name="warnings"/> — skipping is always
+            accounted for.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.Empty(System.String,System.DateTimeOffset,System.Collections.Generic.List{System.String})">
+            <summary>An empty snapshot still gets a stable id — the warning list is the evidence.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot.ComputeSnapshotId(System.String,System.DateTimeOffset,System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.DesiredState.ObservedComponent})">
+            <summary>
+            Snapshot identity is content-derived: same context, capture instant and
+            component set produce the same id, so a snapshot can be cited by digest
+            in divergence reports.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.IActualStateSnapshotSource">
+            <summary>
+            Source of live actual-state snapshots for DSM evaluation. Implementations
+            return null whenever the snapshot cannot be produced — the evaluation
+            pipeline treats null as SNAPSHOT_UNAVAILABLE and never fabricates state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.IActualStateSnapshotSource.GetAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Capture the current actual state for <paramref name="scopeKey"/>.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.KubectlActualStateSnapshotSource">
+             <summary>
+             Snapshot source backed by <c>kubectl get deploy -o json</c>.
+            
+             ScopeKey convention: <c>&lt;context&gt;[/&lt;namespace&gt;]</c> — a context-only
+             key snapshots all namespaces (<c>-A</c>); a <c>context/namespace</c> key
+             scopes to one namespace. The <c>global</c> scope spans clusters and has no
+             single kubectl context; it returns null (unsupported) rather than guessing.
+            
+             Fail closed: missing kubectl, unreachable cluster, non-zero exit or
+             unparsable output all produce a null snapshot, never a partial one.
+             </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.KubectlActualStateSnapshotSource.#ctor(Microsoft.Extensions.Logging.ILogger{KoreNet.OmegaEngine.DesiredState.KubectlActualStateSnapshotSource},System.Nullable{System.TimeSpan})">
+             <summary>
+             Snapshot source backed by <c>kubectl get deploy -o json</c>.
+            
+             ScopeKey convention: <c>&lt;context&gt;[/&lt;namespace&gt;]</c> — a context-only
+             key snapshots all namespaces (<c>-A</c>); a <c>context/namespace</c> key
+             scopes to one namespace. The <c>global</c> scope spans clusters and has no
+             single kubectl context; it returns null (unsupported) rather than guessing.
+            
+             Fail closed: missing kubectl, unreachable cluster, non-zero exit or
+             unparsable output all produce a null snapshot, never a partial one.
+             </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.DesiredState.KubectlActualStateSnapshotSource.KubectlPath">
+            <summary>Resolved kubectl binary; overridable for environments with kubectl elsewhere.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.KubectlActualStateSnapshotSource.ParseScopeKey(System.String)">
+            <summary>Split a scope key into kubectl context and optional namespace.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.ConvergenceStatus">
+            <summary>
+            The verdict of a desired-vs-actual comparison. <see cref="F:KoreNet.OmegaEngine.DesiredState.ConvergenceStatus.Converged"/>
+            means every required desired component is present and within its asserted
+            bounds. <see cref="F:KoreNet.OmegaEngine.DesiredState.ConvergenceStatus.Diverged"/> means at least one required component is
+            missing or drifted (or, under strict mode, an undeclared component exists).
+            <see cref="F:KoreNet.OmegaEngine.DesiredState.ConvergenceStatus.Incomplete"/> means the snapshot carried no observations at
+            all — an empty capture is evidence of a broken feed, never of convergence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.MissingComponent">
+            <summary>A desired component absent from observed state.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.MissingComponent.#ctor(KoreNet.OmegaEngine.DesiredState.DesiredComponent)">
+            <summary>A desired component absent from observed state.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.ExtraComponent">
+            <summary>
+            An observed component the manifest does not declare. Informational by
+            default — undeclared workloads are common — but counted as divergence in
+            strict mode, where the manifest claims to be the complete desired state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.ExtraComponent.#ctor(KoreNet.OmegaEngine.DesiredState.ObservedComponent)">
+            <summary>
+            An observed component the manifest does not declare. Informational by
+            default — undeclared workloads are common — but counted as divergence in
+            strict mode, where the manifest claims to be the complete desired state.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DriftedComponent">
+            <summary>
+            A component present in both states whose observed form differs from the
+            assertion. <see cref="P:KoreNet.OmegaEngine.DesiredState.DriftedComponent.Differences"/> lists every detected difference, not
+            just the first — a report that hides the second drift is incomplete
+            evidence.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DriftedComponent.#ctor(KoreNet.OmegaEngine.DesiredState.DesiredComponent,KoreNet.OmegaEngine.DesiredState.ObservedComponent,System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            A component present in both states whose observed form differs from the
+            assertion. <see cref="P:KoreNet.OmegaEngine.DesiredState.DriftedComponent.Differences"/> lists every detected difference, not
+            just the first — a report that hides the second drift is incomplete
+            evidence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DivergenceSummary">
+            <summary>Aggregate counts for the report header.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DivergenceSummary.#ctor(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>Aggregate counts for the report header.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DivergenceReport">
+            <summary>
+            The outcome of <see cref="M:KoreNet.OmegaEngine.DesiredState.DesiredStateComparator.Compare(KoreNet.OmegaEngine.DesiredState.DesiredStateManifest,KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot,System.Boolean)"/> — the input to
+            Ω07 OmegaConvergence. Every list is ordered deterministically so the same
+            manifest and snapshot always produce the same report, and the snapshot's
+            parse warnings travel with the verdict.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DivergenceReport.#ctor(KoreNet.OmegaEngine.DesiredState.ConvergenceStatus,System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.DesiredState.MissingComponent},System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.DesiredState.ExtraComponent},System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.DesiredState.DriftedComponent},KoreNet.OmegaEngine.DesiredState.DivergenceSummary,System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            The outcome of <see cref="M:KoreNet.OmegaEngine.DesiredState.DesiredStateComparator.Compare(KoreNet.OmegaEngine.DesiredState.DesiredStateManifest,KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot,System.Boolean)"/> — the input to
+            Ω07 OmegaConvergence. Every list is ordered deterministically so the same
+            manifest and snapshot always produce the same report, and the snapshot's
+            parse warnings travel with the verdict.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateComparator">
+            <summary>
+            Pure desired-vs-actual comparison. Matching is by the identity triple
+            (Kind, Namespace, Name); there is no I/O and no clock access — the report
+            is a function of its two inputs, so it can be recomputed and re-verified
+            by any party holding the same manifest and snapshot.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateComparator.ComponentKey">
+            <summary>Identity triple — two components are the same entity only if all three match.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateComparator.ComponentKey.#ctor(KoreNet.OmegaEngine.DesiredState.DesiredComponentKind,System.String,System.String)">
+            <summary>Identity triple — two components are the same entity only if all three match.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateComparator.Compare(KoreNet.OmegaEngine.DesiredState.DesiredStateManifest,KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot,System.Boolean)">
+            <summary>
+            Compare a manifest against a snapshot.
+            </summary>
+            <param name="manifest">The desired state.</param>
+            <param name="snapshot">The observed state.</param>
+            <param name="strict">When true, undeclared observed components count as
+            divergence; when false (default) they are reported as informational
+            extras only.</param>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateComparator.DetectDifferences(KoreNet.OmegaEngine.DesiredState.DesiredComponent,KoreNet.OmegaEngine.DesiredState.ObservedComponent)">
+            <summary>
+            Every detected difference between the desired assertion and the
+            observation: image mismatch, replica counts outside the declared
+            bounds, partial readiness, and missing or differing metadata keys.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluation">
+            <summary>
+            The result of one live evaluation cycle for one manifest. Snapshot
+            availability is reported honestly — an unavailable snapshot is a distinct
+            outcome from a converged or diverged comparison, never silently folded in.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluation.#ctor(System.String,System.String,System.Boolean,KoreNet.OmegaEngine.DesiredState.DivergenceReport,System.String,System.DateTimeOffset)">
+            <summary>
+            The result of one live evaluation cycle for one manifest. Snapshot
+            availability is reported honestly — an unavailable snapshot is a distinct
+            outcome from a converged or diverged comparison, never silently folded in.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateReportCache">
+            <summary>
+            Latest live evaluation per manifest. Keyed by manifest id; a manifest that
+            has never been evaluated has no entry — the host answers 404 rather than a
+            fabricated report.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluationWorker">
+             <summary>
+             Periodic live DSM evaluation: snapshot each manifest's scope, run the
+             comparator, cache the result. One evaluation unit (<see cref="M:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluationWorker.EvaluateOnceAsync(System.Threading.CancellationToken)"/>)
+             is separable from the timer so tests drive it deterministically.
+            
+             Fail closed: an unavailable snapshot produces a report marked
+             SNAPSHOT_UNAVAILABLE for that manifest and the cycle continues — one bad
+             scope never stalls the others, and nothing is ever reported as converged
+             on a stale snapshot.
+             </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluationWorker.#ctor(KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore,KoreNet.OmegaEngine.DesiredState.IActualStateSnapshotSource,KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluator,KoreNet.OmegaEngine.DesiredState.DesiredStateReportCache,Microsoft.Extensions.Logging.ILogger{KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluationWorker},System.TimeProvider)">
+             <summary>
+             Periodic live DSM evaluation: snapshot each manifest's scope, run the
+             comparator, cache the result. One evaluation unit (<see cref="M:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluationWorker.EvaluateOnceAsync(System.Threading.CancellationToken)"/>)
+             is separable from the timer so tests drive it deterministically.
+            
+             Fail closed: an unavailable snapshot produces a report marked
+             SNAPSHOT_UNAVAILABLE for that manifest and the cycle continues — one bad
+             scope never stalls the others, and nothing is ever reported as converged
+             on a stale snapshot.
+             </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluationWorker.Interval">
+            <summary>Interval between evaluation cycles; 5 minutes default.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluationWorker.EvaluateOnceAsync(System.Threading.CancellationToken)">
+            <summary>
+            Evaluate every loaded manifest once and cache each result. Returns the
+            evaluations produced (useful for tests and for a synchronous refresh
+            endpoint).
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluator">
+            <summary>
+            Desired State Manifest evaluation — the implementation behind the
+            "desired-state-manifest" dependency declared by Ω01 OmegaTranscendental and
+            Ω07 OmegaConvergence.
+            </summary>
+            <remarks>
+            The DSM is a subsystem service, not a numbered capability: the certified
+            registry is exactly Ω01–Ω20, and this evaluator exists so those
+            capabilities' declared dependency resolves to a real, self-verifying
+            implementation. It is registered as a concrete singleton in
+            <c>AddOmegaSubsystems</c> — deliberately outside the
+            <see cref="T:KoreNet.OmegaEngine.Capabilities.IOmegaCapabilityService"/> enumerable so the capability count
+            stays at twenty — while still honouring the capability contract
+            (<see cref="T:KoreNet.OmegaEngine.Capabilities.OmegaCapabilityDescriptor"/> + deterministic probe) so it can
+            be probed wherever it is consumed.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluator.Evaluate(KoreNet.OmegaEngine.DesiredState.DesiredStateManifest,KoreNet.OmegaEngine.DesiredState.ActualStateSnapshot,System.Boolean)">
+            <summary>
+            Evaluate a manifest against a snapshot. Pure delegation to the
+            comparator — deterministic, no I/O, no clock.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateScope">
+            <summary>
+            The scope a Desired State Manifest governs. Scope plus
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.ScopeKey"/> identifies the boundary the
+            manifest asserts — a region ("southafricanorth"), a bank ("bank-sbzazajj"),
+            or the whole estate (<see cref="F:KoreNet.OmegaEngine.DesiredState.DesiredStateScope.Global"/> with a fixed key).
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredComponentKind">
+            <summary>
+            The deployable kind a desired component asserts. Kinds mirror what
+            <c>kubectl</c> and the helm/deploy pipeline actually emit so observed state
+            can be matched without translation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredComponent">
+            <summary>
+            One component the manifest declares should exist. <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredComponent.ExpectedImage"/>
+            is optional — when null the comparator does not assert an image. Replica
+            bounds are inclusive on both ends; <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredComponent.Metadata"/> carries
+            scope-specific expectations (required ports, env-var presence keys, topic
+            names) expressed as required keys with optional expected values.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredComponent.#ctor(System.String,KoreNet.OmegaEngine.DesiredState.DesiredComponentKind,System.String,System.Int32,System.Int32,System.Boolean,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            One component the manifest declares should exist. <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredComponent.ExpectedImage"/>
+            is optional — when null the comparator does not assert an image. Replica
+            bounds are inclusive on both ends; <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredComponent.Metadata"/> carries
+            scope-specific expectations (required ports, env-var presence keys, topic
+            names) expressed as required keys with optional expected values.
+            </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.DesiredState.DesiredComponent.ExpectedImage">
+            <summary>
+            The image the component must run, or null when the manifest does not
+            pin one. A null pin is a deliberate non-assertion, not an omission.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest">
+            <summary>
+            A versioned Desired State Manifest — the declaration half of Ω07
+            OmegaConvergence. Drift detection is meaningless until there is a versioned,
+            content-addressable statement of what should exist; this record is that
+            statement.
+            </summary>
+            <remarks>
+            Manifests are immutable records. A change to any assertion produces a new
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.Version"/> and a new <see cref="M:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.ComputeContentHash"/> — the hash
+            is the identity a divergence report cites, so two parties comparing the
+            same hash are provably reasoning about the same desired state.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.#ctor(System.String,KoreNet.OmegaEngine.DesiredState.DesiredStateScope,System.String,System.Int32,System.DateTimeOffset,System.String,System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.DesiredState.DesiredComponent})">
+            <summary>
+            A versioned Desired State Manifest — the declaration half of Ω07
+            OmegaConvergence. Drift detection is meaningless until there is a versioned,
+            content-addressable statement of what should exist; this record is that
+            statement.
+            </summary>
+            <remarks>
+            Manifests are immutable records. A change to any assertion produces a new
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.Version"/> and a new <see cref="M:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.ComputeContentHash"/> — the hash
+            is the identity a divergence report cites, so two parties comparing the
+            same hash are provably reasoning about the same desired state.
+            </remarks>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.CanonicalJson">
+            <summary>Serializer options for the canonical form — compact, no field elision.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.ComputeContentHash">
+            <summary>
+            Deterministic SHA-256 over the manifest's canonical serialization:
+            components ordered by (Kind, Namespace, Name), metadata keys ordered
+            ordinally, timestamps rendered invariantly. Equal manifests hash equal
+            regardless of component declaration order or dictionary insertion
+            order; any semantic difference changes the digest.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore">
+            <summary>
+            The manifest half of the DSM pipeline: where
+            <see cref="T:KoreNet.OmegaEngine.DesiredState.DesiredStateEvaluator"/> gets the
+            <see cref="T:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest"/> it evaluates a snapshot against.
+            </summary>
+            <remarks>
+            Implementations must be fail-closed: a store that cannot produce a
+            manifest answers null from <see cref="M:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore.Get(System.String)"/> and accounts for the reason in
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore.LoadWarnings"/> — it never fabricates a manifest and never
+            throws on malformed input.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore.Get(System.String)">
+            <summary>
+            The manifest registered under <paramref name="manifestId"/>, or null
+            when the id is unknown (or blank). Matching is ordinal — manifest ids
+            are identifiers, not display strings.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore.List">
+            <summary>Every manifest the store successfully loaded.</summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore.LoadWarnings">
+            <summary>
+            One entry per manifest the store had to skip or per structural problem
+            it encountered (missing directory, unreadable file, duplicate id). The
+            count is the evidence that a partial manifest set is not masquerading
+            as a complete one.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore.Reload">
+            <summary>
+            Discard the cached manifest set and re-read the source. Called after
+            manifests are dropped in or rotated so convergence becomes evaluable
+            without a host restart.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore">
+            <summary>
+            File-backed <see cref="T:KoreNet.OmegaEngine.DesiredState.IDesiredStateManifestStore"/>: loads
+            <see cref="T:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest"/> records from every
+            <c>*.json</c> file in a configured directory.
+            </summary>
+            <remarks>
+            Loading is lazy and cached — the directory is scanned on first access and
+            the snapshot is reused until <see cref="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.Reload"/> is called. Fail-closed
+            throughout: a missing directory is a warning, an undecodable file is
+            skipped with a warning, and a decoded manifest whose
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.DesiredStateManifest.ManifestId"/> is blank or duplicates an
+            already-loaded id is skipped with a warning. The store never throws on bad
+            input; the warning list is how partial loads surface.
+            </remarks>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.ManifestJson">
+            <summary>
+            Web-default (case-insensitive, camelCase) options. The
+            <see cref="T:System.Text.Json.Serialization.JsonStringEnumConverter"/> attributes on
+            <see cref="T:KoreNet.OmegaEngine.DesiredState.DesiredStateScope"/> and <see cref="T:KoreNet.OmegaEngine.DesiredState.DesiredComponentKind"/>
+            are honoured automatically, so manifests spell enum values as names
+            ("Workload", "Deployment") exactly as they appear in canonical JSON.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.#ctor(System.String)">
+            <summary>
+            Create a store rooted at <paramref name="directory"/>. The path is
+            used as given — the host resolves it against the content root before
+            constructing the store, so the store never guesses at a base.
+            </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.LoadWarnings">
+            <inheritdoc/>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.Get(System.String)">
+            <inheritdoc/>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.List">
+            <inheritdoc/>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.Reload">
+            <inheritdoc/>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.Snapshot">
+            <summary>
+            Return the cached manifest set, building it on first access. The
+            double-checked lock keeps the common path allocation-free while a
+            cold start loads exactly once under contention.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.Load">
+            <summary>
+            Scan the directory and decode every manifest. Deterministic ordering:
+            files are processed in ordinal file-name order so warnings and first-
+            seen wins on duplicate ids are stable across runs.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.ManifestCache">
+            <summary>
+            The loaded manifest set plus the warnings produced while loading it —
+            one atomic snapshot so <see cref="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.List"/> and
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.LoadWarnings"/> can never disagree about which load they
+            describe.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.ManifestCache.#ctor(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.DesiredState.DesiredStateManifest},System.Collections.Generic.IReadOnlyDictionary{System.String,KoreNet.OmegaEngine.DesiredState.DesiredStateManifest},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            The loaded manifest set plus the warnings produced while loading it —
+            one atomic snapshot so <see cref="M:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.List"/> and
+            <see cref="P:KoreNet.OmegaEngine.DesiredState.FileDesiredStateManifestStore.LoadWarnings"/> can never disagree about which load they
+            describe.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.IEndStateEvidenceStore">
+            <summary>
+            Durable store for submitted end-state evidence. Implementations declare
+            their <see cref="P:KoreNet.OmegaEngine.EndState.IEndStateEvidenceStore.PersistenceMode"/> so a report consumer can always tell
+            session memory from a durable record — evidence persistence is part of the
+            evidence itself.
+            </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.EndState.IEndStateEvidenceStore.PersistenceMode">
+            <summary>e.g. "mssql:omega_endstate" or "memory-session".</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.IEndStateEvidenceStore.LoadAsync(System.Threading.CancellationToken)">
+            <summary>All evidence on record, keyed by catalogue id. Latest submission per entry.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.IEndStateEvidenceStore.SaveAsync(KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence,System.Threading.CancellationToken)">
+            <summary>Upserts the evidence for <paramref name="evidence"/>.CatalogueId.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.InMemoryEndStateEvidenceStore">
+            <summary>
+            Process-lifetime store for development and tests. Honest about its mode —
+            nothing written here survives a restart and <see cref="P:KoreNet.OmegaEngine.EndState.InMemoryEndStateEvidenceStore.PersistenceMode"/>
+            says so.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaTier">
+            <summary>
+            Cumulative capability tier (§1). Tiers extend lower tiers — a Tier-40
+            estate includes everything in Tiers 20 and 30. The Advanced register (§4)
+            sits beside the numbered tiers, not above them.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry">
+            <summary>
+            One entry in the canonical Omega Capability Registry (§1).
+            <see cref="P:KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry.ImplementedBy"/> is the CapabilityId of the registered
+            IOmegaCapabilityService that backs the requirement — null means no
+            certifiable implementation exists yet and the entry must not be presented
+            as deployed. <see cref="P:KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry.DiscoveredImplementations"/> records real
+            repository modules/agents found during discovery: evidence that work
+            exists, without asserting that it satisfies the requirement.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry.#ctor(System.String,System.String,KoreNet.OmegaEngine.EndState.OmegaTier,System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            One entry in the canonical Omega Capability Registry (§1).
+            <see cref="P:KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry.ImplementedBy"/> is the CapabilityId of the registered
+            IOmegaCapabilityService that backs the requirement — null means no
+            certifiable implementation exists yet and the entry must not be presented
+            as deployed. <see cref="P:KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry.DiscoveredImplementations"/> records real
+            repository modules/agents found during discovery: evidence that work
+            exists, without asserting that it satisfies the requirement.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaCapabilityCatalogue">
+             <summary>
+             §1 canonical Omega Capability Registry — the target functional catalogue.
+            
+             Numbering reconciliation (§1: "preserve any previously approved numbering"):
+             the twenty implemented capability services keep their canonical ids
+             OMEGA-01..OMEGA-20. Directive-numbered entries 21–50 use their directive
+             numbers. Tier-20 functional requirements that have no certifiable service
+             yet carry their functional designation as the CatalogueId (e.g.
+             "OMEGASETTLEMENT") until an implementation earns a canonical number.
+             Advanced capabilities register as OMEGA-A01+ per §4.
+            
+             The catalogue declares requirements and records what was discovered; it
+             never asserts that a discovered module satisfies the requirement — that
+             verdict belongs to OmegaOmegaEvaluator over real evidence.
+             </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaEndState">
+            <summary>
+            §3 end-state classifications. Discovered..Certified form the attainment
+            ladder an evidence record climbs; ExternalDependencyBlocked, Noncompliant
+            and Failed are terminals that override the ladder rather than sit on it.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaImplementationStatus">
+            <summary>§6 implementation presence — partial work is remediation, not implementation.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaEvidenceVerification">
+            <summary>
+            Whether the assertions in an evidence record have been independently
+            verified. Asserted is the default for human submissions; probe-measured
+            evidence is Verified by construction; Rejected records are discredited and
+            contribute no credit to the ladder.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaAcceptance">
+            <summary>
+            §3/§29 mandatory acceptance criteria. Every flag must be backed by evidence
+            the reporter can produce on demand; the evaluator never assumes a criterion
+            and never upgrades an unevidenced one.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaAcceptance.#ctor(System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            §3/§29 mandatory acceptance criteria. Every flag must be backed by evidence
+            the reporter can produce on demand; the evaluator never assumes a criterion
+            and never upgrades an unevidenced one.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence">
+            <summary>
+            The evidence an operator or automated verifier presents for one catalogue
+            entry. Findings and blockers are evidence references, not free-text claims.
+            An evidence record with <see cref="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.Assessed"/> false means the entry has
+            been discovered but never measured — it classifies Discovered, not
+            Incomplete, because nothing about it has been verified yet.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.#ctor(System.String,System.Boolean,KoreNet.OmegaEngine.EndState.OmegaImplementationStatus,KoreNet.OmegaEngine.EndState.OmegaAcceptance,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            The evidence an operator or automated verifier presents for one catalogue
+            entry. Findings and blockers are evidence references, not free-text claims.
+            An evidence record with <see cref="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.Assessed"/> false means the entry has
+            been discovered but never measured — it classifies Discovered, not
+            Incomplete, because nothing about it has been verified yet.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.Unassessed(System.String)">
+            <summary>Entry registered in the catalogue but never assessed.</summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.Source">
+            <summary>
+            Where this evidence came from — "probe:&lt;capabilityId&gt;:&lt;digest&gt;"
+            for measured self-verification, "operator:&lt;identity&gt;" for human
+            submission. Provenance is part of the evidence: a classification is
+            only as trustworthy as its source, and the record must say which.
+            </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.SubmittedBy">
+            <summary>The identity that submitted this evidence, when human-submitted.</summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.Verification">
+            <summary>Verification posture — Asserted until an independent verifier acts.</summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.VerifiedBy">
+            <summary>The independent verifier's identity, when verified or rejected.</summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.VerificationReason">
+            <summary>Approval note or rejection reason supplied by the verifier.</summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence.MqsgaAuditId">
+            <summary>
+            Reference to the sealed MQSGA audit report backing
+            <see cref="P:KoreNet.OmegaEngine.EndState.OmegaAcceptance.MqsgaRequirementsSatisfied"/>. The criterion
+            is unmet without it — a flag is an assertion, an audit id is evidence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaEndStateReport">
+            <summary>
+            The evaluated state of one catalogue entry. <see cref="P:KoreNet.OmegaEngine.EndState.OmegaEndStateReport.InternalAttainment"/>
+            records how far the internal evidence climbs the ladder independent of
+            external blockers, so an externally blocked capability still shows its real
+            internal state rather than hiding behind the block.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaEndStateReport.#ctor(System.String,System.String,KoreNet.OmegaEngine.EndState.OmegaTier,KoreNet.OmegaEngine.EndState.OmegaEndState,KoreNet.OmegaEngine.EndState.OmegaEndState,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},KoreNet.OmegaEngine.EndState.OmegaEvidenceVerification)">
+            <summary>
+            The evaluated state of one catalogue entry. <see cref="P:KoreNet.OmegaEngine.EndState.OmegaEndStateReport.InternalAttainment"/>
+            records how far the internal evidence climbs the ladder independent of
+            external blockers, so an externally blocked capability still shows its real
+            internal state rather than hiding behind the block.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaConvergenceReport">
+            <summary>
+            §3 convergence verdict across the whole catalogue. <see cref="P:KoreNet.OmegaEngine.EndState.OmegaConvergenceReport.Converged"/>
+            is true only when every registered entry is Certified — OMEGAOMEGA never
+            declares end-state convergence while any criterion remains unsatisfied.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaConvergenceReport.#ctor(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.EndState.OmegaEndStateReport},System.Boolean,System.Int32,System.Int32,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            §3 convergence verdict across the whole catalogue. <see cref="P:KoreNet.OmegaEngine.EndState.OmegaConvergenceReport.Converged"/>
+            is true only when every registered entry is Certified — OMEGAOMEGA never
+            declares end-state convergence while any criterion remains unsatisfied.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaEvidenceVerifier">
+            <summary>
+            §3/§36 evidence verification workflow. Transitions operator-submitted
+            evidence from Asserted to Verified or Rejected. The rules are structural,
+            not advisory:
+              - only operator-sourced Asserted records are verifiable — measured
+                evidence (probes) is verified by construction and already-final records
+                cannot be re-opened;
+              - the verifier must be independent of the submitter — verifying your own
+                claim is the failure mode the gate exists for;
+              - the verifier must carry a "verify" or "audit" permission.
+            A rejection records the reason; a verification records the verifier. The
+            record itself is the audit trail.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaOmegaEvaluator">
+             <summary>
+             §3 OMEGAOMEGA — master end-state evaluation and convergence management.
+            
+             The evaluator climbs the end-state ladder only as far as the presented
+             evidence supports. It never upgrades an unevidenced criterion, never lets
+             an incomplete capability appear final, and never declares convergence while
+             mandatory criteria remain unsatisfied.
+            
+             Verification posture binds the top of the ladder: asserted-but-unverified
+             evidence can never reach Certified (§29 "no certification without
+             verifiable evidence"), and Rejected evidence is discredited — it earns no
+             credit at all, forcing remediation rather than quietly believing the claim.
+             MQSGA satisfaction additionally requires a sealed audit reference: a flag
+             is an assertion, an audit id is evidence.
+             </summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.EndState.OmegaOmegaEvaluator.Ladder">
+            <summary>
+            §3/§29 ladder stages and the acceptance criteria each requires. Checks
+            receive the whole evidence record so stages can bind to evidence
+            references (audit ids), not only flags.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaOmegaEvaluator.Evaluate(KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry,KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence)">
+            <summary>
+            Evaluates one catalogue entry against presented evidence.
+            Classification order is deliberate: a live failure dominates everything,
+            a compliance finding dominates operational state, an external block
+            dominates the ladder once internal implementation exists, an
+            unverified assertion caps at Verified, and below that the honest
+            internal state stands on its own.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaOmegaEvaluator.EvaluateAll(System.Collections.Generic.IEnumerable{KoreNet.OmegaEngine.EndState.OmegaCatalogueEntry},System.Collections.Generic.IReadOnlyDictionary{System.String,KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence})">
+            <summary>
+            §3 convergence: evaluates every catalogue entry against the evidence
+            supplied by CatalogueId. Entries with no evidence are Discovered —
+            absence of measurement is a state, not a pass. Convergence requires
+            every registered entry to reach Certified; anything less is reported
+            with its open blockers and failures, never claimed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaOmegaEvaluator.AttainLadder(KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence,System.Collections.Generic.List{System.String}@)">
+            <summary>
+            The highest ladder stage the internal evidence supports. Implementation
+            status gates the base: nothing reaches Implemented on partial work, and
+            nothing climbs at all with no implementation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaProbeEvidenceFeed">
+             <summary>
+             §6/§25 measured evidence feed: runs every registered capability's
+             self-verification probe and converts the results into end-state evidence.
+            
+             Honesty rules, deliberately conservative:
+               - A passing probe proves the implementation executes — it earns
+                 Implementation=Complete and FunctionalityImplemented only for the
+                 canonical entry that capability backs (CatalogueId == ImplementedBy).
+               - Requirement entries that merely map onto a capability (e.g.
+                 OMEGALEDGER -> OMEGA-14) earn Implementation=Partial: the capability is
+                 real but covers the requirement's scope only partially — full coverage
+                 needs human-verified evidence.
+               - A failing probe is a failure finding, never silence.
+               - Entries with no backing capability get no evidence — they stay
+                 Discovered until real measurement arrives.
+               - Probe evidence asserts execution, not production health: the
+                 deployment/monitoring/human-admin criteria remain unevidenced here.
+             </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaRemediationAction">
+            <summary>
+            §6 one remediation attempt against a catalogue entry. The complete history
+            is the point: what was tried, by whom, when, and what it produced — so the
+            same unsuccessful repair is never silently repeated.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaRemediationAction.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.DateTimeOffset)">
+            <summary>
+            §6 one remediation attempt against a catalogue entry. The complete history
+            is the point: what was tried, by whom, when, and what it produced — so the
+            same unsuccessful repair is never silently repeated.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.IRemediationActionStore">
+            <summary>Append-only remediation action log.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.IRemediationActionStore.GetHistoryAsync(System.String,System.Threading.CancellationToken)">
+            <summary>All actions for an entry, oldest first.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.IRemediationActionStore.GetLatestAsync(System.Threading.CancellationToken)">
+            <summary>Latest action per catalogue entry.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.InMemoryRemediationActionStore">
+            <summary>Process-lifetime remediation log for development and tests.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaRemediationItem">
+            <summary>
+            §6 remediation queue entry — one deficient component, its measured state,
+            what is missing, what was discovered that might satisfy it, and the next
+            concrete actions. The queue never invents repair steps: actions derive
+            deterministically from the unmet criteria.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.OmegaRemediationItem.#ctor(System.String,System.String,KoreNet.OmegaEngine.EndState.OmegaTier,KoreNet.OmegaEngine.EndState.OmegaEndState,KoreNet.OmegaEngine.EndState.OmegaEndState,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},KoreNet.OmegaEngine.EndState.OmegaRemediationAction,System.Int32)">
+            <summary>
+            §6 remediation queue entry — one deficient component, its measured state,
+            what is missing, what was discovered that might satisfy it, and the next
+            concrete actions. The queue never invents repair steps: actions derive
+            deterministically from the unmet criteria.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaRemediationQueue">
+            <summary>
+            Projects the convergence report onto the remediation work list. Ordering is
+            deliberate: live failures first, compliance findings next, then the
+            least-complete entries — the queue always confronts the worst truth first.
+            Certified entries leave the queue entirely.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.OmegaRepoDiscoveryFeed">
+            <summary>
+            §6 discovery feed — measures what the catalogue's DiscoveredImplementations
+            claims against the actual repository. An entry whose discovered module
+            paths exist on disk earns Implementation=Partial evidence (real code exists;
+            coverage is unverified). Entries with nothing found stay Discovered —
+            presence is measured, never assumed.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.SqlEndStateEvidenceStore">
+             <summary>
+             MSSQL-backed <see cref="T:KoreNet.OmegaEngine.EndState.IEndStateEvidenceStore"/> — schema omega_endstate
+             (migrations-sql/omega-endstate-store.sql). The host injects the
+             authenticated <see cref="T:System.Data.Common.DbConnection"/> (Key Vault / Workload Identity per
+             house rules); this class never owns credentials.
+            
+             Records are append-only: every submission and verification transition
+             writes a new row, so the table itself is the audit trail. LoadAsync returns
+             the latest record per catalogue entry.
+             </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.EndState.SqlEndStateEvidenceStore.HistoryAsync(System.String,System.Threading.CancellationToken)">
+            <summary>All records for an entry, oldest first — the verification trail.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.EndState.SqlRemediationActionStore">
+            <summary>
+            MSSQL-backed <see cref="T:KoreNet.OmegaEngine.EndState.IRemediationActionStore"/> — schema omega_endstate,
+            table remediation_actions (migrations-sql/omega-endstate-store.sql §2).
+            Append-only; the host injects the authenticated <see cref="T:System.Data.Common.DbConnection"/>.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Engines.JubileeEngine">
+            <summary>
+            Jubilee Engine — legal-authority-gated settlement-relief eligibility.
+            </summary>
+            <remarks>
+            A jubilee action discharges or restructures obligations — that is a legal
+            act, not a computation. The engine therefore computes *eligibility sets*
+            only: which obligations satisfy the stated relief criteria. Every output
+            carries RequiresLegalApproval=true and the engine refuses to produce an
+            eligibility set without a recorded legal-authority grant — it fails closed
+            rather than implying authority it does not have.
+            </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Engines.JubileeEngine.Assess(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Engines.JubileeEngine.Obligation},System.Func{KoreNet.OmegaEngine.Engines.JubileeEngine.Obligation,System.Boolean},System.String,System.String)">
+            <summary>
+            Compute eligibility under a relief criterion. Throws when the legal
+            authority reference is absent — no authority, no set.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Extensions.OmegaEngineServiceCollectionExtensions">
+            <summary>
+            DI registration for all 3 mandatory omega layers, monitoring, and intervention services.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Extensions.OmegaEngineServiceCollectionExtensions.AddOmegaCapabilities(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            All twenty certifiable Omega capability services (Ω01–Ω20).
+            Each probes itself deterministically; capabilities wired to the live
+            registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
+            from the registered set.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Extensions.OmegaEngineServiceCollectionExtensions.AddOmegaSubsystems(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            The Omega subsystem services that support the capabilities — stateless
+            engines only. Stateful stores (ICascadeStore) and per-scope graphs are
+            wired by the host with real persistence, never defaulted here.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.AlignmentState">
+            <summary>Per-dimension alignment state for the §16 evaluation.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.AlignmentVector">
+            <summary>
+            §16 multidimensional Alignment Vector. Evaluates consistency across the
+            twelve harmonic dimensions; a vector is only fully aligned when every
+            evaluated dimension is aligned — unknowns count against alignment, they do
+            not pass silently.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Harmonic.AlignmentVector.#ctor(System.Collections.Generic.IReadOnlyDictionary{System.String,KoreNet.OmegaEngine.Harmonic.AlignmentState})">
+            <summary>
+            §16 multidimensional Alignment Vector. Evaluates consistency across the
+            twelve harmonic dimensions; a vector is only fully aligned when every
+            evaluated dimension is aligned — unknowns count against alignment, they do
+            not pass silently.
+            </summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Harmonic.AlignmentVector.Required">
+            <summary>The twelve §16 dimensions.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.SealTier">
+            <summary>
+            §17 seal tiers. HΩ is composite: it exists only as a recursive seal over a
+            complete set of constituent tiers H0–H5.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.HarmonicSeal">
+            <summary>
+            A Harmonic Seal (§17). Every seal carries the roots it commits to, its
+            signature set, scope and explicit limitations, and a reference to the
+            previous seal in the chain. <see cref="P:KoreNet.OmegaEngine.Harmonic.HarmonicSeal.Commitment"/> is computed over all
+            fields by <see cref="T:KoreNet.OmegaEngine.Harmonic.HarmonicSealService"/> — it is part of the record, not
+            an assertion alongside it.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Harmonic.HarmonicSeal.#ctor(System.String,KoreNet.OmegaEngine.Harmonic.SealTier,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.DateTimeOffset,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.String,System.Collections.Generic.IReadOnlyList{System.String},System.String)">
+            <summary>
+            A Harmonic Seal (§17). Every seal carries the roots it commits to, its
+            signature set, scope and explicit limitations, and a reference to the
+            previous seal in the chain. <see cref="P:KoreNet.OmegaEngine.Harmonic.HarmonicSeal.Commitment"/> is computed over all
+            fields by <see cref="T:KoreNet.OmegaEngine.Harmonic.HarmonicSealService"/> — it is part of the record, not
+            an assertion alongside it.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.HarmonicSealService">
+            <summary>
+            §17–18 Harmonic Seal Protocol: creates, composes and verifies seals.
+            Roots are deterministic SHA-256 commitments over sorted items — a seal's
+            integrity and a recursive seal's evidentiary scope are independently
+            verifiable from the objects themselves. Genesis Block 07 anchoring is the
+            caller's responsibility: this service produces the commitment that would
+            be anchored, it does not claim the anchor exists.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Harmonic.HarmonicSealService.Root(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>Merkle-style root over a set of items: order-independent.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Harmonic.HarmonicSealService.Compose(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Harmonic.HarmonicSeal},KoreNet.OmegaEngine.Harmonic.SealTier,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.String,System.DateTimeOffset,System.String,System.String)">
+            <summary>
+            §18 recursive sealing: composes constituent seals into a parent whose
+            roots commit to the constituent commitments — the parent's evidentiary
+            scope is exactly the union of its constituents', and its limitations are
+            the union of theirs (limitations propagate upward, never disappear).
+            An HΩ seal requires a complete H0–H5 constituent set.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Harmonic.HarmonicSealService.Verify(KoreNet.OmegaEngine.Harmonic.HarmonicSeal)">
+            <summary>Recomputes the seal's commitment over its fields.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.ISealSigner">
+            <summary>
+            Signs and verifies harmonic seal commitments. Implementations own no
+            key material themselves — the host injects it (Key Vault / HSM reference
+            resolved at startup per house rules; never inline secrets).
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Harmonic.ISealSigner.Sign(System.Byte[])">
+            <summary>Signs a seal commitment (the 32-byte SHA-256 digest).</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Harmonic.ISealSigner.Verify(System.Byte[],System.String)">
+            <summary>Constant-time verification of a signature over a commitment.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.HmacSha256SealSigner">
+            <summary>
+            HMAC-SHA256 signer. Real symmetric signatures for environments without a
+            PKI path; production signing should move to asymmetric keys at the HSM,
+            behind the same contract.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Harmonic.SqlSealStore">
+            <summary>
+            MSSQL persistence for harmonic seals — schema omega_seal
+            (migrations-sql/omega-cascade-store.sql §2). The host injects the
+            authenticated <see cref="T:System.Data.Common.DbConnection"/>; this class owns no credentials.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Layers.ReflexiveOmegaLayer">
+            <summary>
+            Omega Layer 1: Reflexive — Detects internal consistency violations including
+            ledger coherence, state coherence, duplicate/double movement, correlation loop
+            anomalies, contradictory state, re-entrant execution risks, and inconsistent release status.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Layers.SovereignFoundationalOmegaLayer">
+            <summary>
+            Omega Layer 3: SovereignFoundational — Enforces non-negotiable sovereign and constitutional
+            rules including reserve backing integrity, survivability thresholds, vault collateral integrity,
+            and protected corridor restrictions. Can hard reject or escalate to KillSwitch.
+            </summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.Layers.SovereignFoundationalOmegaLayer.SurvivabilityThreshold">
+            <summary>Minimum survivability ratio — below this the system cannot guarantee operational continuity.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Layers.TeleologicalOmegaLayer">
+            <summary>
+            Omega Layer 2: Teleological — Evaluates strategic alignment including
+            liquidity band positioning, objective alignment, strategic capital use,
+            corridor suitability, treasury optimization fit, and policy-directed priorities.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.IMqsgaAuditStore">
+            <summary>
+            Store for sealed MQSGA audit reports. Reports are append-only and
+            immutable — the harmonic seal commits to content, so a stored report is
+            the audit record itself; there is no update path.
+            </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.Mqsga.IMqsgaAuditStore.PersistenceMode">
+            <summary>e.g. "mssql:omega_mqsga" or "memory-session".</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Mqsga.IMqsgaAuditStore.GetAllAsync(System.Threading.CancellationToken)">
+            <summary>All reports, newest first.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Mqsga.IMqsgaAuditStore.GetBySubjectAsync(System.String,System.Threading.CancellationToken)">
+            <summary>All reports for a subject, oldest first.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Mqsga.IMqsgaAuditStore.SaveAsync(KoreNet.OmegaEngine.Mqsga.MqsgaAuditReport,System.Threading.CancellationToken)">
+            <summary>Persists a sealed report. Duplicate audit ids are refused — an audit record is written once.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.InMemoryMqsgaAuditStore">
+            <summary>
+            Process-lifetime audit store for development and tests. Honest about its
+            mode — nothing written here survives a restart.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.MqsgaAuditKind">
+            <summary>§34 audit kinds.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.GateVerdict">
+            <summary>Verdict on a single audit gate.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.MqsgaOutcome">
+            <summary>
+            §33/45: audit completion is separate from control success. An audit can be
+            COMPLETE with failing controls — conflating the two is exactly the
+            dishonesty MQSGA exists to catch.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.MqsgaGates">
+            <summary>The sixteen certification gates (certification/OMEGA_CERTIFICATION.md).</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine">
+            <summary>
+            §33–36 MQSGA audit engine. Evaluates gate evidence into a verdict per gate,
+            enforces auditor independence from the audited subject (an audit signed by
+            its own subject is refused, not flagged — §36), and commits every report to
+            a harmonic audit seal (§35). The engine reports evidence; it never upgrades
+            a NotRun gate and never softens a Fail.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.RequireIndependent(KoreNet.OmegaEngine.Mqsga.MqsgaSubject,KoreNet.OmegaEngine.Mqsga.MqsgaAuditor)">
+            <summary>
+            §36 independence: the auditor's identity must be disjoint from the
+            subject's owner and signer identities, and the auditor must carry an
+            explicit "audit" permission — independence is structural, not asserted.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.IsSatisfying(KoreNet.OmegaEngine.Mqsga.MqsgaAuditReport)">
+            <summary>
+            True only when the report satisfies the MQSGA criterion: the audit ran
+            to completion AND every control passed. An incomplete audit or any
+            failed gate does not satisfy — never has, never will.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Mqsga.MqsgaAuditEngine.VerifySeal(KoreNet.OmegaEngine.Mqsga.MqsgaAuditReport)">
+            <summary>
+            Verifies a report's audit seal binds to its content: the seal's roots
+            must recompute from the report's gate verdicts and evidence, and the
+            seal's own commitment must verify. A report whose gates or evidence
+            were altered after sealing fails — the seal commits to content, not
+            to the act of sealing.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Mqsga.SqlMqsgaAuditStore">
+            <summary>
+            MSSQL-backed <see cref="T:KoreNet.OmegaEngine.Mqsga.IMqsgaAuditStore"/> — schema omega_mqsga
+            (migrations-sql/omega-mqsga-audit-store.sql). The host injects the
+            authenticated <see cref="T:System.Data.Common.DbConnection"/>; this class owns no credentials.
+            Reports insert once — there is no update path, the seal commits to content.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Orchestration.ClosedLoopOrchestrator">
+            <summary>
+            §38 closed-loop assurance: cascade → seal → anchor → reverify.
+            Each phase is reported independently and a downstream phase never runs
+            unless its upstream phase produced real output — an unanchored seal is
+            reported UNANCHORED, not final; a failed cascade never reaches sealing.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Orchestration.HttpChainAnchorSubmitter">
+            <summary>
+            HTTP implementation of <see cref="T:Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter"/>: POSTs the
+            commitment to a configured anchor gateway and maps the receipt. Per the
+            contract, ANY failure — transport, non-2xx, malformed receipt — returns
+            null. A null receipt means the anchor did not land; callers must treat it
+            as UNANCHORED, never as success.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Orchestration.NullChainAnchorSubmitter">
+            <summary>
+            Explicit no-gateway submitter: always returns null — the honest "no anchor
+            endpoint is configured" state. Callers see UNANCHORED, not a fake endpoint.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Orchestration.KoreChainRpcAnchorSubmitter">
+            <summary>
+            Anchors seal commitments on KoreChain via the KoreChainNotary contract
+            (<c>anchorDocumentSet(bytes32,string,string)</c>). Returns null on any
+            failure — a missing receipt is reported, never synthesised. The signer
+            key is supplied by the host (Key Vault / workload identity), never
+            stored or logged here.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Services.AzureServiceBusSystemIntervention">
+            <summary>
+            ISystemIntervention implementation backed by Azure Service Bus.
+            Emits intervention commands to appropriate topics for operator/Sentinel consumption.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Services.OmegaMonitoringService">
+            <summary>
+            Background service that continuously runs omega layer evaluations and triggers
+            system interventions when sovereign invariants are violated.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService">
+             <summary>
+             QUEST Hyperledger Quantum — spec-backed sovereign registry (v3.0.0).
+             </summary>
+             <remarks>
+             Loads <c>config/quest/quest-hyperledger-quantum-001.json</c> and exposes the
+             declared liquidity pools, payment rails, insurance wrap, KoreChain
+             integration, compliance policy, smart-contract profile, dashboard contract
+             and deployment registry. Registry reads are declared spec values — never
+             live balances — and every claim is labelled as such.
+            
+             Governance posture (machine law — fail-closed, visible, auditable):
+             the spec fails closed when missing, unreadable or structurally invalid;
+             the multi-asset converter requires a declared FX feed
+             (<c>QUEST_FX_RATES_JSON</c>/<c>QUEST_FX_RATES_PATH</c>) and reports
+             RATE_FEED_UNAVAILABLE rather than inventing prices; settlement slips are
+             sealed evidence artifacts recording intent only — money movement remains
+             runbook-gated.
+             </remarks>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService.ResolveSpecPath">
+            <summary>Resolve the spec path: env override, else walk upward for the repo config artifact.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService.LoadSpec(System.String)">
+            <summary>Load the spec document. Fails closed: throws on any unreadable/invalid input.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService.RunDiagnostics(System.String)">
+            <summary>
+            Spec-integrity diagnostics — PASS/FAIL per check with details and
+            recommended actions, matching the quest-diagnostics contract.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService.LoadFxRates">
+            <summary>Declared FX feed — empty when unconfigured; never invented.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService.Convert(System.Decimal,System.String,System.String,System.String)">
+            <summary>
+            Multi-asset conversion quote against the declared FX feed. Identity for
+            same-asset; RATE_FEED_UNAVAILABLE when the pair has no declared rate.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService.RailDeclared(System.String,System.String)">
+            <summary>
+            Whether a rail is declared in the spec paymentRails registry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.QuestHyperledgerQuantumService.CreateSettlementSlip(System.String,System.String,System.Decimal,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Generate a sealed settlement-slip artifact recording settlement intent.
+            Fails closed on undeclared rails or invalid input; the slip authorises
+            nothing — money movement requires the applicable governed runbook.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Services.SentinelEscalationHandler">
+            <summary>
+            Handles Sentinel escalation for Escalate or KillSwitch verdicts.
+            Emits real events/commands to Sentinel via Azure Service Bus.
+            Integrates with existing Sentinel/KRPT flow.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Services.SentinelEscalationHandler.HandleEscalationAsync(KoreNet.Governance.Models.GovernanceVerdict,KoreNet.Governance.Models.TransactionContext,System.Threading.CancellationToken)">
+            <summary>
+            Escalates a governance verdict to Sentinel when decision is Escalate or KillSwitch.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.TruthMesh.TruthGraph">
+            <summary>
+            §11 multidimensional truth graph over <see cref="T:KoreNet.OmegaEngine.TruthMesh.TruthObject"/>.
+            Indexes objects across the twelve directive dimensions and supports
+            dependency traversal, conflict analysis and point-in-time reconstruction
+            (§31). The graph never edits the objects it indexes — a new version is a
+            new node, so history is preserved.
+            </summary>
+        </member>
+        <member name="F:KoreNet.OmegaEngine.TruthMesh.TruthGraph.Dimensions">
+            <summary>The twelve §11 dimensions.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.TruthMesh.TruthGraph.TruthConflict">
+            <summary>A detected conflict: objects asserting the same transaction identity with divergent facts.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthGraph.TruthConflict.#ctor(System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>A detected conflict: objects asserting the same transaction identity with divergent facts.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthGraph.ByDimension(System.String,System.String)">
+            <summary>All objects sharing a dimension value — e.g. every object for an institution.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthGraph.DependenciesOf(System.String)">
+            <summary>
+            Transitive dependency traversal following <see cref="P:KoreNet.OmegaEngine.TruthMesh.TruthObject.DependencyRefs"/>
+            (refs resolve to EventIds). Returns the reachable set in dependency-first
+            order plus any cycles — a cycle is reported, not silently traversed forever.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthGraph.Conflicts">
+            <summary>
+            Conflict analysis: objects asserting the same TransactionId whose core
+            facts (amount, currency, or truth classification) diverge. Divergent
+            versions of the *same* event lineage are evolution, not conflict —
+            conflict requires distinct EventIds.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthGraph.ReconstructAt(System.DateTimeOffset)">
+            <summary>
+            §31 point-in-time reconstruction: the latest committed version of every
+            event whose ValidFrom is at or before <paramref name="instant"/>.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthGraph.DimensionValues(KoreNet.OmegaEngine.TruthMesh.TruthObject,System.String)">
+            <summary>Maps a truth object onto its values for each §11 dimension.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.TruthMesh.TruthClass">
+            <summary>
+            §12 truth classification — the distinct states a record moves through.
+            Internal ledger agreement is never equated with external settlement
+            finality: <see cref="F:KoreNet.OmegaEngine.TruthMesh.TruthClass.SettlementFinal"/> and <see cref="F:KoreNet.OmegaEngine.TruthMesh.TruthClass.AvailabilityConfirmed"/>
+            require external evidence and sit above <see cref="F:KoreNet.OmegaEngine.TruthMesh.TruthClass.Reconciled"/>.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.TruthMesh.FinalityStatus">
+            <summary>Delivery-finality progression (§26) — strictly ordered.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.TruthMesh.TruthObject">
+            <summary>
+            §10 canonical Truth Object. Versioned; every field is part of the
+            cryptographic commitment computed by <see cref="T:KoreNet.OmegaEngine.TruthMesh.TruthObjectCommitment"/>.
+            A record's truth classification, finality and reconciliation status are
+            carried explicitly so downstream consumers cannot infer them.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthObject.#ctor(System.Int32,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Decimal,System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.DateTimeOffset,System.DateTimeOffset,KoreNet.OmegaEngine.TruthMesh.ReconciliationStatus,KoreNet.OmegaEngine.TruthMesh.FinalityStatus,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>
+            §10 canonical Truth Object. Versioned; every field is part of the
+            cryptographic commitment computed by <see cref="T:KoreNet.OmegaEngine.TruthMesh.TruthObjectCommitment"/>.
+            A record's truth classification, finality and reconciliation status are
+            carried explicitly so downstream consumers cannot infer them.
+            </summary>
+        </member>
+        <member name="P:KoreNet.OmegaEngine.TruthMesh.TruthObject.Classification">
+            <summary>The truth classification of this record (§12).</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthObject.Promote(KoreNet.OmegaEngine.TruthMesh.TruthClass,System.String)">
+            <summary>
+            Promotes the truth classification one step, appending the evidence that
+            justifies the move and bumping the version. Disputed transitions must
+            be argued, not jumped: promotion never skips evidence-bearing states,
+            and finality states require the evidence ref to be supplied by the
+            caller — the object itself never manufactures it.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.TruthMesh.TruthObjectCommitment">
+            <summary>
+            Deterministic serialization and cryptographic commitment for
+            <see cref="T:KoreNet.OmegaEngine.TruthMesh.TruthObject"/> (§10). The canonical form is a fixed field order
+            with ordinally sorted lists and invariant formatting — the same object
+            serialises identically on any host, so the SHA-256 commitment is
+            independently verifiable by any party holding the record.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.TruthMesh.TruthObjectCommitment.Verify(KoreNet.OmegaEngine.TruthMesh.TruthObject,System.String)">
+            <summary>Verify a previously computed commitment against the record.</summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Twins.TwinSnapshot">
+            <summary>
+            §30 financial digital twin. A twin is a frozen copy of authoritative
+            positions at a point in time — it can be stressed, projected and compared,
+            but it is structurally incapable of writing back: there is no code path
+            from a twin to the source data. Every projection is stamped
+            <see cref="P:KoreNet.OmegaEngine.Twins.TwinProjection.IsAuthoritative"/> = false.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Twins.TwinSnapshot.#ctor(System.String,System.DateTimeOffset,System.Collections.Generic.IReadOnlyDictionary{System.String,System.Decimal})">
+            <summary>
+            §30 financial digital twin. A twin is a frozen copy of authoritative
+            positions at a point in time — it can be stressed, projected and compared,
+            but it is structurally incapable of writing back: there is no code path
+            from a twin to the source data. Every projection is stamped
+            <see cref="P:KoreNet.OmegaEngine.Twins.TwinProjection.IsAuthoritative"/> = false.
+            </summary>
+        </member>
+        <member name="T:KoreNet.OmegaEngine.Twins.ScenarioStep">
+            <summary>A hypothetical step applied to the twin only.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Twins.ScenarioStep.#ctor(System.String,System.String,System.Decimal,System.String)">
+            <summary>A hypothetical step applied to the twin only.</summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Twins.DigitalTwin.#ctor(KoreNet.OmegaEngine.Twins.TwinSnapshot,System.Decimal)">
+            <param name="floor">positions below this are breaches (default 0).</param>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Twins.DigitalTwin.Project(KoreNet.OmegaEngine.Twins.Scenario)">
+            <summary>
+            Runs a scenario over the twin and returns the projected state. The
+            snapshot is never mutated; the projection is the only output.
+            </summary>
+        </member>
+        <member name="M:KoreNet.OmegaEngine.Twins.DigitalTwin.Stress(System.Collections.Generic.IReadOnlyList{KoreNet.OmegaEngine.Twins.Scenario})">
+            <summary>Stress testing: worst-case position per account across all scenarios.</summary>
+        </member>
+    </members>
+</doc>

@@ -1,5 +1,5 @@
 runbookId: RB-PCF-STATE-SCHEMA-PREPARE-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: PCF Operational State Schema Preparation
 risk: HIGH
@@ -8,7 +8,9 @@ contract:
   movesMoney: false
   setsCustomerVisible: false
   idempotent: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true

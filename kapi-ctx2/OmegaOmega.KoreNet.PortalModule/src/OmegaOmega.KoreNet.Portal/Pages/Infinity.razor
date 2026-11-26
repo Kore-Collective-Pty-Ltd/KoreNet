@@ -1,0 +1,69 @@
+@page "/infinity"
+@inject IVaultSummaryService VaultService
+@inject IRailSummaryService RailService
+
+<h1>Infinity++ Dashboard</h1>
+
+@if (_vaults is null || _rails is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <h3>Total Infinity Vault Value</h3>
+            <p>@_vaults.Sum(v => v.NominalValue).ToString("N0") (mixed currencies)</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Total Callable Lines</h3>
+            <p>@(_vaults.Count * 3)</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Active Rails</h3>
+            <p>@_rails.Count(r => r.Active)</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Visibility Exceptions</h3>
+            <p>Driven from Visibility Matrix</p>
+        </div>
+    </div>
+
+    <h2>Vaults</h2>
+    <table class="matrix-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Institution</th>
+                <th>Nominal Value</th>
+                <th>Currency</th>
+                <th>Active Rails</th>
+                <th>Jurisdictions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var v in _vaults)
+        {
+            <tr>
+                <td>@v.Name</td>
+                <td>@v.Institution</td>
+                <td>@v.NominalValue.ToString("N0")</td>
+                <td>@v.Currency</td>
+                <td>@v.ActiveRails</td>
+                <td>@v.Jurisdictions</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<VaultSummary>? _vaults;
+    private IReadOnlyList<RailSummary>? _rails;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _vaults = await VaultService.GetAllAsync();
+        _rails = await RailService.GetAllAsync();
+    }
+}

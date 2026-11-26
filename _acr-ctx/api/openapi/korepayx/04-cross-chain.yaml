@@ -1,0 +1,201 @@
+# KorePayX API - Part 4: Cross-Chain Operations
+
+paths:
+  # Cross-Chain Operations
+  /cross-chain/bridges:
+    get:
+      tags: [Cross-Chain]
+      summary: Get available bridges
+      description: Retrieve available cross-chain bridges
+      operationId: getAvailableBridges
+      parameters:
+        - name: source_chain
+          in: query
+          schema:
+            type: string
+        - name: target_chain
+          in: query
+          schema:
+            type: string
+        - name: token_type
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Available bridges retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossChainBridgesResponse'
+
+  /cross-chain/transfer:
+    post:
+      tags: [Cross-Chain]
+      summary: Execute cross-chain transfer
+      description: Execute cross-chain token transfer
+      operationId: executeCrossChainTransfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrossChainTransferRequest'
+      responses:
+        '202':
+          description: Cross-chain transfer initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossChainTransferResponse'
+
+  /cross-chain/status/{transfer_id}:
+    get:
+      tags: [Cross-Chain]
+      summary: Get transfer status
+      description: Get status of cross-chain transfer
+      operationId: getCrossChainTransferStatus
+      parameters:
+        - name: transfer_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Transfer status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossChainStatusResponse'
+
+  /cross-chain/liquidity:
+    get:
+      tags: [Cross-Chain]
+      summary: Get liquidity pools
+      description: Retrieve cross-chain liquidity pool information
+      operationId: getCrossChainLiquidity
+      parameters:
+        - name: chain
+          in: query
+          schema:
+            type: string
+        - name: token_pair
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Liquidity pools retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiquidityPoolsResponse'
+
+components:
+  schemas:
+    # Cross-Chain Schemas
+    CrossChainBridgesResponse:
+      type: object
+      properties:
+        bridges:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrossChainBridge'
+        supported_tokens:
+          type: array
+          items:
+            type: string
+
+    CrossChainBridge:
+      type: object
+      properties:
+        bridge_id:
+          type: string
+        name:
+          type: string
+        source_chain:
+          type: string
+        target_chain:
+          type: string
+        fee_percentage:
+          type: number
+        estimated_time:
+          type: string
+        security_rating:
+          type: string
+
+    CrossChainTransferRequest:
+      type: object
+      required:
+        - source_chain
+        - target_chain
+        - token
+        - amount
+        - recipient_address
+      properties:
+        source_chain:
+          type: string
+        target_chain:
+          type: string
+        token:
+          type: string
+        amount:
+          type: number
+        recipient_address:
+          type: string
+        bridge_preference:
+          type: string
+
+    CrossChainTransferResponse:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+        status:
+          type: string
+        source_transaction_hash:
+          type: string
+        estimated_completion:
+          type: string
+          format: date-time
+
+    CrossChainStatusResponse:
+      type: object
+      properties:
+        transfer_id:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, bridging, completed, failed]
+        source_confirmation_count:
+          type: integer
+        target_transaction_hash:
+          type: string
+        completion_time:
+          type: string
+          format: date-time
+
+    LiquidityPoolsResponse:
+      type: object
+      properties:
+        pools:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiquidityPool'
+
+    LiquidityPool:
+      type: object
+      properties:
+        pool_id:
+          type: string
+        token_pair:
+          type: string
+        total_liquidity:
+          type: number
+        volume_24h:
+          type: number
+        fee_tier:
+          type: number
+        apy:
+          type: number

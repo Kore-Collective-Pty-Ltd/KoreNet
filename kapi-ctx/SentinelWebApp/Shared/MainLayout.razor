@@ -1,0 +1,22 @@
+@inherits LayoutComponentBase
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <header class="sentinel-brand-header">
+            <a class="sentinel-brand-images" href="" aria-label="KoreNation Sovereign Sentinel home">
+                <img src="branding/korenation_crest.png" alt="KoreNation crest" width="48" height="56" />
+                <img class="sentinel-brand-logo" src="branding/korelation_logo.png" alt="KoreNation logo" width="140" height="56" />
+                <img src="branding/korenation_seal.png" alt="KoreNation seal" width="48" height="56" />
+            </a>
+            <span class="sentinel-brand-title">KoreNation Sovereign | Sentinel</span>
+        </header>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>

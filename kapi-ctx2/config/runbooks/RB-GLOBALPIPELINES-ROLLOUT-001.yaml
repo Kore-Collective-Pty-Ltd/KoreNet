@@ -1,0 +1,40 @@
+runbookId: RB-GLOBALPIPELINES-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: GlobalPipelines Azure-Managed Shadow Service Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+
+target:
+  namespace: korenet-copilot
+  deployment: globalpipelines
+  service: globalpipelines
+  manifest: deploy/k8s/globalpipelines/deployment.yaml
+
+requiredParameters:
+  - image
+  - manifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+verification:
+  - serverSideDryRun
+  - rolloutStatus
+  - readyz
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_globalpipelines_rollout_001.py

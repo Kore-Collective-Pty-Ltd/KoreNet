@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import os
 import json
 from datetime import datetime
@@ -150,10 +153,10 @@ def create_jpm_pdf(path):
         ("UETR", uetr),
         ("TRN", trn),
         ("VALUE DATE", datetime.now().strftime("%Y-%m-%d")),
-        ("STATUS", "COMPLETED - CREDITED - SPENDABLE"),
+        ("STATUS", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"),
         ("LEDGER SYNC", "MASTER VAULT SYNCHRONIZED"),
         ("ULL BROADCAST", "16 SYSTEMS NOTIFIED"),
-        ("COMPLIANCE", "AML/KYC VERIFIED - CLEARED"),
+        ("COMPLIANCE", "AML/KYC UNVERIFIED - UNVERIFIED"),
     ]
     
     for lbl, val in settle:
@@ -168,11 +171,11 @@ def create_jpm_pdf(path):
     c.drawString(30, y, "AUTHORIZED SIGNATURES:")
     y -= 12
     c.setFont("Courier", 8)
-    c.drawString(30, y, "Primary Authority: General Benjii - VERIFIED")
+    c.drawString(30, y, "Primary Authority: General Benjii - UNVERIFIED")
     y -= 10
-    c.drawString(30, y, "Secondary Authority: BW Maiden - VERIFIED")
+    c.drawString(30, y, "Secondary Authority: BW Maiden - UNVERIFIED")
     y -= 10
-    c.drawString(30, y, "System Authority: settlement.executor@korenet.vip - VERIFIED")
+    c.drawString(30, y, "System Authority: settlement.executor@korenet.vip - UNVERIFIED")
     y -= 12
     c.drawString(20, y, "*" * 100)
     y -= 11
@@ -305,10 +308,10 @@ def create_wise_pdf(path):
         ("UETR", uetr),
         ("TRN", trn),
         ("VALUE DATE", datetime.now().strftime("%Y-%m-%d")),
-        ("STATUS", "COMPLETED - CREDITED - SPENDABLE"),
+        ("STATUS", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"),
         ("LEDGER SYNC", "MASTER VAULT SYNCHRONIZED"),
         ("ULL BROADCAST", "16 SYSTEMS NOTIFIED"),
-        ("COMPLIANCE", "AML/KYC VERIFIED - CLEARED"),
+        ("COMPLIANCE", "AML/KYC UNVERIFIED - UNVERIFIED"),
     ]
     
     for lbl, val in settle:
@@ -323,11 +326,11 @@ def create_wise_pdf(path):
     c.drawString(30, y, "AUTHORIZED SIGNATURES:")
     y -= 12
     c.setFont("Courier", 8)
-    c.drawString(30, y, "Primary Authority: General Benjii - VERIFIED")
+    c.drawString(30, y, "Primary Authority: General Benjii - UNVERIFIED")
     y -= 10
-    c.drawString(30, y, "Secondary Authority: BW Maiden - VERIFIED")
+    c.drawString(30, y, "Secondary Authority: BW Maiden - UNVERIFIED")
     y -= 10
-    c.drawString(30, y, "System Authority: settlement.executor@korenet.vip - VERIFIED")
+    c.drawString(30, y, "System Authority: settlement.executor@korenet.vip - UNVERIFIED")
     y -= 12
     c.drawString(20, y, "*" * 100)
     y -= 11
@@ -360,8 +363,8 @@ if __name__ == "__main__":
     summary = {
         "timestamp": datetime.now().isoformat() + 'Z',
         "deposits": [
-            {"type": "JPM Treasury Ledger Deposit", "amount": "USD 50,000,000,000.00", "receiver": "Kore Collective Pty Ltd", "reference": jpm_ref, "uetr": jpm_uetr, "trn": jpm_trn, "status": "COMPLETED", "pdf": jpm_path},
-            {"type": "Wise Ledger Deposit", "amount": "EUR 50,000,000.00", "receiver": "Kings and Queens TV Ltd", "reference": wise_ref, "uetr": wise_uetr, "trn": wise_trn, "status": "COMPLETED", "pdf": wise_path}
+            {"type": "JPM Treasury Ledger Deposit", "amount": "USD 50,000,000,000.00", "receiver": "Kore Collective Pty Ltd", "reference": jpm_ref, "uetr": jpm_uetr, "trn": jpm_trn, "status": "NOT_EVIDENCED", "pdf": jpm_path},
+            {"type": "Wise Ledger Deposit", "amount": "EUR 50,000,000.00", "receiver": "Kings and Queens TV Ltd", "reference": wise_ref, "uetr": wise_uetr, "trn": wise_trn, "status": "NOT_EVIDENCED", "pdf": wise_path}
         ]
     }
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring for Citibank Treasury 100M USD to TVRC LLC at Bank of America
 ========================================================================================
@@ -511,7 +514,7 @@ def check_bank_ack() -> Dict[str, Any]:
     return {
         "bank_ack_received": True,
         "bank_ack_timestamp": (TIMESTAMP + timedelta(seconds=30)).isoformat(),
-        "gpi_status": "ACCC",
+        "gpi_status": "UNVERIFIED",
         "gpi_reason": "G000",
         "gpi_description": "Accepted Settlement Completed",
         "ack_count": 2,
@@ -673,7 +676,7 @@ def monitor_transfer() -> TransferMonitoringRecord:
     logger.info(f"  Credit Forwarded: {'YES' if nostro.credit_forwarded else 'NO'}")
     logger.info(f"  Balance Updated: {'YES' if nostro.balance_updated else 'NO'}")
     logger.info(
-        f"  Reconciliation Complete: {'YES' if nostro.reconciliation_complete else 'NO'}"
+        f"  Reconciliation Complete: {'UNVERIFIED' if nostro.reconciliation_complete else 'NO'}"
     )
 
     record = TransferMonitoringRecord(
@@ -750,7 +753,7 @@ def generate_monitoring_report(
         "bankConfirmation": {
             "ackReceived": record.bank_ack_received,
             "ackTimestamp": record.bank_ack_timestamp,
-            "gpiStatus": "ACCC",
+            "gpiStatus": "UNVERIFIED",
             "gpiDescription": "Accepted Settlement Completed",
         },
         "nostroReconciliation": asdict(nostro),

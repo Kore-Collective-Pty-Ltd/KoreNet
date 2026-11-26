@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.SettlementTruth;
 
 namespace RailSync.Module.Services
 {
@@ -135,6 +136,13 @@ namespace RailSync.Module.Services
                 result.StateRecord = record;
                 result.Reconciliation = reconciliation;
 
+                // TRUTH CONTROL (FactLedger read): surface the independent
+                // settlement-evidence projection for this payment alongside
+                // local sync state. Sync reports what the fact ledger
+                // records — it never upgrades local state into a stronger
+                // settlement claim.
+                result.FactLedger = await RailSyncTruthGuards.ProjectSettlementFactsAsync(koreId, ct);
+
                 _logger.LogInformation(
                     "LEDGER_SYNC: Sync completed for KoreId {KoreId}. CoreLedger: {CoreState}, KoreLedger: {KoreState}, Balanced: {IsBalanced}",
                     koreId, record.CoreLedgerState, record.KoreLedgerState, reconciliation.IsBalanced);
@@ -250,7 +258,7 @@ namespace RailSync.Module.Services
             return Task.FromResult(pending); // Production: sync result wrapped
         }
 
-        public Task<LedgerProgressionResult> ProgressLedgerStateAsync(string koreId, LedgerProgressionContext context, CancellationToken ct = default)
+        public async Task<LedgerProgressionResult> ProgressLedgerStateAsync(string koreId, LedgerProgressionContext context, CancellationToken ct = default)
         {
             var result = new LedgerProgressionResult
             {
@@ -265,7 +273,27 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Ledger state for KoreId {koreId} not found";
-                    return Task.FromResult(result); // Production: sync result wrapped
+                    return result;
+                }
+
+                // TRUTH CONTROL: progressing CoreLedger to SETTLED is a
+                // settlement-state claim — it requires a durable
+                // internal-outcome decision backed by settlement evidence.
+                // Absent, conflicting or ambiguous authority fails closed:
+                // the progression is refused before any state mutates.
+                if (context.TargetCoreLedgerState == CoreLedgerState.SETTLED)
+                {
+                    var settledVerdict = await RailSyncTruthGuards.AuthorizeSettledLedgerStateAsync(
+                        koreId, context.Reference ?? string.Empty, ct);
+                    if (!settledVerdict.Allowed)
+                    {
+                        _logger.LogWarning(
+                            "LEDGER_SYNC: SETTLED progression denied for KoreId {KoreId} by settlement-truth guard: {Code} — {Detail}",
+                            koreId, settledVerdict.Code, settledVerdict.Detail);
+                        result.ErrorCode = "SETTLED_CLAIM_DENIED";
+                        result.ErrorMessage = $"Settlement-truth guard denied SETTLED progression: {settledVerdict.Code} — {settledVerdict.Detail}";
+                        return result;
+                    }
                 }
 
                 var previousCoreState = record.CoreLedgerState;
@@ -277,7 +305,7 @@ namespace RailSync.Module.Services
                     {
                         result.ErrorCode = "INVALID_CORE_TRANSITION";
                         result.ErrorMessage = $"Invalid CoreLedger transition from {record.CoreLedgerState} to {context.TargetCoreLedgerState.Value}";
-                        return Task.FromResult(result); // Production: sync result wrapped
+                        return result;
                     }
 
                     record.CoreLedgerState = context.TargetCoreLedgerState.Value;
@@ -302,7 +330,7 @@ namespace RailSync.Module.Services
                     {
                         result.ErrorCode = "INVALID_KORE_TRANSITION";
                         result.ErrorMessage = $"Invalid KoreLedger transition from {record.KoreLedgerState} to {context.TargetKoreLedgerState.Value}";
-                        return Task.FromResult(result); // Production: sync result wrapped
+                        return result;
                     }
 
                     record.KoreLedgerState = context.TargetKoreLedgerState.Value;
@@ -337,14 +365,14 @@ namespace RailSync.Module.Services
                     "LEDGER_SYNC: Progressed KoreId {KoreId}. CoreLedger: {PrevCore} → {NewCore}, KoreLedger: {PrevKore} → {NewKore}",
                     koreId, previousCoreState, record.CoreLedgerState, previousKoreState, record.KoreLedgerState);
 
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER_SYNC: Failed to progress ledger state for KoreId {KoreId}", koreId);
                 result.ErrorCode = "PROGRESSION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
         }
 
@@ -699,6 +727,13 @@ namespace RailSync.Module.Services
         public bool Success { get; set; }
         public LedgerStateRecord? StateRecord { get; set; }
         public ThreeWayReconciliationResult? Reconciliation { get; set; }
+        /// <summary>
+        /// TRUTH-ADOPT: independent settlement-evidence projection read from
+        /// the payment-truth fact ledger for this KoreId. Exposes recorded
+        /// TransportAck / RailSettlement / DestinationPosting /
+        /// BeneficiaryCredit / EndToEndCompletion facts and partial outcomes.
+        /// </summary>
+        public PaymentOutcomeProjection? FactLedger { get; set; }
         public string? ErrorCode { get; set; }
         public string? ErrorMessage { get; set; }
     }

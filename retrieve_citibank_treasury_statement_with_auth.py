@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve Citibank NA Treasury Account Statement with Superadmin JWT Authentication
 ==================================================================================
@@ -751,7 +754,7 @@ def generate_statement_pdf(result: Dict[str, Any], output_path: str) -> str:
         ["Co-Signed By:", "General Benjii (COO)"],
         ["Authority:", "Kore Society Sovereign DAO Cooperative"],
         ["Witness:", "Notary Public - KoreNet Legal Services"],
-        ["Notarization Status:", "VERIFIED"],
+        ["Notarization Status:", "UNVERIFIED"],
         ["Blockchain Anchored:", "TRUE"],
     ]
 

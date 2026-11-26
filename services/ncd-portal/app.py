@@ -101,6 +101,7 @@ from portal_migration_orchestrator import (  # noqa: E402
     MigrationStep,
     PortalMigrationOrchestrator,
 )
+import euroclear_governance as ecgov  # noqa: E402
 from portal_sovereign_profile import (  # noqa: E402
     build_instrument_sovereign_envelope,
     build_sovereign_ui_config,
@@ -1102,7 +1103,40 @@ def generate_ncd_pack(params):
     include_mt103 = params.get("include_mt103", True)
     include_isin = params.get("include_isin", True)
     include_clearstream = params.get("include_clearstream", True)
-    include_euroclear = params.get("include_euroclear", True)
+    # Euroclear is a registration *destination*, not a checkbox claim. The
+    # legacy include_euroclear flag is derived from it; either way the
+    # custody-registration guard still requires external verification before
+    # any Euroclear document or status is emitted.
+    _registration_destination = (
+        params.get("registration_destination") or ""
+    ).strip().upper()
+    if _registration_destination and _registration_destination not in (
+        ecgov.REGISTRATION_DESTINATIONS
+    ):
+        raise ValueError(
+            "registration_destination must be one of "
+            f"{', '.join(ecgov.REGISTRATION_DESTINATIONS)}"
+        )
+    if _registration_destination:
+        include_euroclear = ecgov.is_euroclear_destination(
+            _registration_destination
+        )
+    else:
+        include_euroclear = params.get("include_euroclear", True)
+        _registration_destination = (
+            "EUROCLEAR_BANK" if include_euroclear else "OTHER_CSD"
+        )
+    _euroclear_infrastructure = (
+        params.get("euroclear_infrastructure") or ""
+    ).strip().upper()
+    if include_euroclear:
+        if _euroclear_infrastructure not in ecgov.EUROCLEAR_INFRASTRUCTURES:
+            _euroclear_infrastructure = (
+                ecgov.infrastructure_for_destination(_registration_destination)
+                or "EUROCLEAR_TRADITIONAL"
+            )
+    else:
+        _euroclear_infrastructure = ""
     include_binance = params.get("include_binance", True)
     owner_name = (params.get("owner_name") or "").strip()
     crm_owner_id = (params.get("crm_owner_id") or "").strip()
@@ -1475,6 +1509,9 @@ def generate_ncd_pack(params):
         "include_euroclear": include_euroclear,
         "include_bloomberg": include_bloomberg,
         "include_binance": include_binance,
+        "registration_destination": _registration_destination,
+        "euroclear_infrastructure": _euroclear_infrastructure,
+        "registration_status": "DRAFT",
         "cis_ref": cis_ref,
         "include_pof": include_pof,
         "pof_issuer_lei": pof_issuer_lei,
@@ -1691,8 +1728,19 @@ def generate_ncd_pack(params):
             f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
             f"{'  CREDIT AMOUNT:':<24}{currency} {float(amount):,.2f}",
             f"{'  STATUS:':<24}CREDITED - FUNDS ON BALANCE SHEET",
-            f"{'  CLEARSTREAM:':<24}CEDELULLXXX  - REGISTERED",
-            f"{'  EUROCLEAR:':<24}MGTCBEBEECL  - REGISTERED",
+            f"{'  CLEARSTREAM:':<24}"
+            + (
+                "CEDELULLXXX  - REGISTERED"
+                if is_custody_registration_verified("CLEARSTREAM", isin or ncd_id)
+                else "NOT REGISTERED - PENDING EXTERNAL VERIFICATION"
+            ),
+            f"{'  EUROCLEAR:':<24}"
+            + (
+                "MGTCBEBEECL  - REGISTERED"
+                if include_euroclear
+                and is_custody_registration_verified("EUROCLEAR", isin or ncd_id)
+                else "NOT REGISTERED - PENDING EXTERNAL VERIFICATION"
+            ),
             f"{'  VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
             f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
         ],
@@ -2129,7 +2177,7 @@ def generate_ncd_pack(params):
         if include_clearstream:
             add_key_value(doc, "Clearstream", "REGISTERED — CEDELULLXXX")
         if include_euroclear:
-            add_key_value(doc, "Euroclear", "REGISTERED — MABORBEAXXX")
+            add_key_value(doc, "Euroclear", "REGISTERED — MGTCBEBEECL")
         if include_binance:
             add_key_value(doc, "Binance", "REGISTERED")
 
@@ -2276,7 +2324,7 @@ def generate_ncd_pack(params):
         )
     if include_euroclear:
         add_key_value(
-            doc, "Euroclear", f"MABORBEAXXX — {pof_euroclear_ref or 'REGISTERED'}"
+            doc, "Euroclear", f"MGTCBEBEECL — {pof_euroclear_ref or 'REGISTERED'}"
         )
     if pof_custody_ref:
         add_key_value(doc, "Custody", pof_custody_ref)
@@ -2324,7 +2372,7 @@ def generate_ncd_pack(params):
         add_key_value(
             doc,
             "Euroclear",
-            f"MABORBEAXXX — Brussels, Belgium — {pof_euroclear_ref or 'REGISTERED'}",
+            f"MGTCBEBEECL — Brussels, Belgium — {pof_euroclear_ref or 'REGISTERED'}",
         )
     if include_clearstream:
         add_key_value(
@@ -3221,6 +3269,131 @@ def _publish_event(event_type: str, instrument: dict) -> dict:
         }
 
 
+# ─────────────── Euroclear / KYC governance engine ───────────────────────────
+
+
+def _gov_publish_error(category: str, message: str, **ctx) -> None:
+    """Route governance failures to the Service Bus error topics — no
+    operational failure may be silent."""
+    observer = globals().get("_obs")
+    if observer is not None:
+        try:
+            observer.logger.error(
+                message,
+                operation="NCD.EuroclearGovernance",
+                category=category,
+                **{k: v for k, v in ctx.items() if v is not None},
+            )
+            return
+        except Exception:
+            pass
+    logging.error(
+        json.dumps(
+            {
+                "event": "governance_error",
+                "category": category,
+                "message": message,
+                **ctx,
+            },
+            default=str,
+        )
+    )
+
+
+def _gov_correlation_id() -> str:
+    try:
+        from korenet_observability import CorrelationContext
+
+        return CorrelationContext.extract_or_create()
+    except Exception:
+        return "GOV-" + uuid.uuid4().hex[:16].upper()
+
+
+_GOV_ENGINE = None
+
+
+def _governance_store():
+    """SQL governance store when the SQL writer is configured (production);
+    file-backed store otherwise. No silent fallback: SQL failures are routed."""
+    tenant = os.environ.get("NCD_EVENT_TENANT_ID", "default")
+    try:
+        import ncd_sql_store
+
+        if ncd_sql_store.configured():
+            sql_store = ncd_sql_store.from_env()
+            return ecgov.SqlGovernanceStore(sql_store.connect, tenant)
+    except Exception as exc:
+        _gov_publish_error(
+            "infrastructure",
+            "SQL governance store unavailable — using file store",
+            error=str(exc),
+        )
+    return ecgov.GovernanceStore(_DATA_DIR, tenant=tenant)
+
+
+def _governance_engine() -> ecgov.GovernanceEngine:
+    global _GOV_ENGINE
+    if _GOV_ENGINE is None:
+        _GOV_ENGINE = ecgov.GovernanceEngine(
+            _governance_store(),
+            publish_error=_gov_publish_error,
+            correlation_id=_gov_correlation_id,
+        )
+    return _GOV_ENGINE
+
+
+def _migration_euroclear_remediation() -> dict:
+    """Inventory every existing instrument into KYC_REVIEW remediation and
+    seed the JPMorgan NCD initial remediation target. Idempotent — existing
+    registrations are never re-created or promoted.
+
+    This is a re-runnable backfill (see /api/internal/euroclear/remediate), not
+    a gating control, so failures are routed to the error outbox and reported
+    in the step evidence rather than blocking pod readiness."""
+    actor = "system:startup-migration"
+    try:
+        engine = _governance_engine()
+        instruments = _load_registry()
+    except Exception as exc:
+        _gov_publish_error(
+            "infrastructure",
+            "euroclear remediation backfill failed",
+            error=str(exc),
+        )
+        return {"ok": False, "error": str(exc), "rerun": "POST /api/internal/euroclear/remediate"}
+    remediated = 0
+    failures = []
+    for inst in instruments:
+        try:
+            result = engine.remediate_instrument(inst, actor=actor)
+            if result.get("action") == "remediated":
+                remediated += 1
+        except Exception as exc:
+            failures.append({"ncd_id": inst.get("ncd_id"), "error": str(exc)})
+    if failures:
+        _gov_publish_error(
+            "infrastructure",
+            "euroclear remediation backfill partial failures",
+            failures=failures,
+        )
+    try:
+        seeded = ecgov.seed_initial_remediation_target(engine, actor=actor)
+        seed_action = seeded.get("action")
+    except Exception as exc:
+        _gov_publish_error(
+            "infrastructure",
+            "euroclear remediation seed failed",
+            error=str(exc),
+        )
+        seed_action = f"failed: {exc}"
+    return {
+        "instruments_inventoried": len(instruments),
+        "remediated": remediated,
+        "failures": failures,
+        "seed_target": seed_action,
+    }
+
+
 def _append_instrument(manifest: dict) -> None:
     """Thread-safe append to the file-backed registry."""
     manifest = _finalize_instrument_sovereign_stack(manifest)
@@ -3629,6 +3802,15 @@ def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
             description="Backfill KoreID and identifier immutability defaults",
             run=_migrate_kore_ids_and_identifier_locks,
         ),
+        MigrationStep(
+            step_id="euroclear_remediation_backfill",
+            order=50,
+            description=(
+                "Inventory all existing instruments into KYC_REVIEW remediation "
+                "(BACKFILL_AND_REVERIFY) and seed the JPMorgan NCD target"
+            ),
+            run=_migration_euroclear_remediation,
+        ),
     ]
     return PortalMigrationOrchestrator(
         service="ncd-portal",
@@ -4013,10 +4195,26 @@ tr:has(.ncd-detail-button){cursor:pointer}
         <label class="checkbox-item"><input type="checkbox" checked disabled> ISIN Registration (Globally Searchable) (locked)</label>
         <input type="hidden" name="include_isin" value="true">
         <label class="checkbox-item"><input type="checkbox" name="include_clearstream" checked> Clearstream Registration</label>
-        <label class="checkbox-item"><input type="checkbox" name="include_euroclear"> Euroclear Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_binance" checked> Binance Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_bloomberg" checked> Bloomberg Registration</label>
       </div>
+      <div class="form-row" style="margin-top:8px">
+        <div><label>Securities Registration Destination *</label>
+          <select name="registration_destination">
+            <option value="EUROCLEAR_BANK" selected>Euroclear Bank SA/NV (traditional)</option>
+            <option value="EUROCLEAR_DFMI_DSI">Euroclear D-FMI / DSI</option>
+            <option value="OTHER_CSD">Other CSD</option>
+            <option value="PUBLIC_BLOCKCHAIN">Public Blockchain</option>
+          </select>
+        </div>
+        <div><label>Euroclear Infrastructure</label>
+          <select name="euroclear_infrastructure">
+            <option value="EUROCLEAR_TRADITIONAL" selected>Euroclear Traditional (MGTCBEBEECL)</option>
+            <option value="EUROCLEAR_DFMI_DSI">Euroclear D-FMI / DSI</option>
+          </select>
+        </div>
+      </div>
+      <p style="color:#8b949e;font-size:11px;margin:4px 0 0 0">Registration destination selects where the instrument is submitted for external registration. A Euroclear status is only ever asserted after external verification — it is never set by this portal directly.</p>
       <div class="checkbox-row">
         <label class="checkbox-item"><input type="checkbox" checked disabled> Official PACS.008.001.09 Customer Copy (locked)</label>
         <input type="hidden" name="include_pacs" value="true">
@@ -4172,7 +4370,7 @@ async function submitNCD(e) {
   const data = {};
   fd.forEach((v, k) => { data[k] = v; });
   // Handle checkboxes (they only appear in FormData if checked)
-  ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
+  ['callable','puttable','long_form','include_isin','include_clearstream',
    'include_binance','include_bloomberg','include_pacs','transmit_intrabank',
    'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank',
    'isin_immutable','cusip_immutable','cins_immutable'].forEach(cb => {
@@ -5166,9 +5364,20 @@ function buildEditFormHtml(m) {
   html += '<div class="form-section"><h3>Registrations &amp; Documents</h3><div class="checkbox-row">'
     + '<label class="checkbox-item"><input type="checkbox" id="edit-include_isin" checked disabled> ISIN Registration (Globally Searchable) (locked)</label>'
     + _editChk('include_clearstream', 'Clearstream Registration', m)
-    + _editChk('include_euroclear', 'Euroclear Registration', m)
     + _editChk('include_binance', 'Binance Registration', m)
     + _editChk('include_bloomberg', 'Bloomberg Registration', m)
+    + '</div><div class="form-row" style="margin-top:8px">'
+    + '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Securities Registration Destination</label>'
+    + '<select id="edit-registration_destination" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + [['EUROCLEAR_BANK','Euroclear Bank SA/NV (traditional)'],['EUROCLEAR_DFMI_DSI','Euroclear D-FMI / DSI'],['OTHER_CSD','Other CSD'],['PUBLIC_BLOCKCHAIN','Public Blockchain']].map(function(o) {
+      var sel = (m.registration_destination || (m.include_euroclear ? 'EUROCLEAR_BANK' : 'OTHER_CSD')) === o[0] ? ' selected' : '';
+      return '<option value="' + o[0] + '"' + sel + '>' + o[1] + '</option>';
+    }).join('') + '</select></div>'
+    + '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Euroclear Infrastructure</label>'
+    + '<select id="edit-euroclear_infrastructure" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + ['EUROCLEAR_TRADITIONAL','EUROCLEAR_DFMI_DSI'].map(function(t) {
+      return '<option value="' + t + '"' + ((m.euroclear_infrastructure || 'EUROCLEAR_TRADITIONAL') === t ? ' selected' : '') + '>' + t + '</option>';
+    }).join('') + '</select></div>'
     + '</div><div class="checkbox-row" style="margin-top:8px">'
     + _editChk('register_okx', 'Register with OKX', m)
     + _editChk('transmit_intrabank', 'Transmit via Intrabank Rails', m)
@@ -5221,7 +5430,7 @@ function buildEditFormHtml(m) {
 }
 function populateEditForm(m) {
   if (!m) return;
-  var boolFields = ['callable','puttable','long_form','include_clearstream','include_euroclear',
+  var boolFields = ['callable','puttable','long_form','include_clearstream',
     'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
     'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'];
   boolFields.forEach(function(k) {
@@ -5462,11 +5671,15 @@ async function saveInstrument() {
   if (addrEl) data.holder_address = addrEl.value.trim();
   var crmIdEl = document.getElementById('edit-crm_beneficiary_id');
   if (crmIdEl) data.crm_beneficiary_id = crmIdEl.value.trim();
-  ['callable','puttable','long_form','include_clearstream','include_euroclear',
+  ['callable','puttable','long_form','include_clearstream',
     'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
     'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'].forEach(function(cb) {
     data[cb] = _editChecked('edit-' + cb);
   });
+  var destEl = document.getElementById('edit-registration_destination');
+  if (destEl) data.registration_destination = destEl.value;
+  var infraEl = document.getElementById('edit-euroclear_infrastructure');
+  if (infraEl) data.euroclear_infrastructure = infraEl.value;
   data.include_isin = true;
   var idsLocked = !!(orig.identifiers_locked || orig.sovereign_certified);
   var newIsin = ((document.getElementById('edit-isin') || {}).value || '').trim().toUpperCase();
@@ -5844,7 +6057,7 @@ function openReissueModal(encodedId) {
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
   document.getElementById('reissue-ncd-label').textContent = ncdId + (m.bank_name ? '  \u2014  ' + m.bank_name : '');
-  document.getElementById('reissue-chk-euroclear').checked = !!m.include_euroclear;
+  document.getElementById('reissue-registration_destination').value = m.registration_destination || (m.include_euroclear ? 'EUROCLEAR_BANK' : 'OTHER_CSD');
   document.getElementById('reissue-chk-clearstream').checked = !!m.include_clearstream;
   document.getElementById('reissue-chk-bloomberg').checked = !!m.include_bloomberg;
   document.getElementById('reissue-chk-binance').checked = !!m.include_binance;
@@ -5858,7 +6071,7 @@ function closeReissueModal() {
 async function saveReissueExchanges() {
   if (!_reissueNcdId) return;
   var data = {
-    include_euroclear:   document.getElementById('reissue-chk-euroclear').checked,
+    registration_destination: document.getElementById('reissue-registration_destination').value,
     include_clearstream: document.getElementById('reissue-chk-clearstream').checked,
     include_bloomberg:   document.getElementById('reissue-chk-bloomberg').checked,
     include_binance:     document.getElementById('reissue-chk-binance').checked,
@@ -6254,9 +6467,13 @@ async function unarchiveInstrument(encodedId) {
     <p style="color:#8b949e;font-size:12px;margin:0 0 16px">Select the exchanges/platforms this instrument should be registered on. The registry record will be updated immediately.</p>
     <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px">
       <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
-        <input type="checkbox" id="reissue-chk-euroclear" style="width:16px;height:16px;accent-color:#7eb8f7">
         <span style="background:#1f3b6e;color:#7eb8f7;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700">EC</span>
-        <span style="color:#e6edf3;font-size:13px">Euroclear</span>
+        <select id="reissue-registration_destination" style="background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 10px;font-size:13px">
+          <option value="EUROCLEAR_BANK">Euroclear Bank SA/NV (traditional)</option>
+          <option value="EUROCLEAR_DFMI_DSI">Euroclear D-FMI / DSI</option>
+          <option value="OTHER_CSD">Other CSD</option>
+          <option value="PUBLIC_BLOCKCHAIN">Public Blockchain</option>
+        </select>
       </label>
       <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
         <input type="checkbox" id="reissue-chk-clearstream" style="width:16px;height:16px;accent-color:#7eda7e">
@@ -6809,6 +7026,27 @@ def api_generate():
         result = generate_ncd_pack(params)
         if result.get("success"):
             _append_instrument(result.get("manifest", {}))
+            # Open a governed registration record for the instrument (DRAFT).
+            # It can only advance via /api/euroclear/*/transition — never by
+            # flags on this record.
+            try:
+                _governance_engine().create_registration(
+                    instrument=result.get("manifest", {}),
+                    destination=result["manifest"].get(
+                        "registration_destination", "OTHER_CSD"
+                    ),
+                    euroclear_infrastructure=result["manifest"].get(
+                        "euroclear_infrastructure", ""
+                    ),
+                    actor=_authenticated_actor(),
+                )
+            except Exception as reg_exc:
+                _gov_publish_error(
+                    "infrastructure",
+                    "governance registration creation failed",
+                    ncd_id=result["manifest"].get("ncd_id"),
+                    error=str(reg_exc),
+                )
         return jsonify(result)
     except ProtectedAssetBoundaryViolation as exc:
         if result and result.get("output_dir"):
@@ -7422,6 +7660,31 @@ def api_update_instrument(ncd_id):
     data = request.get_json()
     if not isinstance(data, dict) or not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
+    # Governed registration fields can never be operator-written. External
+    # registration / settlement status is only produced by the controlled
+    # workflow in /api/euroclear/* — never by a direct instrument edit.
+    protected_writes = sorted(
+        k for k in data if k in ecgov.PROTECTED_REGISTRATION_FIELDS
+    )
+    if protected_writes:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Governed registration fields are not operator-writable",
+                    "transaction": "REJECTED",
+                    "message": {
+                        "fields": protected_writes,
+                        "remediation": (
+                            "Use /api/euroclear/registrations/<id>/transition — "
+                            "external registration and settlement status require "
+                            "verified external evidence."
+                        ),
+                    },
+                }
+            ),
+            409,
+        )
     input_errors = save_input_errors(data)
     if input_errors:
         return (
@@ -7547,6 +7810,8 @@ def api_update_instrument(ncd_id):
         "notes",
         "cis_ref",
         "include_euroclear",
+        "registration_destination",
+        "euroclear_infrastructure",
         "include_clearstream",
         "include_bloomberg",
         "include_binance",
@@ -7605,11 +7870,73 @@ def api_update_instrument(ncd_id):
             )
         before_registry = json.loads(json.dumps(instruments, default=str))
         target_before = json.loads(json.dumps(matches[0], default=str))
+        # Frozen-term enforcement: once a linked registration reached
+        # SUBMITTED, identifiers and economic terms are immutable — corrections
+        # must create a new registration version, not edit the instrument.
+        try:
+            _linked_regs = _governance_engine().store.find(
+                "euroclear_registrations", ncd_id=ncd_id
+            )
+        except Exception:
+            _linked_regs = []
+        frozen = any(r.get("terms_frozen") for r in _linked_regs)
+        if frozen:
+            attempted = [
+                k
+                for k in data
+                if k in ecgov.IMMUTABLE_TERM_FIELDS
+                and str(data[k]) != str(matches[0].get(k, ""))
+            ]
+            if attempted:
+                return (
+                    jsonify(
+                        {
+                            "status": "BLOCKED",
+                            "reason": "Submitted instrument terms are immutable",
+                            "transaction": "REJECTED",
+                            "message": {
+                                "fields": attempted,
+                                "remediation": (
+                                    "Corrections create a new registration "
+                                    "version via /api/euroclear/registrations/"
+                                    "<id>/amend — the historical record cannot "
+                                    "be modified."
+                                ),
+                            },
+                        }
+                    ),
+                    409,
+                )
         for instrument in instruments:
             if instrument.get("ncd_id") == ncd_id:
                 for key, value in data.items():
                     if key in EDITABLE_FIELDS:
                         instrument[key] = value
+                # Keep the derived Euroclear claim consistent with the
+                # registration destination; the claim still only materialises
+                # into documents/status after external verification.
+                if "registration_destination" in data:
+                    instrument["registration_destination"] = str(
+                        data.get("registration_destination") or ""
+                    ).upper()
+                    instrument["include_euroclear"] = (
+                        ecgov.is_euroclear_destination(
+                            instrument["registration_destination"]
+                        )
+                    )
+                    if instrument["include_euroclear"]:
+                        infra = str(
+                            data.get("euroclear_infrastructure") or ""
+                        ).upper()
+                        instrument["euroclear_infrastructure"] = (
+                            infra
+                            if infra in ecgov.EUROCLEAR_INFRASTRUCTURES
+                            else ecgov.infrastructure_for_destination(
+                                instrument["registration_destination"]
+                            )
+                        )
+                    else:
+                        instrument["euroclear_infrastructure"] = ""
                 instrument = _apply_locked_pack_policy(instrument)
                 try:
                     finalized = _post_edit_instrument_sync(instrument)
@@ -10988,6 +11315,312 @@ def api_m365_user_lookup():
             ],
         }
     )
+
+
+# ─────────────────────── Euroclear governance API ────────────────────────────
+#
+# All registration-status movement happens here and only here. The engine
+# enforces the transition DAG plus evidence gates; operator input can supply
+# references but can never promote a status without verified external evidence.
+
+_GOV_ROLES = ("admin", "superadmin", "ncd_admin", "service")
+
+
+def _gov_not_found(registration_id):
+    return (
+        jsonify({"success": False, "error": f"registration {registration_id} not found"}),
+        404,
+    )
+
+
+def _gov_blocked(exc):
+    return (
+        jsonify(
+            {
+                "status": "BLOCKED",
+                "reason": "Governance control failure",
+                "transaction": "REJECTED",
+                "failures": exc.failures,
+            }
+        ),
+        409,
+    )
+
+
+@app.route("/api/euroclear/registrations", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_registrations():
+    criteria = {
+        k: v
+        for k, v in {
+            "status": request.args.get("status"),
+            "registration_destination": request.args.get("destination"),
+            "ncd_id": request.args.get("ncd_id"),
+            "instrument_koreid": request.args.get("instrument_koreid"),
+        }.items()
+        if v
+    }
+    return jsonify(
+        {"registrations": _governance_engine().list_registrations(**criteria)}
+    )
+
+
+@app.route("/api/euroclear/registrations", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_create_registration():
+    data = request.get_json(force=True, silent=True) or {}
+    ncd_id = str(data.get("ncd_id") or "")
+    with _registry_lock:
+        instruments = _load_registry()
+    matches = [i for i in instruments if i.get("ncd_id") == ncd_id]
+    if len(matches) != 1:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "message": {
+                        "expectedRecordCount": 1,
+                        "detectedRecordCount": len(matches),
+                    },
+                }
+            ),
+            409,
+        )
+    try:
+        registration = _governance_engine().create_registration(
+            instrument=matches[0],
+            destination=data.get("registration_destination", ""),
+            euroclear_infrastructure=data.get("euroclear_infrastructure", ""),
+            fields=data.get("fields") or {},
+            actor=_authenticated_actor(),
+        )
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "registration": registration}), 201
+
+
+@app.route("/api/euroclear/registrations/<rid>", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_get_registration(rid):
+    engine = _governance_engine()
+    reg = engine.get_registration(rid)
+    if not reg:
+        return _gov_not_found(rid)
+    reg = dict(reg)
+    reg["kyc_cases"] = engine.store.find("kyc_cases", registration_id=rid)
+    reg["evidence"] = engine.store.find("evidence_items", registration_id=rid)
+    reg["reconciliations"] = engine.store.find(
+        "settlement_reconciliations", registration_id=rid
+    )
+    return jsonify(reg)
+
+
+@app.route("/api/euroclear/registrations/<rid>/amend", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_amend_registration(rid):
+    """Corrections create a new registration version; history is immutable."""
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        updated = _governance_engine().amend_registration(
+            rid, data, actor=_authenticated_actor()
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "registration": updated})
+
+
+@app.route("/api/euroclear/registrations/<rid>/transition", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_transition(rid):
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        updated = _governance_engine().transition(
+            rid,
+            data.get("to_status", ""),
+            actor=_authenticated_actor(),
+            fields_update=data.get("fields") or {},
+            verification=data.get("verification") or {},
+        )
+    except ecgov.TransitionBlocked as exc:
+        return _gov_blocked(exc)
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "registration": updated})
+
+
+@app.route("/api/euroclear/registrations/<rid>/kyc-cases", methods=["GET", "POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_kyc_cases(rid):
+    engine = _governance_engine()
+    if request.method == "GET":
+        if not engine.get_registration(rid):
+            return _gov_not_found(rid)
+        return jsonify(
+            {"kyc_cases": engine.store.find("kyc_cases", registration_id=rid)}
+        )
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        case = engine.open_kyc_case(
+            rid,
+            party=data.get("party", ""),
+            checks=list(data.get("checks") or []),
+            entity_ref=data.get("entity_ref", ""),
+            expires_at=data.get("expires_at", ""),
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "kyc_case": case}), 201
+
+
+@app.route("/api/euroclear/kyc-cases/<cid>/checks", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_kyc_check(cid):
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        case = _governance_engine().complete_kyc_check(
+            cid,
+            data.get("check", ""),
+            data.get("result", ""),
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return jsonify({"success": False, "error": "kyc case not found"}), 404
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "kyc_case": case})
+
+
+@app.route("/api/euroclear/kyc-cases/<cid>/approve", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_kyc_approve(cid):
+    """Four-eyes approval — two distinct approvers, never the opener."""
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        case = _governance_engine().approve_kyc_case(
+            cid, data.get("decision", ""), actor=_authenticated_actor()
+        )
+    except ecgov.TransitionBlocked as exc:
+        return _gov_blocked(exc)
+    except KeyError:
+        return jsonify({"success": False, "error": "kyc case not found"}), 404
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "kyc_case": case})
+
+
+@app.route("/api/euroclear/registrations/<rid>/evidence", methods=["GET", "POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_evidence(rid):
+    engine = _governance_engine()
+    if request.method == "GET":
+        if not engine.get_registration(rid):
+            return _gov_not_found(rid)
+        return jsonify(
+            {"evidence": engine.store.find("evidence_items", registration_id=rid)}
+        )
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        item = engine.record_evidence(
+            rid,
+            evidence_type=data.get("evidence_type", ""),
+            reference=data.get("reference", ""),
+            storage_uri=data.get("storage_uri", ""),
+            sha256=data.get("sha256", ""),
+            metadata=data.get("metadata") or {},
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "evidence": item}), 201
+
+
+@app.route("/api/euroclear/evidence/<eid>/verify", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_verify_evidence(eid):
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        item = _governance_engine().verify_evidence(
+            eid,
+            verification_source=data.get("verification_source", ""),
+            actor=_authenticated_actor(),
+        )
+    except ecgov.TransitionBlocked as exc:
+        return _gov_blocked(exc)
+    except KeyError:
+        return jsonify({"success": False, "error": "evidence not found"}), 404
+    return jsonify({"success": True, "evidence": item})
+
+
+@app.route(
+    "/api/euroclear/registrations/<rid>/reconciliations",
+    methods=["GET", "POST"],
+)
+@require_role(*_GOV_ROLES)
+def api_euroclear_reconciliations(rid):
+    engine = _governance_engine()
+    if request.method == "GET":
+        if not engine.get_registration(rid):
+            return _gov_not_found(rid)
+        return jsonify(
+            {
+                "reconciliations": engine.store.find(
+                    "settlement_reconciliations", registration_id=rid
+                )
+            }
+        )
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        record = engine.record_reconciliation(
+            rid,
+            securities_ref=data.get("securities_settlement_reference", ""),
+            cash_ref=data.get("cash_settlement_reference", ""),
+            settled_nominal=data.get("settled_nominal"),
+            expected_nominal=data.get("expected_nominal"),
+            custody_position=data.get("custody_position"),
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    return jsonify({"success": True, "reconciliation": record}), 201
+
+
+@app.route("/api/euroclear/registrations/<rid>/audit", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_audit(rid):
+    events = _governance_engine().store.find(
+        "euroclear_audit_events", registration_id=rid
+    )
+    return jsonify({"audit_events": events})
+
+
+@app.route("/api/euroclear/outbox", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_outbox():
+    return jsonify(
+        {
+            "outbox": _governance_engine().store.records(
+                "integration_error_outbox"
+            )
+        }
+    )
+
+
+@app.route("/api/internal/euroclear/remediate", methods=["POST"])
+def api_internal_euroclear_remediate():
+    """Re-run existing-instrument remediation (leader/internal only)."""
+    if not _internal_migration_authorized():
+        return jsonify({"error": "forbidden"}), 403
+    return jsonify(_migration_euroclear_remediation())
 
 
 if __name__ == "__main__":

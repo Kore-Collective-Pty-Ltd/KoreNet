@@ -2,7 +2,7 @@
 # Execute all 6 transfers with superadmin JWT bypass token
 
 API_URL="http://korenet-api.korenet-prod.svc.cluster.local:8080/api"
-TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdXBlcmFkbWluIiwiZW1haWwiOiJzdXBlcmFkbWluQGtvcmVuZXQuY2xvdWQiLCJyb2xlcyI6InN1cGVyYWRtaW4sdmF1bHQ6Y3JlYXRlLHRyYW5zZmVyOmV4ZWN1dGUsYmxvY2tjaGFpbjpwcm9kdWN0aW9uIiwiemVyb190cnVzdF9ieXBhc3MiOiJ0cnVlIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiaWF0IjoxNzYwOTU4NTgyLCJleHAiOjE3NjEwNDQ5ODJ9.NJiOKy7QzmAyC5Wk5qtSD-cGvGTZTOabyiYrdBTJrPQ"
+TOKEN="${KORENET_SUPERADMIN_JWT:?KORENET_SUPERADMIN_JWT env var required (W26 credential scrub)}"
 
 echo "================================================================================"
 echo "EXECUTING ALL 6 TRANSFERS WITH SUPERADMIN BYPASS TOKEN"

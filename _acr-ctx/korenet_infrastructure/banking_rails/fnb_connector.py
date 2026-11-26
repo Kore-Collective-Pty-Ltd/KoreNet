@@ -1,0 +1,643 @@
+"""
+KoreNet FNB (First National Bank) Connector — South Africa
+
+Implements connectivity to FNB / FirstRand Bank:
+- Retail and corporate banking payments
+- Real-time EFT payments
+- SAMOS RTGS high-value settlement
+- PASA clearing infrastructure
+
+FNB / FirstRand:
+  - BIC: FIRNZAJJXXX
+  - Universal Branch Code: 250655
+  - API: FNB Open Banking API (REST/JSON)
+
+Kill-switch: FNB-KILL-OVERRIDE-OMEGA
+"""
+
+from __future__ import annotations
+
+import hmac
+import json
+import logging
+import os
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, Optional
+
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+    StatementRetrievalUnavailableError,
+)
+
+logger = logging.getLogger("KoreNet.BankingRails.FNB")
+
+VERSION = "7.7.7"
+KILL_SWITCH_CODE = "FNB-KILL-OVERRIDE-OMEGA"
+
+FNB_BIC = "FIRNZAJJXXX"
+FNB_BRANCH = "250655"
+FNB_AUTH_URL = os.environ.get(
+    "FNB_AUTH_URL", "https://api.p.fnb.co.za/apigateway/oauth2/token/v2"
+)
+FNB_API_BASE = os.environ.get("FNB_API_BASE", "https://api.p.fnb.co.za/apigateway")
+
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [fnb_connector]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [fnb_connector]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
+
+
+class FNBConnector(BankingRailConnector):
+    """
+    FNB / FirstRand Bank South Africa payment connector.
+
+    Full integration with FNB Open Banking API for domestic and
+    international payment processing. Supports EFT, RTGS.
+    """
+
+    def __init__(self, rail_type: BankingRailType = BankingRailType.SAMOS_RTGS) -> None:
+        super().__init__(
+            bank_name="First National Bank",
+            bic=FNB_BIC,
+            rail_type=rail_type,
+        )
+        self._oauth_token: Optional[str] = None
+        self._token_expiry: Optional[datetime] = None
+        self._client_id = os.environ.get("FNB_CLIENT_ID", "")
+        self._client_secret = os.environ.get("FNB_CLIENT_SECRET", "")
+
+    @staticmethod
+    def _is_truthy(value: str) -> bool:
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+
+    def _is_production(self) -> bool:
+        return (
+            os.environ.get("ASPNETCORE_ENVIRONMENT", "").strip().lower() == "production"
+        )
+
+    def _allow_sovereign_override(self) -> bool:
+        return self._is_truthy(os.environ.get("KORENET_SOVEREIGN_OVERRIDE_ALLOWED", ""))
+
+    # ------------------------------------------------------------------
+    # Internal HTTP helpers
+    # ------------------------------------------------------------------
+
+    def _lick_sign(self, payload: dict) -> str:
+        key = (
+            os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+            or os.environ.get("KORE_LICK_HMAC_KEY")
+            or os.environ.get("LICK_HMAC_SECRET")
+        )
+        if not key:
+            logger.critical(
+                "FAIL-GATE [FNB._lick_sign]: no LICK HMAC key in env "
+                "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
+                "Routing LICK_KEY_MISSING to Event Hub."
+            )
+            try:
+                _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+                _hub = os.environ.get(
+                    "KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors"
+                )
+                if _conn:
+                    from azure.eventhub import EventData as _EHD
+                    from azure.eventhub import (
+                        EventHubProducerClient as _EHP,  # type: ignore
+                    )
+
+                    _pl = json.dumps(
+                        {
+                            "event_type": "LICK_KEY_MISSING",
+                            "severity": "CRITICAL",
+                            "source": "fnb_connector._lick_sign",
+                        }
+                    ).encode()
+                    with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
+                        _b = _ehc.create_batch()
+                        _b.add(_EHD(_pl))
+                        _ehc.send_batch(_b)
+            except Exception:
+                pass  # Absolute last-resort EH emit
+            raise RuntimeError(
+                "fnb_connector._lick_sign: LICK HMAC key not configured. "
+                "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+            )
+        msg = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        return hmac.new(key.encode(), msg.encode(), "sha256").hexdigest()
+
+    def _http_post_form(
+        self, url: str, form_data: dict, token: str = "", timeout: int = 10
+    ) -> dict:
+        headers = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Sovereign-Version": VERSION,
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        mtls_cert = self._resolve_mtls_cert()
+        try:
+            from urllib.parse import urlencode
+
+            import requests
+
+            kwargs: Dict[str, Any] = {
+                "data": urlencode(form_data),
+                "headers": headers,
+                "timeout": timeout,
+            }
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
+            resp = requests.post(url, **kwargs)
+            try:
+                body = resp.json()
+            except Exception:
+                body = {"raw": resp.text}
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as _req_exc:
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
+        try:
+            import ssl
+            import urllib.parse
+            import urllib.request
+
+            data = urllib.parse.urlencode(form_data).encode()
+            req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
+                body = json.loads(r.read().decode())
+            return {"status_code": r.status, "ok": True, "body": body}
+        except Exception as e:
+            return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
+
+    def _http_post(
+        self, url: str, payload: dict, token: str = "", timeout: int = 15
+    ) -> dict:
+        if (
+            self._is_production()
+            and token == "SOVEREIGN_OVERRIDE"
+            and not self._allow_sovereign_override()
+        ):
+            return {
+                "status_code": 503,
+                "ok": False,
+                "body": {
+                    "error": "FAIL-GATE: sovereign override token blocked in production",
+                    "code": "SOVEREIGN_OVERRIDE_BLOCKED",
+                },
+            }
+        headers = {
+            "Content-Type": "application/json",
+            "X-Sovereign-Version": VERSION,
+            "X-Lick-Sig": self._lick_sign(payload),
+            "X-Request-Id": str(uuid.uuid4()),
+        }
+        bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
+        mtls_cert = self._resolve_mtls_cert()
+        try:
+            import requests
+
+            kwargs: Dict[str, Any] = {
+                "json": payload,
+                "headers": headers,
+                "timeout": timeout,
+            }
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
+            resp = requests.post(url, **kwargs)
+            try:
+                body = resp.json()
+            except Exception:
+                body = {"raw": resp.text}
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as _req_exc:
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
+        try:
+            import ssl
+            import urllib.request
+
+            data = json.dumps(payload).encode()
+            req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
+                body = json.loads(r.read().decode())
+            return {"status_code": r.status, "ok": True, "body": body}
+        except Exception as e:
+            return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
+
+    def _http_post_json(
+        self, url: str, payload: dict, token: str = "", timeout: int = 15
+    ) -> dict:
+        """POST JSON to a bank endpoint without internal signing.
+
+        Unlike ``_http_post`` this carries no LICK signature — LICK is the
+        fleet-internal contract and is not part of the FNB-issued API spec,
+        and the puller role deliberately holds no LICK key material.
+        """
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-Request-Id": str(uuid.uuid4()),
+            "X-Correlation-Id": str(uuid.uuid4()),
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        mtls_cert = self._resolve_mtls_cert()
+        try:
+            import requests
+
+            kwargs: Dict[str, Any] = {
+                "json": payload,
+                "headers": headers,
+                "timeout": timeout,
+            }
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
+            resp = requests.post(url, **kwargs)
+            try:
+                body = resp.json()
+            except Exception:
+                body = {"raw": resp.text}
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as _req_exc:
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
+        try:
+            import ssl
+            import urllib.request
+
+            data = json.dumps(payload).encode()
+            req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
+                body = json.loads(r.read().decode())
+            return {"status_code": r.status, "ok": True, "body": body}
+        except Exception as e:
+            return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
+
+    def _http_get(self, url: str, token: str = "", timeout: int = 15) -> dict:
+        headers = {
+            "X-Sovereign-Version": VERSION,
+            "X-Request-Id": str(uuid.uuid4()),
+        }
+        bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
+        mtls_cert = self._resolve_mtls_cert()
+        try:
+            import requests
+
+            kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
+            if mtls_cert:
+                kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
+            resp = requests.get(url, **kwargs)
+            try:
+                body = resp.json()
+            except Exception:
+                body = {"raw": resp.text}
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as _req_exc:
+            logger.warning(
+                "HTTP request via requests failed, falling through to urllib: %s",
+                _req_exc,
+            )
+        try:
+            import ssl
+            import urllib.request
+
+            req = urllib.request.Request(url, headers=headers, method="GET")
+            ctx = ssl.create_default_context()
+            if mtls_cert:
+                ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
+                body = json.loads(r.read().decode())
+            return {"status_code": r.status, "ok": True, "body": body}
+        except Exception as e:
+            return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
+
+    # ------------------------------------------------------------------
+    # Authentication
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _transient(result: dict) -> bool:
+        """Transport drops (status 0) and gateway 5xx are worth retrying;
+        4xx auth/contract errors are definitive — never retried."""
+        status = result.get("status_code") or 0
+        return status == 0 or status >= 500
+
+    def _authenticate(self) -> None:
+        """Obtain OAuth2 access token from FNB API."""
+        if (
+            self._oauth_token
+            and self._token_expiry
+            and datetime.now(timezone.utc) < self._token_expiry
+        ):
+            return
+
+        form = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+        }
+        scope = os.environ.get("FNB_OAUTH_SCOPE", "")
+        if scope:
+            form["scope"] = scope
+        result = self._http_post_form(FNB_AUTH_URL, form, timeout=10)
+        for attempt in range(3):
+            if result["ok"] or not self._transient(result):
+                break
+            logger.warning(
+                "FNB auth transient failure (HTTP %s) — retry %d/3",
+                result.get("status_code"),
+                attempt + 1,
+            )
+            time.sleep(2 * (attempt + 1))
+            result = self._http_post_form(FNB_AUTH_URL, form, timeout=10)
+        if not result["ok"]:
+            raise ConnectionError(
+                f"FNB auth failed: HTTP {result['status_code']} — {result['body']}"
+            )
+        body = result["body"]
+        self._oauth_token = body.get("access_token", "")
+        expires_in = body.get("expires_in", 3600)
+        self._token_expiry = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
+        logger.info("FNB: OAuth2 token acquired, expires in %ds", expires_in)
+
+    # ------------------------------------------------------------------
+    # BankingRailConnector interface
+    # ------------------------------------------------------------------
+
+    def connect(self, credentials: Dict[str, Any]) -> bool:
+        """Connect to FNB Open Banking API."""
+        kill = os.environ.get("FNB_KILL_SWITCH", "")
+        if kill == KILL_SWITCH_CODE:
+            logger.warning("FNB kill-switch active — refusing connect")
+            return False
+
+        if credentials.get("fnb_client_id"):
+            self._client_id = credentials["fnb_client_id"]
+        if credentials.get("fnb_client_secret"):
+            self._client_secret = credentials["fnb_client_secret"]
+
+        try:
+            self._authenticate()
+            self._connected = True
+            self._connectivity_status = "CONNECTED"
+            _eb_publish(
+                "banking-rail-events",
+                {
+                    "event": "fnb_connected",
+                    "bic": FNB_BIC,
+                    "branch": FNB_BRANCH,
+                    "version": VERSION,
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                },
+            )
+            return True
+        except Exception as exc:
+            if self._is_production() and not self._allow_sovereign_override():
+                logger.critical(
+                    "FAIL-GATE [FNB.connect]: external auth unavailable (%s) and sovereign override is blocked in production",
+                    exc,
+                )
+                self._connected = False
+                self._connectivity_status = "AUTH_FAILED"
+                return False
+            from .sovereign_override_gate import require_live_oauth_or_raise
+
+            require_live_oauth_or_raise("FNB", exc)
+            self._oauth_token = "SOVEREIGN_OVERRIDE"
+            self._connected = True
+            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            return True
+
+    def fetch_statement(self, account, *, since=None, until=None):
+        """Retrieve a normalised bank statement from the FNB Open Banking API.
+
+        FAIL CLOSED: requires ``FNB_CLIENT_ID`` / ``FNB_CLIENT_SECRET`` (sourced
+        from Key Vault). Without them the account is skipped explicitly (raises
+        ``NotImplementedError``) rather than producing empty events. A non-OK
+        HTTP response raises so the puller records it as a pull error.
+        """
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+        if self._client_id in sentinels or self._client_secret in sentinels:
+            raise StatementRetrievalUnavailableError(
+                "FNB statement retrieval requires FNB_CLIENT_ID/FNB_CLIENT_SECRET"
+            )
+        from .bank_ledger_ingestion import statement_from_api
+
+        self._authenticate()
+
+        # FNB-issued contract (KORE_COLLECTIVE.yaml): POST
+        # {base}/statements/retrieveStatement/v1/ with {accountId, fromDate,
+        # toDate} — ISO yyyy-mm-dd. The REST-style GET path does not exist on
+        # the issued gateway and returns 404.
+        def _as_date(value, fallback: datetime) -> str:
+            if isinstance(value, datetime):
+                return value.date().isoformat()
+            if isinstance(value, str) and value:
+                return value[:10]
+            return fallback.date().isoformat()
+
+        until_dt = datetime.now(timezone.utc)
+        since_dt = until_dt - timedelta(
+            hours=int(os.environ.get("BANK_LEDGER_WINDOW_HOURS", "24"))
+        )
+        payload = {
+            "accountId": str(account),
+            "fromDate": _as_date(since, since_dt),
+            "toDate": _as_date(until, until_dt),
+        }
+        url = f"{FNB_API_BASE}/statements/retrieveStatement/v1/"
+        result = self._http_post_json(url, payload, token=self._oauth_token or "")
+        for attempt in range(3):
+            if result.get("ok") or not self._transient(result):
+                break
+            logger.warning(
+                "FNB statement fetch transient failure (HTTP %s) — retry %d/3",
+                result.get("status_code"),
+                attempt + 1,
+            )
+            time.sleep(2 * (attempt + 1))
+            result = self._http_post_json(
+                url, payload, token=self._oauth_token or ""
+            )
+        if not result.get("ok"):
+            raise ConnectionError(
+                f"FNB statement fetch failed for {account}: "
+                f"HTTP {result.get('status_code')} — {result.get('body')}"
+            )
+        return statement_from_api(account, result.get("body"), default_currency="ZAR")
+
+    _RAIL_TO_METHOD = {
+        BankingRailType.PAYSHAP: "PAYSHAP",
+        BankingRailType.RTC: "RTC",
+        BankingRailType.PASA_EFT_SAMEDAY: "SDCL",
+        BankingRailType.SAMOS_RTGS: "RTGS",
+    }
+
+    def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
+        """Initiate payment via FNB API."""
+        self._authenticate()
+        rail_payment_id = f"FNB-{uuid.uuid4().hex.upper()[:16]}"
+        rail = request.rail_type or self._rail_type
+
+        payment_payload = {
+            "sovereign_version": VERSION,
+            "rail_payment_id": rail_payment_id,
+            "amount": float(request.amount),
+            "currency": request.currency,
+            "debtor_account": request.sender_account,
+            "debtor_branch": request.sender_branch or FNB_BRANCH,
+            "creditor_account": request.beneficiary_account,
+            "creditor_bic": request.beneficiary_bic or FNB_BIC,
+            "creditor_bank": request.beneficiary_bank,
+            "creditor_name": request.beneficiary_name,
+            "reference": request.payment_reference,
+            "remittance_info": request.remittance_info,
+            "payment_method": self._RAIL_TO_METHOD.get(
+                rail, "RTGS" if float(request.amount) >= 1_000_000 else "EFT"
+            ),
+            "idempotency_key": request.idempotency_key,
+            "uetr": request.uetr,
+            "initiated_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+        result = self._http_post(
+            f"{FNB_API_BASE}/transfers",
+            payment_payload,
+            token=self._oauth_token or "",
+        )
+
+        response = PaymentResponse(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            rail_payment_id=rail_payment_id,
+            status=PaymentStatus.SUBMITTED if result["ok"] else PaymentStatus.FAILED,
+            rail_type=rail,
+            submitted_at=datetime.now(timezone.utc).isoformat(),
+            raw_response=result["body"] if isinstance(result["body"], dict) else {},
+            error_code="" if result["ok"] else f"HTTP {result['status_code']}",
+            error_message="" if result["ok"] else json.dumps(result["body"])[:400],
+        )
+
+        _eb_publish(
+            "banking-rail-events",
+            {
+                "event": "fnb_payment_initiated",
+                "rail_payment_id": rail_payment_id,
+                "status": response.status.value,
+                "version": VERSION,
+            },
+        )
+        return response
+
+    def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
+        """Poll payment status from FNB API."""
+        self._authenticate()
+        result = self._http_get(
+            f"{FNB_API_BASE}/transfers/{rail_payment_id}",
+            token=self._oauth_token or "",
+        )
+        body = result["body"]
+        api_status = body.get("status", "UNKNOWN") if result["ok"] else "FAILED"
+        status_map = {
+            "COMPLETED": PaymentStatus.SETTLED,
+            "PROCESSED": PaymentStatus.SETTLED,
+            "PENDING": PaymentStatus.PENDING,
+            "IN_PROGRESS": PaymentStatus.PROCESSING,
+            "FAILED": PaymentStatus.FAILED,
+            "REJECTED": PaymentStatus.REJECTED,
+        }
+        return PaymentResponse(
+            payment_id=rail_payment_id,
+            rail_payment_id=rail_payment_id,
+            status=status_map.get(api_status.upper(), PaymentStatus.UNKNOWN),
+            rail_type=self._rail_type,
+            bank_name=self.bank_name,
+            initiated_at=datetime.now(timezone.utc),
+            raw_response=body,
+        )
+
+    def capture_slip(self, rail_payment_id: str) -> SlipCapture:
+        """Capture payment receipt from FNB."""
+        self._authenticate()
+        result = self._http_get(
+            f"{FNB_API_BASE}/transfers/{rail_payment_id}/receipt",
+            token=self._oauth_token or "",
+        )
+        body = result["body"]
+        return SlipCapture(
+            payment_id=rail_payment_id,
+            rail_payment_id=rail_payment_id,
+            bank_reference=body.get("bank_reference", rail_payment_id),
+            slip_data=body,
+            captured_at=datetime.now(timezone.utc),
+            verified=result["ok"],
+        )
+
+    def validate_beneficiary(
+        self, account: str, branch: str, account_type: str
+    ) -> Dict[str, Any]:
+        """Validate beneficiary account details on the FNB rail."""
+        self._authenticate()
+        result = self._http_post_form(
+            f"{FNB_API_BASE}/beneficiaries/validate",
+            {"account": account, "branch": branch, "account_type": account_type},
+            token=self._oauth_token or "",
+        )
+        body = result.get("body", {})
+        return {
+            "valid": body.get("valid", result.get("ok", False)),
+            "account": account,
+            "branch": branch,
+            "account_type": account_type,
+            "message": body.get("message", "FNB beneficiary validation"),
+        }

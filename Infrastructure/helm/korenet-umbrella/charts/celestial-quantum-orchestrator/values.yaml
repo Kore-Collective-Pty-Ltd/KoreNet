@@ -464,6 +464,11 @@ cronJobs:
     successfulJobsHistoryLimit: 3
     failedJobsHistoryLimit: 3
 env:
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
