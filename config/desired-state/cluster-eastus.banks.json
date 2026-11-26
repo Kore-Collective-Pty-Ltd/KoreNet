@@ -2,19 +2,29 @@
  "ManifestId": "dsm-bank-eastus-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-eastus",
- "Version": 2,
- "IssuedAtUtc": "2026-11-25T00:00:00Z",
+ "Version": 3,
+ "IssuedAtUtc": "2026-11-25T19:45:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
-  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — 6 bank-* namespaces on aks-korenet-banks-eastus, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present",
+  "source": "live kubectl inventory 2026-11-24 (W4 desk-target remediation) — 6 bank-* namespaces on aks-korenet-banks-eastus, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present; RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
   "edgeNamespaces": [],
   "edgeAbsentNamespaces": [
    "bank-bofaus3n",
    "bank-chasus33",
    "bank-citius33",
+   "bank-frnyus33",
+   "bank-gbclagag",
+   "bank-gsltus33",
+   "bank-hamrkn22",
+   "bank-hibkus44",
    "bank-irvtus3n",
+   "bank-msbkus5w",
+   "bank-pnccus33",
+   "bank-sbosus33",
+   "bank-tdomus33",
    "bank-trusus33",
+   "bank-usbkus44",
    "bank-wfbius6s"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
@@ -141,7 +151,7 @@
    "Namespace": "bank-usbkus44",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -149,9 +159,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member us-bancorp (USBKUS44, ADMITTED, pairingId BAP-USBKUS44-KORE-US-001, jurisdiction US); US Bancorp; edge-routing node edge-us-bancorp-eastus (USBKUS44) and nginx-edge-us-bancorp-us.conf present; correspondent americas_north-1; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member us-bancorp (USBKUS44, ADMITTED, pairingId BAP-USBKUS44-KORE-US-001, jurisdiction US); US Bancorp; edge-routing node edge-us-bancorp-eastus (USBKUS44) and nginx-edge-us-bancorp-us.conf present; correspondent americas_north-1; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -160,7 +171,7 @@
    "Namespace": "bank-gbclagag",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -168,9 +179,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member global-bank-commerce (GBCLAGAG, ADMITTED, pairingId BAP-GBCLAGAG-KORE-AG-USD-001, jurisdiction AG); Global Bank of Commerce Ltd (Antigua); correspondent americas_central-2; ASSUMPTION: no Caribbean/Central-America banks manifest exists — placed in eastus (Americas) as closest fit; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member global-bank-commerce (GBCLAGAG, ADMITTED, pairingId BAP-GBCLAGAG-KORE-AG-USD-001, jurisdiction AG); Global Bank of Commerce Ltd (Antigua); correspondent americas_central-2; ASSUMPTION: no Caribbean/Central-America banks manifest exists — placed in eastus (Americas) as closest fit; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   },
   {
@@ -179,7 +191,7 @@
    "Namespace": "bank-hamrkn22",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -187,9 +199,150 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member hamilton-reserve (HAMRKN22, ADMITTED, pairingId BAP-HAMRKN22-KORE-KN-001, jurisdiction KN); Hamilton Reserve Bank (St Kitts & Nevis); ASSUMPTION: no Caribbean banks manifest exists — placed in eastus (Americas) as closest fit; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member hamilton-reserve (HAMRKN22, ADMITTED, pairingId BAP-HAMRKN22-KORE-KN-001, jurisdiction KN); Hamilton Reserve Bank (St Kitts & Nevis); ASSUMPTION: no Caribbean banks manifest exists — placed in eastus (Americas) as closest fit; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "capital-one-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-hibkus44",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member capital-one (HIBKUS44, ADMITTED, pairingId BAP-HIBKUS44-KORE-TREASURY-US-001, jurisdiction US); Capital One; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "federal-reserve-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-frnyus33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member federal-reserve (FRNYUS33, ADMITTED, pairingId BAP-FRNYUS33-KORE-TREASURY-US-001, jurisdiction US); Federal Reserve (Federal Reserve Bank of New York); deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "goldman-sachs-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-gsltus33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member goldman-sachs (GSLTUS33, ADMITTED, pairingId BAP-GSLTUS33-KORE-TREASURY-US-001, jurisdiction US); Goldman Sachs; BIC note: config/banks/goldman-sachs.yaml swiftCode GOLDUS33 differs from registry BIC GSLTUS33 — namespace follows the registry BIC; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "morgan-stanley-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-msbkus5w",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member morgan-stanley (MSBKUS5W, ADMITTED, pairingId BAP-MSBKUS5W-KORE-TREASURY-US-001, jurisdiction US); Morgan Stanley; BIC note: config/banks/morgan-stanley.yaml swiftCode MSNYUS33 differs from registry BIC MSBKUS5W — namespace follows the registry BIC; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "pnc-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-pnccus33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member pnc (PNCCUS33, ADMITTED, pairingId BAP-PNCCUS33-KORE-TREASURY-US-001, jurisdiction US); Pnc (PNC Financial Services); deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "state-street-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbosus33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member state-street (SBOSUS33, ADMITTED, pairingId BAP-SBOSUS33-KORE-TREASURY-US-001, jurisdiction US); State Street; deployed 2026-11-25 wave-3 (was: registry member without prior DSM coverage) — declared 2026-11-25 (desk not yet deployed, no live inventory)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "td-bank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-tdomus33",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "baselineSource": "USETTL member td-bank (TDOMUS33, ADMITTED, pairingId BAP-TDOMUS33-KORE-TREASURY-US-001, jurisdiction US); deployed 2026-11-25 wave-3 via Scripts/deploy_global_rtn_desks.py; verified 1/1 ready; registry member without prior DSM coverage — declared 2026-11-25"
    }
   }
  ],
@@ -203,6 +356,26 @@
    "atUtc": "2026-11-25T00:00:00Z",
    "by": "Devin-DSM-member-coverage",
    "change": "member coverage gap closure 2026-11-25: added 3 USETTL member agent-node desk declaration(s) with no prior DSM coverage: us-bancorp-agent-node, global-bank-commerce-agent-node, hamilton-reserve-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "RTN desk deployment executed: us-bancorp-agent-node, global-bank-commerce-agent-node, hamilton-reserve-agent-node — namespace bank-<bic> + edge-gateway-secrets + rail-events subscription + bank-agent-node:1.1.7 1/1 verified on aks-korenet-banks-eastus; Required flipped false->true (live-verified); placements per 2026-11-25 assumptions unchanged"
+  },
+  {
+   "atUtc": "2026-11-25T19:45:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25 (wave 2 — post-registry-expansion to 75 members): added 6 USETTL member agent-node desk declaration(s) with no prior DSM coverage: capital-one-agent-node, federal-reserve-agent-node, goldman-sachs-agent-node, morgan-stanley-agent-node, pnc-agent-node, state-street-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T23:59:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks wave-3 2026-11-25: deployed 7 USETTL member desks (capital-one, federal-reserve, goldman-sachs, morgan-stanley, pnc, state-street, td-bank) bank-agent-node:1.1.7 verified 1/1; eastus nodepool1 hit max-pods(30) -> added Standard_D2s_v6 user pool \"desks\" (DSv3 quota exhausted); 6 pre-declared components flipped Required false->true, td-bank-agent-node newly declared Required=true"
+  },
+  {
+   "atUtc": "2026-11-25T23:59:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "member coverage gap closure wave-3 2026-11-25: added td-bank-agent-node (TDOMUS33) declaration, deployed + verified 1/1"
   }
  ]
 }

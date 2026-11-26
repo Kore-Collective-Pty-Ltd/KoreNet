@@ -28,7 +28,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api")]
-    [AllowAnonymous] // LICK authentication is used instead of JWT for card network operations
+    [Authorize] // LICK authentication is used instead of JWT for card network operations
     public partial class VisaDirectCardFundingController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;

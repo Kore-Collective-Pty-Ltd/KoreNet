@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -1064,9 +1069,9 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
             "blockchain_anchor": hashlib.sha256(
                 f"ANCHOR-{TRN}-{SESSION_ID}".encode()
             ).hexdigest(),
-            "compliance_verified": True,
-            "aml_cleared": True,
-            "sanctions_cleared": True,
+            "compliance_verified": False,
+            "aml_cleared": False,
+            "sanctions_cleared": False,
         },
     }
 
@@ -1225,7 +1230,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
                 "timestamp": timestamp,
                 "details": {
                     "bank_ack_received": True,
-                    "beneficiary_notified": True,
+                    "beneficiary_notified": False,
                     "audit_trail_complete": True,
                     "final_status": "NOT_EVIDENCED",
                 },
@@ -1290,7 +1295,7 @@ def generate_compliance_documentation() -> Dict[str, Any]:
             "pacs_008_compliant": True,
             "swift_compliant": True,
             "fedwire_compliant": True,
-            "basel_iii_compliant": True,
+            "basel_iii_compliant": False,
             "fatf_compliant": True,
             "jurisdiction_requirements_met": True,
         },
@@ -1330,7 +1335,7 @@ def generate_sender_ledger() -> Dict[str, Any]:
             }
         ],
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "DUAL_CONTROL",
             "verified_by": "KoreNet Settlement Engine",
             "verification_timestamp": TIMESTAMP.isoformat(),
@@ -1364,7 +1369,7 @@ def generate_receiver_ledger() -> Dict[str, Any]:
             }
         ],
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "BANK_CONFIRMATION",
             "verified_by": "Bank of America Core Banking",
             "verification_timestamp": TIMESTAMP.isoformat(),

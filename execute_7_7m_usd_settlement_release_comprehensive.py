@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 
 import base64
 import hashlib
@@ -658,7 +664,7 @@ def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
         "amount": 7700000.00,
         "currency": "USD",
         "settlement_type": "T+0_FLASH_SETTLEMENT",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
         "metadata": {
@@ -721,7 +727,7 @@ def generate_kip_reports(kore_id, escrow_id, vault_id, transaction_ref):
         "sections": {
             "transaction_core": {
                 "summary": "7.7M USD Flash Settlement with Force Credit",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "ssi": f"Settlement System Identifier: {vault_id}",
                 "amount": "USD 7,700,000.00",
                 "settlement_type": "T+0 Flash Settlement",

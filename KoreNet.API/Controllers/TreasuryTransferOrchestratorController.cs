@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/treasury/transfer")]
+    [Authorize]
     public class TreasuryTransferOrchestratorController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

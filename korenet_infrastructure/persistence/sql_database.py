@@ -16,6 +16,16 @@ Connection string from Azure Key Vault via KORENET_SQL_CONNECTION_STRING env var
 When no connection string is configured (local dev without Azure SQL), a volatile
 no-SQL store is used automatically. SQLite is NOT used.
 """
+
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+
 # ---------------------------------------------------------------------------
 # W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
 # relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
@@ -23,6 +33,14 @@ no-SQL store is used automatically. SQLite is NOT used.
 # evidenced value the default never fires; where it does fire it no longer
 # fabricates a settlement/spendability outcome.
 # See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# W20-BOOL -- schema-template sync-gate fabrications removed (mirrors
+# sync_ledger_schema.py / W19-MICRO PG fix): sync_status DEFAULT 'SYNCED' ->
+# 'UNVERIFIED', rail is_synced DEFAULT 1 -> 0, ledger_sync_status
+# drift_score/unreconciled_count NOT NULL DEFAULT 0 -> nullable (NULL =
+# never measured, fail-closed).
 # ---------------------------------------------------------------------------
 
 import json
@@ -2159,7 +2177,7 @@ IF OBJECT_ID(N'{s}.ledger_records', N'U') IS NULL CREATE TABLE {s}.ledger_record
     account NVARCHAR(255),
     posted_at NVARCHAR(255),
     ledger_name NVARCHAR(255),
-    status NVARCHAR(255) DEFAULT 'POSTED'
+    status NVARCHAR(255) DEFAULT 'NOT_POSTED'
 );
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_ledger_kore_id' AND object_id = OBJECT_ID(N'{s}.ledger_records')) CREATE INDEX idx_ledger_kore_id ON {s}.ledger_records (kore_id);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_audit_entity' AND object_id = OBJECT_ID(N'{s}.audit_trail')) CREATE INDEX idx_audit_entity ON {s}.audit_trail (entity_id);
@@ -2187,7 +2205,7 @@ IF OBJECT_ID(N'{s}.transactions', N'U') IS NULL CREATE TABLE {s}.transactions (
     amount FLOAT,
     currency NVARCHAR(255) DEFAULT 'ZAR',
     payment_type NVARCHAR(255) DEFAULT 'EFT',
-    sync_status NVARCHAR(255) DEFAULT 'SYNCED',
+    sync_status NVARCHAR(255) DEFAULT 'UNVERIFIED',
     transaction_reference NVARCHAR(255),
     end_to_end_id NVARCHAR(255),
     payment_reference NVARCHAR(255),
@@ -2279,7 +2297,7 @@ IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NULL CREATE TABLE {s}.uetr_sync_l
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
     uetr NVARCHAR(255),
-    sync_status NVARCHAR(255) NOT NULL DEFAULT 'SYNCED',
+    sync_status NVARCHAR(255) NOT NULL DEFAULT 'UNVERIFIED',
     correlation_id NVARCHAR(255),
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
@@ -2297,7 +2315,7 @@ IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NULL CREATE TABLE {s}.rail_sync_l
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
     rail_name NVARCHAR(255) NOT NULL,
-    is_synced BIT NOT NULL DEFAULT 1,
+    is_synced BIT NOT NULL DEFAULT 0,
     last_ack_at DATETIMEOFFSET,
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
@@ -2306,8 +2324,8 @@ IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NULL CREATE TABLE {s}.rail_sync_l
 IF OBJECT_ID(N'{s}.ledger_sync_status', N'U') IS NULL CREATE TABLE {s}.ledger_sync_status (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
-    drift_score DECIMAL(10, 6) NOT NULL DEFAULT 0,
-    unreconciled_count INT NOT NULL DEFAULT 0,
+    drift_score DECIMAL(10, 6),
+    unreconciled_count INT,
     last_reconciled_at DATETIMEOFFSET,
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()

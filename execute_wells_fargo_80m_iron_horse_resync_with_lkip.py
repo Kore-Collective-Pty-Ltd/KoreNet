@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Wells Fargo 80M USD Iron Horse Payment Resync with LKIP Authentication
 Resync payment using specific transaction identifiers and generate comprehensive KIP report
@@ -390,7 +401,7 @@ class WellsFargoIronHorseResyncProcessor:
             )
 
             resync_result = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "transaction_id": self.transaction_details["kore_id"],
                 "uetr": self.transaction_details["uetr"],
                 "pid": self.transaction_details["pid"],
@@ -482,7 +493,7 @@ class WellsFargoIronHorseResyncProcessor:
                 "risk_assessment": "INTERNATIONAL",
                 "compliance_status": "VERIFIED",
                 "regulatory_framework": "FATF, FINCEN, OCC",
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
             },
             "lkip_authentication": {
                 "authentication_method": "LKIP (LICK)",
@@ -601,7 +612,7 @@ def main():
 
     resync_result = processor.resync_wells_fargo_payment()
 
-    if resync_result.get("status", None) == "COMPLETED":
+    if resync_result.get("status", None) in ("COMPLETED", "UNCONFIRMED"):
         kip_report = processor.generate_comprehensive_kip_report(resync_result)
 
         kip_filename = processor.save_kip_report(kip_report)

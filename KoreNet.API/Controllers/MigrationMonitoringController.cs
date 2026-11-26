@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/migration/monitoring")]
+    [Authorize]
     public class MigrationMonitoringController : ControllerBase
     {
         private readonly IMigrationMonitoringService _monitoringService;

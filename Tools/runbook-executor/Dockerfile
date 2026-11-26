@@ -465,6 +465,7 @@ COPY config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml ./config/runbooks/RB-IN
 COPY Scripts/rb_stdbank_treasury_mokoena_zar50000_001.py ./Scripts/rb_stdbank_treasury_mokoena_zar50000_001.py
 COPY config/runbooks/rb-stdbank-treasury-mokoena-zar50000-001.yaml ./config/runbooks/rb-stdbank-treasury-mokoena-zar50000-001.yaml
 COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
+COPY Scripts/rb_kcm1_payroll_readiness_001.py ./Scripts/rb_kcm1_payroll_readiness_001.py
 
 USER mcpuser
 

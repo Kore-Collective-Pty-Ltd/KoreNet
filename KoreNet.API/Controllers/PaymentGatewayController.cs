@@ -38,6 +38,8 @@ namespace KoreNet.API.Controllers
 
     [Route("api/gateway")]
 
+    [Authorize]
+
     public partial class PaymentGatewayController : ControllerBase
 
     {

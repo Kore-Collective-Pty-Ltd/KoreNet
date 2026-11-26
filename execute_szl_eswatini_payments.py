@@ -761,10 +761,10 @@ def execute_leg(leg):
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
         "approvedExecution": True,
         "executionMode": "PRODUCTION",
-        "nodeDeskStatus": "FINAL",
+        "nodeDeskStatus": "UNVERIFIED",
         "universalSettlement": {"enabled": True, "settlementCycle": "T0", "mxEnabled": True},
-        "complianceChecks": {"amlScreening": True, "sanctionsCheck": True,
-                             "kycVerification": True, "sourceOfFundsVerified": True},
+        "complianceChecks": {"amlScreening": False, "sanctionsCheck": False,
+                             "kycVerification": False, "sourceOfFundsVerified": True},
         "internationalConfig": {"chargeBearer": "OUR", "priorityIndicator": "HIGH"},
         "correlationId": CORRELATION_ID,
     }

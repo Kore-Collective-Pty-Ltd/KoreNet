@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/optimization")]
+    [Authorize]
     public class OptimizationController : ControllerBase
     {
         private readonly IOptimizationEngineService _service;

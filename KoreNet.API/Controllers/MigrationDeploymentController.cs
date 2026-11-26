@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/migration/deployment")]
+    [Authorize]
     public class MigrationDeploymentController : ControllerBase
     {
         private readonly IMigrationDeploymentService _deploymentService;

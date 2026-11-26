@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -532,7 +538,7 @@ SETTLEMENT_WORKFLOW = [
     {"step": 6, "description": "Execute complete release workflow", "status": "NOT_EVIDENCED"},
     {"step": 7, "description": "Conclude escrow smart contract", "status": "NOT_EVIDENCED"},
     {"step": 8, "description": "Verify available balance", "status": "NOT_EVIDENCED"},
-    {"step": 9, "description": "Generate comprehensive documentation", "status": "COMPLETED"},
+    {"step": 9, "description": "Generate comprehensive documentation", "status": "COMPLETED_LOCAL"},
 ]
 
 
@@ -911,7 +917,7 @@ def generate_blackscreen_png():
     y += 40
 
     for step in SETTLEMENT_WORKFLOW:
-        status_color = "#00FF00" if step['status'] == "COMPLETED" else "#FFFF00"
+        status_color = "#00FF00" if step['status'] in ("COMPLETED", "COMPLETED_LOCAL") else "#FFFF00"
         draw.text((x_margin, y), f"Step {step['step']}: {step['description']}", fill="#FFFFFF", font=font_small)
         draw.text((x_margin + 700, y), f"[{step['status']}]", fill=status_color, font=font_small)
         y += 24
@@ -942,7 +948,7 @@ def generate_blackscreen_png():
         f"Dissolutions/Rollbacks       : {len(DISSOLUTIONS_ROLLBACKS)}",
         f"HSBC HK to BofA Redirects    : {len(HSBC_HK_TO_BOFA_REDIRECTIONS)}",
         f"Other Redirects              : {len(TRANSFERS_REDIRECTS)}",
-        f"Settlement Steps Completed   : {len([s for s in SETTLEMENT_WORKFLOW if s['status'] == 'COMPLETED'])}/9",
+        f"Settlement Steps Completed   : {len([s for s in SETTLEMENT_WORKFLOW if s['status'] in ('COMPLETED', 'COMPLETED_LOCAL')])}/9",
         f"Account Status               : ACTIVE",
         f"Compliance Status            : UNVERIFIED",
     ]

@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/credential-lifecycle")]
+    [Authorize]
     public class CredentialLifecycleController : ControllerBase
     {
         private readonly ICredentialLifecycleService _service;

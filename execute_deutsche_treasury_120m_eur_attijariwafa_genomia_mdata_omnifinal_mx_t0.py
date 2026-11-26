@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute 120,000,000 EUR Payment from Deutsche Bank AG Treasury Account to AttijariWafa Bank
 via BCMAMAMCXXX - GENOMIA MDATA A/ ENGINEERING SUPPORT & SERVICES
@@ -923,7 +929,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
             logger.info(f"  Executing OmniFinal-MX Phase: {phase}")
             phase_result = {
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": {},
             }
@@ -1285,7 +1291,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                 "operation_name": op_name,
                 "operation_id": op_id,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "is_tail_operation": is_tail,
                 "lick_signature": lick_sig,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1355,7 +1361,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                 "phase": i,
                 "name": phase_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
                     :16
@@ -1457,7 +1463,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1495,22 +1501,22 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
             "states": [
                 {
                     "state": "VISIBLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds visible in {BENEFICIARY['account_holder']} ledger at {BENEFICIARY['bank_name']}",
                 },
                 {
                     "state": "DEPENDABLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds confirmed by {BENEFICIARY['bank_name']} ({BENEFICIARY['bic']})",
                 },
                 {
                     "state": "AVAILABLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds posted to {BENEFICIARY['account_holder']} account {BENEFICIARY['iban_formatted']}",
                 },
                 {
                     "state": "NOT_EVIDENCED",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds available for use by {BENEFICIARY['account_holder']}",
                 },
             ],
@@ -1658,7 +1664,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 

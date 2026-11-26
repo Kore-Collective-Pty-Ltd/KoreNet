@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute $100M USD Force Settlement to Bank of China with MT199 Nudge
 Includes Level 3/4 Deep Ledger Traces and Comprehensive Documentation
@@ -553,7 +558,7 @@ class BOCForceSettlementExecutor:
                 "operation_id": self.operation_id,
             },
             "compliance": {
-                "aml_status": "CLEARED",
+                "aml_status": "UNVERIFIED",
                 "sanctions_status": "CLEAR",
                 "regulatory_approval": "EMERGENCY_OVERRIDE",
                 "compliance_officer": "AUTOMATED_EMERGENCY_SYSTEM",
@@ -626,7 +631,7 @@ class BOCForceSettlementExecutor:
                 "level4_trace": level4_trace,
                 "force_settlement": settlement_data,
                 "compliance_summary": {
-                    "aml_status": "CLEARED",
+                    "aml_status": "UNVERIFIED",
                     "sanctions_status": "CLEAR",
                     "regulatory_compliance": "EMERGENCY_OVERRIDE_APPROVED",
                     "risk_assessment": "LOW_RISK",

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Quantum Financial Operating System v13.0
 Global Bank Integration & Quantum Routing Implementation
@@ -234,7 +239,7 @@ class GlobalComplianceEngine:
     ) -> Dict[str, Any]:
         """Generate ZK-proof for FATF travel rule compliance"""
         return {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "zk_proof_generated": True,
             "proof_hash": f"zk_{secrets.token_hex(16)}",
             "score": 1.0,
@@ -267,7 +272,7 @@ class GlobalComplianceEngine:
     ) -> Dict[str, Any]:
         """Validate Basel IV capital adequacy requirements"""
         return {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "capital_adequacy": "SUFFICIENT",
             "risk_weighting": "STANDARD",
             "score": 0.98,
@@ -278,7 +283,7 @@ class GlobalComplianceEngine:
     ) -> Dict[str, Any]:
         """Validate cross-border transaction regulations"""
         return {
-            "status": "APPROVED",
+            "status": "UNVERIFIED",
             "cross_border_cleared": True,
             "regulatory_approval": f"{sender.region} → {receiver.region}",
             "score": 0.99,

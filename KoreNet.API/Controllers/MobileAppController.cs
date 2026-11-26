@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class MobileAppController : ControllerBase
         {
         private readonly ILogger<MobileAppController> _logger;

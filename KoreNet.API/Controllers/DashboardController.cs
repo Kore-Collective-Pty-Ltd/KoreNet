@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Adapters;
@@ -12,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class DashboardController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -298,6 +300,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
+    [AllowAnonymous]
     public IActionResult Health() => Ok(new { success = true, service = "Dashboard", status = "healthy", timestamp = DateTime.UtcNow });
     /// <summary>
     /// Readiness.
@@ -308,6 +311,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
+    [AllowAnonymous]
     public IActionResult Readiness() => Ok(new { success = true, service = "Dashboard", ready = true, timestamp = DateTime.UtcNow });
     /// <summary>
     /// Metrics.
@@ -318,6 +322,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
+    [AllowAnonymous]
     public IActionResult Metrics() => Ok(new { service = "Dashboard", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
         /// <summary>
         /// Lick Authenticate.

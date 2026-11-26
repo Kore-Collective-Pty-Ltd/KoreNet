@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/apo")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class ApoController : ControllerBase
     {
         private readonly ILogger<ApoController> _logger;

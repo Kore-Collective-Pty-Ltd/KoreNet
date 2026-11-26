@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Global Release with Ledger Repair and Synchronization
 - Release all crypto and fiat funds from ALL vault types everywhere
@@ -949,7 +955,7 @@ def broadcast_global_completion(endpoint):
     broadcast_payload = {
         "eventType": "GLOBAL_RELEASE_WITH_LEDGER_REPAIR_COMPLETED",
         "operation": "GLOBAL_VAULT_RELEASE_AND_LEDGER_REPAIR",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "serverSideExecution": True,
         "realExecution": True,
         "productionMode": True,
@@ -1066,7 +1072,7 @@ def generate_global_documentation(
         "master_vault_sync": {
             "sync_id": sync_id,
             "master_vault_id": "KV-MASTER-EUR-500B",
-            "sync_status": "COMPLETED" if sync_id else "FAILED",
+            "sync_status": "UNCONFIRMED" if sync_id else "FAILED",
         },
         "broadcasting": {
             "broadcast_success": broadcast_success,
@@ -1078,7 +1084,7 @@ def generate_global_documentation(
                 "KoreSettlement",
                 "KoreLedger",
             ],
-            "broadcast_status": "COMPLETED" if broadcast_success else "FAILED",
+            "broadcast_status": "UNCONFIRMED" if broadcast_success else "FAILED",
         },
         "compliance": {
             "authorized_signers": ["bryan-maiden"],

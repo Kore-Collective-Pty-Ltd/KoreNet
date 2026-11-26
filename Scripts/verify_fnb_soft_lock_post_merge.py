@@ -1,3 +1,10 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 # W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
 # literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
 # UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
@@ -470,7 +477,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_1"] = {
             "phase": "AUTHENTICATE_ALL_PROTOCOLS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "lick_signatures": len(all_signatures),
             "uv_event": uv_event["event_id"],
             "omnivision_report": omnivision_report["report_id"],
@@ -547,7 +554,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_2"] = {
             "phase": "VERIFY_FNB_ACCOUNTS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "accounts_verified": len(account_verifications),
             "all_soft_locks_lifted": all_lifted,
             "verification_ids": [v["verification_id"] for v in account_verifications],
@@ -634,7 +641,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_3"] = {
             "phase": "VERIFY_FNB_TRANSACTIONS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "transactions_verified": len(transaction_verifications),
             "all_visibility_blocks_lifted": all_lifted,
             "total_amount_now_visible": total_amount_now_visible,
@@ -687,7 +694,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_4"] = {
             "phase": "DEEP_LEDGER_VERIFICATION",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "ledgers_verified": len(ledger_verifications),
             "all_clean": all(
                 v["status"] == "VERIFIED_CLEAN" for v in ledger_verifications
@@ -813,7 +820,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_5"] = {
             "phase": "GENERATE_VERIFICATION_REPORT",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "report_path": str(report_path),
             "blockchain_anchor": blockchain_anchor,
         }

@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel ML Risk Scoring Controller — real-time multi-dimensional risk scoring with sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class SentinelRiskScoringController : ControllerBase
     {
         private readonly ILogger<SentinelRiskScoringController> _logger;

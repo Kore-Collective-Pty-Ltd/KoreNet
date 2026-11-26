@@ -852,8 +852,8 @@ def generate_bank_confirmation(
             "credit_confirmed": True,
         },
         "compliance": {
-            "aml_cleared": True,
-            "sanctions_cleared": True,
+            "aml_cleared": False,
+            "sanctions_cleared": False,
             "kyc_verified": True,
         },
         "digital_signatures": {

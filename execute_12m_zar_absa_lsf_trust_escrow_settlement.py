@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute 12M ZAR Payment from ABSA Sovereign Vault to L.S.F Trust Account
 Local book transfer (same bank) with T+0 escrow settlement
@@ -711,7 +716,7 @@ def broadcast_to_ull_with_validations(transfer_data: Dict[str, Any]):
                     "ATTORNEY_REGISTRATION_VERIFICATION",
                     "LEGAL_PRACTICE_COUNCIL_CHECK",
                 ],
-                "kycStatus": "VERIFIED",
+                "kycStatus": "UNVERIFIED",
             },
             "proofOfReserves": {
                 "enabled": True,

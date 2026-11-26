@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1022,8 +1030,8 @@ class FNBProtea1BCapitecCapiteusT0Release:
                 "hash": phase_hash,
                 "artifacts_found": True if phase_id == "DETECT" else None,
                 "rebuilt": True if phase_id.startswith("REBUILD") else None,
-                "reconciled": True if phase_id == "RECONCILE_GL" else None,
-                "anchored": True if phase_id == "ANCHOR_ULL" else None,
+                "reconciled": False if phase_id == "RECONCILE_GL" else None,
+                "anchored": False if phase_id == "ANCHOR_ULL" else None,
                 "status": "NOT_EVIDENCED",
                 "timestamp": timestamp,
             }
@@ -1617,13 +1625,13 @@ class FNBProtea1BCapitecCapiteusT0Release:
                 "settlement_id": self.settlement_id,
                 "settlement_type": "T+0",
                 "status": "UNCONFIRMED_NOT_EVIDENCED",
-                "finality": "ACHIEVED",
+                "finality": "UNVERIFIED",
                 "apo_status": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
                 "fund_location": f"Beneficiary Ledger Account ({BENEFICIARY_ACCOUNT['bankName']})",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-        print("       Settlement: SETTLED_IRREVOCABLE (T+0)")
+        print("       Settlement: UNCONFIRMED")
         print("       APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
 
         self.results["post_transfer_completion"] = {
@@ -1740,7 +1748,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "layerSettlement": [
-                {"layer": i, "name": name, "settled": True}
+                {"layer": i, "name": name, "settled": False}
                 for i, name in enumerate(
                     [
                         "VALIDATION",
@@ -2125,7 +2133,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
                         ),
                     ],
                     ["Amount", f"{TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f}"],
-                    ["Status", "FORCED_POSTED"],
+                    ["Status", "FORCE_POST_UNCONFIRMED"],
                 ],
                 "#fce4ec",
             )
