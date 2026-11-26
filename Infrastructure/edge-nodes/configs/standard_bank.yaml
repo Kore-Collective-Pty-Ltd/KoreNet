@@ -41,7 +41,7 @@ ingress:
 
 database:
   host: ""
-  name: "edge_ledger_standard_bank"
+  name: "bank_sbzazajj"
   username: ""
 
 resources:
@@ -49,5 +49,5 @@ resources:
     cpu: 4000m
     memory: 8Gi
   requests:
-    cpu: 1000m
-    memory: 2Gi
+    cpu: 50m
+    memory: 256Mi
