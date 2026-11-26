@@ -234,7 +234,7 @@ def main() -> int:
         for v in violations:
             print(
                 f"  - {v['file']} :: job '{v['job']}' "
-                f"runs-on={v['runs_on']} hosted/ambiguous={v['hosted_or_ambiguous']}"
+                f"runs-on={v['runs_on']} hosted/ambiguous={v['deviating_or_ambiguous']}"
             )
 
     return 1 if (violations or parse_errors) else 0

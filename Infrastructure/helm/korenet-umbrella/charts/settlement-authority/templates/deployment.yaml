@@ -51,6 +51,8 @@ spec:
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
           env:
+            - name: SentinelLedgerFinality__WorkersEnabled
+              value: "false"
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).

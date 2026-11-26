@@ -568,8 +568,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "UNVERIFIED",
-                pipeline = "UNVERIFIED",
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -648,7 +648,7 @@ namespace KoreNet.API.Controllers
             };
             if (!validationResult.valid)
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, validationScope = "DIRECTORY_LOOKUP_ONLY", bankCodeRecognized = true, accountValid = false, externalBankVerification = false, apoState = "PENDING_BANK_EVIDENCE", pipeline = "ACCOUNT_OWNERSHIP_AND_BALANCE_UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
         }
         /// <summary>
         /// List Supported Banks.

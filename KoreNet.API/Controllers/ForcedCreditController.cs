@@ -141,9 +141,10 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetForcedCreditStatus()
         {
             var status = await _forcedCreditService.GetSystemStatusAsync();
+            var allConnected = status.RbzConnected && status.FicConnected && status.SniffSniffActive;
             return Ok(new
             {
-                status = "ready",
+                status = allConnected ? "ready" : "degraded",
                 rbzConnected = status.RbzConnected,
                 ficConnected = status.FicConnected,
                 sniffSniffActive = status.SniffSniffActive,

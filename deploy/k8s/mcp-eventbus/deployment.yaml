@@ -51,7 +51,7 @@ spec:
 
           env:
             - name: ENTRA_JWT_AUDIENCE
-              value: "api://korenet-fleet"
+              value: "df2d2a45-9a91-46f1-aafc-278624be936c"
             - name: TEAMS_TEAM_ID
               valueFrom:
                 configMapKeyRef:

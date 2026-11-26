@@ -56,14 +56,25 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
+            - name: Teams__ApprovalBridge__TenantId
+              value: {{ required "approvalBridge.tenantId is required" .Values.approvalBridge.tenantId | quote }}
+            - name: Teams__ApprovalBridge__OAuthConnectionName
+              value: {{ required "approvalBridge.oauthConnectionName is required" .Values.approvalBridge.oauthConnectionName | quote }}
+            - name: Teams__ApprovalBridge__Endpoint
+              value: {{ required "approvalBridge.endpoint is required" .Values.approvalBridge.endpoint | quote }}
             # Bob's public Azure Bot targets this deployment directly. Keep
             # these bindings authoritative even when an operator values file
-            # replaces the shared env list.
-            - name: BotAgents__13__Name
+            # replaces the shared env list. Slot 101 is deliberately outside
+            # every observed BotAgents indexing (module appsettings uses 0-52,
+            # the live deployment uses 80-87/90-100 with 100 taken by Hachiko):
+            # index 13 previously collided with EmperorSatoshi in the module
+            # array and with GeneralBenjii in the fleet-registry reconcile
+            # patch, silently removing those bots' registrations.
+            - name: BotAgents__101__Name
               value: BobTheBuilder
-            - name: BotAgents__13__AppId
+            - name: BotAgents__101__AppId
               value: 8c8a3bd1-bb93-45a6-a495-380783e62b49
-            - name: BotAgents__13__AppPassword
+            - name: BotAgents__101__AppPassword
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets

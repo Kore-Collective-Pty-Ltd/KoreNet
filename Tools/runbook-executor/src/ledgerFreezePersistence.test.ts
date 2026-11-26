@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Pool } from 'pg';
+import type { Pool } from './sqlFacade';
 import { LedgerFreezePersistence, ledgerFreezePoolConfig, type FreezeDependencies, type GateRequest } from './ledgerFreezePersistence';
 import { hashApprovalParameters, verifyApprovalEnvelope } from './approvalEnvelope';
 import { checkPnrPreflight } from './pnrPreflight';
@@ -38,7 +38,7 @@ function setup() {
   return { adapter, pool, query, release, connect, poolQuery, dependencies, gate };
 }
 beforeEach(() => jest.clearAllMocks());
-describe('ledger controls transaction adapter with PostgreSQL call doubles', () => {
+describe('ledger controls transaction adapter with mssql call doubles', () => {
   test.each(['evidence', 'nonceStore', 'receiptSigner', 'reportFailure'] as const)(
     'rejects missing %s at construction without database access', field => {
       const context = setup();
@@ -59,7 +59,7 @@ describe('ledger controls transaction adapter with PostgreSQL call doubles', () 
     await expect(context.adapter.enroll(request(), context.gate)).resolves.toMatchObject({ revision: '1', state: 'DRAFT' });
     const sql = context.query.mock.calls.map(call => call[0] as string);
     expect(sql[0]).toBe('BEGIN ISOLATION LEVEL READ COMMITTED');
-    expect(sql.indexOf('SELECT pg_advisory_xact_lock(7140777, 1)')).toBeLessThan(sql.findIndex(text => text.includes('FROM ledger_freeze.operations')));
+    expect(sql.findIndex(text => text.includes('sp_getapplock'))).toBeLessThan(sql.findIndex(text => text.includes('FROM ledger_freeze.operations')));
     for (const table of ['mappings', 'mapping_history', 'operations', 'outbox'])
       expect(sql.some(text => text.includes(`INSERT INTO ledger_freeze.${table}`))).toBe(true);
     expect(sql.at(-1)).toBe('COMMIT');
@@ -131,7 +131,7 @@ describe('ledger controls transaction adapter with PostgreSQL call doubles', () 
     expect(context.query).not.toHaveBeenCalledWith('COMMIT');
   });
   test('outbox failure never executes a ledger operation', async () => {
-    const context = setup(); context.query.mockImplementation(async sql => ({ rows: sql.includes('SELECT event.*')
+    const context = setup(); context.query.mockImplementation(async sql => ({ rows: sql.includes('FROM ledger_freeze.outbox event')
       ? [{ event_id: mappingId, correlation_id: correlationId }] : [] }));
     const deliver = jest.fn().mockRejectedValue(new Error('test delivery failure'));
     await expect(context.adapter.deliverOutbox(deliver)).rejects.toThrow('delivery incomplete');
@@ -140,11 +140,14 @@ describe('ledger controls transaction adapter with PostgreSQL call doubles', () 
     expect(context.query.mock.calls.some(call => String(call[0]).includes('INSERT INTO ledger_freeze.operations'))).toBe(false);
   });
   test('requires an explicit matching Azure target and certificate validation', () => {
-    const env = { EXECUTOR_PG_CONNECTION_STRING: 'postgresql://test-user@server.postgres.database.azure.com/test-db',
-      LEDGER_FREEZE_PG_HOST: 'server.postgres.database.azure.com', LEDGER_FREEZE_PG_DATABASE: 'test-db' };
-    expect(ledgerFreezePoolConfig(env).ssl).toEqual({ rejectUnauthorized: true });
-    expect(() => ledgerFreezePoolConfig({ ...env, LEDGER_FREEZE_PG_DATABASE: 'other' })).toThrow();
-    expect(() => ledgerFreezePoolConfig({ ...env, LEDGER_FREEZE_PG_HOST: 'localhost' })).toThrow();
+    const env = {
+      EXECUTOR_SQL_CONNECTION_STRING: 'Server=tcp:server.database.windows.net,1433;Database=test-db;Encrypt=True;TrustServerCertificate=False',
+      LEDGER_FREEZE_SQL_SERVER: 'server.database.windows.net', LEDGER_FREEZE_SQL_DATABASE: 'test-db' };
+    const config = ledgerFreezePoolConfig(env);
+    expect(config.options?.encrypt).toBe(true);
+    expect(config.options?.trustServerCertificate).toBe(false);
+    expect(() => ledgerFreezePoolConfig({ ...env, LEDGER_FREEZE_SQL_DATABASE: 'other' })).toThrow();
+    expect(() => ledgerFreezePoolConfig({ ...env, LEDGER_FREEZE_SQL_SERVER: 'localhost' })).toThrow();
   });
 
   test('failed rollback discards the connection and reports UNKNOWN', async () => {
@@ -213,8 +216,8 @@ describe('ledger controls transaction adapter with PostgreSQL call doubles', () 
     context.poolQuery.mockResolvedValue({ rows: [{ binding }] });
     context.query.mockImplementation(async sql => {
       if (sql.includes('FROM ledger_freeze.mappings')) return { rows: [{ revision: '2', state: 'ACTIVE', binding }] };
-      if (sql.includes('FROM public."LedgerFrozenKoreIds"')) return { rows: [{ version: '9', digest: 'c'.repeat(64) }] };
-      if (sql.includes('FROM public."ShadowLedgerEntries"')) return { rows: [{ kore_id: binding.koreId,
+      if (sql.includes('FROM fabric.LedgerFrozenKoreIds')) return { rows: [{ version: '9', digest: 'c'.repeat(64) }] };
+      if (sql.includes('FROM fabric.ShadowLedgerEntries')) return { rows: [{ kore_id: binding.koreId,
         vault_id: binding.operationalVaultId, version: 'test-entry-hash', digest: 'd'.repeat(64), snapshot: '{"Amount":0}' }] };
       return { rows: [] };
     });
@@ -229,10 +232,10 @@ describe('ledger controls transaction adapter with PostgreSQL call doubles', () 
     expect(result.action).toBe(action);
     expect(result.operationalVaultId).toBe(binding.operationalVaultId);
     expect(context.query).toHaveBeenCalledWith(
-      'SELECT 1 FROM ledger_freeze.releases WHERE kore_id=$1 AND freeze_version=$2 AND operational_vault_id=$3',
+      'SELECT 1 AS seen FROM ledger_freeze.releases WHERE kore_id=@p1 AND freeze_version=@p2 AND operational_vault_id=@p3',
       [binding.koreId, '9', binding.operationalVaultId]);
     const sql = context.query.mock.calls.map(call => call[0] as string);
-    expect(sql.some(text => /UPDATE public|DELETE FROM public/.test(text))).toBe(false);
+    expect(sql.some(text => /UPDATE fabric\.|DELETE FROM fabric\./.test(text))).toBe(false);
     expect(sql.some(text => text.includes('INSERT INTO ledger_freeze.releases'))).toBe(action === 'RELEASE');
     if (action === 'RELEASE') {
       const insertion = context.query.mock.calls.find(call => String(call[0]).includes('INSERT INTO ledger_freeze.releases'));
@@ -260,7 +263,7 @@ describe('ledger controls transaction adapter with PostgreSQL call doubles', () 
   test.each(['ROLLBACK', 'COMMIT'])('outbox %s failure discards the connection', async failure => {
     const context = setup();
     context.query.mockImplementation(async sql => {
-      if (sql === failure || (failure === 'ROLLBACK' && sql.includes('SELECT event.*'))) throw new Error('test lost connection');
+      if (sql === failure || (failure === 'ROLLBACK' && sql.includes('FROM ledger_freeze.outbox event'))) throw new Error('test lost connection');
       return { rows: [] };
     });
     await expect(context.adapter.deliverOutbox(jest.fn())).rejects.toThrow('delivery incomplete');

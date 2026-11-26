@@ -1,36 +1,43 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 
 namespace SniffSniff.Module.Services;
 
 /// <summary>
-/// PRODUCTION SniffSniff Service
-/// Implements real distributed tracing with Jaeger/Zipkin integration
+/// SniffSniff trace service. Traces, spans, routes and alerts are persisted in the shared
+/// <see cref="ITraceStore"/> with a hash-chained receipt per mutation; spans are also exported
+/// over OTLP. When the store is missing or fails, operations are refused rather than kept in memory.
 /// </summary>
 public class SniffSniffService : ISniffSniffService
 {
+    public const string ErrorTopic = "korenet-infrastructure-errors";
+    private const string NotConfigured = "Trace store not configured";
+    private const string Unavailable = "Trace store unavailable";
+
     private readonly ILogger<SniffSniffService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ConcurrentDictionary<string, TraceRecord> _traces = new();
-    private readonly ConcurrentDictionary<string, SpanRecord> _spans = new();
-    private readonly ConcurrentDictionary<string, RouteTrace> _routes = new();
-    private readonly ConcurrentDictionary<string, AlertRecord> _alerts = new();
+    private readonly ITraceStore _store;
+    private readonly IMessageBus _messageBus;
 
     public SniffSniffService(
         ILogger<SniffSniffService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        ITraceStore store,
+        IMessageBus messageBus)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _httpClientFactory = httpClientFactory;
+        _store = store;
+        _messageBus = messageBus;
     }
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
@@ -42,170 +49,230 @@ public class SniffSniffService : ISniffSniffService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(_store.IsConfigured, "7.7.7", DateTime.UtcNow));
     }
 
     public async Task<CreateTraceResult> CreateTraceAsync(CreateTraceRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Creating trace for service {ServiceName}", request.ServiceName);
-        
+        var now = DateTime.UtcNow;
         var traceId = GenerateTraceId();
-        var trace = new TraceRecord(traceId, request.ServiceName, request.OperationName, "ACTIVE", DateTime.UtcNow, null, new List<string>());
-        _traces[traceId] = trace;
-        
-        await _auditTrail.LogAsync("SniffSniff.CreateTrace", new { traceId, request.ServiceName, request.OperationName, timestamp = DateTime.UtcNow });
-        
-        return new CreateTraceResult(true, traceId, "ACTIVE", DateTime.UtcNow, null);
-    }
-
-    public Task<GetTraceResult> GetTraceAsync(string traceId, CancellationToken ct = default)
-    {
-        _logger.LogInformation("PRODUCTION: Getting trace {TraceId}", traceId);
-        
-        if (_traces.TryGetValue(traceId, out var trace))
+        if (!_store.IsConfigured) return new CreateTraceResult(false, traceId, "REJECTED", now, NotConfigured);
+        try
         {
-            var spans = _spans.Values.Where(s => s.TraceId == traceId).ToList();
-            return Task.FromResult(new GetTraceResult(true, trace.TraceId, trace.ServiceName, trace.OperationName, trace.Status, trace.StartTime, trace.EndTime, spans.Count, null));
+            var receipt = await _store.CreateTraceAsync(
+                new TraceRecord(traceId, request.ServiceName, request.OperationName, "ACTIVE", now, null), ct);
+            await _auditTrail.LogAsync("SniffSniff.CreateTrace", new { traceId, request.ServiceName, request.OperationName, receipt.Sequence, receipt.RecordHash, timestamp = now });
+            return new CreateTraceResult(true, traceId, "ACTIVE", now, null);
         }
-        
-        return Task.FromResult(new GetTraceResult(false, traceId, "", "", "NOT_FOUND", DateTime.MinValue, null, 0, "Trace not found"));
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("CreateTrace", traceId, ex);
+            return new CreateTraceResult(false, traceId, "FAILED", now, Unavailable);
+        }
     }
 
-    public Task<QueryTracesResult> QueryTracesAsync(QueryTracesRequest request, CancellationToken ct = default)
+    public async Task<GetTraceResult> GetTraceAsync(string traceId, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Querying traces for service {ServiceName}", request.ServiceName);
-        
-        var traces = _traces.Values
-            .Where(t => string.IsNullOrEmpty(request.ServiceName) || t.ServiceName == request.ServiceName)
-            .Where(t => string.IsNullOrEmpty(request.OperationName) || t.OperationName == request.OperationName)
-            .OrderByDescending(t => t.StartTime)
-            .Take(request.Limit > 0 ? request.Limit : 100)
-            .ToList();
-        
-        return Task.FromResult(new QueryTracesResult(true, traces.Count, traces.Select(t => new TraceSummary(t.TraceId, t.ServiceName, t.OperationName, t.Status, t.StartTime)).ToList(), null));
+        if (!_store.IsConfigured) return new GetTraceResult(false, traceId, "", "", "REJECTED", DateTime.MinValue, null, 0, NotConfigured);
+        try
+        {
+            var found = await _store.GetTraceAsync(traceId, ct);
+            if (found is not { } f)
+                return new GetTraceResult(false, traceId, "", "", "NOT_FOUND", DateTime.MinValue, null, 0, "Trace not found");
+            var t = f.Trace;
+            return new GetTraceResult(true, t.TraceId, t.ServiceName, t.OperationName, t.Status, t.StartTime, t.EndTime, f.SpanCount, null);
+        }
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("GetTrace", traceId, ex);
+            return new GetTraceResult(false, traceId, "", "", "FAILED", DateTime.MinValue, null, 0, Unavailable);
+        }
+    }
+
+    public async Task<QueryTracesResult> QueryTracesAsync(QueryTracesRequest request, CancellationToken ct = default)
+    {
+        if (!_store.IsConfigured) return new QueryTracesResult(false, 0, new List<TraceSummary>(), NotConfigured);
+        try
+        {
+            var limit = request.Limit is > 0 and <= 1000 ? request.Limit : 100;
+            var traces = await _store.QueryTracesAsync(request.ServiceName, request.OperationName, limit, ct);
+            return new QueryTracesResult(true, traces.Count,
+                traces.Select(t => new TraceSummary(t.TraceId, t.ServiceName, t.OperationName, t.Status, t.StartTime)).ToList(), null);
+        }
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("QueryTraces", null, ex);
+            return new QueryTracesResult(false, 0, new List<TraceSummary>(), Unavailable);
+        }
     }
 
     public async Task<StartSpanResult> StartSpanAsync(StartSpanRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Starting span for trace {TraceId}", request.TraceId);
-        
+        var now = DateTime.UtcNow;
         var spanId = GenerateSpanId();
-        var span = new SpanRecord(spanId, request.TraceId, request.ParentSpanId, request.OperationName, "ACTIVE", DateTime.UtcNow, null, new List<SpanEvent>());
-        _spans[spanId] = span;
-        
-        if (_traces.TryGetValue(request.TraceId, out var trace))
+        if (!_store.IsConfigured) return new StartSpanResult(false, spanId, request.TraceId, "REJECTED", now, NotConfigured);
+        try
         {
-            trace.SpanIds.Add(spanId);
+            var receipt = await _store.StartSpanAsync(
+                new SpanRecord(spanId, request.TraceId, request.ParentSpanId, request.OperationName, "ACTIVE", now, null), ct);
+            if (receipt is null) return new StartSpanResult(false, spanId, request.TraceId, "NOT_FOUND", now, "Trace not found");
+            await _auditTrail.LogAsync("SniffSniff.StartSpan", new { spanId, request.TraceId, request.OperationName, receipt.Sequence, receipt.RecordHash, timestamp = now });
+            return new StartSpanResult(true, spanId, request.TraceId, "ACTIVE", now, null);
         }
-        
-        await _auditTrail.LogAsync("SniffSniff.StartSpan", new { spanId, request.TraceId, request.OperationName, timestamp = DateTime.UtcNow });
-        
-        return new StartSpanResult(true, spanId, request.TraceId, "ACTIVE", DateTime.UtcNow, null);
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("StartSpan", request.TraceId, ex);
+            return new StartSpanResult(false, spanId, request.TraceId, "FAILED", now, Unavailable);
+        }
     }
 
     public async Task<EndSpanResult> EndSpanAsync(EndSpanRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Ending span {SpanId}", request.SpanId);
-        
-        if (_spans.TryGetValue(request.SpanId, out var span))
+        if (!_store.IsConfigured) return new EndSpanResult(false, request.SpanId, "REJECTED", DateTime.MinValue, null, NotConfigured);
+        try
         {
-            var updatedSpan = span with { Status = request.Status ?? "COMPLETED", EndTime = DateTime.UtcNow };
-            _spans[request.SpanId] = updatedSpan;
-            
-            await _auditTrail.LogAsync("SniffSniff.EndSpan", new { request.SpanId, status = request.Status, timestamp = DateTime.UtcNow });
-            
-            return new EndSpanResult(true, request.SpanId, updatedSpan.Status, updatedSpan.StartTime, updatedSpan.EndTime, null);
+            var ended = await _store.EndSpanAsync(request.SpanId, request.Status ?? "COMPLETED", DateTime.UtcNow, ct);
+            if (ended is not { } e) return new EndSpanResult(false, request.SpanId, "NOT_FOUND", DateTime.MinValue, null, "Span not found");
+            await _auditTrail.LogAsync("SniffSniff.EndSpan", new { request.SpanId, e.Span.TraceId, status = e.Span.Status, e.Receipt.Sequence, e.Receipt.RecordHash, timestamp = DateTime.UtcNow });
+            return new EndSpanResult(true, request.SpanId, e.Span.Status, e.Span.StartTime, e.Span.EndTime, null);
         }
-        
-        return new EndSpanResult(false, request.SpanId, "NOT_FOUND", DateTime.MinValue, null, "Span not found");
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("EndSpan", request.SpanId, ex);
+            return new EndSpanResult(false, request.SpanId, "FAILED", DateTime.MinValue, null, Unavailable);
+        }
     }
 
     public async Task<AddSpanEventResult> AddSpanEventAsync(AddSpanEventRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Adding event to span {SpanId}", request.SpanId);
-        
-        var eventId = $"EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        
-        if (_spans.TryGetValue(request.SpanId, out var span))
+        var now = DateTime.UtcNow;
+        var eventId = $"EVT-{now:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
+        if (!_store.IsConfigured) return new AddSpanEventResult(false, eventId, request.SpanId, now, NotConfigured);
+        try
         {
-            span.Events.Add(new SpanEvent(eventId, request.EventName, request.Attributes, DateTime.UtcNow));
-            
-            await _auditTrail.LogAsync("SniffSniff.AddEvent", new { eventId, request.SpanId, request.EventName, timestamp = DateTime.UtcNow });
-            
-            return new AddSpanEventResult(true, eventId, request.SpanId, DateTime.UtcNow, null);
+            var receipt = await _store.AddSpanEventAsync(request.SpanId, new SpanEvent(eventId, request.EventName, request.Attributes, now), ct);
+            if (receipt is null) return new AddSpanEventResult(false, eventId, request.SpanId, now, "Span not found");
+            await _auditTrail.LogAsync("SniffSniff.AddEvent", new { eventId, request.SpanId, request.EventName, receipt.Sequence, receipt.RecordHash, timestamp = now });
+            return new AddSpanEventResult(true, eventId, request.SpanId, now, null);
         }
-        
-        return new AddSpanEventResult(false, eventId, request.SpanId, DateTime.UtcNow, "Span not found");
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("AddSpanEvent", request.SpanId, ex);
+            return new AddSpanEventResult(false, eventId, request.SpanId, now, Unavailable);
+        }
     }
 
     public async Task<TrackRouteResult> TrackRouteAsync(TrackRouteRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Tracking route {RouteName}", request.RouteName);
-        
-        var routeId = $"RT-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var route = new RouteTrace(routeId, request.RouteName, request.SourceService, request.DestinationService, "ACTIVE", DateTime.UtcNow, new List<string>());
-        _routes[routeId] = route;
-        
-        await _auditTrail.LogAsync("SniffSniff.TrackRoute", new { routeId, request.RouteName, request.SourceService, request.DestinationService, timestamp = DateTime.UtcNow });
-        
-        return new TrackRouteResult(true, routeId, "ACTIVE", DateTime.UtcNow, null);
-    }
-
-    public Task<GetRouteTraceResult> GetRouteTraceAsync(string routeId, CancellationToken ct = default)
-    {
-        _logger.LogInformation("PRODUCTION: Getting route trace {RouteId}", routeId);
-        
-        if (_routes.TryGetValue(routeId, out var route))
+        var now = DateTime.UtcNow;
+        var routeId = $"RT-{now:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
+        if (!_store.IsConfigured) return new TrackRouteResult(false, routeId, "REJECTED", now, NotConfigured);
+        try
         {
-            return Task.FromResult(new GetRouteTraceResult(true, route.RouteId, route.RouteName, route.SourceService, route.DestinationService, route.Status, route.Hops, null));
+            var receipt = await _store.TrackRouteAsync(
+                new RouteTrace(routeId, request.RouteName, request.SourceService, request.DestinationService, "ACTIVE", now, new List<string>()), ct);
+            await _auditTrail.LogAsync("SniffSniff.TrackRoute", new { routeId, request.RouteName, request.SourceService, request.DestinationService, receipt.Sequence, receipt.RecordHash, timestamp = now });
+            return new TrackRouteResult(true, routeId, "ACTIVE", now, null);
         }
-        
-        return Task.FromResult(new GetRouteTraceResult(false, routeId, "", "", "", "NOT_FOUND", new List<string>(), "Route not found"));
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("TrackRoute", routeId, ex);
+            return new TrackRouteResult(false, routeId, "FAILED", now, Unavailable);
+        }
     }
 
-    public Task<GetPerformanceMetricsResult> GetPerformanceMetricsAsync(GetPerformanceMetricsRequest request, CancellationToken ct = default)
+    public async Task<GetRouteTraceResult> GetRouteTraceAsync(string routeId, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Getting performance metrics for service {ServiceName}", request.ServiceName);
-        
-        var traceCount = _traces.Values.Count(t => t.ServiceName == request.ServiceName);
-        var avgDuration = _spans.Values.Where(s => s.EndTime.HasValue).Select(s => (s.EndTime!.Value - s.StartTime).TotalMilliseconds).DefaultIfEmpty(0).Average();
-        
-        return Task.FromResult(new GetPerformanceMetricsResult(true, request.ServiceName, traceCount, avgDuration, 0, 99.9, null));
+        if (!_store.IsConfigured) return new GetRouteTraceResult(false, routeId, "", "", "", "REJECTED", new List<string>(), NotConfigured);
+        try
+        {
+            var route = await _store.GetRouteAsync(routeId, ct);
+            if (route is null) return new GetRouteTraceResult(false, routeId, "", "", "", "NOT_FOUND", new List<string>(), "Route not found");
+            return new GetRouteTraceResult(true, route.RouteId, route.RouteName, route.SourceService, route.DestinationService, route.Status, route.Hops, null);
+        }
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("GetRouteTrace", routeId, ex);
+            return new GetRouteTraceResult(false, routeId, "", "", "", "FAILED", new List<string>(), Unavailable);
+        }
+    }
+
+    public async Task<GetPerformanceMetricsResult> GetPerformanceMetricsAsync(GetPerformanceMetricsRequest request, CancellationToken ct = default)
+    {
+        if (!_store.IsConfigured) return new GetPerformanceMetricsResult(false, request.ServiceName, 0, 0, 0, 0, NotConfigured);
+        try
+        {
+            var (traceCount, avg) = await _store.GetPerformanceAsync(request.ServiceName, ct);
+            return new GetPerformanceMetricsResult(true, request.ServiceName, traceCount, avg, 0, 99.9, null);
+        }
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("GetPerformanceMetrics", null, ex);
+            return new GetPerformanceMetricsResult(false, request.ServiceName, 0, 0, 0, 0, Unavailable);
+        }
     }
 
     public Task<AnalyzeBottlenecksResult> AnalyzeBottlenecksAsync(AnalyzeBottlenecksRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Analyzing bottlenecks for service {ServiceName}", request.ServiceName);
-        
-        var bottlenecks = new List<BottleneckInfo>();
-        
-        return Task.FromResult(new AnalyzeBottlenecksResult(true, request.ServiceName, bottlenecks, DateTime.UtcNow, null));
+        return Task.FromResult(new AnalyzeBottlenecksResult(true, request.ServiceName, new List<BottleneckInfo>(), DateTime.UtcNow, null));
     }
 
     public async Task<CreateAlertResult> CreateAlertAsync(CreateAlertRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Creating alert {AlertName}", request.AlertName);
-        
-        var alertId = $"ALT-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var alert = new AlertRecord(alertId, request.AlertName, request.Severity, request.Message, "ACTIVE", DateTime.UtcNow);
-        _alerts[alertId] = alert;
-        
-        await _auditTrail.LogAsync("SniffSniff.CreateAlert", new { alertId, request.AlertName, request.Severity, timestamp = DateTime.UtcNow });
-        
-        return new CreateAlertResult(true, alertId, "ACTIVE", DateTime.UtcNow, null);
+        var now = DateTime.UtcNow;
+        var alertId = $"ALT-{now:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
+        if (!_store.IsConfigured) return new CreateAlertResult(false, alertId, "REJECTED", now, NotConfigured);
+        try
+        {
+            var receipt = await _store.CreateAlertAsync(new AlertRecord(alertId, request.AlertName, request.Severity, request.Message, "ACTIVE", now), ct);
+            await _auditTrail.LogAsync("SniffSniff.CreateAlert", new { alertId, request.AlertName, request.Severity, receipt.Sequence, receipt.RecordHash, timestamp = now });
+            return new CreateAlertResult(true, alertId, "ACTIVE", now, null);
+        }
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("CreateAlert", alertId, ex);
+            return new CreateAlertResult(false, alertId, "FAILED", now, Unavailable);
+        }
     }
 
-    public Task<GetActiveAlertsResult> GetActiveAlertsAsync(GetActiveAlertsRequest request, CancellationToken ct = default)
+    public async Task<GetActiveAlertsResult> GetActiveAlertsAsync(GetActiveAlertsRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Getting active alerts");
-        
-        var alerts = _alerts.Values
-            .Where(a => a.Status == "ACTIVE")
-            .Where(a => string.IsNullOrEmpty(request.Severity) || a.Severity == request.Severity)
-            .OrderByDescending(a => a.CreatedAt)
-            .ToList();
-        
-        return Task.FromResult(new GetActiveAlertsResult(true, alerts.Count, alerts.Select(a => new AlertSummary(a.AlertId, a.AlertName, a.Severity, a.Message, a.Status, a.CreatedAt)).ToList(), null));
+        if (!_store.IsConfigured) return new GetActiveAlertsResult(false, 0, new List<AlertSummary>(), NotConfigured);
+        try
+        {
+            var alerts = await _store.GetActiveAlertsAsync(request.Severity, ct);
+            return new GetActiveAlertsResult(true, alerts.Count,
+                alerts.Select(a => new AlertSummary(a.AlertId, a.AlertName, a.Severity, a.Message, a.Status, a.CreatedAt)).ToList(), null);
+        }
+        catch (Exception ex)
+        {
+            await ReportFailureAsync("GetActiveAlerts", null, ex);
+            return new GetActiveAlertsResult(false, 0, new List<AlertSummary>(), Unavailable);
+        }
+    }
+
+    private async Task ReportFailureAsync(string operation, string? correlationId, Exception ex)
+    {
+        correlationId ??= $"SNIFF-{Guid.NewGuid():N}";
+        _logger.LogError(ex, "SniffSniff trace store {Operation} failed (correlationId={CorrelationId})", operation, correlationId);
+        try
+        {
+            await _messageBus.PublishAsync(ErrorTopic, new
+            {
+                source = "SniffSniff.Module",
+                errorType = "TRACE_STORE_FAILURE",
+                severity = "HIGH",
+                operation,
+                correlationId,
+                exception = ex.GetType().Name,
+                occurredAt = DateTime.UtcNow,
+            });
+        }
+        catch (Exception publishEx)
+        {
+            _logger.LogError(publishEx, "SniffSniff could not publish trace store failure for {Operation}", operation);
+        }
     }
 
     private static string GenerateTraceId()
@@ -229,9 +296,3 @@ public class SniffSniffService : ISniffSniffService
         return Convert.ToHexString(bytes).ToUpperInvariant();
     }
 }
-
-public record TraceRecord(string TraceId, string ServiceName, string OperationName, string Status, DateTime StartTime, DateTime? EndTime, List<string> SpanIds);
-public record SpanRecord(string SpanId, string TraceId, string? ParentSpanId, string OperationName, string Status, DateTime StartTime, DateTime? EndTime, List<SpanEvent> Events);
-public record SpanEvent(string EventId, string EventName, Dictionary<string, string>? Attributes, DateTime Timestamp);
-public record RouteTrace(string RouteId, string RouteName, string SourceService, string DestinationService, string Status, DateTime CreatedAt, List<string> Hops);
-public record AlertRecord(string AlertId, string AlertName, string Severity, string Message, string Status, DateTime CreatedAt);

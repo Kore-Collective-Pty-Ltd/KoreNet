@@ -322,14 +322,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new
-        {
-            service = "TreasuryIntegrationCredentials",
-            version = "7.7.7",
-            uptime = "operational",
-            tiersSupported = _tierDefinitions.Count,
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TreasuryIntegrationCredentials");
 
         // ──────────── helpers ────────────
 

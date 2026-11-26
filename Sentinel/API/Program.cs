@@ -8,6 +8,7 @@ using Sentinel.Core.Services;
 using SentinelWebApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Port configuration is handled by ASPNETCORE_URLS environment variable
@@ -163,51 +164,43 @@ if (secretClient != null)
     {
         Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? builder.Configuration.GetConnectionString("FabricDb") ??
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
     catch (Azure.Identity.AuthenticationFailedException ex)
     {
         Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? builder.Configuration.GetConnectionString("FabricDb") ??
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
     catch (Exception ex)
     {
         Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
         Console.WriteLine("Falling back to configuration connection string...");
-        connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? builder.Configuration.GetConnectionString("FabricDb") ??
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
             throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
     }
 }
 else
 {
     Console.WriteLine("Key Vault not available. Using configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? builder.Configuration.GetConnectionString("FabricDb") ??
+    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
         throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
-if (connectionString.Contains("Host=", StringComparison.OrdinalIgnoreCase))
-    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be PostgreSQL format. SQL Server (FabricDb) is required - Npgsql is no longer supported.");
 
-// NOTE: SentinelDbContext is owned by Sentinel.Core — its model/entity migration is
-// handled by the Sentinel.Core migration owner. This call site only switches the
-// provider from PostgreSQL to SQL Server.
+
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseSqlServer(connectionString,
-        sqlOptions =>
+    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
-            sqlOptions.EnableRetryOnFailure(
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
+            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();
