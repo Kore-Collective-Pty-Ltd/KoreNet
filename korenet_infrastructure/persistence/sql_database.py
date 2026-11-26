@@ -35,6 +35,14 @@ no-SQL store is used automatically. SQLite is NOT used.
 # See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# W20-BOOL -- schema-template sync-gate fabrications removed (mirrors
+# sync_ledger_schema.py / W19-MICRO PG fix): sync_status DEFAULT 'SYNCED' ->
+# 'UNVERIFIED', rail is_synced DEFAULT 1 -> 0, ledger_sync_status
+# drift_score/unreconciled_count NOT NULL DEFAULT 0 -> nullable (NULL =
+# never measured, fail-closed).
+# ---------------------------------------------------------------------------
+
 import json
 import logging
 import os
@@ -2197,7 +2205,7 @@ IF OBJECT_ID(N'{s}.transactions', N'U') IS NULL CREATE TABLE {s}.transactions (
     amount FLOAT,
     currency NVARCHAR(255) DEFAULT 'ZAR',
     payment_type NVARCHAR(255) DEFAULT 'EFT',
-    sync_status NVARCHAR(255) DEFAULT 'SYNCED',
+    sync_status NVARCHAR(255) DEFAULT 'UNVERIFIED',
     transaction_reference NVARCHAR(255),
     end_to_end_id NVARCHAR(255),
     payment_reference NVARCHAR(255),
@@ -2289,7 +2297,7 @@ IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NULL CREATE TABLE {s}.uetr_sync_l
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
     uetr NVARCHAR(255),
-    sync_status NVARCHAR(255) NOT NULL DEFAULT 'SYNCED',
+    sync_status NVARCHAR(255) NOT NULL DEFAULT 'UNVERIFIED',
     correlation_id NVARCHAR(255),
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
@@ -2307,7 +2315,7 @@ IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NULL CREATE TABLE {s}.rail_sync_l
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
     rail_name NVARCHAR(255) NOT NULL,
-    is_synced BIT NOT NULL DEFAULT 1,
+    is_synced BIT NOT NULL DEFAULT 0,
     last_ack_at DATETIMEOFFSET,
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
@@ -2316,8 +2324,8 @@ IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NULL CREATE TABLE {s}.rail_sync_l
 IF OBJECT_ID(N'{s}.ledger_sync_status', N'U') IS NULL CREATE TABLE {s}.ledger_sync_status (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
-    drift_score DECIMAL(10, 6) NOT NULL DEFAULT 0,
-    unreconciled_count INT NOT NULL DEFAULT 0,
+    drift_score DECIMAL(10, 6),
+    unreconciled_count INT,
     last_reconciled_at DATETIMEOFFSET,
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()

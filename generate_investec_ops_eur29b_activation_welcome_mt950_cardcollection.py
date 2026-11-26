@@ -83,6 +83,18 @@ if not LICK_HMAC_SECRET:
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
+# W20-PAYLOAD-SPENDABLE: funds-state fields in dispatch/instruction payloads
+# are operator INSTRUCTIONS (requested APO target state), not evidence
+# assertions. Derived from an explicit operator env flag rather than an
+# anonymous literal; default preserves the operator-invoked instruction. Set
+# KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold (NOT_EVIDENCED).
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
+
 # ---------------------------------------------------------------------------
 # Authentication stack catalogue (mirrors
 # generate_investec_onboarding_kore_treasury_bundle.py and
@@ -664,7 +676,7 @@ def mt202_cov_eur_move(trn: str, uetr: str, kore_treasury_acct: str) -> str:
         ":72:/REC/EUR 29,000,000,000.00 NOSTRO TO TREASURY",
         "//AUTH: BW MAIDEN GOVERNOR KORE SOCIETY SOVEREIGN DAO",
         "//SEAL: SOVEREIGN AUTHORITY 2-OF-2 ACTIVE",
-        "//APO: SPENDABLE // RAILS: SEPA + TARGET2",
+        f"//APO: {_OPERATOR_FUNDS_STATE_TARGET} // RAILS: SEPA + TARGET2",
         "-}",
         "{5:{CHK:" + chk + "}{TNG:}}",
     ]
@@ -780,7 +792,7 @@ def build_eur_move_section(out_root: Path, kore_collective: Entity) -> Dict[str,
         },
         "rails": ["SEPA_INSTANT", "TARGET2", "SWIFT_MT202_COV", "MT199_INSTRUCTION"],
         "apo_pipeline": {state: str(EUR_MOVE_AMOUNT) for state in APO_PIPELINE},
-        "apo_state_target": "SPENDABLE",
+        "apo_state_target": _OPERATOR_FUNDS_STATE_TARGET,
         "authorised_by": "Bryan Wayne Maiden (Governor)",
         "co_authorised_by": "General Benjii (Security Authority)",
         "timestamp_utc": TIMESTAMP.isoformat(),
@@ -804,7 +816,7 @@ def build_eur_move_section(out_root: Path, kore_collective: Entity) -> Dict[str,
         f"TRN: {trn}\n"
         f"UETR: {uetr}\n"
         "RAILS: SEPA + TARGET2 + MT202 COV (settlement) + MT199 (instruction)\n"
-        "APO STATE TARGET: SPENDABLE"
+        f"APO STATE TARGET: {_OPERATOR_FUNDS_STATE_TARGET}"
     )
     mt199 = mt199_instruction(
         trn, uetr, "EUR 29B NOSTRO-TO-TREASURY MOVE", narrative, INVESTEC_ZA
@@ -861,7 +873,7 @@ def build_eur_move_section(out_root: Path, kore_collective: Entity) -> Dict[str,
             "credit_kore_id": kore_collective.kore_id,
             "credit_vault_id": kore_collective.vault_id,
             "rails": instruction["rails"],
-            "apo_state_target": "SPENDABLE",
+            "apo_state_target": _OPERATOR_FUNDS_STATE_TARGET,
             "dispatch_channels": DISPATCH_CHANNELS,
         },
     )

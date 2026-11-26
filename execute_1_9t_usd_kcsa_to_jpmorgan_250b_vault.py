@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -692,8 +697,8 @@ class KCSAToJPMorganVaultTransfer:
                 ],
             },
             "compliance": {
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "regulatory_approval": "GRANTED",
             },
         }

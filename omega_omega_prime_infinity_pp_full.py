@@ -4,6 +4,9 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W20-RESIDUAL truthNote: generate_esc_anchor hash preimages asserted
+# 'CONFIRMED'/'POSTED' settlement/posting states with no evidence — tokens
+# relabelled UNCONFIRMED (hash lineage retained, claims removed).
 """
 OMEGA OMEGA PRIME INFINITY++ - FULL BENEFICIARY DETAIL PROCESSOR
 NO FILTERS - ALL TRANSACTIONS - ALL BANKS - ALL VAULTS - ALL YEARS
@@ -76,13 +79,17 @@ def generate_esc_anchor(payment: dict, timestamp: int) -> dict:
     esc_addr_data = f"ESC|{transfer_id}|{amount}|{beneficiary}|{timestamp}"
     esc_addr = hashlib.sha256(esc_addr_data.encode()).hexdigest()[:40]
     
-    settlement_data = f"SETTLEMENT|{transfer_id}|{timestamp}|CONFIRMED"
+    # W20-RESIDUAL: was 'CONFIRMED' — asserted settlement finality with no
+    # evidence. Relabelled honest; hash lineage preserved.
+    settlement_data = f"SETTLEMENT|{transfer_id}|{timestamp}|UNCONFIRMED"
     settlement_hash = hashlib.sha256(settlement_data.encode()).hexdigest()
     
     block_data = f"KORECHAIN|{transfer_id}|{esc_addr}|{settlement_hash}|{timestamp}"
     block_hash = hashlib.sha256(block_data.encode()).hexdigest()
     
-    posting_data = f"POSTING|{transfer_id}|{amount}|{beneficiary}|POSTED|{timestamp}"
+    # W20-RESIDUAL: was 'POSTED' — asserted posting with no evidence.
+    # Relabelled honest; hash lineage preserved.
+    posting_data = f"POSTING|{transfer_id}|{amount}|{beneficiary}|UNCONFIRMED|{timestamp}"
     posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
     
     return {

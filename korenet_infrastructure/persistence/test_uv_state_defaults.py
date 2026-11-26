@@ -63,7 +63,9 @@ class TestSeedStatements:
         assert uv_inserts, "expected uv_sync_ledger seed inserts"
         for sql, _params in uv_inserts:
             assert "'SETTLED'" not in sql
-            assert "'PENDING'" in sql
+            # W20-BOOL: seeds now write 'UNVERIFIED' (was 'PENDING') — both
+            # are non-final fail-closed labels; SETTLED remains forbidden.
+            assert "'UNVERIFIED'" in sql
 
 
 class TestSchemaDefaults:
@@ -77,17 +79,16 @@ class TestSchemaDefaults:
     ])
     def test_no_settled_default_on_uv_sync_ledger(self, filename):
         text = (PERSISTENCE_DIR / filename).read_text(encoding="utf-8")
-        # Locate every uv_sync_ledger mention; the CREATE TABLE block is the
-        # one whose window contains a current_state column definition.
-        positions = [m.start() for m in re.finditer(r"uv_sync_ledger", text)]
-        assert positions, f"uv_sync_ledger not found in {filename}"
-        block = None
-        for pos in positions:
-            window = text[pos:pos + 2000]
-            if "current_state" in window:
-                block = window
-                break
-        assert block is not None, f"no uv_sync_ledger DDL block in {filename}"
+        # Locate the CREATE TABLE block for uv_sync_ledger specifically —
+        # W20-BOOL added ALTER/upgrade blocks that also mention
+        # current_state and would false-positive a bare substring scan.
+        m = re.search(
+            r"CREATE TABLE\s+(?:\{?s\}\.|N?'|\w+\.)?uv_sync_ledger\s*\((.{0,2000})",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        )
+        assert m, f"no uv_sync_ledger CREATE TABLE block in {filename}"
+        block = m.group(1)
         create_idx = block.find("current_state")
         default_idx = block.find("DEFAULT", create_idx)
         assert default_idx != -1
