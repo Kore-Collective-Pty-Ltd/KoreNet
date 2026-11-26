@@ -436,6 +436,7 @@ class FNBConnector(BankingRailConnector):
             self._authenticate()
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             _eb_publish(
                 "banking-rail-events",
                 {
@@ -461,7 +462,7 @@ class FNBConnector(BankingRailConnector):
             require_live_oauth_or_raise("FNB", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def fetch_statement(self, account, *, since=None, until=None):
