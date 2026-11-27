@@ -59,7 +59,6 @@ class BankingRailType(Enum):
     ACH = "ACH"  # Automated Clearing House (US domestic)
     FEDWIRE = "FEDWIRE"  # Fedwire Funds Service (US RTGS)
     CHIPS = "CHIPS"  # Clearing House Interbank Payments (US large-value)
-    AKOPAY = "AKOPAY"  # Akopay US real-time rail
 
     # Canada
     LYNX = "LYNX"  # Bank of Canada Lynx high-value RTGS (ex-LVTS)
