@@ -41,9 +41,11 @@ from .registry import (
     HotSwapRejected,
     VersionConflict,
 )
+from .specs import akopay_connector_specs
 
 __all__ = [
     "AUDIT_SOURCE",
+    "akopay_connector_specs",
     "EVENT_ACTIVATED",
     "EVENT_DEREGISTERED",
     "EVENT_HEALTH_CHANGED",
