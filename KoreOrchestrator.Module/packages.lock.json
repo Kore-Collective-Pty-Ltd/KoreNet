@@ -1470,7 +1470,7 @@
       "koreaegis.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
@@ -1515,7 +1515,7 @@
       "korepraetor.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
@@ -1533,7 +1533,7 @@
       "koreveritas.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
