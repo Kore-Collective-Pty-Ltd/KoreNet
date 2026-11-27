@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate PDF versions of sovereign surety bonds and Lloyd's insurance certificates
 Uses reportlab to create professional PDFs with Kore Collective letterhead
@@ -330,9 +333,9 @@ class BondPDFGenerator:
         story.append(Paragraph(f"Beneficiary: {bond['beneficiary']['name']}", self.styles['Field']))
         
         story.append(Paragraph("POLICY ENDORSEMENTS", self.styles['SectionHeader']))
-        story.append(Paragraph("✓ Lloyd's Compliance Seal: APPROVED", self.styles['Field']))
-        story.append(Paragraph("✓ Syndicate Authorization: VERIFIED", self.styles['Field']))
-        story.append(Paragraph("✓ Regulatory Approval: CONFIRMED", self.styles['Field']))
+        story.append(Paragraph("✓ Lloyd's Compliance Seal: UNVERIFIED", self.styles['Field']))
+        story.append(Paragraph("✓ Syndicate Authorization: UNVERIFIED", self.styles['Field']))
+        story.append(Paragraph("✓ Regulatory Approval: UNCONFIRMED", self.styles['Field']))
         story.append(Paragraph("✓ Digital Certification: ACTIVE", self.styles['Field']))
         
         story.append(Spacer(1, 0.2*inch))

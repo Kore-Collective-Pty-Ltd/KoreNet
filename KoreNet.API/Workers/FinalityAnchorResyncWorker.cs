@@ -119,7 +119,7 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
         await using var scope = _scopeFactory.CreateAsyncScope();
         var fabric = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var finalityDb = scope.ServiceProvider
-            .GetRequiredService<PaymentFinalityDbContext>();
+            .GetRequiredService<FabricDbContext>();
         var projection = scope.ServiceProvider
             .GetRequiredService<IRtnFinalityProjectionService>();
 

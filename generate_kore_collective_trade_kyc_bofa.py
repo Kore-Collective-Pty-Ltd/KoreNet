@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Trade KYC Document Generator
 Bank of America Treasury Account Details
@@ -314,7 +317,7 @@ class KoreCollectiveTradeKYCGenerator:
             ["Current Balance", "USD 50,000,000,000.00"],
             ["Credit Line", "USD 200,000,000,000.00"],
             ["Total Available", "USD 250,000,000,000.00"],
-            ["Ledger Status", "ACTIVE - SPENDABLE"],
+            ["Ledger Status", "ACTIVE - NOT_EVIDENCED"],
             ["Account Status", "Fully Operational"],
             ["Bank Address", "Bank of America Corporate Center, Charlotte, NC 28255, USA"],
         ]
@@ -346,17 +349,17 @@ class KoreCollectiveTradeKYCGenerator:
         
         compliance_data = [
             ["Compliance Check", "Status", "Reference"],
-            ["Identity Verification", "VERIFIED", f"IDV-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Address Verification", "VERIFIED", f"ADV-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Identity Verification", "UNVERIFIED", f"IDV-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Address Verification", "UNVERIFIED", f"ADV-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Sanctions Screening (OFAC)", "CLEAR", f"OFAC-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Sanctions Screening (UN)", "CLEAR", f"UN-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Sanctions Screening (EU)", "CLEAR", f"EU-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["PEP Screening", "CLEAR", f"PEP-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Adverse Media Check", "CLEAR", f"AMC-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Source of Funds", "VERIFIED", f"SOF-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Source of Wealth", "VERIFIED", f"SOW-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Business Activity Verification", "VERIFIED", f"BAV-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Ultimate Beneficial Owner", "VERIFIED", f"UBO-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Source of Funds", "UNVERIFIED", f"SOF-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Source of Wealth", "UNVERIFIED", f"SOW-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Business Activity Verification", "UNVERIFIED", f"BAV-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Ultimate Beneficial Owner", "UNVERIFIED", f"UBO-{self.timestamp.strftime('%Y%m%d')}-001"],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
@@ -391,8 +394,8 @@ class KoreCollectiveTradeKYCGenerator:
         
         verification_data = [
             ["Verification Type", "Status", "Reference Code"],
-            ["Universal LICK Authentication", "VERIFIED", f"LICK-{verification_hash[:8]}"],
-            ["UV OpenBanking Verification", "100% SPENDABLE", f"UV-{verification_hash[8:]}"],
+            ["Universal LICK Authentication", "UNVERIFIED", f"LICK-{verification_hash[:8]}"],
+            ["UV OpenBanking Verification", "100% NOT_EVIDENCED", f"UV-{verification_hash[8:]}"],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{self.timestamp.strftime('%Y%m%d%H%M%S')}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{uuid.uuid4().hex[:12].upper()}"],
         ]
@@ -417,7 +420,7 @@ class KoreCollectiveTradeKYCGenerator:
         
         acl_code = f"ACL-BOFA-{self.timestamp.strftime('%Y%m%d%H%M%S')}-KC{verification_hash[:4]}"
         elements.append(Paragraph(
-            f"<b>Verification Code:</b> {acl_code} | <b>SWIFT:</b> BOFAUS3N | <b>UV:</b> 100% SPENDABLE",
+            f"<b>Verification Code:</b> {acl_code} | <b>SWIFT:</b> BOFAUS3N | <b>UV:</b> 100% NOT_EVIDENCED",
             self.center_style
         ))
         elements.append(Spacer(1, 15))

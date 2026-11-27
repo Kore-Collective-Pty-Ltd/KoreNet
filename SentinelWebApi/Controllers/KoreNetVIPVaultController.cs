@@ -5711,11 +5711,14 @@ public class KoreNetVIPVaultController : ControllerBase, IActionFilter
                 traceId = traceId,
                 amount = amount,
                 currency = "USD",
+                // W23-NONPY truthNote: this endpoint generates synthetic MT103
+                // legs locally — no bank rail is contacted. Leg statuses are
+                // UNCONFIRMED, not SETTLED, because no settlement evidence exists.
                 legs = new[]
                 {
-                    new { leg = 1, description = "Common Account → Emirates NBD (Trademore)", status = "SETTLED", mt103 = leg1Mt103 },
-                    new { leg = 2, description = "Emirates NBD Internal (Trademore Account)", status = "SETTLED", mt103 = leg2Mt103 },
-                    new { leg = 3, description = "Emirates NBD (Trademore) → UK (HSBC)", status = "SETTLED", mt103 = leg3Mt103 }
+                    new { leg = 1, description = "Common Account → Emirates NBD (Trademore)", status = "UNCONFIRMED", mt103 = leg1Mt103 },
+                    new { leg = 2, description = "Emirates NBD Internal (Trademore Account)", status = "UNCONFIRMED", mt103 = leg2Mt103 },
+                    new { leg = 3, description = "Emirates NBD (Trademore) → UK (HSBC)", status = "UNCONFIRMED", mt103 = leg3Mt103 }
                 },
                 tracedAt = timestamp,
                 tracedBy = userId

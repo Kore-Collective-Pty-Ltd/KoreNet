@@ -282,12 +282,13 @@ autoRecovery:
     repository: korenetsacr.azurecr.io/lick-autofix
     tag: "77.7.7"
     pullPolicy: Always
-  postgres:
-    host: korenetprog.postgres.database.azure.com
-    port: '5432'
-    database: lickdb
+  # Postgres retired — Azure SQL (KoreNetProd) is the only persistence target.
+  # Connection supplied via secret korenet-secrets key database-connection-string
+  # (env ConnectionStrings__FabricSqlDb / POSTGRES_CONNECTION_STRING alias).
+  sql:
+    provider: sqlserver
     secretName: korenet-secrets
-    sslMode: require
+    connectionStringKey: database-connection-string
   redis:
     host: korenet-redis.redis.cache.windows.net
     port: '6380'

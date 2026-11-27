@@ -1,5 +1,5 @@
 runbookId: RB-KOREPULSE-RBAC-APPLY-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Apply KorePulse Rollout RBAC
 risk: HIGH
@@ -13,7 +13,9 @@ contract:
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   autoRollbackOnFailure: true
 
 scope:

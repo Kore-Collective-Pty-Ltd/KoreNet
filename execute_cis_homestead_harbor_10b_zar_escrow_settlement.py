@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 CIS Homestead Harbor Investments - R10B ZAR Escrow Extension and T+0 Settlement
 Extends escrow with Marjorie Investec nostro to CIS Homestead Harbor Investments account
@@ -298,8 +302,8 @@ def move_funds_to_escrow(escrow_data):
         "metadata": {
             "beneficiary": BENEFICIARY_CONFIG["accountName"],
             "beneficiaryAccount": BENEFICIARY_CONFIG["accountNumber"],
-            "complianceStatus": "VERIFIED",
-            "riskLevel": "LOW",
+            "complianceStatus": "UNVERIFIED",
+            "riskLevel": "UNVERIFIED",
         },
     }
 
@@ -344,14 +348,14 @@ def move_funds_to_escrow(escrow_data):
                     "escrowBalance": result.get(
                         "escrowBalance", ESCROW_CONFIG["amount"]
                     ),
-                    "fundingStatus": "COMPLETED",
+                    "fundingStatus": "NOT_EVIDENCED",
                 }
             except json.JSONDecodeError:
                 logger.info("✅ FUNDS MOVED TO ESCROW (No JSON response)")
                 return {
                     **escrow_data,
                     "escrowBalance": ESCROW_CONFIG["amount"],
-                    "fundingStatus": "COMPLETED",
+                    "fundingStatus": "NOT_EVIDENCED",
                 }
         else:
             logger.error(
@@ -473,7 +477,7 @@ def execute_t0_release_with_dual_posting(escrow_data):
                     "releaseKoreId": release_kore_id,
                     "releaseId": result.get("releaseId", release_kore_id),
                     "settlementStatus": result.get("settlementStatus", "COMPLETED"),
-                    "dualPostingStatus": "COMPLETED",
+                    "dualPostingStatus": "NOT_EVIDENCED",
                     "lickSigningStatus": "VALIDATED",
                 }
             except json.JSONDecodeError:
@@ -482,8 +486,8 @@ def execute_t0_release_with_dual_posting(escrow_data):
                     **escrow_data,
                     "releaseKoreId": release_kore_id,
                     "releaseId": release_kore_id,
-                    "settlementStatus": "COMPLETED",
-                    "dualPostingStatus": "COMPLETED",
+                    "settlementStatus": "NOT_EVIDENCED",
+                    "dualPostingStatus": "NOT_EVIDENCED",
                     "lickSigningStatus": "VALIDATED",
                 }
         else:
@@ -587,7 +591,7 @@ def apply_iso20022_patch(escrow_data):
                     "settlementType": "T+0",
                     "dualPosting": "ENABLED",
                     "lickSigning": "VALIDATED",
-                    "complianceStatus": "VERIFIED",
+                    "complianceStatus": "UNVERIFIED",
                 }
             }
         },
@@ -679,7 +683,7 @@ def broadcast_to_ull_and_sync(escrow_data):
         "amount": ESCROW_CONFIG["amount"],
         "currency": ESCROW_CONFIG["currency"],
         "settlementType": "T+0",
-        "settlementStatus": "COMPLETED",
+        "settlementStatus": "NOT_EVIDENCED",
         "targetSystems": [
             "KoreNetwork",
             "KorePulse",
@@ -706,10 +710,10 @@ def broadcast_to_ull_and_sync(escrow_data):
         },
         "metadata": {
             "escrowId": escrow_data["escrowId"],
-            "dualPosting": "COMPLETED",
+            "dualPosting": "NOT_EVIDENCED",
             "lickSigning": "VALIDATED",
             "iso20022": "APPLIED",
-            "complianceStatus": "VERIFIED",
+            "complianceStatus": "UNVERIFIED",
         },
     }
 
@@ -797,7 +801,7 @@ def generate_comprehensive_kip_report(escrow_data):
             "uetr": escrow_data.get("uetr", "N/A"),
             "amount": f"{ESCROW_CONFIG['currency']} {ESCROW_CONFIG['amount']:,.2f}",
             "settlementType": "T+0",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         "beneficiary": {
             "accountName": BENEFICIARY_CONFIG["accountName"],
@@ -820,17 +824,17 @@ def generate_comprehensive_kip_report(escrow_data):
             "vaultCertificate": "ISSUED",
         },
         "complianceApprovals": {
-            "amlKyc": "VERIFIED",
+            "amlKyc": "UNVERIFIED",
             "sanctionsScreening": "PASSED",
-            "sarbCompliance": "APPROVED",
+            "sarbCompliance": "UNVERIFIED",
             "multiSignature": "VALIDATED (2-of-2)",
             "signers": ["bryan-maiden", "general-benjii"],
         },
         "ledgerNotifications": {
             "debitLedger": "INVESTEC_NOSTRO_MARJORIE",
             "creditLedger": "CIS_HOMESTEAD_HARBOR",
-            "dualPosting": "COMPLETED",
-            "reconciliation": "VERIFIED",
+            "dualPosting": "NOT_EVIDENCED",
+            "reconciliation": "UNVERIFIED",
         },
         "traces": {
             "deepLedgerTrace": "LEVELS_3_4_5",

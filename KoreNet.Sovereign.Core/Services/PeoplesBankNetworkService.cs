@@ -1,6 +1,6 @@
-using KoreNet.Sovereign.Core.Data;
-using KoreNet.Sovereign.Core.Domain;
-using KoreNet.Sovereign.Core.Enums;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models.Sovereign;
+
 using KoreNet.Sovereign.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -9,9 +9,9 @@ namespace KoreNet.Sovereign.Core.Services;
 
 public class PeoplesBankNetworkService : IPeoplesBankNetworkService
 {
-    private readonly SovereignDbContext _context;
+    private readonly FabricDbContext _context;
 
-    public PeoplesBankNetworkService(SovereignDbContext context)
+    public PeoplesBankNetworkService(FabricDbContext context)
     {
         _context = context;
     }

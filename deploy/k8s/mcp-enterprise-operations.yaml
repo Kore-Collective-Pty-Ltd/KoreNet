@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-enterprise-operations
   namespace: korenet-copilot
   labels: { app: mcp-enterprise-operations, app.kubernetes.io/name: mcp-enterprise-operations, app.kubernetes.io/part-of: korenet-mcp }
@@ -64,3 +67,17 @@ spec:
   tls:
     - hosts: [mcp-enterprise-operations.korenet.cloud]
       secretName: wildcardcloudcert-fullchain
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-enterprise-operations-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-enterprise-operations

@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — Per-Bank Complete Pack Generator
 For each major bank: payments + instruments + payroll → individual PDFs + summary → ZIP
@@ -276,7 +279,7 @@ def make_pay_pack(p_tuple, bank_key, out_dir):
         ["BENEFICIARY:", ben,          "Receiving Bank:", bank_name],
         ["Swift BIC:",   swift,        "Amount:", fmt(amt,ccy)],
         ["Type:",        pay_type,     "Rail:", "SAMOS RTGS / SWIFT GPI"],
-        ["LICK:",        f"LICK-{ref}-{TS[:8]}", "Status:", "SETTLED / CONFIRMED"],
+        ["LICK:",        f"LICK-{ref}-{TS[:8]}", "Status:", "UNCONFIRMED / UNCONFIRMED"],
         ["Signatory:",   "Bryan Wayne Maiden (SOLE)", "GFO:", "GFO-777 ACTIVE"],
     ]
     dt = Table(det, colWidths=[32*mm, 70*mm, 30*mm, 51*mm])

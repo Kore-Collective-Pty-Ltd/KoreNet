@@ -217,20 +217,17 @@ def test_registry_failures_are_unavailable_not_verified_zero(filename):
     with open(os.path.join(NCD_PORTAL_DIR, filename), encoding="utf-8-sig") as handle:
         source = handle.read()
     functions = []
-    for name in (
-        "readRegistryResponse",
-        "setRegistryKpiAvailability",
-        "loadRegistry",
-        "updateKPIsOnly",
-        "notionalByCurrency",
-        "formatNotional",
-        "updateRegistryKPIs",
-    ):
+    names = ["readRegistryResponse", "setRegistryKpiAvailability", "loadRegistry"]
+    if filename == "app.py":
+        names += ["notionalByCurrency", "formatNotional", "updateRegistryKPIs"]
+    else:
+        names.append("updateKPIsOnly")
+    for name in names:
         match = re.search(
             r"(?:async )?function " + name + r"\([^\n]*\) \{.*?\n\}", source, re.S
         )
-        if match:
-            functions.append(match.group())
+        assert match, name
+        functions.append(match.group())
     scenario = """
 const assert = require('node:assert/strict');
 const nodes = {};
@@ -240,7 +237,8 @@ for (const id of ['kpi-total','kpi-notional','reg-badge','registry-content','reg
 const document = {getElementById:id=>nodes[id],createElement:()=>({textContent:''})};
 const window = {_showArchive:false};
 let _registryData = [], _registryFiltered = [];
-let _registryLoaded = false, registryRequestId = 0, _showArchive = false;
+let registryRequestId = 0, _registryLoaded = false;
+const _showArchive = false;
 const escHtml = value => String(value);
 const renderRegistry = () => {};
 const applyRegistryView = () => {};
@@ -269,15 +267,10 @@ const fetch = async url => url.split('?')[0] === '/api/instruments' ? registryRe
     }
 })().catch(error=>{console.error(error);process.exitCode=1;});
 """
-    if filename == "app.py":
-        assert "function updateRegistryKPIs(" in source
-        assert "function updateKPIsOnly(" not in source
-        scenario = scenario.replace("REFRESH_FUNCTIONS", "[loadRegistry]")
-    else:
-        assert "function updateKPIsOnly(" in source
-        scenario = scenario.replace(
-            "REFRESH_FUNCTIONS", "[loadRegistry,updateKPIsOnly]"
-        )
+    refresh = (
+        "[loadRegistry]" if filename == "app.py" else "[loadRegistry,updateKPIsOnly]"
+    )
+    scenario = scenario.replace("REFRESH_FUNCTIONS", refresh)
     result = subprocess.run(
         [node, "-e", "\n".join(functions) + "\n" + scenario],
         capture_output=True,
@@ -906,8 +899,8 @@ def test_repair_visible_in_register_and_edit_dialog(ncd_app, locked):
 const assert = require('node:assert/strict');
 const wrap = {innerHTML:''};
 const document = {getElementById:()=>wrap};
-const _registryData = [];
 let instrumentDetailRows = [];
+const _registryData = [];
 const _instrTypeLabels = {}, _instrBadge = {};
 const packAgeSeconds = () => 0;
 const enhanceAllGrids = () => {};

@@ -102,6 +102,9 @@ Valid transitions:
 
 - **Pass**: All checks pass with confidence >= 80%. Auto-advance to validated.
 - **Manual Review**: Mixed results or confidence 50-80%. Route to admin review queue.
+  *(mandatory: ambiguous verification results are a reviewer judgement —
+  role: onboarding reviewer; resume automation: only when the scoring rules
+  cover the ambiguous class with evidence, i.e. a model/rules change.)*
 - **Reject**: Critical failures (sanctions match, license revoked). Auto-reject with audit.
 
 ### 3.3 Risk Score Calculation
@@ -109,7 +112,9 @@ Valid transitions:
 Risk score is weighted average of all verification check scores (0-100 scale):
 - **Low Risk** (score >= 80): Standard processing
 - **Medium Risk** (score >= 60): Enhanced review required
-- **High Risk** (score >= 40): Executive approval required
+- **High Risk** (score >= 40): Executive approval required *(mandatory:
+  high-risk entity acceptance is an executive authority decision; role:
+  executive sponsor; resume automation: never)*
 - **Critical Risk** (score < 40): Auto-reject, escalate to compliance
 
 ---

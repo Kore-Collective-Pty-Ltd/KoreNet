@@ -74,8 +74,10 @@ BankAccountProfile:
           description: "KoreNet unique identifier for compliance tracking"
         visibilityState:
           type: string
-          enum: ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
-          default: "AVAILABLE"
+          # W24: NOT_EVIDENCED added — SPENDABLE claims are fail-safe relabelled
+          # to it; enum retains ladder states for legitimate pipeline position.
+          enum: ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE", "NOT_EVIDENCED"]
+          default: "NOT_EVIDENCED"
         syncTargets:
           type: array
           items:
@@ -95,11 +97,11 @@ BankAccountProfile:
         kycStatus:
           type: string
           enum: ["VERIFIED", "PENDING", "FAILED"]
-          default: "VERIFIED"
+          default: "PENDING"
         amlStatus:
           type: string
           enum: ["CLEARED", "PENDING", "FLAGGED"]
-          default: "CLEARED"
+          default: "PENDING"
         corridorVaultId:
           type: string
           description: "Corridor vault for this account currency (e.g. CITIUS33_USD_CORRIDOR)"

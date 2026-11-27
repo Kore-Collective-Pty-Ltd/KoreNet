@@ -457,11 +457,11 @@
       "correlationId": "SOV-CORRIDOR-ACCT-68FBB7D72E1644B7"
     },
     {
-      "swift": "LOYDZA2X",
+      "swift": "DISCZAJJ",
       "bank": "",
       "currency": "ZAR",
       "accountNumber": "",
-      "vaultId": "LOYDZA2X_CORRIDOR",
+      "vaultId": "DISCZAJJ_CORRIDOR",
       "source": "stub_pending_onboarding",
       "stub": true,
       "accountType": "",

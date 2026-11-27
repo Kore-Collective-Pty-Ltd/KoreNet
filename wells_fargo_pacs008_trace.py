@@ -186,7 +186,7 @@ class WellsFargoPACS008Trace:
                         self.timestamp + datetime.timedelta(minutes=15)
                     ).isoformat(),
                     "validation": "BENEFICIARY_ACCOUNT_VERIFIED",
-                    "status": "CREDITED",
+                    "status": "UNCONFIRMED",
                 },
             },
             "compliance_trace": {

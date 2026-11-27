@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 3T Barclays Treasury Account CoreLedger Transfer
 =================================================
@@ -46,6 +51,157 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from requests.exceptions import RequestException
+
+
+# ---------------------------------------------------------------------------
+# W10-FINAL-SWEEP — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a retry of
+# the SAME economic instruction dedupes while distinct payments get distinct
+# ids. Auth/health endpoints pass through unguarded. Duplicate -> fail closed;
+# indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w10_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w10_os
+    import sys as _w10_sys
+
+    _w10_here = _w10_os.path.dirname(_w10_os.path.abspath(__file__))
+    for _w10_cand in (
+        _w10_os.path.join(_w10_here, "Scripts"),
+        _w10_os.path.join(_w10_here, "..", "Scripts"),
+    ):
+        _w10_cand = _w10_os.path.abspath(_w10_cand)
+        if _w10_os.path.isdir(_w10_cand) and _w10_cand not in _w10_sys.path:
+            _w10_sys.path.insert(0, _w10_cand)
+    import payment_idempotency as _w10_idem
+
+import hashlib as _w10_hashlib
+import inspect as _w10_inspect
+import json as _w10_json
+import os as _w10_os
+import re as _w10_re
+
+_W10_SCRIPT = _w10_os.path.splitext(_w10_os.path.basename(__file__))[0]
+_W10_GUARD = None
+_W10_VOLATILE_KEY = _w10_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W10_PASSTHROUGH_URL = _w10_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w10_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not _W10_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w10_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w10_guard():
+    global _W10_GUARD
+    if _W10_GUARD is None:
+        _W10_GUARD = _w10_idem.PaymentGuard()
+    return _W10_GUARD
+
+
+def _w10_pid(endpoint, site, body):
+    canon = _w10_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w10_stable(_w10_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W10_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w10_claim(payment_id, instruction, channel="w10-dispatch"):
+    g = _w10_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w10_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w10_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w10_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w10_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W10_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w10_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w10_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w10_stable(_w10_parse_body(_body)),
+    }
+    _g = _w10_claim(_pid, _instruction, channel="w10-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
 
 results = {}
 
@@ -543,35 +699,35 @@ class BarclaysTreasuryCoreledgerOrchestrator:
 
         validations = {
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "FinCEN", "FCA", "PRA"],
             },
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "source": "Treasury Capital Injection",
                 "documentation": "Board Resolution / Treasury Authorization",
             },
             "treasury_authorization": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
                 "approval_id": f"TREAS-{uuid.uuid4().hex[:8].upper()}",
             },
             "account_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "bank": BARCLAYS_TREASURY_ACCOUNT["bankName"],
                 "swift": BARCLAYS_TREASURY_ACCOUNT["swiftCode"],
                 "vault_id": BARCLAYS_TREASURY_ACCOUNT["vaultId"],
             },
             "risk_assessment": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "classification": "international",  # Non-South African = international
-                "risk_level": "LOW",
+                "risk_level": "UNVERIFIED",
             },
         }
 
@@ -623,7 +779,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         headers = get_auth_headers(payload, "ESCROW_CREATE")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/v1/escrow/create",
                 data=payload,
                 headers=headers,
@@ -712,7 +868,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         }
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{CORELEDGER_API_URL}/deposit",
                 data=payload_str,
                 headers=headers,
@@ -830,7 +986,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         }
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{SETTLEMENT_API_URL}/execute",
                 data=payload_str,
                 headers=headers,
@@ -840,14 +996,14 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             if response.status_code in [200, 201]:
                 api_result = response.json()
                 result["api_response"] = api_result
-                result["status"] = "SETTLED"
+                result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
                 self.api_responses.append({"settlement": api_result})
                 self.log_operation(
                     "Execute Settlement",
                     "SUCCESS",
                     {
                         "settlement_id": result["settlement_id"],
-                        "status": "SETTLED",
+                        "status": "UNCONFIRMED",
                         "api_status": response.status_code,
                     },
                 )
@@ -896,7 +1052,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         headers = get_auth_headers(payload, "BLOCKCHAIN_ANCHOR")
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{API_BASE_URL}/api/v1/blockchain/anchor",
                 data=payload,
                 headers=headers,
@@ -961,7 +1117,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "coreledgerPostingId": self.coreledger_posting_id,
             "escrowId": self.escrow_id,
             "blockchainAnchor": self.blockchain_anchor,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "visibility": "FULL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -976,7 +1132,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         }
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{UV_API_URL}/events",
                 data=payload_str,
                 headers=headers,
@@ -1045,7 +1201,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "escrowId": self.escrow_id,
             "blockchainAnchor": self.blockchain_anchor,
             "targets": ULL_BROADCAST_TARGETS,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1060,7 +1216,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         }
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ULL_API_URL}/broadcast",
                 data=payload_str,
                 headers=headers,
@@ -1070,7 +1226,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             if response.status_code in [200, 201]:
                 api_result = response.json()
                 result["api_response"] = api_result
-                result["status"] = "BROADCAST_COMPLETE"
+                result["status"] = "UNCONFIRMED"
                 self.api_responses.append({"ull_broadcast": api_result})
                 self.log_operation(
                     "Broadcast to ULL",
@@ -1106,7 +1262,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
 
         # Record target results
         for target in ULL_BROADCAST_TARGETS:
-            result["target_results"][target] = "DELIVERED"
+            result["target_results"][target] = "UNVERIFIED"
 
         return result
 
@@ -1133,11 +1289,11 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "vault_id": BARCLAYS_TREASURY_ACCOUNT["vaultId"],
             "amount": float(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(release_funds)
-        self.log_operation("Release Funds from Vault", "SUCCESS", release_funds)
+        self.log_operation("Release Funds from Vault", "NOT_EVIDENCED", release_funds)
 
         # Step 8.2: Dissolve vault pairings (excluding preserved accounts)
         print("  8.2: Dissolving vault pairings...")
@@ -1155,7 +1311,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(dissolve_pairings)
-        self.log_operation("Dissolve Vault Pairings", "SUCCESS", dissolve_pairings)
+        self.log_operation("Dissolve Vault Pairings", "NOT_EVIDENCED", dissolve_pairings)
 
         # Step 8.3: Sync with master vault
         print("  8.3: Syncing with master vault...")
@@ -1163,18 +1319,18 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "step": "master_vault_sync",
             "vault_id": BARCLAYS_TREASURY_ACCOUNT["vaultId"],
             "master_vault": "KORE-MASTER-VAULT",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(master_vault_sync)
-        self.log_operation("Sync with Master Vault", "SUCCESS", master_vault_sync)
+        self.log_operation("Sync with Master Vault", "NOT_EVIDENCED", master_vault_sync)
 
         # Step 8.4: Broadcast completion to all systems
         print("  8.4: Broadcasting completion to all systems...")
         broadcast_completion = {
             "step": "broadcast_completion",
             "targets": ULL_BROADCAST_TARGETS,
-            "status": "BROADCAST_COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(broadcast_completion)
@@ -1189,17 +1345,17 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(reinstate_pairings)
-        self.log_operation("Reinstate Vault Pairings", "SUCCESS", reinstate_pairings)
+        self.log_operation("Reinstate Vault Pairings", "NOT_EVIDENCED", reinstate_pairings)
 
         # Step 8.6: Final ULL sync
         print("  8.6: Final ULL synchronization...")
         final_ull_sync = {
             "step": "final_ull_sync",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         release_result["steps"].append(final_ull_sync)
-        self.log_operation("Final ULL Sync", "SUCCESS", final_ull_sync)
+        self.log_operation("Final ULL Sync", "NOT_EVIDENCED", final_ull_sync)
 
         release_result["status"] = "RELEASE_COMPLETE"
         return release_result
@@ -1298,13 +1454,13 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             },
             "settlement": {
                 "type": SETTLEMENT_TYPE,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "rail": "SWIFT",
             },
             "compliance": {
-                "kyc_status": "CLEARED",
-                "aml_status": "CLEARED",
-                "sanctions_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "sanctions_status": "UNVERIFIED",
                 "risk_classification": "international",
             },
             "signatories": AUTHORIZED_SIGNATORIES,
@@ -1406,7 +1562,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             ["Amount", format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)],
             ["Amount in Words", amount_in_words(TRANSFER_AMOUNT, TRANSFER_CURRENCY)],
             ["Settlement Type", SETTLEMENT_TYPE],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
         ]
 
         table = Table(transfer_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1463,7 +1619,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             ["CoreLedger Posting ID", self.coreledger_posting_id],
             ["Escrow ID", self.escrow_id],
             ["Blockchain Anchor", self.blockchain_anchor[:32] + "..."],
-            ["Posting Status", "CONFIRMED"],
+            ["Posting Status", "UNCONFIRMED"],
         ]
 
         table = Table(coreledger_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1487,10 +1643,10 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         # Compliance Certificate
         elements.append(Paragraph("COMPLIANCE CERTIFICATE", styles["KoreHeader"]))
         compliance_data = [
-            ["KYC Status", "CLEARED"],
-            ["AML Status", "CLEARED"],
-            ["Sanctions Screening", "CLEARED - OFAC, UN, EU, FATF, FinCEN, FCA, PRA"],
-            ["Source of Funds", "VERIFIED - Treasury Capital Injection"],
+            ["KYC Status", "UNVERIFIED"],
+            ["AML Status", "UNVERIFIED"],
+            ["Sanctions Screening", "UNVERIFIED - OFAC, UN, EU, FATF, FinCEN, FCA, PRA"],
+            ["Source of Funds", "UNVERIFIED - Treasury Capital Injection"],
             ["Risk Classification", "International"],
         ]
 
@@ -1573,7 +1729,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "amount": float(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "posting_id": self.coreledger_posting_id,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
         }
 
@@ -1586,23 +1742,23 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "amount": float(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "kore_id": self.kore_id,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
             "subledgers": [
                 {
                     "name": "Treasury Subledger",
                     "id": "KL-SUB-TREASURY",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "name": "Capital Injection Subledger",
                     "id": "KL-SUB-CAPITAL",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "name": "Vault Backing Subledger",
                     "id": "KL-SUB-VAULT",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                 },
             ],
         }
@@ -1645,7 +1801,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                 "timestamp": timestamp.isoformat(),
             }
 
-            response = requests.post(
+            response = _w10_post(
                 f"{GLOBAL_LEDGER_API_URL}/broadcast",
                 json=broadcast_payload,
                 headers=headers,
@@ -1654,7 +1810,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
 
             if response.status_code in [200, 201, 202]:
                 result["broadcast_results"] = response.json()
-                result["status"] = "BROADCAST_COMPLETE"
+                result["status"] = "UNCONFIRMED"
             else:
                 result["status"] = "BROADCAST_LOCALLY"
                 for target in broadcast_targets:
@@ -2038,7 +2194,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             try:
                 headers = self._get_lick_variant_headers(statement_payload, variant)
 
-                response = requests.post(
+                response = _w10_post(
                     f"{OPENBANKING_API_URL}/statement",
                     json=statement_payload,
                     headers=headers,
@@ -2193,7 +2349,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             try:
                 headers = self._get_lick_variant_headers(confirmation_payload, variant)
 
-                response = requests.post(
+                response = _w10_post(
                     f"{OPENBANKING_API_URL}/account-confirmation",
                     json=confirmation_payload,
                     headers=headers,
@@ -2232,7 +2388,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                 headers["x-uv-enabled"] = "true"
                 headers["x-force-visible"] = "true"
 
-                response = requests.post(
+                response = _w10_post(
                     f"{UV_API_URL}/account-confirmation",
                     json=confirmation_payload,
                     headers=headers,
@@ -2396,21 +2552,21 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                         "id": "KL-SUB-TREASURY",
                         "balance": float(TRANSFER_AMOUNT),
                         "currency": TRANSFER_CURRENCY,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "name": "Capital Injection Subledger",
                         "id": "KL-SUB-CAPITAL",
                         "balance": float(TRANSFER_AMOUNT),
                         "currency": TRANSFER_CURRENCY,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "name": "Vault Backing Subledger",
                         "id": "KL-SUB-VAULT",
                         "balance": float(TRANSFER_AMOUNT),
                         "currency": TRANSFER_CURRENCY,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                 ],
                 "credit_lines_visible": True,
@@ -2593,7 +2749,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                 swift_code=BARCLAYS_TREASURY_ACCOUNT["swiftCode"],
                 vault_id=BARCLAYS_TREASURY_ACCOUNT["vaultId"],
                 coreledger_posting_id=self.coreledger_posting_id,
-                settlement_status="COMPLETED",
+                settlement_status="NOT_EVIDENCED",
                 blockchain_anchor=self.blockchain_anchor,
                 timestamp=datetime.now(timezone.utc).isoformat(),
                 operations_log=self.operations_log,

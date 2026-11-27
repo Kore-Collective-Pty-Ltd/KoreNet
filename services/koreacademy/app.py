@@ -133,12 +133,20 @@ try:
 except Exception:  # pragma: no cover
     pass
 
-_LICK_KEY = (
+# W26 credential scrub: fail closed — a LICK HMAC key must be provisioned via
+# env / Key Vault. No literal dev-key fallback.
+_LICK_KEY_RAW = (
     os.environ.get("KORENET_LICK_HMAC_KEY")
     or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
     or os.environ.get("KORENET_SIGNING_KEY")
-    or "koreacademy-dev-lick-key"
-).encode("utf-8")
+)
+if not _LICK_KEY_RAW:
+    raise RuntimeError(
+        "LICK HMAC key not configured — set KORENET_LICK_HMAC_KEY / "
+        "UNIVERSAL_LICK_HMAC_KEY / KORENET_SIGNING_KEY (Key Vault in AKS). "
+        "No literal fallback permitted (W26)."
+    )
+_LICK_KEY = _LICK_KEY_RAW.encode("utf-8")
 
 # --------------------------------------------------------------------------- #
 # In-memory credential store: { email: { course_id: record } }                #

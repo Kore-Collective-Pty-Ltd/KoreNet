@@ -5,7 +5,8 @@ Determines whether a sovereign override is allowed when external bank OAuth2
 endpoints are unavailable.  KoreNet operates as sovereign rail authority for
 domestic SA corridors: if the bank's OAuth endpoint is unreachable (network
 partition, scheduled maintenance, dev/staging environment) the rail remains
-open under SOVEREIGN_CONNECTED status.  In production, live OAuth is required
+open under DEGRADED status with the real auth error recorded — never
+SOVEREIGN_CONNECTED, which is reserved for verified auth+health.  In production, live OAuth is required
 for any real-money movement; the gate raises if the override would bypass live
 authentication in a production context.
 """
@@ -34,6 +35,7 @@ def is_production() -> bool:
     return (
         os.getenv(_PROD_ENV_VAR, "").strip().lower() in {"1", "true", "yes", "on"}
         or os.getenv("ASPNETCORE_ENVIRONMENT", "").strip().lower() == "production"
+        or os.getenv("KORE_ENVIRONMENT", "").strip().lower() == "production"
     )
 
 

@@ -100,6 +100,187 @@ public sealed record ActualStateSnapshot(
     }
 
     /// <summary>
+    /// Parse <c>kubectl get cronjobs -o json</c> output into
+    /// <see cref="DesiredComponentKind.CronJob"/> observations.
+    /// </summary>
+    /// <remarks>
+    /// CronJobs carry no <c>spec.replicas</c>: the scale fact is
+    /// <c>spec.suspend</c>. An unsuspended schedule is desired=1/ready=1 —
+    /// the workload exists and will run; a suspended one is desired=0, which
+    /// the comparator flags against any positive MinReplicas exactly like a
+    /// scaled-down Deployment. The live job count
+    /// (<c>status.active</c>) is recorded as <c>cronjob.active</c> metadata
+    /// so reports keep the fact without counterfeiting readiness.
+    /// </remarks>
+    public static ActualStateSnapshot FromKubectlCronJobsJson(
+        string json,
+        string clusterContext = "unknown",
+        DateTimeOffset? capturedAtUtc = null)
+    {
+        var captured = capturedAtUtc ?? DateTimeOffset.UtcNow;
+        var warnings = new List<string>();
+        var components = new List<ObservedComponent>();
+
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(json);
+        }
+        catch (JsonException ex)
+        {
+            return Empty(clusterContext, captured,
+                [$"kubectl cronjob output is not valid JSON ({ex.Message}); snapshot is empty by fail-closed rule"]);
+        }
+
+        using (document)
+        {
+            if (document.RootElement.ValueKind != JsonValueKind.Object
+                || !document.RootElement.TryGetProperty("items", out var items)
+                || items.ValueKind != JsonValueKind.Array)
+            {
+                return Empty(clusterContext, captured,
+                    ["kubectl cronjob output has no top-level 'items' array; snapshot is empty by fail-closed rule"]);
+            }
+
+            var index = 0;
+            foreach (var item in items.EnumerateArray())
+            {
+                if (TryParseCronJob(item, index, warnings) is { } observed)
+                {
+                    components.Add(observed);
+                }
+                index++;
+            }
+        }
+
+        return new ActualStateSnapshot(
+            ComputeSnapshotId(clusterContext, captured, components),
+            clusterContext, captured, components, warnings);
+    }
+
+    /// <summary>
+    /// Merge two captures of the same cluster into one snapshot — e.g. the
+    /// Deployment and CronJob halves of a live feed. Components and warnings
+    /// concatenate; the snapshot id is recomputed over the union so the
+    /// merged evidence remains citable by digest. A null
+    /// <paramref name="extra"/> returns <paramref name="primary"/> unchanged.
+    /// </summary>
+    public static ActualStateSnapshot Merge(
+        ActualStateSnapshot primary, ActualStateSnapshot? extra)
+    {
+        if (extra is null) return primary;
+        var components = primary.Components.Concat(extra.Components).ToList();
+        var warnings = primary.Warnings.Concat(extra.Warnings).ToList();
+        var captured = primary.CapturedAtUtc >= extra.CapturedAtUtc
+            ? primary.CapturedAtUtc : extra.CapturedAtUtc;
+        return new ActualStateSnapshot(
+            ComputeSnapshotId(primary.ClusterContext, captured, components),
+            primary.ClusterContext, captured, components, warnings);
+    }
+
+    /// <summary>
+    /// Parse one CronJob <c>items[]</c> entry. Same fail-closed contract as
+    /// <see cref="TryParseDeployment"/>: malformed items are skipped with a
+    /// counted warning.
+    /// </summary>
+    private static ObservedComponent? TryParseCronJob(
+        JsonElement item, int index, List<string> warnings)
+    {
+        if (item.ValueKind != JsonValueKind.Object)
+        {
+            warnings.Add($"cronjob items[{index}]: not a JSON object — skipped");
+            return null;
+        }
+
+        if (!item.TryGetProperty("metadata", out var metadata)
+            || metadata.ValueKind != JsonValueKind.Object
+            || !metadata.TryGetProperty("name", out var nameElement)
+            || nameElement.ValueKind != JsonValueKind.String
+            || string.IsNullOrWhiteSpace(nameElement.GetString()))
+        {
+            warnings.Add($"cronjob items[{index}]: missing metadata.name — skipped");
+            return null;
+        }
+
+        var name = nameElement.GetString()!;
+        var ns = "default";
+        if (metadata.TryGetProperty("namespace", out var nsElement)
+            && nsElement.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(nsElement.GetString()))
+        {
+            ns = nsElement.GetString()!;
+        }
+
+        var suspended = false;
+        string? schedule = null;
+        if (item.TryGetProperty("spec", out var spec) && spec.ValueKind == JsonValueKind.Object)
+        {
+            if (spec.TryGetProperty("suspend", out var suspendElement)
+                && suspendElement.ValueKind == JsonValueKind.True)
+            {
+                suspended = true;
+            }
+            if (spec.TryGetProperty("schedule", out var scheduleElement)
+                && scheduleElement.ValueKind == JsonValueKind.String)
+            {
+                schedule = scheduleElement.GetString();
+            }
+        }
+
+        // An active (non-suspended) CronJob is a live scheduled workload:
+        // desired=ready=1. Suspension is the scale-down fact and maps to 0.
+        var desiredReplicas = suspended ? 0 : 1;
+
+        var metadataFacts = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        metadataFacts["cronjob.suspend"] = suspended ? "true" : "false";
+        if (schedule is not null) metadataFacts["cronjob.schedule"] = schedule;
+        if (item.TryGetProperty("status", out var status) && status.ValueKind == JsonValueKind.Object
+            && status.TryGetProperty("active", out var activeElement)
+            && activeElement.ValueKind == JsonValueKind.Number)
+        {
+            metadataFacts["cronjob.active"] = activeElement.GetRawText();
+        }
+
+        // Job-template container image — the workload the schedule runs.
+        string? image = null;
+        if (item.TryGetProperty("spec", out var specForJob) && specForJob.ValueKind == JsonValueKind.Object
+            && specForJob.TryGetProperty("jobTemplate", out var jobTemplate) && jobTemplate.ValueKind == JsonValueKind.Object
+            && jobTemplate.TryGetProperty("spec", out var jobSpec) && jobSpec.ValueKind == JsonValueKind.Object
+            && jobSpec.TryGetProperty("template", out var jobPodTemplate) && jobPodTemplate.ValueKind == JsonValueKind.Object
+            && jobPodTemplate.TryGetProperty("spec", out var jobPodSpec) && jobPodSpec.ValueKind == JsonValueKind.Object
+            && jobPodSpec.TryGetProperty("containers", out var containers) && containers.ValueKind == JsonValueKind.Array)
+        {
+            var containerCount = 0;
+            foreach (var container in containers.EnumerateArray())
+            {
+                if (container.ValueKind != JsonValueKind.Object) continue;
+                if (containerCount == 0
+                    && container.TryGetProperty("image", out var imageElement)
+                    && imageElement.ValueKind == JsonValueKind.String)
+                {
+                    image = imageElement.GetString();
+                }
+                containerCount++;
+            }
+            metadataFacts["container.count"] = containerCount.ToString(CultureInfo.InvariantCulture);
+        }
+
+        if (metadata.TryGetProperty("labels", out var labels) && labels.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var label in labels.EnumerateObject())
+            {
+                metadataFacts[$"label.{label.Name}"] = label.Value.ValueKind == JsonValueKind.String
+                    ? label.Value.GetString() ?? string.Empty
+                    : label.Value.GetRawText();
+            }
+        }
+
+        return new ObservedComponent(
+            name, DesiredComponentKind.CronJob, ns, image,
+            desiredReplicas, desiredReplicas, Present: true, metadataFacts);
+    }
+
+    /// <summary>
     /// Parse one <c>items[]</c> entry. Returns null for malformed entries and
     /// appends the reason to <paramref name="warnings"/> — skipping is always
     /// accounted for.

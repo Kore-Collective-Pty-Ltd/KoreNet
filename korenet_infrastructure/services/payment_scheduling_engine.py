@@ -28,6 +28,25 @@ logger = logging.getLogger("KoreNet.PaymentSchedulingEngine")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
 
 class ScheduleType(Enum):
     """Type of payment schedule."""
@@ -212,12 +231,18 @@ class PaymentSchedulingEngine:
         )
         return schedule
 
-    def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def _post(
+        self,
+        path: str,
+        payload: Dict[str, Any],
+        idempotency_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Execute a production POST request with idempotency."""
         url = f"{API_BASE_URL}/scheduling/{path}"
         headers = {
             "Content-Type": "application/json",
-            "X-Idempotency-Key": str(uuid.uuid4()),
+            # Deterministic key when supplied so server-side dedupe works.
+            "X-Idempotency-Key": idempotency_key or str(uuid.uuid4()),
             "X-KoreNet-Service": "PaymentSchedulingEngine",
         }
         resp = requests.post(url, json=payload, headers=headers, timeout=15)
@@ -260,7 +285,73 @@ class PaymentSchedulingEngine:
                 "beneficiary_bic": schedule.beneficiary_bic,
                 "reference": schedule.reference,
             }
-            result = self._post("execute", payload)
+
+            # Durable PaymentGuard claim BEFORE transport (W10-INFRA-ORCH).
+            # Identity = schedule + occurrence index (len(executions)); the
+            # payload is the full economic instruction.
+            idem = _idem()
+            if idem is None:
+                execution.executed_at = now.isoformat()
+                execution.status = ExecutionStatus.FAILED
+                execution.error_message = (
+                    "payment idempotency guard unavailable — refusing dispatch"
+                )
+                schedule.executions.append(execution)
+                return execution
+            # Occurrence index = number of SUCCEEDED executions only. Failed
+            # or idempotency-blocked attempts must NOT advance the index —
+            # otherwise a retry would mint a fresh payment_id and bypass the
+            # durable dedupe (double-pay).
+            _occurrence = sum(
+                1 for e in schedule.executions
+                if e.status == ExecutionStatus.SUCCEEDED
+            )
+            leg_payment_id = f"PSE-EXEC:{schedule_id}:{_occurrence}"
+            guard = idem.new_payment_guard()
+            claim, claim_err = idem.claim_or_none(
+                guard, leg_payment_id, dict(payload),
+                channel="payment_scheduling_engine")
+            if claim is None or getattr(claim, "status", None) != "proceed":
+                cstatus = (
+                    getattr(claim, "status", "error")
+                    if claim is not None
+                    else "error"
+                )
+                execution.executed_at = now.isoformat()
+                execution.status = ExecutionStatus.FAILED
+                execution.error_message = (
+                    f"idempotency claim {cstatus}: "
+                    f"{getattr(claim, 'detail', '') or claim_err}"
+                )
+                schedule.executions.append(execution)
+                return execution
+
+            try:
+                result = self._post(
+                    "execute", payload, idempotency_key=leg_payment_id
+                )
+            except Exception as exc:
+                idem.finish_leg(
+                    guard, leg_payment_id, dict(payload),
+                    idem.leg_failure_outcome(str(exc)),
+                    detail=f"scheduling execute failed: {exc}",
+                )
+                raise
+
+            # Honest outcome: explicit accept/settled statuses -> acknowledged;
+            # explicit reject -> rejected; anything else -> indeterminate.
+            _rs = str(result.get("status") or "").upper()
+            if _rs in {"SETTLED", "COMPLETED", "SUCCESS", "SUCCEEDED",
+                       "ACKNOWLEDGED", "ACCEPTED", "ACSC", "ACSP"}:
+                leg_outcome = idem.STATUS_ACKNOWLEDGED
+            elif _rs in {"FAILED", "REJECTED", "RJCT", "CANCELLED"}:
+                leg_outcome = idem.STATUS_REJECTED
+            else:
+                leg_outcome = idem.STATUS_INDETERMINATE
+            idem.finish_leg(
+                guard, leg_payment_id, dict(payload), leg_outcome,
+                detail=f"scheduling result status={_rs or 'none'}",
+            )
 
             execution.executed_at = now.isoformat()
             execution.status = ExecutionStatus.SUCCEEDED
