@@ -710,11 +710,11 @@
   },
   {
    "bankNodeId": "postbank",
-   "bic": "POSCZAJJ",
+   "bic": "POSKZAJJ",
    "bankName": "Postbank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-POSCZAJJ-KORE-ZA-001",
+   "pairingId": "BAP-POSKZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
