@@ -7,8 +7,8 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-BITCOIN_RPC_USER="${BITCOIN_RPC_USERNAME:-bryanadmin}"
-BITCOIN_RPC_PASS="${BITCOIN_RPC_PASSWORD:-S!exy123!@#}"
+BITCOIN_RPC_USER="${BITCOIN_RPC_USERNAME:?BITCOIN_RPC_USERNAME env var is required (W26 — no hardcoded fallback)}"
+BITCOIN_RPC_PASS="${BITCOIN_RPC_PASSWORD:?BITCOIN_RPC_PASSWORD env var is required (W26 — no hardcoded fallback)}"
 
 declare -A NODES=(
     ["bitcoin-core-blockchain"]="http://bitcoin-core.blockchain.svc.cluster.local:8332"

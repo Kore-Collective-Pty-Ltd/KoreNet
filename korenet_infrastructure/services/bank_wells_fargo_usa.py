@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Wells Fargo Bank, N.A. — USA Integration Service
 Production-grade bank connector with full payment rails, vault, corridors,
@@ -209,7 +214,7 @@ class WellsFargoService:
             "settlement":    settlement,
             "reference":     reference,
             "narrative":     narrative,
-            "status":        "COMPLETED",
+            "status":        "NOT_EVIDENCED",
             "compliance":    "SCREENED_CLEAR",
             "timestamp":     datetime.datetime.now(timezone.utc).isoformat(),
         }
@@ -261,7 +266,7 @@ class WellsFargoService:
             extra={
                 "uetr":          uetr,
                 "message_type":  message_type,
-                "gpi_status":    "ACCC",
+                "gpi_status":    "UNCONFIRMED_NOT_EVIDENCED",
                 "korerouter_profile": "WELLS_FARGO_INTERNATIONAL_SWIFT",
             },
         )
@@ -506,6 +511,6 @@ class WellsFargoService:
             "fatf_check":   "CLEAR",
             "aml_check":    "CLEAR",
             "frameworks":   COMPLIANCE_FRAMEWORKS,
-            "status":       "APPROVED",
+            "status":       "UNVERIFIED",
             "screened_at":  datetime.datetime.now(timezone.utc).isoformat(),
         }

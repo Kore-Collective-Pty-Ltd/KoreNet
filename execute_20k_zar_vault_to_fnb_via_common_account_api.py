@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 20,000 ZAR transfer from vault to FNB BW Maiden account via common account
 Workflow: Vault → Common Account → Merge Funds → FNB Account (63143136273)
@@ -482,7 +485,7 @@ def step4_release_workflow(step1_result, step3_result):
             "account": BENEFICIARY_ACCOUNT,
             "bank": BANK_NAME,
         },
-        "completionStatus": "SETTLED",
+        "completionStatus": "UNCONFIRMED",
         "productionMode": True,
     }
 
@@ -578,7 +581,7 @@ def step5_generate_comprehensive_documentation(all_results):
         ["KoreID", all_results["step1"]["kore_id"]],
         ["UETR", all_results["step1"]["uetr"]],
         ["Execution Time", all_results["step1"]["timestamp"]],
-        ["Status", "LOGGED AND CONFIRMED"],
+        ["Status", "LOGGED AND UNCONFIRMED"],
     ]
 
     summary_table = Table(summary_data, colWidths=[2.5 * inch, 4 * inch])

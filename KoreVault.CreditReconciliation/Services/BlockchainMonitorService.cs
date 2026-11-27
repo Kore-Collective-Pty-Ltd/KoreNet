@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Nethereum.Web3;
 using Nethereum.RPC.Eth.DTOs;
-using KoreVault.CreditReconciliation.Models;
-using KoreVault.CreditReconciliation.Infrastructure;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Data;
 using System.Numerics;
 
 namespace KoreVault.CreditReconciliation.Services;
@@ -72,7 +72,7 @@ public class BlockchainMonitorService : BackgroundService
         try
         {
             using var scope = _serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<CreditReconciliationDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
             
             var web3 = new Web3(_providerUrls[currency]);
             var latestBlock = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
@@ -104,7 +104,7 @@ public class BlockchainMonitorService : BackgroundService
         try
         {
             using var scope = _serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<CreditReconciliationDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
             
             var web3 = new Web3(_providerUrls[currency]);
             var latestBlock = await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync();
@@ -131,9 +131,9 @@ public class BlockchainMonitorService : BackgroundService
         }
     }
 
-    private async Task<List<string>> GetMonitoredAddressesAsync(CreditReconciliationDbContext dbContext, string currency, CancellationToken cancellationToken)
+    private async Task<List<string>> GetMonitoredAddressesAsync(FabricDbContext dbContext, string currency, CancellationToken cancellationToken)
     {
-        var addresses = await dbContext.VaultBalances
+        var addresses = await dbContext.CreditReconVaultBalances
             .Where(v => v.Currency == currency)
             .Select(v => v.VaultId)
             .ToListAsync(cancellationToken);
@@ -147,14 +147,14 @@ public class BlockchainMonitorService : BackgroundService
         return addresses.Distinct().ToList();
     }
 
-    private async Task<List<BlockchainTransaction>> GetTransactionsForAddressAsync(
+    private async Task<List<CreditReconBlockchainTransaction>> GetTransactionsForAddressAsync(
         Web3 web3, 
         string address, 
         long currentBlock, 
         string currency, 
         CancellationToken cancellationToken)
     {
-        var transactions = new List<BlockchainTransaction>();
+        var transactions = new List<CreditReconBlockchainTransaction>();
         
         try
         {
@@ -178,7 +178,7 @@ public class BlockchainMonitorService : BackgroundService
                     {
                         var confirmations = (int)(currentBlock - (long)tx.BlockNumber.Value);
                         
-                        transactions.Add(new BlockchainTransaction
+                        transactions.Add(new CreditReconBlockchainTransaction
                         {
                             TxHash = tx.TransactionHash,
                             Currency = currency,
@@ -203,17 +203,17 @@ public class BlockchainMonitorService : BackgroundService
     }
 
     private async Task ProcessTransactionAsync(
-        CreditReconciliationDbContext dbContext, 
-        BlockchainTransaction tx, 
+        FabricDbContext dbContext, 
+        CreditReconBlockchainTransaction tx, 
         long currentBlock, 
         CancellationToken cancellationToken)
     {
-        var existing = await dbContext.BlockchainTransactions
+        var existing = await dbContext.CreditReconBlockchainTransactions
             .FirstOrDefaultAsync(t => t.TxHash == tx.TxHash, cancellationToken);
 
         if (existing == null)
         {
-            await dbContext.BlockchainTransactions.AddAsync(tx, cancellationToken);
+            await dbContext.CreditReconBlockchainTransactions.AddAsync(tx, cancellationToken);
             _logger.LogInformation("New transaction detected: {TxHash} - {Amount} {Currency}", 
                 tx.TxHash, tx.Amount, tx.Currency);
         }

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "./api";
 import { errorMessage } from "./audit";
 import { accessTokenFrom, setSession } from "./session";
+import { signInWithMicrosoft } from "./auth";
 
 export function SignIn({ onAuthenticated }: { onAuthenticated: () => void }) {
   const [username, setUsername] = useState("");
@@ -44,6 +45,23 @@ export function SignIn({ onAuthenticated }: { onAuthenticated: () => void }) {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        <div className="m365-signin">
+          <button
+            className="btn btn-m365"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              setError(null);
+              signInWithMicrosoft().catch((reason) => {
+                setError(`Microsoft sign-in failed: ${errorMessage(reason)}`);
+                setBusy(false);
+              });
+            }}
+          >
+            Sign in with Microsoft 365
+          </button>
+        </div>
         {error && <p className="error-banner" role="alert">{error}</p>}
       </section>
     </div>

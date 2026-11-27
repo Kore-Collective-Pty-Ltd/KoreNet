@@ -201,6 +201,42 @@ def warmup_sovereign_api_auth() -> bytes:
     return lick_key
 
 
+# W7-SCRIPTS-SWEEP: durable idempotency for api_post — the shared signed-POST
+# choke point used by this executor and by Scripts/* runbook dispatchers that
+# import it. Each dispatch is claimed on a stable (payment_id,
+# instruction_hash) BEFORE the first attempt; the per-call X-Idempotency-Key
+# UUIDs are volatile and give no cross-run dedupe. An ambiguous prior attempt
+# fails closed as INDETERMINATE and is never auto-resubmitted.
+_SCRIPTS_DIR = REPO / "Scripts"
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+try:
+    import payment_idempotency as _pidem  # noqa: E402
+except ImportError:
+    _pidem = None  # type: ignore[assignment]
+
+_API_POST_GUARD = None
+
+
+def _get_api_post_guard():
+    global _API_POST_GUARD
+    if _API_POST_GUARD is None and _pidem is not None:
+        _API_POST_GUARD = _pidem.PaymentGuard()
+    return _API_POST_GUARD
+
+
+def _api_post_identity(payload: Dict[str, Any], phase: str):
+    pid = str(
+        payload.get("uetr") or payload.get("koreId") or payload.get("kore_id")
+        or payload.get("transactionId") or payload.get("paymentId") or ""
+    )
+    if not pid:
+        pid = "payload-" + hashlib.sha256(
+            json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+        ).hexdigest()[:24]
+    return f"API-POST:{phase}:{pid}", payload
+
+
 def api_post(
     path: str,
     payload: Dict[str, Any],
@@ -234,7 +270,43 @@ def api_post(
         url = f"{API_BASE}{path}"
     else:
         url = f"{API_V1}{path}"
+
+    # W7: durable claim BEFORE the first dispatch attempt.
+    payment_id, _stable_payload = _api_post_identity(payload, phase)
+    instruction = {"url": url, "phase": phase, "payload": _stable_payload}
+    guard = _get_api_post_guard()
+    claim = None
+    if guard is not None:
+        try:
+            claim = guard.claim(payment_id, instruction, channel=phase)
+        except Exception as exc:  # PaymentConflict etc. — fail closed
+            if require_ok:
+                fail_gate(phase, False, f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
+            return 0, {"error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"}
+        if claim.status == "duplicate":
+            logger.info(
+                "[%s] dedupe skip — identical instruction already "
+                "acknowledged; not resubmitted", phase,
+            )
+            return 200, {
+                "success": True,
+                "dedupeSkipped": True,
+                "dedupe": "already_acknowledged",
+                "canonicalEvidenceClass": None,
+                "truthNote": "identical instruction already acknowledged "
+                             "on a prior run (local dedupe marker)",
+            }
+        if claim.status == "indeterminate":
+            err = (
+                "IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+                "outcome unknown — reconcile, never auto-resubmit"
+            )
+            if require_ok:
+                fail_gate(phase, False, err)
+            return 0, {"error": err}
+
     last_err: Optional[str] = None
+    last_status: Optional[int] = None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             resp = requests.post(url, data=body, headers=headers, timeout=TIMEOUT)
@@ -244,14 +316,34 @@ def api_post(
                 data = {"raw": (resp.text or "")[:2000], "status_code": resp.status_code}
             if resp.status_code < 400:
                 logger.info("[%s] OK HTTP %s", phase, resp.status_code)
+                if guard is not None and claim is not None:
+                    try:
+                        guard.finish(payment_id, instruction, "acknowledged",
+                                     detail=f"HTTP {resp.status_code}")
+                    except Exception:
+                        pass
                 return resp.status_code, data
             last_err = f"HTTP {resp.status_code}: {data}"
+            last_status = resp.status_code
             logger.warning("[%s] attempt %s/%s %s", phase, attempt, MAX_RETRIES, last_err)
         except RequestException as exc:
             last_err = str(exc)
             logger.warning("[%s] attempt %s/%s error: %s", phase, attempt, MAX_RETRIES, exc)
         if attempt < MAX_RETRIES:
             time.sleep(2.0 * attempt)
+    # Retries exhausted — record the honest terminal outcome. A definitive
+    # 4xx is "rejected" (safe to retry later); timeouts/5xx are
+    # "indeterminate" (never auto-resubmit).
+    if guard is not None and claim is not None:
+        try:
+            guard.finish(
+                payment_id, instruction,
+                "rejected" if (last_status is not None and 400 <= last_status < 500)
+                else "indeterminate",
+                detail=(last_err or "API call failed")[:300],
+            )
+        except Exception:
+            pass
     if require_ok:
         fail_gate(phase, False, last_err or "API call failed")
     return 0, {"error": last_err}

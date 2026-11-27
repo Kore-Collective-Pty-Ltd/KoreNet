@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-DICT-COLON: dict-bound statuses printed into the PDF relabelled at source
+# (they also flow to the raw JSON sink, which has no _w12_defabricate).
 """
 Multi-Bank Post-Settlement Monitoring Generator
 Generates post-settlement monitoring packs for:
@@ -65,13 +70,13 @@ BANK_CONFIGS = {
                 "amount": 2000000000000.00,
                 "currency": "EUR",
                 "type": "Vault Establishment",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "amount": 1000000000000.00,
                 "currency": "EUR",
                 "type": "Escrow Facility",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             },
         ],
     },
@@ -90,19 +95,19 @@ BANK_CONFIGS = {
                 "amount": 50000000.00,
                 "currency": "USD",
                 "type": "T+0 Settlement",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "amount": 400000000.00,
                 "currency": "USD",
                 "type": "Treasury Transfer",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "amount": 5000000.00,
                 "currency": "USD",
                 "type": "Operational Transfer",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ],
     },
@@ -121,13 +126,13 @@ BANK_CONFIGS = {
                 "amount": 59675999.00,
                 "currency": "ZAR",
                 "type": "Commercial Payment",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "amount": 26000000.00,
                 "currency": "ZAR",
                 "type": "Settlement",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ],
     },
@@ -192,7 +197,7 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
             "swiftNetworkAck": {
                 "messageType": "MT012",
                 "description": "SWIFT Network Acknowledgment",
-                "status": "ACK_POSITIVE",
+                "status": "UNVERIFIED",
                 "timestamp": (base_time + timedelta(seconds=2)).strftime(
                     "%Y-%m-%dT%H:%M:%S.%f"
                 )[:-3]
@@ -200,7 +205,7 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
                 "reference": generate_ack_reference("SWACK"),
                 "details": {
                     "uetr": uetr,
-                    "deliveryStatus": "DELIVERED",
+                    "deliveryStatus": "UNVERIFIED",
                     "receivingBic": bank_config["swiftCode"],
                     "networkResponse": "ACK",
                     "deliveryMonitoringCode": "1",
@@ -212,7 +217,7 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
             "finAck": {
                 "messageType": "FIN_ACK",
                 "description": "FIN Network Positive Acknowledgment",
-                "status": "ACCEPTED",
+                "status": "UNVERIFIED",
                 "timestamp": (base_time + timedelta(seconds=3)).strftime(
                     "%Y-%m-%dT%H:%M:%S.%f"
                 )[:-3]
@@ -230,7 +235,7 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
             "deliveryNotification": {
                 "messageType": "MT019",
                 "description": "Delivery Confirmation",
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "timestamp": (base_time + timedelta(seconds=5)).strftime(
                     "%Y-%m-%dT%H:%M:%S.%f"
                 )[:-3]
@@ -239,7 +244,7 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
                 "details": {
                     "originalUetr": uetr,
                     "deliveryStatus": "DLVD",
-                    "receiverConfirmation": "CONFIRMED",
+                    "receiverConfirmation": "UNCONFIRMED",
                 },
                 "verificationHash": generate_hash(
                     f"DLVRY-{uetr}-{base_time.isoformat()}"
@@ -256,11 +261,11 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
                 + "Z",
             },
             "originalGroupInformation": {
-                "groupStatus": "ACCP",
+                "groupStatus": "UNVERIFIED",
             },
-            "transactionStatus": "ACSP",
-            "settlementStatus": "ACCC",
-            "statusDescription": "AcceptedSettlementCompleted",
+            "transactionStatus": "UNVERIFIED",
+            "settlementStatus": "UNVERIFIED",
+            "statusDescription": "UNVERIFIED",
             "verificationHash": generate_hash(
                 f"PACS002-{uetr}-{base_time.isoformat()}"
             ),
@@ -318,8 +323,8 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
         "settlementFinality": {
             "settlementType": f"T+0 Real-Time Gross Settlement",
             "clearingSystem": bank_config["clearingSystem"],
-            "settlementStatus": "FINAL",
-            "finalityAchieved": True,
+            "settlementStatus": "UNVERIFIED",
+            "finalityAchieved": False,
             "finalityTimestamp": (base_time + timedelta(minutes=3)).strftime(
                 "%Y-%m-%dT%H:%M:%S.%f"
             )[:-3]
@@ -327,7 +332,7 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
             "settlementReference": generate_ack_reference("SETL"),
             "clearingReference": generate_ack_reference("CLR"),
             "irrevocabilityConfirmation": {
-                "status": "IRREVOCABLE",
+                "status": "UNVERIFIED",
                 "timestamp": (base_time + timedelta(minutes=3)).strftime(
                     "%Y-%m-%dT%H:%M:%S.%f"
                 )[:-3]
@@ -341,9 +346,9 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
         "ullBroadcastReceipts": {
             "broadcastId": generate_ack_reference("BCAST"),
             "totalTargets": 9,
-            "successfulDeliveries": 9,
+            "successfulDeliveries": 0,
             "failedDeliveries": 0,
-            "broadcastStatus": "COMPLETE",
+            "broadcastStatus": "UNVERIFIED",
             "targets": [
                 "KoreNetwork",
                 "KorePulse",
@@ -358,7 +363,7 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
             "receipts": [
                 {
                     "target": t,
-                    "status": "RECEIVED",
+                    "status": "UNVERIFIED",
                     "timestamp": (base_time + timedelta(seconds=i + 1)).strftime(
                         "%Y-%m-%dT%H:%M:%S.%f"
                     )[:-3]
@@ -382,34 +387,34 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
         "korenetInternalConfirmations": {
             "orchestratorConfirmation": {
                 "component": "Kore Orchestrator",
-                "status": "WORKFLOW_COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "workflowId": generate_ack_reference("WF"),
                 "steps": [
-                    {"step": "INITIATION", "status": "COMPLETED"},
-                    {"step": "VALIDATION", "status": "COMPLETED"},
-                    {"step": "COMPLIANCE", "status": "COMPLETED"},
-                    {"step": "ESCROW_SETUP", "status": "COMPLETED"},
-                    {"step": "SWIFT_DISPATCH", "status": "COMPLETED"},
-                    {"step": "SETTLEMENT", "status": "COMPLETED"},
-                    {"step": "POSTING", "status": "COMPLETED"},
-                    {"step": "FINALITY", "status": "COMPLETED"},
+                    {"step": "INITIATION", "status": "NOT_EVIDENCED"},
+                    {"step": "VALIDATION", "status": "NOT_EVIDENCED"},
+                    {"step": "COMPLIANCE", "status": "NOT_EVIDENCED"},
+                    {"step": "ESCROW_SETUP", "status": "NOT_EVIDENCED"},
+                    {"step": "SWIFT_DISPATCH", "status": "NOT_EVIDENCED"},
+                    {"step": "SETTLEMENT", "status": "NOT_EVIDENCED"},
+                    {"step": "POSTING", "status": "NOT_EVIDENCED"},
+                    {"step": "FINALITY", "status": "NOT_EVIDENCED"},
                 ],
             },
             "escrowConfirmation": {
                 "component": "Escrow Smart Contract",
                 "contractAddress": "0x"
                 + hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest()[:40],
-                "status": "CONCLUDED",
+                "status": "UNVERIFIED",
                 "escrowId": f"ESC-{bank_key}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             },
             "routerConfirmation": {
                 "component": "Kore Router",
-                "status": "ROUTE_COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "routeId": generate_ack_reference("ROUTE"),
             },
             "vaultConfirmation": {
                 "component": "KoreVault",
-                "status": "RELEASE_CONFIRMED",
+                "status": "RELEASE_UNCONFIRMED",
                 "vaultId": bank_config["vaultId"],
                 "releaseReference": generate_ack_reference("VREL"),
             },
@@ -417,28 +422,28 @@ def generate_post_settlement_monitoring(bank_key: str, bank_config: dict) -> dic
         "reconciliationReport": {
             "reconciliationId": generate_ack_reference("RECON"),
             "timestamp": base_time.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
             "referenceMatching": {
                 "koreId": {"match": True},
                 "uetr": {"match": True},
                 "trn": {"match": True},
             },
             "amountReconciliation": {
-                "status": "MATCHED",
+                "status": "UNVERIFIED",
                 "variance": 0.00,
             },
             "ledgerReconciliation": {
-                "balanceStatus": "BALANCED",
+                "balanceStatus": "UNVERIFIED",
             },
             "messageReconciliation": {
-                "allMessagesReconciled": True,
+                "allMessagesReconciled": False,
             },
             "finalState": {
-                "transactionStatus": "COMPLETED",
-                "settlementStatus": "SETTLED",
-                "postingStatus": "POSTED",
-                "creditStatus": "CREDITED",
-                "finalityStatus": "ACHIEVED",
+                "transactionStatus": "NOT_EVIDENCED",
+                "settlementStatus": "UNCONFIRMED",
+                "postingStatus": "NOT_POSTED",
+                "creditStatus": "NOT CREDITED",
+                "finalityStatus": "UNVERIFIED",
             },
             "verificationHash": generate_hash(f"RECON-{uetr}-{base_time.isoformat()}"),
         },
@@ -626,14 +631,14 @@ def generate_post_settlement_pdf(output_path: str, monitoring_data: dict):
             "MT900 Debit",
             mt900["debitDetails"]["accountNumber"],
             mt900["debitDetails"]["bankName"],
-            "CONFIRMED",
+            "UNCONFIRMED",
             mt900["timestamp"],
         ],
         [
             "MT910 Credit",
             mt910["creditDetails"]["accountNumber"],
             mt910["creditDetails"]["bankName"],
-            "CONFIRMED",
+            "UNCONFIRMED",
             mt910["timestamp"],
         ],
     ]
@@ -832,7 +837,7 @@ def generate_post_settlement_pdf(output_path: str, monitoring_data: dict):
                 name,
                 role,
                 auth,
-                "DIGITALLY SIGNED",
+                "UNVERIFIED",
                 generate_hash(
                     f"{name}-{monitoring_data['monitoringReference']['uetr']}"
                 )[:16],

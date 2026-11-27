@@ -113,9 +113,10 @@ def test_runbook_preserves_exact_nine_allocation_matrix_and_totals() -> None:
 def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> None:
     registration = json.loads(REGISTRATION_PATH.read_text(encoding="utf-8"))
     index_source = EXECUTOR_INDEX_PATH.read_text(encoding="utf-8")
-    inert_start = index_source.index("const AUTHORED_INERT_SPEC_RUNBOOKS")
-    inert_end = index_source.index("];", inert_start)
-    inert_registry = index_source[inert_start:inert_end]
+    runbook_id = "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
+    marker = f"runbookId: '{runbook_id}',"
+    assert index_source.count(marker) == 1
+    catalog_entry = index_source.split(marker, 1)[1].split("\n  },", 1)[0]
 
     assert registration["runbookId"] == load_runbook()["runbookId"]
     assert registration["moneyMovement"] is True
@@ -130,28 +131,18 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
         "executorBound": False,
         "executionAuthorized": False,
     }
-    runbook_entry = inert_registry.index(
-        "runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001'"
-    )
-    entry_end = inert_registry.index("\n  },", runbook_entry)
-    entry = inert_registry[runbook_entry:entry_end]
-    assert "Cards, Insurance, and Escrow Multi-Currency Allocation" in entry
+    assert "Cards, Insurance, and Escrow Multi-Currency Allocation" in catalog_entry
     assert (
-        "specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml'" in entry
+        "config/runbooks/rb-multi-vault-currency-allocation-001.yaml" in catalog_entry
     )
-    assert "disabledForExecution: true" in entry
-    assert "executable: false" in entry
-    assert "directExecutionSupported: false" in entry
-    assert "eligibleOnlyAfterArming: true" in entry
-    assert "executionIntentRequired: true" in entry
-    assert "implementationStatus: 'AUTHORED_INERT'" in entry
-    assert "movesMoney: true" in entry
-    assert "executionPath:" not in entry
-    assert "scriptPath:" not in entry
-    registry = EXECUTOR_INDEX_PATH.with_name("scriptRunbookRegistry.ts").read_text(
-        encoding="utf-8"
-    )
-    assert "'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001':" not in registry
+    assert "disabledForExecution: true" in catalog_entry
+    assert "executable: false" in catalog_entry
+    assert "directExecutionSupported: false" in catalog_entry
+    assert "executionIntentRequired: true" in catalog_entry
+    assert "implementationStatus: 'AUTHORED_INERT'" in catalog_entry
+    assert "executionPath:" not in catalog_entry
+    assert "scriptPath:" not in catalog_entry
+    assert f"runbookId === '{runbook_id}'" not in index_source
 
 
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:

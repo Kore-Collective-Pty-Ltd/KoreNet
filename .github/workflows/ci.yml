@@ -498,7 +498,7 @@ jobs:
             dockerfile: services/sentinel-krpt-api/Dockerfile
             image: sentinel-krpt-api
           - service: sentinel-omniview
-            context: services/sentinel-omniview
+            context: .
             dockerfile: services/sentinel-omniview/Dockerfile
             image: sentinel-omniview
           - service: external-integrations

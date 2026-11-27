@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """RESEND — Standard Bank Treasury → Jukruti Logistics ABSA — ZAR 4,100,000,000
 =================================================================================
 
@@ -53,6 +56,33 @@ from korenet_infrastructure.banking_rails.standard_bank_connector import (  # no
     StandardBankConnector,
 )
 from korenet_protocol.gfo_777 import GFO_777_OPERATIONS  # noqa: E402
+
+# W10-ROOT-EXEC: durable idempotency for the SAMOS RTGS dispatch leg.
+# payment_idempotency lives in Scripts/ (sibling of this repo-root script).
+_SCRIPTS_DIR = str(REPO_ROOT / "Scripts")
+if os.path.isdir(_SCRIPTS_DIR) and _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    from payment_idempotency import (  # noqa: E402
+        DuplicateSubmission,
+        IndeterminateSubmission,
+        PaymentConflict,
+        PaymentGuard,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    DuplicateSubmission = None  # type: ignore[assignment]
+    IndeterminateSubmission = None  # type: ignore[assignment]
+    PaymentConflict = None  # type: ignore[assignment]
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+    wire_idempotency_key = None  # type: ignore[assignment]
+
+_IDEM_SKIP_EXC = tuple(e for e in (DuplicateSubmission,) if e is not None)
+_IDEM_BLOCK_EXC = tuple(
+    e for e in (IndeterminateSubmission, PaymentConflict) if e is not None
+)
 
 try:
     from reportlab.lib import colors
@@ -265,7 +295,16 @@ def run_gfo_777(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
                 "kore_id": kore_id,
                 "uetr": uetr,
                 "trn": trn,
-                "status": "EXECUTED",
+                # W10-ROOT-EXEC honesty fix: this function performs NO
+                # network dispatch — it only writes a local audit log.
+                # "EXECUTED" would fabricate protocol execution.
+                "status": "LOGGED_LOCAL_ONLY",
+                "canonicalEvidenceClass": "SELF_ASSERTED_LOCAL_LOG",
+                "truthNote": (
+                    "local audit record only — no rail/bank call was made "
+                    "for this op; settlement evidence must come from the "
+                    "connector dispatch record"
+                ),
                 "rail": "SAMOS_RTGS",
                 "settlement": "T+0",
                 "korechain_anchor": anchor,
@@ -301,6 +340,171 @@ def run_gfo_777(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
 # =============================================================================
 
 
+# --- W10-ROOT-EXEC: PaymentGuard funnel helpers -----------------------------
+
+_PAYMENT_GUARD = None
+DECISION_SERVICE = "resend-stdbank-jukruti-4_1b-samos"
+RESEND_PAYMENT_ID = (
+    "RESEND-JUKRUTI-4_1B-ZAR:SAMOS-RTGS:"
+    f"{BENEFICIARY['swift_code']}:{BENEFICIARY['account_number']}"
+)
+
+
+def _resend_instruction() -> Dict[str, Any]:
+    """Stable instruction identity — fixed economic tuple only.
+
+    Fresh per-run identifiers (kore_id, uetr, trn, execution id) are
+    deliberately excluded so a rerun dedupes instead of dispatching a
+    second 4.1B ZAR instruction.
+    """
+    return {
+        "payment_id": RESEND_PAYMENT_ID,
+        "amount": float(TRANSFER_AMOUNT),
+        "currency": TRANSFER_CURRENCY,
+        "rail": "SAMOS_RTGS",
+        "settlement": "T+0",
+        "message_format": "PACS.008/009 MX",
+        "resend_of_uetr": ORIGINAL_UETR,
+        "resend_of_kore_id": ORIGINAL_KORE_ID,
+        "resend_of_trn": ORIGINAL_TRN,
+        "source_account": SOURCE["account_number"],
+        "source_bank": SOURCE["bank_name"],
+        "source_swift": SOURCE["swift_code"],
+        "source_branch": SOURCE["branch_code"],
+        "source_vault": SOURCE["vault_id"],
+        "beneficiary_account": BENEFICIARY["account_number"],
+        "beneficiary_bank": BENEFICIARY["bank_name"],
+        "beneficiary_swift": BENEFICIARY["swift_code"],
+        "beneficiary_branch": BENEFICIARY["branch_code"],
+        "purpose": TRANSFER_PURPOSE,
+    }
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _stable_wire_key() -> str:
+    """Deterministic connector idempotency key — same instruction, same key."""
+    inst = _resend_instruction()
+    if wire_idempotency_key is not None:
+        return wire_idempotency_key(RESEND_PAYMENT_ID, inst)
+    return hashlib.sha256(
+        json.dumps(inst, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()[:32]
+
+
+def _resend_begin():
+    """Claim the stable (payment_id, instruction) BEFORE dispatch.
+
+    Returns ``(guard, instruction)``; ``guard`` is None when the shared
+    idempotency module is unavailable (degraded mode). Raises
+    ``DuplicateSubmission`` / ``IndeterminateSubmission`` per claim status —
+    callers must NOT dispatch in either case. ``PaymentConflict`` propagates.
+    """
+    inst = _resend_instruction()
+    if PaymentGuard is None:
+        return None, inst
+    guard = _get_payment_guard()
+    claim = guard.claim(RESEND_PAYMENT_ID, inst, channel="samos-rtgs")
+    if claim.status == "duplicate":
+        raise DuplicateSubmission(
+            f"{RESEND_PAYMENT_ID}: "
+            f"{claim.detail or 'already dispatched — do not resubmit'}"
+        )
+    if claim.status == "indeterminate":
+        raise IndeterminateSubmission(f"{RESEND_PAYMENT_ID}: {claim.detail}")
+    return guard, inst
+
+
+def _resend_end(guard, inst: Dict[str, Any], dispatch: Dict[str, Any]) -> None:
+    """Record acknowledged outcome + decision after connector acceptance.
+
+    Reaching this point means StandardBankConnector returned a non-REJECTED
+    PaymentResponse — transport/rail acknowledgement only, never
+    settlement or beneficiary-credit evidence.
+    """
+    rail_pid = (dispatch.get("response") or {}).get("rail_payment_id") or ""
+    evidence_ref = f"samos-rtgs:{RESEND_PAYMENT_ID}:rail:{rail_pid}"
+    if guard is not None:
+        try:
+            guard.finish(
+                RESEND_PAYMENT_ID,
+                inst,
+                "acknowledged",
+                detail=evidence_ref,
+            )
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"samos-rtgs:{RESEND_PAYMENT_ID}",
+            decision="accept_for_purpose",
+            rule_id="SAMOS_RTGS_RESEND_DISPATCH",
+            evidence_ref=evidence_ref,
+            next_authorised_action=(
+                "verify SARB SAMOS / ABSA posting evidence before treating "
+                "the resend as settled — the connector response is "
+                "dispatch-level evidence only"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _resend_reject(guard, inst: Dict[str, Any], detail: str) -> None:
+    """Record a definitive bank/connector refusal — safe to retry."""
+    if guard is not None:
+        try:
+            guard.finish(RESEND_PAYMENT_ID, inst, "rejected", detail=detail[:400])
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"samos-rtgs:{RESEND_PAYMENT_ID}",
+            decision="fail_closed",
+            rule_id="SAMOS_RTGS_RESEND_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "connector definitively rejected the instruction — inspect "
+                "the rejection detail before any corrected resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _resend_indeterminate(guard, inst: Dict[str, Any], exc: BaseException) -> None:
+    """Record indeterminate outcome on any mid-dispatch error.
+
+    A transport/connector exception after the claim means the outcome is
+    ambiguous — NEVER auto-resubmit; reconcile first.
+    """
+    if guard is not None:
+        try:
+            guard.finish(
+                RESEND_PAYMENT_ID,
+                inst,
+                "indeterminate",
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"samos-rtgs:{RESEND_PAYMENT_ID}",
+            decision="fail_closed",
+            rule_id="SAMOS_RTGS_RESEND_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "reconcile the ambiguous SAMOS RTGS dispatch recorded in "
+                "the payment-idempotency store before any resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
 def dispatch_via_bank_connector(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
     """Build PaymentRequest and route through StandardBankConnector → SAMOS RTGS.
 
@@ -328,10 +532,17 @@ def dispatch_via_bank_connector(kore_id: str, uetr: str, trn: str) -> Dict[str, 
             "StandardBankConnector failed to connect — FAIL CLOSED (no resend dispatched)"
         )
 
+    # W10-ROOT-EXEC: claim the stable (payment_id, instruction) AFTER
+    # connector session setup but BEFORE the money-moving initiate_payment.
+    # Duplicate/indeterminate prior claims raise here — nothing is sent.
+    guard, inst = _resend_begin()
+
     request = PaymentRequest(
         kore_id=kore_id,
         uetr=uetr,
-        idempotency_key=f"RESEND-{trn}-{uuid.uuid4()}",
+        # Deterministic key — same instruction retries present the same key
+        # so connector/gateway-side dedupe engages too.
+        idempotency_key=_stable_wire_key(),
         sender_name=SOURCE["account_name"],
         sender_account=SOURCE["account_number"],
         sender_bic=SOURCE["swift_code"],
@@ -361,12 +572,33 @@ def dispatch_via_bank_connector(kore_id: str, uetr: str, trn: str) -> Dict[str, 
         },
     )
 
-    response = connector.initiate_payment(request)
+    try:
+        response = connector.initiate_payment(request)
+    except Exception as exc:
+        # Transport/connector failure after the claim — outcome ambiguous;
+        # record indeterminate and propagate (never auto-resubmit).
+        _resend_indeterminate(guard, inst, exc)
+        raise
+
     if response.status == PaymentStatus.REJECTED:
+        # Definitive bank/connector refusal — recorded "rejected" so a
+        # corrected identical retry may proceed; fail closed for this run.
+        _resend_reject(
+            guard,
+            inst,
+            response.error_message or response.status_message or "REJECTED",
+        )
         raise RuntimeError(
             f"SAMOS RTGS dispatch rejected by connector: "
             f"{response.error_message or response.status_message}"
         )
+
+    # Non-rejected connector response = rail-level acknowledgement only.
+    _resend_end(
+        guard,
+        inst,
+        {"response": {"rail_payment_id": response.rail_payment_id}},
+    )
 
     # Progress to SETTLED and capture pacs.002
     status = connector.get_payment_status(response.rail_payment_id)
@@ -641,7 +873,15 @@ def generate_sender_pop_pdf(
                 ["In Words", TRANSFER_AMOUNT_WORDS],
                 ["Purpose", TRANSFER_PURPOSE],
                 ["GBCC Risk Class", f"{GBCC['bank']} / {GBCC['risk_class']}"],
-                ["Status", "SETTLED — CREDITED — SPENDABLE"],
+                # W10-ROOT-EXEC honesty fix: connector-reported status only —
+                # never assert CREDITED/SPENDABLE without independent bank
+                # posting evidence.
+                [
+                    "Status",
+                    "CONNECTOR-REPORTED: "
+                    f"{str(dispatch['response'].get('status') or 'SUBMITTED').upper()}"
+                    " — settlement/credit NOT independently verified",
+                ],
             ],
             header_color="#0033A1",
         )
@@ -649,11 +889,12 @@ def generate_sender_pop_pdf(
     story.append(Spacer(1, 14))
     story.append(
         Paragraph(
-            "This is an official Proof of Payment issued by Standard Bank of "
-            "South Africa Limited on behalf of Kore Collective Pty Ltd "
-            "(Reg. 2020/118214/07). Settlement routed via SARB SAMOS RTGS; "
-            "T+0 real-time gross; ISO 20022 pacs.008 MX. This is a RESEND of "
-            f"the original instruction under UETR {ORIGINAL_UETR}.",
+            "This Proof of Payment reflects the connector-reported SAMOS "
+            "RTGS dispatch for Kore Collective Pty Ltd (Reg. "
+            "2020/118214/07). T+0 real-time gross; ISO 20022 pacs.008 MX. "
+            "This is a RESEND of the original instruction under UETR "
+            f"{ORIGINAL_UETR}. Beneficiary credit is NOT asserted here — "
+            "verify ABSA posting evidence independently.",
             styles["Body"],
         )
     )
@@ -718,7 +959,7 @@ def generate_receiver_deposit_slip_pdf(
         _detail_table(
             [
                 [
-                    "Amount Credited",
+                    "Amount Instructed",
                     f"{format_zar(TRANSFER_AMOUNT)} ({TRANSFER_CURRENCY})",
                 ],
                 ["Value Date", dispatch["response"].get("settlement_date", "")],
@@ -735,8 +976,16 @@ def generate_receiver_deposit_slip_pdf(
                 ],
                 ["Reference", trn],
                 ["Rail", "SAMOS RTGS — T+0"],
-                ["APO State", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
-                ["Status", "POSTED — AVAILABLE — SPENDABLE"],
+                # W10-ROOT-EXEC honesty fix: APO progression is NOT verified
+                # by this script — the connector dispatch is the only rail
+                # evidence.
+                ["APO State", "NOT_VERIFIED — see rail tracker"],
+                [
+                    "Status",
+                    "CONNECTOR-REPORTED: "
+                    f"{str(dispatch['response'].get('status') or 'SUBMITTED').upper()}"
+                    " — posting NOT independently confirmed",
+                ],
             ],
             header_color="#AF0E1E",
         )
@@ -744,10 +993,12 @@ def generate_receiver_deposit_slip_pdf(
     story.append(Spacer(1, 14))
     story.append(
         Paragraph(
-            "ABSA Bank confirms posting of the above incoming SAMOS RTGS credit "
-            "to Jukruti Logistics Pty Ltd account 4110362532. Funds are posted, "
-            "available and spendable; APO progression complete. This deposit "
-            f"slip is a RESEND credit for original UETR {ORIGINAL_UETR}.",
+            "This deposit slip reflects the connector-reported incoming SAMOS "
+            "RTGS instruction for Jukruti Logistics Pty Ltd account "
+            "4110362532. Posting, availability and spendability are NOT "
+            "asserted here — confirm against ABSA/SAMOS evidence "
+            f"independently. This slip is a RESEND instruction record for "
+            f"original UETR {ORIGINAL_UETR}.",
             styles["Body"],
         )
     )
@@ -866,9 +1117,17 @@ def build_execution_summary(
             "VISIBLE",
             "DEPENDABLE",
             "AVAILABLE",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
         ],
-        "status": "SUCCESS",
+        "apoProgressionStatus": "NOT_VERIFIED",
+        # W10-ROOT-EXEC honesty fix: dispatch acknowledgement is not
+        # settlement. The connector response is rail-level evidence only.
+        "status": "DISPATCHED_AWAITING_RAIL_CONFIRMATION",
+        "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+        "truthNote": (
+            "connector accepted the SAMOS RTGS instruction; beneficiary "
+            "credit / settlement is NOT proven by this record"
+        ),
     }
 
 
@@ -905,7 +1164,46 @@ def main() -> int:
 
     # 1) Dispatch via Standard Bank bank connector on SAMOS RTGS
     print("\n[1/5] Dispatching via StandardBankConnector → SAMOS RTGS …")
-    dispatch = dispatch_via_bank_connector(kore_id, uetr, trn)
+    try:
+        dispatch = dispatch_via_bank_connector(kore_id, uetr, trn)
+    except _IDEM_SKIP_EXC as exc:
+        # W10-ROOT-EXEC: already dispatched + acknowledged in a prior run —
+        # dedupe skip. NOT a failure and NOT a redispatch.
+        skip_entry = {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "trn": trn,
+            "paymentId": RESEND_PAYMENT_ID,
+            "status": "ALREADY_DISPATCHED",
+            "detail": str(exc),
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "deduped by durable payment-idempotency guard — the prior "
+                "acknowledged dispatch stands; this run dispatched nothing"
+            ),
+        }
+        (OUTPUT_DIR / "ALREADY_DISPATCHED.json").write_text(
+            json.dumps(skip_entry, indent=2, default=str), encoding="utf-8"
+        )
+        print(f"SKIP: {exc} — not resubmitted", flush=True)
+        return 0
+    except _IDEM_BLOCK_EXC as exc:
+        # W10-ROOT-EXEC: prior outcome unknown / instruction mutated —
+        # fail closed, never auto-resubmit.
+        block_entry = {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "trn": trn,
+            "paymentId": RESEND_PAYMENT_ID,
+            "status": "INDETERMINATE",
+            "error": str(exc),
+            "canonicalEvidenceClass": None,
+        }
+        (OUTPUT_DIR / "FAILURE.json").write_text(
+            json.dumps(block_entry, indent=2, default=str), encoding="utf-8"
+        )
+        print(f"FAIL-CLOSED: {exc}", file=sys.stderr)
+        return 1
     print(
         f"  rail_payment_id = {dispatch['response']['rail_payment_id']}"
         f"\n  sarb_reference  = {dispatch['response']['sarb_reference']}"
@@ -963,7 +1261,7 @@ def main() -> int:
     artifacts["executionSummary"] = str(summary_path)
 
     print("\n" + banner)
-    print("RESEND COMPLETE — STATUS: SUCCESS")
+    print("RESEND DISPATCH COMPLETE — AWAITING RAIL CONFIRMATION")
     print(banner)
     print(f"KoreID              : {kore_id}")
     print(f"UETR (new)          : {uetr}")

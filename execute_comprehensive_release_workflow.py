@@ -20,6 +20,165 @@ from master_vault_blackscreen_capture import (
     integrate_blackscreen_with_master_vault_sync,
 )
 
+# ---------------------------------------------------------------------------
+# W11-WORKFLOWS — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, ids) are stripped so a retry of the
+# SAME economic instruction dedupes while distinct payments get distinct ids.
+# Duplicate -> fail closed / idempotent skip; indeterminate -> reconcile, never
+# auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True,
+        default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, _session=None, **kwargs):
+    """Guarded POST preserving ``requests.post``/``session.post`` semantics."""
+    s = str(url)
+    _send = _session.post if _session is not None else requests.post
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+        )
+    elif 400 <= _code < 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
+    else:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+        )
+    return _resp
+
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -201,7 +360,7 @@ def release_single_vault_funds(auth_token, transfer_id, vault_id):
 
     try:
         # Use the correct KoreNet API endpoint for vault release workflow
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/api/v1/workflows/release",
             json=release_payload,
             headers=headers,
@@ -229,7 +388,7 @@ def release_single_vault_funds(auth_token, transfer_id, vault_id):
             for alt_endpoint in alternative_endpoints:
                 try:
                     logger.info(f"🔄 Trying alternative endpoint: {alt_endpoint}")
-                    alt_response = requests.post(
+                    alt_response = _w11_post(
                         alt_endpoint,
                         json=release_payload,
                         headers=headers,
@@ -286,7 +445,7 @@ def dissolve_vault_pairings(auth_token, vault_id):
     logger.info(f"ðŸ”— Dissolving vault pairings for {vault_id}...")
 
     try:
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/vault/{vault_id}/dissolve-pairings",
             json=dissolution_payload,
             headers=headers,
@@ -327,7 +486,7 @@ def sync_with_master_vault(auth_token, vault_id):
     logger.info(f"ðŸ”„ Syncing vault {vault_id} with master vault...")
 
     try:
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/vault/{vault_id}/sync-master-vault",
             json=sync_payload,
             headers=headers,
@@ -369,13 +528,13 @@ def broadcast_to_ull(auth_token, transfer_id, vault_id):
             "KoreRouter",
             "KoreSettlement",
         ],
-        "completionStatus": "RELEASED",
+        "completionStatus": "RELEASE_UNCONFIRMED",
     }
 
     logger.info(f"ðŸ“¡ Broadcasting to ULL for transfer {transfer_id}...")
 
     try:
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/ull/broadcast-completion",
             json=broadcast_payload,
             headers=headers,
@@ -416,7 +575,7 @@ def reinstate_vault_pairings(auth_token, vault_id):
     logger.info(f"ðŸ”„ Reinstating vault pairings for {vault_id}...")
 
     try:
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/vault/{vault_id}/reinstate-pairings",
             json=reinstate_payload,
             headers=headers,
@@ -464,7 +623,7 @@ def sync_with_ull(auth_token, transfer_id):
     logger.info(f"ðŸ”„ Synchronizing transfer {transfer_id} with ULL...")
 
     try:
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/ull/sync-transfer",
             json=ull_sync_payload,
             headers=headers,
@@ -537,7 +696,7 @@ def generate_comprehensive_pdf(auth_token, transfer_id, vault_id, transfer_detai
     logger.info(f"📋 Generating comprehensive PDF for transfer {transfer_id}...")
 
     try:
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/documents/generate-comprehensive-release-pdf",
             json=pdf_payload,
             headers=headers,
@@ -581,60 +740,124 @@ def execute_single_transfer_release_workflow(auth_token, transfer_config):
         "steps": {},
     }
 
-    workflow_results["steps"]["fund_release"] = release_single_vault_funds(
-        auth_token, transfer_id, vault_id
+    def _run_step(step_name, fn, *args):
+        """Run one workflow step; a durable-guard duplicate means a prior run
+        already dispatched this exact instruction — treat as idempotent skip,
+        never as a fresh dispatch and never as silent success."""
+        try:
+            return fn(*args)
+        except _w11_idem.DuplicateSubmission as exc:
+            logger.warning(
+                f"Step {step_name} already dispatched in a prior run — idempotent skip: {exc}"
+            )
+            return {
+                "success": True,
+                "idempotentSkip": True,
+                "guardDetail": str(exc),
+                "canonicalEvidenceClass": "IDEMPOTENT_SKIP",
+            }
+        except _w11_idem.IndeterminateSubmission as exc:
+            logger.error(
+                f"Step {step_name} has an INDETERMINATE prior attempt — reconcile before retry: {exc}"
+            )
+            return {
+                "success": False,
+                "indeterminate": True,
+                "error": str(exc),
+                "canonicalEvidenceClass": "INDETERMINATE",
+            }
+
+    workflow_results["steps"]["fund_release"] = _run_step(
+        "fund_release", release_single_vault_funds, auth_token, transfer_id, vault_id
     )
-    if not workflow_results["steps"]["fund_release"]["success"]:
+    if not workflow_results["steps"]["fund_release"].get("success"):
         logger.error(f"❌ Fund release failed for {transfer_id}. Stopping workflow.")
-        workflow_results["status"] = "FAILED_FUND_RELEASE"
+        workflow_results["status"] = (
+            "FAILED_FUND_RELEASE"
+            if not workflow_results["steps"]["fund_release"].get("indeterminate")
+            else "INDETERMINATE_FUND_RELEASE"
+        )
         return workflow_results
 
-    workflow_results["steps"]["dissolve_pairings"] = dissolve_vault_pairings(
-        auth_token, vault_id
+    workflow_results["steps"]["dissolve_pairings"] = _run_step(
+        "dissolve_pairings", dissolve_vault_pairings, auth_token, vault_id
     )
     if not workflow_results["steps"]["dissolve_pairings"]["success"]:
         logger.error(
             f"❌ Pairing dissolution failed for {transfer_id}. Continuing workflow."
         )
 
-    workflow_results["steps"]["master_vault_sync"] = sync_with_master_vault(
-        auth_token, vault_id
+    workflow_results["steps"]["master_vault_sync"] = _run_step(
+        "master_vault_sync", sync_with_master_vault, auth_token, vault_id
     )
     if not workflow_results["steps"]["master_vault_sync"]["success"]:
         logger.error(
             f"❌ Master vault sync failed for {transfer_id}. Continuing workflow."
         )
 
-    workflow_results["steps"]["ull_broadcast"] = broadcast_to_ull(
-        auth_token, transfer_id, vault_id
+    workflow_results["steps"]["ull_broadcast"] = _run_step(
+        "ull_broadcast", broadcast_to_ull, auth_token, transfer_id, vault_id
     )
     if not workflow_results["steps"]["ull_broadcast"]["success"]:
         logger.error(f"❌ ULL broadcast failed for {transfer_id}. Continuing workflow.")
 
-    workflow_results["steps"]["reinstate_pairings"] = reinstate_vault_pairings(
-        auth_token, vault_id
+    workflow_results["steps"]["reinstate_pairings"] = _run_step(
+        "reinstate_pairings", reinstate_vault_pairings, auth_token, vault_id
     )
     if not workflow_results["steps"]["reinstate_pairings"]["success"]:
         logger.error(
             f"❌ Pairing reinstatement failed for {transfer_id}. Continuing workflow."
         )
 
-    workflow_results["steps"]["generate_pdf"] = generate_comprehensive_pdf(
-        auth_token, transfer_id
+    workflow_results["steps"]["generate_pdf"] = _run_step(
+        "generate_pdf",
+        generate_comprehensive_pdf,
+        auth_token,
+        transfer_id,
+        vault_id,
+        transfer_details,
     )
-    if not workflow_results["steps"]["generate_pdf"]:
+    if not workflow_results["steps"]["generate_pdf"].get("success"):
         logger.error(
             f"❌ PDF generation failed for {transfer_id}. Continuing workflow."
         )
 
-    workflow_results["steps"]["sync_ull"] = sync_with_ull(auth_token, transfer_id)
-    if not workflow_results["steps"]["sync_ull"]:
+    workflow_results["steps"]["sync_ull"] = _run_step(
+        "sync_ull", sync_with_ull, auth_token, transfer_id
+    )
+    if workflow_results["steps"]["sync_ull"] is None:
         logger.error(
             f"❌ ULL synchronization failed for {transfer_id}. Workflow completed with warnings."
         )
+        workflow_results["steps"]["sync_ull"] = {
+            "success": False,
+            "error": "sync_with_ull returned None",
+        }
 
     workflow_results["end_time"] = datetime.now().isoformat()
-    workflow_results["status"] = "COMPLETED"
+
+    # W11 honest aggregation — worst case across steps. COMPLETED only when
+    # every dispatched step succeeded (idempotent skips count as done — the
+    # instruction was already dispatched and acknowledged previously).
+    _step_results = list(workflow_results["steps"].values())
+    _failed = [s for s in _step_results if not s.get("success")]
+    _indeterminate = [s for s in _failed if s.get("indeterminate")]
+    if _indeterminate:
+        workflow_results["status"] = "INDETERMINATE"
+    elif _failed:
+        workflow_results["status"] = "PARTIAL_FAILURES"
+    elif all(s.get("idempotentSkip") for s in _step_results):
+        workflow_results["status"] = "ALREADY_DISPATCHED"
+    else:
+        workflow_results["status"] = "COMPLETED"
+    workflow_results["failedSteps"] = [
+        name for name, s in workflow_results["steps"].items() if not s.get("success")
+    ]
+    workflow_results["truthNote"] = (
+        "Step 'success' means the API acknowledged the dispatch (HTTP <500) "
+        "or an idempotent skip of a previously acknowledged dispatch — it is "
+        "NOT independent confirmation that funds moved or settled."
+    )
 
     logger.info(f"ðŸŽ‰ Release workflow completed for transfer {transfer_id}")
     return workflow_results
@@ -672,6 +895,20 @@ def execute_comprehensive_release_workflow(transfer_configs):
                 result = future.result()
                 all_results.append(result)
                 logger.info(f"✅ Completed workflow for {config['transfer_id']}")
+            except _w11_idem.DuplicateSubmission as exc:
+                # A prior run already dispatched this transfer's fund-release
+                # instruction — dedupe is not failure.
+                logger.warning(
+                    f"♻️ Workflow for {config['transfer_id']} already dispatched — idempotent skip: {exc}"
+                )
+                all_results.append(
+                    {
+                        "transfer_id": config["transfer_id"],
+                        "status": "ALREADY_DISPATCHED",
+                        "idempotentSkip": True,
+                        "guardDetail": str(exc),
+                    }
+                )
             except Exception as exc:
                 logger.error(f"❌ Workflow failed for {config['transfer_id']}: {exc}")
                 all_results.append(
@@ -683,36 +920,79 @@ def execute_comprehensive_release_workflow(transfer_configs):
                 )
 
     timestamp = datetime.now()
+    _completed = [r for r in all_results if r.get("status") == "COMPLETED"]
+    _deduped = [r for r in all_results if r.get("status") == "ALREADY_DISPATCHED"]
+    _failed = [
+        r
+        for r in all_results
+        if r.get("status") not in ("COMPLETED", "ALREADY_DISPATCHED")
+    ]
+    _indeterminate = [
+        r for r in all_results if str(r.get("status", "")).startswith("INDETERMINATE")
+    ]
     comprehensive_results = {
         "execution_timestamp": timestamp.isoformat(),
         "total_transfers": len(transfer_configs),
-        "successful_workflows": len(
-            [r for r in all_results if r.get("status") == "COMPLETED"]
-        ),
-        "failed_workflows": len(
-            [r for r in all_results if r.get("status") != "COMPLETED"]
+        "successful_workflows": len(_completed),
+        "already_dispatched": len(_deduped),
+        "failed_workflows": len(_failed),
+        "indeterminate_or_failed": len(_indeterminate),
+        "overall_status": (
+            "COMPLETED"
+            if not _failed and not _indeterminate
+            else ("INDETERMINATE" if _indeterminate else "PARTIAL_FAILURES")
         ),
         "workflow_results": all_results,
+        "truthNote": (
+            "COMPLETED means every workflow step was acknowledged by the API "
+            "(HTTP <500) or idempotently skipped — NOT independent confirmation "
+            "of fund movement, settlement, or spendability."
+        ),
     }
+    comprehensive_results["unverifiedLegs"] = [
+        r.get("transfer_id") for r in all_results if r.get("status") != "COMPLETED"
+    ]
 
     record_filename = f"comprehensive_release_workflow_results_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
     with open(record_filename, "w") as f:
         json.dump(comprehensive_results, f, indent=2)
 
-    logger.info("\nðŸŽ‰ Comprehensive Release Workflow COMPLETED!")
+    logger.info(
+        f"\nComprehensive Release Workflow run status: {comprehensive_results['overall_status']}"
+    )
     logger.info("=" * 80)
-    logger.info(f"✅ {comprehensive_results['total_transfers']} transfers processed")
-    logger.info("✅ All funds released from vaults")
-    logger.info("✅ All vault pairings dissolved and reinstated")
-    logger.info("✅ Master vault synchronization completed")
-    logger.info("✅ ULL broadcast completed")
-    logger.info("✅ ULL synchronization completed")
-    logger.info("✅ Comprehensive PDF documentation generated")
+    logger.info(f"✅ {comprehensive_results['successful_workflows']} workflows COMPLETED (all steps API-acknowledged)")
+    logger.info(f"♻️ {comprehensive_results['already_dispatched']} already dispatched (idempotent skip)")
+    logger.info(f"❌ {comprehensive_results['failed_workflows']} workflows failed/partial")
+    logger.info(f"⚠️ {comprehensive_results['indeterminate_or_failed']} indeterminate — reconcile before any retry")
     logger.info("=" * 80)
     logger.info(
         f"ðŸ“Š Results: {comprehensive_results['successful_workflows']}/{comprehensive_results['total_transfers']} successful"
     )
     logger.info(f"ðŸ“ Results saved: {record_filename}")
+
+    # W11 run-level decision — worst case: any failed/indeterminate leg or
+    # workflow fails the run closed. "COMPLETED" = API-acknowledged dispatch
+    # only, never settlement confirmation.
+    try:
+        _w11_idem.record_script_decision(
+            scope="comprehensive-release-workflow",
+            decision=(
+                "accept_for_purpose"
+                if comprehensive_results["overall_status"] == "COMPLETED"
+                else "fail_closed"
+            ),
+            rule_id="w11-release-workflow-aggregation",
+            evidence_ref=record_filename,
+            next_authorised_action=(
+                "verify settlement via rail tracker before claiming completion"
+                if comprehensive_results["overall_status"] == "COMPLETED"
+                else "reconcile failed/indeterminate legs; do NOT auto-resubmit"
+            ),
+            service=_W11_SCRIPT,
+        )
+    except Exception:
+        pass
 
     return comprehensive_results
 

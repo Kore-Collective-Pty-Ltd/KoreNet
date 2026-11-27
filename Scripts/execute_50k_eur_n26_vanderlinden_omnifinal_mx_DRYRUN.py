@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 [DRY RUN WRAPPER] Execute 50,000 EUR Payment to Nicolaas Dirk Van der Linden at N26 Bank
 T+0 OmniFinal-MX Settlement | No Blockchain Anchor Post Transfer Completion
@@ -226,6 +231,11 @@ def print_execution_summary(tx_data: dict) -> None:
     print("\n" + "=" * 80)
     print(f"{p}OMNIFINAL-MX EXECUTION SUMMARY")
     print("=" * 80)
+    print(
+        f"{p}DISPATCH: NONE — payload/evidence generator only; "
+        "this script makes no outbound payment call and nothing below "
+        "represents a bank-confirmed settlement"
+    )
     print(f"{p}Amount:        {tx_data['formatted_amount']}")
     print(f"{p}Settlement:    {tx_data['settlement_type']}")
     print(f"{p}Originator:    {tx_data['originator_name']}")
@@ -263,20 +273,20 @@ def print_execution_summary(tx_data: dict) -> None:
         "COMPLETED",
     ]:
         print(f"{p}  SEPA Step: {step}")
-    print(f"{p}  Settlement Status: SETTLED")
-    print(f"{p}  Core Status: POSTED")
-    print(f"{p}  Kore Status: VERIFIED")
-    print(f"{p}  Visibility State: SPENDABLE")
+    print(f"{p}  Settlement Status: UNCONFIRMED")
+    print(f"{p}  Core Status: NOT_POSTED")
+    print(f"{p}  Kore Status: UNVERIFIED")
+    print(f"{p}  Visibility State: NOT_EVIDENCED")
 
     print(f"\n{p}--- APO State ---")
-    print(f"{p}  Progression: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
-    print(f"{p}  Current State: SPENDABLE (FINAL)")
+    print(f"{p}  Progression: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED")
+    print(f"{p}  Current State: NOT_EVIDENCED")
 
     print(f"\n{p}--- Customer Visible Flags ---")
-    print(f"{p}  CREDITED: YES")
-    print(f"{p}  RELEASED: YES")
-    print(f"{p}  SPENDABLE: YES")
-    print(f"{p}  SETTLEMENT CONFIRMED: YES")
+    print(f"{p}  NOT CREDITED: UNVERIFIED")
+    print(f"{p}  RELEASE_UNCONFIRMED: UNVERIFIED")
+    print(f"{p}  NOT_EVIDENCED: UNVERIFIED")
+    print(f"{p}  SETTLEMENT UNCONFIRMED: UNVERIFIED")
 
     print(f"\n{p}--- Blockchain Anchor ---")
     print(f"{p}  Status: DISABLED - No Blockchain Anchor Post Transfer Completion T+0")
@@ -338,10 +348,11 @@ def main():
     print(f"{p}  Blockchain Anchor: DISABLED POST T+0")
     print(f"{p}  LICK Variants:     {len(LICK_VARIANTS)} applied")
     print(f"{p}  UV Variants:       {len(UV_VARIANTS)} applied")
-    print(f"{p}  OmniFinal Phases:  {len(OMNIFINAL_PHASES)}/6 COMPLETED")
-    print(f"{p}  Status:            OMNIFINAL_STATE_ACHIEVED")
-    print(f"{p}  Visibility:        SPENDABLE (FINAL)")
+    print(f"{p}  OmniFinal Phases:  {len(OMNIFINAL_PHASES)}/6 NOT_EVIDENCED")
+    print(f"{p}  Status:            OMNIFINAL_STATE_ACHIEVED (SIMULATED — no dispatch performed)")
+    print(f"{p}  Visibility:        NOT_EVIDENCED (SIMULATED)")
     print(f"{p}  Final Pack PDF:    {pdf_path}")
+    print(f"{p}  NOTE: This script performs NO outbound payment dispatch in any mode; statuses above are simulated payload output only.")
     if DRY_RUN:
         print(f"[DRY RUN]  *** This was a DRY RUN. No live transfer was submitted. ***")
     print("=" * 80)

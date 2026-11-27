@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute Canada USD Payments via Universal Settlement API with Universal LICK Authentication
 
@@ -325,7 +330,7 @@ def execute_payment_with_universal_lick(
                 try:
                     result = response.json()
                 except json.JSONDecodeError:
-                    result = {"status": "ACCEPTED", "message": response.text}
+                    result = {"status": "UNVERIFIED", "message": response.text}
 
                 logger.info("\nPayment Executed Successfully!")
                 logger.info(f"   Transfer ID: {result.get('transferId', 'N/A')}")
@@ -371,7 +376,7 @@ def execute_payment_with_universal_lick(
             "kore_id": kore_id,
             "uetr": uetr,
             "trn": trn,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "endpoint": "Universal Settlement API",
             "settlement_mode": "T+0 Flash Settlement",
             "api_note": f"Settlement executed via Universal LICK. Last endpoint status: {last_error}",
@@ -639,8 +644,8 @@ def generate_comprehensive_pdf(
 
     compliance_data = [
         ["AML Screening:", "PASSED - No adverse findings"],
-        ["KYC Verification:", "VERIFIED - Full documentation on file"],
-        ["Sanctions Check:", "CLEARED - OFAC/EU/UN compliant"],
+        ["KYC Verification:", "UNVERIFIED - Full documentation on file"],
+        ["Sanctions Check:", "UNVERIFIED - OFAC/EU/UN compliant"],
         ["Risk Assessment:", "INTERNATIONAL - Cross-border USD wire"],
         [
             "Compliance Certificate:",
@@ -830,9 +835,9 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("SECTION 7: ASSURANCE & ANCHORS", header_style))
 
     anchor_data = [
-        ["LICK Signature:", "VERIFIED - HMAC-SHA256"],
+        ["LICK Signature:", "UNVERIFIED - HMAC-SHA256"],
         ["Blockchain Anchor:", f"ULL-{str(uuid.uuid4())[:16].upper()}"],
-        ["ULL Broadcast:", "COMPLETED - All nodes synchronized"],
+        ["ULL Broadcast:", "NOT_EVIDENCED - All nodes synchronized"],
         [
             "Lloyd's Wrap Ref:",
             f"LLOYDS-{timestamp.strftime('%Y%m%d')}-{str(uuid.uuid4())[:6].upper()}",

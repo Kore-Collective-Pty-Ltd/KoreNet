@@ -1,3 +1,4 @@
+{{- if (.Values.node | default dict).enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -24,7 +25,7 @@ spec:
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
 
-      {{- if .Values.federation.enabled }}
+      {{- if (.Values.federation | default dict).enabled }}
       # -------------------------------------------------------------------
       # Init container: federation 2-of-3 challenge
       # Runs federation-check.py before bitcoind starts.
@@ -32,11 +33,11 @@ spec:
       # -------------------------------------------------------------------
       initContainers:
         - name: federation-check
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          image: "{{ (.Values.federation | default dict).checkImage | default "python:3.12-slim" }}"
+          imagePullPolicy: IfNotPresent
           command:
             - python3
-            - /usr/local/bin/federation-check.py
+            - /opt/federation/federation-check.py
           env:
             - name: KOREBTC_FEDERATION_PUBKEYS
               valueFrom:
@@ -52,6 +53,9 @@ spec:
           volumeMounts:
             - name: bitcoin-data
               mountPath: /home/bitcoin/.bitcoin
+            - name: federation-check-script
+              mountPath: /opt/federation
+              readOnly: true
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
@@ -107,7 +111,7 @@ spec:
               mountPath: /home/bitcoin/.bitcoin
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.startupProbe.enabled }}
+          {{- if (.Values.startupProbe | default dict).enabled }}
           startupProbe:
             exec:
               command:
@@ -116,7 +120,7 @@ spec:
             timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
             failureThreshold: {{ .Values.startupProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.livenessProbe.enabled }}
+          {{- if (.Values.livenessProbe | default dict).enabled }}
           livenessProbe:
             exec:
               command:
@@ -126,7 +130,7 @@ spec:
             timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
             failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.readinessProbe.enabled }}
+          {{- if (.Values.readinessProbe | default dict).enabled }}
           readinessProbe:
             exec:
               command:
@@ -154,6 +158,12 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if (.Values.federation | default dict).enabled }}
+      volumes:
+        - name: federation-check-script
+          configMap:
+            name: {{ include "kbtcnode.fullname" . }}-federation-check
+      {{- end }}
 
   volumeClaimTemplates:
     - metadata:
@@ -165,3 +175,4 @@ spec:
         resources:
           requests:
             storage: {{ .Values.persistence.size | quote }}
+{{- end }}

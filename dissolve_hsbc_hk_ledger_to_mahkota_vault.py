@@ -57,7 +57,7 @@ def get_lick_signature(payload_str, timestamp):
         lick_key = os.getenv("LICK_HMAC_KEY")
         if not lick_key:
             logger.warning("LICK_HMAC_KEY not found, using fallback")
-            lick_key = "KoreNet-LICK-Universal-Key-2024"
+            lick_key = os.environ["KORE_LICK_HMAC_KEY"]
 
         message = f"{timestamp}:{payload_str}"
         signature = hmac.new(

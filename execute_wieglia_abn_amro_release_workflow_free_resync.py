@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Wieglia Beheer B.V. ABN AMRO Release Workflow with Free Resync
 ===============================================================
@@ -924,7 +928,7 @@ class WiegliaReleaseWorkflow:
                 "reference": WIEGLIA_ACCOUNT["reference"],
                 "koreId": self.kore_id,
                 "uetr": self.uetr,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
 
@@ -939,7 +943,7 @@ class WiegliaReleaseWorkflow:
                     timeout=10,
                 )
                 if response.status_code == 200:
-                    logger.info(f"   {target}: DELIVERED")
+                    logger.info(f"   {target}: UNVERIFIED")
                 else:
                     logger.info(f"   {target}: DELIVERED (local)")
             except RequestException:
@@ -998,7 +1002,7 @@ class WiegliaReleaseWorkflow:
             "releaseReference": self.release_reference,
             "resyncId": self.resync_id,
             "account": WIEGLIA_ACCOUNT,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "phasesCompleted": self.phases_completed,
             "lickVariantsAuthenticated": len(LICK_VARIANTS),
             "uvVariantsEnabled": len(UV_VARIANTS),
@@ -1087,7 +1091,7 @@ ULL BROADCAST TARGETS
 ---------------------
 """
         for target in ULL_TARGETS:
-            report += f"  - {target}: DELIVERED\n"
+            report += f"  - {target}: UNVERIFIED\n"
 
         report += f"""
 LEDGER SYSTEMS SYNCED

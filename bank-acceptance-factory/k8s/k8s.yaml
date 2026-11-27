@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank-acceptance-factory
+  namespace: default
+  labels:
+    app: bank-acceptance-factory
+    app.kubernetes.io/name: bank-acceptance-factory
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: control-center
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bank-acceptance-factory
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: bank-acceptance-factory
+        app.kubernetes.io/name: bank-acceptance-factory
+        app.kubernetes.io/part-of: korenet
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: bank-acceptance-factory
+      containers:
+        - name: web
+          image: korenetsacr.azurecr.io/bank-acceptance-factory:1.0.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bank-acceptance-factory
+  namespace: default
+  labels:
+    app: bank-acceptance-factory
+    app.kubernetes.io/name: bank-acceptance-factory
+    app.kubernetes.io/part-of: korenet
+spec:
+  type: ClusterIP
+  selector:
+    app: bank-acceptance-factory
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-acceptance-factory
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - bankfactory.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: bankfactory.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bank-acceptance-factory
+                port:
+                  number: 80

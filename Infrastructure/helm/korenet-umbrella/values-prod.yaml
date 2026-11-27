@@ -374,6 +374,9 @@ kbtcnode:
   watcher:
     enabled: true
     rpcHost: "korebtc-node-korebtc-node"
+    image:
+      repository: "korenetsacr.azurecr.io/korebtc-watcher"
+      tag: "77.7.7"
 
 
 korechain-besu:
@@ -510,7 +513,7 @@ exchange-dashboard:
 extensions:
   enabled: false
 flashloan-service:
-  enabled: false
+  enabled: true
 flashmint:
   enabled: false
 fleet-persona-modules:
@@ -566,7 +569,7 @@ kore-aegis:
 kore-diplomat:
   enabled: false
 kore-praetor:
-  enabled: false
+  enabled: true
 kore-veritas:
   enabled: false
 korebtc-node:
@@ -654,9 +657,9 @@ vale:
 wise:
   enabled: false
 alchemy-node:
-  enabled: false
+  enabled: true
 ethereum-beacon:
-  enabled: false
+  enabled: true
 
 whitepapers:
   enabled: true

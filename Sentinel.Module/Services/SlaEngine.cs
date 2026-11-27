@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
@@ -16,11 +16,11 @@ namespace Sentinel.Module.Services;
 /// </summary>
 public class SlaEngine : ISlaEngine
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<SlaEngine> _logger;
 
     public SlaEngine(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         ILogger<SlaEngine> logger)
     {
         _dbContext = dbContext;
@@ -37,7 +37,7 @@ public class SlaEngine : ISlaEngine
             "Creating expected evidence for transaction {TransactionId}, rail type {RailType}",
             transactionId, railType);
 
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
         if (transaction == null)
@@ -52,7 +52,7 @@ public class SlaEngine : ISlaEngine
         foreach (var expectation in profile.Expectations)
         {
             // Check if expectation already exists
-            var exists = await _dbContext.ExpectedEvidences
+            var exists = await _dbContext.SentinelExpectedEvidences
                 .AnyAsync(e =>
                     e.TransactionId == transactionId &&
                     e.EvidenceType == expectation.EvidenceType,
@@ -77,7 +77,7 @@ public class SlaEngine : ISlaEngine
                 CreatedAt = now
             };
 
-            _dbContext.ExpectedEvidences.Add(expectedEvidence);
+            _dbContext.SentinelExpectedEvidences.Add(expectedEvidence);
             createdExpectations.Add(expectedEvidence);
         }
 
@@ -100,7 +100,7 @@ public class SlaEngine : ISlaEngine
         Guid observedEvidenceId,
         CancellationToken cancellationToken = default)
     {
-        var expectedEvidence = await _dbContext.ExpectedEvidences
+        var expectedEvidence = await _dbContext.SentinelExpectedEvidences
             .FirstOrDefaultAsync(e =>
                 e.TransactionId == transactionId &&
                 e.EvidenceType == evidenceType &&
@@ -138,7 +138,7 @@ public class SlaEngine : ISlaEngine
         var breachResults = new List<SlaBreachResult>();
 
         // Find all pending expected evidence that is overdue
-        var overdueExpectations = await _dbContext.ExpectedEvidences
+        var overdueExpectations = await _dbContext.SentinelExpectedEvidences
             .Include(e => e.Transaction)
             .Where(e =>
                 e.Status == ExpectedEvidenceStatus.PENDING &&
@@ -202,7 +202,7 @@ public class SlaEngine : ISlaEngine
             CreatedAt = now
         };
 
-        _dbContext.ExternalObservations.Add(timeoutEvidence);
+        _dbContext.SentinelExternalObservations.Add(timeoutEvidence);
 
         // Update expected evidence
         expectation.Status = ExpectedEvidenceStatus.MISSED;
@@ -285,7 +285,7 @@ public class SlaEngine : ISlaEngine
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.ExpectedEvidences
+        return await _dbContext.SentinelExpectedEvidences
             .Where(e =>
                 e.TransactionId == transactionId &&
                 e.Status == ExpectedEvidenceStatus.PENDING)
@@ -298,7 +298,7 @@ public class SlaEngine : ISlaEngine
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.ExpectedEvidences
+        return await _dbContext.SentinelExpectedEvidences
             .Where(e =>
                 e.TransactionId == transactionId &&
                 e.Status == ExpectedEvidenceStatus.MISSED)
