@@ -419,7 +419,7 @@
     }
   },
   "postbank": {
-    "tenantVaultId": "POSCZAJJ-TENANT",
+    "tenantVaultId": "POSKZAJJ-TENANT",
     "accounts": {}
   },
   "rmb": {
