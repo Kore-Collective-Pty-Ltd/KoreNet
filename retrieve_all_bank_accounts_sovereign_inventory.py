@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Bank Account Inventory — Full Sovereign Stack + Biometrics
 =========================================================================
@@ -84,14 +87,19 @@ API_FALLBACK_URL = os.getenv("KORENET_API_FALLBACK_URL", "https://4.236.240.87")
 API_MAX_RETRIES = 1
 API_INITIAL_BACKOFF = 1.0
 
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-_LICK_HMAC_PRODUCTION = "KoreVault-HMAC-Key-2024-Production"
+_LICK_HMAC_PRODUCTION = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not _LICK_HMAC_PRODUCTION:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET) env var is required — "
+        "no hardcoded LICK fallback permitted (W26)."
+    )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC_PRODUCTION),
@@ -2215,19 +2223,19 @@ def generate_bank_pdf(bank_id: str, bank_data: Dict, output_dir: str) -> str:
         [
             "LICK Sovereign Stack",
             f"{len(ALL_LICK_VARIANTS)} variants",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(ALL_LICK_VARIANTS[:8]) + "...",
         ],
         [
             "UV (Universal Visibility)",
             f"{len(ALL_UV_MODES)} modes",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(ALL_UV_MODES[:5]) + "...",
         ],
         [
             "Biometric Multi-Factor",
             f"{len(BIOMETRIC_METHODS)} methods",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(BIOMETRIC_METHODS),
         ],
         ["Quantum Handshake", "QU.E.S.T-v1.0.0", "ACTIVE", "Entangled key exchange"],

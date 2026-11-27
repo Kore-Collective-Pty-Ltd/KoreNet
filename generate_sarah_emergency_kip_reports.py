@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate KIP Report Packs for Sarah Thompson's Emergency Payments
 Using Kore Collective Template with comprehensive documentation
@@ -333,7 +336,7 @@ SSI: {payment_data.get('ssiNumber', 'N/A')}
             [
                 "Multi-Signature",
                 f"{len(payment_data['escrow']['authorizedSigners'])} signers",
-                "APPROVED",
+                "UNVERIFIED",
             ],
         ]
         vault_table = Table(vault_data, colWidths=[2 * inch, 3 * inch, 1.5 * inch])
@@ -491,7 +494,7 @@ SSI: {payment_data.get('ssiNumber', 'N/A')}
             [
                 "L5",
                 "Settlement Engine",
-                "EXECUTED",
+                "UNVERIFIED",
                 payment_data.get("completedAt", "N/A")[:19],
             ],
             [

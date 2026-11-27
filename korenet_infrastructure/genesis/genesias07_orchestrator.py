@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Genesias-07 Sovereign Genesis Activation Sequence — KoreNet v7.7.7
 ====================================================================
@@ -94,7 +99,7 @@ _SA_SARB_INVESTEC_GENESIS: Dict[str, Any] = {
         "rtgs_system": "SAMOS",
         "settlement": "T+0",
         "samos_rtgs_entity": "SARB SAMOS RTGS (CLEARING_HOUSE)",
-        "regulatory_status": "COMPLIANT",
+        "regulatory_status": "UNVERIFIED",
         "sarb_status": "PROCESSED",
         "genesis_role": "CENTRAL_BANK_ANCHOR",
     },
@@ -313,7 +318,7 @@ class Genesias07Orchestrator:
             )
             return self._record(ActivationResult(
                 step=step,
-                status="COMPLETED",
+                status = "NOT_EVIDENCED",
                 started_at=started,
                 finished_at=utcnow(),
                 evidence=evidence,
@@ -367,7 +372,7 @@ class Genesias07Orchestrator:
             )
             return self._record(ActivationResult(
                 step=step,
-                status="COMPLETED",
+                status = "NOT_EVIDENCED",
                 started_at=started,
                 finished_at=utcnow(),
                 evidence=evidence,
@@ -432,7 +437,7 @@ class Genesias07Orchestrator:
             )
             return self._record(ActivationResult(
                 step=step,
-                status="COMPLETED",
+                status = "NOT_EVIDENCED",
                 started_at=started,
                 finished_at=utcnow(),
                 evidence=evidence,
@@ -499,7 +504,7 @@ class Genesias07Orchestrator:
             )
             return self._record(ActivationResult(
                 step=step,
-                status="COMPLETED",
+                status = "NOT_EVIDENCED",
                 started_at=started,
                 finished_at=utcnow(),
                 evidence=evidence,
@@ -556,7 +561,7 @@ class Genesias07Orchestrator:
             )
             return self._record(ActivationResult(
                 step=step,
-                status="COMPLETED",
+                status = "NOT_EVIDENCED",
                 started_at=started,
                 finished_at=utcnow(),
                 evidence=evidence,
@@ -611,7 +616,7 @@ class Genesias07Orchestrator:
             )
             return self._record(ActivationResult(
                 step=step,
-                status="COMPLETED",
+                status = "NOT_EVIDENCED",
                 started_at=started,
                 finished_at=utcnow(),
                 evidence=evidence,
@@ -732,7 +737,7 @@ class Genesias07Orchestrator:
         )
         return self._record(ActivationResult(
             step=step,
-            status="COMPLETED",
+            status = "NOT_EVIDENCED",
             started_at=started,
             finished_at=utcnow(),
             evidence={**certificate, **evidence},
@@ -770,7 +775,7 @@ class Genesias07Orchestrator:
         all_results = [r.to_dict() for r in self._results]
         statuses = {r["status"] for r in all_results}
         overall = (
-            "COMPLETED"
+            "NOT_EVIDENCED"
             if statuses <= {"COMPLETED", "RECONCILED"}
             else ("HUMAN_ACK_REQUIRED" if "HUMAN_ACK_REQUIRED" in statuses else "FAILED")
         )

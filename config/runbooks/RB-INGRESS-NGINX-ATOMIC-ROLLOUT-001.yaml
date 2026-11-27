@@ -1,5 +1,5 @@
 runbookId: RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001
-version: "0.1.0"
+version: "0.2.0"
 status: SOURCE_IMPLEMENTED
 registrationStatus: SOURCE_REGISTERED_NOT_LIVE_VERIFIED
 disabledForExecution: true
@@ -8,7 +8,9 @@ risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001"
 contract:
   imageOnly: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true
   durableNonceRequired: true

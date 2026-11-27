@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Consolidated SA Commercial Treasury Account Confirmations PDF Generator
 with UV and LICK Authentication
@@ -918,7 +921,7 @@ class ConsolidatedSATreasuryConfirmationGenerator:
             ["Algorithm:", "HMAC-SHA256"],
             ["Timestamp:", SESSION_ID],
             ["Signature:", self.uv_signature],
-            ["Status:", "VERIFIED"],
+            ["Status:", "UNVERIFIED"],
         ]
         table = Table(uv_data, colWidths=[1.5 * inch, 5.5 * inch])
         table.setStyle(
@@ -943,7 +946,7 @@ class ConsolidatedSATreasuryConfirmationGenerator:
             ["Algorithm:", "HMAC-SHA256"],
             ["Timestamp:", SESSION_ID],
             ["Signature:", self.universal_lick_signature],
-            ["Status:", "VERIFIED"],
+            ["Status:", "UNVERIFIED"],
         ]
         table = Table(lick_data, colWidths=[1.5 * inch, 5.5 * inch])
         table.setStyle(
@@ -968,7 +971,7 @@ class ConsolidatedSATreasuryConfirmationGenerator:
             ["Algorithm:", "HMAC-SHA512"],
             ["Timestamp:", SESSION_ID],
             ["Signature:", self.sovereign_lick_signature],
-            ["Status:", "VERIFIED"],
+            ["Status:", "UNVERIFIED"],
         ]
         table = Table(sovereign_data, colWidths=[1.5 * inch, 5.5 * inch])
         table.setStyle(

@@ -8,18 +8,6 @@ from datetime import datetime, timezone
 import requests
 from flask import Flask, jsonify, redirect, render_template_string, request, url_for
 
-try:
-    from orchestrator import (
-        PersonaType,
-        orchestrate_portal_transaction,
-        validate_portal_transaction,
-    )
-
-    ORCHESTRATOR_ENABLED = True
-except ImportError:
-    ORCHESTRATOR_ENABLED = False
-    print("Warning: Orchestrator module not available")
-
 import logging
 import uuid
 
@@ -34,6 +22,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 
@@ -1636,7 +1625,7 @@ DETAILS_TEMPLATE = """
                 <button class="chat-toggle" onclick="toggleChat()">ðŸ’¬ AI Chat</button>
                 <h1>Deal Details</h1>
                 <p style="color: #8b949e; margin: 8px 0; font-size: 13px;">{{ deal.reference }}</p>
-                <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }}</span>
+                <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }} (reported)</span>
             </div>
 
             <div class="details-grid">
@@ -1732,7 +1721,7 @@ DETAILS_TEMPLATE = """
                 </div>
                 <div class="field-row">
                     <div class="field-label">Status:</div>
-                    <div class="field-value">{{ deal.status }}</div>
+                    <div class="field-value">{{ deal.status }} <span style="color:#8b949e;font-size:11px">(self-reported; bank credit unverified)</span></div>
                 </div>
                 <div class="field-row">
                     <div class="field-label">Settlement Time:</div>
@@ -2231,12 +2220,12 @@ def settlement(reference):
 
 @app.route("/health")
 def health():
-    return jsonify({"service": "verification-portal", "status": "healthy"})
+    return jsonify(truth_panel.process_health('verification-portal'))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"service": "verification-portal", "status": "ready"})
+    return jsonify({"status": "ready", "service": 'verification-portal', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.route("/api/verify/lick", methods=["POST"])
@@ -2273,28 +2262,60 @@ def verify_lick():
 
 @app.route("/api/verify/blockchain", methods=["POST"])
 def verify_blockchain():
-    payload, status = unimplemented_write(
-        "blockchain.verification",
-        "a chain RPC node or block explorer",
-        previously=(
-            "CONFIRMED with a hardcoded block_number and confirmations for any "
-            "string beginning 0x, without looking the hash up anywhere"
-        ),
+    """Verify a transaction hash against the configured chain RPC endpoint.
+
+    Real EVM JSON-RPC lookup (eth_getTransactionReceipt + eth_blockNumber).
+    503 when no RPC endpoint is configured for the network; 502 when the
+    endpoint is configured but unreachable/misbehaving; valid:false with an
+    explicit error when the chain has no receipt for the hash.
+    """
+    from external_verifiers import (
+        VerificationSourceError,
+        VerificationSourceUnavailable,
+        verify_blockchain_transaction,
     )
-    return jsonify(payload), status
+
+    data = request.get_json(silent=True) or {}
+    try:
+        result = verify_blockchain_transaction(
+            tx_hash=data.get("hash") or data.get("transaction_hash") or "",
+            network=data.get("network") or "",
+            expected_anchor=data.get("anchor"),
+        )
+    except VerificationSourceUnavailable as exc:
+        return jsonify({"valid": False, "error": "verifier_not_configured", "detail": str(exc)}), 503
+    except VerificationSourceError as exc:
+        return jsonify({"valid": False, "error": "verifier_error", "detail": str(exc)}), 502
+    return jsonify(result)
 
 
 @app.route("/api/verify/certificate", methods=["POST"])
 def verify_certificate():
-    payload, status = unimplemented_write(
-        "certificate.verification",
-        "the KoreCert issuing authority and its revocation list",
-        previously=(
-            "valid true with a fixed issuer, issued_date, expiry_date and status "
-            "ACTIVE for any id beginning CERT-, without consulting any register"
-        ),
+    """Verify a certificate against the KoreCert register.
+
+    Real KoreCert lookup (``KORECERT_URL``). 503 when unconfigured, 502 on
+    upstream failure, valid:false/not_found when KoreCert has no record.
+    """
+    from external_verifiers import (
+        VerificationSourceError,
+        VerificationSourceUnavailable,
+        verify_korecert_certificate,
     )
-    return jsonify(payload), status
+
+    data = request.get_json(silent=True) or {}
+    try:
+        result = verify_korecert_certificate(
+            certificate_id=data.get("cert_id") or data.get("certificate_id") or "",
+            provided_signature=data.get("signature"),
+        )
+    except VerificationSourceUnavailable as exc:
+        return jsonify({"valid": False, "error": "verifier_not_configured", "detail": str(exc)}), 503
+    except VerificationSourceError as exc:
+        return jsonify({"valid": False, "error": "verifier_error", "detail": str(exc)}), 502
+    # Echo the caller-supplied cert_type; KoreCert records do not carry the
+    # portal's UI category, so it is reported as submitted, not asserted.
+    result["cert_type"] = data.get("cert_type") or result.get("cert_type")
+    return jsonify(result)
 
 
 @app.route("/api/verify/settlement", methods=["POST"])

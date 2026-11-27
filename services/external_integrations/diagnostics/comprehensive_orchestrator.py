@@ -72,14 +72,16 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
 
         self.capabilities = self._initialize_capabilities()
 
+        # Counters track enhancement-stage executions, NOT outcomes — no
+        # threats are "blocked" or deployments "completed" by running a stage.
         self.level_metrics = {
-            "standard": {"diagnostics_run": 0, "reports_generated": 0},
-            "advanced": {"integrations_completed": 0, "batch_operations": 0},
-            "expert": {"predictions_made": 0, "anomalies_detected": 0},
-            "master": {"threats_blocked": 0, "zero_days_prevented": 0},
-            "enterprise": {"compliance_audits": 0, "multi_region_ops": 0},
-            "world_expert": {"global_deployments": 0, "dr_exercises": 0},
-            "military": {"classified_ops": 0, "defense_incidents": 0},
+            "standard": {"enhancement_runs": 0},
+            "advanced": {"enhancement_runs": 0},
+            "expert": {"enhancement_runs": 0},
+            "master": {"enhancement_runs": 0},
+            "enterprise": {"enhancement_runs": 0},
+            "world_expert": {"enhancement_runs": 0},
+            "military": {"enhancement_runs": 0},
         }
 
         self.pipeline_stages = []
@@ -227,7 +229,7 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 enhanced_result["level_enhancements"]["standard"] = (
                     await self._enhance_standard_level(processor_id, base_result)
                 )
-                self.level_metrics["standard"]["diagnostics_run"] += 1
+                self.level_metrics["standard"]["enhancement_runs"] += 1
 
             if enable_all_levels or self.expertise_level.value in [
                 "advanced",
@@ -239,7 +241,7 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 enhanced_result["level_enhancements"]["advanced"] = (
                     await self._enhance_advanced_level(processor_id, base_result)
                 )
-                self.level_metrics["advanced"]["integrations_completed"] += 1
+                self.level_metrics["advanced"]["enhancement_runs"] += 1
 
             if enable_all_levels or self.expertise_level.value in [
                 "expert",
@@ -250,7 +252,7 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 enhanced_result["level_enhancements"]["expert"] = (
                     await self._enhance_expert_level(processor_id, base_result)
                 )
-                self.level_metrics["expert"]["predictions_made"] += 1
+                self.level_metrics["expert"]["enhancement_runs"] += 1
 
             if enable_all_levels or self.expertise_level.value in [
                 "master",
@@ -260,7 +262,7 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 enhanced_result["level_enhancements"]["master"] = (
                     await self._enhance_master_level(processor_id, base_result)
                 )
-                self.level_metrics["master"]["threats_blocked"] += 1
+                self.level_metrics["master"]["enhancement_runs"] += 1
 
             if enable_all_levels or self.expertise_level.value in [
                 "enterprise",
@@ -269,18 +271,18 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 enhanced_result["level_enhancements"]["enterprise"] = (
                     await self._enhance_enterprise_level(processor_id, base_result)
                 )
-                self.level_metrics["enterprise"]["compliance_audits"] += 1
+                self.level_metrics["enterprise"]["enhancement_runs"] += 1
 
             if enable_all_levels or self.expertise_level.value == "world_expert":
                 enhanced_result["level_enhancements"]["world_expert"] = (
                     await self._enhance_world_expert_level(processor_id, base_result)
                 )
-                self.level_metrics["world_expert"]["global_deployments"] += 1
+                self.level_metrics["world_expert"]["enhancement_runs"] += 1
 
             enhanced_result["level_enhancements"]["military"] = (
                 await self._enhance_military_level(processor_id, base_result)
             )
-            self.level_metrics["military"]["classified_ops"] += 1
+            self.level_metrics["military"]["enhancement_runs"] += 1
 
             enhanced_result["comprehensive_summary"] = (
                 self._generate_comprehensive_summary(enhanced_result)
@@ -299,26 +301,39 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 "workflow_type": "comprehensive",
             }
 
+    @staticmethod
+    def _not_implemented(capability: str) -> Dict[str, Any]:
+        """Honest capability report — no fabricated metrics."""
+        return {
+            "status": "NOT_IMPLEMENTED",
+            "capability": capability,
+            "detail": "no implementation or measurement exists for this "
+            "capability; values are not reported rather than invented",
+        }
+
     async def _enhance_standard_level(
         self, processor_id: str, base_result: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Standard level enhancements"""
+        """Standard level enhancements — derived from the real base result."""
+        stages = base_result.get("stages", {}) or {}
+        stage_results = {
+            name: bool(data.get("success")) for name, data in stages.items()
+        }
         return {
             "enhanced_reporting": {
                 "report_format": "comprehensive_json",
-                "visualizations_included": True,
                 "executive_summary": await self._generate_executive_summary(
                     base_result
                 ),
+                "stage_results": stage_results,
             },
-            "real_time_feedback": {
-                "enabled": True,
-                "progress_checkpoints": 5,
-                "estimated_completion": "2-3 minutes",
-            },
+            "real_time_feedback": self._not_implemented(
+                "progress streaming is not instrumented in this orchestrator"
+            ),
             "auto_troubleshooting": {
-                "issues_detected": 0,
-                "auto_resolved": 0,
+                "issues_detected": sum(
+                    1 for ok in stage_results.values() if not ok
+                ),
                 "recommendations": await self._generate_recommendations(base_result),
             },
         }
@@ -326,135 +341,139 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
     async def _enhance_advanced_level(
         self, processor_id: str, base_result: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Advanced level enhancements"""
+        """Advanced level enhancements — real integration flags from base result."""
+        stages = base_result.get("stages", {}) or {}
+        advanced = stages.get("advanced") or {}
+        integrations = advanced.get("integrations") or {}
         return {
             "parallel_integration": {
-                "systems_integrated": 4,
-                "concurrent_connections": ["fabric", "ull", "lick", "vault"],
-                "integration_time_ms": 450,
+                "status": "MEASURED",
+                "integrations": integrations,
+                "systems_integrated": sum(
+                    1 for v in integrations.values() if v
+                ),
             },
-            "batch_processing": {
-                "enabled": True,
-                "max_concurrent_processors": 10,
-                "queue_depth": 0,
-            },
+            "batch_processing": self._not_implemented(
+                "no batch processor queue exists in this service"
+            ),
             "smart_caching": {
-                "cache_hit_rate": 0.85,
-                "cached_results": 15,
-                "cache_expiry_minutes": 30,
+                "status": "MEASURED",
+                "cache_entries": len(
+                    getattr(self.diagnostic_engine, "diagnostic_cache", {}) or {}
+                ),
+                "detail": "cache contents are per-process and expire on restart",
             },
         }
 
     async def _enhance_expert_level(
         self, processor_id: str, base_result: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Expert level enhancements"""
+        """Expert level — no predictive/ML capability is implemented here."""
+        expert_stage = (base_result.get("stages", {}) or {}).get("expert") or {}
         return {
-            "predictive_analytics": {
-                "predictions_made": 3,
-                "predicted_issues": [],
-                "confidence_score": 0.92,
-                "recommendations": ["Increase API timeout", "Enable retry logic"],
-            },
-            "anomaly_detection": {
-                "anomalies_detected": 0,
-                "detection_algorithms": ["isolation_forest", "one_class_svm"],
-                "sensitivity": "high",
-            },
-            "performance_optimization": {
-                "optimizations_applied": 2,
-                "performance_gain": "15%",
-                "areas_optimized": ["connection_pooling", "response_caching"],
+            "predictive_analytics": self._not_implemented(
+                "no predictive model is wired to this orchestrator"
+            ),
+            "anomaly_detection": self._not_implemented(
+                "no anomaly detection engine is wired"
+            ),
+            "monitoring_evidence": {
+                "status": "MEASURED",
+                "expert_stage_success": bool(expert_stage.get("success")),
+                "monitoring": expert_stage.get("monitoring"),
             },
         }
 
     async def _enhance_master_level(
         self, processor_id: str, base_result: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Master level enhancements"""
+        """Master level — threat scan is real (from base result); rest honest."""
+        master_stage = (base_result.get("stages", {}) or {}).get("master") or {}
         return {
             "advanced_threat_hunting": {
-                "threat_hunts_completed": 1,
-                "indicators_of_compromise": 0,
-                "threat_intel_sources": ["internal", "external_feeds"],
+                "status": "MEASURED",
+                "security": master_stage.get("security"),
+                "detail": "reflects the master security stage checks only",
             },
-            "zero_day_protection": {
-                "zero_day_signatures": 125,
-                "heuristic_analysis": "active",
-                "sandboxing_enabled": True,
-            },
-            "adaptive_security": {
-                "security_adjustments": 3,
-                "current_posture": "high",
-                "auto_hardening_enabled": True,
-            },
+            "zero_day_protection": self._not_implemented(
+                "no zero-day signature or sandbox capability exists here"
+            ),
+            "adaptive_security": self._not_implemented(
+                "no adaptive security engine is wired"
+            ),
         }
 
     async def _enhance_enterprise_level(
         self, processor_id: str, base_result: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Enterprise level enhancements"""
+        """Enterprise level — compliance claims require attestation evidence."""
+        enterprise_stage = (base_result.get("stages", {}) or {}).get("enterprise") or {}
+        compliance = enterprise_stage.get("compliance") or {}
         return {
             "multi_region_compliance": {
-                "regions": ["US", "EU", "APAC", "LATAM"],
-                "compliance_frameworks": ["PCI-DSS", "GDPR", "SOC2", "ISO27001"],
-                "compliance_score": 98.5,
+                "status": "NOT_ATTESTED",
+                "detail": "regional compliance requires attestation artifacts "
+                "(COMPLIANCE_ATTESTATION_DIR / *_ATTESTATION_PATH)",
+                "measured": {
+                    "pci_dss": compliance.get("pci_dss_compliant"),
+                    "gdpr": compliance.get("gdpr_compliant"),
+                    "audit_ready": compliance.get("audit_ready"),
+                },
             },
             "audit_automation": {
-                "audit_reports_generated": 1,
-                "audit_trail_entries": 47,
-                "retention_days": 2555,
+                "status": "MEASURED",
+                "report_path": compliance.get("compliance_report_path"),
+                "report_generated": compliance.get("compliance_report_generated"),
             },
-            "sla_management": {
-                "sla_targets": {"uptime": 99.99, "response_time_ms": 200},
-                "current_metrics": {"uptime": 99.995, "response_time_ms": 145},
-                "sla_breaches": 0,
-            },
+            "sla_management": self._not_implemented(
+                "no SLA telemetry source is wired"
+            ),
         }
 
     async def _enhance_world_expert_level(
         self, processor_id: str, base_result: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """World Expert level enhancements"""
+        """World Expert level — deployment stage results are the only evidence."""
+        we_stage = (base_result.get("stages", {}) or {}).get("world_expert") or {}
+        deployment = we_stage.get("deployment") or {}
         return {
             "global_orchestration": {
-                "deployment_regions": 15,
-                "active_datacenters": 25,
-                "global_latency_ms": 42,
+                "status": "MEASURED",
+                "deployment": deployment,
+                "detail": "reflects helm/kubectl checks executed by the "
+                "world_expert stage; absent config reports False",
             },
-            "disaster_recovery": {
-                "rto_minutes": 5,
-                "rpo_minutes": 0,
-                "dr_sites_active": 3,
-                "last_dr_test": "2025-10-10",
-            },
-            "chaos_engineering": {
-                "experiments_run": 12,
-                "system_resilience_score": 0.96,
-                "mean_time_to_recovery_seconds": 18,
-            },
+            "disaster_recovery": self._not_implemented(
+                "no DR exercise telemetry exists"
+            ),
+            "chaos_engineering": self._not_implemented(
+                "no chaos/failure-injection capability is wired"
+            ),
         }
 
     async def _enhance_military_level(
         self, processor_id: str, base_result: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Military level enhancements"""
+        """Military level — report implemented crypto only, no attested claims."""
         return {
-            "classified_operations": {
-                "classification_level": "SECRET",
-                "compartmented_access": True,
-                "need_to_know_verified": True,
-            },
+            "classified_operations": self._not_implemented(
+                "no classified-operations compartment exists"
+            ),
             "defense_grade_isolation": {
-                "network_segmentation": "air_gapped",
-                "data_at_rest_encryption": "AES-256-GCM",
-                "secure_boot_enabled": True,
+                "status": "PARTIAL",
+                "implemented": [
+                    "AES-256-GCM encryption of processor credentials",
+                    "HMAC-SHA512 workflow integrity signature",
+                ],
+                "not_implemented": [
+                    "air-gapped network segmentation",
+                    "secure boot",
+                    "hardware-backed key storage",
+                ],
             },
-            "quantum_resistance": {
-                "post_quantum_algorithms": ["CRYSTALS-Kyber", "CRYSTALS-Dilithium"],
-                "quantum_key_distribution": "enabled",
-                "quantum_threat_assessment": "protected",
-            },
+            "quantum_resistance": self._not_implemented(
+                "no post-quantum algorithm suite is wired"
+            ),
         }
 
     async def _generate_executive_summary(self, result: Dict[str, Any]) -> str:
@@ -487,18 +506,31 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
     def _generate_comprehensive_summary(self, result: Dict[str, Any]) -> Dict[str, Any]:
         """Generate comprehensive summary across all levels"""
         levels_executed = len(result.get("level_enhancements", {}))
+        failed_stages = sum(
+            1
+            for stage in (result.get("stages", {}) or {}).values()
+            if not stage.get("success")
+        )
+        total_stages = len(result.get("stages", {}) or {})
 
         return {
             "total_levels_executed": levels_executed,
             "overall_success": result.get("success", False),
-            "capabilities_enabled": sum(
+            "declared_capabilities": sum(
                 len(caps) for caps in self.capabilities.values()
             ),
             "total_metrics_collected": sum(
                 len(metrics) for metrics in self.level_metrics.values()
             ),
-            "orchestration_efficiency": "optimal",
-            "recommendation": "All systems operating within normal parameters",
+            "stages_measured": total_stages,
+            "stages_failed": failed_stages,
+            "recommendation": (
+                "Review failed stages"
+                if failed_stages
+                else "All executed stages reported success; capability "
+                "coverage is limited to what is implemented — see "
+                "level_enhancements for NOT_IMPLEMENTED markers"
+            ),
         }
 
     def _get_capabilities_status(self) -> Dict[str, List[Dict[str, Any]]]:
@@ -510,7 +542,10 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
                 {
                     "name": cap.name,
                     "description": cap.description,
-                    "enabled": cap.enabled,
+                    "declared": cap.enabled,
+                    "verified": False,
+                    "detail": "capability is declared in code; this report "
+                    "does not attest it is implemented or exercised",
                     "prerequisites_met": all(
                         prereq in [c.name for c in self.capabilities.get(level, [])]
                         for prereq in cap.prerequisites
@@ -537,9 +572,9 @@ class ComprehensiveOrchestrator(MilitaryOrchestrator):
             },
             "military_metrics": military_metrics,
             "orchestration_health": {
-                "status": "optimal",
-                "uptime_percentage": 99.99,
-                "error_rate": 0.01,
+                "status": "NOT_MEASURED",
+                "detail": "no uptime/error-rate telemetry source is wired; "
+                "figures are not reported rather than invented",
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -616,7 +651,7 @@ async def main():
         f"  - Total Capabilities: {metrics['comprehensive_orchestration']['total_capabilities']}"
     )
     print(f"  - Orchestration Health: {metrics['orchestration_health']['status']}")
-    print(f"  - Uptime: {metrics['orchestration_health']['uptime_percentage']}%")
+    print(f"  - Health detail: {metrics['orchestration_health'].get('detail', '')}")
 
     print("\n" + "=" * 90)
 

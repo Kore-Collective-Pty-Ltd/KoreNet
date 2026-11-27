@@ -90,6 +90,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: omega30-aml-intelligence
   namespace: default
   labels:
@@ -198,6 +201,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: mcp-aml-intelligence
   namespace: default
   labels:
@@ -205,7 +211,7 @@ metadata:
     version: "1.0.0"
     tier: mcp
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-aml-intelligence
@@ -313,3 +319,17 @@ spec:
         target:
           type: Utilization
           averageUtilization: 70
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-aml-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-aml-intelligence

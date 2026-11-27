@@ -1,5 +1,5 @@
 runbookId: RB-AZURESQL-HOST-REDEPLOY-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: AzureSql Host (Omega certification registry) digest-pinned redeploy
 risk: HIGH
@@ -25,7 +25,9 @@ contract:
   setsCustomerVisible: false
   idempotent: true
   additiveOnly: false      # a redeploy replaces pod spec image, by design
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   failClosed: true
   expectsDormantNotReady: false

@@ -71,7 +71,7 @@ jobs:
           # declared in no requirements file. The self-hosted runners had them
           # installed ambiently, so collection only broke once CI moved to clean
           # ephemeral hosted runners.
-          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1
+          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary
 
       - name: Run tests
         shell: bash

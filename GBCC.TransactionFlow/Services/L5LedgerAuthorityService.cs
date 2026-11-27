@@ -3,6 +3,7 @@ using System.Text;
 using System.Collections.Concurrent;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.SettlementTruth;
 using GBCC.TransactionFlow.Enums;
 using GBCC.TransactionFlow.Models;
 using Microsoft.Extensions.Logging;
@@ -221,6 +222,71 @@ public class L5LedgerAuthorityService : IL5LedgerAuthorityService
         var recognitionEntry = _recognitionLedger.GetValueOrDefault(transaction.TransactionId);
         var sourceEntryId = recognitionEntry?.EntryId ?? "";
 
+        // TRUTH CONTROL: settlement-ledger promotion is an internal outcome
+        // advancing toward settlement. Under the settlement-truth contract it
+        // requires (a) payment-identity dedupe, (b) an independently recorded
+        // settlement evidence fact (RailSettlement/DestinationPosting — an
+        // internal recognition entry or caller-asserted reference never
+        // satisfies it), and (c) a durable internal-outcome decision. Any
+        // failure fails closed: no settlement entry is written.
+        var truthPaymentId = GbccTruthGuards.PaymentIdentityFor(
+            transaction.KoreId, transaction.TransactionId, transaction.Uetr);
+        var instructionHash = GbccTruthGuards.InstructionHash(
+            $"gbcc-settle|{transaction.SenderAccountNumber}|{transaction.ReceiverAccountNumber}|" +
+            $"{transaction.Amount}|{transaction.Currency}|{transaction.Uetr}");
+        var execId = $"GBCC-SET-{Guid.NewGuid():N}";
+        var execGate = await GbccTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(truthPaymentId, instructionHash), execId, "GBCC-L5", ct);
+        if (!execGate.Granted)
+        {
+            return new GbccPipelineResult
+            {
+                Success = false,
+                TransactionId = transaction.TransactionId,
+                Layer = "L5-LEDGER_AUTHORITY",
+                ErrorCode = "TRUTH_GUARD_DUPLICATE",
+                ErrorMessage = $"Settlement promotion blocked by duplicate-execution guard: {execGate.Code} — {execGate.Detail}"
+            };
+        }
+
+        if (!await GbccTruthGuards.HasSettlementEvidenceAsync(
+                truthPaymentId, transaction.Amount, transaction.Currency, ct))
+        {
+            await GbccTruthGuards.DuplicateExecutions.MarkFailedAsync(execId, ct);
+            transaction.PromotionDecision = PromotionDecision.HOLD;
+            transaction.PromotionReason = "No settlement evidence fact recorded (truth guard)";
+            return new GbccPipelineResult
+            {
+                Success = false,
+                TransactionId = transaction.TransactionId,
+                Layer = "L5-LEDGER_AUTHORITY",
+                ErrorCode = "TRUTH_GUARD_NO_SETTLEMENT_EVIDENCE",
+                ErrorMessage = $"Settlement promotion blocked: no RailSettlement/DestinationPosting evidence fact for '{truthPaymentId}'"
+            };
+        }
+
+        var truthVerdict = await GbccTruthGuards.AuthorizeSettlementPromotionAsync(
+            truthPaymentId,
+            recognitionEntry?.EntryHash ?? transaction.AuditHash ?? transaction.TransactionId,
+            ct);
+        if (!truthVerdict.Allowed)
+        {
+            await GbccTruthGuards.DuplicateExecutions.MarkFailedAsync(execId, ct);
+            transaction.PromotionDecision = PromotionDecision.HOLD;
+            transaction.PromotionReason = $"Truth guard denied: {truthVerdict.Code}";
+            _logger.LogWarning(
+                "L5-LEDGER: {TransactionId} promotion denied by settlement-truth guard: {Code} — {Detail}",
+                transaction.TransactionId, truthVerdict.Code, truthVerdict.Detail);
+            return new GbccPipelineResult
+            {
+                Success = false,
+                TransactionId = transaction.TransactionId,
+                Layer = "L5-LEDGER_AUTHORITY",
+                ErrorCode = $"TRUTH_GUARD_{truthVerdict.Code}",
+                ErrorMessage = $"Settlement promotion blocked by settlement-truth guard: {truthVerdict.Detail}"
+            };
+        }
+
         var settlementEntry = new SettlementLedgerEntry
         {
             EntryId = GenerateId("SET"),
@@ -249,6 +315,7 @@ public class L5LedgerAuthorityService : IL5LedgerAuthorityService
         settlementEntry.LickSignature = GenerateLickSignature(settlementEntry.EntryHash);
 
         _settlementLedger[transaction.TransactionId] = settlementEntry;
+        await GbccTruthGuards.DuplicateExecutions.MarkCompletedAsync(execId, settlementEntry.EntryHash, ct);
 
         // Update transaction
         transaction.LedgerAssignment = LedgerType.SETTLEMENT;

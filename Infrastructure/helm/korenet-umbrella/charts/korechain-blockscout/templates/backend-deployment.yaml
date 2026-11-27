@@ -42,19 +42,19 @@ spec:
           env:
             {{- toYaml .Values.backend.env | nindent 12 }}
           envFrom:
-            {{- if .Values.keyVault.enabled }}
+            {{- if (.Values.keyVault | default dict).enabled }}
             - secretRef:
                 name: {{ include "korechain-blockscout.fullname" . }}-secrets
             {{- end }}
           volumeMounts:
-            {{- if .Values.keyVault.enabled }}
+            {{- if (.Values.keyVault | default dict).enabled }}
             - name: kv-mount
               mountPath: /mnt/secrets
               readOnly: true
             {{- end }}
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
-      {{- if .Values.keyVault.enabled }}
+      {{- if (.Values.keyVault | default dict).enabled }}
       volumes:
         - name: kv-mount
           csi:

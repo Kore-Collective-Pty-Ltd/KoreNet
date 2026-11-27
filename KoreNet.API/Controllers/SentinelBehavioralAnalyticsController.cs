@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Behavioral Analytics Controller — entity behavioral profiling with sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelBehavioralAnalyticsController : ControllerBase
     {
         private readonly ILogger<SentinelBehavioralAnalyticsController> _logger;

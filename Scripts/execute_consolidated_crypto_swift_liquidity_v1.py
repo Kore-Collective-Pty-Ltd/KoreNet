@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Consolidated Crypto + SWIFT Liquidity Delivery Today (orchestrator, fail-gated).
 
 Runbook: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1
@@ -178,7 +190,7 @@ def dispatch_child(
     return {
         "childRunbookId": child["id"],
         "script": child["script"],
-        "status": "COMPLETED" if proc.returncode == 0 else "FAILED",
+        "status": "COMPLETED_LOCAL" if proc.returncode == 0 else "FAILED",
         "exitCode": proc.returncode,
         "stdoutTail": (proc.stdout or "")[-6000:],
         "stderrTail": (proc.stderr or "")[-2000:],
@@ -198,7 +210,9 @@ def main() -> int:
     if not isinstance(params, dict):
         raise RunbookGateError("KORENET_RUNBOOK_PARAMETERS must be a JSON object")
 
-    dry_run = params.get("dryRun") is not False
+    # Owner directive (SCRIPTS remediation): live posture by default —
+    # parameters.dryRun===true is the only remaining dry-run path.
+    dry_run = params.get("dryRun") is True
     correlation_id = (
         args.correlation_id
         or params.get("correlationId")
@@ -253,7 +267,7 @@ def main() -> int:
         )
         results.append(result)
         print(f"  child {child['id']}: {result['status']} (exit {result['exitCode']})")
-        if result["status"] != "COMPLETED":
+        if result["status"] not in ("COMPLETED", "COMPLETED_LOCAL"):
             write_evidence("orchestration_partial_failure", {"results": results})
             raise RunbookGateError(
                 f"child {child['id']} failed (exit {result['exitCode']}): "

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USETTL — The Bank-Led Settlement Consortium</title>
+<style>
+  :root{--ink:#0b1220;--gold:#c9a227;--steel:#5b6b83;--bg:#f6f7f9;--card:#fff}
+  *{margin:0;box-sizing:border-box}body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  header{background:var(--ink);color:#fff;padding:18px 6vw;display:flex;justify-content:space-between;align-items:center}
+  header b{font-size:22px;letter-spacing:2px}header b span{color:var(--gold)}
+  nav a{color:#cfd6e2;text-decoration:none;margin-left:22px;font-size:14px}nav a:hover{color:var(--gold)}
+  .hero{background:linear-gradient(135deg,#0b1220 60%,#16233d);color:#fff;padding:80px 6vw}
+  .hero h1{font-size:44px;max-width:820px}.hero h1 span{color:var(--gold)}
+  .hero p{max-width:640px;color:#cfd6e2;font-size:18px;margin:18px 0 30px}
+  .btn{display:inline-block;background:var(--gold);color:var(--ink);padding:13px 26px;border-radius:6px;font-weight:700;text-decoration:none}
+  .btn.ghost{background:transparent;border:2px solid var(--gold);color:var(--gold);margin-left:12px}
+  section{padding:56px 6vw}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+  .card{background:var(--card);border:1px solid #e3e7ee;border-radius:10px;padding:24px}
+  .card h3{margin-bottom:8px}.card p{color:var(--steel);font-size:14.5px}
+  h2{font-size:28px;margin-bottom:24px}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+  th{background:var(--ink);color:#fff;text-align:left;padding:10px 14px;font-size:13px}
+  td{padding:9px 14px;border-bottom:1px solid #eef1f5;font-size:14px}
+  .pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+  .signed{background:#e3f5e9;color:#17733c}.doc{background:#fdf3d7;color:#8a6d0a}.admit{background:#e0ecff;color:#1e4fa3}
+  footer{background:var(--ink);color:#8a94a6;padding:26px 6vw;font-size:13px}
+</style>
+</head>
+<body>
+<header><b>U<span>SETTL</span></b>
+  <nav><a href="#members">Members</a><a href="#how">How it works</a><a href="#audiences">For whom</a><a href="resources/">Resource library</a><a href="wizard/" style="color:var(--gold)">Join →</a></nav>
+</header>
+<div class="hero">
+  <h1>The bank-led <span>settlement consortium</span>. Desks, crossings, finality — on rails you govern.</h1>
+  <p>USETTL pairs every member bank to a sovereign node desk inside the KoreNet settlement mesh — signed KSSCP pairing, desk-to-desk crossings, DLT-anchored finality, and honest provenance on every record. Operated by Kore Collective Pty Ltd.</p>
+  <a class="btn" href="wizard/">Start onboarding</a>
+  <a class="btn ghost" href="resources/">Read the whitepaper</a>
+</div>
+<section id="members">
+  <h2>Consortium — 13 members</h2>
+  <table><tr><th>Member</th><th>BIC</th><th>Jurisdiction</th><th>Class</th><th>Evidence</th></tr>
+  <tr><td>ABN AMRO Bank N.V.</td><td>ABNANL2A</td><td>NL</td><td><span class="pill signed">FOUNDING</span></td><td>signed-manifest</td></tr>
+  <tr><td>Barclays Bank PLC</td><td>BUKBGB22</td><td>GB</td><td><span class="pill signed">FOUNDING</span></td><td>signed-manifest</td></tr>
+  <tr><td>JPMorgan Chase Bank N.A.</td><td>CHASUS33</td><td>US</td><td><span class="pill signed">FOUNDING</span></td><td>signed-manifest</td></tr>
+  <tr><td>Metropolitan Bank &amp; Trust Co.</td><td>MBTCPHMM</td><td>PH</td><td><span class="pill signed">FOUNDING</span></td><td>signed-manifest</td></tr>
+  <tr><td>Modhumoti Bank PLC</td><td>MODHBDDH</td><td>BD</td><td><span class="pill signed">FOUNDING</span></td><td>signed-manifest</td></tr>
+  <tr><td>Royal Bank of Canada</td><td>ROYCCAT2</td><td>CA</td><td><span class="pill signed">FOUNDING</span></td><td>signed-manifest</td></tr>
+  <tr><td>Emirates Islamic Bank PJSC</td><td>MEBLAEAD</td><td>AE</td><td><span class="pill signed">FOUNDING</span></td><td><span class="pill doc">documentary</span></td></tr>
+  <tr><td>UBS AG</td><td>UBSWCHZH</td><td>CH</td><td><span class="pill signed">FOUNDING</span></td><td><span class="pill doc">documentary</span></td></tr>
+  <tr><td>Standard Bank of South Africa</td><td>SBZAZAJJ</td><td>ZA</td><td><span class="pill admit">ADMITTED</span></td><td>signed-manifest</td></tr>
+  <tr><td>Bangladesh Bank</td><td>BBLBBDDH</td><td>BD</td><td><span class="pill admit">ADMITTED</span></td><td>signed-manifest</td></tr>
+  <tr><td>Development Bank of Maldives</td><td>DMADMVMV</td><td>MV</td><td><span class="pill admit">ADMITTED</span></td><td>signed-manifest</td></tr>
+  <tr><td>Bank of Ceylon (UK), London</td><td>BCEYGB2L</td><td>GB</td><td><span class="pill admit">ADMITTED</span></td><td>signed-manifest</td></tr>
+  <tr><td>Global Bank of Commerce Ltd.</td><td>GBCLAGAG</td><td>AG</td><td><span class="pill admit">ADMITTED</span></td><td>signed-manifest</td></tr>
+  </table>
+  <p style="margin-top:14px;color:var(--steel);font-size:14px">78 bank desks run in the mesh; membership is by signed pairing manifest only.</p>
+</section>
+<section id="how">
+  <h2>How it works</h2>
+  <div class="grid">
+    <div class="card"><h3>1 · Pair</h3><p>Your authorized officer signs a KSSCP pairing manifest — bankNodeId ↔ edgeNodeId with explicit operation, message, ledger, settlement and communication scopes. One year validity, rotatable.</p></div>
+    <div class="card"><h3>2 · Desk</h3><p>A dedicated agent node runs for your bank inside the mesh — instruction ingest, delivery status, GPI tracking, ledger sync, reconciliation, settlement confirm.</p></div>
+    <div class="card"><h3>3 · Cross</h3><p>Open desk-to-desk crossings with any member: swift-mx, pacs.008, RTN, GPI, SEPA or internal rail. Atomic lifecycle — OPEN → MATCHED → SETTLED.</p></div>
+    <div class="card"><h3>4 · Prove</h3><p>Every settled crossing carries a KoreChain DLT anchor and LICK-signed ledger-finality entry. Provenance envelope on every record — never fabricated.</p></div>
+  </div>
+</section>
+<section id="audiences">
+  <h2>Pitch decks by audience</h2>
+  <div class="grid">
+    <div class="card"><h3>For banks</h3><p>Corridors, nostro efficiency, desk economics, membership terms and the onboarding path.</p><br><a class="btn" href="decks/banks.html">Open deck →</a></div>
+    <div class="card"><h3>For regulators</h3><p>Governance, provenance taxonomy, fail-closed gates, audit surfaces and supervision hooks.</p><br><a class="btn" href="decks/regulators.html">Open deck →</a></div>
+    <div class="card"><h3>For central banks</h3><p>Settlement finality, monetary-sovereignty preservation, anchor registry and central-bank desks.</p><br><a class="btn" href="decks/central-banks.html">Open deck →</a></div>
+  </div>
+</section>
+<footer>USETTL Consortium · operated by Kore Collective Pty Ltd · usettl.korenet.cloud · Desk registry via node-desk module (nodedesk.*) — provenance: LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE / UNAVAILABLE.</footer>
+</body></html>

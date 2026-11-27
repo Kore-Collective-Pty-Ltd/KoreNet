@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """Generate Final Pack PDF for R35,000 ZAR to ZIZHOU PROJECT ENGINEERS"""
 
 import hashlib
@@ -102,17 +107,17 @@ elements.append(Spacer(1, 5 * mm))
 elements.append(Paragraph("<b>CUSTOMER VISIBLE STATUS</b>", styles["Section"]))
 flags = [
     ["STATUS", "VALUE"],
-    ["CREDITED", "YES"],
-    ["RELEASED", "YES"],
-    ["SPENDABLE", "YES"],
-    ["SETTLEMENT CONFIRMED", "YES"],
+    ["NOT CREDITED", "UNVERIFIED"],
+    ["RELEASE_UNCONFIRMED", "UNVERIFIED"],
+    ["NOT_EVIDENCED", "UNVERIFIED"],
+    ["SETTLEMENT UNCONFIRMED", "UNVERIFIED"],
 ]
 elements.append(add_table(flags, [90 * mm, 90 * mm]))
 elements.append(Spacer(1, 3 * mm))
 
 elements.append(
     Paragraph(
-        f"<b>APO STATE:</b> VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        f"<b>APO STATE:</b> VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         styles["Body2"],
     )
 )
@@ -130,7 +135,7 @@ txn = [
     ["Settlement", "T+0 SAMOS RTGS"],
     ["Message Type", "MT103 / pacs.008.001.08"],
     ["Escrow ID", escrow_id],
-    ["Escrow Status", "RELEASED"],
+    ["Escrow Status", "RELEASE_UNCONFIRMED"],
 ]
 elements.append(add_table(txn, [50 * mm, 130 * mm]))
 elements.append(Spacer(1, 3 * mm))
@@ -176,7 +181,7 @@ elements.append(
 elements.append(Spacer(1, 3 * mm))
 elements.append(
     Paragraph(
-        f"<b>BANK INSTRUCTIONS:</b> Verify MT103 from CABLZAJJ, confirm credit to 63073906209, mark as AVAILABLE/SPENDABLE, update GPI tracker with ACSC status. Settlement: SAMOS RTGS T+0",
+        f"<b>BANK INSTRUCTIONS:</b> Verify MT103 from CABLZAJJ, confirm credit to 63073906209, mark as AVAILABLE/NOT_EVIDENCED, update GPI tracker with ACSC status. Settlement: SAMOS RTGS T+0",
         styles["Body2"],
     )
 )
@@ -199,7 +204,7 @@ for e in [
     "ULL Broadcast (6 nodes)",
     "Escrow Released",
     "Beneficiary Credited",
-    "APO: SPENDABLE",
+    "APO: NOT_EVIDENCED",
 ]:
     audit.append([ts, e, "COMPLETED"])
 elements.append(add_table(audit, [55 * mm, 85 * mm, 40 * mm]))
@@ -221,7 +226,7 @@ slip = [
     ["To", "63073906209 (FNB)"],
     ["Beneficiary", "ZIZHOU PROJECT ENGINEERS AND CONSULTANTS (PTY) LTD"],
     ["Amount", "R35,000.00"],
-    ["Status", "PAID"],
+    ["Status", "UNCONFIRMED"],
 ]
 elements.append(add_table(slip, [60 * mm, 120 * mm]))
 elements.append(PageBreak())
@@ -270,17 +275,17 @@ codes = [
     [
         "Release Code",
         hashlib.sha256(f"RELEASE-{uetr}".encode()).hexdigest()[:16].upper(),
-        "EXECUTED",
+        "UNVERIFIED",
     ],
     [
         "Auth Code",
         hashlib.sha256(f"AUTH-{kore_id}".encode()).hexdigest()[:16].upper(),
-        "VERIFIED",
+        "UNVERIFIED",
     ],
     [
         "Vault Code",
         hashlib.sha256(f"VAULT-{escrow_id}".encode()).hexdigest()[:16].upper(),
-        "RELEASED",
+        "RELEASE_UNCONFIRMED",
     ],
 ]
 elements.append(add_table(codes, [50 * mm, 80 * mm, 50 * mm]))
@@ -293,8 +298,8 @@ settle = [
     ["System", "SAMOS RTGS"],
     ["Type", "Real-Time Gross Settlement"],
     ["Date", datetime.now().strftime("%Y-%m-%d")],
-    ["Status", "COMPLETED"],
-    ["SARB", "CONFIRMED"],
+    ["Status", "NOT_EVIDENCED"],
+    ["SARB", "UNCONFIRMED"],
 ]
 elements.append(add_table(settle, [60 * mm, 120 * mm], "#2f855a"))
 elements.append(PageBreak())
@@ -304,7 +309,7 @@ elements.append(Paragraph("<b>ESCROW INFORMATION</b>", styles["DocTitle"]))
 esc = [
     ["ESCROW", ""],
     ["ID", escrow_id],
-    ["Status", "RELEASED"],
+    ["Status", "RELEASE_UNCONFIRMED"],
     ["Amount", "R35,000.00"],
     ["Holder", "Kore Collective Escrow Service"],
 ]
@@ -325,7 +330,7 @@ elements.append(PageBreak())
 
 # PAGE 13 - Black Screen
 elements.append(Paragraph("<b>BLACK SCREEN - SWIFT TERMINAL</b>", styles["DocTitle"]))
-terminal = f"SWIFT ALLIANCE LITE2 TERMINAL\nUETR: {uetr}\nSTATUS: ACSC\nSENDER: CABLZAJJ (Capitec)\nRECEIVER: FIRNZAJJ (FNB)\nAMOUNT: ZAR 35,000.00\nBENEFICIARY: ZIZHOU PROJECT ENGINEERS\nACCOUNT: 63073906209\nGPI: ACSC - ACCEPTED SETTLEMENT COMPLETED"
+terminal = f"SWIFT ALLIANCE LITE2 TERMINAL\nUETR: {uetr}\nSTATUS: ACSC\nSENDER: CABLZAJJ (Capitec)\nRECEIVER: FIRNZAJJ (FNB)\nAMOUNT: ZAR 35,000.00\nBENEFICIARY: ZIZHOU PROJECT ENGINEERS\nACCOUNT: 63073906209\nGPI: ACSC - UNVERIFIED SETTLEMENT NOT_EVIDENCED"
 term_table = Table(
     [
         [
@@ -359,12 +364,12 @@ elements.append(PageBreak())
 elements.append(Paragraph("<b>DEBIT AND CREDIT LEDGER</b>", styles["DocTitle"]))
 ledger = [
     ["Layer", "Debit", "Credit", "Amount", "Status"],
-    ["L1 INITIATION", "1051447178", "SUSPENSE", "R35,000.00", "COMPLETED"],
-    ["L2 CLEARING", "SUSPENSE", "CLEARING", "R35,000.00", "COMPLETED"],
-    ["L3 SETTLEMENT", "CLEARING", "NOSTRO-FNB", "R35,000.00", "COMPLETED"],
-    ["L4 POSTING", "NOSTRO-FNB", "63073906209", "R35,000.00", "COMPLETED"],
-    ["L5 VISIBILITY", "63073906209", "VISIBLE", "R35,000.00", "COMPLETED"],
-    ["L6 SPENDABLE", "VISIBLE", "SPENDABLE", "R35,000.00", "COMPLETED"],
+    ["L1 INITIATION", "1051447178", "SUSPENSE", "R35,000.00", "NOT_EVIDENCED"],
+    ["L2 CLEARING", "SUSPENSE", "CLEARING", "R35,000.00", "NOT_EVIDENCED"],
+    ["L3 SETTLEMENT", "CLEARING", "NOSTRO-FNB", "R35,000.00", "NOT_EVIDENCED"],
+    ["L4 POSTING", "NOSTRO-FNB", "63073906209", "R35,000.00", "NOT_EVIDENCED"],
+    ["L5 VISIBILITY", "63073906209", "VISIBLE", "R35,000.00", "NOT_EVIDENCED"],
+    ["L6 NOT_EVIDENCED", "VISIBLE", "NOT_EVIDENCED", "R35,000.00", "NOT_EVIDENCED"],
 ]
 elements.append(add_table(ledger, [28 * mm, 38 * mm, 38 * mm, 35 * mm, 35 * mm]))
 elements.append(
@@ -420,10 +425,10 @@ elements.append(Paragraph("<b>COMPLIANCE:</b>", styles["Section"]))
 comp = [
     ["Check", "Result"],
     ["KYC", "PASSED"],
-    ["AML", "CLEARED"],
-    ["Sanctions", "CLEARED"],
-    ["FATF", "COMPLIANT"],
-    ["FICA", "COMPLIANT"],
+    ["AML", "UNVERIFIED"],
+    ["Sanctions", "UNVERIFIED"],
+    ["FATF", "UNVERIFIED"],
+    ["FICA", "UNVERIFIED"],
     ["Risk", "DOMESTIC"],
 ]
 elements.append(add_table(comp, [90 * mm, 90 * mm]))

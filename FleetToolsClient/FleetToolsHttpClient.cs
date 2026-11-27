@@ -138,6 +138,7 @@ public sealed class FleetToolsOptions
     public string BaseUrl { get; set; } = "http://korenet-tools.korenet.svc.cluster.local";
     public string AgentId { get; set; } = "korenet-platform";
     public string SenderAgentId { get; set; } = "korenet-platform";
+    public string? ApiKey { get; set; }
     public int RetryCount { get; set; } = 3;
     public int TimeoutSeconds { get; set; } = 30;
 

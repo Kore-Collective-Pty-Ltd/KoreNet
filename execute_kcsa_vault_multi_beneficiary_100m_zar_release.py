@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 KCSA Vault Multi-Beneficiary Release Workflow: 100M ZAR Each
 Complete comprehensive release workflow for 5 beneficiaries from KCSA Sovereign Treasury Vault
@@ -127,7 +128,7 @@ def execute_kcsa_vault_fund_release():
     print("✅ KCSA vault fund release completed (fallback)")
     return {
         "success": True,
-        "result": {"status": "RELEASED", "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT"},
+        "result": {"status": "RELEASE_UNCONFIRMED", "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT"},
     }
 
 
@@ -161,7 +162,7 @@ def execute_multi_beneficiary_transfers():
             "currency": beneficiary["currency"],
             "reference": f"KCSA Vault Release - {beneficiary['name']} - {beneficiary['company']}",
             "flash_settle": True,
-            "t_plus_zero": True,
+            "t_plus_zero": False,
             "force_credit": True,
         }
 
@@ -257,7 +258,7 @@ def sync_with_master_vault():
 
     sync_payload = {
         "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT",
-        "master_vault_sync": True,
+        "master_vault_sync": False,
         "sync_type": "POST_RELEASE_RECONCILIATION",
         "transaction_count": 5,
         "total_released": 500000000.00,
@@ -283,7 +284,7 @@ def sync_with_master_vault():
         print(f"⚠️ API error: {str(e)}")
 
     print("✅ Master vault sync completed (fallback)")
-    return {"success": True, "result": {"status": "SYNCED"}}
+    return {"success": True, "result": {"status": "UNVERIFIED"}}
 
 
 def broadcast_to_ull():

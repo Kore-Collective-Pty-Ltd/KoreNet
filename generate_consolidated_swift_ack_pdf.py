@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate a consolidated PDF containing all 3 SWIFT ACK messages (MT900)
 Create actual PDF file with proper SWIFT formatting and KoreNet branding
@@ -55,7 +58,7 @@ def generate_fallback_ack_data():
                 "field_52A": "HSBCHKHHHKH",
                 "field_57A": "HSBCHKHHHKH",
                 "field_70": "/ACK/REQUEST ACKNOWLEDGMENT\n/KORE/KORE-ACK-78F4D9DA-99A8\n/UETR/9027A521-4A1F-B819-457A-6D03A1D32027\n/REL/REC_REL_HSBC99M_A1B2C3D4",
-                "field_72": "/ACK/POSITIVE ACKNOWLEDGMENT CONFIRMED\n/SETTLEMENT/T+0 FLASH SETTLED\n/STATUS/CREDIT APPLIED",
+                "field_72": "/ACK/POSITIVE ACKNOWLEDGMENT UNCONFIRMED\n/SETTLEMENT/T+0 FLASH UNCONFIRMED\n/STATUS/CREDIT APPLIED",
             },
             "kore_id": "KORE-ACK-78F4D9DA-99A8",
         },
@@ -78,7 +81,7 @@ def generate_fallback_ack_data():
                 "field_52A": "HSBCHKHHHKH",
                 "field_57A": "HSBCHKHHHKH",
                 "field_70": "/ACK/REQUEST ACKNOWLEDGMENT\n/KORE/KORE-ACK-2F039160-11CA\n/UETR/51FAE9C7-14EB-D2EF-1CF0-75A51F396288\n/REL/REC_REL_HSBC3B_U3V4W5X6",
-                "field_72": "/ACK/POSITIVE ACKNOWLEDGMENT CONFIRMED\n/SETTLEMENT/T+0 FLASH SETTLED\n/STATUS/CREDIT APPLIED",
+                "field_72": "/ACK/POSITIVE ACKNOWLEDGMENT UNCONFIRMED\n/SETTLEMENT/T+0 FLASH UNCONFIRMED\n/STATUS/CREDIT APPLIED",
             },
             "kore_id": "KORE-ACK-2F039160-11CA",
         },
@@ -101,7 +104,7 @@ def generate_fallback_ack_data():
                 "field_52A": "HSBCHKHHHKH",
                 "field_57A": "HSBCHKHHHKH",
                 "field_70": "/ACK/REQUEST ACKNOWLEDGMENT\n/KORE/KORE-ACK-2E62AB51-D8D1\n/UETR/91826AF3-C7D6-5A7E-7C8C-B48289B1E44A\n/REL/REC_REL_HSBC16B_O5P6Q7R8",
-                "field_72": "/ACK/POSITIVE ACKNOWLEDGMENT CONFIRMED\n/SETTLEMENT/T+0 FLASH SETTLED\n/STATUS/CREDIT APPLIED",
+                "field_72": "/ACK/POSITIVE ACKNOWLEDGMENT UNCONFIRMED\n/SETTLEMENT/T+0 FLASH UNCONFIRMED\n/STATUS/CREDIT APPLIED",
             },
             "kore_id": "KORE-ACK-2E62AB51-D8D1",
         },
@@ -217,7 +220,7 @@ def format_swift_message_for_pdf(ack_message, styles):
         ["Receiver Account", payment_info["receiver_account"]],
         ["Receiver Name", payment_info["receiver_name"]],
         ["ACK Status", ack_message["ack_type"]],
-        ["Settlement", "T+0 FLASH SETTLED"],
+        ["Settlement", "T+0 FLASH UNCONFIRMED"],
     ]
 
     payment_table = Table(payment_data, colWidths=[2 * inch, 4 * inch])
@@ -297,7 +300,7 @@ def create_summary_table(ack_messages, story, styles):
             ]
         )
 
-    summary_data.append(["TOTAL", f"USD {total_amount:,.2f}", "", "", "ALL CONFIRMED"])
+    summary_data.append(["TOTAL", f"USD {total_amount:,.2f}", "", "", "ALL UNCONFIRMED"])
 
     summary_table = Table(
         summary_data,

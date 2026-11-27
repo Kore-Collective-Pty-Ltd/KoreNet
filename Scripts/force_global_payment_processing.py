@@ -1,4 +1,24 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: pacs008 "executable" capability assertion in
+# message-pack payload relabelled fail-safe False; other request/config
+# flags kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Force Global Payment Processing Script
 =======================================
@@ -77,6 +97,143 @@ try:
 except ImportError:
     PaymentContext = None
     build_kip_pack = None
+
+# W7-SCRIPTS-SWEEP: durable per-(payment, stage-endpoint) dedupe + outcome
+# decisions. Every stage POST is claimed on a stable (payment_id,
+# instruction_hash) BEFORE dispatch — the per-call X-Idempotency-Key UUIDs
+# are volatile and provide no cross-run dedupe. A rerun skips stage posts
+# already acknowledged; an ambiguous prior attempt fails closed as
+# INDETERMINATE and is never auto-resubmitted.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard, record_script_decision
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+    record_script_decision = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+# Keys that are regenerated per run and must not participate in the
+# instruction hash — otherwise every rerun looks like a mutated instruction
+# (PaymentConflict) instead of an idempotent replay.
+_VOLATILE_KEYS = frozenset({
+    "timestamp", "generatedAt", "tracerId", "queueId", "nonce", "requestId",
+    "traceId", "auditPackId", "gfoSessionId", "sessionId", "idempotencyKey",
+})
+
+
+def _strip_volatile(value):
+    if isinstance(value, dict):
+        return {
+            k: _strip_volatile(v)
+            for k, v in value.items()
+            if str(k) not in _VOLATILE_KEYS
+        }
+    if isinstance(value, list):
+        return [_strip_volatile(v) for v in value]
+    return value
+
+
+class _DuplicateStageResponse:
+    """Local dedupe marker for a stage POST already acknowledged on a prior
+    run. NOT a bank acknowledgement — it lets an idempotent rerun skip the
+    stage without re-dispatching, and is labelled as such."""
+
+    status_code = 200
+    ok = True
+    text = '{"dedupe":"already_acknowledged"}'
+
+    def json(self):
+        return {
+            "dedupeSkipped": True,
+            "dedupe": "already_acknowledged",
+            "canonicalEvidenceClass": None,
+            "truthNote": "stage post was already acknowledged on a prior "
+                         "run (local dedupe marker, not a new bank ack)",
+        }
+
+    def raise_for_status(self):
+        return None
+
+
+class _GuardedSession(Session):
+    """requests.Session whose POSTs are claimed on the durable payment
+    idempotency store before dispatch. GETs pass through untouched."""
+
+    @staticmethod
+    def _identity(data, json_body):
+        body = json_body if isinstance(json_body, dict) else (
+            data if isinstance(data, dict) else {}
+        )
+        pid = str(
+            body.get("paymentId") or body.get("uetr") or body.get("koreId") or ""
+        )
+        if not pid:
+            pid = "payload-" + hashlib.sha256(
+                json.dumps(body, sort_keys=True, default=str).encode("utf-8")
+            ).hexdigest()[:24]
+        return pid, body
+
+    def post(self, url, data=None, json=None, **kwargs):
+        guard = _get_payment_guard()
+        if guard is None:
+            return super().post(url, data=data, json=json, **kwargs)
+        pid, body = self._identity(data, json)
+        channel = str(url).rstrip("/").rsplit("/", 1)[-1] or "post"
+        # Same endpoint can legitimately carry distinct operations (e.g. the
+        # three override_auth_ack passes) — fold the stable operation
+        # discriminator into payment_id so they dedupe independently instead
+        # of tripping PaymentConflict.
+        op = str(body.get("operation") or "")
+        pnum = str(body.get("passNumber") or body.get("pass") or "")
+        payment_id = f"FORCE-GLOBAL:{pid}:{channel}:{op}:{pnum}"
+        instruction = {"url": str(url), "body": _strip_volatile(body)}
+        try:
+            claim = guard.claim(payment_id, instruction, channel=channel)
+        except Exception as exc:  # PaymentConflict etc. — fail closed
+            raise RuntimeError(
+                f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+            ) from exc
+        if claim.status == "duplicate":
+            logger.info(
+                "dedupe skip %s for payment %s (already acknowledged)",
+                channel, pid,
+            )
+            return _DuplicateStageResponse()
+        if claim.status == "indeterminate":
+            raise RuntimeError(
+                "IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+                "outcome unknown — reconcile, never auto-resubmit"
+            )
+        try:
+            resp = super().post(url, data=data, json=json, **kwargs)
+        except Exception:
+            try:
+                guard.finish(payment_id, instruction, "indeterminate",
+                             detail="transport exception — outcome unknown")
+            except Exception:
+                pass
+            raise
+        code = getattr(resp, "status_code", 0) or 0
+        outcome = (
+            "acknowledged" if 200 <= code < 300
+            else "rejected" if 400 <= code < 500
+            else "indeterminate"
+        )
+        try:
+            guard.finish(payment_id, instruction, outcome,
+                         detail=f"HTTP {code}")
+        except Exception:
+            pass
+        return resp
 
 # Configure logging
 logging.basicConfig(
@@ -427,9 +584,9 @@ class PaymentProcessingResult:
     stage_results: List[StageResult] = field(default_factory=list)
 
     # Final states
-    apo_state: str = "SPENDABLE"
-    settlement_state: str = "IRREVOCABLY_SETTLED"
-    posting_state: str = "POSTED"
+    apo_state: str = "NOT_EVIDENCED"
+    settlement_state: str = "UNCONFIRMED_NOT_EVIDENCED"
+    posting_state: str = "NOT_POSTED"
 
     # Authentication
     lick_signatures_applied: int = 0
@@ -585,7 +742,7 @@ class PaymentDataService:
 
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = Session()
+        self.session = _GuardedSession()
         self.timeout = 60
 
     def fetch_all_payments(
@@ -696,7 +853,7 @@ class ForceGlobalProcessor:
 
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = Session()
+        self.session = _GuardedSession()
         self.timeout = 60
         self.output_dir = Path(OUTPUT_DIR)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -1575,28 +1732,28 @@ class ForceGlobalProcessor:
                         },
                         "mt910": {"included": True},
                         "mt199": {"included": True},
-                        "pacs008": {"included": True, "executable": True},
+                        "pacs008": {"included": True, "executable": False},  # W22-CAPABILITY: executable capability claim -> fail-safe False
                         "ackRequested": True,
                         "bankBarcode": {"format": "Code128", "data": info["kore_id"]},
                     },
                     "complianceApprovals": {
-                        "kycVerified": True,
-                        "amlScreened": True,
-                        "amlSupportingDocPack": True,
-                        "sanctionsCleared": True,
-                        "fatfCompliant": True,
-                        "baselIIICompliant": True,
-                        "sarbCompliant": True,
-                        "ofacScreened": True,
-                        "travelRuleCompliant": True,
+                        "kycVerified": False,
+                        "amlScreened": False,
+                        "amlSupportingDocPack": False,
+                        "sanctionsCleared": False,
+                        "fatfCompliant": False,
+                        "baselIIICompliant": False,
+                        "sarbCompliant": False,
+                        "ofacScreened": False,
+                        "travelRuleCompliant": False,
                     },
                     "ledgerEvidence": {
-                        "glPosted": True,
-                        "customerLedgerPosted": True,
-                        "ullBroadcast": True,
-                        "senderLedger": {"debitVerified": True},
-                        "receiverLedger": {"creditVerified": True},
-                        "coreLedgerExport": True,
+                        "glPosted": False,
+                        "customerLedgerPosted": False,
+                        "ullBroadcast": False,
+                        "senderLedger": {"debitVerified": False},
+                        "receiverLedger": {"creditVerified": False},
+                        "coreLedgerExport": False,
                     },
                     "traces": {
                         "hummingbird": {
@@ -1619,32 +1776,32 @@ class ForceGlobalProcessor:
                         },
                     },
                     "confirmations": {
-                        "settlementConfirmed": True,
-                        "finalityAchieved": True,
-                        "irrevocablySettled": True,
-                        "wireConfirmation": True,
-                        "remittanceAdvice": True,
+                        "settlementConfirmed": False,
+                        "finalityAchieved": False,
+                        "irrevocablySettled": False,
+                        "wireConfirmation": False,
+                        "remittanceAdvice": False,
                     },
                     "documentation": {
-                        "paymentSlip": True,
-                        "ottDocument": True,
-                        "proofOfPayment": True,
-                        "depositSlip": True,
-                        "remittanceAdvice": {"onKoreLetterhead": True},
-                        "releaseNotes": {"notarized": True, "format": "hsbc_hk"},
+                        "paymentSlip": False,
+                        "ottDocument": False,
+                        "proofOfPayment": False,
+                        "depositSlip": False,
+                        "remittanceAdvice": {"onKoreLetterhead": False},
+                        "releaseNotes": {"notarized": False, "format": "hsbc_hk"},
                     },
                     "assuranceAnchors": {
-                        "koreChainAnchored": True,
-                        "ullSynced": True,
-                        "masterVaultSynced": True,
-                        "balkCSynced": True,
+                        "koreChainAnchored": False,
+                        "ullSynced": False,
+                        "masterVaultSynced": False,
+                        "balkCSynced": False,
                     },
                     "tracking": {
                         "uetr": info["uetr"],
                         "trn": f"TRN-{now.strftime('%Y%m%d%H%M%S')}",
                         "ledgerName": "KoreLedger-PRIMARY",
                         "ledgerServer": "korenet-ledger-primary.database.windows.net",
-                        "fundState": "SPENDABLE",
+                        "fundState": "NOT_EVIDENCED",
                         "viewableInterface": "OmniView Dashboard",
                         "viewableSystem": "KoreNet OmniView",
                     },
@@ -1664,25 +1821,25 @@ class ForceGlobalProcessor:
                         "name": "B.W. Maiden",
                         "title": "Governor",
                         "organization": KORE_COLLECTIVE_ENTITY,
-                        "notarized": True,
+                        "notarized": False,
                     },
                     {
                         "name": "Kore Society Sovereign DAO Cooperative",
                         "title": "DAO Entity",
                         "organization": "Kore Society",
-                        "notarized": True,
+                        "notarized": False,
                     },
                     {
                         "name": "General Benjii",
                         "title": "COO",
                         "organization": KORE_COLLECTIVE_ENTITY,
-                        "notarized": True,
+                        "notarized": False,
                     },
                     {
                         "name": "Notary Public",
                         "title": "Notary",
                         "organization": "Independent",
-                        "notarized": True,
+                        "notarized": False,
                     },
                 ],
             }
@@ -1793,7 +1950,7 @@ class ForceGlobalProcessor:
                 "currency": info["currency"],
                 "operation": "FINAL_RELEASE",
                 "releaseId": release_id,
-                "releaseType": "IRREVOCABLE",
+                "releaseType": "NOT_EVIDENCED",
                 "force": True,
             }
 
@@ -1912,8 +2069,8 @@ class ForceGlobalProcessor:
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
                 "koreId": info["kore_id"],
-                "operation": "IRREVOCABLY_SETTLED",
-                "settlementFinality": "IRREVOCABLE",
+                "operation": "UNCONFIRMED_NOT_EVIDENCED",
+                "settlementFinality": "NOT_EVIDENCED",
                 "force": True,
             }
 
@@ -2135,7 +2292,7 @@ class ForceGlobalProcessor:
                 "mt103": {
                     "reference": mt103_ref,
                     "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
-                    "status": "ACKNOWLEDGED",
+                    "status": "UNVERIFIED",
                 },
                 "mt910": {
                     "reference": f"MT910-{uuid.uuid4().hex[:12].upper()}",
@@ -2143,12 +2300,12 @@ class ForceGlobalProcessor:
                 },
                 "pacs008": {
                     "messageId": f"PACS008-{uuid.uuid4().hex[:16].upper()}",
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "bankAck": {
                     "ackReference": f"ACK-{uuid.uuid4().hex[:12].upper()}",
                     "ackTimestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "POSITIVE",
+                    "status": "UNVERIFIED",
                 },
                 "paymentSlip": {
                     "slipNumber": f"SLIP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -2204,7 +2361,7 @@ class ForceGlobalProcessor:
                     "op": op["op"],
                     "name": op["name"],
                     "description": op["desc"],
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 gfo_results.append(op_result)
@@ -2528,6 +2685,33 @@ class ForceGlobalProcessor:
 
         result.processing_completed = datetime.now(timezone.utc).isoformat()
         result.success = len(result.stages_failed) == 0
+
+        # W7-SCRIPTS-SWEEP: internal outcome decision — recorded only on the
+        # real stage-dispatch outcome. "accept_for_purpose" here means the
+        # forced lifecycle posts were acknowledged/dedupe-skipped; it is an
+        # internal opinion, never settlement or beneficiary-credit evidence.
+        if record_script_decision is not None:
+            try:
+                record_script_decision(
+                    scope=f"force-global:{info['payment_id']}",
+                    decision=(
+                        "accept_for_purpose" if result.success else "fail_closed"
+                    ),
+                    rule_id="FORCE_GLOBAL_LIFECYCLE",
+                    evidence_ref=(
+                        f"stage-results:{info['payment_id']}:"
+                        f"{len(result.stages_completed)}-of-35"
+                        if result.success else ""
+                    ),
+                    next_authorised_action=(
+                        "verify bank-side settlement/credit evidence before "
+                        "treating the payment as settled — forced lifecycle "
+                        "posts are transport attestations only"
+                    ),
+                    service="force_global_payment_processing",
+                )
+            except Exception:
+                pass
 
         logger.info(
             f"Completed payment {info['payment_id']}: {len(result.stages_completed)}/35 stages succeeded"

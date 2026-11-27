@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 """Tests for sovereign credit-line confirmations."""
 
@@ -18,7 +21,7 @@ from korenet_infrastructure.sovereign.sovereign_credit_line_confirmation import 
 def test_build_sovereign_seal_stack_has_nine_authorities():
     stack = build_sovereign_seal_stack(confirmation_id="CLCONF-TEST-001", bank_ref="BK-REF-TEST123")
     assert stack["authorityCount"] == len(SOVEREIGN_SEAL_AUTHORITIES)
-    assert stack["status"] == "STAMPED_AND_SEALED"
+    assert stack["status"] == "SELF_SEALED"
     codes = {row["authorityCode"] for row in stack["authorities"]}
     assert "OMEGA777" in codes
     assert "ETERNAL_GATEWAY" in codes
