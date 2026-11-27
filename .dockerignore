@@ -421,3 +421,14 @@ Sentinel/Mobile/
 !korenet_infrastructure/api/requirements.txt
 
 .acr-*
+
+# --- Merge build slimming: generated build-context copies, stub snapshots and
+# bulk document dumps are never inputs to any image build.
+.stubs/
+kapi-ctx/
+kapi-ctx2/
+kapi-ctx*.tar
+_acr-ctx/
+_exec-buildctx/
+bank_edge_docs_all/
+bank_edge_docs_global_*/
