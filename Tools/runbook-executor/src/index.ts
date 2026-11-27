@@ -246,10 +246,6 @@ import {
   dispatchUniversalSettlementRolloutRunbook,
 } from './universalSettlementRolloutRunbook';
 import {
-  dispatchInfrastructureFastApiRolloutRunbook,
-  INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
-} from './infrastructureFastApiRolloutRunbook';
-import {
   GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
   dispatchGenesisFinalizationExecuteRunbook,
 } from './genesisFinalizationExecuteRunbook';
@@ -368,7 +364,6 @@ import { dispatchKorechainGenesisResetRunbook, KORECHAIN_GENESIS_RESET_RUNBOOK_I
 import { dispatchKorechainMonetaryRedeployRunbook, KORECHAIN_MONETARY_REDEPLOY_RUNBOOK_ID } from './korechainMonetaryRedeployRunbook';
 import { dispatchGenesisMasterSequenceRunbook, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID } from './genesisMasterSequenceRunbook';
 import { dispatchGenesisGapClosureRunbook, GENESIS_GAP_CLOSURE_RUNBOOK_ID } from './genesisGapClosureRunbook';
-import { dispatchGenesisMasterSequenceRunbook, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID } from './genesisMasterSequenceRunbook';
 import {
   dispatchSentinelRecoveryRunbook,
   SENTINEL_RECOVERY_RUNBOOK_ID,
@@ -13417,6 +13412,31 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} readiness verification failed (exit ${dispatched.exitCode}). ` +
             `This runbook moves no money; review script stderr/stdout and the readiness receipt.`
+        );
+      }
+    } else if (runbookId === EMP001_PAYROLL_VERIFY_RUNBOOK_ID) {
+      // Verification-only: never moves money, never sets customer-visible.
+      const dispatched = dispatchEmp001PayrollVerify(runbookId, corrId);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} verification failed (exit ${dispatched.exitCode}). ` +
+            `This runbook moves no money; review script stderr for the gate/recon failure.`
         );
       }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
