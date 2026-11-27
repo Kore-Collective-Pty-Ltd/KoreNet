@@ -1,3 +1,1 @@
-# Bitcoin WIF private keys already committed, one path:line each.
-# Each controls whatever the derived address holds until the funds are swept. Ratchet: may only shrink.
 execute_50btc_ovex_transfer_live.py:23
