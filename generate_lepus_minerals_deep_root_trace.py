@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Deep Root Trace Generator for Lepus Minerals FNB R600,000 Payment and R600,000 Overdraft
 Generates comprehensive trace documentation with:
@@ -244,7 +247,7 @@ class LepusMineralsDeepRootTraceGenerator:
                     'action': 'VAULT_DEBIT',
                     'amount': 'ZAR 600,000.00',
                     'timestamp': self.data['phases']['phase3']['timestamp'],
-                    'status': 'COMPLETED'
+                    'status': 'NOT_EVIDENCED'
                 },
                 {
                     'hop': 2,
@@ -252,7 +255,7 @@ class LepusMineralsDeepRootTraceGenerator:
                     'action': 'WORKFLOW_COORDINATION',
                     'amount': 'ZAR 600,000.00',
                     'timestamp': self.data['phases']['phase3']['timestamp'],
-                    'status': 'COMPLETED'
+                    'status': 'NOT_EVIDENCED'
                 },
                 {
                     'hop': 3,
@@ -261,7 +264,7 @@ class LepusMineralsDeepRootTraceGenerator:
                     'escrow_id': self.data['phases']['phase3']['escrowId'],
                     'amount': 'ZAR 600,000.00',
                     'timestamp': self.data['phases']['phase3']['timestamp'],
-                    'status': 'RELEASED'
+                    'status': 'RELEASE_UNCONFIRMED'
                 },
                 {
                     'hop': 4,
@@ -278,7 +281,7 @@ class LepusMineralsDeepRootTraceGenerator:
                     'account': self.data['beneficiary']['accountNumber'],
                     'amount': 'ZAR 600,000.00',
                     'timestamp': self.data['phases']['phase6']['timestamp'],
-                    'status': 'CREDITED'
+                    'status': 'NOT CREDITED'
                 }
             ]
         }
@@ -358,7 +361,7 @@ class LepusMineralsDeepRootTraceGenerator:
                 {
                     'ledger': 'Escrow Ledger',
                     'state_before': 'EMPTY',
-                    'state_after': 'RELEASED',
+                    'state_after': 'RELEASE_UNCONFIRMED',
                     'delta': '+600,000.00 ZAR (locked) -> 0.00 ZAR (released)',
                     'entry_type': 'ESCROW_CYCLE',
                     'reference': self.data['phases']['phase3']['escrowId']
@@ -409,7 +412,7 @@ class LepusMineralsDeepRootTraceGenerator:
                     'system': 'ULL (Universal Ledger Layer)',
                     'view_type': 'BROADCAST_STATUS',
                     'synced_systems': self.data['phases']['phase5']['uvSync']['syncedSystems'],
-                    'broadcast_status': 'COMPLETED',
+                    'broadcast_status': 'NOT_EVIDENCED',
                     'timestamp': self.data['phases']['phase5']['uvSync']['timestamp']
                 },
                 {
@@ -543,21 +546,21 @@ class LepusMineralsDeepRootTraceGenerator:
                 },
                 {
                     'stage': 'ESCROW_RELEASED',
-                    'apo_state': 'AVAILABLE',
+                    'apo_state': 'NOT_EVIDENCED',
                     'visibility': 'SYSTEM_VISIBLE',
                     'timestamp': self.data['phases']['phase3']['timestamp'],
                     'holds': []
                 },
                 {
                     'stage': 'LEDGER_ANCHORED',
-                    'apo_state': 'AVAILABLE',
+                    'apo_state': 'NOT_EVIDENCED',
                     'visibility': 'FULL_VISIBLE',
                     'timestamp': self.data['phases']['phase5']['koreLedger']['timestamp'],
                     'holds': []
                 },
                 {
                     'stage': 'BANK_SYNCED',
-                    'apo_state': 'SPENDABLE',
+                    'apo_state': 'NOT_EVIDENCED',
                     'visibility': 'RECONCILED',
                     'timestamp': self.data['phases']['phase6']['timestamp'],
                     'holds': []
@@ -605,7 +608,7 @@ class LepusMineralsDeepRootTraceGenerator:
                     'state_id': f'STATE-{uuid.uuid4().hex[:8].upper()}',
                     'checkpoint': 'SETTLEMENT_CONFIRMATION',
                     'settlement_mode': 'T+0',
-                    'settlement_status': 'COMPLETED',
+                    'settlement_status': 'NOT_EVIDENCED',
                     'bank_confirmation': True,
                     'timestamp': self.data['phases']['phase6']['timestamp']
                 },
@@ -751,7 +754,7 @@ class LepusMineralsDeepRootTraceGenerator:
                         'transaction_hash': self.data['phases']['phase5']['koreLedger']['transactionHash']
                     },
                     'timestamp': self.data['phases']['phase5']['koreLedger']['timestamp'],
-                    'status': 'COMPLETED'
+                    'status': 'NOT_EVIDENCED'
                 },
                 {
                     'sequence': 2,
@@ -764,7 +767,7 @@ class LepusMineralsDeepRootTraceGenerator:
                         'visibility_status': self.data['phases']['phase5']['uvSync']['visibilityStatus']
                     },
                     'timestamp': self.data['phases']['phase5']['uvSync']['timestamp'],
-                    'status': 'COMPLETED'
+                    'status': 'NOT_EVIDENCED'
                 },
                 {
                     'sequence': 3,
@@ -778,7 +781,7 @@ class LepusMineralsDeepRootTraceGenerator:
                         'dashboard_visible': self.data['phases']['phase5']['omnivision']['dashboardVisible']
                     },
                     'timestamp': self.data['phases']['phase5']['omnivision']['timestamp'],
-                    'status': 'COMPLETED'
+                    'status': 'NOT_EVIDENCED'
                 },
                 {
                     'sequence': 4,
@@ -790,7 +793,7 @@ class LepusMineralsDeepRootTraceGenerator:
                         'systems_notified': len(self.data['phases']['phase5']['uvSync']['syncedSystems'])
                     },
                     'timestamp': self.data['phases']['phase5']['uvSync']['timestamp'],
-                    'status': 'COMPLETED'
+                    'status': 'NOT_EVIDENCED'
                 },
                 {
                     'sequence': 5,
@@ -807,12 +810,12 @@ class LepusMineralsDeepRootTraceGenerator:
                         'total_available': f"ZAR {self.data['phases']['phase6']['totalAvailable']:,.2f}"
                     },
                     'timestamp': self.data['phases']['phase6']['timestamp'],
-                    'status': 'COMPLETED'
+                    'status': 'NOT_EVIDENCED'
                 }
             ],
             'final_state': {
-                'transaction_status': 'COMPLETED',
-                'settlement_status': 'SETTLED',
+                'transaction_status': 'NOT_EVIDENCED',
+                'settlement_status': 'UNCONFIRMED',
                 'visibility_status': 'FULLY_VISIBLE',
                 'fund_accessibility': 'IMMEDIATELY_AVAILABLE',
                 'total_available_funds': f"ZAR {self.data['phases']['phase6']['totalAvailable']:,.2f}"
@@ -911,17 +914,17 @@ class LepusMineralsDeepRootTraceGenerator:
                     'timestamp': self.data['phases']['phase1']['timestamp']
                 },
                 'kyc_verification': {
-                    'status': 'VERIFIED',
+                    'status': 'UNVERIFIED',
                     'beneficiary_verified': True,
                     'account_verified': True,
                     'timestamp': self.data['phases']['phase1']['timestamp']
                 }
             },
             'regulatory_compliance': {
-                'sarb_compliance': 'COMPLIANT',
-                'fatf_compliance': 'COMPLIANT',
-                'fica_compliance': 'COMPLIANT',
-                'basel_iii_compliance': 'COMPLIANT'
+                'sarb_compliance': 'UNVERIFIED',
+                'fatf_compliance': 'UNVERIFIED',
+                'fica_compliance': 'UNVERIFIED',
+                'basel_iii_compliance': 'UNVERIFIED'
             },
             'compliance_certificate': {
                 'certificate_id': f'CC-{datetime.now().strftime("%Y%m%d")}-{uuid.uuid4().hex[:8].upper()}',

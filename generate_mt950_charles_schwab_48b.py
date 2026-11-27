@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MT950 Charles Schwab Account Statement Generator - $48B Balance
 ================================================================
@@ -221,7 +224,7 @@ class MT950Generator48B:
                 "signature": sig,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
 
         return signatures
@@ -477,7 +480,7 @@ ROUTING: {ROUTING_NUMBER}
         uv_data = [["Mode", "Active", "Visibility Level"]]
         for mode, data in uv_modes.items():
             uv_data.append(
-                [mode, "YES" if data["active"] else "NO", data["visibility_level"]]
+                [mode, "UNVERIFIED" if data["active"] else "NO", data["visibility_level"]]
             )
         uv_table = Table(uv_data, colWidths=[150, 100, 250])
         uv_table.setStyle(

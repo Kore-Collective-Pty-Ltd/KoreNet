@@ -44,7 +44,7 @@ public enum ReconciliationStatus
 /// </summary>
 public static class SupportedCurrencies
 {
-    public static readonly string[] All = { "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
+    public static readonly string[] All = { "EUR", "USD", "ZAR", "CAD", "GBP", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
 
     public static bool IsSupported(string currency) =>
         All.Contains(currency.ToUpperInvariant());

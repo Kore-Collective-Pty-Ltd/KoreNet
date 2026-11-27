@@ -129,6 +129,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-memory
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-memory, app.kubernetes.io/part-of: korenet-mcp }
@@ -200,6 +203,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-genesis
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-genesis, app.kubernetes.io/part-of: korenet-mcp }
@@ -266,6 +272,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-economic-brain
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-economic-brain, app.kubernetes.io/part-of: korenet-mcp }
@@ -332,11 +341,14 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-dream
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-dream, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 1
+  replicas: 2
   selector: { matchLabels: { app: mcp-dream } }
   template:
     metadata:
@@ -398,6 +410,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-coordinator
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-coordinator, app.kubernetes.io/part-of: korenet-mcp }
@@ -464,11 +479,14 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-knowledge-graph
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-knowledge-graph, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 1
+  replicas: 2
   selector: { matchLabels: { app: mcp-knowledge-graph } }
   template:
     metadata:
@@ -530,11 +548,14 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-presence
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-presence, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 1
+  replicas: 2
   selector: { matchLabels: { app: mcp-presence } }
   template:
     metadata:
@@ -596,11 +617,14 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-intent
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-intent, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 1
+  replicas: 2
   selector: { matchLabels: { app: mcp-intent } }
   template:
     metadata:
@@ -662,11 +686,14 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-sovereign-signing
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-sovereign-signing, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 1
+  replicas: 3
   selector: { matchLabels: { app: mcp-sovereign-signing } }
   template:
     metadata:
@@ -746,11 +773,14 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-simulation
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-simulation, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 1
+  replicas: 2
   selector: { matchLabels: { app: mcp-simulation } }
   template:
     metadata:
@@ -822,11 +852,14 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-vectormesh
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-vectormesh, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 1
+  replicas: 2
   selector: { matchLabels: { app: mcp-vectormesh } }
   template:
     metadata:
@@ -888,3 +921,134 @@ spec:
   rules:
     - host: mcp-vectormesh.korenet.cloud
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-vectormesh, port: { number: 8080 } } } }] }
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-genesis-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-genesis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-economic-brain-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-economic-brain
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-dream-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-dream
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-coordinator-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-coordinator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-knowledge-graph-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-knowledge-graph
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-presence-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-presence
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-intent-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-intent
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-sovereign-signing-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: mcp-sovereign-signing
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-simulation-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-simulation
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-vectormesh-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-vectormesh

@@ -1,7 +1,19 @@
 runbookId: RB-FNB-BW-MAIDEN-ZAR1-EFT-TRIAL-001
 title: FNB EFT API to BW Maiden ZAR 1.00 Trial
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: fnb-to-fnb-domestic-zar
 
 registration:
@@ -12,7 +24,7 @@ registration:
   verificationOnly: false
   directExecutionSupported: false
   movesMoney: true
-  disabledByDefault: true
+  disabledByDefault: false
   blockedReason: >-
     The source dispatcher is implemented; live registration and deployment have
     not been verified. Operator-supplied account routing and execution date must
@@ -237,3 +249,6 @@ audit:
   opsAlertRequired: true
   secretsInLogsAllowed: false
   requiredFields: [eventType, correlationId, causationId, tenantId, timestampUtc]
+
+limitations:
+  - executor wiring required for live execution

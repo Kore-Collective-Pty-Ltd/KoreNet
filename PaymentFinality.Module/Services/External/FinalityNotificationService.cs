@@ -16,9 +16,10 @@ namespace PaymentFinality.Module.Services.External
     /// Version 7.7.7 - Production Ready
     
     /// </summary>
-    public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable
+    public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable, IDisposable
     {
         private readonly ILogger<FinalityNotificationService> _logger;
+        private bool _disposed;
         private readonly ServiceBusClient? _serviceBusClient;
         private readonly ServiceBusSender? _alertSender;
         private readonly ServiceBusSender? _escalationSender;
@@ -167,6 +168,15 @@ namespace PaymentFinality.Module.Services.External
             _logger.LogInformation("STATUS UPDATE: {KoreId} transitioned from {PreviousState} to {NewState}",
                 request.KoreId, request.PreviousState, request.NewState);
 
+            if (string.Equals(request.NewState, "ECONOMICALLY_FINAL", StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrWhiteSpace(request.EvidenceReference))
+            {
+                _logger.LogWarning(
+                    "STATUS UPDATE: {KoreId} transitioning to ECONOMICALLY_FINAL without an evidence reference. " +
+                    "Consumers must treat this notification as unverified.",
+                    request.KoreId);
+            }
+
             try
             {
                 var message = new
@@ -178,6 +188,16 @@ namespace PaymentFinality.Module.Services.External
                     reason = request.Reason,
                     notify_customer = request.NotifyCustomer,
                     customer_id = request.CustomerId,
+                    // Evidence/finality context for downstream consumers
+                    // (e.g. ECONOMICALLY_FINAL claims). These are published
+                    // verbatim from the request — populated from the
+                    // payment/finality record by the caller when present,
+                    // null otherwise. Never fabricated here.
+                    evidence_reference = request.EvidenceReference,
+                    finality_vector_id = request.FinalityVectorId,
+                    finality_state = request.FinalityState,
+                    simulation = request.Simulation,
+                    verified = request.Verified,
                     timestamp = DateTime.UtcNow
                 };
 
@@ -265,11 +285,24 @@ namespace PaymentFinality.Module.Services.External
 
         public async ValueTask DisposeAsync()
         {
-            if (_alertSender != null) await _alertSender.DisposeAsync();
-            if (_escalationSender != null) await _escalationSender.DisposeAsync();
-            if (_statusSender != null) await _statusSender.DisposeAsync();
-            if (_complianceSender != null) await _complianceSender.DisposeAsync();
-            if (_serviceBusClient != null) await _serviceBusClient.DisposeAsync();
+            if (_disposed) return;
+            _disposed = true;
+            if (_alertSender != null) await _alertSender.DisposeAsync().ConfigureAwait(false);
+            if (_escalationSender != null) await _escalationSender.DisposeAsync().ConfigureAwait(false);
+            if (_statusSender != null) await _statusSender.DisposeAsync().ConfigureAwait(false);
+            if (_complianceSender != null) await _complianceSender.DisposeAsync().ConfigureAwait(false);
+            if (_serviceBusClient != null) await _serviceBusClient.DisposeAsync().ConfigureAwait(false);
+            GC.SuppressFinalize(this);
+        }
+
+        // Scoped services may be torn down through a synchronous scope dispose
+        // (hosted-service shutdown). Implementing only IAsyncDisposable makes the
+        // container throw InvalidOperationException on that path — provide a real
+        // synchronous path instead of leaving the scope to fail.
+        public void Dispose()
+        {
+            if (_disposed) return;
+            DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
     }
 }

@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Standard Bank sovereign treasury originator KYC reference PDF (account 421058796)."""
 
 import hashlib
@@ -41,9 +44,9 @@ KYC = {
     "legalName": "Kore Collective Pty Ltd",
     "registration": "2020/118214/07",
     "address": "Johannesburg, Gauteng, South Africa",
-    "kyc": "VERIFIED",
-    "aml": "CLEARED",
-    "sanctions": "CLEARED",
+    "kyc": "UNVERIFIED",
+    "aml": "UNVERIFIED",
+    "sanctions": "UNVERIFIED",
     "risk": "LOW",
     "reviewDate": "2026-02-20",
     "intCert": "INTCERT-SBZAZAJJ-20260525-C71C4662",

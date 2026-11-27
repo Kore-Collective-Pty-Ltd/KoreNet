@@ -456,7 +456,8 @@ namespace Common.Fabric.Genesis
             string epochId,
             decimal newBalance,
             string lastPostingId,
-            System.Threading.CancellationToken ct = default)
+            System.Threading.CancellationToken ct = default,
+            string? currency = null)
         {
             var entity = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(
                 _context.Set<VaultBalanceSnapshotEntity>()
@@ -469,7 +470,7 @@ namespace Common.Fabric.Genesis
                 {
                     VaultId = vaultId,
                     EpochId = epochId,
-                    Currency = "USD"
+                    Currency = currency ?? "USD"
                 };
                 _context.Set<VaultBalanceSnapshotEntity>().Add(entity);
             }

@@ -189,6 +189,57 @@ def _headers(correlation_id: str, token: Optional[str], *, allow_override: bool)
     return h
 
 
+# W7-SCRIPTS-SWEEP: durable idempotency for every mutating POST in this
+# runbook. Each dispatch is claimed on a stable (payment_id,
+# instruction_hash) BEFORE the request; correlation/session ids and
+# timestamps are stripped from the hash so a rerun is an idempotent replay.
+# Pure query endpoints (settlement/search-uetr polling) are exempt — they
+# move no money and must remain re-pollable.
+_PAYMENT_GUARD = None
+_QUERY_POST_PATHS = frozenset({"/api/v1/settlement/search-uetr"})
+_VOLATILE_KEYS = frozenset({
+    "timestamp", "generatedAt", "tracerId", "queueId", "nonce", "requestId",
+    "traceId", "sessionId", "kipSessionId", "correlationId", "idempotencyKey",
+})
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        try:
+            from payment_idempotency import PaymentGuard
+
+            _PAYMENT_GUARD = PaymentGuard()
+        except Exception:
+            _PAYMENT_GUARD = False
+    return _PAYMENT_GUARD or None
+
+
+def _strip_volatile(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            k: _strip_volatile(v)
+            for k, v in value.items()
+            if str(k) not in _VOLATILE_KEYS
+        }
+    if isinstance(value, list):
+        return [_strip_volatile(v) for v in value]
+    return value
+
+
+def _guarded_post_identity(path: str, payload: Dict[str, Any]):
+    pid = str(
+        payload.get("koreId") or payload.get("kore_id") or payload.get("uetr")
+        or payload.get("transactionId") or payload.get("idempotency_key") or ""
+    )
+    if not pid:
+        pid = "payload-" + uuid.uuid5(
+            uuid.NAMESPACE_URL,
+            json.dumps(_strip_volatile(payload), sort_keys=True, default=str),
+        ).hex[:24]
+    return f"H2H-RETRY:{pid}:{path}", _strip_volatile(payload)
+
+
 def _req(
     api_base: str,
     method: str,
@@ -201,6 +252,46 @@ def _req(
     url = f"{api_base.rstrip('/')}{path}"
     signed = dict(headers)
     payload = body or {}
+
+    # W7: durable claim for mutating POSTs (query POSTs exempt).
+    guard = None
+    claim = None
+    payment_id = ""
+    instruction: Dict[str, Any] = {}
+    if method == "POST" and path not in _QUERY_POST_PATHS:
+        guard = _get_payment_guard()
+        if guard is not None:
+            payment_id, stable_payload = _guarded_post_identity(path, payload)
+            instruction = {"url": url, "path": path, "payload": stable_payload}
+            try:
+                claim = guard.claim(payment_id, instruction, channel=path)
+            except Exception as exc:  # PaymentConflict etc. — fail closed
+                return {
+                    "path": path, "method": method, "ok": False,
+                    "status_code": 0,
+                    "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                }
+            if claim.status == "duplicate":
+                return {
+                    "path": path, "method": method, "ok": True,
+                    "status_code": 200,
+                    "body": {
+                        "dedupeSkipped": True,
+                        "dedupe": "already_acknowledged",
+                        "canonicalEvidenceClass": None,
+                        "truthNote": "identical instruction already "
+                                     "acknowledged on a prior run",
+                    },
+                }
+            if claim.status == "indeterminate":
+                return {
+                    "path": path, "method": method, "ok": False,
+                    "status_code": 0,
+                    "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+                             "attempt outcome unknown — reconcile, never "
+                             "auto-resubmit",
+                }
+
     try:
         if method == "GET":
             resp = requests.get(url, headers=signed, timeout=120)
@@ -211,11 +302,27 @@ def _req(
             signed.setdefault("Content-Type", "application/json")
             resp = requests.post(url, headers=signed, json=payload, timeout=120)
     except Exception as exc:
+        if guard is not None and claim is not None:
+            try:
+                guard.finish(payment_id, instruction, "indeterminate",
+                             detail="transport exception — outcome unknown")
+            except Exception:
+                pass
         return {"path": path, "method": method, "ok": False, "error": str(exc)}
     try:
         data: Any = resp.json() if resp.text.strip() else {}
     except Exception:
         data = {"raw": resp.text[:2000]}
+    if guard is not None and claim is not None:
+        try:
+            guard.finish(
+                payment_id, instruction,
+                "acknowledged" if resp.status_code < 400
+                else "rejected" if resp.status_code < 500 else "indeterminate",
+                detail=f"HTTP {resp.status_code}",
+            )
+        except Exception:
+            pass
     return {
         "path": path,
         "method": method,

@@ -39,6 +39,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
+builder.Services.AddSingleton<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddSingleton<Common.Fabric.Logging.IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
+builder.Services.AddScoped<OnOffRamp.Module.Services.IOnOffRampService, OnOffRamp.Module.Services.OnOffRampService>();
 
 
 builder.WebHost.ConfigureKestrel(options =>

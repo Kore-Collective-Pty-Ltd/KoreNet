@@ -93,6 +93,42 @@ public static class CapitecApiCredentialResolver
         "CAPITEC-H2H-API-BASE-URL",
     ];
 
+    // --- Sandbox rail credential sets (independent from production/H2H) ---
+
+    private static readonly string[] SandboxClientIdKeys =
+    [
+        "CapitecApi:Sandbox:ClientId",
+        "CapitecApi__Sandbox__ClientId",
+        "CAPITEC_SANDBOX_CLIENT_ID",
+        "CAPITEC-SANDBOX-CLIENT-ID",
+        "bank-capitec-sandbox-client-id",
+    ];
+
+    private static readonly string[] SandboxClientSecretKeys =
+    [
+        "CapitecApi:Sandbox:ClientSecret",
+        "CapitecApi__Sandbox__ClientSecret",
+        "CAPITEC_SANDBOX_CLIENT_SECRET",
+        "CAPITEC-SANDBOX-CLIENT-SECRET",
+        "bank-capitec-sandbox-client-secret",
+    ];
+
+    private static readonly string[] SandboxApiKeyKeys =
+    [
+        "CapitecApi:Sandbox:ApiKey",
+        "CapitecApi__Sandbox__ApiKey",
+        "CAPITEC_SANDBOX_API_KEY",
+        "CAPITEC-SANDBOX-API-KEY",
+    ];
+
+    private static readonly string[] SandboxBaseUrlKeys =
+    [
+        "CapitecApi:Sandbox:BaseUrl",
+        "CapitecApi__Sandbox__BaseUrl",
+        "CAPITEC_SANDBOX_API_BASE",
+        "CAPITEC-SANDBOX-API-BASE-URL",
+    ];
+
     private static readonly string[] TransportCertificateKeys =
     [
         "CapitecApi:TransportCertificatePfx",
@@ -129,19 +165,28 @@ public static class CapitecApiCredentialResolver
     };
 
     public static string? ResolveClientId(IConfiguration configuration, CapitecRail rail = CapitecRail.Production) =>
-        rail == CapitecRail.H2H
-            ? FirstNonEmpty(configuration, H2HClientIdKeys)
-            : FirstNonEmpty(configuration, ClientIdKeys);
+        rail switch
+        {
+            CapitecRail.H2H => FirstNonEmpty(configuration, H2HClientIdKeys),
+            CapitecRail.Sandbox => FirstNonEmpty(configuration, SandboxClientIdKeys),
+            _ => FirstNonEmpty(configuration, ClientIdKeys),
+        };
 
     public static string? ResolveClientSecret(IConfiguration configuration, CapitecRail rail = CapitecRail.Production) =>
-        rail == CapitecRail.H2H
-            ? FirstNonEmpty(configuration, H2HClientSecretKeys)
-            : FirstNonEmpty(configuration, ClientSecretKeys);
+        rail switch
+        {
+            CapitecRail.H2H => FirstNonEmpty(configuration, H2HClientSecretKeys),
+            CapitecRail.Sandbox => FirstNonEmpty(configuration, SandboxClientSecretKeys),
+            _ => FirstNonEmpty(configuration, ClientSecretKeys),
+        };
 
     public static string? ResolveApiKey(IConfiguration configuration, CapitecRail rail = CapitecRail.Production) =>
-        rail == CapitecRail.H2H
-            ? FirstNonEmpty(configuration, H2HApiKeyKeys)
-            : FirstNonEmpty(configuration, ApiKeyKeys);
+        rail switch
+        {
+            CapitecRail.H2H => FirstNonEmpty(configuration, H2HApiKeyKeys),
+            CapitecRail.Sandbox => FirstNonEmpty(configuration, SandboxApiKeyKeys),
+            _ => FirstNonEmpty(configuration, ApiKeyKeys),
+        };
 
     public static string? ResolveChannelId(IConfiguration configuration) =>
         FirstNonEmpty(configuration, ChannelIdKeys);
@@ -158,9 +203,12 @@ public static class CapitecApiCredentialResolver
     /// while every submission failed, or worse, sent a payment instruction somewhere unintended.
     /// </summary>
     public static string? ResolveBaseUrl(IConfiguration configuration, CapitecRail rail = CapitecRail.Production) =>
-        rail == CapitecRail.H2H
-            ? FirstNonEmpty(configuration, H2HBaseUrlKeys)
-            : FirstNonEmpty(configuration, BaseUrlKeys);
+        rail switch
+        {
+            CapitecRail.H2H => FirstNonEmpty(configuration, H2HBaseUrlKeys),
+            CapitecRail.Sandbox => FirstNonEmpty(configuration, SandboxBaseUrlKeys),
+            _ => FirstNonEmpty(configuration, BaseUrlKeys),
+        };
 
     public static bool IsTransportCertificateConfigured(IConfiguration configuration) =>
         !string.IsNullOrWhiteSpace(FirstNonEmpty(configuration, TransportCertificateKeys));
@@ -184,6 +232,15 @@ public static class CapitecApiCredentialResolver
                 $"Capitec {rail.ToString().ToLowerInvariant()} rail credentials are not captured. "
                 + $"Mount {prefix}-CLIENT-ID / {prefix}-CLIENT-SECRET / {prefix}-API-KEY in "
                 + "koreconfigsa. Capitec must issue these; they cannot be generated locally.");
+        }
+
+        if (IsPlaceholder(clientId) || IsPlaceholder(clientSecret) || IsPlaceholder(apiKey))
+        {
+            throw new InvalidOperationException(
+                $"Capitec {rail.ToString().ToLowerInvariant()} rail credentials resolve to "
+                + $"placeholder values (REPLACE_ME / PENDING_*). Replace {prefix}-CLIENT-ID, "
+                + $"{prefix}-CLIENT-SECRET and {prefix}-API-KEY in koreconfigsa with the "
+                + "values Capitec issued via its H2H onboarding pack.");
         }
 
         if (string.Equals(clientId, clientSecret, StringComparison.Ordinal))
@@ -213,7 +270,7 @@ public static class CapitecApiCredentialResolver
     public static string EnsureBaseUrlConfigured(IConfiguration configuration, CapitecRail rail = CapitecRail.H2H)
     {
         var baseUrl = ResolveBaseUrl(configuration, rail);
-        if (string.IsNullOrWhiteSpace(baseUrl))
+        if (string.IsNullOrWhiteSpace(baseUrl) || IsPlaceholder(baseUrl))
         {
             throw new InvalidOperationException(
                 $"Capitec {AliasPrefix(rail)}-API-BASE-URL is not configured. Supply the endpoint from "
@@ -249,6 +306,26 @@ public static class CapitecApiCredentialResolver
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Key Vault placeholder sentinels pre-created so CSI mounts exist before the
+    /// bank issues real values. Any of these (or a "PENDING_*" marker such as
+    /// PENDING_BANK_SUPPLIED_ENDPOINT) must be treated as unset.
+    /// </summary>
+    private static bool IsPlaceholder(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return true;
+        }
+
+        var trimmed = value.Trim();
+        return trimmed.Equals("REPLACE_ME", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("PENDING", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("CHANGEME", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("TBD", StringComparison.OrdinalIgnoreCase)
+            || trimmed.StartsWith("PENDING_", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool Truthy(string? value) =>

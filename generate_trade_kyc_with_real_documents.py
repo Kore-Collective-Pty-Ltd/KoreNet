@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Trade KYC Document Generator with Real Documents
 Embeds actual provided documents: Bryan passport, Francis ID, signature, CIPC cert
@@ -674,10 +677,10 @@ class TradeKYCWithRealDocumentsGenerator:
             ["Sanctions Check (EU)", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["PEP Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["Adverse Media Check", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Source of Funds Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["UCC1 Filing Status", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Basel III Compliance", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["FATF Travel Rule", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["Source of Funds Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["UCC1 Filing Status", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Basel III Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["FATF Travel Rule", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[3*inch, 1.5*inch, 2*inch])

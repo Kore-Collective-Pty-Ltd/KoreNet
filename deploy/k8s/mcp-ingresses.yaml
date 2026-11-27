@@ -834,6 +834,14 @@ metadata:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    # Streamable-HTTP MCP sessions are in-memory per replica — pin callers to
+    # the pod that issued their mcp-session-id or the second replica 404s
+    # with "Session not found". Clients without cookies get round-robin,
+    # identical to today's behaviour.
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "mcpsovroute"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "86400"
+    nginx.ingress.kubernetes.io/session-cookie-secure: "true"
     # ChatGPT-facing plugin surface (KoreNet Sovereign Intelligence).
     # Deliberately NO client-mTLS: ChatGPT connects server-to-server and
     # cannot present a client cert. Inbound auth is the bearer guard in the
