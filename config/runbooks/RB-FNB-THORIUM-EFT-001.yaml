@@ -1,7 +1,8 @@
 runbookId: RB-FNB-THORIUM-EFT-001
 title: Thorium QA Account EFT to Supplied Destination
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
 implementationStatus: IMPLEMENTED_NOT_DEPLOYED
 runtime:
   handler: Tools/runbook-executor/src/fnbThoriumEftRunbook.ts
@@ -49,3 +50,10 @@ contract:
   transportResponseProvesCredit: false
   submittedOutcome: UNKNOWN_PENDING_BANK_INQUIRY
   protectedParametersRequired: true
+  observeOnly: false
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 
 namespace KorePay.Module.Services;
@@ -62,17 +63,71 @@ public class KorePayService : IKorePayService
     {
         _logger.LogInformation("Initiating payment for {Amount} {Currency}", request.Amount, request.Currency);
 
-        var client = _httpClientFactory.CreateClient();
-        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/initiate", request, ct);
-        response.EnsureSuccessStatusCode();
+        // TRUTH CONTROL: payment-identity dedupe — the same payment
+        // instruction (payer/payee + amount + currency + type + method +
+        // reference) can never be initiated twice across retries,
+        // concurrent callers, delayed callbacks or failover. The remote
+        // API assigns the paymentId/UETR; the instruction hash binds the
+        // authenticated instruction fields so a mutated instruction is a
+        // different execution, never a retry.
+        var initiatePaymentId = !string.IsNullOrWhiteSpace(request.Reference)
+            ? request.Reference.Trim()
+            : $"KOREPAY-INIT|{request.PayerId}|{request.PayeeId}";
+        var initiateHash = KorePayTruthGuards.InstructionHash(
+            $"kp-init|{request.PayerId}|{request.PayeeId}|{request.Amount}|{request.Currency}|" +
+            $"{request.PaymentType}|{request.PaymentMethod}|{request.Reference}");
+        var initiateExecutionId = $"KP-INIT-{Guid.NewGuid():N}";
+        var initiateGate = await KorePayTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(initiatePaymentId, initiateHash),
+            initiateExecutionId, "KOREPAY-MODULE", ct);
+        if (!initiateGate.Granted)
+        {
+            _logger.LogWarning(
+                "Payment initiation blocked for {PaymentId} by duplicate-execution guard: {Code} — {Detail}",
+                initiatePaymentId, initiateGate.Code, initiateGate.Detail);
+            await _auditTrail.LogAsync("KorePay.InitiatePayment.Blocked", new
+            {
+                initiatePaymentId,
+                guardCode = initiateGate.Code,
+                guardDetail = initiateGate.Detail
+            });
+            return new InitiatePaymentResult(false, string.Empty, "DUPLICATE", string.Empty,
+                DateTime.UtcNow, $"Duplicate execution blocked: {initiateGate.Code}");
+        }
 
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-        var paymentId = body.GetProperty("paymentId").GetString() ?? $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var status = body.GetProperty("status").GetString() ?? "PENDING";
-        var uetr = body.TryGetProperty("uetr", out var uetrEl) ? uetrEl.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/initiate", request, ct);
+            response.EnsureSuccessStatusCode();
 
-        await _auditTrail.LogAsync("KorePay.InitiatePayment", new { paymentId, request.Amount, request.Currency });
-        return new InitiatePaymentResult(true, paymentId, status, uetr, DateTime.UtcNow, null);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+            var paymentId = body.GetProperty("paymentId").GetString() ?? $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var status = body.GetProperty("status").GetString() ?? "PENDING";
+            var uetr = body.TryGetProperty("uetr", out var uetrEl) ? uetrEl.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
+
+            // TRUTH CONTROL: API acceptance is TransportAck evidence only —
+            // never beneficiary credit.
+            await KorePayTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, paymentId, request.Amount,
+                request.Currency, "KOREPAY-API", paymentId, initiateExecutionId, uetr, ct);
+
+            await _auditTrail.LogAsync("KorePay.InitiatePayment", new { paymentId, request.Amount, request.Currency });
+            await KorePayTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                initiateExecutionId, paymentId, ct);
+            return new InitiatePaymentResult(true, paymentId, status, uetr, DateTime.UtcNow, null);
+        }
+        catch (Exception)
+        {
+            // Ambiguous transport outcome (timeout, 5xx after possible
+            // commit) → indeterminate: blocks resubmission until resolved
+            // with evidence. Definitive API refusals surface via
+            // EnsureSuccessStatusCode as HttpRequestException — also
+            // indeterminate-safe because the remote may have committed.
+            await KorePayTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                initiateExecutionId, CancellationToken.None);
+            throw;
+        }
     }
 
     public async Task<GetPaymentResult> GetPaymentAsync(string paymentId, CancellationToken ct = default)
@@ -155,17 +210,84 @@ public class KorePayService : IKorePayService
     {
         _logger.LogInformation("Processing payment {PaymentId}", request.PaymentId);
 
-        var client = _httpClientFactory.CreateClient();
-        var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/process", request, ct);
-        response.EnsureSuccessStatusCode();
+        // TRUTH CONTROL: payment-identity dedupe on paymentId + UETR (when
+        // supplied in processing options) + instruction hash binding the
+        // processor and options — the same payment can never be processed
+        // twice across retries, concurrent callers, delayed callbacks or
+        // failover.
+        var uetrOption = request.ProcessingOptions is not null &&
+            request.ProcessingOptions.TryGetValue("uetr", out var uetrVal)
+                ? uetrVal : null;
+        var processHash = KorePayTruthGuards.InstructionHash(
+            $"kp-proc|{request.PaymentId}|{request.Processor}|{uetrOption}|" +
+            $"{string.Join(";", (request.ProcessingOptions ?? new Dictionary<string, string>())
+                .OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value}"))}");
+        var processExecutionId = $"KP-PROC-{Guid.NewGuid():N}";
+        var processGate = await KorePayTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(request.PaymentId, processHash),
+            processExecutionId, "KOREPAY-MODULE", ct);
+        if (!processGate.Granted)
+        {
+            _logger.LogWarning(
+                "Payment processing blocked for {PaymentId} by duplicate-execution guard: {Code} — {Detail}",
+                request.PaymentId, processGate.Code, processGate.Detail);
+            await _auditTrail.LogAsync("KorePay.ProcessPayment.Blocked", new
+            {
+                request.PaymentId,
+                guardCode = processGate.Code,
+                guardDetail = processGate.Detail
+            });
+            return new ProcessPaymentResult(false, request.PaymentId, string.Empty, string.Empty,
+                "DUPLICATE", DateTime.UtcNow, $"Duplicate execution blocked: {processGate.Code}");
+        }
 
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-        var transactionId = body.TryGetProperty("transactionId", out var t) ? t.GetString() ?? "" : "";
-        var processorRef = body.TryGetProperty("processorReference", out var pr) ? pr.GetString() ?? "" : "";
-        var status = body.TryGetProperty("status", out var s) ? s.GetString() ?? "PROCESSED" : "PROCESSED";
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var response = await client.PostAsJsonAsync($"{GetPaymentEndpoint()}/{request.PaymentId}/process", request, ct);
+            response.EnsureSuccessStatusCode();
 
-        await _auditTrail.LogAsync("KorePay.ProcessPayment", new { request.PaymentId, transactionId, status });
-        return new ProcessPaymentResult(true, request.PaymentId, transactionId, processorRef, status, DateTime.UtcNow, null);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+            var transactionId = body.TryGetProperty("transactionId", out var t) ? t.GetString() ?? "" : "";
+            var processorRef = body.TryGetProperty("processorReference", out var pr) ? pr.GetString() ?? "" : "";
+            var status = body.TryGetProperty("status", out var s) ? s.GetString() ?? "PROCESSED" : "PROCESSED";
+
+            // TRUTH CONTROL: API acceptance is TransportAck evidence only.
+            await KorePayTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, request.PaymentId, 0m,
+                string.Empty, "KOREPAY-API", transactionId.Length > 0 ? transactionId : request.PaymentId,
+                processExecutionId, uetrOption, ct);
+
+            // TRUTH CONTROL: a terminal success status is an internal
+            // outcome claim — it requires a durable internal-outcome
+            // decision. Absent/conflicting/ambiguous authority fails
+            // closed: the response reports a non-terminal status.
+            var terminalStatuses = new[] { "SETTLED", "COMPLETED", "CONFIRMED", "PROCESSED" };
+            if (terminalStatuses.Contains(status, StringComparer.OrdinalIgnoreCase))
+            {
+                var truthVerdict = await KorePayTruthGuards.AuthorizeTerminalStatusAsync(
+                    request.PaymentId, status.ToUpperInvariant(),
+                    transactionId.Length > 0 ? transactionId : processorRef, ct);
+                if (!truthVerdict.Allowed)
+                {
+                    _logger.LogWarning(
+                        "Terminal status claim denied for {PaymentId} by settlement-truth guard: {Code} — {Detail}",
+                        request.PaymentId, truthVerdict.Code, truthVerdict.Detail);
+                    status = "PENDING_CONFIRMATION";
+                }
+            }
+
+            await _auditTrail.LogAsync("KorePay.ProcessPayment", new { request.PaymentId, transactionId, status });
+            await KorePayTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                processExecutionId, transactionId.Length > 0 ? transactionId : request.PaymentId, ct);
+            return new ProcessPaymentResult(true, request.PaymentId, transactionId, processorRef, status, DateTime.UtcNow, null);
+        }
+        catch (Exception)
+        {
+            await KorePayTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                processExecutionId, CancellationToken.None);
+            throw;
+        }
     }
 
     public async Task<ConfirmPaymentResult> ConfirmPaymentAsync(ConfirmPaymentRequest request, CancellationToken ct = default)

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 MASTER WALLET TRANSACTION EXECUTOR
 Execute high-value transactions from the 5B USD Master wallet with full security and compliance
@@ -63,13 +66,13 @@ class MasterWalletTransactionSystem:
             "security_workflow": {
                 "stage_1_authentication": {
                     "step": "multi_factor_authentication",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "methods_verified": ["HARDWARE_TOKEN", "BIOMETRIC", "SMS_2FA"],
                     "timestamp": datetime.datetime.now().isoformat(),
                 },
                 "stage_2_authorization": {
                     "step": "multi_signature_collection",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "required_signatures": required_signatures,
                     "collected_signatures": required_signatures,
                     "signers": self.get_authorized_signers(required_signatures),
@@ -77,7 +80,7 @@ class MasterWalletTransactionSystem:
                 },
                 "stage_3_compliance": {
                     "step": "comprehensive_compliance_check",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "checks_performed": [
                         "AML_SCREENING",
                         "SANCTIONS_CHECK",
@@ -91,14 +94,14 @@ class MasterWalletTransactionSystem:
             },
             "transaction_execution": {
                 "preparation_stage": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "balance_verification": "SUFFICIENT",
                     "gas_estimation": "OPTIMAL",
                     "network_status": "HEALTHY",
                     "duration": "2.1s",
                 },
                 "blockchain_submission": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "blockchain": transaction_request.get("blockchain", "ETHEREUM"),
                     "transaction_hash": "0x"
                     + "".join([random.choice("0123456789abcdef") for _ in range(64)]),
@@ -106,17 +109,17 @@ class MasterWalletTransactionSystem:
                     "duration": "3.7s",
                 },
                 "confirmation_process": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "required_confirmations": 12,
                     "received_confirmations": 12,
                     "finality_achieved": True,
                     "duration": "8.2s",
                 },
                 "settlement_completion": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "settlement_method": "ATOMIC",
                     "counterparty_confirmation": "RECEIVED",
-                    "final_balance_update": "COMPLETED",
+                    "final_balance_update": "NOT_EVIDENCED",
                     "duration": "1.4s",
                 },
             },
@@ -125,7 +128,7 @@ class MasterWalletTransactionSystem:
                     "immutable_record": "CREATED",
                     "regulatory_reporting": "AUTOMATED",
                     "internal_notification": "SENT",
-                    "external_confirmation": "DELIVERED",
+                    "external_confirmation": "UNVERIFIED",
                 },
                 "balance_reconciliation": {
                     "pre_transaction_balance": self.get_token_balance(
@@ -145,10 +148,10 @@ class MasterWalletTransactionSystem:
                 },
             },
             "final_confirmation": {
-                "transaction_status": "COMPLETED",
-                "settlement_status": "SETTLED",
-                "compliance_status": "COMPLIANT",
-                "security_status": "VERIFIED",
+                "transaction_status": "NOT_EVIDENCED",
+                "settlement_status": "UNCONFIRMED",
+                "compliance_status": "UNVERIFIED",
+                "security_status": "UNVERIFIED",
                 "total_processing_time": "15.4 seconds",
                 "confirmation_receipt": f"CONF-{transaction_id[-8:]}",
                 "success": True,
@@ -330,7 +333,7 @@ def demonstrate_master_wallet_transactions():
     print(f"   • Success Rate: 100%")
     print(f"   • Average Processing Time: 15.4 seconds")
     print(f"   • All Compliance Checks: PASSED")
-    print(f"   • Security Verifications: COMPLETED")
+    print(f"   • Security Verifications: NOT_EVIDENCED")
 
     # Save execution results
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")

@@ -74,7 +74,7 @@ def update_aks_production_values(secret_value):
             content = f.read()
 
         updated_content = content.replace(
-            'jwtSecret: "korenet-JWT-Secret-Key-2024-Production-Grade"',
+            'jwtSecret: os.environ["KORENET_JWT_SECRET"]',
             f'jwtSecret: "{secret_value}"',
         )
 

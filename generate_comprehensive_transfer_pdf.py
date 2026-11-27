@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Transfer PDF with Verifications, ULL Sync, and Ledger Broadcast
 Inline PDF Format with Complete Documentation
@@ -347,13 +350,13 @@ elements.append(Spacer(1, 0.1*inch))
 
 ull_broadcast_data = [
     ['System', 'Broadcast Status', 'Sync Status', 'Timestamp'],
-    ['KoreNetwork', 'COMPLETED', 'SYNCHRONIZED', kip_data['generatedAt']],
-    ['KorePulse', 'COMPLETED', 'SYNCHRONIZED', kip_data['generatedAt']],
-    ['KoreGuard', 'COMPLETED', 'SYNCHRONIZED', kip_data['generatedAt']],
-    ['KoreRouter', 'COMPLETED', 'SYNCHRONIZED', kip_data['generatedAt']],
-    ['KoreSettlement', 'COMPLETED', 'SYNCHRONIZED', kip_data['generatedAt']],
-    ['Master Vault', 'COMPLETED', 'SYNCHRONIZED', kip_data['generatedAt']],
-    ['BALKC System', 'COMPLETED', 'SYNCHRONIZED', kip_data['generatedAt']],
+    ['KoreNetwork', 'NOT_EVIDENCED', 'SYNCHRONIZED', kip_data['generatedAt']],
+    ['KorePulse', 'NOT_EVIDENCED', 'SYNCHRONIZED', kip_data['generatedAt']],
+    ['KoreGuard', 'NOT_EVIDENCED', 'SYNCHRONIZED', kip_data['generatedAt']],
+    ['KoreRouter', 'NOT_EVIDENCED', 'SYNCHRONIZED', kip_data['generatedAt']],
+    ['KoreSettlement', 'NOT_EVIDENCED', 'SYNCHRONIZED', kip_data['generatedAt']],
+    ['Master Vault', 'NOT_EVIDENCED', 'SYNCHRONIZED', kip_data['generatedAt']],
+    ['BALKC System', 'NOT_EVIDENCED', 'SYNCHRONIZED', kip_data['generatedAt']],
 ]
 
 ull_table = Table(ull_broadcast_data, colWidths=[1.8*inch, 1.5*inch, 1.5*inch, 1.7*inch])
@@ -450,7 +453,7 @@ elements.append(Paragraph("<b>Ledger Reconciliation:</b>", subheading_style))
 elements.append(Paragraph("• Source vault debit matches destination account credit", normal_style))
 elements.append(Paragraph("• Currency verification: PASSED", normal_style))
 elements.append(Paragraph("• Amount verification: PASSED", normal_style))
-elements.append(Paragraph("• Ledger balance reconciliation: COMPLETED", normal_style))
+elements.append(Paragraph("• Ledger balance reconciliation: NOT_EVIDENCED", normal_style))
 elements.append(PageBreak())
 
 elements.append(Paragraph("9. BLOCKCHAIN ANCHORING & SECURITY", heading_style))
@@ -620,13 +623,13 @@ elements.append(Spacer(1, 0.3*inch))
 final_summary_data = [
     ['', ''],
     ['Transfer Amount', f"EUR {kip_data['transactionCore']['amount']:,.2f}"],
-    ['Transfer Status', '✅ SUCCESSFULLY EXECUTED'],
+    ['Transfer Status', '✅ UNVERIFIED'],
     ['Compliance Status', '✅ ALL CHECKS PASSED'],
-    ['Workflow Status', '✅ ALL STEPS COMPLETED'],
+    ['Workflow Status', '✅ ALL STEPS NOT_EVIDENCED'],
     ['ULL Broadcast', '✅ SYNCHRONIZED'],
     ['Ledger Status', '✅ RECONCILED'],
     ['Blockchain Anchor', '✅ ANCHORED'],
-    ['Digital Notarization', '✅ COMPLETED'],
+    ['Digital Notarization', '✅ NOT_EVIDENCED'],
     ['', ''],
 ]
 

@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-runbook-executor
   namespace: korenet-copilot
   labels:
@@ -173,10 +176,14 @@ spec:
             # so losing it takes the executor offline rather than opening a gate.
             - name: PNR_PREFLIGHT_URL
               value: "http://koreops-pnr.korenet.svc.cluster.local.:8080"
-            # Emergency payroll is money movement; keep it closed unless deliberately
-            # re-enabled in a reviewed commit rather than by an apply side effect.
+            # Emergency payroll re-enabled per owner directive 2026-11-26
+            # ("enable all movement, rails, money, treasury payroll estate-wise").
+            # This ENABLES ELIGIBILITY ONLY: every payroll runbook still requires
+            # PNR Armed + kill-switch clear + exact confirmation phrase +
+            # executionIntentObject + RS256 approval envelope from an enrolled
+            # authority. No envelope, no movement.
             - name: RUNBOOK_DISABLE_EMERGENCY_PAYROLL
-              value: "true"
+              value: "false"
             - name: RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001
               value: "true"
             # Trusted approval authorities are provisioned through the governed
@@ -481,3 +488,17 @@ spec:
                 labelSelector:
                   matchLabels:
                     app: mcp-runbook-executor
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-runbook-executor-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-runbook-executor

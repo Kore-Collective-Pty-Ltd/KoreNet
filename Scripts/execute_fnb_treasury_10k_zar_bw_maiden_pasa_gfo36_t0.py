@@ -53,6 +53,14 @@ from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
 import requests  # noqa: E402
 
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
+
 RUNBOOK_ID = "RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0"
 CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 CORRELATION_ALIASES = ("SOV-FNB-BW-10K-PASA-T0", "pasa-nodes-20260525")
@@ -74,6 +82,27 @@ CURRENCY = "ZAR"
 SETTLEMENT = "T0"
 RAIL = "RTC"
 REFERENCE = "KC-FNB-BW-MAIDEN-10K-PASA-T0"
+
+
+def _payment_identity() -> Tuple[str, Dict[str, Any]]:
+    """Stable (payment_id, instruction) for durable dispatch dedupe.
+
+    Keyed on the business identity of THIS payment (runbook + amount +
+    accounts + reference) — never on run-scoped kore_id/uetr, which are
+    freshly minted every run and would defeat dedupe.
+    """
+    pid = "fnb-treasury-10k-pasa-gfo36-t0"
+    inst = {
+        "amount": AMOUNT_ZAR,
+        "currency": CURRENCY,
+        "rail": RAIL,
+        "settlement": SETTLEMENT,
+        "reference": REFERENCE,
+        "sourceAccount": SOURCE_ACCOUNT,
+        "destinationAccount": DEST_ACCOUNT,
+        "destinationName": DEST_NAME,
+    }
+    return pid, inst
 
 EVIDENCE_DIR = (
     REPO_ROOT
@@ -197,6 +226,8 @@ def _req(
     body: Optional[Dict[str, Any]] = None,
     *,
     use_lick: bool = True,
+    payment_id: Optional[str] = None,
+    instruction: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     url = f"{api_base.rstrip('/')}{path}"
     signed = dict(headers)
@@ -206,10 +237,41 @@ def _req(
             resp = requests.get(url, headers=signed, timeout=120)
         elif use_lick:
             signed_headers, raw = post_json_headers_and_data(signed, payload)
-            resp = requests.post(url, headers=signed_headers, data=raw, timeout=120)
+            if payment_id:
+                resp = payment_post(
+                    url,
+                    payment_id=payment_id,
+                    instruction=instruction or payload,
+                    data=raw,
+                    headers=signed_headers,
+                    timeout=120,
+                )
+            else:
+                resp = requests.post(url, headers=signed_headers, data=raw, timeout=120)
         else:
             signed.setdefault("Content-Type", "application/json")
-            resp = requests.post(url, headers=signed, json=payload, timeout=120)
+            if payment_id:
+                resp = payment_post(
+                    url,
+                    payment_id=payment_id,
+                    instruction=instruction or payload,
+                    json=payload,
+                    headers=signed,
+                    timeout=120,
+                )
+            else:
+                resp = requests.post(url, headers=signed, json=payload, timeout=120)
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        # Durable idempotency guard: duplicate or ambiguous outcome — the
+        # caller sees ok=False + idempotent_block and must fail closed.
+        return {
+            "path": path,
+            "method": method,
+            "ok": False,
+            "status_code": None,
+            "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+            "idempotent_block": True,
+        }
     except Exception as exc:
         return {"path": path, "method": method, "ok": False, "error": str(exc)}
     try:
@@ -404,8 +466,9 @@ def run_pasa_payment_via_api(
             "destinationAccount": DEST_ACCOUNT,
         }
 
+    _pid, _inst = _payment_identity()
     payload = {
-        "idempotency_key": f"{kore_id}-{uetr}",
+        "idempotency_key": wire_idempotency_key(f"{_pid}:payments-initiate", _inst),
         "rail": RAIL,
         "kore_id": kore_id,
         "uetr": uetr,
@@ -421,13 +484,19 @@ def run_pasa_payment_via_api(
         headers,
         payload,
         use_lick=True,
+        payment_id=f"{_pid}:payments-initiate",
+        instruction=_inst,
     )
     body = resp.get("body") if isinstance(resp.get("body"), dict) else {}
     data = body.get("data") if isinstance(body, dict) else {}
     return {
         "dryRun": False,
         "route": "PAYMENTS_INITIATE_API",
-        "status": "SUBMITTED" if resp.get("ok") else "FAILED",
+        "status": (
+            "SUBMITTED"
+            if resp.get("ok")
+            else ("INDETERMINATE" if resp.get("idempotent_block") else "FAILED")
+        ),
         "httpStatus": resp.get("status_code"),
         "kore_id": kore_id,
         "uetr": uetr,
@@ -468,7 +537,7 @@ def poll_gl_posted(
         checks.append(check)
         if check["ok"] and check["found"] and check["glPosted"]:
             return {
-                "verified": True,
+                "verified": False,
                 "attempts": idx,
                 "checks": checks,
                 "last": check,
@@ -550,6 +619,7 @@ def process_pasa_rtc_bank_rail(
         "rail": RAIL,
         "reference": REFERENCE,
     }
+    _pid, _inst = _payment_identity()
     rtc_resp = _req(
         api_base,
         "POST",
@@ -557,6 +627,8 @@ def process_pasa_rtc_bank_rail(
         headers,
         rtc_payload,
         use_lick=True,
+        payment_id=f"{_pid}:rtc-submit",
+        instruction=_inst,
     )
     rtc_body = rtc_resp.get("body") if isinstance(rtc_resp.get("body"), dict) else {}
 
@@ -601,7 +673,7 @@ def process_pasa_rtc_bank_rail(
             "runbookId": RUNBOOK_ID,
             "transactionId": kore_id,
             "correlationId": correlation_id,
-            "idempotencyKey": f"{kore_id}-{uetr}",
+            "idempotencyKey": wire_idempotency_key(f"{_pid}:fnb-iso20022", _inst),
             "orderingAccountId": f"SOV-FIRNZAJJ-{SOURCE_ACCOUNT}",
             "senderAccount": SOURCE_ACCOUNT,
             "beneficiaryAccount": DEST_ACCOUNT,
@@ -618,6 +690,8 @@ def process_pasa_rtc_bank_rail(
             iso_headers,
             iso_payload,
             use_lick=True,
+            payment_id=f"{_pid}:fnb-iso20022",
+            instruction=_inst,
         )
         fnb_iso = {
             "httpStatus": iso_resp.get("status_code"),
@@ -1072,7 +1146,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         if not dry_run:
             pasa_status = (pasa or {}).get("status", "")
-            if pasa_status == "FAILED":
+            if pasa_status in ("FAILED", "INDETERMINATE"):
                 fail_gate(
                     "PAYMENT_INITIATE_FAILED",
                     {"pasa": pasa, "koreId": kore_id, "uetr": uetr},

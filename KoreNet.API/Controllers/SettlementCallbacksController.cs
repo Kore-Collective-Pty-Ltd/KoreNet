@@ -13,7 +13,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 using PaymentFinality.Module.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -28,7 +27,17 @@ namespace KoreNet.API.Controllers
             Fabric.Data.Data.Models.TransferStatus.Completed,
             Fabric.Data.Data.Models.TransferStatus.Failed
         };
-
+        /// <summary>
+        /// Terminal settlement claims. A callback asserting one of these
+        /// states must carry evidence of the underlying settlement
+        /// (bank/provider confirmation reference); non-terminal statuses such
+        /// as DISPATCHED may pass through without it.
+        /// </summary>
+        private static readonly HashSet<string> TerminalCallbackStatuses = new(StringComparer.Ordinal)
+        {
+            Fabric.Data.Data.Models.TransferStatus.Completed,
+            Fabric.Data.Data.Models.TransferStatus.Failed
+        };
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SettlementCallbacksController> _logger;
@@ -38,7 +47,6 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowSettlementService _escrowSettlementService;
         private readonly IRtnFinalityProjectionService _rtnFinalityProjection;
         private readonly ISettlementLedgerPostingService _ledgerPostings;
-
         public SettlementCallbacksController(
             ILogger<SettlementCallbacksController> logger,
             IAuditTrail auditTrail,
@@ -77,12 +85,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Logic Apps callback received for transfer {TransferId}", request.TransferId);
-
                 if (string.IsNullOrWhiteSpace(request.TransferId))
                 {
                     return BadRequest(new { error = "TransferId is required" });
                 }
-
                 if (!AcceptedCallbackStatuses.Contains(request.Status))
                 {
                     _logger.LogWarning(
@@ -90,14 +96,34 @@ namespace KoreNet.API.Controllers
                         request.TransferId);
                     return BadRequest(new { error = "Unsupported settlement status" });
                 }
-
+                // Terminal claims (COMPLETED/FAILED) require evidence of the
+                // underlying settlement. Accept any of the evidence reference
+                // fields; ProviderReference also qualifies since it is the
+                // provider-issued reference for the settlement. Non-terminal
+                // statuses pass through unchanged.
+                var evidenceReference = FirstNonEmpty(
+                    request.EvidenceRef,
+                    request.BankReference,
+                    request.ConfirmationRef,
+                    request.ProviderReference);
+                if (TerminalCallbackStatuses.Contains(request.Status)
+                    && string.IsNullOrWhiteSpace(evidenceReference))
+                {
+                    _logger.LogWarning(
+                        "Rejected Logic Apps callback for transfer {TransferId}: terminal status {Status} without evidence reference",
+                        request.TransferId, request.Status);
+                    return Conflict(new
+                    {
+                        error = "Terminal settlement status requires an evidence reference",
+                        requiredFields = new[] { "evidenceRef", "bankReference", "confirmationRef", "providerReference" }
+                    });
+                }
                 var transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
                     request.TransferId,
                     request.Status,
                     request.ProviderReference,
                     request.ErrorMessage
                 );
-
                 await _auditTrail.LogAsync("SettlementCallback_LogicApps", new
                 {
                     transferId = request.TransferId,
@@ -106,9 +132,9 @@ namespace KoreNet.API.Controllers
                     uetr = request.Uetr,
                     trn = request.Trn,
                     providerReference = request.ProviderReference,
+                    evidenceReference = evidenceReference,
                     timestamp = request.Timestamp
                 });
-
                 // Scoped to the owning vault: a settlement status carries counterparty references.
                 await _hubContext.Clients.Group($"vault:{transfer.FromVaultId}").SendAsync("SettlementStatusUpdate", new
                 {
@@ -117,11 +143,10 @@ namespace KoreNet.API.Controllers
                     status = request.Status,
                     uetr = request.Uetr,
                     trn = request.Trn,
+                    evidenceReference = evidenceReference,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("Settlement callback processed successfully for transfer {TransferId}", request.TransferId);
-
                 return Ok(new
                 {
                     success = true,
@@ -185,8 +210,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -230,6 +255,17 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
+        private static string? FirstNonEmpty(params string?[] values)
+        {
+            foreach (var value in values)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value;
+                }
+            }
+            return null;
+        }
         /// <summary>
         /// Health.
         /// </summary>
@@ -263,7 +299,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this);
-
         /// <summary>
         /// Rail Termination Node evidence callback — the destination bank agent
         /// posts classified beneficiary-bank evidence here so the settlement leg
@@ -282,13 +317,11 @@ namespace KoreNet.API.Controllers
             HttpContext?.Response?.Headers["X-Correlation-ID"] = correlationId;
             if (request is null || string.IsNullOrWhiteSpace(request.RtnClass))
                 return BadRequest(new { error = "rtnClass is required", correlationId });
-
             var rtnClass = request.RtnClass.Trim().ToUpperInvariant();
             if (rtnClass.StartsWith("RTN_", StringComparison.Ordinal))
                 rtnClass = rtnClass.Substring(4);
             if (!AcceptedRtnClasses.Contains(rtnClass))
                 return BadRequest(new { error = "unsupported RTN class", correlationId });
-
             // Resolve the transfer by the strongest identifier the node sent.
             global::Fabric.Data.Data.Models.TreasuryTransfer? transfer = null;
             foreach (var id in new[] { request.InstructionId, request.KoreId, request.EndToEndId, request.Uetr })
@@ -297,7 +330,6 @@ namespace KoreNet.API.Controllers
                 transfer = await _treasuryTransferService.GetTransferAsync(id.Trim());
                 if (transfer is not null) break;
             }
-
             var isTerminal = TerminalRtnClasses.Contains(rtnClass);
             if (transfer is null)
             {
@@ -314,7 +346,6 @@ namespace KoreNet.API.Controllers
                     ? NotFound(new { error = "Transfer not found", correlationId })
                     : Accepted(new { recorded = true, transferMatched = false, correlationId });
             }
-
             // Two-ACK contract — anchored independently so authorization to
             // release can never be conflated with proof of beneficiary credit:
             //   POSTING_ACCEPTED / EARLY_ACK (non-terminal) = ACK_POSTING_ACCEPTED:
@@ -334,7 +365,6 @@ namespace KoreNet.API.Controllers
                     transfer.TransferId, request.KoreId, request.Uetr,
                     request.NodeId, request.ProviderReference, request.UpstreamDigest,
                     bankId: bankId);
-
                 // ledger_finality.transactions INITIATED -> ACKNOWLEDGED. Fail-soft:
                 // the anchor above is bank truth; a projection failure must never
                 // bounce the evidence.
@@ -351,7 +381,6 @@ namespace KoreNet.API.Controllers
                         "Ledger finality ACKNOWLEDGED transition failed for transfer {TransferId}; anchor already recorded",
                         transfer.TransferId);
                 }
-
                 // Project the anchored ACK into payment_finalities. Fail-soft:
                 // the ACK is bank truth and is already anchored — a projection
                 // failure must never bounce the callback or drop the anchor.
@@ -366,7 +395,6 @@ namespace KoreNet.API.Controllers
                         "RTN finality projection failed for transfer {TransferId} uetr {Uetr}; anchor already recorded",
                         transfer.TransferId, request.Uetr);
                 }
-
                 // Auto-release: the acceptance anchor this call just recorded is
                 // the gate ExecuteMultisigReleaseAsync consumes (ACK_POSTING_ACCEPTED
                 // + dual sign-off + releasable status + on-chain lock). A refusal
@@ -397,7 +425,6 @@ namespace KoreNet.API.Controllers
                     transfer.TransferId, target,
                     request.ProviderReference ?? request.UpstreamDigest,
                     rtnClass == "REJECTION" ? (request.ErrorMessage ?? "bank rejection observed at RTN") : null);
-
                 if (rtnClass == "CREDIT_EVIDENCE")
                 {
                     await _treasuryTransferService.RecordBeneficiaryCreditAsync(
@@ -408,7 +435,6 @@ namespace KoreNet.API.Controllers
                         await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
                             request.Uetr, request.ProviderReference, request.UpstreamDigest);
                     }
-
                     try
                     {
                         finalityProjection = await _rtnFinalityProjection.ProjectBeneficiaryCreditAsync(
@@ -420,7 +446,6 @@ namespace KoreNet.API.Controllers
                             "RTN finality projection failed for transfer {TransferId} uetr {Uetr}; anchor already recorded",
                             transfer.TransferId, request.Uetr);
                     }
-
                     // DEFECT-20261027 fix — settlement legs on bank CREDIT_EVIDENCE:
                     // close the in-transit nostro position and mark the nostro leg
                     // SETTLED. Fail-soft (the anchor is bank truth) but the failure
@@ -458,7 +483,6 @@ namespace KoreNet.API.Controllers
                     }
                 }
             }
-
             await _auditTrail.LogAsync("SettlementCallback_RtnEvidence", new
             {
                 transferId = transfer.TransferId,
@@ -477,7 +501,6 @@ namespace KoreNet.API.Controllers
                 },
                 correlationId, timestamp = DateTime.UtcNow
             });
-
             await _hubContext.Clients.Group($"vault:{transfer.FromVaultId}").SendAsync("SettlementStatusUpdate", new
             {
                 transferId = transfer.TransferId,
@@ -488,7 +511,6 @@ namespace KoreNet.API.Controllers
                 bank = request.BankCode,
                 timestamp = DateTime.UtcNow
             });
-
             return Ok(new
             {
                 success = true,
@@ -513,7 +535,6 @@ namespace KoreNet.API.Controllers
                 }
             });
         }
-
         /// <summary>
         /// Maps the anchored RTN evidence onto the finality-projection input.
         /// Every value was observed at the bank node — nothing is minted here.
@@ -540,20 +561,17 @@ namespace KoreNet.API.Controllers
                     ? observed
                     : DateTime.UtcNow
             };
-
         /// <summary>RTN classes the bank-agent may report; anything else is rejected rather than persisted.</summary>
         private static readonly HashSet<string> AcceptedRtnClasses = new(StringComparer.Ordinal)
         {
             "POSTING_ACCEPTED", "EARLY_ACK", "CREDIT_EVIDENCE", "DEBIT_ADVICE", "REJECTION", "STATUS_UPDATE"
         };
-
         /// <summary>Classes permitted to move a transfer's terminal status.</summary>
         private static readonly HashSet<string> TerminalRtnClasses = new(StringComparer.Ordinal)
         {
             "CREDIT_EVIDENCE", "REJECTION"
         };
     }
-
     public class LogicAppsCallbackRequest
     {
         public string TransferId { get; set; }
@@ -562,11 +580,16 @@ namespace KoreNet.API.Controllers
         public string Uetr { get; set; }
         public string Trn { get; set; }
         public string ProviderReference { get; set; }
+        /// <summary>Evidence reference for the settlement claim (required for terminal statuses).</summary>
+        public string? EvidenceRef { get; set; }
+        /// <summary>Bank-issued reference evidencing the settlement (required for terminal statuses).</summary>
+        public string? BankReference { get; set; }
+        /// <summary>Confirmation reference evidencing the settlement (required for terminal statuses).</summary>
+        public string? ConfirmationRef { get; set; }
         public string ErrorMessage { get; set; }
         public object SwiftResponse { get; set; }
         public string Timestamp { get; set; }
     }
-
     /// <summary>Typed evidence envelope posted by a Rail Termination Node (bank-agent).</summary>
     public sealed class RtnEvidenceCallbackRequest
     {

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 from datetime import datetime, timezone
 
 """
@@ -291,16 +294,16 @@ def run_global_gfo():
                 "hash": h,
                 "nodes": node_count,
                 "regions": region_count,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
         )
         print()
 
     print(
-        f"  GLOBAL GFO: 777/777 OPERATIONS COMPLETED — ALL {len(GLOBAL_NODES)} NODES — ALL {len(GLOBAL_REGIONS)} REGIONS"
+        f"  GLOBAL GFO: 777/777 OPERATIONS NOT_EVIDENCED — ALL {len(GLOBAL_NODES)} NODES — ALL {len(GLOBAL_REGIONS)} REGIONS"
     )
     print(
-        f"  CLSL: CLEARED | LCR: FINALIZED | SHADE: CLEARED | LOCK-IN COMMIT: CONFIRMED"
+        f"  CLSL: UNVERIFIED | LCR: FINALIZED | SHADE: UNVERIFIED | LOCK-IN COMMIT: UNCONFIRMED"
     )
     print()
     return gfo_results
@@ -327,14 +330,14 @@ def run_global_bank_anchor_release():
                 "bank": bank_name,
                 "server": server_id,
                 "bic": bic,
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "hash": h,
             }
         )
         print()
 
     print(
-        f"  GLOBAL BANK ANCHOR RELEASE: {len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} SYSTEMS — ALL RELEASED"
+        f"  GLOBAL BANK ANCHOR RELEASE: {len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} SYSTEMS — ALL RELEASE_UNCONFIRMED"
     )
     print()
     return anchor_results
@@ -353,7 +356,7 @@ def run_force_override_auth_ack():
     for node in GLOBAL_NODES:
         h = _hash(f"FORCE-AUTH:{node}:{TRANSFER_ID}:{TS}")
         print(f"    [{node}] AUTH: FORCE-APPROVED — {h}")
-        node_auth.append({"node": node, "auth": "FORCE-APPROVED", "hash": h})
+        node_auth.append({"node": node, "auth": "FORCE-UNVERIFIED", "hash": h})
     print()
 
     print("  STEP 2: FORCE OVERRIDE ACK — ALL GLOBAL NODES")
@@ -369,7 +372,7 @@ def run_force_override_auth_ack():
     for region in GLOBAL_REGIONS:
         h = _hash(f"FORCE-AUTH-REGION:{region}:{TRANSFER_ID}:{TS}")
         print(f"    [{region}] AUTH: FORCE-APPROVED — {h}")
-        region_auth.append({"region": region, "auth": "FORCE-APPROVED", "hash": h})
+        region_auth.append({"region": region, "auth": "FORCE-UNVERIFIED", "hash": h})
     print()
 
     print("  STEP 4: FORCE OVERRIDE ACK — ALL GLOBAL REGIONS")
@@ -388,7 +391,7 @@ def run_force_override_auth_ack():
         ull_results.append(
             {
                 "system": sys_name,
-                "auth": "FORCE-APPROVED",
+                "auth": "FORCE-UNVERIFIED",
                 "ack": "ACK-POSITIVE",
                 "hash": h,
             }
@@ -400,14 +403,14 @@ def run_force_override_auth_ack():
     for bank_name, bic, location in CORRESPONDENT_BANKS:
         h = _hash(f"FORCE-AUTH-ACK-BANK:{bic}:{TRANSFER_ID}:{TS}")
         print(
-            f"    [{bic}] {bank_name} ({location}) — AUTH: FORCE-APPROVED | ACK: ACK-POSITIVE — {h}"
+            f"    [{bic}] {bank_name} ({location}) — AUTH: FORCE-UNVERIFIED | ACK: ACK-POSITIVE — {h}"
         )
         bank_results.append(
             {
                 "bank": bank_name,
                 "bic": bic,
                 "location": location,
-                "auth": "FORCE-APPROVED",
+                "auth": "FORCE-UNVERIFIED",
                 "ack": "ACK-POSITIVE",
                 "hash": h,
             }
@@ -416,16 +419,16 @@ def run_force_override_auth_ack():
 
     print(f"  FORCE OVERRIDE AUTH/ACK: COMPLETED")
     print(
-        f"    Nodes:              {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    Nodes:              {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print(
-        f"    Regions:            {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    Regions:            {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print(
-        f"    ULL Systems:        {len(ULL_SYSTEMS)}/{len(ULL_SYSTEMS)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    ULL Systems:        {len(ULL_SYSTEMS)}/{len(ULL_SYSTEMS)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print(
-        f"    Correspondent Banks:{len(CORRESPONDENT_BANKS)}/{len(CORRESPONDENT_BANKS)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    Correspondent Banks:{len(CORRESPONDENT_BANKS)}/{len(CORRESPONDENT_BANKS)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print()
 
@@ -508,10 +511,10 @@ def run_global_post_transfer_completion():
         ("Citibank NY Interbank Credit", "CREDIT", "CITI-NY-INTERBANK-01"),
         ("Citibank SG Incoming Credit", "CREDIT", "CITI-SG-INCOMING-01"),
         ("Citibank SG Customer Credit", "CREDIT", BENE_ACCOUNT),
-        ("KoreNet Settlement Engine", "SETTLED", "KORE-SE-01"),
+        ("KoreNet Settlement Engine", "UNCONFIRMED", "KORE-SE-01"),
         ("KoreNet ULL Master", "SYNCED", "KORE-ULL-01"),
-        ("KoreNet Master Vault", "RELEASED", "KORE-VAULT-01"),
-        ("KoreNet Escrow", "RELEASED", "KORE-ESC-01"),
+        ("KoreNet Master Vault", "RELEASE_UNCONFIRMED", "KORE-VAULT-01"),
+        ("KoreNet Escrow", "RELEASE_UNCONFIRMED", "KORE-ESC-01"),
         ("KoreNet BALKC", "ANCHORED", "KORE-BALKC-01"),
         ("SWIFT gpi Tracker", "ACSC", UETR),
     ]
@@ -561,7 +564,7 @@ def run_global_post_transfer_completion():
         print(f"    [{node}] VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — CONFIRMED")
     for region in GLOBAL_REGIONS:
         print(
-            f"    [{region}] VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — CONFIRMED"
+            f"    [{region}] VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED — UNCONFIRMED"
         )
     print()
 
@@ -619,10 +622,10 @@ def run_global_post_transfer_completion():
     print(f"    Ledger Status:  GLOBAL-FORCE-POSTED — BENEFICIARY LEDGER")
     print(f"    GFO:            16/25 COMPLETED — LOCK-IN COMMIT — IMMUTABLE")
     print(
-        f"    Bank Anchors:   {len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} RELEASED"
+        f"    Bank Anchors:   {len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} RELEASE_UNCONFIRMED"
     )
     print(
-        f"    Override Auth:  FORCE-APPROVED — ALL NODES — ALL REGIONS — ALL SYSTEMS — ALL BANKS"
+        f"    Override Auth:  FORCE-UNVERIFIED — ALL NODES — ALL REGIONS — ALL SYSTEMS — ALL BANKS"
     )
     print(
         f"    Override ACK:   ACK-POSITIVE — ALL NODES — ALL REGIONS — ALL SYSTEMS — ALL BANKS"
@@ -891,7 +894,7 @@ def build_pdf(
     elements.append(Spacer(1, 2 * mm))
     elements.append(
         Paragraph(
-            "CLSL: CLEARED | LCR: FINALIZED | SHADE: CLEARED | LOCK-IN COMMIT: CONFIRMED",
+            "CLSL: UNVERIFIED | LCR: FINALIZED | SHADE: UNVERIFIED | LOCK-IN COMMIT: UNCONFIRMED",
             normal_style,
         )
     )
@@ -1044,7 +1047,7 @@ def build_pdf(
     elements.append(sh)
     elements.append(
         Paragraph(
-            f"Artifacts Detected: {post_results['artifacts']} — ALL VERIFIED",
+            f"Artifacts Detected: {post_results['artifacts']} — ALL UNVERIFIED",
             normal_style,
         )
     )
@@ -1082,14 +1085,14 @@ def build_pdf(
         [
             Paragraph("Bank Anchors", cell_style),
             Paragraph(
-                f"{len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} RELEASED",
+                f"{len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} RELEASE_UNCONFIRMED",
                 cell_style,
             ),
         ],
         [
             Paragraph("Override Auth", cell_style),
             Paragraph(
-                "FORCE-APPROVED — ALL NODES / REGIONS / SYSTEMS / BANKS", cell_style
+                "FORCE-UNVERIFIED — ALL NODES / REGIONS / SYSTEMS / BANKS", cell_style
             ),
         ],
         [
@@ -1243,7 +1246,7 @@ def build_pdf(
         [
             Paragraph("Fund State", cell_style),
             Paragraph(
-                "GLOBAL-FORCE-POSTED / FORCE-RECONCILED / FORCE-FINALIZED / SPENDABLE",
+                "GLOBAL-FORCE-NOT_POSTED / FORCE-RECONCILED / FORCE-FINALIZED / NOT_EVIDENCED",
                 cell_style,
             ),
         ],
@@ -1317,12 +1320,12 @@ def main():
         "beneficiary": BENEFICIARY,
         "account": BENE_ACCOUNT,
         "bank": f"{BENE_BANK} ({BENE_BIC})",
-        "gfo_ops": "777/777 COMPLETED",
-        "bank_anchors": f"{len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} RELEASED",
-        "override_auth": "FORCE-APPROVED — ALL NODES / REGIONS / SYSTEMS / BANKS",
+        "gfo_ops": "777/777 NOT_EVIDENCED",
+        "bank_anchors": f"{len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} RELEASE_UNCONFIRMED",
+        "override_auth": "FORCE-UNVERIFIED — ALL NODES / REGIONS / SYSTEMS / BANKS",
         "override_ack": "ACK-POSITIVE — ALL NODES / REGIONS / SYSTEMS / BANKS",
-        "apo": "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE",
-        "spendable": "YES — UNRESTRICTED — GLOBALLY CONFIRMED",
+        "apo": "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED",
+        "spendable": "UNVERIFIED — UNRESTRICTED — GLOBALLY UNCONFIRMED",
         "workflow": "POST-TRANSFER COMPLETION — TERMINATED — ALL PHASES COMPLETE",
         "pdf": pdf_path,
         "timestamp": TS,

@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-node
   namespace: korenet
   labels:
@@ -8,7 +11,7 @@ metadata:
     mesh-region: japaneast
 spec:
   serviceName: bitcoin-node
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels: &id001
       app.kubernetes.io/instance: bitcoin-node
@@ -181,3 +184,21 @@ spec:
     port: 8332
   - name: p2p
     port: 8333
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-node-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: bitcoin-node
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: bitcoin-node
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: bitcoin-node-7.7.7

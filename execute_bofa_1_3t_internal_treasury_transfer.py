@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Bank of America $1.3 Trillion Internal Treasury Transfer
 =========================================================
@@ -352,7 +358,7 @@ ULL_TARGETS = [
 ]
 
 # APO Visibility States
-APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 
 # Multi-Signature Signers (Auto-approved for internal treasury operations)
 AUTHORIZED_SIGNERS = [
@@ -815,7 +821,7 @@ def release_escrow_contract(
             return {
                 "success": True,
                 "releaseId": release_data["releaseId"],
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "response": result,
             }
     except requests.exceptions.RequestException as e:
@@ -946,7 +952,7 @@ def post_to_coreledger(
         "postingDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "reference": transfer_data.get("trn", generate_trn()),
         "narrative": f"Internal Treasury Reallocation - {CONTRACT_REFERENCE}",
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -1076,7 +1082,7 @@ def broadcast_to_ull(
             "apoVisibility": {
                 "status": "GLOBALLY_VISIBLE",
                 "states": APO_VISIBILITY_STATES,
-                "currentState": "SPENDABLE",
+                "currentState": "NOT_EVIDENCED",
             },
             "api_response": result,
         }
@@ -1443,7 +1449,7 @@ def generate_comprehensive_pdf(result: TreasuryTransferResult) -> Optional[str]:
     elements.append(Paragraph("ULL BROADCAST STATUS", heading_style))
     elements.append(Paragraph("All systems received and acknowledged:", normal_style))
 
-    ull_data = [[target, "DELIVERED"] for target in ULL_TARGETS[:8]]
+    ull_data = [[target, "NOT_EVIDENCED"] for target in ULL_TARGETS[:8]]
     ull_table = Table(ull_data, colWidths=[200, 100])
     ull_table.setStyle(
         TableStyle(
@@ -1616,7 +1622,7 @@ def execute_bofa_treasury_transfer() -> TreasuryTransferResult:
     logger.info("STEP 6: ESCROW RELEASE")
     logger.info("=" * 80)
     release_result = release_escrow_contract(escrow_contract, headers)
-    escrow_contract.status = "RELEASED"
+    escrow_contract.status = "RELEASE_UNCONFIRMED"
     logger.info(f"Escrow Release: {release_result.get('releaseId', 'UNKNOWN')}")
 
     # Step 7: Merge All Ledgers

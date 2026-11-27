@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import os
 import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -73,6 +74,61 @@ except ImportError:  # pragma: no cover - package-style import fallback
         GateResult,
         SettlementPreRoutingGate,
     )
+
+# Canonical payment-truth controls (services/shared, optional import): every
+# lifecycle transition that claims a money outcome (SETTLED / RECONCILED /
+# FINALIZED) or a terminal failure is recorded as an InternalOutcomeDecision,
+# and instruction dicts carry canonicalEvidenceClass=None — the state
+# machine's SETTLED is an INTERNAL claim gated on caller-supplied evidence
+# refs, never rail-settlement, destination-posting, or beneficiary-credit
+# evidence by itself.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "settlement-modernization",
+        log_path=os.environ.get(
+            "SETTLEMENT_MODERNIZATION_DECISION_LOG_PATH", ""
+        ).strip()
+        or None,
+        decider="korenet:shared-settlement-modernization",
+    )
+    if _tw is not None
+    else None
+)
+
+_SETTLEMENT_TRUTH_NOTE = (
+    "internal settlement-lifecycle state — evidence refs are caller-supplied "
+    "and unverified by this state machine; not rail-settlement, "
+    "destination-posting, or beneficiary-credit evidence"
+)
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks the state transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the state machine
+        pass
 
 __all__ = [
     "SettlementError",
@@ -382,6 +438,10 @@ class SettlementInstruction:
             "created_at": self.created_at.isoformat(),
             "metadata": dict(self.metadata),
             "history": [ev.as_dict() for ev in self.history],
+            # Canonical truth label: lifecycle state is an internal claim;
+            # the machine never holds counterparty settlement evidence.
+            "canonicalEvidenceClass": None,
+            "truthNote": _SETTLEMENT_TRUTH_NOTE,
         }
 
 
@@ -589,6 +649,37 @@ class SettlementStateMachine:
                 "anchor": anchor,
             },
         )
+        # Canonical payment-truth: record a durable internal outcome decision
+        # for every money-outcome claim or terminal failure. Internal
+        # decisions are never settlement/credit evidence themselves.
+        outcome_states = (
+            SettlementState.SETTLED,
+            SettlementState.RECONCILED,
+            SettlementState.FINALIZED,
+        )
+        if to_state in outcome_states:
+            _record_decision(
+                scope=f"settlement:{inst.id}",
+                decision="accept_for_purpose",
+                rule_id=f"settlement_modernization.{to_state.value.lower()}",
+                evidence_ref=str(
+                    refs.get(_REQUIRED_REF.get(to_state, ""), "") or inst.id
+                ),
+                next_action=(
+                    "state recorded internally; downstream consumers must "
+                    "verify counterparty evidence independently"
+                ),
+            )
+        elif to_state in (
+            SettlementState.REJECTED,
+            SettlementState.CANCELLED,
+        ):
+            _record_decision(
+                scope=f"settlement:{inst.id}",
+                decision="fail_closed",
+                rule_id=f"settlement_modernization.{to_state.value.lower()}",
+                next_action="settlement terminated; no funds may move",
+            )
 
     def verify_chain(self, sid: str) -> bool:
         """Recompute the hash chain for an instruction — tamper detection."""
@@ -1029,7 +1120,9 @@ class FinalityService:
     def certificate(self, sid: str) -> Optional[FinalityCertificate]:
         return self._certs.get(sid)
 
-    def finalize(self, sid: str, *, actor: str) -> FinalityCertificate:
+    def finalize(
+        self, sid: str, *, actor: str, decision: Optional[Mapping[str, Any]] = None
+    ) -> FinalityCertificate:
         with self._lock:
             existing = self._certs.get(sid)
             if existing is not None:
@@ -1068,13 +1161,16 @@ class FinalityService:
                 chain_anchor=inst.latest_anchor(),
                 prev_cert=prev,
             )
-            # Advance to FINALIZED with the cert id as finality evidence.
+            # Advance to FINALIZED with the cert id + durable decision as evidence.
+            refs: Dict[str, Any] = {"finality_id": cert_id}
+            if decision is not None:
+                refs["decision"] = dict(decision)
             self._machine.advance(
                 sid,
                 SettlementState.FINALIZED,
                 actor=actor,
                 reason="finalized:certified",
-                refs={"finality_id": cert_id},
+                refs=refs,
             )
             self._certs[sid] = cert
             self._last_cert = cert_id
@@ -1404,14 +1500,23 @@ class SettlementEngine:
         )
 
     def settle(
-        self, sid: str, *, actor: str, settlement_id: str
+        self,
+        sid: str,
+        *,
+        actor: str,
+        settlement_id: str,
+        decision: Optional[Mapping[str, Any]] = None,
     ) -> SettlementInstruction:
+        refs: Dict[str, Any] = {"settlement_id": settlement_id}
+        if decision is not None:
+            # Durable decision anchored into the hash-chained history.
+            refs["decision"] = dict(decision)
         return self.machine.advance(
             sid,
             SettlementState.SETTLED,
             actor=actor,
             reason="settled",
-            refs={"settlement_id": settlement_id},
+            refs=refs,
         )
 
     def reconcile(
@@ -1425,8 +1530,10 @@ class SettlementEngine:
             refs={"reconciliation_id": reconciliation_id},
         )
 
-    def finalize(self, sid: str, *, actor: str) -> FinalityCertificate:
-        cert = self.finality.finalize(sid, actor=actor)
+    def finalize(
+        self, sid: str, *, actor: str, decision: Optional[Mapping[str, Any]] = None
+    ) -> FinalityCertificate:
+        cert = self.finality.finalize(sid, actor=actor, decision=decision)
         self.exposure.release(self.machine.get(sid))
         self.queue.remove(sid)
         return cert

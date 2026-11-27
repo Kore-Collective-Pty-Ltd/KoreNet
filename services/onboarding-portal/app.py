@@ -20,6 +20,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -889,29 +890,12 @@ def list_portals():
 
 @app.route("/health")
 def health():
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "onboarding-portal",
-            "version": "7.7.7",
-            "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign",
-            "lick_variants": [
-                "standard",
-                "uv",
-                "omni-view",
-                "primeval-grandmaster",
-                "celestial-sovereign-quantum",
-                "genesis",
-            ],
-            "orchestration": "active",
-            "cross_integration": 28,
-        }
-    )
+    return jsonify(truth_panel.process_health('onboarding-portal'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "onboarding-portal"})
+    return jsonify({"status": "ready", "service": 'onboarding-portal', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

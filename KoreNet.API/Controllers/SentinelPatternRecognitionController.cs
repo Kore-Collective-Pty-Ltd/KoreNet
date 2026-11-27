@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Pattern Recognition Controller — financial crime pattern mining with sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelPatternRecognitionController : ControllerBase
     {
         private readonly ILogger<SentinelPatternRecognitionController> _logger;

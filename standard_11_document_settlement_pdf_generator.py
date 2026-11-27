@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard 11-Document Settlement PDF Generator
 Generates a single consolidated PDF containing all 11 required settlement documents
@@ -150,14 +153,14 @@ Level 3 - Settlement Layer:
 → KoreSettlement Processing
   └─ Transaction ID: {transaction_data['workflow_id']}
   └─ Amount: {transaction_data['currency']} {transaction_data['amount']:,.2f}
-  └─ Status: SETTLED
+  └─ Status: UNCONFIRMED
   └─ Settlement Hash: {hashlib.sha256(f"L3-{transaction_data['kore_id']}".encode()).hexdigest()[:16].upper()}
 
 Level 4 - Ledger Reconciliation:
 → KoreLedger Verification
   └─ Source Ledger: {transaction_data.get('source_account', 'N/A')}
   └─ Destination Ledger: {transaction_data['account_number']}
-  └─ Reconciliation Status: VERIFIED
+  └─ Reconciliation Status: UNVERIFIED
   └─ Ledger Hash: {hashlib.sha256(f"L4-{transaction_data['account_number']}".encode()).hexdigest()[:16].upper()}
 
 Downstream Monitoring:
@@ -188,15 +191,15 @@ Level 2 - API Gateway:
 Level 3 - Payment Processing:
 → Transaction routed through settlement pipeline
   └─ Pre-settlement validation: PASSED
-  └─ AML screening: CLEARED
+  └─ AML screening: UNVERIFIED
   └─ Fraud detection: NO RISK
   └─ Behavioral score: 98.5/100
 
 Level 4 - Bank Integration:
 → {transaction_data['bank_name']} ({transaction_data['swift_code']})
-  └─ Account verification: CONFIRMED
+  └─ Account verification: UNCONFIRMED
   └─ Balance check: SUFFICIENT
-  └─ Posting status: COMPLETED
+  └─ Posting status: NOT_EVIDENCED
   └─ Confirmation received: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 
 Level 5 - Settlement Finalization:
@@ -239,7 +242,7 @@ Level 4 - Ledger Synchronization:
 
 Level 5 - Compliance & Audit:
 → Full audit trail captured
-  └─ Compliance status: COMPLIANT
+  └─ Compliance status: UNVERIFIED
   └─ Regulatory framework: SARB/SWIFT
   └─ Audit log: COMPLETE
   └─ Verification code: {hashlib.sha256(f"AUDIT-{transaction_data['kore_id']}".encode()).hexdigest()[:16].upper()}
@@ -268,7 +271,7 @@ System 2: KorePulse Monitoring
 
 System 3: KoreGuard Security
 → Security verification completed
-  └─ Status: CLEARED
+  └─ Status: UNVERIFIED
   └─ Risk score: LOW
 
 System 4: KoreRouter
@@ -278,7 +281,7 @@ System 4: KoreRouter
 
 System 5: KoreSettlement
 → Settlement processing completed
-  └─ Status: SETTLED
+  └─ Status: UNCONFIRMED
   └─ Finality: IRREVOCABLE
 
 All downstream systems reporting: OPERATIONAL

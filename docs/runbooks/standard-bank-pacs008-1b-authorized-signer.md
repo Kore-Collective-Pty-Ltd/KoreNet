@@ -37,6 +37,10 @@ Standard Bank Treasury account may be ZAR-denominated. Verify with bank whether
 the treasury operational account supports USD 1B outbound SWIFT or whether a
 forex/conversion step is required before dispatch. The script accepts USD in
 constants but the authorized signer must confirm account capability.
+*(mandatory: external bank confirmation — only Standard Bank can assert account
+currency capability at this band; role: authorized signer; resume automation:
+only if the bank API exposes account capability — check connector health
+endpoint first, it does not currently report this.)*
 
 ## Step 1 — Preflight-only health report
 
@@ -75,7 +79,10 @@ python Scripts/standard_bank/approve_standard_bank_pacs008_1b_elaine_papa.py \
   --valid-for-minutes 15
 ```
 
-Review the printed immutable approval payload. Verify:
+Review the printed immutable approval payload. *(mandatory: eyes-on approval —
+the signer's review of the payload against intended payment IS the approval act;
+role: authorized signer `bryan@korenet.cloud`; resume automation: never — an
+automated check would make the agent its own approver.)* Verify:
 - Kore ID and UETR match the preflight report
 - Amount is exactly `1000000000.00 USD`
 - Beneficiary account matches SSI

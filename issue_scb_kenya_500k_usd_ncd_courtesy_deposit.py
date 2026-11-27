@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Chartered Bank Kenya - 500K USD NCD Courtesy Deposit
 =============================================================
@@ -1149,7 +1152,7 @@ def generate_isin_registration_certificate(ncd_data: dict, output_dir: Path, sty
         ["Blockchain Anchor:", ncd_data['blockchain_anchor'][:32] + "..."],
         ["LICK Signature ID:", ncd_data['lick_signature']['signature_id']],
         ["Auth Variant:", ncd_data['lick_signature']['auth_variant']],
-        ["Validation Status:", "VERIFIED" if ncd_data['lick_signature']['validated'] else "PENDING"],
+        ["Validation Status:", "UNVERIFIED" if ncd_data['lick_signature']['validated'] else "PENDING"],
     ]
     story.append(create_info_table(verification_data))
     story.append(Spacer(1, 20))

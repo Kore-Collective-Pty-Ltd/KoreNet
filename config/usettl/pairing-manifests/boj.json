@@ -1,0 +1,51 @@
+{
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedOperations": [
+    "PAYMENT_INSTRUCTION",
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "LEDGER_SYNC",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "INSTRUCTION_INGEST"
+  ],
+  "allowedSettlementScopes": [
+    "boj-net",
+    "rtgs",
+    "zengin",
+    "ledger"
+  ],
+  "bankNodeId": "boj",
+  "bankTenantId": "BOJPJPJT-TENANT",
+  "delegationId": "DEL-BAP-BOJPJPJT-KORE-CENTRAL-JP-001",
+  "edgeNodeId": "agent-boj",
+  "expiresAt": "2027-11-24T00:00:00Z",
+  "issuedAt": "2026-11-24T00:00:00Z",
+  "jurisdiction": "JP",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "mandateId": "MANDATE-BAP-BOJPJPJT-KORE-CENTRAL-JP-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-BOJPJPJT-KORE-CENTRAL-JP-001",
+  "pairingId": "BAP-BOJPJPJT-KORE-CENTRAL-JP-001",
+  "trustAnchorId": "TA-BAP-BOJPJPJT-KORE-CENTRAL-JP-001"
+}

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Check and verify status of HK (HSBC Hong Kong), Barclays, and Uganda (Stanbic Uganda) operations
 Provide comprehensive status report for all three banking operations
@@ -23,24 +26,24 @@ def check_hsbc_hk_status():
             "capacity": "USD 50,000,000,000.00",
             "weekly_limit": "USD 100,000,000,000.00",
             "current_balance": "USD 100,019,999,928,997.00",
-            "liquidity_bridge_transfer": "USD 100,000,000,000.00 (COMPLETED)",
+            "liquidity_bridge_transfer": "USD 100,000,000,000.00 (NOT_EVIDENCED)",
         },
         "payments_status": {
             "payment_1": {
                 "amount": "USD 99,009,999.00",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "uetr": "9027A521-4A1F-B819-457A-6D03A1D32027",
                 "receiver_release_id": "REC_REL_HSBC99M_A1B2C3D4",
             },
             "payment_2": {
                 "amount": "USD 3,000,009,999.00",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "uetr": "51FAE9C7-14EB-D2EF-1CF0-75A51F396288",
                 "receiver_release_id": "REC_REL_HSBC3B_U3V4W5X6",
             },
             "payment_3": {
                 "amount": "USD 16,900,909,999.00",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "uetr": "91826AF3-C7D6-5A7E-7C8C-B48289B1E44A",
                 "receiver_release_id": "REC_REL_HSBC16B_M7N8O9P0",
             },
@@ -50,7 +53,7 @@ def check_hsbc_hk_status():
             "unused_codes_available": 5,
             "workflow_repeat_status": "READY",
         },
-        "compliance_status": "COMPLIANT",
+        "compliance_status": "UNVERIFIED",
         "last_updated": datetime.now().isoformat(),
     }
 
@@ -66,9 +69,9 @@ def check_barclays_status():
         "vault_id": "barclays-plc-reserve-vault",
         "operational_status": "ACTIVE",
         "vault_operations": {
-            "25k_eur_bper_payment": "COMPLETED",
-            "vault_release_workflow": "EXECUTED",
-            "fund_release_status": "RELEASED",
+            "25k_eur_bper_payment": "NOT_EVIDENCED",
+            "vault_release_workflow": "UNVERIFIED",
+            "fund_release_status": "RELEASE_UNCONFIRMED",
         },
         "release_codes_status": {
             "codes_needed": "ALL_AVAILABLE_CODES",
@@ -82,7 +85,7 @@ def check_barclays_status():
             "ULL broadcast completion",
             "Pairing reinstatement",
         ],
-        "compliance_status": "COMPLIANT",
+        "compliance_status": "UNVERIFIED",
         "last_updated": datetime.now().isoformat(),
     }
 
@@ -106,14 +109,14 @@ def check_uganda_status():
             "real_sunnex_payment": {
                 "beneficiary": "Real Sunnex Limited",
                 "amount": "USD 25,000,000.00",
-                "status": "COMPLETED",
-                "release_status": "RELEASED",
+                "status": "NOT_EVIDENCED",
+                "release_status": "RELEASE_UNCONFIRMED",
             },
             "real_sunnex_payment": {
                 "beneficiary": "Real Sunnex Limited",
                 "amount": "USD 25,000,000.00",
-                "status": "COMPLETED",
-                "release_status": "RELEASED",
+                "status": "NOT_EVIDENCED",
+                "release_status": "RELEASE_UNCONFIRMED",
             },
         },
         "release_codes_status": {
@@ -122,7 +125,7 @@ def check_uganda_status():
             "operational_codes_available": 3,
             "additional_codes_needed": "NONE",
         },
-        "compliance_status": "COMPLIANT",
+        "compliance_status": "UNVERIFIED",
         "last_updated": datetime.now().isoformat(),
     }
 

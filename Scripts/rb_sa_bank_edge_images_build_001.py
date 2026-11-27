@@ -80,14 +80,33 @@ def validate_parameters(params: object) -> tuple[str, bool]:
 
 
 def _copy_edge_context(repo_root: Path, destination: Path) -> None:
-    source = repo_root / "EdgeNode.Service"
-    if not source.is_dir():
-        raise RuntimeError("EdgeNode.Service source is absent")
-    shutil.copytree(
-        source,
-        destination / "EdgeNode.Service",
-        ignore=shutil.ignore_patterns("bin", "obj", ".env*", "*.pfx", "*.key"),
-    )
+    # EdgeNode.Service project references Common.Fabric (SettlementTruth
+    # guards) which in turn references KoreNet.Common, Fabric.Data,
+    # RailSync.Contracts and KoreNet.Sentinel.Contracts — all siblings of
+    # the service directory in the repository layout.
+    projects = [
+        "EdgeNode.Service",
+        "Common.Fabric",
+        "KoreNet.Common",
+        "Fabric.Data",
+        "RailSync.Contracts",
+        "KoreNet.Sentinel.Contracts",
+    ]
+    for name in projects:
+        source = repo_root / name
+        if not source.is_dir():
+            raise RuntimeError(f"Edge build source project is absent: {name}")
+        shutil.copytree(
+            source,
+            destination / name,
+            ignore=shutil.ignore_patterns("bin", "obj", ".env*", "*.pfx", "*.key"),
+        )
+    # Repo-root build props carry ImplicitUsings/Nullable/LangVersion for all
+    # projects; without them Fabric.Data and friends fail to compile.
+    for props in ("Directory.Build.props", "Directory.Build.targets"):
+        source = repo_root / props
+        if source.is_file():
+            shutil.copy2(source, destination / props)
 
 
 def _copy_bank_context(repo_root: Path, destination: Path) -> None:

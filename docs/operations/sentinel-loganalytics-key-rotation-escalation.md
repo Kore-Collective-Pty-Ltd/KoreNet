@@ -80,6 +80,12 @@ Observed stable hashes across all attempts:
 
 ## Requested Azure Support Action
 
+*(mandatory: external provider dependency — only Microsoft can resolve the
+service-side `regenerateSharedKey` rejection; role: platform operator driving
+the support case; resume automation: none — blocked on Azure support response.
+All local verification is already scripted via
+`Scripts/verify_sentinel_keyvault_state.ps1`.)*
+
 1. Validate expected contract for `workspaces/regenerateSharedKey` on this workspace/provider version.
 2. Confirm whether workspace state/feature flags can block regeneration with this misleading parameter error.
 3. Provide a supported API path that performs actual key regeneration for this resource.

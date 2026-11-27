@@ -44,7 +44,7 @@ TRANSACTIONS = [
         "counterparty_bank": "EMIRATES ISLAMIC BANK",
         "counterparty_swift": "MEBLAEADXXX",
         "description": "EIB KHADJA SETTLEMENT",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "sending_attempts": 1,
         "settlement_type": "T+0",
         "lick_level": "L11 - Omega"
@@ -63,7 +63,7 @@ TRANSACTIONS = [
         "counterparty_bank": "BANK OF MONTREAL",
         "counterparty_swift": "BOFMCAM2XXX",
         "description": "BMO MILLER SETTLEMENT",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "sending_attempts": 1,
         "settlement_type": "T+0",
         "lick_level": "L11 - Omega"
@@ -82,7 +82,7 @@ TRANSACTIONS = [
         "counterparty_bank": "JP MORGAN CHASE",
         "counterparty_swift": "CHASUS33XXX",
         "description": "MEDIA LAW GROUP SETTLEMENT",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "sending_attempts": 1,
         "settlement_type": "T+0",
         "lick_level": "L2 - Sovereign"
@@ -101,7 +101,7 @@ TRANSACTIONS = [
         "counterparty_bank": "STANDARD CHARTERED KENYA",
         "counterparty_swift": "SCBLKENXXXX",
         "description": "KENYA PROJECT SETTLEMENT",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "sending_attempts": 1,
         "settlement_type": "T+0",
         "lick_level": "L11 - Omega"
@@ -120,7 +120,7 @@ TRANSACTIONS = [
         "counterparty_bank": "CITIBANK N.A. NEW YORK",
         "counterparty_swift": "CITIUS33XXX",
         "description": "VAULT FUNDING - CREDIT LINE INCREASE",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "sending_attempts": 1,
         "settlement_type": "T+0",
         "lick_level": "L1 - Universal"
@@ -139,7 +139,7 @@ TRANSACTIONS = [
         "counterparty_bank": "CITIBANK N.A. NEW YORK",
         "counterparty_swift": "CITIUS33XXX",
         "description": "TREASURY ALLOCATION",
-        "gpi_status": "ACSC",
+        "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "sending_attempts": 1,
         "settlement_type": "T+0",
         "lick_level": "L1 - Universal"
