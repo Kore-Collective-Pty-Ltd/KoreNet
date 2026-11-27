@@ -569,7 +569,7 @@ kore-aegis:
 kore-diplomat:
   enabled: false
 kore-praetor:
-  enabled: false
+  enabled: true
 kore-veritas:
   enabled: false
 korebtc-node:
@@ -657,9 +657,9 @@ vale:
 wise:
   enabled: false
 alchemy-node:
-  enabled: false
+  enabled: true
 ethereum-beacon:
-  enabled: false
+  enabled: true
 
 whitepapers:
   enabled: true
