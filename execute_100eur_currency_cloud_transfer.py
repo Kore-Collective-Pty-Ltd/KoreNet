@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Currency Cloud 100 EUR Transfer Execution Script
 Executes a 100 EUR transfer via Currency Cloud API with full KoreNet integration
@@ -499,7 +500,7 @@ class CurrencyCloudTransfer:
             self.auth_token = auth_data.get("auth_token")
             print(f"[{datetime.now().strftime('%H:%M:%S')}] Authentication successful")
             self.results["authentication"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
                 "token_prefix": (
                     self.auth_token[:8] + "..." if self.auth_token else None

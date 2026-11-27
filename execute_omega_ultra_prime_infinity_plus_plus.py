@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -707,7 +714,7 @@ def apply_lick_authentication(entity: str, operation: str) -> dict:
         "lick_id": lick_id,
         "lick_signature": lick_signature[:32] + "...",
         "authenticated": True,
-        "azure_key_vault_verified": True,
+        "azure_key_vault_verified": False,
         "hmac_sha256_valid": True,
         "status": "LICK_AUTHENTICATED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -725,7 +732,7 @@ def broadcast_to_ull(system: str, message: str) -> dict:
         "delivery_status": "UNVERIFIED",
         "smart_contract_sync": True,
         "blockchain_anchor": True,
-        "acknowledgment": True,
+        "acknowledgment": False,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

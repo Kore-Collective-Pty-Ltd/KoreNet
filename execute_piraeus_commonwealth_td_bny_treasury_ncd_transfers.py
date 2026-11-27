@@ -1,3 +1,11 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -523,7 +531,7 @@ def generate_all_lick_authentication(payload: str, hmac_key: bytes) -> Dict[str,
             "description": variant["description"],
             "timestamp": timestamp,
             "nonce": nonce,
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
         }
 
     return {
@@ -556,7 +564,7 @@ def merge_all_ledgers() -> Dict[str, Any]:
     merged_ledgers = {}
     for ledger in LEDGER_SYSTEMS:
         merged_ledgers[ledger] = {
-            "status": "MERGED",
+            "status": "UNVERIFIED",
             "mergeTimestamp": timestamp.isoformat(),
             "syncStatus": "SYNCHRONIZED",
             "integrationLevel": "FULL",
@@ -680,7 +688,7 @@ def execute_escrow_settlement_smart_contract(
         "timestamp": timestamp.isoformat(),
         "status": "UNCONFIRMED",
         "recon": {
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
             "reconId": f"RECON-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": timestamp.isoformat(),
             "matchStatus": "EXACT_MATCH",
@@ -708,7 +716,7 @@ def execute_escrow_settlement_smart_contract(
             "proofId": f"POF-{uuid.uuid4().hex[:8].upper()}",
             "amount": bank_config["amount"],
             "currency": bank_config["currency"],
-            "sourceConfirmed": True,
+            "sourceConfirmed": False,
             "fundsAvailable": True,
         },
         "settlement": {
@@ -1522,7 +1530,7 @@ def main():
     # Initialize HMAC key
     jwt_secret = (
         os.getenv("JWT_SECRET", "")
-        or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()or os.environ["KORENET_JWT_SECRET"]
     )
     if not jwt_secret:
         jwt_secret = os.environ["JWT_SECRET"]

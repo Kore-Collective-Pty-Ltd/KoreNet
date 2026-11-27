@@ -57,7 +57,6 @@
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
     <PackageReference Include="MailKit" Version="4.16.0" />
-
     <PackageReference Include="Grpc.Net.Client" Version="2.*" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
@@ -66,7 +65,6 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
     <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.*" />
-
     <PackageReference Include="AspNetCore.HealthChecks.SqlServer" Version="8.*" />
     <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="8.*" />
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="8.*" />
@@ -88,8 +86,8 @@
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.*" />
     <PackageReference Include="MediatR" Version="12.*" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
     <PackageReference Include="Dapper" Version="2.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
     <PackageReference Include="Yarp.ReverseProxy" Version="2.2.0" />
   </ItemGroup>
   <ItemGroup>
@@ -102,6 +100,13 @@
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
     <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" />
     <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" />
+    <ProjectReference Include="../Hummingbird.Module/Hummingbird.Module.csproj" />
+    <ProjectReference Include="../KorePay.Module/KorePay.Module.csproj" />
+    <ProjectReference Include="../FX.Module/FX.Module.csproj" />
+    <ProjectReference Include="../OnOffRamp.Module/OnOffRamp.Module.csproj" />
+    <ProjectReference Include="../GlobalMesh.Module/GlobalMesh.Module.csproj" />
+    <ProjectReference Include="../Quest.Module/Quest.Module.csproj" />
+    <ProjectReference Include="../PayLocksX.Module/PayLocksX.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
     <ProjectReference Include="../KoreRouter.Module/KoreRouter.Module.csproj" />
     <ProjectReference Include="../KoreLedger.Module/KoreLedger.Module.csproj" />
@@ -150,7 +155,7 @@
     <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Application/KoreNet.Treasury.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Core/KoreNet.Treasury.SA.Core.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj" />
-    <ProjectReference Include="../src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="../src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">

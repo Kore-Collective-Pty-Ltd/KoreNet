@@ -10,11 +10,11 @@ using global::Common.Fabric.ULL;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Services;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/ull")]
+    [Authorize]
     public class ULLBroadcastController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -22,7 +22,6 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<ULLBroadcastController> _logger;
         private readonly IULLComplianceBroadcastService _broadcastService;
         private readonly IAuditTrail _auditTrail;
-
         public ULLBroadcastController(
             ILogger<ULLBroadcastController> logger,
             IULLComplianceBroadcastService broadcastService,
@@ -36,7 +35,6 @@ namespace KoreNet.API.Controllers
             _broadcastService = broadcastService;
             _auditTrail = auditTrail;
         }
-
         /// <summary>
         /// Broadcast To ULL.
         /// </summary>
@@ -61,24 +59,18 @@ namespace KoreNet.API.Controllers
                 var koreId = request.ContainsKey("koreId") ? request["koreId"]?.ToString() : "";
                 var entityId = request.ContainsKey("entityId") ? request["entityId"]?.ToString() : "";
                 var eventType = request.ContainsKey("eventType") ? request["eventType"]?.ToString() : "";
-
                 _logger.LogInformation("Broadcasting to ULL for KoreID: {KoreId}, EntityID: {EntityId}, Event: {EventType}", 
                     koreId, entityId, eventType);
-
                 if (string.IsNullOrEmpty(koreId))
                 {
                     return BadRequest(new { error = "KoreId is required" });
                 }
-
                 if (string.IsNullOrEmpty(eventType))
                 {
                     return BadRequest(new { error = "EventType is required" });
                 }
-
                 var broadcastEntityId = !string.IsNullOrEmpty(entityId) ? entityId : koreId;
-
                 var broadcastResult = await _broadcastService.BroadcastComplianceStatusAsync(broadcastEntityId, ct);
-
                 await _auditTrail.LogAsync("ULLBroadcast", new
                 {
                     koreId,
@@ -88,7 +80,6 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow,
                     status = "BROADCAST_COMPLETE"
                 });
-
                 var response = new
                 {
                     success = true,
@@ -108,10 +99,8 @@ namespace KoreNet.API.Controllers
                     },
                     status = "BROADCAST_COMPLETE"
                 };
-
                 _logger.LogInformation("ULL broadcast completed. Broadcast ID: {BroadcastId}, EntityID: {EntityId}",
                     response.broadcastId, broadcastEntityId);
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -149,7 +138,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "ULLBroadcast", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ULLBroadcast");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -239,6 +228,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

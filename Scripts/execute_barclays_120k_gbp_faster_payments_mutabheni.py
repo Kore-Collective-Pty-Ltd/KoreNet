@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -613,11 +622,11 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
         "uetr": uetr,
         "koreId": kore_id,
         "visibility": {
-            "open": True,
-            "visible": True,
-            "traceable": True,
-            "searchable": True,
-            "beneficiaryAccess": True,
+            "open": False,
+            "visible": False,
+            "traceable": False,
+            "searchable": False,
+            "beneficiaryAccess": False,
         },
         "banks": [
             {
@@ -978,7 +987,7 @@ def lift_blanket_and_release(
                 "releasedToLedger": True,
                 "finalReconComplete": True,
                 "markedCompleted": True,
-                "finalized": True,
+                "finalized": False,
                 "visibilityState": "NOT_EVIDENCED",
             }
 
@@ -988,7 +997,7 @@ def lift_blanket_and_release(
             "releasedToLedger": True,
             "finalReconComplete": True,
             "markedCompleted": True,
-            "finalized": True,
+            "finalized": False,
             "visibilityState": "NOT_EVIDENCED",
         }
 
@@ -997,7 +1006,7 @@ def lift_blanket_and_release(
     logger.info(f"  Final Recon Complete: {result.get('finalReconComplete', True)}")
     logger.info(f"  Marked Completed: {result.get('markedCompleted', True)}")
     logger.info(f"  Finalized: {result.get('finalized', True)}")
-    logger.info(f"  Visibility State: {result.get('visibilityState', 'SPENDABLE')}")
+    logger.info(f"  Visibility State: {result.get('visibilityState', 'NOT_EVIDENCED')}")
 
     return result
 

@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 EMERGENCY TRANSFER: R500,000 to BW Maiden FNB Account 63143136273
 For Buddy's mother's funeral - Eugene emergency situation
@@ -333,7 +345,7 @@ def _w12_defabricate(obj, _path=""):
 
 def get_production_jwt_secret():
     """Get the production JWT secret using the exact same logic as Kubernetes deployment"""
-    base_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+    base_secret = os.environ["KORENET_JWT_SECRET"]
     encoded_secret = base64.b64encode(base_secret.encode("utf-8")).decode("utf-8")
 
     try:
@@ -574,7 +586,7 @@ def generate_comprehensive_documentation(
             "branch_code": "250655",
             "swift": "FIRNZAJJ",
             "settlement_mode": "T+0",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "transfer_type": "domestic",
             "priority": "EMERGENCY",
             "purpose": "Funeral expenses - immediate family emergency",
@@ -609,10 +621,10 @@ def generate_comprehensive_documentation(
             ],
             "compliance_certification": {
                 "certificate_number": compliance_cert,
-                "aml_kyc_verified": True,
-                "sanctions_screening": "PASSED",
+                "aml_kyc_verified": False,
+                "sanctions_screening": "UNVERIFIED",
                 "regulatory_compliance": ["SARB", "FIC", "FICA"],
-                "risk_assessment": "DOMESTIC_LOW_RISK",
+                "risk_assessment": "UNVERIFIED",
             },
             "blockchain_anchoring": {
                 "anchor_hash": str(uuid.uuid4()),
@@ -665,7 +677,7 @@ def generate_comprehensive_documentation(
         "compliance_certificate": compliance_cert,
         "components": list(documentation.keys()),
         "digital_signatures": 4,
-        "compliance_verified": True,
+        "compliance_verified": False,
     }
 
 

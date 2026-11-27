@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1002,12 +1003,12 @@ def step9_monitor_bank_confirmation() -> Dict[str, Any]:
         "confirmation_id": f"CONF-{TRN}-{uuid.uuid4().hex[:8].upper()}",
         "trn": TRN,
         "uetr": UETR,
-        "bank_ack_received": True,
+        "bank_ack_received": False,
         "bank_ack_timestamp": (TIMESTAMP + timedelta(seconds=30)).isoformat(),
         "gpi_status": "UNVERIFIED",
         "gpi_reason": "G000",
         "gpi_description": "Accepted Settlement Completed",
-        "credit_confirmation": True,
+        "credit_confirmation": False,
         "credit_timestamp": (TIMESTAMP + timedelta(minutes=2)).isoformat(),
         "status": "UNCONFIRMED",
     }
@@ -1233,7 +1234,7 @@ def generate_gpi_tracker() -> Dict[str, Any]:
         "gpi_member": True,
         "tracker_status_history": [
             {
-                "status": "ACSP",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
                 "agent_bic": SOURCE_ACCOUNT["swift"],
                 "reason_code": "G000",
@@ -1261,7 +1262,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
         "trn": TRN,
         "timestamp": TIMESTAMP.isoformat(),
         "level_3_gl_reconciliation": {
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
             "debit_account": SOURCE_ACCOUNT["account"],
             "debit_amount": AMOUNT_USD,
             "credit_account": BENEFICIARY["account"],
@@ -1279,13 +1280,13 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
             "update_timestamp": TIMESTAMP.isoformat(),
         },
         "level_5_master_ledger_sync": {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "master_ledger": "KORE_TREASURY_LEDGER_USD",
             "sync_timestamp": TIMESTAMP.isoformat(),
             "blockchain_anchor": hashlib.sha256(
                 f"ANCHOR-{TRN}-{KORE_ID}".encode()
             ).hexdigest(),
-            "ull_broadcast_complete": True,
+            "ull_broadcast_complete": False,
         },
     }
 
@@ -1308,8 +1309,8 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
         "level_2_compliance_check": {
             "status": "PASSED",
             "kyc_verified": True,
-            "aml_cleared": True,
-            "sanctions_cleared": True,
+            "aml_cleared": False,
+            "sanctions_cleared": False,
             "timestamp": TIMESTAMP.isoformat(),
         },
         "level_3_vault_authorization": {
@@ -1325,15 +1326,15 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             "timestamp": TIMESTAMP.isoformat(),
         },
         "level_5_ull_synchronization": {
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "ull_targets": ULL_BROADCAST_TARGETS,
-            "broadcast_complete": True,
+            "broadcast_complete": False,
             "timestamp": TIMESTAMP.isoformat(),
         },
         "level_6_final_confirmation": {
             "status": "UNCONFIRMED",
-            "bank_ack_received": True,
-            "credit_applied": True,
+            "bank_ack_received": False,
+            "credit_applied": False,
             "timestamp": (TIMESTAMP + timedelta(minutes=2)).isoformat(),
         },
     }
@@ -1409,7 +1410,7 @@ def generate_nostro_reconciliation() -> Dict[str, Any]:
             "settlement_type": "T+0",
         },
         "reconciliation_status": {
-            "debit_posted": True,
+            "debit_posted": False,
             "debit_timestamp": TIMESTAMP.isoformat(),
             "credit_forwarded": True,
             "credit_forward_timestamp": (TIMESTAMP + timedelta(seconds=30)).isoformat(),
@@ -1452,15 +1453,15 @@ def generate_compliance_documentation() -> Dict[str, Any]:
         "aml_screening": {
             "status": "UNVERIFIED",
             "screening_provider": "KoreNet AML Engine",
-            "risk_score": 0.05,
-            "risk_level": "LOW",
+            "risk_score": "UNVERIFIED",
+            "risk_level": "UNVERIFIED",
             "screening_timestamp": TIMESTAMP.isoformat(),
         },
         "sanctions_check": {
             "status": "UNVERIFIED",
             "ofac_cleared": True,
-            "eu_sanctions_cleared": True,
-            "un_sanctions_cleared": True,
+            "eu_sanctions_cleared": False,
+            "un_sanctions_cleared": False,
             "check_timestamp": TIMESTAMP.isoformat(),
         },
         "source_of_funds": {
@@ -1470,9 +1471,9 @@ def generate_compliance_documentation() -> Dict[str, Any]:
             "verification_timestamp": TIMESTAMP.isoformat(),
         },
         "regulatory_compliance": {
-            "basel_iii_compliant": True,
-            "fatf_travel_rule_compliant": True,
-            "ucc1_filing_verified": True,
+            "basel_iii_compliant": False,
+            "fatf_travel_rule_compliant": False,
+            "ucc1_filing_verified": False,
             "compliance_timestamp": TIMESTAMP.isoformat(),
         },
         "risk_assessment": {
@@ -1569,7 +1570,7 @@ def broadcast_to_ull() -> Dict[str, Any]:
         "total_targets": len(ULL_BROADCAST_TARGETS),
         "successful_deliveries": len(ULL_BROADCAST_TARGETS),
         "failed_deliveries": 0,
-        "broadcast_complete": True,
+        "broadcast_complete": False,
     }
 
 

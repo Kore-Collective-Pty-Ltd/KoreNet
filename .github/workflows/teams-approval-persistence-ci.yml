@@ -27,17 +27,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
-      postgres:
-        image: postgres:16-alpine
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
         env:
-          POSTGRES_DB: teams_approval_test
-          POSTGRES_HOST_AUTH_METHOD: trust
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: CiTestPassw0rd2026
         options: >-
-          --publish 127.0.0.1::5432
-          --health-cmd pg_isready
-          --health-interval 5s
+          --publish 127.0.0.1::1433
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P CiTestPassw0rd2026 -C -Q 'SELECT 1' -l 3 || exit 1"
+          --health-interval 10s
           --health-timeout 5s
-          --health-retries 12
+          --health-retries 30
+          --health-start-period 30s
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,18 +46,36 @@ jobs:
             /*
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /usr/local/lib/android /usr/lib/jvm || true
+          sudo docker image prune -f || true
+          sudo docker builder prune -af || true
+          df -h /
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Run Teams tests with PostgreSQL
+      - name: Create SQL Server test database
         shell: bash
         env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          MSSQL_CONTAINER: ${{ job.services.mssql.id }}
         run: |
           set -euo pipefail
-          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
+          docker exec "$MSSQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd \
+            -S localhost -U sa -P 'CiTestPassw0rd2026' -C \
+            -Q "IF DB_ID('teams_approval_test') IS NULL CREATE DATABASE teams_approval_test"
+      - name: Run Teams tests with SQL Server
+        shell: bash
+        env:
+          MSSQL_CONTAINER: ${{ job.services.mssql.id }}
+          TEAMS_RELEASE_TEST_PASSWORD: CiTestPassw0rd2026
+          TEAMS_REQUIRE_SQL_TESTS: 'true'
+        run: |
+          set -euo pipefail
+          endpoint="$(docker port "$MSSQL_CONTAINER" 1433/tcp)"
           test "${endpoint%:*}" = "127.0.0.1"
-          export TEAMS_APPROVAL_TEST_CONNECTION="Host=127.0.0.1;Port=${endpoint##*:};Database=teams_approval_test;Username=postgres;SSL Mode=Disable;Timeout=5"
+          export TEAMS_APPROVAL_TEST_CONNECTION="Server=127.0.0.1,${endpoint##*:};Initial Catalog=teams_approval_test;User ID=sa;Password=$TEAMS_RELEASE_TEST_PASSWORD;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5"
           dotnet test KoreNet.Teams.Tests/KoreNet.Teams.Tests.csproj --nologo --logger trx --results-directory TestResults/teams-approval
       - name: Test delegated Teams bot bridge
         run: dotnet test MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj --nologo --logger trx --results-directory TestResults/teams-approval
@@ -65,13 +84,14 @@ jobs:
           node-version: '22'
       - name: Install executor test dependencies
         run: npm ci --prefix Tools/runbook-executor --ignore-scripts
-      - name: Verify release adapter with PostgreSQL
+      - name: Verify release adapter with SQL Server
         shell: bash
         env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          MSSQL_CONTAINER: ${{ job.services.mssql.id }}
+          TEAMS_RELEASE_TEST_PASSWORD: CiTestPassw0rd2026
         run: |
           set -euo pipefail
-          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
+          endpoint="$(docker port "$MSSQL_CONTAINER" 1433/tcp)"
           test "${endpoint%:*}" = "127.0.0.1"
           export TEAMS_RELEASE_TEST_PORT="${endpoint##*:}"
           node Tools/runbook-executor/node_modules/jest/bin/jest.js --config Tools/runbook-executor/jest.config.js --runInBand --runTestsByPath Tools/runbook-executor/src/teamsR1ReviewReleaseRunbook.test.ts

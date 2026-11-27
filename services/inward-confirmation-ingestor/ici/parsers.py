@@ -1123,6 +1123,11 @@ def parse_bank_api_statement(raw: str) -> InwardStatement:
         )
 
     upstream = doc.get("upstreamPayload")
+    upstream_raw = (
+        upstream
+        if isinstance(upstream, str)
+        else (json.dumps(upstream, separators=(",", ":"), sort_keys=True) if upstream else None)
+    )
     return InwardStatement(
         statement_reference=reference,
         account=account,
@@ -1133,6 +1138,7 @@ def parse_bank_api_statement(raw: str) -> InwardStatement:
         swift=(doc.get("swift") or None),
         bank_name=bank_name,
         entries=tuple(entries),
-        raw_payload_hash=payload_hash(upstream if upstream else raw),
+        raw_payload_hash=payload_hash(upstream_raw if upstream_raw else raw),
+        raw_payload=upstream_raw,
         evidence_ref=f"bank.api:{bank_name}:{account}:{reference}",
     )

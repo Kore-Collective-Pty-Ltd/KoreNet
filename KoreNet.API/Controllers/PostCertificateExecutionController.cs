@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/pcel")]
+    [Authorize]
     public class PostCertificateExecutionController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -495,6 +497,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         /// <returns>Health status</returns>
         [HttpGet("health")]
+        [AllowAnonymous]
         [ProducesResponseType(200)]
         public IActionResult HealthCheck()
         {
@@ -521,6 +524,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
+    [AllowAnonymous]
     public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// Lick Authenticate.

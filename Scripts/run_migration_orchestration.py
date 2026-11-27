@@ -9,7 +9,7 @@ Phases:
   4. probe       - optional POST /api/v1/sovereign/stack/orchestrate-all
 
 Usage:
-  export FABRIC_DB_CONN='Host=...;Port=5432;Database=korenet_fabric;Username=...;Password=...'
+  export FABRIC_DB_CONN='Server=tcp:host,1433;Database=KoreNetProd;User ID=...;Password=...'
   python Scripts/run_migration_orchestration.py
   python Scripts/run_migration_orchestration.py --verify-only
     python Scripts/run_migration_orchestration.py --plan
@@ -29,6 +29,7 @@ from typing import Any, Dict, List
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
+
 
 def migration_registry():
     spec = importlib.util.spec_from_file_location(
@@ -70,60 +71,77 @@ def migration_plan() -> Dict[str, Any]:
                 "artifact": "Tools/runbook-executor/ledger-freeze.sql",
                 "includedInApply": False,
                 "readiness": "NOT_EVALUATED",
-                "requiredEvidence": ["RECOVERY", "AZURE_ACCEPTANCE", "ROLE_REVIEW", "QUIESCENCE"],
+                "requiredEvidence": [
+                    "RECOVERY",
+                    "AZURE_ACCEPTANCE",
+                    "ROLE_REVIEW",
+                    "QUIESCENCE",
+                ],
                 "executionPath": "approved-runbook-executor",
             }
         ],
     }
 
+
+def _exists(sql: str) -> str:
+    return f"SELECT CASE WHEN EXISTS ({sql}) THEN 1 ELSE 0 END"
+
+
+def _table_exists(schema: str, table: str) -> str:
+    return _exists(
+        "SELECT 1 FROM INFORMATION_SCHEMA.TABLES "
+        f"WHERE TABLE_SCHEMA = '{schema}' AND TABLE_NAME = '{table}'"
+    )
+
+
 VERIFY_CHECKS: List[Dict[str, str]] = [
     {
         "migration": "20260128022000_AddRailSyncSchema",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'railsync' AND table_name = 'canonical_payment')",
+        "sql": _table_exists("railsync", "canonical_payment"),
     },
     {
         "migration": "20260507000001_VaultReservationV2",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'VaultBalances')",
+        "sql": _table_exists("dbo", "VaultBalances"),
     },
     {
         "migration": "20260507000002_AddBlackscreenAttestations",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'BlackscreenAttestations')",
+        "sql": _table_exists("dbo", "BlackscreenAttestations"),
     },
     {
         "migration": "20260508000001_AddAllInMemoryToEFPersistence",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'SatoshiSettlementTransactions')",
+        "sql": _table_exists("dbo", "SatoshiSettlementTransactions"),
     },
     {
         "migration": "20260508000002_SeedVzUsdVault",
-        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'VZ-USD-VAULT')",
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'VZ-USD-VAULT\')',
     },
     {
         "migration": "20260521000001_AddGenesisAnchors",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_anchors')",
+        "sql": _table_exists("dbo", "genesis_anchors"),
     },
     {
         "migration": "20260521000001_AddGenesisAnchors",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'genesis_audit_logs')",
+        "sql": _table_exists("dbo", "genesis_audit_logs"),
     },
     {
         "migration": "20260521000001_SeedKrakenVaultDataPlane",
-        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'KRAKEN-TREASURY-VAULT-20B')",
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'KRAKEN-TREASURY-VAULT-20B\')',
     },
     {
         "migration": "20260521000002_SeedDeutscheVaultDataPlane",
-        "sql": "SELECT EXISTS (SELECT 1 FROM \"Vaults\" WHERE \"Id\" = 'DEUTSCHE-TREASURY-VAULT-40B')",
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'DEUTSCHE-TREASURY-VAULT-40B\')',
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'fx_rates')",
+        "sql": _table_exists("dbo", "fx_rates"),
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
-        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'canonical_payment_rail_sync_state')",
+        "sql": _table_exists("dbo", "canonical_payment_rail_sync_state"),
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
-        "sql": "SELECT COUNT(*) >= 4 FROM linked_bank_accounts WHERE linked_by = 'bryan@korenet.cloud'",
+        "sql": "SELECT CASE WHEN COUNT(*) >= 4 THEN 1 ELSE 0 END FROM linked_bank_accounts WHERE linked_by = 'bryan@korenet.cloud'",
     },
 ]
 
@@ -143,40 +161,28 @@ def _load_dotenv() -> None:
                     os.environ.setdefault(k.strip(), v.strip().strip('"'))
 
 
-def _parse_conn(raw: str) -> dict:
-    d: dict = {}
-    for part in raw.split(";"):
-        part = part.strip()
-        if "=" in part:
-            k, v = part.split("=", 1)
-            d[k.strip().lower()] = v.strip()
-    return d
+def _fabric_conn_str() -> str:
+    # Explicit FABRIC_DB_CONN only: no fallback to other SQL credentials.
+    raw = os.environ.get("FABRIC_DB_CONN", "").strip()
+    if not raw:
+        raise RuntimeError("FABRIC_DB_CONN not set")
+    return raw
 
 
 def _connect():
-    import psycopg2
+    from _sql_env import connect
 
-    raw = os.environ.get("FABRIC_DB_CONN", "")
-    if not raw:
-        raise RuntimeError("FABRIC_DB_CONN not set")
-    p = _parse_conn(raw)
-    return psycopg2.connect(
-        host=p["host"],
-        port=int(p.get("port", "5432")),
-        dbname=p["database"],
-        user=p["username"],
-        password=p["password"],
-        sslmode="require",
-    )
+    return connect(_fabric_conn_str())
 
 
 def phase_preflight() -> Dict[str, Any]:
-    raw = os.environ.get("FABRIC_DB_CONN", "")
-    if not raw:
-        return {"ok": False, "error": "FABRIC_DB_CONN not set"}
+    try:
+        _fabric_conn_str()
+    except RuntimeError as exc:
+        return {"ok": False, "error": str(exc)}
     conn = _connect()
     cur = conn.cursor()
-    cur.execute("SELECT current_database(), current_user")
+    cur.execute("SELECT DB_NAME(), ORIGINAL_LOGIN()")
     db, user = cur.fetchone()
     cur.close()
     conn.close()
@@ -204,7 +210,9 @@ def phase_verify() -> Dict[str, Any]:
     migration_ids = list(registry.MIGRATION_IDS)
     conn = _connect()
     results: Dict[str, Any] = {
-        "ok": True, "migrations": {}, "checks": [],
+        "ok": True,
+        "migrations": {},
+        "checks": [],
         "scope": "registered_fabric_migrations_only",
         "deferredMigrations": dict(registry.DEFERRED_MIGRATIONS),
         "ledgerFreezeReadiness": "NOT_EVALUATED",
@@ -213,8 +221,10 @@ def phase_verify() -> Dict[str, Any]:
         conn.set_session(readonly=True, autocommit=False)
         with conn.cursor() as cur:
             cur.execute(
-                'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
-                (migration_ids,),
+                "SELECT [MigrationId] FROM [__EFMigrationsHistory] "
+                "WHERE [MigrationId] IN "
+                "(SELECT CAST(value AS nvarchar(250)) FROM STRING_SPLIT(?, ','))",
+                (",".join(migration_ids),),
             )
             applied = {row[0] for row in cur.fetchall()}
             for migration_id in migration_ids:
@@ -228,7 +238,11 @@ def phase_verify() -> Dict[str, Any]:
                     continue
                 cur.execute(check["sql"])
                 exists = bool(cur.fetchone()[0])
-                entry = {"migration": check["migration"], "ok": exists, "sql": check["sql"]}
+                entry = {
+                    "migration": check["migration"],
+                    "ok": exists,
+                    "sql": check["sql"],
+                }
                 results["checks"].append(entry)
                 if not exists:
                     results["ok"] = False
@@ -248,22 +262,47 @@ def phase_probe_orchestrate(swift: str, correlation_id: str | None) -> Dict[str,
         body = json.loads(proc.stdout)
     except Exception:
         body = {"raw": proc.stdout[-2000:]}
-    return {"ok": proc.returncode == 0, "returncode": proc.returncode, "result": body, "stderr": proc.stderr[-1000:]}
+    return {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "result": body,
+        "stderr": proc.stderr[-1000:],
+    }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="KoreNet FabricDb migration orchestration")
-    parser.add_argument("--plan", action="store_true", help="List registry and governed handoffs without loading credentials or connecting")
-    parser.add_argument("--verify-only", action="store_true", help="Skip apply; verify history + schema only")
-    parser.add_argument("--skip-verify", action="store_true", help="Apply only; skip post-verify")
-    parser.add_argument("--probe-orchestrate", action="store_true", help="Probe sovereign stack orchestrate-all after migrations")
-    parser.add_argument("--swift", default="SBZAZAJJ", help="SWIFT for orchestrate-all probe")
+    parser = argparse.ArgumentParser(
+        description="KoreNet FabricDb migration orchestration"
+    )
+    parser.add_argument(
+        "--plan",
+        action="store_true",
+        help="List registry and governed handoffs without loading credentials or connecting",
+    )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Skip apply; verify history + schema only",
+    )
+    parser.add_argument(
+        "--skip-verify", action="store_true", help="Apply only; skip post-verify"
+    )
+    parser.add_argument(
+        "--probe-orchestrate",
+        action="store_true",
+        help="Probe sovereign stack orchestrate-all after migrations",
+    )
+    parser.add_argument(
+        "--swift", default="SBZAZAJJ", help="SWIFT for orchestrate-all probe"
+    )
     parser.add_argument("--correlation-id", default=None)
     args = parser.parse_args()
 
     if args.plan:
         if args.probe_orchestrate or args.skip_verify or args.verify_only:
-            parser.error("--plan cannot be combined with execution or verification modes")
+            parser.error(
+                "--plan cannot be combined with execution or verification modes"
+            )
         print(json.dumps(migration_plan(), indent=2))
         return 0
 

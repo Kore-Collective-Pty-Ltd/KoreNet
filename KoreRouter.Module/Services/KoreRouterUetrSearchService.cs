@@ -3,7 +3,8 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using KoreNet.Common.Persistence;
+using System.Data.Common;
 using System.Net.Http.Json;
 
 namespace KoreRouter.Module.Services;
@@ -73,8 +74,8 @@ public class KoreRouterUetrSearchService : IKoreRouterUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
+        // Query transaction store via Fabric (Azure SQL)
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -83,17 +84,17 @@ public class KoreRouterUetrSearchService : IKoreRouterUetrSearchService
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
                                 FROM transactions
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1";
-            cmd.Parameters.AddWithValue("uetr", uetr);
+                                LIMIT 1", null, "korenet_persistence");
+            cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -293,15 +294,15 @@ public class KoreRouterUetrSearchService : IKoreRouterUetrSearchService
     {
         _logger.LogInformation("KoreRouter SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1";
-            cmd.Parameters.AddWithValue("koreId", koreId);
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
+            cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
                 return await SearchByUetrAsync(uetr, cancellationToken);
@@ -385,20 +386,20 @@ public class KoreRouterUetrSearchService : IKoreRouterUetrSearchService
 
     private async Task<UetrSyncStatus> QuerySyncStatusAsync<T>(string tableName, string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT
+            cmd.CommandText = KoreDb.Sql(@"SELECT
                 COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
                 COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
                 COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
                 MAX(updated_at) as last_sync
-                FROM uetr_sync_ledger WHERE service_name = @svc";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+                FROM uetr_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -419,16 +420,16 @@ public class KoreRouterUetrSearchService : IKoreRouterUetrSearchService
 
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+            cmd.CommandText = KoreDb.Sql(@"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
+                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1", null, "korenet_persistence");
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -447,16 +448,16 @@ public class KoreRouterUetrSearchService : IKoreRouterUetrSearchService
 
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         var railStatuses = new Dictionary<string, bool>();
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+            cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
@@ -476,15 +477,15 @@ public class KoreRouterUetrSearchService : IKoreRouterUetrSearchService
 
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed)."));
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+            cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", null, "korenet_persistence");
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {

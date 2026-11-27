@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Bank of America intrabank treasury journal entry execution."""
 
 from __future__ import annotations
@@ -11,6 +16,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .base import BankingRailType, PaymentRequest, PaymentResponse, PaymentStatus
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.BankOfAmerica")
@@ -21,8 +27,10 @@ BOFA_CURRENCY = "USD"
 BOFA_API_BASE = os.environ.get("BOFA_API_BASE", "").strip()
 
 
-class BofaConnector(InternationalConnector):
+class BofaConnector(H2HStatementMixin, InternationalConnector):
     """Bank of America connector with intrabank GL journal support."""
+
+    STATEMENT_ENV_PREFIX = "BOFA"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.FEDWIRE) -> None:
         super().__init__(
@@ -255,7 +263,7 @@ class BofaConnector(InternationalConnector):
             rail_payment_id=rail_payment_id,
             rail_reference=posting_reference,
             status=PaymentStatus.DISPATCHED,
-            rail_status="SYNTHETIC_ACCEPTED",
+            rail_status = "UNVERIFIED",
             status_message="BoFA intrabank GL journal simulated (synthetic book posting, no bank API)",
             rail_type=BankingRailType.FEDWIRE,
             settlement_date="",

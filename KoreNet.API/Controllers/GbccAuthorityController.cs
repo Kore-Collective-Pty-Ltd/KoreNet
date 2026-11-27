@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
@@ -6,25 +7,22 @@ using KoreNet.API.Services;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers;
-
 [ApiController]
 [Route("api/v1/gbcc")]
+[Authorize]
 public class GbccAuthorityController : ControllerBase
 {
     private readonly IUniversalLickService _lickService;
     private readonly IUniversalVisibilityService _visibilityService;
     private readonly ILogger<GbccAuthorityController> _logger;
     private readonly ISentinelSovereignOrchestrator _orchestrator;
-
     private static readonly string[] CrossSyncTargets = new[]
     {
         "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
         "ULL", "MasterVault", "SENTINEL", "KORS", "WATCHDOG", "ONEKORE",
         "OMEGA-777", "OMEGA-INFINITY", "GLOBAL-AUDIT", "APEX-COMPLIANCE"
     };
-
     public GbccAuthorityController(
         IUniversalLickService lickService,
         IUniversalVisibilityService visibilityService,
@@ -65,7 +63,7 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { controller = "GbccAuthorityController", uptime_seconds = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this);
     /// <summary>
     /// Get Bank Sla.
     /// </summary>
@@ -327,5 +325,4 @@ public class GbccAuthorityController : ControllerBase
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }

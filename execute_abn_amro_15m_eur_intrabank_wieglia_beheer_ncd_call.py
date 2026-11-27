@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1045,7 +1046,7 @@ def execute_ledger_sync(transfer_data: Dict) -> Dict:
     for ledger_name in LEDGER_SYSTEMS:
         ledger_entry = {
             "name": ledger_name,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "blockHeight": 1000000 + hash(ledger_name) % 100000,
             "transactionHash": generate_blockchain_hash(),
             "timestamp": now.isoformat() + "Z",
@@ -1193,7 +1194,7 @@ def generate_hummingbird_trace(transfer_data: Dict, level: int) -> Dict:
         "uetr": transfer_data.get("uetr"),
         "behavioralAnalysis": {
             "patternMatch": "NORMAL",
-            "riskScore": 0.05,
+            "riskScore": "UNVERIFIED",
             "anomalyDetected": False,
         },
         "datalogicTrace": {
@@ -1692,7 +1693,7 @@ def main():
     else:
         print("   Azure secrets not available - using local mode")
         # Use fallback local LICK key for signature generation
-        lick_key = b"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        lick_key = os.environ["KORENET_JWT_SECRET"].encode()
 
     # Generate identifiers
     print("\n[1/14] Generating identifiers...")

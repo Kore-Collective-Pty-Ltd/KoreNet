@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -456,10 +469,10 @@ class ForcedCreditReleaseSettleOrchestrator:
             "session_id": self.session_id,
             "status": "ACTIVE",
             "compliance": {
-                "kyc_verified": True,
-                "aml_cleared": True,
-                "sanctions_cleared": True,
-                "regulatory_approved": True,
+                "kyc_verified": False,
+                "aml_cleared": False,
+                "sanctions_cleared": False,
+                "regulatory_approved": False,
             },
         }
 
@@ -971,9 +984,9 @@ class ForcedCreditReleaseSettleOrchestrator:
             },
             "compliance": {
                 "certificate": compliance_certificate,
-                "kyc_verified": True,
-                "aml_cleared": True,
-                "sanctions_cleared": True,
+                "kyc_verified": False,
+                "aml_cleared": False,
+                "sanctions_cleared": False,
             },
             "settlement": {
                 "settlement_type": "T+0",
@@ -1057,8 +1070,8 @@ class ForcedCreditReleaseSettleOrchestrator:
             "beneficiary_name": payment["beneficiary_name"],
             "beneficiary_account": payment["account_number"],
             "visibility_flags": {
-                "funds_visible": True,
-                "funds_spendable": True,
+                "funds_visible": "NOT_EVIDENCED",
+                "funds_spendable": "NOT_EVIDENCED",
                 "cif_visibility": True,
                 "universal_visibility": True,
                 "blanket_lifted": True,
@@ -1151,8 +1164,8 @@ class ForcedCreditReleaseSettleOrchestrator:
             "credit_line": {
                 "credit_line_id": credit_line_id,
                 "status": "ACTIVE",
-                "callable": True,
-                "usable": True,
+                "callable": False,
+                "usable": False,
             },
             "broadcast_targets": ULL_BROADCAST_TARGETS,
             "universal_bank_instruction": UNIVERSAL_BANK_INSTRUCTION["instruction_id"],

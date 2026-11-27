@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - scaffold stub payment records relabelled
+# NOT_EVIDENCED (no bank connectivity, matches W17-TRUTH sibling
+# convention). Same-file status consumers updated atomically.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -427,9 +431,9 @@ vault_config = {
             {"step": 1, "action": "VAULT_INITIALIZATION", "status": "NOT_EVIDENCED"},
             {"step": 2, "action": "ACCOUNT_LINKING", "status": "NOT_EVIDENCED"},
             {"step": 3, "action": "CREDIT_LINE_MERGE", "status": "NOT_EVIDENCED"},
-            {"step": 4, "action": "OVERDRAFT_CONVERSION", "status": "COMPLETED"},
-            {"step": 5, "action": "BANK_LINKAGE_ACTIVATION", "status": "COMPLETED"},
-            {"step": 6, "action": "PRODUCTION_DEPLOYMENT", "status": "COMPLETED"},
+            {"step": 4, "action": "OVERDRAFT_CONVERSION", "status": "NOT_EVIDENCED"},
+            {"step": 5, "action": "BANK_LINKAGE_ACTIVATION", "status": "NOT_EVIDENCED"},
+            {"step": 6, "action": "PRODUCTION_DEPLOYMENT", "status": "NOT_EVIDENCED"},
             {"step": 7, "action": "GLOBAL_LEDGER_SYNC", "status": "NOT_EVIDENCED"},
             {"step": 8, "action": "ULL_BROADCAST", "status": "NOT_EVIDENCED"},
             {"step": 9, "action": "MASTER_VAULT_SYNC", "status": "NOT_EVIDENCED"},

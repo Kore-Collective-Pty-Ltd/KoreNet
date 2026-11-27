@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -998,7 +1005,7 @@ def perform_nostro_reconciliation(
         closing_balance=closing_balance,
         reconciliation_timestamp=TIMESTAMP.isoformat(),
         reconciliation_hash=reconciliation_hash,
-        status="RECONCILED",
+        status="UNVERIFIED",
     )
 
     logger.info(f"  Nostro Reconciliation for {currency}:")
@@ -1208,7 +1215,7 @@ def build_deep_ledger_traces(
                 "posting_status": "PENDING_CREDIT",
                 "gl_reference": f"GL-CR-{identifiers['trn']}",
             },
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "variance": 0.00,
         },
         "level_4_vault_balance_update": {
@@ -1226,7 +1233,7 @@ def build_deep_ledger_traces(
             "timestamp": TIMESTAMP.isoformat(),
             "master_ledger": "KORE_MASTER_LEDGER",
             "sync_targets": ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL"],
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "anchor_hash": release_codes["blockchainAnchorHash"],
         },
     }
@@ -1255,8 +1262,8 @@ def build_hummingbird_traces(
             "event": "COMPLIANCE_CHECK_PASSED",
             "aml_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
-            "sanctions_check": "PASSED",
-            "risk_score": "LOW",
+            "sanctions_check": "UNVERIFIED",
+            "risk_score": "UNVERIFIED",
         },
         "level_3_vault_authorization": {
             "trace_id": f"HB-L3-{uuid.uuid4().hex[:8].upper()}",
@@ -1368,24 +1375,24 @@ def build_compliance_certificate(
             "trn": identifiers["trn"],
         },
         "aml_screening": {
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "provider": "KoreGuard AML Engine",
             "risk_level": "LOW" if transfer["amount"] < 100000000 else "MEDIUM",
             "sanctions_check": "UNVERIFIED",
             "pep_check": "UNVERIFIED",
-            "adverse_media": "NONE_FOUND",
+            "adverse_media": "UNVERIFIED",
         },
         "kyc_verification": {
             "status": "UNVERIFIED",
-            "verification_level": "ENHANCED",
-            "source_verified": True,
-            "beneficiary_verified": True,
+            "verification_level": "UNVERIFIED",
+            "source_verified": False,
+            "beneficiary_verified": False,
         },
         "regulatory_compliance": {
-            "fatf_compliant": True,
-            "basel_iii_compliant": True,
-            "local_regulations": f"Compliant with {transfer['country']} regulations",
+            "fatf_compliant": False,
+            "basel_iii_compliant": False,
+            "local_regulations": "NOT_ASSESSED",
             "cross_border_reporting": transfer["country"] != "US",
         },
         "certifying_authority": {
@@ -1456,7 +1463,7 @@ def build_digital_notarization(
                 "signature_id": signatory["signature_id"],
                 "digital_signature": signature,
                 "timestamp": TIMESTAMP.isoformat(),
-                "verified": True,
+                "verified": False,
             }
         )
 
@@ -1485,18 +1492,18 @@ def build_post_settlement_monitoring(
         "ledger_progression": {
             "core_ledger_state": LedgerState.UNCONFIRMED.value,
             "kore_ledger_state": LedgerState.UNVERIFIED.value,
-            "progression_ok": True,
+            "progression_ok": False,
         },
         "apo_status": {
             "current_state": APOStatus.NOT_EVIDENCED.value,
             "visibility_interface": f"{transfer['bank']} Online Banking",
-            "is_spendable": True,
+            "is_spendable": False,
         },
         "bank_acknowledgments": {
-            "swift_ack_received": True,
+            "swift_ack_received": False,
             "swift_ack_timestamp": (TIMESTAMP + timedelta(seconds=2)).isoformat(),
-            "fin_ack_received": True,
-            "delivery_notification": True,
+            "fin_ack_received": False,
+            "delivery_notification": False,
         },
         "error_buckets": {
             "compliance_blocked": 0,
@@ -1512,8 +1519,8 @@ def build_post_settlement_monitoring(
         },
         "audit_artifacts": {
             "mt103_generated": True,
-            "pacs008_generated": True,
-            "compliance_cert_generated": True,
+            "pacs008_generated": False,
+            "compliance_cert_generated": False,
             "traces_generated": True,
             "total_artifacts": 12,
         },

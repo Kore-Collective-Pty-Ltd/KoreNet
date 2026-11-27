@@ -34,6 +34,12 @@ on:
       - 'config/krpt/**'
       - 'KoreReconcile.Core/Validation/**'
       - 'KoreNet.API/Program.cs'
+      - 'KoreNet.API/Services/WiseWebhookService.cs'
+      - 'KoreNet.API/Services/IWiseWebhookService.cs'
+      - 'KoreNet.API/Services/Wise/**'
+      - 'KoreNet.API.Wise.Tests/**'
+      - 'SniffSniff.Module/**'
+      - 'SniffSniff.Module.Tests/**'
       - 'KoreNet.API/Controllers/Krpt*.cs'
       - 'KoreNet.API/Services/Events/Krpt*.cs'
       - 'Scripts/krpt_discovery.py'
@@ -63,6 +69,49 @@ jobs:
       - name: Validate KRPT catalog and evidence classification
         run: python -m pytest tests/test_krpt_discovery.py -q
 
+  # TRACE-012: SniffSniff traces must be persisted in the shared SQL store with a hash-chained,
+  # append-only receipt per mutation, refused when the store fails, and any state edit, receipt
+  # edit or receipt deletion must be detected. Runs the tamper tests against a real SQL Server.
+  sniffsniff-trace-store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      # The SQL Server image plus the Common.Fabric restore exhaust the default runner disk.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /usr/local/lib/android /usr/lib/jvm || true
+          sudo docker image prune -af || true
+          df -h /
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      # Random per-run SA password, masked, and SQL Server bound to loopback only.
+      - name: Start SQL Server
+        run: |
+          pw="Ci1!$(openssl rand -hex 24)"
+          echo "::add-mask::$pw"
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$pw" \
+            -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 60); do
+            if docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$pw" -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "SNIFFSNIFF_TEST_SQL=Server=127.0.0.1,1433;Database=master;User Id=sa;Password=$pw;TrustServerCertificate=True" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker logs mssql | tail -20
+          exit 1
+      - name: SniffSniff durable trace store (TRACE-012)
+        run: >-
+          dotnet test SniffSniff.Module.Tests/SniffSniff.Module.Tests.csproj
+          --configuration Release
+
   fail-closed:
     runs-on: ubuntu-latest
     steps:
@@ -72,10 +121,30 @@ jobs:
             /*
             !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /usr/local/lib/android /usr/lib/jvm || true
+          sudo docker image prune -af || true
+          df -h /
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
+      # GitHub's hosted image includes large SDKs unused by these .NET tests.
+      # Reclaim space before NuGet restore rather than silently skipping fail-closed coverage.
+      - name: Reclaim unused ephemeral runner toolchains
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+          free_kib=$(df -Pk / | awk 'NR==2 {print $4}')
+          if [ "$free_kib" -lt 4194304 ]; then
+            echo 'ERROR: less than 4 GiB available for fail-closed test restoration' >&2
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         id: migration-python
         with:
@@ -151,4 +220,11 @@ jobs:
           KRPT_SCHEMA_MIGRATION_TEST_PYTHON: ${{ steps.migration-python.outputs.python-path }}
         run: >-
           dotnet test KoreNet.Krpt.Tests/KoreNet.Krpt.Tests.csproj
+          --configuration Release
+
+      # Wise webhooks must verify Wise's RSA signature, store a receipt before the 2xx,
+      # apply each delivery once, and never derive FINAL/SPENDABLE from a webhook or balance.
+      - name: Wise webhook sandbox acceptance (WISE-T01..T13 code controls)
+        run: >-
+          dotnet test KoreNet.API.Wise.Tests/KoreNet.API.Wise.Tests.csproj
           --configuration Release

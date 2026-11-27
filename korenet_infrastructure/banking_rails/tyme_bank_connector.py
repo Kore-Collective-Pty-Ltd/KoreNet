@@ -25,6 +25,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .sa_rail_connector import SARailConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.TymeBank")
@@ -43,8 +44,10 @@ TYME_CHANNELS = {
 }
 
 
-class TymeBankConnector(SARailConnector):
+class TymeBankConnector(H2HStatementMixin, SARailConnector):
     """TymeBank Limited connector — EFT / PayShap / RTC / SAMOS RTGS + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "TYME_BANK"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.SAMOS_RTGS) -> None:
         super().__init__(

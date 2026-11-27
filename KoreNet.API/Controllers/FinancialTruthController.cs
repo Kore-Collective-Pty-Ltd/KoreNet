@@ -7,11 +7,11 @@ using global::Common.Fabric.FinancialTruthEnforcement.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/financial-truth")]
+    [Authorize]
     public class FinancialTruthController : ControllerBase
     {
         private readonly IAPOStateService _apoStateService;
@@ -23,7 +23,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<FinancialTruthController> _logger;
-
         public FinancialTruthController(
             IAPOStateService apoStateService,
             IDoubleCreditGuard doubleCreditGuard,
@@ -60,23 +59,19 @@ namespace KoreNet.API.Controllers
         {
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var sig = _lickSigner.Sign($"SET_LEDGER:{request.TransactionId}:{request.CoreStatus}:{request.KoreStatus}:{ts}", ts);
-
             await _apoStateService.SetLedgerStateAsync(
                 request.TransactionId,
                 request.CoreStatus,
                 request.KoreStatus,
                 request.Uetr,
                 request.Uip);
-
             await _tripleAudit.LogToAllChannelsAsync(
                 "LEDGER_STATE_SET",
                 request.TransactionId,
                 new { request.TransactionId, request.CoreStatus, request.KoreStatus, request.Uetr, request.Uip },
                 sig, ts, ct);
-
             _logger.LogInformation("Ledger state set for {TransactionId}: Core={Core}, Kore={Kore} [LICK-signed, triple-audited]",
                 request.TransactionId, request.CoreStatus, request.KoreStatus);
-
             return Ok(new { status = "LEDGER_STATE_SET", request.TransactionId, request.CoreStatus, request.KoreStatus, lickTimestamp = ts });
         }
         /// <summary>
@@ -93,7 +88,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> TransitionState([FromBody] TransitionStateRequest request, CancellationToken ct)
         {
             var transition = await _apoStateService.TransitionStateAsync(request.TransactionId, request.TargetState, ct);
-
             return Ok(new
             {
                 status = transition.AllPrerequisitesMet ? "TRANSITION_COMPLETED" : "TRANSITION_BLOCKED",
@@ -332,21 +326,18 @@ namespace KoreNet.API.Controllers
         {
             var results = new List<object>();
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-
             await _apoStateService.SetLedgerStateAsync(
                 request.TransactionId,
                 request.CoreStatus,
                 request.KoreStatus,
                 request.Uetr,
                 request.Uip);
-
             var sig = _lickSigner.Sign($"FULL_PIPELINE:{request.TransactionId}:{ts}", ts);
             await _tripleAudit.LogToAllChannelsAsync(
                 "APO_FULL_PIPELINE_STARTED",
                 request.TransactionId,
                 new { request.TransactionId, request.Uetr, request.Uip },
                 sig, ts, ct);
-
             var states = new[]
             {
                 global::Common.Fabric.FinancialTruthEnforcement.Models.APOState.Visible,
@@ -354,7 +345,6 @@ namespace KoreNet.API.Controllers
                 global::Common.Fabric.FinancialTruthEnforcement.Models.APOState.Available,
                 global::Common.Fabric.FinancialTruthEnforcement.Models.APOState.Spendable
             };
-
             foreach (var targetState in states)
             {
                 var transition = await _apoStateService.TransitionStateAsync(request.TransactionId, targetState, ct);
@@ -376,15 +366,12 @@ namespace KoreNet.API.Controllers
                     transition.Reason,
                     transition.TransitionedAt
                 });
-
                 if (!transition.AllPrerequisitesMet)
                     break;
             }
-
             var history = await _apoStateService.GetTransitionHistoryAsync(request.TransactionId, ct);
             var currentState = await _apoStateService.GetCurrentStateAsync(request.TransactionId, ct);
             var hasBeenCredited = await _doubleCreditGuard.HasBeenCreditedAsync(request.TransactionId, ct);
-
             return Ok(new
             {
                 transactionId = request.TransactionId,
@@ -427,7 +414,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "FinancialTruth", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "FinancialTruth");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -517,9 +504,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class SetLedgerStateRequest
     {
         public string TransactionId { get; set; } = string.Empty;
@@ -528,23 +513,19 @@ namespace KoreNet.API.Controllers
         public string Uetr { get; set; } = string.Empty;
         public string Uip { get; set; } = string.Empty;
     }
-
     public class TransitionStateRequest
     {
         public string TransactionId { get; set; } = string.Empty;
         public global::Common.Fabric.FinancialTruthEnforcement.Models.APOState TargetState { get; set; }
     }
-
     public class VerifySettlementRequest
     {
         public string TransactionId { get; set; } = string.Empty;
     }
-
     public class EnforceRequest
     {
         public string TransactionId { get; set; } = string.Empty;
     }
-
     public class FullPipelineRequest
     {
         public string TransactionId { get; set; } = string.Empty;

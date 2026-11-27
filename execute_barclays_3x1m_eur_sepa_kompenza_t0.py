@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -632,14 +633,14 @@ def execute_kip_resync(ids: Dict[str, str]) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "ledger_sync": {
             lt: {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "hash": generate_sha256(f"{lt}-{ids.get('uetr', '')}")[:16],
             }
             for lt in LEDGER_TYPES
         },
-        "resync_status": "COMPLETE",
-        "omnifinal_lock": True,
-        "settlement_finality": "ACHIEVED",
+        "resync_status": "UNCONFIRMED",
+        "omnifinal_lock": False,
+        "settlement_finality": "UNVERIFIED",
         "cross_ledger_hash": generate_sha256(f"KIP-{ids.get('uetr', '')}-omnifinal")[
             :32
         ],
@@ -762,11 +763,11 @@ def generate_escrow_settlement(
             "Correspondent bank acknowledged",
             "Beneficiary bank reachable via TARGET2/SEPA",
         ],
-        "all_conditions_met": True,
+        "all_conditions_met": False,
         "release_status": "RELEASE_UNCONFIRMED",
         "release_timestamp": datetime.now(timezone.utc).isoformat(),
         "release_id": ids["release_id"],
-        "settlement_finality": "ACHIEVED",
+        "settlement_finality": "UNVERIFIED",
         "escrow_hash": generate_sha256(
             f"ESCROW-{ids['escrow_id']}-{ids.get('uetr', '')}"
         )[:32],
@@ -2383,7 +2384,7 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
             "searchable_permanently": True,
             "clear_for_receiver": True,
             "uetr_format": "RFC 4122 UUID with dashes",
-            "uetr_searchable": True,
+            "uetr_searchable": False,
         },
         "settlement": {
             "status": "UNCONFIRMED_NOT_EVIDENCED",

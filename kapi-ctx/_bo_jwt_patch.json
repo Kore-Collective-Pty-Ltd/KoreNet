@@ -1,1 +1,0 @@
-[{"op":"add","path":"/spec/template/spec/containers/0/env/-","value":{"name":"KORENET_JWT_SECRET","valueFrom":{"secretKeyRef":{"name":"korenet-secrets","key":"jwt-secret-key"}}}},{"op":"add","path":"/spec/template/spec/containers/0/env/-","value":{"name":"JWT__SecretKey","valueFrom":{"secretKeyRef":{"name":"korenet-secrets","key":"jwt-secret-key"}}}}]

@@ -9,7 +9,6 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -27,7 +26,6 @@ namespace KoreNet.API.Controllers
         private readonly IBeneficiaryAckService _ackService;
         private readonly IAckPolicyEngine _policyEngine;
         private readonly IAckAuditService _auditService;
-
         public BeneficiaryAckController(
             ILogger<BeneficiaryAckController> logger,
             IBeneficiaryAckService ackService,
@@ -53,14 +51,11 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("Creating TX ACK record for KoreId {KoreId}", request.KoreId);
-
             var result = await _ackService.CreateTxAsync(request, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -75,14 +70,11 @@ namespace KoreNet.API.Controllers
         {
             request.TxId = txId;
             _logger.LogInformation("Setting beneficiary ACK for TxId {TxId}", txId);
-
             var result = await _ackService.SetBeneficiaryAckAsync(request, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -132,19 +124,14 @@ namespace KoreNet.API.Controllers
             {
                 return BadRequest(new { error = "operatorId is required" });
             }
-
             _logger.LogInformation("Revealing ACK for TxId {TxId} by Operator {Operator}", txId, operatorId);
-
             var result = await _ackService.RevealAckAsync(txId, operatorId, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
-
         // Force ACK Endpoints
         /// <summary>
         /// Starts a force ACK request and initiates approval workflow.
@@ -157,7 +144,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "Starting force ACK request for TxId {TxId} by Operator {Operator}",
                 request.TxId, request.Operator);
-
             var result = await _policyEngine.StartForceAckRequestAsync(
                 request.TxId,
                 request.KoreId,
@@ -166,7 +152,6 @@ namespace KoreNet.API.Controllers
                 request.EvidenceUri,
                 request.EvidenceHash,
                 ct);
-
             return Accepted(result);
         }
         /// <summary>
@@ -181,18 +166,15 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "Recording approval for RequestId {RequestId} by Approver {Approver}",
                 requestId, request.ApproverId);
-
             var result = await _policyEngine.ApproveForceAckAsync(
                 requestId,
                 request.ApproverId,
                 request.Signature,
                 ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -204,12 +186,10 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var result = await _policyEngine.GetForceAckRequestAsync(requestId, ct);
-
             if (result == null)
             {
                 return NotFound(new { error = $"Request {requestId} not found" });
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -224,7 +204,6 @@ namespace KoreNet.API.Controllers
             {
                 return BadRequest(new { error = "approverId is required" });
             }
-
             var result = await _policyEngine.GetPendingRequestsForApproverAsync(approverId, ct);
             return Ok(result);
         }
@@ -238,13 +217,11 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("Executing force ACK for RequestId {RequestId}", requestId);
-
             var policyRequest = await _policyEngine.GetForceAckRequestAsync(requestId, ct);
             if (policyRequest == null)
             {
                 return NotFound(new { error = $"Request {requestId} not found" });
             }
-
             var forceRequest = new ForceAckRequest
             {
                 TxId = policyRequest.TxId,
@@ -254,16 +231,12 @@ namespace KoreNet.API.Controllers
                 Approvals = policyRequest.Approvals,
                 Evidence = request.Evidence ?? new AckEvidence()
             };
-
             var result = await _ackService.ForceBeneficiaryAckAsync(forceRequest, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             await _policyEngine.MarkRequestExecutedAsync(requestId, result.TransactionHash, ct);
-
             return Ok(result);
         }
         /// <summary>
@@ -278,21 +251,17 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "Rejecting force ACK RequestId {RequestId} by {RejectedBy}",
                 requestId, request.RejectedBy);
-
             var success = await _policyEngine.RejectForceAckRequestAsync(
                 requestId,
                 request.RejectedBy,
                 request.Reason,
                 ct);
-
             if (!success)
             {
                 return BadRequest(new { error = "Failed to reject request" });
             }
-
             return Ok(new { message = "Request rejected", requestId });
         }
-
         // Audit Endpoints
         /// <summary>
         /// Gets audit document by audit ID.
@@ -303,12 +272,10 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var result = await _auditService.GetAuditDocumentAsync(auditId, ct);
-
             if (result == null)
             {
                 return NotFound(new { error = $"Audit document {auditId} not found" });
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -320,12 +287,10 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var result = await _auditService.GetAuditDocumentByTxIdAsync(txId, ct);
-
             if (result == null)
             {
                 return NotFound(new { error = $"Audit document for TxId {txId} not found" });
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -360,15 +325,12 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var result = await _auditService.ExportAuditBundleAsync(txId, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
-
         // Webhook endpoint for beneficiary gateway
         /// <summary>
         /// Webhook endpoint for receiving ACK from beneficiary systems.
@@ -381,7 +343,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "Received beneficiary ACK webhook for TxId {TxId} from Origin {Origin}",
                 payload.TxId, payload.Origin);
-
             var request = new SetBeneficiaryAckRequest
             {
                 TxId = payload.TxId,
@@ -398,14 +359,11 @@ namespace KoreNet.API.Controllers
                     Metadata = payload.Metadata ?? new Dictionary<string, string>()
                 }
             };
-
             var result = await _ackService.SetBeneficiaryAckAsync(request, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -440,7 +398,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "BeneficiaryAck", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "BeneficiaryAck");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -530,11 +488,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     // DTOs for API requests
-
     public class StartForceAckRequestDto
     {
         public string TxId { get; set; } = string.Empty;
@@ -544,29 +499,24 @@ namespace KoreNet.API.Controllers
         public string EvidenceUri { get; set; } = string.Empty;
         public string EvidenceHash { get; set; } = string.Empty;
     }
-
     public class ApproveForceAckDto
     {
         public string ApproverId { get; set; } = string.Empty;
         public string Signature { get; set; } = string.Empty;
     }
-
     public class ExecuteForceAckDto
     {
         public AckEvidence Evidence { get; set; }
     }
-
     public class RejectForceAckDto
     {
         public string RejectedBy { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
     }
-
     public class VerifyEvidenceDto
     {
         public string OnChainEvidenceHash { get; set; } = string.Empty;
     }
-
     public class BeneficiaryAckWebhookPayload
     {
         public string TxId { get; set; } = string.Empty;

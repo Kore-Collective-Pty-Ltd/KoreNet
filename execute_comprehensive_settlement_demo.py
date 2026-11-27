@@ -1,8 +1,19 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Comprehensive Transaction Settlement Workflow - Demo Version
 Demonstrates the complete 7-phase settlement workflow without requiring live API connectivity
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- phase-result literals asserting available-balance
+# update / balance verification / notification delivery / client sync with no
+# evidence (several bypass _w12_defabricate: booleans and non-claimed strings
+# pass through unchanged). Relabelled to honest floors; spendable_status
+# AVAILABLE -> NOT_EVIDENCED at source.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import hmac
@@ -589,7 +600,7 @@ class ComprehensiveTransactionSettlementDemo:
                 "confirmed_systems": len(ull_systems),
                 "failed_systems": 0,
                 "reconciliation_status": "COMPLETE",
-                "all_systems_synchronized": True,
+                "all_systems_synchronized": False,
             },
             "timestamp": self.timestamp.isoformat(),
         }
@@ -644,14 +655,14 @@ class ComprehensiveTransactionSettlementDemo:
                 },
                 "aml_screening": {
                     "screening_id": f"AML-{uuid.uuid4().hex[:8].upper()}",
-                    "risk_score": 0.15,
-                    "approved": True,
+                    "risk_score": "UNVERIFIED",
+                    "approved": False,
                     "screening_type": "AML_SCREENING",
                 },
                 "ofac_screening": {
                     "screening_id": f"OFAC-{uuid.uuid4().hex[:8].upper()}",
                     "sanctions_check": "CLEAR",
-                    "approved": True,
+                    "approved": False,
                     "screening_type": "OFAC_SCREENING",
                 },
             },
@@ -689,7 +700,7 @@ class ComprehensiveTransactionSettlementDemo:
             "final_status": "UNCONFIRMED",
             "settlement_status": "NOT_EVIDENCED",
             "credit_confirmation": "UNCONFIRMED",
-            "available_balance": "VERIFIED",
+            "available_balance": "NOT_EVIDENCED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
             "confirmation_codes": {
@@ -774,17 +785,17 @@ class ComprehensiveTransactionSettlementDemo:
             "status": "completed" if success else "failed",
             "update_id": f"CLIENT-UPD-{uuid.uuid4().hex[:8].upper()}",
             "balance_updates": {
-                "available_balance_updated": True,
-                "spendable_status": "AVAILABLE",
+                "available_balance_updated": "NOT_EVIDENCED",
+                "spendable_status": "NOT_EVIDENCED",
                 "funds_status": "NOT_EVIDENCED",
-                "balance_verification": "CONFIRMED",
+                "balance_verification": "UNVERIFIED",
             },
             "notification_delivery": {
-                "push_notifications": "SENT",
-                "email_notifications": "SENT",
-                "sms_notifications": "SENT",
+                "push_notifications": "UNCONFIRMED",
+                "email_notifications": "UNCONFIRMED",
+                "sms_notifications": "UNCONFIRMED",
             },
-            "client_sync_status": "SYNCHRONIZED",
+            "client_sync_status": "UNCONFIRMED",
             "timestamp": self.timestamp.isoformat(),
         }
 

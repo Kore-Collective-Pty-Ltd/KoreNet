@@ -1,1 +1,0 @@
-"""Continental Bridge service package."""

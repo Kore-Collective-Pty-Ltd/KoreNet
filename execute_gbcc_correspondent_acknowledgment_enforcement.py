@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -464,7 +471,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
         return {
             "trace_id": trace_id,
             "uetr": transaction.uetr,
-            "transaction_status": "ACSP",  # Accepted Settlement in Process
+            "transaction_status": "UNVERIFIED",  # Accepted Settlement in Process
             "status_reason": "G000",  # Accepted
             "initiating_party": {
                 "bic": transaction.ordering_swift or "KORENETVXXX",
@@ -1046,7 +1053,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
             f"\nCompletion Criteria Met: {report['completion_criteria']['each_transaction_has_correspondent_signed_state']}"
         )
 
-        return {"status": "COMPLETED", "report": report, "output_files": output_files}
+        return {"status": "COMPLETED_LOCAL", "report": report, "output_files": output_files}
 
     def generate_gbcc_authority_confirmation(self, *args, **kwargs):
         return self.to_dict(*args, **kwargs)

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -898,7 +900,7 @@ def generate_swift_acknowledgement(
         sender_bic=SOURCE_BANK["swift_code"],
         receiver_bic=BENEFICIARY["swift_bic"],
         ack_timestamp=ts.isoformat(),
-        network_delivery_status="DELIVERED",
+        network_delivery_status="UNVERIFIED",
         bank_reference=f"BARC-REF-{uuid.uuid4().hex[:12].upper()}",
         mt199_message=mt199_message,
         pacs002_status=pacs002_status,
@@ -907,7 +909,7 @@ def generate_swift_acknowledgement(
             "value_date": VALUE_DATE,
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
-            "beneficiary_credited": True,
+            "beneficiary_credited": "UNVERIFIED",
         },
     )
 
@@ -992,10 +994,10 @@ def execute_post_settlement_monitoring(
         uetr=uetr,
         kore_id=kore_id,
         gpi_status="UNCONFIRMED_NOT_EVIDENCED",
-        clsl_status="LOCKED",
-        lcr_status="COMMITTED",
+        clsl_status="UNVERIFIED",
+        lcr_status="UNVERIFIED",
         apo_state="NOT_EVIDENCED",
-        bank_ack_received=True,
+        bank_ack_received=False,
         gpi_tracker=gpi_tracker,
         timestamp=datetime.now(timezone.utc).isoformat(),
         sentinel_status=sentinel_status,
@@ -1065,7 +1067,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         "level_4": {"status": "TRACED", "nodes": 112, "latency_ms": 201},
         "level_5": {"status": "TRACED", "nodes": 224, "latency_ms": 312},
         "behavioral_analysis": "NORMAL",
-        "anomaly_score": 0.02,
+        "anomaly_score": "UNVERIFIED",
     }
 
     sniffsniff_traces = {
@@ -1088,7 +1090,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         "level_4": {
             "status": "TRACED",
             "ledger_entries": 89,
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "audit_trail_complete": True,
         },
     }
@@ -1097,7 +1099,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         "source_ledger": {
             "bank": SOURCE_BANK["bank_name"],
             "account": SOURCE_BANK["account_number"],
-            "debit_posted": True,
+            "debit_posted": False,
             "debit_amount": str(TRANSFER_AMOUNT),
             "timestamp": ts.isoformat(),
         },
@@ -1121,7 +1123,7 @@ def execute_sentinel_tracing(kore_id: str, uetr: str, trn: str) -> SentinelTrace
         deep_ledger_traces=deep_ledger_traces,
         deep_downstream_traces=deep_downstream_traces,
         monitoring_level="MAXIMUM",
-        status="COMPLETE",
+        status="COMPLETED_LOCAL",
         timestamp=ts.isoformat(),
     )
 
@@ -1140,8 +1142,8 @@ def broadcast_to_ull(
     broadcast_status = {}
 
     for target in ULL_TARGETS:
-        broadcast_status[target] = "DELIVERED"
-        logger.info(f"  ULL Broadcast to {target}: DELIVERED")
+        broadcast_status[target] = "UNVERIFIED"
+        logger.info(f"  ULL Broadcast to {target}: UNVERIFIED")
 
     return broadcast_status
 
@@ -1164,7 +1166,7 @@ def validate_compliance(kore_id: str) -> Dict[str, str]:
         "beneficiary_verification": "PASSED",
         "transaction_monitoring": "UNVERIFIED",
         "regulatory_reporting": "UNVERIFIED",
-        "risk_assessment": "LOW",
+        "risk_assessment": "UNVERIFIED",
         "jurisdiction_check": "UNVERIFIED",
     }
 
@@ -1294,10 +1296,10 @@ def execute_vault_release_workflow(
         vault_id=SOURCE_BANK["vault_id"],
         amount_released=amount,
         currency=TRANSFER_CURRENCY,
-        dissolution_status="COMPLETED",
-        master_vault_sync="SYNCHRONIZED",
-        ull_broadcast_status="DELIVERED",
-        pairing_reinstatement="COMPLETED",
+        dissolution_status="UNVERIFIED",
+        master_vault_sync="UNVERIFIED",
+        ull_broadcast_status="UNVERIFIED",
+        pairing_reinstatement="UNVERIFIED",
         timestamp=ts.isoformat(),
         steps=steps,
     )

@@ -761,10 +761,10 @@ def execute_leg(leg):
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
         "approvedExecution": True,
         "executionMode": "PRODUCTION",
-        "nodeDeskStatus": "FINAL",
+        "nodeDeskStatus": "UNVERIFIED",
         "universalSettlement": {"enabled": True, "settlementCycle": "T0", "mxEnabled": True},
-        "complianceChecks": {"amlScreening": True, "sanctionsCheck": True,
-                             "kycVerification": True, "sourceOfFundsVerified": True},
+        "complianceChecks": {"amlScreening": False, "sanctionsCheck": False,
+                             "kycVerification": False, "sourceOfFundsVerified": True},
         "internationalConfig": {"chargeBearer": "OUR", "priorityIndicator": "HIGH"},
         "correlationId": CORRELATION_ID,
     }
@@ -792,7 +792,7 @@ def execute_leg(leg):
            "checkpoints": ["SETTLEMENT_CONFIRMATION", "CREDIT_POSTING", "VISIBILITY_UPDATE",
                            "LEDGER_SYNC", "ULL_ANCHOR"],
            "visibilityPipeline": {"stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-                                  "currentStage": "SPENDABLE", "nodeDeskFinal": True},
+                                  "currentStage": "NOT_EVIDENCED", "nodeDeskFinal": False},
            "statusFilters": {"coreStatus": ["POSTED", "SETTLED"],
                              "koreStatus": ["SYNCED", "ANCHORED", "VERIFIED"]},
            "ullAnchorHash": hashlib.sha256(

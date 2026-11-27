@@ -132,9 +132,9 @@ implementation:
     - EdgeNode and bank-server desired and Ready replicas
     - bank-agent desired and Ready replicas and EndpointSlice ready addresses
     - edge and bank-server EndpointSlice ready addresses
-    - EdgeNode Kubernetes API service-proxy /health/ready
-    - bank-server authenticated Kubernetes API service-proxy /readyz
-    - bank-agent Kubernetes API service-proxy /health/ready
+    - EdgeNode in-cluster service probe /health/ready via gateway pod
+    - bank-server in-cluster service probe /readyz via gateway pod
+    - bank-agent in-cluster loopback probe /health/ready via workload pod
     - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
   postGrantReadinessEvidence:
     - gateway LoadBalancer IPv4 address
@@ -142,7 +142,7 @@ implementation:
   executionPreconditions:
     - executor image contains checksum-verified Helm v4.2.3
     - executor needs least-privilege cross-cluster RBAC for the seven namespaces
-    - per-bank Workload Identity, PostgreSQL Entra principal, verified SARB reference, TLS and client-CA bindings
+    - per-bank Workload Identity, Azure SQL Entra principal, verified SARB reference, TLS and client-CA bindings
     - per-bank API token Secret for the scoped read-only bank server
     - per-bank ingestor webhook Secret for the bank-agent evidence forwarder
     - per-bank TLS certificate and client-CA Secrets for the mTLS gateway

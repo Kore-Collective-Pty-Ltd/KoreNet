@@ -6,6 +6,7 @@ Fix JWT authentication by exactly matching Program.cs logic and configuration
 
 """
 
+import os
 import base64
 import datetime
 from datetime import timezone
@@ -85,13 +86,13 @@ def test_all_configuration_sources():
         },
         {
             # "name": "Publish appsettings.json",
-            # "secret": "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
+            # "secret": os.environ["KORENET_JWT_SECRET"],
             # "issuer": "korenet.cloud",
             # "audience": "api.korenet.cloud"
         },
         {
             # "name": "Program.cs Default",
-            # "secret": "korenet-JWT-Secret-Key-2024-Production-Grade",
+            # "secret": os.environ["KORENET_JWT_SECRET"],
             # "issuer": "korenet.cloud",
             # "audience": "api.korenet.cloud"
         },
@@ -186,7 +187,7 @@ def test_all_configuration_sources():
 
 # print("=" * 50)
 
-# secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+# secret = os.environ["KORENET_JWT_SECRET"]
 
 # key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
 
@@ -541,7 +542,7 @@ def test_all_configuration_sources():
 
 # "name": "Program.cs Default",
 
-# "secret": "korenet-JWT-Secret-Key-2024-Production-Grade",
+# "secret": os.environ["KORENET_JWT_SECRET"],
 
 # "issuer": "korenet.cloud",
 

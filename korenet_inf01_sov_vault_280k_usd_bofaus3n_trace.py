@@ -127,7 +127,7 @@ def generate_vault_settlement_trace() -> Dict[str, Any]:
             "settlement_time": "T+0",
             "total_processing_time": "3 minutes 45 seconds",
             "network_path": "KoreNet Vault → SWIFT Network → Bank of America",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "liquidity_source": "INF-01-SOV_VAULT_RESERVES",
             "processing_type": "OUTBOUND_VAULT_SETTLEMENT",
         },

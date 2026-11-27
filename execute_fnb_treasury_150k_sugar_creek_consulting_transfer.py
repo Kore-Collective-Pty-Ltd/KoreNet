@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -827,7 +835,7 @@ class FNBTreasuryTransferOrchestrator:
                 "status": "NOT_EVIDENCED",
                 "apo_state": "NOT_EVIDENCED",
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
             }
         )
 
@@ -1136,7 +1144,7 @@ class FNBTreasuryTransferOrchestrator:
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "status": "INSTRUCTION_PREPARED",
-            "risk_assessment": "DOMESTIC",
+            "risk_assessment": "UNVERIFIED",
         }
 
     def _generate_pacs008(self):
@@ -1162,7 +1170,7 @@ class FNBTreasuryTransferOrchestrator:
             },
             "kore_id": self.kore_id,
             "uetr": self.uetr,
-            "status": "ACCP",
+            "status": "UNVERIFIED",
         }
 
     def _generate_compliance_certificate(self):
@@ -1173,11 +1181,11 @@ class FNBTreasuryTransferOrchestrator:
             "uetr": self.uetr,
             "amount": {"currency": CURRENCY, "value": TRANSFER_AMOUNT},
             "compliance_checks": {
-                "kyc_verification": "PASSED",
+                "kyc_verification": "UNVERIFIED",
                 "aml_screening": "UNVERIFIED",
-                "sanctions_check_ofac": "PASSED",
-                "sanctions_check_eu": "PASSED",
-                "sanctions_check_un": "PASSED",
+                "sanctions_check_ofac": "UNVERIFIED",
+                "sanctions_check_eu": "UNVERIFIED",
+                "sanctions_check_un": "UNVERIFIED",
                 "pep_screening": "UNVERIFIED",
                 "adverse_media": "UNVERIFIED",
                 "sarb_compliance": "UNVERIFIED",
@@ -1185,8 +1193,8 @@ class FNBTreasuryTransferOrchestrator:
                 "fatf_compliance": "UNVERIFIED",
                 "source_of_funds": "UNVERIFIED",
             },
-            "risk_rating": "LOW",
-            "risk_assessment": "DOMESTIC",
+            "risk_rating": "UNVERIFIED",
+            "risk_assessment": "UNVERIFIED",
             "jurisdiction": "South Africa",
             "primary_pid": self.primary_pid,
             "secondary_pid": self.secondary_pid,
@@ -1203,7 +1211,7 @@ class FNBTreasuryTransferOrchestrator:
                 "reference": REFERENCE,
                 "kore_id": self.kore_id,
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
                 "status": "UNVERIFIED",
             },
             "receiver_ledger": {
@@ -1215,7 +1223,7 @@ class FNBTreasuryTransferOrchestrator:
                 "reference": REFERENCE,
                 "kore_id": self.kore_id,
                 "core_status": "NOT_POSTED",
-                "kore_status": "SYNCED",
+                "kore_status": "UNVERIFIED",
                 "apo_state": "NOT_EVIDENCED",
                 "status": "UNVERIFIED",
             },

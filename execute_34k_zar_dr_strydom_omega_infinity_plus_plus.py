@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Omega Omega Prime Infinity++ - R34,000 ZAR Payment to DR LI STRYDOM
 ===================================================================
@@ -833,7 +834,7 @@ class OmegaOmegaPrimeInfinityPlusPlusExecutor:
         for system in ULL_SYSTEMS:
             broadcast = {
                 "system": system,
-                "status": "NOTIFIED",
+                "status": "NOT_EVIDENCED",
                 "visibility_status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }

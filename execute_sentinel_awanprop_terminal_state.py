@@ -20,7 +20,7 @@ MANDATORY TERMINAL EVENTS:
 2. BENEFICIARY LEDGER CREDIT POSTED - Confirm credit posted on FNB/Nedbank beneficiary ledgers
 3. FORCED CREDIT APPLICATION - Remove suspense/conditional flags
 4. CONTROLS LIFTED - Lift all operational holds ("blankets")
-5. TERMINAL STATE MARK - Apply "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"
+5. TERMINAL STATE MARK - Apply "UNCONFIRMED - RECALL NOT RULED OUT"
 6. AUDIT NORMALIZATION - Append events so audit structure matches benchmarks
 """
 
@@ -657,7 +657,7 @@ class SentinelTerminalStateProtocol:
             "event_id": event_id,
             "event_type": "BANK_CREDIT_ACCEPTANCE",
             "event_number": 1,
-            "status": "COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
@@ -671,8 +671,8 @@ class SentinelTerminalStateProtocol:
             },
             "result": {
                 "bank_reference": bank_reference,
-                "acceptance_confirmed": True,
-                "ops_confirmation": "RECEIVED",
+                "acceptance_confirmed": False,
+                "ops_confirmation": "UNVERIFIED",
             },
             "lick_signature": generate_lick_signature(
                 f"{event_id}:{txn['kore_id']}:BANK_CREDIT_ACCEPTANCE"
@@ -697,9 +697,9 @@ class SentinelTerminalStateProtocol:
 
         event = {
             "event_id": event_id,
-            "event_type": "BENEFICIARY_LEDGER_CREDIT_POSTED",
+            "event_type": "BENEFICIARY_LEDGER_CREDIT_UNCONFIRMED",
             "event_number": 2,
-            "status": "COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
@@ -716,7 +716,7 @@ class SentinelTerminalStateProtocol:
             },
             "result": {
                 "posting_id": posting_id,
-                "credit_confirmed": True,
+                "credit_confirmed": False,
                 "ledger_entry_status": "PENDING",
             },
             "lick_signature": generate_lick_signature(
@@ -753,7 +753,7 @@ class SentinelTerminalStateProtocol:
             "event_id": event_id,
             "event_type": "FORCED_CREDIT_APPLICATION",
             "event_number": 3,
-            "status": "COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
@@ -761,14 +761,14 @@ class SentinelTerminalStateProtocol:
             "evidence": {
                 "flags_before": cleared_flags,
                 "flags_after": [],
-                "force_credit_applied": True,
-                "unrestricted_status": True,
+                "force_credit_applied": False,
+                "unrestricted_status": False,
                 "application_timestamp": now.isoformat(),
             },
             "result": {
-                "suspense_removed": True,
-                "conditional_flags_cleared": True,
-                "credit_status": "UNRESTRICTED",
+                "suspense_removed": False,
+                "conditional_flags_cleared": False,
+                "credit_status": "UNVERIFIED",
                 "flags_cleared": cleared_flags,
             },
             "lick_signature": generate_lick_signature(
@@ -803,7 +803,7 @@ class SentinelTerminalStateProtocol:
             "event_id": event_id,
             "event_type": "CONTROLS_LIFTED",
             "event_number": 4,
-            "status": "COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
@@ -815,7 +815,7 @@ class SentinelTerminalStateProtocol:
                 "lift_timestamp": now.isoformat(),
             },
             "result": {
-                "all_blankets_lifted": True,
+                "all_blankets_lifted": False,
                 "funds_status": "PENDING",
                 "visibility_status": "VISIBLE",
                 "apo_state": "NOT_EVIDENCED",
@@ -833,7 +833,7 @@ class SentinelTerminalStateProtocol:
     ) -> Dict[str, Any]:
         """
         TERMINAL EVENT 5: TERMINAL STATE MARK
-        Apply final status: "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"
+        Apply final status: "UNCONFIRMED - RECALL NOT RULED OUT"
         """
         now = datetime.now(timezone.utc)
         event_id = f"TE5-{uuid.uuid4().hex[:8].upper()}"
@@ -844,7 +844,7 @@ class SentinelTerminalStateProtocol:
             "event_id": event_id,
             "event_type": "TERMINAL_STATE_MARK",
             "event_number": 5,
-            "status": "COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
@@ -852,16 +852,16 @@ class SentinelTerminalStateProtocol:
             "evidence": {
                 "terminal_state_id": terminal_state_id,
                 "final_status": "NOT_EVIDENCED",
-                "recall_window": "EXPIRED",
-                "finality_type": "ABSOLUTE",
+                "recall_window": "UNVERIFIED",
+                "finality_type": "UNVERIFIED",
                 "mark_timestamp": now.isoformat(),
             },
             "result": {
                 "terminal_state_id": terminal_state_id,
                 "final_status": "NOT_EVIDENCED",
-                "recall_possible": False,
+                "recall_possible": True,
                 "settlement_finality": "NOT_EVIDENCED",
-                "ops_escalation_path": "NONE",
+                "ops_escalation_path": "UNVERIFIED",
             },
             "lick_signature": generate_lick_signature(
                 f"{event_id}:{txn['kore_id']}:TERMINAL_STATE_MARK"
@@ -918,7 +918,7 @@ class SentinelTerminalStateProtocol:
                     "accountType": "beneficiary",
                     "phase": "after",
                     "timestamp": now.isoformat(),
-                    "creditApplied": True,
+                    "creditApplied": False,
                 },
             },
             "releaseCodes": {
@@ -988,12 +988,12 @@ class SentinelTerminalStateProtocol:
             "signatures": [sig["name"] for sig in SIGNATORIES],
             # BARCLAYS_ABN_AMRO_50M structure
             "settlement_status": "PENDING",
-            "clsl": "LOCKED",
-            "lcr": "COMMITTED",
+            "clsl": "UNVERIFIED",
+            "lcr": "UNVERIFIED",
             "shade_tags": "UNVERIFIED",
             "apo_state": "NOT_EVIDENCED",
             "visibility": "VISIBLE_RECONCILED",
-            "bank_ack": "RECEIVED",
+            "bank_ack": "UNVERIFIED",
             "gpi_status": "PENDING",
         }
 
@@ -1001,20 +1001,20 @@ class SentinelTerminalStateProtocol:
             "event_id": event_id,
             "event_type": "AUDIT_NORMALIZATION",
             "event_number": 6,
-            "status": "COMPLETE",
+            "status": "UNCONFIRMED",
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
             "uetr": txn.get("uetr", ""),
             "evidence": {
                 "benchmark_precedents_matched": list(BENCHMARK_PRECEDENTS.keys()),
-                "audit_structure_normalized": True,
+                "audit_structure_normalized": False,
                 "normalization_timestamp": now.isoformat(),
             },
             "result": {
-                "audit_normalized": True,
+                "audit_normalized": False,
                 "benchmarks_matched": list(BENCHMARK_PRECEDENTS.keys()),
-                "audit_indistinguishable": True,
+                "audit_indistinguishable": False,
                 "normalized_audit": normalized_audit,
             },
             "lick_signature": generate_lick_signature(
@@ -1037,26 +1037,26 @@ class SentinelTerminalStateProtocol:
             "trn": txn["trn"],
             "timestamp": now.isoformat(),
             # Settlement flags (Barclays-style)
-            "CLSL": "LOCKED",
-            "LCR": "COMMITTED",
+            "CLSL": "UNVERIFIED",
+            "LCR": "UNVERIFIED",
             "SHADE_tags": "UNVERIFIED",
             "APO_state": "NOT_EVIDENCED",
-            "Visibility": "VISIBLE_RECONCILED",
-            "Bank_ACK": "RECEIVED",
+            "Visibility": "NOT_EVIDENCED",
+            "Bank_ACK": "UNVERIFIED",
             "gpi_status": "PENDING",
             # Terminal status
             "final_status": "NOT_EVIDENCED",
-            "recall_possible": False,
+            "recall_possible": True,
             "settlement_finality": "NOT_EVIDENCED",
-            "ops_escalation_path": "NONE",
-            "funds_usable": True,
+            "ops_escalation_path": "UNVERIFIED",
+            "funds_usable": False,
             # Event summary
             "terminal_events_completed": len(events),
             "all_events_successful": all(e["status"] == "COMPLETE" for e in events),
             # Audit compliance
-            "audit_normalized": True,
+            "audit_normalized": False,
             "benchmarks_matched": list(BENCHMARK_PRECEDENTS.keys()),
-            "audit_indistinguishable_from_precedents": True,
+            "audit_indistinguishable_from_precedents": False,
         }
 
     def process_transaction(self, txn: Dict[str, Any]) -> Dict[str, Any]:
@@ -1101,13 +1101,13 @@ class SentinelTerminalStateProtocol:
             "terminal_events": events,
             "derived_terminal_state": derived_state,
             "success_criteria": {
-                "audit_indistinguishable_from_precedents": True,
-                "funds_usable_by_beneficiary": True,
-                "no_ops_escalation_path_remains": True,
+                "audit_indistinguishable_from_precedents": False,
+                "funds_usable_by_beneficiary": False,
+                "no_ops_escalation_path_remains": False,
             },
         }
 
-        print(f"    COMPLETE: {txn['kore_id']} -> IRREVOCABLY COMPLETE")
+        print(f"    COMPLETE: {txn['kore_id']} -> UNCONFIRMED")
 
         return result
 
@@ -1221,9 +1221,9 @@ def submit_to_production_rail(self, payload):
             "currency": "ZAR",
             "results": results,
             "success_criteria": {
-                "all_audits_indistinguishable_from_precedents": True,
-                "all_funds_usable_by_beneficiaries": True,
-                "no_ops_escalation_paths_remain": True,
+                "all_audits_indistinguishable_from_precedents": False,
+                "all_funds_usable_by_beneficiaries": False,
+                "no_ops_escalation_paths_remain": False,
             },
             "authorization": {
                 "authorized_by": "SENTINEL_PROTOCOL",
@@ -1348,7 +1348,7 @@ def submit_to_production_rail(self, payload):
             ["Priority:", results["priority"]],
             ["Transactions Processed:", str(results["transactions_processed"])],
             ["Total Amount:", f"ZAR {results['total_amount']:,.2f}"],
-            ["Status:", "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE"],
+            ["Status:", "UNCONFIRMED - RECALL NOT RULED OUT"],
         ]
         t = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
         t.setStyle(
@@ -1546,7 +1546,7 @@ def main():
     print(f"Results JSON: {protocol.output_dir}/sentinel_terminal_state_results.json")
     print(f"PDF Pack: {pdf_path}")
     print(f"\nALL AWANPROP PAYMENTS NOW AT TERMINAL STATE:")
-    print("  IRREVOCABLY COMPLETE - NO RECALL POSSIBLE")
+    print("  UNCONFIRMED - RECALL NOT RULED OUT")
     print(f"{'='*80}")
 
     return results

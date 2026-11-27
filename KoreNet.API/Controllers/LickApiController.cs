@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
         /// Version: 10.7.8 - Deployed with new API endpoints
         /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public partial class LickApiController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -43,6 +43,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/lick/health")]
         [HttpGet("api/v1/lick/health")]
+        [AllowAnonymous]
         public IActionResult GetHealth()
         {
             return KoreNet.API.Helpers.LiveHealthResponses.Health(this);

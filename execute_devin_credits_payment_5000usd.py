@@ -420,7 +420,7 @@ def _w12_guarded_run(cmd, site_tag, instr_body=None, channel="w12-subprocess", *
 
 
 API_BASE = "http://api.korenet.cloud/"
-LICK_HMAC_SECRET = "GENERAL_BENJII_LICK_AUTH_2025"  # From appsettings.json (server uses config first, then env var fallback)
+LICK_HMAC_SECRET = os.environ["KORE_LICK_HMAC_KEY"]  # From appsettings.json (server uses config first, then env var fallback)
 
 PAYMENT_AMOUNT = 5000.00
 PAYMENT_CURRENCY = "USD"

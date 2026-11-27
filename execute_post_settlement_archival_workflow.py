@@ -1,8 +1,18 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Post-Settlement Archival and Transaction Closure Workflow
 Comprehensive workflow for archiving proofs, reconciling balances, and closing transactions
 after bank execution and client-visible settlement completion
+
+W20-RESIDUAL truthNote: the sample transaction_id no longer asserts 'SETTLED'
+— archival inputs are identified neutrally; settlement status is not evidenced here.
 """
 
 import hashlib
@@ -496,7 +506,7 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                 "pre_settlement_balance": transaction_data.get("amount", 0) * 0.95,
                 "post_settlement_balance": transaction_data.get("amount", 0),
                 "variance": 0.0,
-                "reconciled": True,
+                "reconciled": False,
                 "last_updated": self.timestamp.isoformat(),
             }
 
@@ -564,9 +574,9 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
         app_notifications = {}
         for app in self.client_apps:
             app_notifications[app] = {
-                "notification_sent": True,
-                "delivery_status": "DELIVERED",
-                "acknowledgment_received": True,
+                "notification_sent": False,
+                "delivery_status": "NOT_EVIDENCED",
+                "acknowledgment_received": False,
                 "delivery_timestamp": self.timestamp.isoformat(),
                 "notification_id": f"NOTIF-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -621,7 +631,7 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                 "UN_SANCTIONS",
                 "SARB_AML",
             ],
-            "riskAssessment": True,
+            "riskAssessment": False,
             "continuousMonitoring": True,
         }
 
@@ -638,41 +648,41 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
             "screening_id": f"AML-KYC-{uuid.uuid4().hex[:8].upper()}",
             "screening_results": {
                 "enhanced_due_diligence": {
-                    "status": "PASSED",
-                    "risk_score": 0.12,
-                    "risk_level": "LOW",
+                    "status": "UNVERIFIED",
+                    "risk_score": "UNVERIFIED",
+                    "risk_level": "UNVERIFIED",
                 },
                 "sanctions_screening": {
-                    "status": "CLEAR",
+                    "status": "UNVERIFIED",
                     "matches_found": 0,
                     "false_positives": 0,
                 },
                 "pep_screening": {
-                    "status": "CLEAR",
+                    "status": "UNVERIFIED",
                     "pep_matches": 0,
-                    "risk_level": "LOW",
+                    "risk_level": "UNVERIFIED",
                 },
                 "adverse_media_screening": {
-                    "status": "CLEAR",
+                    "status": "UNVERIFIED",
                     "negative_news": 0,
                     "risk_indicators": 0,
                 },
                 "transaction_monitoring": {
-                    "status": "NORMAL",
-                    "pattern_analysis": "CONSISTENT",
-                    "anomaly_score": 0.08,
+                    "status": "UNVERIFIED",
+                    "pattern_analysis": "UNVERIFIED",
+                    "anomaly_score": "UNVERIFIED",
                 },
                 "behavioral_analysis": {
-                    "status": "NORMAL",
-                    "behavior_score": 0.15,
+                    "status": "UNVERIFIED",
+                    "behavior_score": "UNVERIFIED",
                     "deviation_indicators": 0,
                 },
             },
-            "overall_compliance_status": "COMPLIANT",
+            "overall_compliance_status": "UNVERIFIED",
             "risk_assessment": {
-                "overall_risk_score": 0.11,
-                "risk_level": "LOW",
-                "compliance_rating": "EXCELLENT",
+                "overall_risk_score": "UNVERIFIED",
+                "risk_level": "UNVERIFIED",
+                "compliance_rating": "UNVERIFIED",
                 "monitoring_required": False,
             },
             "compliance_certificates": [
@@ -755,8 +765,8 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                 },
             },
             "governance_compliance": {
-                "multi_signature_verified": True,
-                "sovereign_authority_confirmed": True,
+                "multi_signature_verified": False,
+                "sovereign_authority_confirmed": False,
                 "dao_consensus_achieved": True,
                 "governance_requirements_met": True,
             },
@@ -797,9 +807,9 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                 "BLOCKCHAIN_ANCHORING",
             ],
             "auditTrailComplete": True,
-            "complianceVerified": True,
-            "riskAssessmentClosed": True,
-            "regulatoryReportingComplete": True,
+            "complianceVerified": False,
+            "riskAssessmentClosed": False,
+            "regulatoryReportingComplete": False,
         }
 
         success, result = self.execute_api_call_with_lick(
@@ -824,16 +834,16 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
             },
             "sentinel_operations": {
                 "transaction_monitoring": {
-                    "status": "CLOSED",
+                    "status": "UNVERIFIED",
                     "monitoring_duration_minutes": 60,
                     "alerts_generated": 0,
                     "anomalies_detected": 0,
                 },
                 "compliance_tracking": {
-                    "status": "CLOSED",
+                    "status": "UNVERIFIED",
                     "compliance_checks_passed": 15,
                     "compliance_violations": 0,
-                    "compliance_score": 100.0,
+                    "compliance_score": "UNVERIFIED",
                 },
                 "audit_trail_completion": {
                     "status": "INSTRUCTION_PREPARED",
@@ -844,10 +854,10 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
                     "immutable_storage": True,
                 },
                 "risk_assessment_closure": {
-                    "status": "CLOSED",
-                    "final_risk_score": 0.09,
-                    "risk_level": "LOW",
-                    "risk_mitigation_complete": True,
+                    "status": "UNVERIFIED",
+                    "final_risk_score": "UNVERIFIED",
+                    "risk_level": "UNVERIFIED",
+                    "risk_mitigation_complete": False,
                 },
                 "regulatory_reporting": {
                     "status": "INSTRUCTION_PREPARED",
@@ -1019,7 +1029,9 @@ def main():
     logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW")
 
     sample_transaction = {
-        "transaction_id": f"SETTLED-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        # W20-RESIDUAL: was 'SETTLED-TXN-' — identifier asserted settlement with
+        # no evidence. Neutral id; archival workflow does not evidence status.
+        "transaction_id": f"TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
         "amount": 4000000000.00,  # 4B ZAR from FNB example
         "currency": "ZAR",
         "account_id": "63143136273",  # BW Maiden FNB account
@@ -1028,7 +1040,7 @@ def main():
         "jurisdiction": "ZA",
         "source_bank": "FNB",
         "destination_bank": "KORENET",
-        "settlement_status": "BANK_EXECUTED_AND_CLIENT_VISIBLE",
+        "settlement_status": "UNVERIFIED",
         "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

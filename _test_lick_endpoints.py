@@ -274,7 +274,10 @@ token = os.environ.get("JWT_BEARER", "")
 print(f"TOKEN LEN: {len(token)}")
 
 # Key from Kubernetes secret korenet-secrets.UNIVERSAL_LICK_HMAC_KEY
-RAW_KEY_B64 = "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="
+# W26: LICK key from env / Key Vault only — no literal.
+RAW_KEY_B64 = os.environ.get("UNIVERSAL_LICK_HMAC_KEY") or os.environ.get("KORE_LICK_HMAC_KEY")
+if not RAW_KEY_B64:
+    raise RuntimeError("UNIVERSAL_LICK_HMAC_KEY (or KORE_LICK_HMAC_KEY) env var is required (W26)")
 key_bytes = base64.b64decode(RAW_KEY_B64)
 
 def lick_sig(canonical, ts_str):

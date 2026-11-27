@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 USD 25B Distribution from INVESTEC-NOSTRO-MARJORIE-20B
 
@@ -526,7 +527,7 @@ def sync_with_master_vault(account_id: str) -> Dict:
             "INFINITY_MASTER_VAULT",
         ],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "SYNCED",
+        "status": "UNVERIFIED",
     }
 
     print(f"    Master Vault: KV-MASTER-EUR-500B")

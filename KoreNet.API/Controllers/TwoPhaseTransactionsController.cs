@@ -16,6 +16,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/vaults/{vaultId}/transactions")]
+    [Authorize]
     public class TwoPhaseTransactionsController : ControllerBase
     {
     private readonly ILogger<TwoPhaseTransactionsController> _logger;

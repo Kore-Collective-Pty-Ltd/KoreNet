@@ -117,7 +117,11 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "name": "Standard Bank of South Africa",
         "branch": "051001",
         "connector": "StandardBankConnector",
-        "status": "SOVEREIGN_CONNECTED",
+        # Static registry label only — live status comes from
+        # connector.connectivity_status after connect(). Must never claim
+        # SOVEREIGN_CONNECTED here: that status is only truthful after auth
+        # and health actually verified.
+        "status": "INTEGRATION_READY",
         "agent_node_slug": "standardbank",
         "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
         # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.
@@ -606,7 +610,8 @@ class RailDispatcher:
             "CBZAZAJJ": "tymebank", "ZERMZAJJ": "zerobank",
             "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
-            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "LOYDZA2X": "discovery",
+            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
+            "LOYDZA2X": "discovery",
             "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
             "LISAZAJJ": "mercantile", "SARBZAJP": "sarb", "SASFZAJJ": "sasfin",
             "UBANZAJJ": "ubank",
@@ -889,7 +894,7 @@ class RailDispatcher:
                 creds,
                 f"{slug} (agent-node)",
             )
-            if conn is None and _existing is not None:
+            if _existing is not None and not ok:
                 continue
             if conn is not None and hasattr(conn, "_validation_profile"):
                 conn._validation_profile = profile
@@ -1178,6 +1183,9 @@ class RailDispatcher:
             (StandardBankConnector, "SBZAZAJJ"),
             (InvestecConnector, "IVESZAJJXXX"),
             (ABSAConnector, "ABSAZAJJXXX"),
+            (NedbankConnector, "NEDSZAJJ"),
+            (TymeBankConnector, "CBZAZAJJ"),
+            (BankZeroConnector, "ZERMZAJJ"),
         ):
             if self.get_connector(bic) is None:
                 try:

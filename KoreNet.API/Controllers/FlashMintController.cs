@@ -23,6 +23,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/flashmint")]
+    [Authorize]
     public partial class FlashMintController : ControllerBase
     {
         private readonly ILogger<FlashMintController> _logger;

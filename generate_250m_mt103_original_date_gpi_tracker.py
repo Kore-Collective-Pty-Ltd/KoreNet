@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -208,9 +216,9 @@ def generate_gpi_tracker():
                 "address": BENEFICIARY_ADDRESS,
             },
             "gpi_status": {
-                "current_status": "ACSC",
-                "status_description": "ACCEPTED_SETTLEMENT_COMPLETED",
-                "status_reason": "Payment successfully settled",
+                "current_status": "UNVERIFIED",
+                "status_description": "NOT_EVIDENCED",
+                "status_reason": "Settlement not evidenced",
                 "last_update": ORIGINAL_DATE.isoformat(),
                 "confirmation_time": ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC"),
             },
@@ -229,7 +237,7 @@ def generate_gpi_tracker():
                     "institution": "SWIFT NETWORK",
                     "swift_bic": "SWIFTXXX",
                     "role": "NETWORK",
-                    "status": "ACSP",
+                    "status": "UNVERIFIED",
                     "timestamp": ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC"),
                     "action": "Message transmitted via SWIFT GPI",
                 },
@@ -501,8 +509,8 @@ def add_gpi_tracker_page(elements, styles):
 
     status_data = [
         ["GPI STATUS"],
-        ["Current Status:", "ACSC - ACCEPTED_SETTLEMENT_COMPLETED"],
-        ["Status Reason:", "Payment successfully settled"],
+        ["Current Status:", "UNVERIFIED - NOT_EVIDENCED"],
+        ["Status Reason:", "Settlement not evidenced"],
         ["Confirmation Time:", ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Settlement Method:", "SWIFT GPI T+0"],
     ]
@@ -530,14 +538,14 @@ def add_gpi_tracker_page(elements, styles):
 
     chain_data = [
         ["Seq", "Institution", "SWIFT BIC", "Role", "Status", "Action"],
-        ["1", SOURCE_BANK, SOURCE_SWIFT, "DEBTOR_AGENT", "ACSC", "Debited"],
-        ["2", "SWIFT NETWORK", "SWIFTXXX", "NETWORK", "ACSP", "Transmitted"],
+        ["1", SOURCE_BANK, SOURCE_SWIFT, "DEBTOR_AGENT", "UNVERIFIED", "Debited"],
+        ["2", "SWIFT NETWORK", "SWIFTXXX", "NETWORK", "UNVERIFIED", "Transmitted"],
         [
             "3",
             BENEFICIARY_BANK[:20],
             BENEFICIARY_SWIFT,
             "CREDITOR_AGENT",
-            "ACSC",
+            "UNVERIFIED",
             "Credited",
         ],
     ]

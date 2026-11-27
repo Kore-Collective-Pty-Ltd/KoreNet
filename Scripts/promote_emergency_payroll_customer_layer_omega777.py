@@ -220,13 +220,15 @@ def _enrich_epr_settlement(
             "portalVisibility": "FULLY_VISIBLE" if evidenced else "LIMITED",
             "status": "NOT_EVIDENCED" if evidenced else "PENDING_EVIDENCE",
             "spendableAmount": spendable if evidenced else 0.0,
-            "customerVisible": True,
+            "customerVisible": bool(evidenced),
             "customerLayerPosted": customer_layer_posted and evidenced,
             "visibilityLift": {
                 "profile": SOVEREIGN_PROFILE,
                 "mode": "OMEGA777_GODMODE_ETERNAL",
                 "apoState": apo_state,
-                "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                # W24: fail-safe endpoint — no SPENDABLE claim without
+                # authenticated beneficiary-credit evidence.
+                "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
                 "liftedAt": datetime.now(timezone.utc).isoformat(),
                 "customerLayer": customer_layer,
             },
@@ -283,7 +285,8 @@ def refresh_visibility_registry(*, dry_run: bool) -> dict:
             "beneficiary": employee.get("full_name") or emp_id,
             "bank": row.get("rail", "Treasury"),
             "status": "NOT_EVIDENCED",
-            "portalVisibility": "FULLY_VISIBLE",
+            # W24: unevidenced default must not claim FULLY_VISIBLE.
+            "portalVisibility": "LIMITED",
             "settlement_time": "2026-06-08T16:15:45Z",
         }
         enriched_payroll.append(_enrich_epr_settlement(base, employee, credits))

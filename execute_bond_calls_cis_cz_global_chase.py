@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute Surety Bond Call (1.62B USD) and Promissory Bond Call (810M USD)
 to CIS CZ Global INC Chase with ULL delivery and escrow smart contracts
@@ -933,7 +940,7 @@ def broadcast_to_ull(transfer_data):
             "transaction_id": transfer_data.get("transfer_id", None),
             "bond_id": transfer_data["bond_id"],
             "kore_id": transfer_data["kore_id"],
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1004,7 +1011,7 @@ def schedule_mt99_nudge(transfer_data):
 
         return {
             "nudge_id": nudge_id,
-            "status": "SENT",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "bank": nudge_payload["bank"],
             "account": nudge_payload["accountNumber"],

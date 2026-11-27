@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -121,7 +128,7 @@ CITIBANK_BENEFICIARY = {
     "bank_officer_cell": "+646-675-8632",
     "bank_officer_fax": "+347-394-0849",
     "bank_officer_email": "kin.c.yip@citi.com",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
 }
 
@@ -190,14 +197,14 @@ OUTPUT_DIR = (
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -999,7 +1006,7 @@ def build_hummingbird_trace(
             "originatingBank": {
                 "name": KORENET_SOURCE["bank_name"],
                 "bic": KORENET_SOURCE["swift_code"],
-                "debitConfirmed": True,
+                "debitConfirmed": False,
                 "debitTimestamp": timestamp.isoformat(),
             },
             "intermediaryBank": {
@@ -1057,7 +1064,7 @@ def build_sniffsniff_trace(
                 "imad": f"IMAD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             },
             "nostroReconciliation": {
-                "status": "RECONCILED",
+                "status": "UNVERIFIED",
                 "reconciliationTime": (timestamp + timedelta(seconds=30)).isoformat(),
                 "nostroAccount": INVESTEC_NOSTRO["account_number"],
                 "nostroBank": INVESTEC_NOSTRO["bank_name"],

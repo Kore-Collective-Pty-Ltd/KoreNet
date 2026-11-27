@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
+    [Authorize]
     public class SaharaSandsController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

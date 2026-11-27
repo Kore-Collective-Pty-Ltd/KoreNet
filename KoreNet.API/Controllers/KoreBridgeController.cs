@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services.Integration;
 using KoreNet.API.Services.KoreChain;
-
 using KoreNet.API.Helpers;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -24,7 +22,6 @@ namespace KoreNet.API.Controllers
         private readonly IKoreBridgeCrossChainClient _koreBridge;
         private readonly IKoreChainCrossChainOrchestrator _orchestrator;
         private readonly IConfiguration _configuration;
-
         public KoreBridgeController(
             ILogger<KoreBridgeController> logger,
             IUniversalLickService lickService,
@@ -40,7 +37,6 @@ namespace KoreNet.API.Controllers
             _orchestrator = orchestrator;
             _configuration = configuration;
         }
-
         [HttpPost("connect")]
         public async Task<IActionResult> Connect([FromBody] BridgeConnectRequest request, CancellationToken ct = default)
         {
@@ -57,7 +53,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("transfer")]
         public async Task<IActionResult> BridgeTransfer([FromBody] BridgeTransferRequest request, CancellationToken ct = default)
         {
@@ -72,7 +67,6 @@ namespace KoreNet.API.Controllers
                 CorrelationId = request.CorrelationId,
                 Metadata = request.Metadata
             };
-
             var result = await _orchestrator.ExecuteTransferAsync(ccRequest, ct);
             if (!result.Success)
             {
@@ -85,7 +79,6 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow.ToString("O")
                 });
             }
-
             return Ok(new
             {
                 success = true,
@@ -101,7 +94,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("bridges")]
         public IActionResult ListBridges()
         {
@@ -113,7 +105,6 @@ namespace KoreNet.API.Controllers
             };
             return Ok(new { success = true, bridges, totalCount = bridges.Length, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
         [HttpGet("bridge/{bridgeId}/status")]
         public async Task<IActionResult> GetBridgeStatus(string bridgeId, CancellationToken ct = default)
         {
@@ -122,7 +113,6 @@ namespace KoreNet.API.Controllers
             {
                 return Ok(new { success = true, bridgeId, status = "ACTIVE", throughput = "sovereign", timestamp = DateTime.UtcNow.ToString("O") });
             }
-
             return Ok(new
             {
                 success = true,
@@ -133,7 +123,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpPost("liquidity")]
         public IActionResult AddLiquidity([FromBody] BridgeLiquidityRequest request)
         {
@@ -149,7 +138,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("health")]
         [AllowAnonymous]
         public async Task<IActionResult> Health(CancellationToken ct = default)
@@ -159,7 +147,6 @@ namespace KoreNet.API.Controllers
             {
                 return StatusCode(503, new { success = false, service = "KoreBridge", error = "KoreBridge unreachable", timestamp = DateTime.UtcNow });
             }
-
             return Ok(new
             {
                 success = true,
@@ -169,7 +156,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
         [HttpGet("readiness")]
         [AllowAnonymous]
         public async Task<IActionResult> Readiness(CancellationToken ct = default)
@@ -179,18 +165,9 @@ namespace KoreNet.API.Controllers
                 ? Ok(new { success = true, ready = true, timestamp = DateTime.UtcNow.ToString("O") })
                 : StatusCode(503, new { success = false, ready = false, timestamp = DateTime.UtcNow });
         }
-
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new
-        {
-            service = "KoreBridge",
-            version = "7.7.7",
-            uptime = "operational",
-            sovereignStack = "omega-ultra-prime-infinity",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KoreBridge");
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
@@ -209,7 +186,6 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
@@ -227,27 +203,22 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-
         [HttpPost("gfo/execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
-
         [HttpPost("cross-integration/sync")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
-
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class BridgeConnectRequest
     {
         public string SourceChain { get; set; } = string.Empty;
         public string TargetChain { get; set; } = string.Empty;
         public string? BridgeType { get; set; }
     }
-
     public class BridgeTransferRequest
     {
         public string SourceChain { get; set; } = string.Empty;
@@ -259,7 +230,6 @@ namespace KoreNet.API.Controllers
         public string? CorrelationId { get; set; }
         public Dictionary<string, string>? Metadata { get; set; }
     }
-
     public class BridgeLiquidityRequest
     {
         public string BridgeId { get; set; } = string.Empty;

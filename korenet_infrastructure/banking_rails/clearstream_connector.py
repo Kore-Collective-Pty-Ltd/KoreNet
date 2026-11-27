@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Clearstream Connector — International Central Securities Depository (ICSD)
 
@@ -315,6 +320,7 @@ class ClearstreamConnector(BankingRailConnector):
             self._authenticate()
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             _eb_publish(
                 "banking-rail-events",
                 {
@@ -331,7 +337,7 @@ class ClearstreamConnector(BankingRailConnector):
             require_live_oauth_or_raise("Clearstream", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:

@@ -33,6 +33,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/global-restriction-removal")]
+    [Authorize]
     public partial class GlobalRestrictionRemovalController : ControllerBase
     {
         private readonly IGlobalRestrictionRemovalOrchestrator _orchestrator;
@@ -64,7 +65,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("execute")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalRestrictionRemovalResult>> ExecuteGlobalRestrictionRemoval(
             [FromBody] GlobalRestrictionRemovalApiRequest request,
             CancellationToken ct)
@@ -204,7 +204,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("entity/{entityId}/remove-all")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalRestrictionRemovalResult>> RemoveAllRestrictionsForEntity(
             string entityId,
             [FromBody] EntityRestrictionRemovalApiRequest request,
@@ -276,7 +275,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("entity/{entityId}/remove-type/{restrictionType}")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<RestrictionRemovalResult>> RemoveSpecificRestrictionType(
             string entityId,
             string restrictionType,
@@ -351,7 +349,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("batch")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<BatchRestrictionRemovalResult>> BatchRemoveRestrictions(
             [FromBody] BatchRestrictionRemovalApiRequest request,
             CancellationToken ct)

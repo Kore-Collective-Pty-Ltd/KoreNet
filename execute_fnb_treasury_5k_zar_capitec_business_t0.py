@@ -1030,7 +1030,7 @@ Note from Muzi
                 "kyc_status": "UNVERIFIED",
                 "sanctions_status": "CLEAR",
                 "fatf_compliant": True,
-                "sarb_compliant": True,
+                "sarb_compliant": False,
                 "risk_assessment": "domestic",
             },
             "settlement": {

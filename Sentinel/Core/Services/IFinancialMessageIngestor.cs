@@ -4,8 +4,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Npgsql;
-using NpgsqlTypes;
+using KoreNet.Common.Persistence;
 using Sentinel.Core.Data;
 
 namespace Sentinel.Core.Services;
@@ -41,7 +40,7 @@ public interface IFinancialMessageIngestor
 /// ISO 20022 MX) handed to Sentinel by the PACS / KorePulse controllers.
 /// It persists exactly what it is given, extracts only metadata that is
 /// literally present in the source, and never fabricates a settlement or
-/// confirmation. Fail-closed: no PostgreSQL connection => it throws; empty
+/// confirmation. Fail-closed: no database connection => it throws; empty
 /// content => it throws. No in-memory fallback.
 /// </summary>
 public class FinancialMessageIngestor : IFinancialMessageIngestor
@@ -57,7 +56,7 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
         _logger = logger;
         _connectionString = db.Database.GetConnectionString()
             ?? throw new InvalidOperationException(
-                "FinancialMessageIngestor requires a PostgreSQL connection string (fail-closed).");
+                "FinancialMessageIngestor requires a SQL Server connection string (fail-closed).");
     }
 
     public async Task<string> IngestMessage(string content, string format)
@@ -75,25 +74,26 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
         await EnsureSchemaAsync();
 
         const string insert = @"
-            INSERT INTO sentinel_financial_messages
+            INSERT INTO dbo.sentinel_financial_messages
               (kore_id, format, status, content, uetr, reference, amount, currency, debtor_bic, creditor_bic, direction, ingested_at)
             VALUES (@k, @f, @s, @c, @u, @r, @a, @cur, @db, @cb, @dir, @ts)";
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync();
-        await using var cmd = new NpgsqlCommand(insert, conn);
-        cmd.Parameters.AddWithValue("k", koreId);
-        cmd.Parameters.AddWithValue("f", normalisedFormat);
-        cmd.Parameters.AddWithValue("s", "INGESTED");
-        cmd.Parameters.AddWithValue("c", content);
-        cmd.Parameters.AddWithValue("u", (object?)meta.Uetr ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("r", (object?)meta.Reference ?? DBNull.Value);
-        cmd.Parameters.Add(new NpgsqlParameter("a", NpgsqlDbType.Numeric) { Value = (object?)meta.Amount ?? DBNull.Value });
-        cmd.Parameters.AddWithValue("cur", (object?)meta.Currency ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("db", (object?)meta.DebtorBic ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("cb", (object?)meta.CreditorBic ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("dir", (object?)meta.Direction ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("ts", ingestedAt);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = insert;
+        cmd.AddParam("k", koreId);
+        cmd.AddParam("f", normalisedFormat);
+        cmd.AddParam("s", "INGESTED");
+        cmd.AddParam("c", content);
+        cmd.AddParam("u", meta.Uetr);
+        cmd.AddParam("r", meta.Reference);
+        cmd.AddParam("a", meta.Amount);
+        cmd.AddParam("cur", meta.Currency);
+        cmd.AddParam("db", meta.DebtorBic);
+        cmd.AddParam("cb", meta.CreditorBic);
+        cmd.AddParam("dir", meta.Direction);
+        cmd.AddParam("ts", ingestedAt);
         await cmd.ExecuteNonQueryAsync();
 
         _logger.LogInformation(
@@ -109,17 +109,18 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
 
         const string sql = @"
             SELECT kore_id, format, status, content, uetr, reference, amount, currency, debtor_bic, creditor_bic, direction, ingested_at
-            FROM sentinel_financial_messages
+            FROM dbo.sentinel_financial_messages
             WHERE ingested_at >= @from AND ingested_at <= @to
             ORDER BY ingested_at DESC
-            LIMIT 1000";
+            OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY";
 
         var results = new List<FinancialMessage>();
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync();
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("from", DateTime.SpecifyKind(from, DateTimeKind.Utc));
-        cmd.Parameters.AddWithValue("to", DateTime.SpecifyKind(to, DateTimeKind.Utc));
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.AddParam("from", DateTime.SpecifyKind(from, DateTimeKind.Utc));
+        cmd.AddParam("to", DateTime.SpecifyKind(to, DateTimeKind.Utc));
         await using var reader = await cmd.ExecuteReaderAsync();
         while (await reader.ReadAsync())
         {
@@ -157,8 +158,8 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
                    count(DISTINCT currency)        AS currencies,
                    min(ingested_at)                AS first_seen,
                    max(ingested_at)                AS last_seen
-            FROM sentinel_financial_messages
-            WHERE (@crit = '' OR format ILIKE '%' || @crit || '%')
+            FROM dbo.sentinel_financial_messages
+            WHERE (@crit = '' OR format LIKE '%' + @crit + '%')
             GROUP BY format, COALESCE(direction, 'UNKNOWN')
             ORDER BY n DESC";
 
@@ -167,10 +168,11 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
         DateTime? earliest = null;
         DateTime? latest = null;
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync();
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("crit", filter);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.AddParam("crit", filter);
         await using var reader = await cmd.ExecuteReaderAsync();
         while (await reader.ReadAsync())
         {
@@ -215,27 +217,32 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
             if (_schemaInitialised) return;
 
             const string ddl = @"
-                CREATE TABLE IF NOT EXISTS sentinel_financial_messages (
-                    kore_id       TEXT PRIMARY KEY,
-                    format        TEXT NOT NULL,
-                    status        TEXT NOT NULL,
-                    content       TEXT NOT NULL,
-                    uetr          TEXT NULL,
-                    reference     TEXT NULL,
-                    amount        NUMERIC(30,8) NULL,
-                    currency      TEXT NULL,
-                    debtor_bic    TEXT NULL,
-                    creditor_bic  TEXT NULL,
-                    direction     TEXT NULL,
-                    ingested_at   TIMESTAMPTZ NOT NULL
+                IF OBJECT_ID(N'dbo.sentinel_financial_messages', 'U') IS NULL
+                CREATE TABLE dbo.sentinel_financial_messages (
+                    kore_id       nvarchar(64)  NOT NULL CONSTRAINT PK_sentinel_financial_messages PRIMARY KEY,
+                    format        nvarchar(32)  NOT NULL,
+                    status        nvarchar(32)  NOT NULL,
+                    content       nvarchar(max) NOT NULL,
+                    uetr          nvarchar(64)  NULL,
+                    reference     nvarchar(128) NULL,
+                    amount        decimal(30,8) NULL,
+                    currency      nvarchar(8)   NULL,
+                    debtor_bic    nvarchar(16)  NULL,
+                    creditor_bic  nvarchar(16)  NULL,
+                    direction     nvarchar(16)  NULL,
+                    ingested_at   datetime2(6)  NOT NULL
                 );
-                CREATE INDEX IF NOT EXISTS ix_sfm_ingested_at ON sentinel_financial_messages (ingested_at);
-                CREATE INDEX IF NOT EXISTS ix_sfm_format       ON sentinel_financial_messages (format);
-                CREATE INDEX IF NOT EXISTS ix_sfm_uetr         ON sentinel_financial_messages (uetr);";
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_sfm_ingested_at' AND object_id = OBJECT_ID(N'dbo.sentinel_financial_messages'))
+                CREATE INDEX ix_sfm_ingested_at ON dbo.sentinel_financial_messages (ingested_at);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_sfm_format' AND object_id = OBJECT_ID(N'dbo.sentinel_financial_messages'))
+                CREATE INDEX ix_sfm_format ON dbo.sentinel_financial_messages (format);
+                IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_sfm_uetr' AND object_id = OBJECT_ID(N'dbo.sentinel_financial_messages'))
+                CREATE INDEX ix_sfm_uetr ON dbo.sentinel_financial_messages (uetr);";
 
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync();
-            await using var cmd = new NpgsqlCommand(ddl, conn);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = ddl;
             await cmd.ExecuteNonQueryAsync();
             _schemaInitialised = true;
         }

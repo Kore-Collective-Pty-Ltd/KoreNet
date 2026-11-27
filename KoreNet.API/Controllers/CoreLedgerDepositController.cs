@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
@@ -10,13 +10,11 @@ using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// CoreLedger Deposit Controller - Provides deposit creation and management
     /// with Universal LICK authentication for NCD-backed courtesy deposits.
-    
     /// </summary>
     [ApiController]
     [Route("api/v1/coreledger")]
@@ -29,30 +27,22 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<CoreLedgerDepositController> _logger;
-        private readonly FabricDbContext _context;
-        private readonly IKoreEventHubPublisher _eventHub;
-
+        private readonly KoreNet.API.Services.CoreLedger.ICoreLedgerDepositService _deposits;
         public CoreLedgerDepositController(
             ILickSigner lickSigner,
             IConfiguration configuration,
             ILogger<CoreLedgerDepositController> logger,
-            FabricDbContext context,
-            IKoreEventHubPublisher eventHub,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            KoreNet.API.Services.CoreLedger.ICoreLedgerDepositService deposits)
         {
+            _deposits = deposits;
             _lickService = lickService;
             _visibilityService = visibilityService;
             _lickSigner = lickSigner;
             _configuration = configuration;
             _logger = logger;
-            _context = context;
-            _eventHub = eventHub;
         }
-
-        private IActionResult ProductionEndpointUnavailable(string operation) =>
-            KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
-
         /// <summary>
         /// Validates LICK authentication headers (x-lick-sig, x-lick-ts)
         /// </summary>
@@ -60,27 +50,22 @@ namespace KoreNet.API.Controllers
         {
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault();
-
             if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTsStr))
             {
                 _logger.LogWarning("LICK authentication headers missing");
                 return false;
             }
-
             if (!long.TryParse(lickTsStr, out var lickTs))
             {
                 _logger.LogWarning("Invalid LICK timestamp format");
                 return false;
             }
-
             var requestBody = body ?? "";
             var isValid = _lickSigner.Verify(requestBody, lickTs, lickSig);
-
             if (!isValid)
             {
                 _logger.LogWarning("LICK signature verification failed");
             }
-
             return isValid;
         }
         /// <summary>
@@ -89,112 +74,83 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("deposit")]
-        public async Task<IActionResult> CreateDeposit()
+        public async Task<IActionResult> CreateDeposit(CancellationToken ct = default)
         {
-            string body;
-            using (var reader = new System.IO.StreamReader(Request.Body, Encoding.UTF8))
-            {
-                body = await reader.ReadToEndAsync();
-            }
-
+            var body = await ReadBodyAsync();
             if (!ValidateLickAuth(body))
-            {
-                return Unauthorized(new { error = "lick_auth_failed", message = "Invalid or missing LICK authentication headers." });
-            }
-
+                return LickRejected();
             CreateDepositRequest? request;
             try
             {
-                request = JsonSerializer.Deserialize<CreateDepositRequest>(body, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                request = JsonSerializer.Deserialize<CreateDepositRequest>(body, JsonOptions);
             }
             catch (JsonException ex)
             {
                 _logger.LogWarning("CreateDeposit: invalid JSON body: {Msg}", ex.Message);
                 return BadRequest(new { error = "invalid_request_body", message = "Request body must be valid JSON." });
             }
-
-            if (request == null || string.IsNullOrEmpty(request.BankId))
-            {
+            if (request == null)
                 return BadRequest(new { error = "missing_required_fields", message = "BankId is required." });
-            }
-
-            var transferId = $"CLDEP-{Guid.NewGuid():N}";
-            var transfer = new TreasuryTransfer
-            {
-                TransferId = transferId,
-                FromVaultId = request.BankId,
-                ToRecipientCode = "KORENET-CORELEDGER",
-                Amount = request.Amount,
-                Currency = request.Currency ?? "ZAR",
-                TransferType = "coreledger_deposit",
-                Status = "processing",
-                Provider = request.BankSwift ?? request.BankId,
-                Method = request.DepositType ?? "COURTESY_DEPOSIT",
-                DestinationDetails = JsonSerializer.Serialize(new { request.NcdIsin, request.NcdFaceValue, request.NcdMaturityDate, request.InstrumentType }),
-                Metadata = JsonSerializer.Serialize(new { request.BankName, request.BankLei, request.BankCountry, request.DepositorName, request.DepositorRegistration, request.DepositorLei, request.ClearstreamRegistered }),
-                ProviderReference = request.Reference,
-                InitiatedBy = "api",
-                CreatedAt = DateTime.UtcNow,
-            };
-
-            _context.TreasuryTransfers.Add(transfer);
-            await _context.SaveChangesAsync();
-
-            _logger.LogInformation("CoreLedger deposit created: {TransferId} amount={Amount} {Currency} bank={BankId}",
-                transferId, request.Amount, transfer.Currency, request.BankId);
-
-            // Mirror to Event Hub for downstream consumers (Kusto, Sentinel, GBCC, Watchdog, KORS).
-            // Fail-open: publisher never throws back into this path.
-            await _eventHub.SendAsync(
-                "coreledger-events",
-                transferId,
-                JsonSerializer.Serialize(new
-                {
-                    event_type = "coreledger.deposit.created",
-                    transfer_id = transferId,
-                    bank_id = request.BankId,
-                    bank_swift = request.BankSwift,
-                    amount = request.Amount,
-                    currency = transfer.Currency,
-                    deposit_type = transfer.Method,
-                    ncd_isin = request.NcdIsin,
-                    ncd_face_value = request.NcdFaceValue,
-                    status = "processing",
-                    initiated_by = "api",
-                    created_at = transfer.CreatedAt.ToString("O")
-                }));
-
-            return StatusCode(StatusCodes.Status201Created, new
-            {
-                transfer_id = transferId,
-                status = "processing",
-                bank_id = request.BankId,
-                amount = request.Amount,
-                currency = transfer.Currency,
-                created_at = transfer.CreatedAt
-            });
+            var result = await _deposits.CreateAsync(request, InitiatedBy(), CorrelationId(), ct);
+            if (!result.Accepted)
+                return BadRequest(new { error = "invalid_deposit", message = result.Error });
+            var payload = ToResponse(result);
+            return result.AlreadyExists ? Ok(payload) : StatusCode(StatusCodes.Status201Created, payload);
         }
         /// <summary>
         /// Get deposit by ID
         /// Route: GET /api/v1/coreledger/deposit/{depositId}
-        /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
+        /// Authentication: LICK (x-lick-sig, x-lick-ts headers) over the request path and query
         /// </summary>
         [HttpGet("deposit/{depositId}")]
-        [AllowAnonymous]
-        public IActionResult GetDeposit(string depositId)
+        public async Task<IActionResult> GetDeposit(string depositId, CancellationToken ct = default)
         {
-            return ProductionEndpointUnavailable("get_coreledger_deposit");
+            if (!ValidateLickAuth(PathAndQuery()))
+                return LickRejected();
+            var deposit = await _deposits.GetAsync(depositId, ct);
+            return deposit == null
+                ? NotFound(new { error = "deposit_not_found", deposit_id = depositId })
+                : Ok(deposit);
+        }
+        /// <summary>
+        /// Re-check a deposit against the adapter of the bank it is connected to
+        /// Route: POST /api/v1/coreledger/deposit/{depositId}/verify
+        /// Authentication: LICK (x-lick-sig, x-lick-ts headers) over the request path and query
+        /// </summary>
+        [HttpPost("deposit/{depositId}/verify")]
+        public async Task<IActionResult> VerifyDeposit(string depositId, CancellationToken ct = default)
+        {
+            if (!ValidateLickAuth(PathAndQuery()))
+                return LickRejected();
+            var result = await _deposits.VerifyAsync(depositId, CorrelationId(), ct);
+            return result == null
+                ? NotFound(new { error = "deposit_not_found", deposit_id = depositId })
+                : Ok(ToResponse(result));
         }
         /// <summary>
         /// List all deposits
         /// Route: GET /api/v1/coreledger/deposits
-        /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
+        /// Authentication: LICK (x-lick-sig, x-lick-ts headers) over the request path and query
         /// </summary>
         [HttpGet("deposits")]
-        [AllowAnonymous]
-        public IActionResult ListDeposits([FromQuery] string? bankId = null, [FromQuery] string? depositType = null)
+        public async Task<IActionResult> ListDeposits(
+            [FromQuery] string? bankId = null,
+            [FromQuery] string? depositType = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 50,
+            CancellationToken ct = default)
         {
-            return ProductionEndpointUnavailable("list_coreledger_deposits");
+            if (!ValidateLickAuth(PathAndQuery()))
+                return LickRejected();
+            var result = await _deposits.ListAsync(bankId, depositType, page, pageSize, ct);
+            return Ok(new
+            {
+                deposits = result.Items.Select(ToListItem),
+                page = result.Page,
+                page_size = result.PageSize,
+                total = result.Total,
+                totals = result.Totals.Select(t => new { currency = t.Currency, status = t.Status, count = t.Count, amount = t.Amount }),
+            });
         }
         /// <summary>
         /// Bulk create deposits
@@ -202,12 +158,97 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("deposits/bulk")]
-        [AllowAnonymous]
-        public IActionResult CreateBulkDeposits([FromBody] BulkDepositRequest request)
+        public async Task<IActionResult> CreateBulkDeposits(CancellationToken ct = default)
         {
-            return ProductionEndpointUnavailable("create_bulk_coreledger_deposits");
+            var body = await ReadBodyAsync();
+            if (!ValidateLickAuth(body))
+                return LickRejected();
+            BulkDepositRequest? request;
+            try
+            {
+                request = JsonSerializer.Deserialize<BulkDepositRequest>(body, JsonOptions);
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogWarning("CreateBulkDeposits: invalid JSON body: {Msg}", ex.Message);
+                return BadRequest(new { error = "invalid_request_body", message = "Request body must be valid JSON." });
+            }
+            var items = request?.Deposits ?? new List<CreateDepositRequest>();
+            if (items.Count == 0 || items.Count > KoreNet.API.Services.CoreLedger.CoreLedgerDeposits.MaxBulk)
+            {
+                return BadRequest(new
+                {
+                    error = "invalid_bulk_size",
+                    message = $"Deposits must contain 1-{KoreNet.API.Services.CoreLedger.CoreLedgerDeposits.MaxBulk} items.",
+                });
+            }
+            var results = await _deposits.CreateBulkAsync(items, InitiatedBy(), CorrelationId(), ct);
+            return StatusCode(StatusCodes.Status207MultiStatus, new
+            {
+                total = results.Count,
+                accepted = results.Count(r => r.Accepted),
+                rejected = results.Count(r => !r.Accepted),
+                results = results.Select(ToResponse),
+            });
         }
-
+        private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+        private async Task<string> ReadBodyAsync()
+        {
+            using var reader = new System.IO.StreamReader(Request.Body, Encoding.UTF8);
+            return await reader.ReadToEndAsync();
+        }
+        private string PathAndQuery() => $"{Request.Path}{Request.QueryString}";
+        private IActionResult LickRejected() =>
+            Unauthorized(new { error = "lick_auth_failed", message = "Invalid or missing LICK authentication headers." });
+        private string InitiatedBy() =>
+            User?.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(User.Identity!.Name)
+                ? User.Identity.Name!
+                : "api";
+        private string CorrelationId() =>
+            Request.Headers["X-Correlation-ID"].FirstOrDefault()
+            ?? HttpContext.TraceIdentifier
+            ?? Guid.NewGuid().ToString("N");
+        private static object ToListItem(KoreNet.API.Services.CoreLedger.CoreLedgerDepositView d) => new
+        {
+            deposit_id = d.TransferId,
+            transfer_id = d.TransferId,
+            bank_id = d.BankId,
+            bank_name = JsonString(d.Parties, "BankName"),
+            bank_swift = d.BankSwift,
+            amount = d.Amount,
+            currency = d.Currency,
+            deposit_type = d.DepositType,
+            ncd_isin = JsonString(d.Instrument, "NcdIsin"),
+            status = d.Status,
+            reference = d.Reference,
+            uetr = d.Uetr,
+            evidence_state = d.EvidenceState,
+            paired_vault_id = JsonString(d.Parties, "pairedVaultId"),
+            vault_link_status = JsonString(d.Parties, "vaultLinkStatus"),
+            created_at = d.CreatedAt,
+        };
+        private static string? JsonString(JsonElement? element, string property) =>
+            element is { ValueKind: JsonValueKind.Object } e
+            && e.TryGetProperty(property, out var value)
+            && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+        private static object ToResponse(KoreNet.API.Services.CoreLedger.CoreLedgerDepositResult r) => new
+        {
+            deposit_id = r.TransferId,
+            accepted = r.Accepted,
+            already_exists = r.AlreadyExists,
+            transfer_id = r.TransferId,
+            status = r.Status,
+            bank_id = r.BankId,
+            amount = r.Amount,
+            currency = r.Currency,
+            reference = r.Reference,
+            workflow_id = r.WorkflowId,
+            evidence_state = r.EvidenceState,
+            created_at = r.CreatedAt,
+            error = r.Error,
+        };
         /// <summary>
         /// Computes SHA256 hash of input string
         /// </summary>
@@ -249,7 +290,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "CoreLedgerDeposit", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CoreLedgerDeposit");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -339,11 +380,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     #region Request/Response Models
-
     public class CreateDepositRequest
     {
         public string BankId { get; set; } = string.Empty;
@@ -367,12 +405,10 @@ namespace KoreNet.API.Controllers
         public string? DepositorLei { get; set; }
         public string? Reference { get; set; }
     }
-
     public class BulkDepositRequest
     {
         public List<CreateDepositRequest>? Deposits { get; set; }
     }
-
     public class CoreLedgerDepositRecord
     {
         public string DepositId { get; set; } = string.Empty;
@@ -404,7 +440,6 @@ namespace KoreNet.API.Controllers
         public DateTime CreatedAt { get; set; }
         public string? CreatedBy { get; set; }
     }
-
     public class LedgerEntry
     {
         public string Ledger { get; set; } = string.Empty;
@@ -414,7 +449,6 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = "USD";
         public string? Description { get; set; }
     }
-
     public class ComplianceInfo
     {
         public bool AmlCleared { get; set; }
@@ -422,7 +456,6 @@ namespace KoreNet.API.Controllers
         public bool SanctionsScreened { get; set; }
         public string? SourceOfFunds { get; set; }
     }
-
     public class DepositBlockchainAnchor
     {
         public string Network { get; set; } = "korenet-mainnet-1";

@@ -1,4 +1,23 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute R98,756,766 ZAR Transfer from Standard Bank Treasury to Royal Sikhomo Group (PTY) Ltd
 T+0 Universal Settlement with Monitoring and Nostro Reconciliation
@@ -464,7 +483,7 @@ results = {
             "postingConfirmed": True,
             "creditConfirmed": True,
             "fundsAvailable": True,
-            "fundsSpendable": True,
+            "fundsSpendable": "NOT_EVIDENCED",
             "slaBreached": False,
         },
         "sentinelIntegration": {
@@ -484,10 +503,10 @@ results = {
         "koreId": kore_id,
         "transactionState": "UNCONFIRMED_NOT_EVIDENCED",
         "apoStatus": {
-            "visible": True,
-            "dependable": True,
-            "available": True,
-            "spendable": True,
+            "visible": False,
+            "dependable": False,
+            "available": False,
+            "spendable": False,
         },
         "settlementConfirmation": {
             "debitConfirmed": True,
@@ -497,7 +516,7 @@ results = {
         "traces": {
             "deepLedgerTrace": {
                 "level": 5,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "hops": [
                     {
                         "hop": 1,
@@ -514,7 +533,7 @@ results = {
                     {
                         "hop": 3,
                         "entity": "Standard Bank Constantia Branch",
-                        "status": "RECEIVED",
+                        "status": "NOT_EVIDENCED",
                         "timestamp": timestamp,
                     },
                     {
@@ -533,18 +552,18 @@ results = {
             },
             "hummingbirdTrace": {
                 "level": 6,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "behavioralAnalysis": "NORMAL",
             },
             "sniffSniffTrace": {
                 "level": 6,
-                "status": "COMPLETED",
-                "fraudScore": 0.02,
+                "status": "UNCONFIRMED",
+                "fraudScore": "UNVERIFIED",
                 "anomalyDetected": False,
             },
             "deepRootTrace": {
                 "level": 5,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "rootAnalysis": "VERIFIED",
             },
         },
@@ -561,21 +580,21 @@ results = {
             "expectedDebit": 98756766.00,
             "actualDebit": 98756766.00,
             "variance": 0.00,
-            "status": "MATCHED",
+            "status": "UNVERIFIED",
         },
         "creditReconciliation": {
             "expectedCredit": 98756766.00,
             "actualCredit": 98756766.00,
             "variance": 0.00,
-            "status": "MATCHED",
+            "status": "UNVERIFIED",
         },
         "ledgerBalance": {
             "before": 5000000000.00,
             "after": 4901243234.00,
             "movement": -98756766.00,
         },
-        "mirrorLedgerSync": {"status": "SYNCED", "syncTimestamp": timestamp},
-        "status": "RECONCILED",
+        "mirrorLedgerSync": {"status": "UNVERIFIED", "syncTimestamp": timestamp},
+        "status": "UNVERIFIED",
     },
     "compliance": {
         "certificateId": f"COMP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -584,10 +603,10 @@ results = {
         "approvalTimestamp": timestamp,
         "approvedBy": "KoreNet Compliance Engine",
         "complianceStatus": "APPROVED",
-        "riskClassification": "LOW",
-        "riskScore": 8,
-        "amlStatus": "CLEARED",
-        "kycStatus": "VERIFIED",
+        "riskClassification": "UNVERIFIED",
+        "riskScore": "UNVERIFIED",
+        "amlStatus": "UNVERIFIED",
+        "kycStatus": "UNVERIFIED",
         "sanctionsScreening": {
             "ofac": "CLEAR",
             "eu": "CLEAR",
@@ -643,22 +662,22 @@ results = {
         "uetr": uetr,
         "releaseCodes": escrow_details["releaseCodes"],
         "releaseSteps": [
-            {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
+            {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "UNCONFIRMED"},
             {
                 "step": 2,
                 "action": "DISSOLVE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "preservedAccounts": [
                     "Vault_BOC_Institutional",
                     "Investec Nostro Account 50023258486",
                 ],
             },
-            {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
-            {"step": 4, "action": "ULL_BROADCAST", "status": "COMPLETED"},
-            {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
-            {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED"},
-            {"step": 7, "action": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
-            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "COMPLETED"},
+            {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "UNCONFIRMED"},
+            {"step": 4, "action": "ULL_BROADCAST", "status": "UNCONFIRMED"},
+            {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "UNCONFIRMED"},
+            {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "UNCONFIRMED"},
+            {"step": 7, "action": "DOCUMENTATION_GENERATION", "status": "COMPLETED_LOCAL"},
+            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "UNCONFIRMED"},
         ],
         "digitalNotarization": {
             "notarizedBy": [
@@ -691,40 +710,40 @@ results = {
         ],
         "broadcastResults": {
             "KoreNetwork": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KN-{uuid.uuid4().hex[:8]}",
             },
             "KorePulse": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KP-{uuid.uuid4().hex[:8]}",
             },
             "KoreGuard": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KG-{uuid.uuid4().hex[:8]}",
             },
             "KoreRouter": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KR-{uuid.uuid4().hex[:8]}",
             },
             "KoreSettlement": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KS-{uuid.uuid4().hex[:8]}",
             },
             "MasterVault": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-MV-{uuid.uuid4().hex[:8]}",
             },
-            "BALKC": {"status": "RECEIVED", "ackId": f"ACK-BK-{uuid.uuid4().hex[:8]}"},
+            "BALKC": {"status": "NOT_EVIDENCED", "ackId": f"ACK-BK-{uuid.uuid4().hex[:8]}"},
             "KoreChain.Validators": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-KCV-{uuid.uuid4().hex[:8]}",
             },
             "EscrowRegistry": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-ER-{uuid.uuid4().hex[:8]}",
             },
             "ComplianceEngine": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "ackId": f"ACK-CE-{uuid.uuid4().hex[:8]}",
             },
         },

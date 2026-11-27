@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute $100M USD Force Settlement to Bank of China with MT199 Nudge
 Includes Level 3/4 Deep Ledger Traces and Comprehensive Documentation
@@ -407,19 +413,19 @@ class BOCForceSettlementExecutor:
                     "source_vault_liquidity": "SUFFICIENT",
                     "settlement_window": "T+0_IMMEDIATE",
                     "liquidity_buffer": "USD 2,400,000,000.00",
-                    "risk_assessment": "LOW",
+                    "risk_assessment": "UNVERIFIED",
                 },
                 "regulatory_compliance": {
                     "aml_screening": "PASSED",
                     "sanctions_check": "CLEAR",
-                    "compliance_score": 98,
+                    "compliance_score": "UNVERIFIED",
                     "regulatory_approval": "EMERGENCY_OVERRIDE",
                 },
                 "risk_assessment": {
-                    "credit_risk": "MINIMAL",
-                    "settlement_risk": "LOW",
-                    "operational_risk": "CONTROLLED",
-                    "overall_risk_score": "GREEN",
+                    "credit_risk": "UNVERIFIED",
+                    "settlement_risk": "UNVERIFIED",
+                    "operational_risk": "UNVERIFIED",
+                    "overall_risk_score": "UNVERIFIED",
                 },
             },
             "timestamp": self.timestamp.isoformat(),
@@ -553,7 +559,7 @@ class BOCForceSettlementExecutor:
                 "operation_id": self.operation_id,
             },
             "compliance": {
-                "aml_status": "CLEARED",
+                "aml_status": "UNVERIFIED",
                 "sanctions_status": "CLEAR",
                 "regulatory_approval": "EMERGENCY_OVERRIDE",
                 "compliance_officer": "AUTOMATED_EMERGENCY_SYSTEM",
@@ -626,10 +632,10 @@ class BOCForceSettlementExecutor:
                 "level4_trace": level4_trace,
                 "force_settlement": settlement_data,
                 "compliance_summary": {
-                    "aml_status": "CLEARED",
+                    "aml_status": "UNVERIFIED",
                     "sanctions_status": "CLEAR",
                     "regulatory_compliance": "EMERGENCY_OVERRIDE_APPROVED",
-                    "risk_assessment": "LOW_RISK",
+                    "risk_assessment": "UNVERIFIED",
                     "authorization_level": "EMERGENCY_PROTOCOLS",
                 },
                 "operational_metrics": {
@@ -637,7 +643,7 @@ class BOCForceSettlementExecutor:
                     "settlement_finality": "IMMEDIATE",
                     "confirmation_status": "UNCONFIRMED",
                     "trace_completeness": "100%",
-                    "compliance_score": 98.5,
+                    "compliance_score": "UNVERIFIED",
                 },
             },
             "generation_metadata": {

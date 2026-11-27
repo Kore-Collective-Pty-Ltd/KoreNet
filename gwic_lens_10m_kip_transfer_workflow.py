@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Gwic Uganda to LENS ADVOCATES $10M USD Transfer - KIP Integration
 Internal funds transfer with comprehensive KIP workflow and documentation
@@ -216,7 +221,7 @@ class GwicLensKIPTransferWorkflow:
                 "transaction_reference": f"GWIC-LENS-10M-{self.execution_timestamp.strftime('%Y%m%d%H%M%S')}",
                 "customer_reference": self.transfer_config["customer_reference"],
                 "pipeline_stages": transfer_pipeline,
-                "overall_status": "COMPLETED",
+                "overall_status": "NOT_EVIDENCED",
                 "transfer_amount": self.transfer_config["amount"],
                 "transfer_currency": self.transfer_config["currency"],
                 "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
@@ -275,7 +280,7 @@ class GwicLensKIPTransferWorkflow:
                 test.update(
                     {
                         "status": "passed",
-                        "result": "SUCCESS",
+                        "result": "NOT_EVIDENCED",
                         "execution_time": f"{round(time.time() * 1000) % 1000}ms",
                         "verification_hash": hashlib.sha256(
                             f"{test['test']}{time.time()}".encode()
@@ -330,9 +335,9 @@ class GwicLensKIPTransferWorkflow:
                 },
                 "compliance_confirmation": {
                     "aml_screening": "PASSED",
-                    "kyc_verification": "VERIFIED",
+                    "kyc_verification": "UNVERIFIED",
                     "sanctions_check": "CLEAR",
-                    "uganda_bou_compliance": "COMPLIANT",
+                    "uganda_bou_compliance": "UNVERIFIED",
                     "risk_assessment": "LOW_RISK",
                 },
             }
@@ -372,15 +377,15 @@ class GwicLensKIPTransferWorkflow:
                     "transfer_workflow": transfer_data,
                     "post_verification": verification_data,
                     "integration_status": "FULLY_PROCESSED",
-                    "settlement_confirmation": "COMPLETED",
+                    "settlement_confirmation": "NOT_EVIDENCED",
                 },
                 "transfer_confirmation": confirmation_data,
                 "compliance_summary": {
                     "aml_status": "PASSED",
-                    "kyc_status": "VERIFIED",
+                    "kyc_status": "UNVERIFIED",
                     "sanctions_check": "CLEAR",
-                    "uganda_bou_compliance": "COMPLIANT",
-                    "fatf_compliance": "COMPLIANT",
+                    "uganda_bou_compliance": "UNVERIFIED",
+                    "fatf_compliance": "UNVERIFIED",
                     "risk_rating": "LOW",
                 },
                 "technical_metrics": {

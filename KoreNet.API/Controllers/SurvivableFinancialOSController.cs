@@ -5,6 +5,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.SurvivableFinancialOS.Interfaces;
@@ -17,6 +18,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class SurvivableFinancialOSController : ControllerBase
 {
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

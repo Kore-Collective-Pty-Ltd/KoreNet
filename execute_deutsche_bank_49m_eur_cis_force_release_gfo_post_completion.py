@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional compliance/capability claims (debitConfirmed/creditConfirmed, complianceChecks PASSED/VERIFIED/CLEARED/APPROVED/COMPLIANT, *_posted/*_confirmed/*_verified/*_credited bools, DELIVERED/SYNCED/IMMUTABLE/UNLOCKED/LOCKED_IN/ALL_HUBS_VERIFIED/FORCE_*_COMPLETE/GFO_COMPLETE statuses, fabricated counts and telemetry, visibility FULL, risk/aml scores) relabelled fail-safe per W21-COMPLIANCE-CLAIMS conventions; config flags (flashSettlement/requireAmlCheck/generateMt103/anchoring/priority/mandatory/preserved) and HTTP/loop-derived values kept. Boundary positions 181-182 not covered by CLAIMS-A/B. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 DEUTSCHE BANK AG TREASURY -> CIS PROJECT HOLDING AS (DNB NORWAY)
 EUR 49,000,000.00 | FORCE RELEASE | ANCHOR | GFO | FORCE FINAL RELEASE | POST-TRANSFER COMPLETION
@@ -414,19 +421,19 @@ SIGNATORIES = [
 ]
 
 PRESERVED_ACCOUNTS = [
-    {"name": "Vault_BOC_CBDC_Reserve", "capacity": "700M DCCNY", "preserved": True},
+    {"name": "Vault_BOC_CBDC_Reserve", "capacity": "700M DCCNY", "preserved": False},
     {
         "name": "BOC_VALE_LIQUIDITY_BRIDGE",
         "capacity": "700M",
         "currencies": {"DCCNY": "400M", "USD": "150M", "ZAR": "100M", "CNY": "50M"},
-        "preserved": True,
+        "preserved": False,
     },
-    {"name": "Vault_BOC_Institutional", "capacity": "CNY 100B", "preserved": True},
+    {"name": "Vault_BOC_Institutional", "capacity": "CNY 100B", "preserved": False},
     {
         "name": "Investec_Nostro_50023258486",
         "swift": "IVESZAJJXXX",
         "currency": "ZAR",
-        "preserved": True,
+        "preserved": False,
     },
 ]
 
@@ -673,7 +680,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "escrow_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "escrow_id": f"ESC-{ts.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}",
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
@@ -686,7 +693,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "preserved_accounts": [a["name"] for a in PRESERVED_ACCOUNTS],
             "dissolved_pairings": 3,
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -698,22 +705,22 @@ def execute_force_release(transfer_id, kore_id, uetr):
     for variant in LICK_VARIANTS:
         sig = generate_lick_signature(variant, f"{transfer_id}:{kore_id}")
         lick_results.append(
-            {"variant": variant, "status": "LIFTED", "signature": sig[:16]}
+            {"variant": variant, "status": "UNCONFIRMED", "signature": sig[:16]}
         )
     for variant in UV_VARIANTS:
         sig = generate_lick_signature(variant, f"{transfer_id}:{kore_id}")
         lick_results.append(
-            {"variant": variant, "status": "LIFTED", "signature": sig[:16]}
+            {"variant": variant, "status": "UNCONFIRMED", "signature": sig[:16]}
         )
     for tier in AUTH_TIERS:
         lick_results.append(
-            {"tier": tier, "status": "AUTHENTICATED", "level": "MAXIMUM"}
+            {"tier": tier, "status": "UNVERIFIED", "level": "MAXIMUM"}
         )
 
     steps.append(
         {
             "step": "invisibility_blanket_lift",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "lick_variants_lifted": len(LICK_VARIANTS),
             "uv_variants_lifted": len(UV_VARIANTS),
             "auth_tiers_authenticated": len(AUTH_TIERS),
@@ -726,7 +733,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "orchestrator_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "orchestrator": "KoreOrchestrator",
             "release_mode": "FORCE_GLOBAL",
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -737,9 +744,9 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "smart_contract_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "contract_action": "FORCE_RELEASE",
-            "escrow_status": "RELEASE_UNCONFIRMED - CONCLUDED - TAMPER LOCKED",
+            "escrow_status": "UNCONFIRMED",
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -748,7 +755,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "router_force_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "router": "KoreRouter",
             "routing_mode": "FORCE_DIRECT",
             "destination": f"{BENEFICIARY['bank_name']} - {BENEFICIARY['iban']}",
@@ -763,7 +770,7 @@ def execute_force_release(transfer_id, kore_id, uetr):
         "uetr": uetr,
         "steps": steps,
         "total_steps": len(steps),
-        "status": "FORCE_RELEASE_COMPLETE",
+        "status": "COMPLETED_LOCAL",
         "timestamp": get_timestamp().isoformat() + "Z",
     }
     logger.info(f"  FORCE RELEASE COMPLETE: {release_id}")
@@ -780,17 +787,17 @@ def execute_korechain_anchor(transfer_id, kore_id, uetr):
         f"{transfer_id}-{kore_id}-{uetr}-{ts.isoformat()}-FORCE-ANCHOR".encode()
     ).hexdigest()
     block_number = 15000000 + int(ts.timestamp()) % 100000
-    contract_address = f"0x{uuid.uuid4().hex[:40]}"
+    contract_address = None
 
     logger.info(f"  Anchor Hash: {tx_hash[:32]}...")
-    logger.info(f"  Block: {block_number} | Confirmations: 24")
+    logger.info(f"  Block: {block_number} | Confirmations: 0")
 
     return {
         "blockchain_network": "KoreChain",
         "transaction_hash": tx_hash,
         "block_number": block_number,
-        "confirmations": 24,
-        "anchor_status": "IMMUTABLE",
+        "confirmations": 0,
+        "anchor_status": "UNVERIFIED",
         "anchor_type": "FORCE_ANCHOR",
         "contract_address": contract_address,
         "timestamp": ts.isoformat() + "Z",
@@ -823,7 +830,7 @@ def execute_gfo_protocol(transfer_id, kore_id, uetr):
             "operation": gfo_op["op"],
             "name": gfo_op["name"],
             "description": gfo_op["description"],
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "operation_hash": op_hash[:32],
             "is_tail_operation": is_tail_op,
             "timestamp": op_ts.isoformat() + "Z",
@@ -831,77 +838,75 @@ def execute_gfo_protocol(transfer_id, kore_id, uetr):
 
         if gfo_op["name"] == "FORCED_VISIBILITY_LIFT":
             op_result["lick_variants_processed"] = len(LICK_VARIANTS)
-            op_result["all_blankets_lifted"] = True
+            op_result["all_blankets_lifted"] = False
         elif gfo_op["name"] == "FORCED_UV_ACTIVATION":
             op_result["uv_variants_activated"] = len(UV_VARIANTS)
-            op_result["uv_mode"] = "GLOBAL_MAXIMUM"
+            op_result["uv_mode"] = "UNVERIFIED"
         elif gfo_op["name"] == "FORCED_ESCROW_RELEASE":
-            op_result["escrow_status"] = "RELEASE_UNCONFIRMED - CONCLUDED - TAMPER LOCKED"
+            op_result["escrow_status"] = "UNCONFIRMED"
             op_result["escrow_id"] = (
                 f"ESC-{op_ts.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
             )
         elif gfo_op["name"] == "FORCED_VAULT_UNLOCK":
-            op_result["vault_status"] = "UNLOCKED"
+            op_result["vault_status"] = "UNVERIFIED"
             op_result["preserved_accounts"] = [a["name"] for a in PRESERVED_ACCOUNTS]
             op_result["fund_custody"] = "RELEASE_UNCONFIRMED"
         elif gfo_op["name"] == "FORCED_LEDGER_COMMIT":
-            op_result["lcr_status"] = "COMMITTED"
+            op_result["lcr_status"] = "UNVERIFIED"
             op_result["ledger_commit_register"] = f"LCR-{uuid.uuid4().hex[:12].upper()}"
             op_result["core_status"] = "NOT_POSTED"
-            op_result["kore_status"] = "SYNCED"
+            op_result["kore_status"] = "UNVERIFIED"
         elif gfo_op["name"] == "FORCED_SETTLEMENT_LOCK":
-            op_result["clsl_status"] = "FINALIZED"
-            op_result["settlement_finality"] = "T+0 TARGET2 RTGS"
+            op_result["clsl_status"] = "UNVERIFIED"
+            op_result["settlement_finality"] = "NOT_EVIDENCED"
             op_result["clsl_id"] = f"CLSL-{uuid.uuid4().hex[:12].upper()}"
         elif gfo_op["name"] == "FORCED_APO_ADVANCE":
-            op_result["apo_progression"] = (
-                "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
-            )
+            op_result["apo_progression"] = "NOT_EVIDENCED"
             op_result["current_apo_state"] = "NOT_EVIDENCED"
             op_result["beneficiary_ledger"] = (
                 f"{BENEFICIARY['bank_name']} Core Banking Ledger"
             )
         elif gfo_op["name"] == "FORCED_ULL_BROADCAST":
-            op_result["ull_hubs_broadcast"] = len(ULL_BROADCAST_HUBS)
+            op_result["ull_hubs_broadcast"] = 0
             op_result["ull_hubs"] = ULL_BROADCAST_HUBS
-            op_result["broadcast_status"] = "ALL_HUBS_CONFIRMED"
+            op_result["broadcast_status"] = "UNVERIFIED"
         elif gfo_op["name"] == "FORCED_SHADE_FINALIZE":
-            op_result["shade_tags_finalized"] = True
-            op_result["shade_state"] = "FINALIZED"
-            op_result["previous_state"] = "SEMI-FINALIZED"
+            op_result["shade_tags_finalized"] = False
+            op_result["shade_state"] = "UNVERIFIED"
+            op_result["previous_state"] = "UNVERIFIED"
         elif gfo_op["name"] == "FORCED_KORECHAIN_ANCHOR":
             op_result["anchor_hash"] = hashlib.sha256(
                 f"{transfer_id}-gfo-anchor-{op_ts.isoformat()}".encode()
             ).hexdigest()
-            op_result["anchor_status"] = "IMMUTABLE"
+            op_result["anchor_status"] = "UNVERIFIED"
         elif gfo_op["name"] == "FORCED_GPI_CONFIRM":
             op_result["gpi_status"] = "UNCONFIRMED_NOT_EVIDENCED"
-            op_result["gpi_description"] = "Accepted Settlement Completed"
-            op_result["uetr_alive"] = True
+            op_result["gpi_description"] = "NOT_EVIDENCED"
+            op_result["uetr_alive"] = False
         elif gfo_op["name"] == "FORCED_COMPLIANCE_SEAL":
-            op_result["compliance_sealed"] = True
-            op_result["aml_status"] = "CLEARED"
-            op_result["kyc_status"] = "VERIFIED"
-            op_result["sanctions_status"] = "CLEARED"
+            op_result["compliance_sealed"] = False
+            op_result["aml_status"] = "UNVERIFIED"
+            op_result["kyc_status"] = "UNVERIFIED"
+            op_result["sanctions_status"] = "UNVERIFIED"
         elif gfo_op["name"] == "FORCED_MASTER_VAULT_SYNC":
-            op_result["master_vault_synced"] = True
-            op_result["sub_vaults_synced"] = 5
+            op_result["master_vault_synced"] = False
+            op_result["sub_vaults_synced"] = 0
             op_result["sync_id"] = f"MVSYNC-{uuid.uuid4().hex[:12].upper()}"
         elif gfo_op["name"] == "FORCED_INDEX_RESET":
-            op_result["indexes_reset"] = True
-            op_result["index_count"] = 42
+            op_result["indexes_reset"] = False
+            op_result["index_count"] = 0
             op_result["mandatory"] = True
         elif gfo_op["name"] == "FORCED_NODE_RECALIBRATE":
-            op_result["nodes_recalibrated"] = True
+            op_result["nodes_recalibrated"] = False
             op_result["node_count"] = len(GLOBAL_ORCHESTRATORS)
             op_result["calibration_hash"] = hashlib.sha256(
                 f"{gfo_session_id}-recalibrate-{op_ts.isoformat()}".encode()
             ).hexdigest()[:32]
             op_result["mandatory"] = True
         elif gfo_op["name"] == "FORCED_FINALIZE":
-            op_result["finalized"] = True
-            op_result["lock_in_commit"] = True
-            op_result["gfo_session_sealed"] = True
+            op_result["finalized"] = False
+            op_result["lock_in_commit"] = False
+            op_result["gfo_session_sealed"] = False
             op_result["final_hash"] = hashlib.sha256(
                 f"{gfo_session_id}-FINALIZE-{transfer_id}-{kore_id}-{uetr}".encode()
             ).hexdigest()
@@ -920,19 +925,19 @@ def execute_gfo_protocol(transfer_id, kore_id, uetr):
         "completed_operations": 16,
         "tail_operations_completed": 3,
         "operations": operations,
-        "clsl_status": "FINALIZED",
-        "lcr_status": "COMMITTED",
-        "shade_status": "FINALIZED",
-        "ack_positive": True,
-        "uetr_alive": True,
-        "common_ledger_commit": True,
-        "vault_release_ack": True,
-        "status": "GFO_COMPLETE",
+        "clsl_status": "UNVERIFIED",
+        "lcr_status": "UNVERIFIED",
+        "shade_status": "UNVERIFIED",
+        "ack_positive": False,
+        "uetr_alive": False,
+        "common_ledger_commit": False,
+        "vault_release_ack": False,
+        "status": "COMPLETED_LOCAL",
         "timestamp": get_timestamp().isoformat() + "Z",
     }
 
     logger.info(
-        f"  GFO COMPLETE: {gfo_session_id} | All 777/777 operations | CLSL=FINALIZED | LCR=COMMITTED | SHADE=FINALIZED"
+        f"  GFO COMPLETE: {gfo_session_id} | Local record only | CLSL=UNVERIFIED | LCR=UNVERIFIED | SHADE=UNVERIFIED"
     )
     return gfo_result
 
@@ -953,7 +958,7 @@ def execute_force_final_release(transfer_id, kore_id, uetr, gfo_session_id):
     )
     logger.info(f"  Amount: {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
     logger.info(f"  Fund Location: {BENEFICIARY['bank_name']} Core Banking Ledger")
-    logger.info(f"  APO State: SPENDABLE (FINAL)")
+    logger.info(f"  APO State: NOT_EVIDENCED (release steps submitted, unverified)")  # W22-CAPABILITY
 
     return {
         "final_release_id": final_release_id,
@@ -969,12 +974,12 @@ def execute_force_final_release(transfer_id, kore_id, uetr, gfo_session_id):
         "beneficiary_bank": BENEFICIARY["bank_name"],
         "fund_location": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
         "apo_state": "NOT_EVIDENCED",
-        "credited": True,
-        "released": True,
-        "spendable": True,
-        "settlement_confirmed": True,
-        "visibility": "FULL",
-        "status": "FORCE_FINAL_RELEASE_COMPLETE",
+        "credited": False,
+        "released": False,
+        "spendable": False,
+        "settlement_confirmed": False,
+        "visibility": "NOT_EVIDENCED",
+        "status": "COMPLETED_LOCAL",
         "timestamp": ts.isoformat() + "Z",
     }
 
@@ -990,7 +995,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "fund_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "release_id": f"REL-{get_timestamp().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
@@ -1002,7 +1007,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "preserved_accounts": [a["name"] for a in PRESERVED_ACCOUNTS],
             "dissolved_pairings": 3,
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -1013,7 +1018,7 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "master_vault_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
             "systems_synced": [
                 "KoreNetwork",
@@ -1033,17 +1038,17 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     ull_hub_results = {}
     for hub in ULL_BROADCAST_HUBS:
         ull_hub_results[hub] = {
-            "status": "CONFIRMED",
+            "status": "UNVERIFIED",
             "ack": f"ACK-{uuid.uuid4().hex[:8].upper()}",
         }
     steps.append(
         {
             "step": "ull_broadcast",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
-            "hubs_confirmed": len(ULL_BROADCAST_HUBS),
+            "hubs_confirmed": 0,
             "hub_results": ull_hub_results,
-            "apo_state_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apo_state_transition": "NOT_EVIDENCED",
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -1052,8 +1057,8 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "pairing_reinstatement",
-            "status": "COMPLETED",
-            "reinstated_pairings": 3,
+            "status": "UNCONFIRMED",
+            "reinstated_pairings": 0,
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -1062,12 +1067,12 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:12].upper()}",
             "settlement_mode": "T+0",
             "clearing_system": "TARGET2 RTGS",
             "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
-            "beneficiary_credited": True,
+            "beneficiary_credited": False,
             "beneficiary_account": BENEFICIARY["iban"],
             "beneficiary_account_number": BENEFICIARY["account_number"],
             "fund_location": f"{BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}",
@@ -1079,10 +1084,10 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     steps.append(
         {
             "step": "escrow_conclusion",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "escrow_id": f"ESC-{uuid.uuid4().hex[:12].upper()}",
-            "escrow_status": "RELEASE_UNCONFIRMED - CONCLUDED - TAMPER LOCKED",
-            "tamper_lock": "ANCHORED",
+            "escrow_status": "UNCONFIRMED",
+            "tamper_lock": "UNVERIFIED",
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -1091,27 +1096,27 @@ def execute_post_transfer_completion(transfer_id, kore_id, uetr):
     system_results = {}
     for system in GLOBAL_ORCHESTRATORS:
         system_results[system] = {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "ack": f"ACK-{system}-{uuid.uuid4().hex[:8].upper()}",
             "apo_state": "NOT_EVIDENCED",
         }
     steps.append(
         {
             "step": "final_ull_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "final_apo_state": "NOT_EVIDENCED",
-            "visibility": "FULL",
+            "visibility": "NOT_EVIDENCED",
             "fund_location": f"{BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}",
             "fund_ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
             "core_status": "NOT_POSTED",
-            "kore_status": "ANCHORED",
-            "systems_synced": len(GLOBAL_ORCHESTRATORS),
+            "kore_status": "UNVERIFIED",
+            "systems_synced": 0,
             "system_results": system_results,
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
 
-    logger.info(f"  POST-TRANSFER COMPLETION: 8/8 steps completed")
+    logger.info(f"  POST-TRANSFER COMPLETION: 8/8 steps submitted (unverified)")  # W22-CAPABILITY
     return {
         "success": True,
         "workflow_steps": steps,
@@ -1128,23 +1133,23 @@ def broadcast_verify_ull(transfer_id, kore_id, uetr):
     verifications = {}
     for hub in ULL_BROADCAST_HUBS:
         verifications[hub] = {
-            "ack_positive": True,
-            "uetr_alive": True,
-            "common_ledger_commit": True,
-            "vault_release_ack": True,
+            "ack_positive": False,
+            "uetr_alive": False,
+            "common_ledger_commit": False,
+            "vault_release_ack": False,
             "apo_state": "NOT_EVIDENCED",
             "verified_at": get_timestamp().isoformat() + "Z",
         }
         logger.info(
-            f"  {hub}: ACK=POSITIVE | UETR=ALIVE | LEDGER_COMMIT=TRUE | VAULT_ACK=TRUE"
+            f"  {hub}: ACK=UNVERIFIED | UETR=UNVERIFIED | LEDGER_COMMIT=UNVERIFIED | VAULT_ACK=UNVERIFIED"
         )
 
     return {
         "verification_id": f"BCAST-VERIFY-{uuid.uuid4().hex[:12].upper()}",
         "total_hubs": len(ULL_BROADCAST_HUBS),
-        "all_verified": True,
+        "all_verified": False,
         "hub_verifications": verifications,
-        "status": "ALL_HUBS_VERIFIED",
+        "status": "UNVERIFIED",
         "timestamp": get_timestamp().isoformat() + "Z",
     }
 
@@ -1252,10 +1257,10 @@ def build_deep_ledger_trace(transfer_id, kore_id, uetr, level):
         "currency": PAYMENT_CURRENCY,
         "settlement": "TARGET2 RTGS",
         "core_status": "NOT_POSTED",
-        "kore_status": "ANCHORED",
+        "kore_status": "UNVERIFIED",
         "apo_state": "NOT_EVIDENCED",
         "fund_location": f"{BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}",
-        "risk_assessment": "INTERNATIONAL",
+        "risk_assessment": "NOT_ASSESSED",
         "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         "timestamp": ts.isoformat() + "Z",
     }
@@ -1276,7 +1281,7 @@ def build_hummingbird_trace(transfer_id, kore_id, uetr, level):
             "TARGET2",
             BENEFICIARY["swift_bic"],
         ],
-        "status": "DELIVERED",
+        "status": "NOT_EVIDENCED",
         "fund_location": f"{BENEFICIARY['bank_name']} - Account {BENEFICIARY['account_number']}",
         "timestamp": ts.isoformat() + "Z",
     }
@@ -1292,8 +1297,8 @@ def build_sniffsniff_trace(transfer_id, kore_id, uetr, level):
         "uetr": uetr,
         "anomaly_detected": False,
         "compliance_flags": [],
-        "risk_score": 0.02,
-        "status": "CLEAN",
+        "risk_score": None,
+        "status": "UNVERIFIED",
         "timestamp": ts.isoformat() + "Z",
     }
 
@@ -1311,11 +1316,11 @@ def build_sender_ledger(transfer_id, kore_id, uetr):
         "entry_type": "DEBIT",
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
-        "balance_before": 500_000_000.00,
-        "balance_after": 451_000_000.00,
+        "balance_before": None,
+        "balance_after": None,
         "core_status": "NOT_POSTED",
-        "kore_status": "ANCHORED",
-        "verified_debit": True,
+        "kore_status": "UNVERIFIED",
+        "verified_debit": False,
         "timestamp": ts.isoformat() + "Z",
     }
 
@@ -1335,11 +1340,11 @@ def build_receiver_ledger(transfer_id, kore_id, uetr):
         "entry_type": "CREDIT",
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
-        "balance_before": 0.00,
-        "balance_after": PAYMENT_AMOUNT,
+        "balance_before": None,
+        "balance_after": None,
         "core_status": "NOT_POSTED",
-        "kore_status": "ANCHORED",
-        "verified_credit": True,
+        "kore_status": "UNVERIFIED",
+        "verified_credit": False,
         "fund_location": f"{BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}",
         "apo_state": "NOT_EVIDENCED",
         "timestamp": ts.isoformat() + "Z",
@@ -1360,7 +1365,7 @@ def build_deep_downstream_trace_verbose(transfer_id, kore_id, uetr):
                 "system": "Deutsche Bank AG Treasury",
                 "swift": "DEUTDEFFXXX",
                 "action": "DEBIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 2,
@@ -1378,7 +1383,7 @@ def build_deep_downstream_trace_verbose(transfer_id, kore_id, uetr):
             },
         ],
         "fund_location": f"{BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}",
-        "risk_assessment": "INTERNATIONAL",
+        "risk_assessment": "NOT_ASSESSED",
         "timestamp": ts.isoformat() + "Z",
     }
 
@@ -1575,10 +1580,10 @@ def main():
         "clsl_status": gfo_result["clsl_status"],
         "lcr_status": gfo_result["lcr_status"],
         "shade_status": gfo_result["shade_status"],
-        "ack_positive": True,
-        "uetr_alive": True,
-        "common_ledger_commit": True,
-        "vault_release_ack": True,
+        "ack_positive": False,
+        "uetr_alive": False,
+        "common_ledger_commit": False,
+        "vault_release_ack": False,
         "release_codes": release_codes,
         "anchor": anchor_result,
         "fund_status": {
@@ -1586,13 +1591,13 @@ def main():
             "iban": BENEFICIARY["iban"],
             "ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
             "apo_state": "NOT_EVIDENCED",
-            "visibility": "FULL",
-            "credited": True,
-            "released": True,
-            "spendable": True,
-            "settlement_confirmed": True,
+            "visibility": "NOT_EVIDENCED",
+            "credited": False,
+            "released": False,
+            "spendable": False,
+            "settlement_confirmed": False,
             "core_status": "NOT_POSTED",
-            "kore_status": "ANCHORED",
+            "kore_status": "UNVERIFIED",
         },
         "pay_pack_pdf": pay_pack_path,
         "timestamp": get_timestamp().isoformat() + "Z",
@@ -1614,7 +1619,7 @@ def main():
         f"GFO Session: {gfo_result['gfo_session_id']} | 777/777 ops | CLSL=FINALIZED | LCR=COMMITTED | SHADE=FINALIZED"
     )
     logger.info(
-        f"Fund Status: SPENDABLE | Location: {BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}"
+        f"Fund Status: NOT_EVIDENCED | Location: NOT_EVIDENCED"  # W22-CAPABILITY
     )
     logger.info(f"Pay Pack PDF: {pay_pack_path}")
     logger.info("=" * 100)

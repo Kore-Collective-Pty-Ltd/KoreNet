@@ -65,6 +65,13 @@ Nothing here asserts verified deployment unless cluster evidence exists.
 
 ### P1 — Node Desk / membership
 
+> **2026-11-26 update — desk-coverage items below are CLOSED.** Per runbook
+> `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` and the DSM manifests, all 75
+> USETTL members now have a live ready desk (0 member gap) across 92 agent-node
+> Deployments in 10 `cluster-*.banks.json` manifests (+ `fnb-agent-node` in
+> `korenet` ns); 16 desks remain unregistered. The BIC-conflict items below
+> (lines 70–71) remain **OPEN** — do not treat them as resolved.
+
 - 28 of 49 USETTL members have NO desk/approved target (all 4 non-ZA/SEA FOUNDINGs incl. abn-amro, barclays, jpmorgan, rbc + 24 ADMITTEDs); 4 more have edgeNodeId only.
 - 12 desks have no registry member (incl. `absa-uganda-agent-node @ bank-barcugkx` — distinct BARCUGKX node, naming collision flagged).
 - 11 members' registry BIC ≠ deployed namespace BIC; `postbank` registry BIC looks like a Standard Bank code; fnb+rmb share BIC FIRNZAJJ.
@@ -646,6 +653,209 @@ Six streams delivered + retries; reports `W16-*.md`.
 - Owner-gated items unchanged (deploy apply, desk decisions, grants,
   DSN/secrets, nonexistent transports, authenticated evidence channel).
 
+## Wave-17 remediation (commit `0497a2be21`, 227 files; UNLABELLED-REPORTS in flight)
+
+Six streams; reports `W17-*.md`.
+
+**Closed:**
+- **Residual defaults** — 94/97 param/dataclass/`.get()` default sites
+  across 61 files relabelled to honest floors; downstream `==` 
+  comparisons now fail closed (W17-RESIDUAL-DEFAULTS).
+- **Residual dicts** — ~193 unconditional dict/assignment claim fixes
+  across 108 files: `final_status: FUNDS_AVAILABLE`,
+  `settlement_finality: IRREVOCABLE`, ACSC/GPI claims, BANK-ISSUED
+  stamps, checkpoint-block fabrications (W17-RESIDUAL-DICTS).
+- **Assign-indirection tail** — 55 document-reaching files fixed:
+  DELIVERED→UNVERIFIED broadcast family (42 files), certificate/POP
+  tier claims, orchestrator doc-reaching attestations; ~430
+  internal-bookkeeping sites verified defabricated at JSON sinks
+  (W17-ASSIGN-A).
+- **Dead fallbacks + hygiene** — dead `or "SETTLED"/"IRREVOCABLE"`
+  PDF fallbacks removed (12 files); `Untitled-1.py` assessed —
+  retains hardcoded PASSED-KYC literals, synthesized escrow block,
+  fake bank documents (owner decision, do not delete); definitive
+  cleanup-candidate inventory produced (W17-CLEANUP).
+- **Shared-module verification** — `services/shared` idempotency
+  promotion verified: shim resolves, ~1,900 consumers safe, 176 tests
+  green (W17-VERIFY).
+
+**Remaining:**
+- ~130 files / ~490 assignment-indirection sites not individually
+  proven non-document-reaching (per-file sink analysis — diminishing
+  returns, mostly internal bookkeeping).
+- ~20 `status:"COMPLETED"` step-records, boolean claim fields
+  (`recall_possible`, `sarb_compliant`, `node_desk_status:"FINAL"`),
+  SQL DDL defaults minting SETTLED/POSTED, `external_api_adapters`
+  accepted→POSTED upgrades — W18 candidates.
+- Upstream fabricators flagged: `payroll_finality_credit.py`
+  unconditional STAMPED_AND_SEALED/UNCONDITIONAL_IRREVOCABLE;
+  `emergency_payroll_paypack.py` `"NETWORK ACK" if bank_ack else
+  "NETWORK ACK"`; `generate_full_payroll_audit_pack.py` fabricated
+  ACK-GPI-*; ABSA archive synthesizes UETR-* values.
+- `test_payroll_m1_token_reconciliation.py` 2 pre-existing failures
+  (same stale-assertion class as W16 payroll fix).
+- `korenet_infrastructure/persistence/test_uv_state_defaults.py`
+  IndentationError — sibling session mid-edit (verify after).
+- Vocabulary drift note: W17 used UNCONFIRMED/PENDING; sibling used
+  UNCONFIRMED_NOT_EVIDENCED/NOT_EVIDENCED — both sanctioned floors.
+- `emergency_payroll_orchestrator.py:95-115` private loader bypasses
+  shared-first resolution (functional, fail-closed — cleanup
+  candidate).
+- W17-UNLABELLED-REPORTS (~500 files) in flight at commit time —
+  lands as follow-up.
+- Owner-gated items unchanged.
+
+## Wave-17/18 completion (commits `a0d71d82b6`, `1e68fe5b7f`)
+
+**W17-UNLABELLED-REPORTS** — 507 operator-facing files labelled
+(416 relabelled, 91 header-only); logic-position safe via deterministic
+regenerate; 1 file restored (internal classification vocab).
+
+**W18-UPSTREAM-FAB** — `payroll_finality_credit.py` unconditional
+fabrications relabelled (bankStamp/sovereignSeal/terms);
+`emergency_payroll_paypack.py` NETWORK-ACK tautology + GPI/ACCC
+fallbacks; fabricated `ACK-GPI-*` removed (was gate-relevant);
+synthesized `UETR-*` → `LOCAL-REF-*`; payroll_m1 + uv_state stale
+tests green (38 tests).
+
+**W18-KWARG-CLAIMS** — all 30 kwarg_claim sites verdicted (13 files
+fixed incl. finality-gate fabricated inputs); GENUINE? 284 triaged,
+14 files fixed (pacs.002 ACSC→PDNG, `accepted→POSTED` upgrades capped
+at PROCESSING, DDL claim defaults). **Hardcoded PostgreSQL
+credentials flagged in `_global_release.py`, `_db_migration_fix.py`,
+`_seed_sync_tables.py`, `external_api_adapters.py` — owner action.**
+
+**W18-ASSIGN-FINAL** — 132 remainder files verdicted: 16 fixed
+(doc-reaching VERIFIED/REGISTERED/COMPLETED claims), 116 proven
+benign. Assignment-indirection class now CLOSED.
+
+**W18-LOADER-CLEANUP** — `emergency_payroll_orchestrator` private
+loader → canonical shared-first resolution; two-dialect vocabulary
+map documented.
+
+**W18-BOOL-CLAIMS** (commit `510cdd0bf0`, 164 files, ~680 relabels) —
+`recall_possible: False`→`True` fail-safe; ~48 compliance booleans +
+~85 dataclass defaults `True`→`False`; awanprop terminal-state records;
+`node_desk_status: FINAL`→`NOT_SUBMITTED` (~14 sites incl. crm-portal
+locally-minted `pasa_rail_crossed`); `finality: ACHIEVED`→`UNVERIFIED`;
+COMPLETED step-records name-aware mapped; SQL DDL claim defaults;
+provider `success`→`AVAILABLE` capped at `COMPLETED`.
+
+**Remaining (final residue):**
+- `emergency_payroll_paypack.py:~L2906` STAMPED_AND_SEALED remains —
+  paired test update needed.
+- Same-class fabricators flagged: `_bank_reference()` mints BK-REF-*;
+  `kore_status="ANCHORED"` self-hash; CREDIT_LINE_CONFIRMED/
+  STAMPED_AND_SEALED in sovereign_credit_line_confirmation.py,
+  fourone7_*; ACK-GPI-*/ACK-UETR-* in refresh/confirm_emergency_
+  payroll_swift_*; `is_valid_ack_reference()` trusts ACK* syntax
+  not provenance.
+- `generate_stanbic_pacs008_*` remains a fabricated bank-document
+  generator overall; `arena/twins.py` borderline owner-review.
+- New `LEDGER_ACCEPTED` outcomeFacts token — downstream consumers
+  should be checked.
+- JSON sinks lacking `_w12_defabricate` (~5 files listed in
+  W18-ASSIGN-FINAL §residuals); hardcoded non-assign fabrications
+  (~4 sites listed); time-derived simulation states.
+- ~91 header-only files retain literals in matcher tuples/payloads
+  (conservative remainder).
+- Owner-gated items unchanged.
+
+## Wave-19 remediation (commit `9e74f1c557`, 342 files — on `feat/kcm1-payroll-readiness-runbook`)
+
+NOTE: parallel session branched `feat/kcm1-payroll-readiness-runbook`
+from `fix/omega-portal-img` at `f3876333a5`; wave-18+ commits live on
+the kcm1 branch interleaved with the parallel session's work.
+
+**Closed:**
+- **COMPLETED-literal atomic migration** — the ~880-literal/~312-file
+  load-bearing class W18 deferred: A–M half 161 files (71 bank
+  scaffolds→NOT_EVIDENCED, 90 substantive UNCONFIRMED/COMPLETED_LOCAL,
+  9 atomic consumer updates + sibling `*_status` keys); N–Z half 158
+  files (118 scaffolds→NOT_EVIDENCED, ~47→COMPLETED_LOCAL, 7→UNCONFIRMED,
+  2→NOT_PERFORMED, 8 atomic pairs). All `py_compile` clean.
+- **Micro-residuals** — 12 JSON sinks wrapped `_w12_defabricate`
+  (9 files); hardcoded fabrications relabelled; STAMPED_AND_SEALED
+  paired test fix (10/10); crm-portal `apo_transitions` de-fabricated;
+  `_seed_sync_tables` NULL drift + `uetr_search` fail-closed consumer;
+  3 JSON fixtures relabelled; **ACK provenance gate** —
+  `ack_reference_in_dispatch_response()` requires ACKs to appear in
+  real rail response fields.
+
+**W19-FINAL-AUDIT verified end-state:**
+- 12,619 `*.py` compile, **0 failures**.
+- Guard coverage **1,353 files / 17,862 markers**; W12-list 1,002/1,046.
+- Residual fabrication: **~25–45 genuine sites / ~20–30 files**
+  (claim_ctx sites fell 707→394, −44% since W16). Verified examples:
+  unconditional BANK-ISSUED stamps in 4 `generate_*_payment_documents_
+  txt_zip.py`, hardcoded `finality_hash`/`confirmation_code` in 2
+  Scripts, `ack_status="CREDITED"` in `ici/parsers.py:186`.
+- Tests: ~541/546 pass; 5 stable stale-assertion failures documented
+  (test_payroll_finality_credit ×3, payroll_live_rail_arming,
+  kcm1_frontend_bootstrap_contract).
+
+**Remaining (final residue — all documented):**
+- ~25–45 genuine residual sites / ~20–30 files (BANK-ISSUED stamps,
+  hardcoded hashes/codes, unconditional ack_status).
+- ~11 SPENDABLE payload-target fields for owner review.
+- Non-`status` boolean claims observed (`beneficiary_notified: True`,
+  `aml_status: "CLEARED"`) — W18-BOOL remainder class.
+- MSSQL `sync_ledger_schema.py` seed twin still minting SYNCED/0,0;
+  crm-portal DB-layer apo timestamps; schwab unconditional literals;
+  `*_STAMPED_SEALED` artifact filenames.
+- External-schema note: new labels flow into JSON docs/SQL/ULL payloads;
+  pre-existing generated artifacts retain old labels.
+- Owner-gated items unchanged (deploy apply, desk decisions, grants,
+  DSN/secrets, hardcoded PG credentials, Untitled-1.py, evidence
+  channel for BeneficiaryCredit).
+
+## Wave-20 remediation (commit `04d38e8f65`, 117 files)
+
+Five streams; reports `W20-*.md`.
+
+**Closed:**
+- **Final residual sites** — 16 files: unconditional BANK-ISSUED stamps
+  → LOCALLY GENERATED/NOT BANK-ISSUED (4 doc generators), fabricated
+  finality_hash/confirmation_code → env-gated UNVERIFIED, ACSC/CREDITED
+  rows, SPENDABLE fallbacks, SETTLED- ID prefixes (W20-RESIDUAL-25).
+- **Bool tail** — 57 files/87 sites (`beneficiary_notified`, aml/kyc
+  claims → UNVERIFIED); `*_STAMPED_SEALED` → SELF_SEALED (12 files +
+  tests); MSSQL+PG sync_ledger_schema honest defaults + uetr_search
+  fail-closed; crm-portal apo DB-layer de-fabricated (+migration 006);
+  schwab literals (W20-BOOL-TAIL, 31/31 tests).
+- **SPENDABLE payload fields** — all 11 resolved: class-(a) operator
+  instructions now env-flag derived (`_OPERATOR_FUNDS_STATE_TARGET`);
+  owner decision pack written (W20-PAYLOAD-SPENDABLE).
+- **Stale tests** — all 5 documented failures fixed (127 pass/0 fail);
+  restored `502b075baf^` sweep damage (OmegaFinal inventory,
+  pipeline-project-m365, virtual-card attestation, transaction_
+  blueprint module, globalpipelines deployment) (W20-STALE-TESTS).
+- **Credential hygiene** — full inventory: ~26 PG `bryanadmin` password
+  files, ~100+ JWT secret files, live superadmin JWT, LICK HMAC
+  literals, Bitcoin RPC password; rotation + history-scrub owner
+  actions documented (W20-CRED-HYGIENE).
+
+**Remaining:**
+- ~950 sibling compliance-claim sites (`sanctions_check`, `aml_screening`,
+  `pep_*`, `*_verified` family) across ~360 files — vocabulary migration
+  wave candidate (config flags vs claims need triage).
+- Owner decision pack items (W20-PAYLOAD-SPENDABLE §5): audit-script
+  expected/target_state dicts, `"APO_SPENDABLE"` auth modifier,
+  `"LIFTED"` tense, env-flag omit-vs-NOT_EVIDENCED, pipeline labels.
+- Finality-cert sibling hardcoded fields (settlement_time_utc,
+  blockchain_anchor, uetr); arena/twins.py; generate_csrb_allocation_
+  letters POSTED label.
+- `apply_sync_ledger_migration.py`/`populate_sync_ledger_gates.py`
+  stale PG-era scripts (pre-existing breakage).
+- test_omegafinal_manifest_reconciliation + test_universal_node_mesh_
+  omegafinal pre-existing failures (tier-one placeholder, chain
+  catalogue, bitcoin chart, workflow runs-on) — dedicated sweep
+  candidate.
+- **Owner-gated (escalated this wave):** credential rotation
+  (P0: PG passwords, fleet JWT secrets, live superadmin JWT, LICK HMAC,
+  Bitcoin RPC) + git history scrub; deploy apply; desk decisions;
+  grants; DSN/secrets; Untitled-1.py; evidence channel.
+
 ## What is NOT claimed
 
 - Verified deployment of the scale-control/payment-truth remediation (image not rolled).
@@ -653,3 +863,44 @@ Six streams delivered + retries; reports `W16-*.md`.
 - Complete per-endpoint coverage matrix sign-off — PAY-SURFACES table is the substrate; GAP closures outstanding.
 - Resolution of the 288 agent-grant violations — owner-gated.
 - Recovery of any pre-existing uncommitted edits the RB-CONVERT `git checkout -- config/runbooks/` may have discarded (flagged previously; six runbooks affected).
+
+## Wave-21 — compliance-claim vocabulary + micro-tail (2026-01)
+
+- **COMPLIANCE-CLAIMS-A/B**: ~1,400 unconditional compliance/verification literals relabelled fail-safe across ~199 `execute_*.py` files (`True`→`False`, affirmative strings→`UNVERIFIED`/`NOT_EVIDENCED`/`COMPLETED_LOCAL`). Feature flags and derived values preserved. Reports: `W21-COMPLIANCE-CLAIMS-A.md`, `W21-COMPLIANCE-CLAIMS-B.md`.
+- **FLEET-SPENDABLE**: final ~145 spendable-family literal sites in 85 files — payload fields now env-flag derived, report fields → `NOT_EVIDENCED`; `funds_spendable`/`available_balance` claims exhausted. Report: `W21-FLEET-SPENDABLE.md`.
+- **MICRO-TAIL**: 5 omegafinal test failures fixed — all traced to `502b075baf` stale-tree revert; replicated owner fix `ebbb4ab735` semantics (tier-one client-ID, 109-chain catalogue, 14-chain omegafinal yaml, bitcoin chart, self-hosted runners). **22/22 omegafinal tests pass.** Report: `W21-MICRO-TAIL.md`.
+- **W22 remainder (documented, not fixed)**: `delivery_status:"DELIVERED"`, `acknowledgment_received`/`confirmation_received:True`, `settlement_confirmation:"T+0_CONFIRMED"`, `bank_notification:"SENT"`, `multi_signature.collected:4` with empty signatories, numeric `aml_score`, `local_regulations` prose, `universal_settlement_synced`, sibling capability flags (`available`/`usable`/`transactible`), conditional `apo_state` in `repair_r500m`, `tests/conftest.py` fixture, `implement_evidence_stubs.py` fields, historical JSON artifacts (non-*.py).
+- **Flags**: `ebbb4ab735` unmerged on sibling branch (trivial merge conflict expected on mainnets-109.yaml); tier-one deployment.yaml env repair touches a live manifest; `generate_korenation_paypack_and_finality_cert.py` can't run (pay_pack template absent — pre-existing); residual `confirmed_settlement`/`bank_ack`/`tracker_timeline` fields owner-flagged.
+
+## Wave-22 — same-dict residue + capability flags + artifact triage (2026-01)
+
+- **RESIDUE-A**: ~1,750 unconditional fabricated claim literals relabelled across 454 `execute_*.py` files — ack/confirmation bools, delivery/broadcast statuses, ACK/ACCP/ACSC rail codes, risk scores/levels, `settlement_confirmation`, `local_regulations`, signature counts. Report: `W22-RESIDUE.md`.
+- **CAPABILITY**: ring-2 sweep + `execute_global_ledger_merge_omnivision_lick_absa_4b.py` deep sweep (fake CONNECTED ledger connections → UNVERIFIED) + Deutsche Bank boundary files + stale test fix (`test_bank_documentation_settlement_status.py` now 5/5). Report: `W22-CAPABILITY.md`.
+- **ARTIFACTS triage**: ~1,440 historical JSON evidence artifacts = keep as-is; ~5 test payloads + ~6 fixable templates/seeds; **4 owner-gated live configs** — `korenet_portal/visibility_settlements.json` + `config/portal/visibility_settlements.json` (254 settlements asserting SPENDABLE, served live), `csrb-allocation-register` (ZAR 1B DISBURSED claims, sha256-sealed), `deploy/staging/prod-configmap.yaml`. Non-Python: `JPMorganTreasuryBlackscreen.tsx` mock SPENDABLE/SETTLED data (fixable), 5 `_fix_sovereign_*.ps1` scripts inject SPENDABLE C# stubs (quarantine candidates). Report: `W22-ARTIFACTS.md`.
+- **VERIFY**: 300/300 recent .py compile clean; omegafinal 22/22 + uv_state 18/18 tests pass; zero live `SETTLED`/`SPENDABLE` residue in `execute_*.py` (only doc comments). Tree committable-clean.
+- **W23 scope**: class-(b)/(c) artifact fixes, TSX component, PS1 injector quarantine; owner escalation for the 4 live configs.
+
+## Wave-23 — artifact/template fixes + non-Python carriers (2026-01)
+
+- **ARTIFACTS**: 16 JSON templates/examples/snapshots/test-payloads relabelled fail-safe; root cause found — `Scripts/full_resync_force_post_gfo.py` was the repo-wide claim-block injector, now fixed. Recon PDFs regenerated honestly. Report: `W23-ARTIFACTS.md`.
+- **NONPY**: `JPMorganTreasuryBlackscreen.tsx` mock claims → UNCONFIRMED/UNVERIFIED; 5 `_fix_sovereign_*.ps1` SPENDABLE-injection vectors quarantined (`QUARANTINED__*.ps1.txt`); 10 genuine C#/SQL fabrications fixed (KoreNetVIPVaultController, GlobalForceReleaseService, SwiftUniversalSettlementOrchestrator, KoreNationMasterPromptService, OmegaUltraVisibilityService, OmniVisionGodMode48Service, ULLGrpcService, VerificationService, fund_card_database.sql); ~173 .cs "SETTLED" literals verified legit vocabulary. Report: `W23-NONPY.md`.
+- **Owner-gated additions**: `TreasuryCryptoService` simulated Fedwire stubs (Task.Delay→SETTLED as RailSettlement evidence), `UniversalVisibilityRepairService` force-SPENDABLE writer, `OmegaUltraVisibilityService.TransitionToFinalStateAsync`, `fund_card_database.sql` re-run authorisation, the 4 class-(d) live configs from W22, `run-summary-latest.json` mirrors owner-gated visibility_settlements trio (re-decide atomically if owner attests).
+- **REPO-SIDE CAMPAIGN COMPLETE**: every enumerable fabrication class swept across .py/.cs/.ts/.sql/.json/.ps1. Remaining = owner-authority items only.
+
+## Waves 24-25 — owner-gated repo items + full stub implementation (2026-01)
+
+- **LIVE-CONFIGS**: visibility_settlements.json ×2 (515 entries) relabelled NOT_EVIDENCED/spendable=0; generators + both consumers fixed; CSRB register honestly relabelled + resealed (owner re-attestation still needed for the underlying ZAR 1B claim); prod-configmap.yaml embedded payloads replaced with honest sources; config/accounts 49 yamls + beneficiaries relabelled. Report: `W24-LIVE-CONFIGS.md`.
+- **CSHARP-RESIDUAL**: TreasuryCryptoService simulated Fedwire/Bybit/withdrawal paths gated behind `KORENET_TREASURY_CRYPTO_SIMULATION` + non-Production env (no RailSettlement evidence for sims); UniversalVisibilityRepairService SPENDABLE-asserting repairs now require `AllowSpendableAssertion`+evidence ref; OmegaUltra TransitionToFinalStateAsync evidence-gated; fund_card_database.sql re-run safe (ON CONFLICT); agape ps1 banner honest. Builds 0 errors. Report: `W24-CSHARP-RESIDUAL.md`.
+- **OWNER-ITEMS**: Untitled-1.py fully remediated (KYC→UNVERIFIED, fabricated blockNumber/anchorHash→null/NOT_EVIDENCED, fake bank docs→labelled LOCAL TEMPLATES); stanbic pacs008 generators fenced behind `KORENET_ALLOW_DOC_GENERATOR=1`; is_valid_ack_reference bypass closed (10/10 tests); PG creds removed from 3 files, ~22 files still hold literal (rotation owner action). Report: `W24-OWNER-ITEMS.md`.
+- **STUBS-INFRA (W25-B)**: verification-portal blockchain/certificate endpoints implemented for real (external_verifiers.py); fabricated AI insights → honest heuristic+evidence_source; military/comprehensive orchestrator stubs → real probes/MEASURED-or-NOT_IMPLEMENTED. Report: `W25-STUBS-INFRA.md`.
+- **STUBS money-path (W25-A)**: KoreNet.API wired to 5 real module services (KorePay, FX, OnOffRamp, GlobalMesh, Quest) + Quest DbContext mapping fixed; 0 build errors. Remaining honest 501s: PayLockX ×6 (interface exists, no impl class), Parallel10/30 (no backend project), KoreTunnel ~20, GlobalMesh broadcast (no capability). Fail-closed-external: stablecoin/KorePay endpoints, HSBC/Elaine bank legs.
+- **Genuinely external remaining**: credential rotation+history scrub, deploy apply, desk topology, agent grants, DSNs, live SQL settlement_transactions SPENDABLE rows, evidence channel, PayLockX/Parallel backend builds (new engineering).
+
+## Wave-26 — stub elimination + credential scrub (2026-11-26)
+
+- **PAYLOCKX**: full `PayLocksXService` impl (20 members) — LICK-verified multi-sig quorums, timelock enforcement, disputes, PayBlockX escrow; 4 entities + SQL migration; 6 endpoints wired. Report: `W26-PAYLOCKX.md`.
+- **PARALLEL**: new `ParallelBatchExecutionService` — real batch orchestration (link/pair/transfer/sync/orchestrate), per-item DI scopes, idempotent, audit rows; Parallel10/30 501s eliminated. Deployment-batch leg config-driven external (blocked until `PARALLEL_DEPLOYMENT_API_BASE` set). Report: `W26-PARALLEL.md`.
+- **TREASURY-VISA**: TreasuryBooking wired to `ITransferHandler`/ledger persistence; VisaDirectCardFunding wired to `ICardsOrchestrationService`; fabricated router/ULL outputs fixed. Report: `W26-TREASURY-VISA.md`.
+- **RESIDUAL-SERVICES**: KoreTunnel ~20 endpoints → real services (fabricated proofs → SHA-256 commitments, honest LOCAL-COMMIT labels); StablecoinModule all hardcoded returns → real endpoint reads fail-closed; OnOffRamp durable SQL quote store (consume-once, migration `20261126000002`); GlobalMesh `BroadcastAsync` end-to-end. `dotnet build` 0 errors. Report: `W26-RESIDUAL-SERVICES.md`.
+- **CRED-SCRUB**: zero secret literals remain in live code/configs/scripts — bryanadmin PG password, JWT secrets, LICK HMAC, rpc_password, ENCRYPTION_KEY defaults all → env/Key-Vault fail-closed; ~100+ JSON/YAML artifacts redacted; helm secrets → `required`. Report: `W26-CRED-SCRUB.md`.
+- **Owner actions remaining**: apply PayLocksX + OnOffRamp SQL migrations to FabricDb; LICK keys for `PayLocksX-Authority`/`-Arbiter`; credential ROTATION + history scrub (literals remain in git history + live AKS secrets — `Scripts/rotate-all-credentials.ps1` + RB-KRN-FLEET-SECRET-ROTATION-002); `STABLECOIN_API_ENDPOINT`/`KOREPAY_API_ENDPOINT`/`PARALLEL_DEPLOYMENT_API_BASE` provisioning; live SQL SPENDABLE rows; deploy apply; desk topology; grants; DSNs; evidence channel.

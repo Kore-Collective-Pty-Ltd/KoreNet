@@ -80,7 +80,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         [ProducesResponseType(typeof(InvestecFundRecallResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

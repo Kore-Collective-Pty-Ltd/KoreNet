@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Deutsche Bank Multi-Payment Execution - EUR 278.5M Total
 =========================================================
@@ -1100,7 +1107,7 @@ def build_deep_ledger_trace(
                 "nodeId": "DEUTDEFFXXX",
                 "action": "INITIATE_SEPA_TRANSFER",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 2,
@@ -1108,7 +1115,7 @@ def build_deep_ledger_trace(
                 "nodeId": f"ESC-{uuid.uuid4().hex[:8].upper()}",
                 "action": "ESCROW_LOCK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 3,
@@ -1116,7 +1123,7 @@ def build_deep_ledger_trace(
                 "nodeId": "KORE-ROUTER-GLOBAL-001",
                 "action": "ROUTE_TO_SEPA_NETWORK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 4,
@@ -1124,7 +1131,7 @@ def build_deep_ledger_trace(
                 "nodeId": "SWIFT-GW-EU-001",
                 "action": "SWIFT_MT103_DISPATCH",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 5,
@@ -1168,7 +1175,7 @@ def build_hummingbird_trace(
         "transactionRef": {"transferId": transfer_id, "koreId": kore_id, "uetr": uetr},
         "behavioralAnalysis": {
             "transactionPattern": "BATCH_PAYMENT",
-            "riskScore": 0.15,
+            "riskScore": "UNVERIFIED",
             "anomalyDetection": "NONE_DETECTED",
             "velocityCheck": "PASSED",
             "geographicConsistency": "VERIFIED",
@@ -1428,7 +1435,7 @@ def broadcast_to_ull_and_all_systems_with_apo(
     for system in systems:
         broadcast_results[system] = {
             "system": system,
-            "broadcastStatus": "DELIVERED",
+            "broadcastStatus": "NOT_EVIDENCED",
             "acknowledgment": f"ACK-{system}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": broadcast_timestamp.isoformat(),
             "apoState": "VISIBLE",
