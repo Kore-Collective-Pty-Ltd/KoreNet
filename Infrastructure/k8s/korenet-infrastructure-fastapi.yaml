@@ -64,7 +64,7 @@ spec:
         app.kubernetes.io/part-of: korenet-api
         azure.workload.identity/use: "true"
     spec:
-      serviceAccountName: korenet-infrastructure-fastapi
+      serviceAccountName: korenet-infra-fastapi-wi
       containers:
       - name: korenet-infrastructure-fastapi
         image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:3cb2bc9aa08dcce333d85d7fe233405e8f925fc3b894c86b42a7f2639a39f1df

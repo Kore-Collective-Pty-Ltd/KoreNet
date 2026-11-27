@@ -45,12 +45,26 @@ const M1 = [
 // (namespace korechain-mainnet, genesis deploy 2026-10-03, blocks 1012-1017).
 // The June "production" record describes the pre-genesis chain that was burnt
 // and is NOT queried here.
+// verifiedOnChain 2026-11-27 (chainId 7777): the pre-genesis estate below is
+// largely burnt - spot checks show NO CODE at the old KUSDv2 0x4E46..., old
+// EscrowVault 0x22eb..., old LockMintBridge 0x4dC7..., monetary layer, DEX
+// pools, factory and reserve registry. Verified-live replacements applied:
+//   EscrowVault -> 0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff (signerCount=2,
+//     threshold=2, all assetEnabled()=false)
+//   LockMintBridge -> 0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e (has code)
+//   KUSDv2 key -> 0x6Bc64a1d9C066440Bd2dC2e1e0f1A584999651e7 (symbol()=KUSDv2,
+//     6 decimals, totalSupply=0 - whether this is the intended KUSDv2 is
+//     PENDING OWNER CONFIRMATION)
+//   KUSD key -> 0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f (canonical KoreStable
+//     KUSD, 18 decimals, totalSupply=10,000,000; registry-verified 2026-11-02)
+// Remaining addresses kept for coverage; the script reports deployed:false
+// for any address with no code.
 const CHAIN = {
     korechain: {
         tokens: [
-            { key: "KUSDv2", address: "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb" },
+            { key: "KUSDv2", address: "0x6Bc64a1d9C066440Bd2dC2e1e0f1A584999651e7" },
+            { key: "KUSD", address: "0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f" },
             { key: "KSOVv2", address: "0x572C02fdA78B51F6659c77A658f79E036171F74F" },
-            { key: "KUSD_Legacy", address: "0x492323c39dC985E871cfB2dD35A610de76C8D8a5" },
             { key: "wETH", address: "0x0b2987E86263593e72bAa18D80366D0cB8bE8eAe" },
             { key: "wKBTC", address: "0x1E402cBA54301C85e8A00c00240909A2D8dFdC8A" }
         ],
@@ -60,14 +74,14 @@ const CHAIN = {
             { key: "KUSDv2-KSOVv2", address: "0x034855030BaB3694d53f828edb5D384990b0E0FC" }
         ],
         monetary: "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79",
-        lockMintBridge: "0x4dC78FC5Fb2E9B8F2de71733fd89aB11f16a5269",
+        lockMintBridge: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e",
         holders: {
             koreTimelock_lockedReserve: "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8",
             m1_economyFloat: "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
             m1_africaAllocation: "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad",
             m1_bankVaultSeeding: "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De",
             koreVault: "0xd1121849527e5A0C7c848a2e30a0B7b9eF838EbA",
-            escrowVault: "0x22eb2EA3828C25Ad7AaBaC5A5b0698fa268Cb9DF",
+            escrowVault: "0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff",
             kusdv2_ksovv2_pair: "0x034855030BaB3694d53f828edb5D384990b0E0FC",
             cosignMultisig: "0xA1773235fF53DED0192C5405CD7DC4E73f62ea27"
         },
