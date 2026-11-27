@@ -904,3 +904,9 @@ Five streams; reports `W20-*.md`.
 - **RESIDUAL-SERVICES**: KoreTunnel ~20 endpoints → real services (fabricated proofs → SHA-256 commitments, honest LOCAL-COMMIT labels); StablecoinModule all hardcoded returns → real endpoint reads fail-closed; OnOffRamp durable SQL quote store (consume-once, migration `20261126000002`); GlobalMesh `BroadcastAsync` end-to-end. `dotnet build` 0 errors. Report: `W26-RESIDUAL-SERVICES.md`.
 - **CRED-SCRUB**: zero secret literals remain in live code/configs/scripts — bryanadmin PG password, JWT secrets, LICK HMAC, rpc_password, ENCRYPTION_KEY defaults all → env/Key-Vault fail-closed; ~100+ JSON/YAML artifacts redacted; helm secrets → `required`. Report: `W26-CRED-SCRUB.md`.
 - **Owner actions remaining**: apply PayLocksX + OnOffRamp SQL migrations to FabricDb; LICK keys for `PayLocksX-Authority`/`-Arbiter`; credential ROTATION + history scrub (literals remain in git history + live AKS secrets — `Scripts/rotate-all-credentials.ps1` + RB-KRN-FLEET-SECRET-ROTATION-002); `STABLECOIN_API_ENDPOINT`/`KOREPAY_API_ENDPOINT`/`PARALLEL_DEPLOYMENT_API_BASE` provisioning; live SQL SPENDABLE rows; deploy apply; desk topology; grants; DSNs; evidence channel.
+
+## Wave-27 — final stub frontier (2026-11-26)
+
+- **AtomicSwap**: durable persistence added (entity/DbSet/config + PG&SqlServer migrations `20261126000003`); `ExecuteSwapAsync` writes EXECUTING→COMPLETED/FAILED rows; GetSwap/ListActive real queries. Claim/Refund stay honest 409 (no HTLC provider).
+- **QuantumHandshake**: `initiate` → real MPC-mesh `ExecuteQuantumHandshakeAsync` (10-node, 7-of-10 threshold, LICK-signed, honest `keyMaterialReturned:false`); `gfo/execute` → `ProductionEndpointHelper.ResolveAsync` governed path; status → OPERATIONAL. dotnet build 0 errors. Report: `W27-FINAL-STUBS.md`.
+- **STUB FRONTIER CLOSED**: zero NOT_IMPLEMENTED/501 controllers remain in KoreNet.API.
