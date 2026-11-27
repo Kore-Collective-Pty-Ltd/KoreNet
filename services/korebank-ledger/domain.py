@@ -334,7 +334,10 @@ class PaymentOrder:
     state: PaymentState = PaymentState.DRAFT
     amount: Optional[Money] = None
     debtor_iban: str = ""
+    debtor_agent_bic: str = ""
+    creditor_name: str = ""
     creditor_iban: str = ""
+    creditor_agent_bic: str = ""
     pacs008: str = ""
     runbook_id: str = ""
     version: int = 0
@@ -405,7 +408,10 @@ class PaymentOrder:
         self.uetr = e.uetr
         self.amount = Money.of(e.amount["amount"], e.amount["currency"])
         self.debtor_iban = e.debtor_iban
+        self.debtor_agent_bic = e.debtor_agent_bic
+        self.creditor_name = e.creditor_name
         self.creditor_iban = e.creditor_iban
+        self.creditor_agent_bic = e.creditor_agent_bic
         self.state = PaymentState.DRAFT
 
     def _apply_PaymentValidated(self, e: PaymentValidated) -> None:
@@ -425,6 +431,8 @@ class PaymentOrder:
             "state": self.state.value,
             "amount": self.amount.to_dict() if self.amount else None,
             "debtorIban": self.debtor_iban, "creditorIban": self.creditor_iban,
+            "creditorName": self.creditor_name,
+            "creditorAgentBic": self.creditor_agent_bic,
             "runbookId": self.runbook_id, "version": self.version,
         }
 
