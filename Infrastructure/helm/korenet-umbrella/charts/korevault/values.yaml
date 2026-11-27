@@ -101,6 +101,12 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+# Secrets injected via envFrom on api/worker/migration pods (Service Bus,
+# Redis, storage, DB conn strings — same shared secrets the rest of the
+# fleet consumes). secretKeyRef values are never templated.
+envFromSecrets:
+  - korenet-secrets
+  - korenet-postgres-conn
 env:
   - name: LICK__HmacKey
     valueFrom:
