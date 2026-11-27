@@ -71,7 +71,7 @@ jobs:
           # declared in no requirements file. The self-hosted runners had them
           # installed ambiently, so collection only broke once CI moved to clean
           # ephemeral hosted runners.
-          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary
+          python -m pip install pytest pytest-xdist PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary
 
       - name: Run tests
         shell: bash
@@ -91,7 +91,7 @@ jobs:
           # at ~30% / dead runner, no report). Exit status is appended because it distinguishes a run that
           # finished with failures (1) from one killed by the timeout (124).
           set +e
-          timeout 45m pytest -rfE --tb=no --disable-warnings -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 45m pytest -rfE --tb=no --disable-warnings -o faulthandler_timeout=300 -p xdist -n 2 --dist loadfile > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
