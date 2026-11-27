@@ -2896,8 +2896,7 @@
       "displayName": "Lord Vader",
       "aliases": [],
       "names": [
-        "Lord Vader",
-        "Treasury Operations"
+        "Lord Vader"
       ],
       "manifest": ".github/agents/lord-vader.agent.md",
       "version": "v777",

@@ -103,6 +103,8 @@ public sealed class KrptSystemEmergencyStopAdapterTests
             Statuses.Add(status);
             return Task.FromResult(anchored);
         }
+        public Task<PnrCrmGoLiveStatusInfo?> GetStatusAsync(CancellationToken ct = default) =>
+            Task.FromResult<PnrCrmGoLiveStatusInfo?>(null);
     }
 
     private sealed class TestAudit(bool fail = false) : IAuditTrail
