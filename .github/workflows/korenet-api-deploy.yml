@@ -43,6 +43,20 @@ jobs:
     needs: governance-gate
     runs-on: ubuntu-latest
     steps:
+      - name: Free runner disk
+        shell: bash
+        run: |
+          # The full checkout (~150k files) plus pip dependencies plus pytest
+          # output exhaust the stock 14GB runner disk: every Test Suite run
+          # since c7102c8a died with ENOSPC (INTERNALERROR in terminalwriter
+          # flush), surfaced as dead runners with no logs. Same fix as the
+          # runbook-executor image build. ~30GB recovered.
+          df -h / || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell 2>/dev/null || true
+          sudo rm -rf /opt/hostedtoolcache/dotnet 2>/dev/null || true
+          docker image prune -af 2>/dev/null || true
+          df -h / || true
+
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
