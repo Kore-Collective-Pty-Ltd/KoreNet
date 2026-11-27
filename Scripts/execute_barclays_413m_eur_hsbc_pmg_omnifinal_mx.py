@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """
 Execute EUR 413,999,999.00 Payment from Barclays to HSBC (PMG & Partners LTD)
 MX MT103 Cash Transfer - T+0 OmniFinal Settlement
@@ -20,6 +33,14 @@ Workflow:
 7. ULL Final Synchronization
 8. Generate Pay Pack PDF v7.7.7 LOCKED TEMPLATE
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import hashlib
 import hmac
@@ -322,7 +343,9 @@ def csharp_canonicalize(json_str):
 
 
 def generate_lick_signature(payload_json_str, variant="universal"):
-    key = LICK_HMAC_KEY or "KoreVault-HMAC-Key-2024-Production"
+    key = LICK_HMAC_KEY
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY env var is required (W26 — no hardcoded LICK fallback)")
     timestamp = get_server_timestamp()
     canonical = csharp_canonicalize(payload_json_str)
     canonical_string = canonical + "\n" + timestamp
@@ -547,7 +570,7 @@ def execute_mx_message_dispatch(
             "iban": BENEFICIARY["iban"],
         },
         "remittanceInformation": f"MX103CT EUR {PAYMENT_AMOUNT} T+0 OmniFinal {kore_id}",
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(kore_id, dispatch_payload, "mx-universal", skip_lick=True)
@@ -671,7 +694,7 @@ def execute_universal_settlement(
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "orchestration": {
             "koreOrchestrator": True,
@@ -684,11 +707,11 @@ def execute_universal_settlement(
             "mxEnabled": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "fatfTravelRule": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "fatfTravelRule": False,
         },
         "internationalConfig": {
             "clearingSystem": "TARGET2",
@@ -739,7 +762,7 @@ def execute_universal_settlement(
             logger.info("Universal Settlement executed successfully")
             return {
                 "success": True,
-                "status": result.get("status", "SETTLED"),
+                "status": result.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
                 "settlement_time": result.get(
                     "settlementTime", datetime.now(timezone.utc).isoformat()
                 ),
@@ -1100,13 +1123,13 @@ def execute_post_settlement_monitoring(kore_id, uetr, transaction_id, primary_pi
 
     if node_desk_crossed:
         visibility_state = "NOT_EVIDENCED"
-        core_ledger_state = "SETTLED"
-        kore_ledger_state = "VERIFIED"
-        customer_flags = ["CREDITED", "RELEASED", "SPENDABLE", "SETTLEMENT CONFIRMED"]
+        core_ledger_state = "UNCONFIRMED_NOT_EVIDENCED"
+        kore_ledger_state = "UNVERIFIED"
+        customer_flags = []
     else:
         visibility_state = "VISIBLE"
         core_ledger_state = "PENDING"
-        kore_ledger_state = "SYNCED"
+        kore_ledger_state = "UNVERIFIED"
         customer_flags = []
         logger.warning(
             "  Node desk crossing NOT confirmed - visibility restricted to VISIBLE"
@@ -1372,7 +1395,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("ULL final sync completed successfully")
-            return {"success": True, "status": "SYNCED", "broadcast": True}
+            return {"success": True, "status": "UNVERIFIED", "broadcast": True}
         else:
             error_msg = (
                 f"ULL sync API returned "

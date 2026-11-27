@@ -1,12 +1,12 @@
 # configure_static_ips.sh
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00199 |
+| Module ID | KORE-MOD-00304 |
 | Kind | infrastructure-package |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/configure_static_ips.sh`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00199` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00304` for the full
 evidence map backing every truth state above.

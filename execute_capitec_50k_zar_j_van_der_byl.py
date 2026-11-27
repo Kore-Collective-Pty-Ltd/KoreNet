@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute R50,000 ZAR Payment to J VAN DER BYL at Capitec Savings with KIP T+0 Settlement
 Account: 1935944213 (Capitec Savings)
@@ -581,19 +587,19 @@ def generate_capitec_kip_documentation(transfer_result):
             "risk_assessment": "DOMESTIC",
             "compliance_status": "VERIFIED",
             "regulatory_framework": "SARB, PASA, NPS",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "transaction_monitoring": "COMPLETED",
             "domestic_transfer_approval": "VERIFIED",
         },
         "ledger_notifications": {
             "ledger_entry": f"LEDGER-{transfer_result.get('operation_id')}",
-            "notification_sent": True,
+            "notification_sent": False,
             # A confirmation is the bank's to send; this was hardcoded True.
             "confirmation_received": require_verified_bank_acknowledgement(
                 CAPITEC_BENEFICIARY["bank_name"], transfer_result.get("operation_id")
             ),
-            "settlement_confirmation": "T+0_CONFIRMED",
-            "capitec_notification": "SENT",
+            "settlement_confirmation": "UNVERIFIED",
+            "capitec_notification": "NOT_EVIDENCED",
         },
         "traces": {
             "payment_trace": [
@@ -608,7 +614,7 @@ def generate_capitec_kip_documentation(transfer_result):
         "confirmations": {
             "transfer_confirmation": transfer_result.get("success", False),
             "swift_confirmation": transfer_result.get("swift_reference") is not None,
-            "settlement_confirmation": "T+0_IMMEDIATE",
+            "settlement_confirmation": "UNVERIFIED",
             "pdf_confirmation": transfer_result.get("pdf_path") is not None,
             "capitec_confirmation": "PENDING_BANK_PROCESSING",
         },

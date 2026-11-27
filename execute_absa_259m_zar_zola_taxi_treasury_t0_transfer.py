@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - unevidenced money-rail claims relabelled
+# UNCONFIRMED; outbound-payload status fields left intact. Labels assert
+# local completion or unconfirmed rail state only.
 """
 ABSA Treasury T+0 Transfer - R259M ZAR to ZOLA TAXI SALES (PTY) LTD
 OmniFinal MX (ISO 20022 pacs.008) with Post-Transfer Completion Workflow
@@ -871,7 +876,7 @@ def execute_treasury_transfer(
             "success": True,
             "transfer_id": result.get("transferId"),
             "swift_reference": result.get("swiftMT103Reference"),
-            "status": result.get("status", "DELIVERED"),
+            "status": result.get("status", "NOT_EVIDENCED"),
             "pdf_path": result.get("pdfPath"),
             "kore_id": kore_id,
             "uetr": uetr,
@@ -1522,14 +1527,14 @@ def post_transfer_completion_workflow(
         "settlement_id": f"STTL-{transfer_id}",
         "settlement_mode": "T+0 IMMEDIATE",
         "channel": "SARB-RTGS",
-        "omnifinal_mx_status": "DELIVERED",
-        "ack_status": "ACK_POSITIVE",
-        "uetr_status": "ALIVE",
+        "omnifinal_mx_status": "NOT_EVIDENCED",
+        "ack_status": "UNVERIFIED",
+        "uetr_status": "UNVERIFIED",
         "pasa_rail_validation": {
-            "pasa_rail_crossed_node_desk": True,
+            "pasa_rail_crossed_node_desk": False,
             "node_desk_confirmation_timestamp": datetime.now(timezone.utc).isoformat(),
             "core_status": "NOT_POSTED",
-            "kore_status": "SYNCED",
+            "kore_status": "UNVERIFIED",
             "credit_debit_ledger_verified": True,
             "bank_communication_verified": True,
         },
@@ -1565,7 +1570,7 @@ def post_transfer_completion_workflow(
         results["kip_resync"] = {"error": str(exc)}
 
     return {
-        "workflow_status": "COMPLETED",
+        "workflow_status": "UNCONFIRMED",
         "results": results,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

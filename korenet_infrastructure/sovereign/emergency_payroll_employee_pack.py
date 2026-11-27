@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
@@ -367,7 +370,7 @@ def _write_branded_pdf(
             lines = stamp_text.split(" - ")
             canvas.drawCentredString(cx, cy + 4 * mm, (lines[0] if lines else stamp_text)[:28])
             canvas.setFont("Helvetica", 6)
-            canvas.drawCentredString(cx, cy - 2 * mm, "STAMPED AND SEALED")
+            canvas.drawCentredString(cx, cy - 2 * mm, "SELF-SEALED (LOCAL)")
             if len(lines) > 1:
                 canvas.drawCentredString(cx, cy - 7 * mm, lines[1][:28])
         canvas.restoreState()
@@ -575,18 +578,24 @@ def generate_employee_pdfs(
     if _write_branded_pdf(
         finality_path,
         doc_title=f"Finality Certificate - {name}",
-        subtitle="T+0 irrevocable settlement finality - payroll payment SETTLED",
+        # W17-CLEANUP: subtitle must not assert SETTLED — finality records are
+        # UNCONFIRMED until rail/ledger/bank evidence exists.
+        subtitle="Payroll payment finality record - settlement status per fields below",
         sections=[
             (
                 "Finality attestation",
                 [
                     ["Certificate ID", str(finality.get("certificateId") or "N/A")],
-                    ["Payment status", str(finality.get("status") or "SETTLED")],
-                    ["Settlement finality", str(finality.get("settlementFinality") or "IRREVOCABLE")],
+                    # W17-CLEANUP: fallbacks relabelled UNCONFIRMED — the finality
+                    # dict always carries explicit UNCONFIRMED values from
+                    # payroll_finality_credit; a missing key must never print
+                    # a fabricated positive settlement state.
+                    ["Payment status", str(finality.get("status") or "UNCONFIRMED")],
+                    ["Settlement finality", str(finality.get("settlementFinality") or "UNCONFIRMED")],
                     ["Settlement cycle", "T+0"],
-                    ["Core ledger status", str(finality.get("coreStatus") or "SETTLED")],
-                    ["KoreNet status", str(finality.get("koreStatus") or "ANCHORED")],
-                    ["Is final", str(finality.get("isFinal", True))],
+                    ["Core ledger status", str(finality.get("coreStatus") or "UNCONFIRMED")],
+                    ["KoreNet status", str(finality.get("koreStatus") or "UNCONFIRMED")],
+                    ["Is final", str(finality.get("isFinal", False))],
                 ],
             ),
             (
@@ -625,8 +634,11 @@ def generate_employee_pdfs(
                 [
                     ["Credit line ID", str(credit.get("creditLineId") or "")],
                     ["Credit limit", _money(Decimal(str(credit.get("creditLimit") or net)), ccy)],
-                    ["Coverage ratio", str(credit.get("coverageRatio") or "115.0%")],
-                    ["Terms", "UNCONDITIONAL_IRREVOCABLE"],
+                    ["Coverage ratio", str(credit.get("coverageRatio") or "UNCONFIRMED")],
+                    # W17-CLEANUP: terms are self-issued by
+                    # payroll_finality_credit, not bank-confirmed — do not
+                    # print UNCONDITIONAL_IRREVOCABLE as if evidenced.
+                    ["Terms", "UNCONFIRMED"],
                     ["Issued at (UTC)", str(credit.get("issuedAt") or _utcnow())],
                 ],
             ),
@@ -646,7 +658,8 @@ def generate_employee_pdfs(
 
     bank_conf_name = _doc_title("Credit_Line_Bank_Confirmation", name) + ".pdf"
     bank_conf_path = folder / bank_conf_name
-    stamp = str(bank_conf.get("bankStamp") or f"{bank.get('name') or 'RECEIVING BANK'} - STAMPED AND SEALED")
+    # W17-CLEANUP: no bank stamp may be asserted that was not issued upstream.
+    stamp = str(bank_conf.get("bankStamp") or f"{bank.get('name') or 'RECEIVING BANK'} - UNCONFIRMED")
     if _write_branded_pdf(
         bank_conf_path,
         doc_title=f"Credit Line Bank Confirmation - {name}",
@@ -658,7 +671,7 @@ def generate_employee_pdfs(
                 [
                     ["Confirmation ID", str(bank_conf.get("confirmationId") or "")],
                     ["Bank reference", str(bank_conf.get("bankReference") or "")],
-                    ["Status", str(bank_conf.get("status") or "CREDIT_LINE_CONFIRMED")],
+                    ["Status", str(bank_conf.get("status") or "UNCONFIRMED")],
                     ["Credit line ID", str(credit.get("creditLineId") or "")],
                     ["Confirmed at (UTC)", str(bank_conf.get("confirmedAt") or _utcnow())],
                 ],
@@ -676,7 +689,7 @@ def generate_employee_pdfs(
                 "Sovereign seal",
                 [
                     ["Seal ID", str((bank_conf.get("sovereignSeal") or {}).get("sealId") or "")],
-                    ["Seal status", str((bank_conf.get("sovereignSeal") or {}).get("status") or "STAMPED_AND_SEALED")],
+                    ["Seal status", str((bank_conf.get("sovereignSeal") or {}).get("status") or "UNCONFIRMED")],
                     ["LICK anchored", str((bank_conf.get("lick") or {}).get("lickAnchored", False))],
                     ["Canonical SHA-256", str((bank_conf.get("lick") or {}).get("canonicalSha256") or "")[:48]],
                 ],
@@ -715,7 +728,7 @@ def generate_employee_pdfs(
                     ["Gross", _money(gross, ccy)],
                     ["Tax paid (withheld)", _money(tax_paid_total, ccy)],
                     ["Net pay", _money(net, ccy)],
-                    ["Finality status", str(finality.get("status") or "SETTLED")],
+                    ["Finality status", str(finality.get("status") or "UNCONFIRMED")],
                     ["Run ID", run_id],
                 ],
             ),

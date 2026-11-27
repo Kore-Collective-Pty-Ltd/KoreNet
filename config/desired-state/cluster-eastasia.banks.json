@@ -7,10 +7,11 @@
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-24",
-  "source": "live kubectl inventory 2026-11-24 (W6 desk-manifests) — 2 bank-* namespaces on aks-korenet-banks-eastasia, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. Neither bank has a USETTL member-bank-roots member — admitted as live desks (membership remains owner decision)",
+  "source": "live kubectl inventory 2026-11-24 (W6 desk-manifests) — 2 bank-* namespaces on aks-korenet-banks-eastasia, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. Neither bank has a USETTL member-bank-roots member — admitted as live desks (membership remains owner decision); RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
   "edgeNamespaces": [],
   "edgeAbsentNamespaces": [
    "bank-bkchcnbj",
+   "bank-bkchhkhh",
    "bank-hsbchkhh"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
@@ -61,7 +62,7 @@
    "Namespace": "bank-bkchhkhh",
    "MinReplicas": 1,
    "MaxReplicas": 1,
-   "Required": false,
+   "Required": true,
    "Metadata": {
     "korenet.io/scale-down-requires": "authenticated-human-instruction",
     "korenet.io/approved-replicas": "1",
@@ -69,9 +70,10 @@
     "korenet.io/membership": "ADMITTED"
    },
    "Baseline": {
-    "edgeDeployment": "unverified — no live inventory for this desk",
+    "edgeDeployment": "deployed",
     "role": "bank-agent-node",
-    "baselineSource": "USETTL member bochk (BKCHHKHH, ADMITTED, pairingId BAP-BKCHHKHH-KORE-HK-001, jurisdiction HK); Bank of China (Hong Kong) Ltd; distinct from non-member desk bank-of-china-agent-node @ bank-bkchcnbj (mainland BKCHCNBJ) and hsbc-hong-kong @ bank-hsbchkhh; correspondent asia_east-1; settlement/universal-settlement-config.yaml; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory)"
+    "baselineSource": "USETTL member bochk (BKCHHKHH, ADMITTED, pairingId BAP-BKCHHKHH-KORE-HK-001, jurisdiction HK); Bank of China (Hong Kong) Ltd; distinct from non-member desk bank-of-china-agent-node @ bank-bkchcnbj (mainland BKCHCNBJ) and hsbc-hong-kong @ bank-hsbchkhh; correspondent asia_east-1; settlement/universal-settlement-config.yaml; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
   }
  ],
@@ -85,6 +87,11 @@
    "atUtc": "2026-11-25T00:00:00Z",
    "by": "Devin-DSM-member-coverage",
    "change": "member coverage gap closure 2026-11-25: added 1 USETTL member agent-node desk declaration(s) with no prior DSM coverage: bochk-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "RTN desk deployment executed: bochk-agent-node — namespace bank-<bic> + edge-gateway-secrets + rail-events subscription + bank-agent-node:1.1.7 1/1 verified on aks-korenet-banks-eastasia; Required flipped false->true (live-verified); placements per 2026-11-25 assumptions unchanged"
   }
  ]
 }

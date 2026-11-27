@@ -6,8 +6,16 @@ Reads settled rows from PostgreSQL `transactions` (and `transaction_legs` when
 present), registers each canonical UETR in citidirect_uetr_registry + Redis
 mirror, and emits structured JSON logs with uetr, koreId, and transactionId.
 
-correlationId: GLOBAL-SETTLED-UETR-ANCHOR
+correlationId: GLOBAL-UETR-ANCHOR
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 from __future__ import annotations
 
 import argparse
@@ -22,7 +30,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-CORRELATION_ID = os.environ.get("CORRELATION_ID", "GLOBAL-SETTLED-UETR-ANCHOR")
+CORRELATION_ID = os.environ.get("CORRELATION_ID", "GLOBAL-UETR-ANCHOR")
 
 SETTLED_STATUS = frozenset(
     {"SETTLED", "COMPLETED", "FINALIZED", "POSTED", "SYNCED", "ANCHORED", "VERIFIED"}

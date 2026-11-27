@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 """
 GPI Account Orchestration for Oman (NBO) and Truist Bank Transactions
 ======================================================================
@@ -436,7 +437,7 @@ GPI_TRANSACTIONS = [
         "beneficiary_swift": "NBOOMRXXX",
         "beneficiary_country": "OM",
         "clearing_system": "SWIFT_GPI",
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "gpi_status": "NOT_EVIDENCED",
         "purpose": "Real Estate Investment - Legacy Real Estate Oman",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -456,7 +457,7 @@ GPI_TRANSACTIONS = [
         "beneficiary_address": "1740 Hudson Bridge Road, Stockbridge Georgia 30281",
         "bank_address": "991 Eagles Landing Parkway, Stockbridge GA 30281",
         "clearing_system": "FEDWIRE",
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "gpi_status": "NOT_EVIDENCED",
         "purpose": "Business Operations - Harness Growth Solutions",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -1054,12 +1055,12 @@ class GPIAccountOrchestrator:
 
             # Compliance checks
             compliance_checks = [
-                ("AML Screening", "CLEAR"),
-                ("KYC Verification", "VERIFIED"),
-                ("Sanctions Check", "CLEAR"),
-                ("PEP Screening", "CLEAR"),
-                ("Transaction Monitoring", "APPROVED"),
-                ("Risk Assessment", "LOW_RISK"),
+                ("AML Screening", "UNVERIFIED"),
+                ("KYC Verification", "UNVERIFIED"),
+                ("Sanctions Check", "UNVERIFIED"),
+                ("PEP Screening", "UNVERIFIED"),
+                ("Transaction Monitoring", "UNVERIFIED"),
+                ("Risk Assessment", "UNVERIFIED"),
             ]
 
             for check, status in compliance_checks:
@@ -1067,7 +1068,7 @@ class GPIAccountOrchestrator:
 
             self._add_audit_entry(
                 "COMPLIANCE_VERIFICATION",
-                "PASSED",
+                "UNVERIFIED",
                 {
                     "transaction_id": transaction["id"],
                     "compliance_checks": dict(compliance_checks),
@@ -1077,7 +1078,7 @@ class GPIAccountOrchestrator:
             logger.info(
                 f"  [OK] Compliance verification passed for {transaction['id']}"
             )
-            return True, "COMPLIANT"
+            return True, "UNVERIFIED"
 
         except Exception as e:
             logger.error(f"  [ERROR] Compliance verification failed: {e}")

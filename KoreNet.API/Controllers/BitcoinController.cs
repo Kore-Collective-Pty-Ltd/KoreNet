@@ -16,6 +16,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("btc")]
+    [Authorize]
     public partial class BitcoinController : ControllerBase
         {
             private readonly ILogger<BitcoinController> _logger;

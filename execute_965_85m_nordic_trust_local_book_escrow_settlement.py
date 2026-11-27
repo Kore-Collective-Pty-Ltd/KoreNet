@@ -1,3 +1,9 @@
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -664,8 +670,8 @@ class NordicTrustEscrowSettlement:
             "client_portal_ref": f"PORTAL-{uuid.uuid4().hex[:12]}",
             "beneficiary": ESCROW_CONFIG["beneficiary"]["account_name"],
             "account_number": ESCROW_CONFIG["beneficiary"]["account_number"],
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "available_balance": ESCROW_CONFIG["amount"],
             "currency": ESCROW_CONFIG["currency"],
             "visibility_lifted": True,
@@ -858,7 +864,7 @@ class NordicTrustEscrowSettlement:
         print("🔄 Step 6: Final synchronization...")
         final_sync = {
             "sync_status": "NOT_EVIDENCED",
-            "all_systems_synchronized": True,
+            "all_systems_synchronized": False,
         }
         print("✅ Final synchronization completed")
 

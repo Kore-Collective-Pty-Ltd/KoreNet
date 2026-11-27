@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("e2e/v1")]
+    [Authorize]
     public class EntryToEntryController : ControllerBase
         {
             private readonly ILogger<EntryToEntryController> _logger;

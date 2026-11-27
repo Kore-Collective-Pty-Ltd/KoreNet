@@ -8,18 +8,17 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/risk-engine")]
+    [Authorize]
     public class RiskEngineController : ControllerBase
     {
         private readonly IRiskEngineService _service;
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<RiskEngineController> _logger;
-
         public RiskEngineController(IRiskEngineService service, ILogger<RiskEngineController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -124,7 +123,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "RiskEngine", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "RiskEngine");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -214,6 +213,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

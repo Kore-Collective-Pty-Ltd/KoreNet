@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class KoreTradexQFSController : ControllerBase
         {
             private readonly ILogger<KoreTradexQFSController> _logger;

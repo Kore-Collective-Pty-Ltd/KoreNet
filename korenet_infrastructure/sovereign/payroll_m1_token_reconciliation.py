@@ -1,3 +1,11 @@
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # -*- coding: utf-8 -*-
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
@@ -43,7 +51,8 @@ def _payment_record_from_row(row: Dict[str, Any]) -> Dict[str, Any]:
         "beneficiaryId": bid,
         "amount": row.get("amount") or row.get("netPay") or row.get("net_pay"),
         "currency": row.get("currency") or "ZAR",
-        "status": row.get("status") or "SETTLED",
+        # W17-CLEANUP: absent status evidence must not read as SETTLED.
+        "status": row.get("status") or "UNCONFIRMED",
         "railPayload": {
             "amount": row.get("amount") or row.get("netPay") or row.get("net_pay"),
             "currency": row.get("currency") or "ZAR",
@@ -66,7 +75,7 @@ def reconcile_employee_m1_tokens(
     bank_confirmation: Optional[Dict[str, Any]] = None,
     credits_override: Optional[Dict[str, Any]] = None,
     m1_policy_mode: str = "M1_LEDGER",
-    payment_status: str = "SETTLED",
+    payment_status: str = "UNCONFIRMED_NOT_EVIDENCED",
     payment_cohort: str = "",
     rail: str = "",
     skip_credit_checks: bool = False,
@@ -291,7 +300,8 @@ def load_baseline_settled_employees(
                 "amount": row.get("amount"),
                 "currency": row.get("currency") or "ZAR",
                 "country": "ZA" if str(row.get("currency") or "ZAR").upper() == "ZAR" else "",
-                "status": row.get("status") or "SETTLED",
+                # W17-CLEANUP: absent status evidence must not read as SETTLED.
+                "status": row.get("status") or "UNCONFIRMED",
                 "rail": row.get("rail") or "",
                 "paymentCohort": "BASELINE_SETTLED",
                 "baselineRunbookId": data.get("6_runbook_id") or "",
@@ -443,7 +453,8 @@ def reconcile_full_payroll_fleet(
             bank_confirmation=bank_conf,
             credits_override=credits_registry.get(bid),
             m1_policy_mode=mode,
-            payment_status=str(emp.get("status") or "SETTLED"),
+            # W17-CLEANUP: absent status evidence must not read as SETTLED.
+            payment_status=str(emp.get("status") or "UNCONFIRMED"),
             payment_cohort=cohort,
             rail=str(emp.get("rail") or ""),
             skip_credit_checks=False,

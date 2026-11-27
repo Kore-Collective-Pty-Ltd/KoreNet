@@ -1,3 +1,5 @@
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
@@ -5,7 +7,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Dapper;
 using KoreNet.API.Models;
-using Npgsql;
 using Common.Fabric.Services;
 
 namespace KoreNet.API.Services
@@ -19,7 +20,7 @@ namespace KoreNet.API.Services
         private readonly IIPFSIALayerService _ipfsIaService;
 
         public KipPaymentService(
-            IConfiguration configuration, 
+            IConfiguration configuration,
             ILogger<KipPaymentService> logger,
             ISTP1LayerService stp1Service = null,
             IIPFSIALayerService ipfsIaService = null)
@@ -31,7 +32,7 @@ namespace KoreNet.API.Services
             if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
             {
                 cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
             }
             _connectionString = cs ?? "";
@@ -39,7 +40,7 @@ namespace KoreNet.API.Services
             _ipfsIaService = ipfsIaService;
         }
 
-        private IDbConnection GetConnection() => new NpgsqlConnection(_connectionString);
+        private IDbConnection GetConnection() => KoreDb.CreateResolved(_connectionString);
 
         public async Task<KipPaymentExecutionResult> ExecutePaymentAsync(KipPaymentExecutionRequest request)
         {
@@ -64,7 +65,7 @@ namespace KoreNet.API.Services
                     };
 
                     stp1Result = await _stp1Service.ProcessPaymentAsync(stp1Request);
-                    _logger.LogInformation("STP/1 Processing completed for KIP payment {PaymentId}: {Status}", 
+                    _logger.LogInformation("STP/1 Processing completed for KIP payment {PaymentId}: {Status}",
                         paymentId, stp1Result.Status);
 
                     if (!stp1Result.Success)
@@ -80,42 +81,48 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                using var conn = new NpgsqlConnection(_connectionString);
+                using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
                 await conn.ExecuteAsync(@"
-                    CREATE TABLE IF NOT EXISTS payments (
-                        id SERIAL PRIMARY KEY,
-                        payment_id VARCHAR(100) UNIQUE,
-                        source_account VARCHAR(200),
-                        beneficiary_name VARCHAR(200),
-                        beneficiary_account VARCHAR(200),
+                    IF OBJECT_ID(N'dbo.payments', 'U') IS NULL
+                    CREATE TABLE dbo.payments (
+                        id INT IDENTITY PRIMARY KEY,
+                        payment_id NVARCHAR(100) UNIQUE,
+                        source_account NVARCHAR(200),
+                        beneficiary_name NVARCHAR(200),
+                        beneficiary_account NVARCHAR(200),
                         amount DECIMAL(20,2),
-                        currency VARCHAR(10),
-                        status VARCHAR(50),
-                        created_at TIMESTAMP DEFAULT NOW(),
-                        updated_at TIMESTAMP DEFAULT NOW(),
-                        metadata JSONB,
-                        stp1_id VARCHAR(100),
-                        stp1_status VARCHAR(50),
-                        stp1_certificate_hash VARCHAR(256),
-                        ipfs_cid VARCHAR(200),
-                        ipfs_archive_id VARCHAR(100),
-                        ipfs_blockchain_anchor VARCHAR(256)
+                        currency NVARCHAR(10),
+                        status NVARCHAR(50),
+                        created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+                        updated_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+                        metadata NVARCHAR(MAX),
+                        stp1_id NVARCHAR(100),
+                        stp1_status NVARCHAR(50),
+                        stp1_certificate_hash NVARCHAR(256),
+                        ipfs_cid NVARCHAR(200),
+                        ipfs_archive_id NVARCHAR(100),
+                        ipfs_blockchain_anchor NVARCHAR(256)
                     )
                 ");
 
                 await conn.ExecuteAsync(@"
-                    INSERT INTO payments (payment_id, source_account, beneficiary_name, beneficiary_account,
-                                        amount, currency, status, metadata, stp1_id, stp1_status, stp1_certificate_hash)
-                    VALUES (@PaymentId, @SourceAccount, @BeneficiaryName, @BeneficiaryAccount,
-                            @Amount, @Currency, @Status, @Metadata::jsonb, @STP1Id, @STP1Status, @STP1CertificateHash)
-                    ON CONFLICT (payment_id) DO UPDATE SET
-                        status = @Status,
-                        stp1_id = @STP1Id,
-                        stp1_status = @STP1Status,
-                        stp1_certificate_hash = @STP1CertificateHash,
-                        updated_at = NOW()
+                    MERGE dbo.payments AS t
+                    USING (SELECT @PaymentId AS payment_id, @SourceAccount AS source_account,
+                                  @BeneficiaryName AS beneficiary_name, @BeneficiaryAccount AS beneficiary_account,
+                                  @Amount AS amount, @Currency AS currency, @Status AS status,
+                                  @Metadata AS metadata, @STP1Id AS stp1_id, @STP1Status AS stp1_status,
+                                  @STP1CertificateHash AS stp1_certificate_hash) AS s
+                    ON t.payment_id = s.payment_id
+                    WHEN MATCHED THEN UPDATE SET
+                        status = s.status, stp1_id = s.stp1_id, stp1_status = s.stp1_status,
+                        stp1_certificate_hash = s.stp1_certificate_hash, updated_at = SYSUTCDATETIME()
+                    WHEN NOT MATCHED THEN INSERT
+                        (payment_id, source_account, beneficiary_name, beneficiary_account,
+                         amount, currency, status, metadata, stp1_id, stp1_status, stp1_certificate_hash)
+                        VALUES (s.payment_id, s.source_account, s.beneficiary_name, s.beneficiary_account,
+                                s.amount, s.currency, s.status, s.metadata, s.stp1_id, s.stp1_status, s.stp1_certificate_hash);
                 ",
                     new
                     {
@@ -171,22 +178,22 @@ namespace KoreNet.API.Services
                     };
 
                     ipfsResult = await _ipfsIaService.ArchivePaymentDocumentAsync(archiveRequest);
-                    _logger.LogInformation("IPFS/IA Archive completed for KIP payment {PaymentId}: CID={IPFSCid}", 
+                    _logger.LogInformation("IPFS/IA Archive completed for KIP payment {PaymentId}: CID={IPFSCid}",
                         paymentId, ipfsResult.IPFSCid);
 
                     ipfsComplianceProof = await _ipfsIaService.GenerateComplianceProofAsync(paymentId);
-                    _logger.LogInformation("IPFS/IA Compliance proof generated for KIP payment {PaymentId}: {ProofId}", 
+                    _logger.LogInformation("IPFS/IA Compliance proof generated for KIP payment {PaymentId}: {ProofId}",
                         paymentId, ipfsComplianceProof.ProofId);
 
                     // Update payment record with IPFS/IA data
-                    await conn.ExecuteAsync(@"
+                    await conn.ExecuteAsync(KoreDb.Sql(@"
                         UPDATE payments SET
                             ipfs_cid = @IPFSCid,
                             ipfs_archive_id = @IPFSArchiveId,
                             ipfs_blockchain_anchor = @IPFSBlockchainAnchor,
-                            updated_at = NOW()
+                            updated_at = SYSUTCDATETIME()
                         WHERE payment_id = @PaymentId
-                    ",
+                    ", "sqlserver"),
                         new
                         {
                             PaymentId = paymentId,
@@ -226,15 +233,15 @@ namespace KoreNet.API.Services
         {
             try
             {
-                using var conn = new NpgsqlConnection(_connectionString);
+                using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var payment = await conn.QueryFirstOrDefaultAsync<dynamic>(@"
-                    SELECT payment_id, status, amount, currency, beneficiary_name, 
+                var payment = await conn.QueryFirstOrDefaultAsync<dynamic>(KoreDb.Sql(@"
+                    SELECT payment_id, status, amount, currency, beneficiary_name,
                            created_at, updated_at
                     FROM payments
                     WHERE payment_id = @PaymentId
-                ", new { PaymentId = paymentId });
+                "), new { PaymentId = paymentId });
 
                 if (payment == null)
                 {
@@ -265,25 +272,25 @@ namespace KoreNet.API.Services
         {
             try
             {
-                using var conn = new NpgsqlConnection(_connectionString);
+                using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var payments = await conn.QueryAsync<dynamic>(@"
+                var payments = await conn.QueryAsync<dynamic>(KoreDb.Sql(@"
                     SELECT payment_id, status
                     FROM payments
-                    WHERE created_at > NOW() - INTERVAL '30 days'
-                ");
+                    WHERE created_at > DATEADD(day, -30, SYSUTCDATETIME())
+                "));
 
                 var paymentCount = payments.Count();
                 var pdfCount = 0;
 
                 foreach (var payment in payments)
                 {
-                    await conn.ExecuteAsync(@"
+                    await conn.ExecuteAsync(KoreDb.Sql(@"
                         UPDATE payments
-                        SET status = 'RESYNCED', updated_at = NOW()
+                        SET status = 'RESYNCED', updated_at = SYSUTCDATETIME()
                         WHERE payment_id = @PaymentId
-                    ", new { PaymentId = payment.payment_id });
+                    "), new { PaymentId = payment.payment_id });
                     pdfCount++;
                 }
 
@@ -308,16 +315,16 @@ namespace KoreNet.API.Services
         {
             try
             {
-                using var conn = new NpgsqlConnection(_connectionString);
+                using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var payments = await conn.QueryAsync<dynamic>(@"
+                var payments = await conn.QueryAsync<dynamic>(KoreDb.Sql(@"
                     SELECT payment_id, status, amount, currency, beneficiary_name,
                            created_at, updated_at
                     FROM payments
                     ORDER BY created_at DESC
                     LIMIT 100
-                ");
+                "));
 
                 return payments.Select(p => new PaymentStatusResponse
                 {

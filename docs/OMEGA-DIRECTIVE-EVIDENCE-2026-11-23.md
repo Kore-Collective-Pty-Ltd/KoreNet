@@ -183,6 +183,68 @@ remediations:
 ### Still running at time of writing
 - (none — all 10 wave-2 agents reported)
 
+
+## Wave-3 remediation (2026-11-25) — parallel agents + direct fixes
+
+### Closed
+
+| Item | Fix | Commit |
+|---|---|---|
+| 4 deployed MCP servers granted in ~44 agent manifests but absent from hub | Registered korepay/ledger/korevaults/flashloan in `config/fleet/mcp-hub.json` (kind Mcp, tier Read, `/mcp` endpoints verified against deploy/k8s ingress + MCP_HTTP_ENABLED) | `070941cd02` |
+| bank-dashboard / verification-portal rendered upstream-reported statuses as settled | "reported-completed (unverified)" / "self-reported; bank credit unverified" labels | `070941cd02` |
+| `mint_approval_envelope.py` self-mint (any KV-sign identity → sovereign-signer envelope) | Allowlist of 181 executable runbooks (`config/runbooks/approval-mint-allowlist.txt` + generator `Scripts/build_approval_mint_allowlist.py`); `--reason`/`--correlation-id` required; `disabledForExecution`/`movesMoney` re-checked at mint time; `--i-understand-money-movement` flag for money runbooks | `ca47066eb1` (wave-16 sweep) |
+| PY-ADOPT services trusted caller-minted decision dicts | mt910-force-api/sovereignbridge/treasury-assert: server-side JSONL decision log + `POST /api/v1/decisions`; write paths resolve `decision_id` against recorded log, echoed-field tampering → 409; `pt_assert_beneficiary_unchanged` now wired on force-credit/credit-to-beneficiary-ledger/escrow-release replay paths | `ca47066eb1` |
+| korefees/koretax/korecollect/korechain-settlement/korelimit completion endpoints unguarded | Durable decision records + `IdempotencyGuard` + allowlist destination guards + `canonicalEvidenceClass`/`truthNote` labels (wave-16); verified korechain-settlement transfer/burn require X-Idempotency-Key and both-party allowlist | `ca47066eb1` |
+| `dualApproval.ts`/`dualApprovalSpec.ts` dead code — 19 specs declare `dualApprovalRequired` unenforced | Wired into `runbooks_execute`: REQUIRED specs now demand a second RS256 checker envelope bound to same runbook/correlation/params hash, maker≠checker; fail closed (`DUAL_APPROVAL_DEFERRED_NONCE_UNSUPPORTED`, `SPEC_UNREADABLE`, missing envelope → reject). dualApproval jest 22/22 | `461ad444b1` |
+| Certification registry seeded only 21/77 capabilities | `OmegaSeedProfiles`/`OmegaEvaluationRunner` extended to seed all 77 `OmegaCapabilityCatalogue` entries | `461ad444b1` |
+| 13 USETTL registry members had no DSM desk (re-derived: audit's 28 was overstated) | +13 `*-agent-node` components across 6 banks manifests (Required=false, approved-replicas=1, membership=ADMITTED, placement assumptions in floor-basis) | `461ad444b1` |
+| Payment events lacked beneficiary identity/finality vector | `pcf/events.py` emits `beneficiaryId` + `finalityVectorId`; ledger_api finality-state mapping | `ca47066eb1` |
+| `SettlementCallbacksController` accepted bare `Status=Completed` | Terminal statuses require evidenceRef/bankReference/confirmationRef/providerReference → 409 otherwise | `461ad444b1` |
+| FinalityNotificationService published ECONOMICALLY_FINAL with no evidence ref | Evidence/vector fields added where present on the record | `461ad444b1` |
+| **Anonymous money endpoints (critical)** | Class-level `[Authorize]` on VaultController, AtomicSettlementController, EscrowSettlementOpsController (production MT103 path), GlobalReleaseController; `[AllowAnonymous]` removed from escrow initiate/sign-off, global-release ×6, sentinel force-ack-all/execute/global-release-and-post-all. Health/read-only endpoints keep anonymous. KoreNet.API builds clean | `8235be2321` |
+
+### Verified dead-ends (fail closed already — documented, not "fixed")
+
+- `BeneficiaryAckController.SetBeneficiaryAck` has no signature verification, BUT `IBeneficiaryAckService` is never registered in KoreNet.API DI → every action 500s at resolution. Endpoint is unreachable; activating it would require the LICK signature scheme — left unregistered deliberately.
+- `GlobalReleaseController` orchestrator (`IGlobalReleaseOrchestrator`) not registered → dead; `[Authorize]` added anyway as defence-in-depth.
+- `PaymentTruthGuards.cs` remains dead code — the ~150-endpoint C# surface is guarded per-controller now for the highest-risk paths; full guard-library adoption is still open.
+
+### Still open (owner decisions)
+
+- Cluster autoscaler + HPA scale-down policy (floors ≥1 comply today; no policy object found).
+- Cert-rotation CronJob `*/5 * * * *` runs `helm upgrade --reuse-values` — can revert replica counts; suspend decision pending.
+- Payment events still lack beneficiary account on some paths; finality `final` unreachable on both PCF impls.
+- USETTL residual: fnb/rmb shared BIC FIRNZAJJ desk ambiguity; ~10 BIC typos; 12 DSM desks unregistered; only 5 signed pairing manifests.
+- Omega §8 coverage matrix document still not produced (seeds now complete; matrix is documentation work).
+- `korepay-mcp/*`-style wildcard grants now resolve (servers registered) but grant breadth unchanged — narrowing is a governance decision.
+- ~175 controllers still lack `[Authorize]`; the 5 highest-risk money surfaces are closed; a systematic sweep + fallback-policy decision remains.
+- jest suite: 47 pre-existing failing suites (spec/registration drift, missing config files) unrelated to dual-approval change; dualApproval suites 22/22 pass.
+
+
+## Wave-4 remediation (2026-11-25) — controller auth sweep + §8 matrix
+
+### Closed
+
+| Item | Fix | Commit |
+|---|---|---|
+| ~175 controllers lacked class `[Authorize]`; no global fallback policy; ZeroTrustMiddleware excludes ~25 money path prefixes | Class-level `[Authorize]` sweep across ~100 controllers (6 parallel batches). `[AllowAnonymous]` removed from state-changing POSTs (treasury bypass activate/execute/deactivate/reconcile, ULL broadcast, ledger post/sync-all, global restriction import/removal/revocation, quantum swaps/grandmaster/genesis executes, migration deploy/rollback/pause/resume, rails provision/activate/sync, nostro transfer/reconcile, VisaDirect card funding, ProductionCrypto withdraw, MT199 nudge, Parallel10/30/40 batch ops, PostSettlement sentinel resolve/ack, PriorityService integrate/sync/genesis, Rails provision/activate, OmniView/LICK seal/dissolution/orchestrator writes, etc.). Health/readiness/metrics + GET reads keep anonymous. | `ebb91bb301` |
+| `GfoController` — 25 stub POSTs returning canned `COMPLETE` with zero auth | Class `[Authorize]` + stub-surface note (real path is `GfoForcedOperationsController`) | `ebb91bb301` |
+| `InvestecOnboardingController` — register/broadcast-kyc/issue-card/welcome-pack anonymous | Class `[Authorize]` | `ebb91bb301` |
+| §8 coverage matrix absent | `docs/OMEGA-CAPABILITY-SURFACE-MATRIX-2026-11-25.md` — all 77 capabilities mapped: 15 IMPLEMENTED (dedicated live endpoints), 62 PROBE-ONLY, 0 GAP. Every capability has probe service + certification seed + generic endpoint exposure. Honest gaps: no per-capability desk mapping; `/omega/endstate/refresh` referenced by tests but no such route. | `ebb91bb301` |
+
+### Intentionally left anonymous (documented)
+
+- Auth issuers: AuthController, SsoAuthController, LickAuthController, Identity*, TenantIdentity credential endpoints, MtlsUniversal (cert-auth surface).
+- Webhook/callback receivers: StripeWebhook, WiseWebhook, TreasuryWebhook, KoreBridgeRelayerEvents (bearer-validated), PostSettlement `ingest/*` bank callbacks — marked `TODO(owner): requires signature verification`.
+- Public/portal read surfaces, health/metrics, legacy V1 compat routes (V1Compatibility*, V1UniversalRoutes), FnbRailsPortal (own credential auth), InvestecOpenBanking (per-action auth).
+
+### Flags for owner
+
+- `GodmodeOrchestratorController`, `VisaDirectCardFundingController` doc comments claimed LICK-only auth; class `[Authorize]` now also requires JWT — LICK-only callers will 401. Verify callers present JWTs or add AgentApiKey scheme.
+- `KoreNationMasterPromptController` comment claimed "AllowAnonymous required for sovereign operations" — now contradicted.
+- Several formerly class-anonymous controllers' health/GET endpoints now require auth (no method-level AllowAnonymous existed) — unauthenticated probes may break; add `[AllowAnonymous]` to health endpoints if needed.
+- Commit `ebb91bb301` landed on `feat/kcm1-payroll-readiness-runbook` (concurrent branch switch); the branch contains all of `fix/omega-portal-img` as ancestor, so no work is lost.
+
 ## Bug fixed during verification
 
 `Scripts/verify_scale_targets.py` — `Instruction.covers` matched the bare
@@ -210,3 +272,87 @@ import it) — now committed.
   step census, MCP tool gate cross-check) were dispatched as parallel
   investigations; consolidation continues — remaining GAPS/OPEN items are
   enumerated above rather than claimed complete.
+
+## Wave-5 remediation (2026-11-25) — probe submission loop + auth sweep residual + desk inventory
+
+### Closed
+
+| Item | Fix | Commit |
+|---|---|---|
+| Omega probes ran only in tests; no recurring producer fed `SubmitOmegaProbe` certification intake | `CapabilityProbeWorker` (host BackgroundService): runs `OmegaProbeRunner.RunAllAsync` over all 77 registered `IOmegaCapabilityService` probes on `Omega:ProbeSubmission:IntervalSeconds` (default 1h, floor 60s), submits each probe to `OmegaCertificationService.SubmitOmegaProbe` over gRPC when `Omega:ProbeSubmission:Endpoint` is configured. Per-capability correlation ids; submission failures logged and never mark a capability healthy; without an endpoint probes still execute and report BLOCKED rather than silently skipped. | `3297d32116` |
+| Auth sweep residual controllers (post-`ebb91bb301` batches) | Class-level `[Authorize]` on 27 further controllers (AbnAmroIso20022, AccountOrchestration, AcquisitionBond, Apo, BankLetterhead, BankOnboardingEnhanced, BankStatement, Bitcoin, Blockchain, Bond, BondManagement, BounceBack, CentralOrchestration, Clearstream, CompliancePolicy, ComplianceScreening, ComprehensiveTrace, CoreLedgerAccounts, CoreLedger, CrossModuleIntegration, EcbRegulatory, Enterprise, EnterpriseMaster, Entities, EntityAdmin, EntityOnboarding, EntryToEntry). `[AllowAnonymous]` stripped from money/state-changing POSTs (BlockchainController.transfer, EntitiesController POST/PUT, ComplianceScreening resolver POSTs, Apo gfo/execute+lick/*, EntryToEntry settlement actions, Clearstream ISIN registration). Build: 0 errors. | `57e116172c` |
+| Node Desk inventory absent | `docs/OMEGA-NODE-DESK-INVENTORY-2026-11-25.md` — 72 `*-agent-node` Deployments across 11 DSM manifests vs expanded 75-member USETTL registry. Flags: 19 members without desks, 16 desks without registry members, unresolved BIC conflicts (fnb/rmb FIRNZAJJ, bni BNINIDJA/BRINIDJA, ~11 stale SA-cluster BIC slugs). Ready capacity UNVERIFIED (no cluster access). | `dc9419b6b1` |
+
+### Intentionally left anonymous (wave-5 additions)
+
+- `BankStatementController` 6 bank-facing POSTs — self-authenticate via `x-lick-sig`/`x-lick-ts` in-code; read/report semantics only. Flagged for owner review.
+- `BounceBackController` — class `[AllowAnonymous]` by design for bounce/callback replays with in-code LICK/Bearer validation; `TODO(owner)` added.
+- `CoreLedgerAccountsController.BankingBff` GETs expose accounts/transactions/balances by email — kept per read-only rule; flagged for owner review (PII/financial-data exposure).
+- `EntitiesController` generic entity GETs — anonymous read exposure flagged.
+
+### Flags for owner (new)
+
+- `lick/authenticate` endpoints now sit behind class `[Authorize]` on swept controllers — any service bootstrapping LICK before JWT will 401. Verify caller order or add an AgentApiKey policy.
+- `BondManagementController` health/readiness/metrics now require auth (no prior AllowAnonymous existed) — unauthenticated probes may break.
+- `member-bank-roots.json` expanded 49→75 mid-session by concurrent work; pairing manifests exist for new members but DSM desks are being added (see inventory doc).
+
+## Commits (wave-5)
+
+- `3297d32116` — feat(omega): scheduled capability probe submission to certification boundary.
+- `57e116172c` — feat(security): auth sweep batch — [Authorize] on 27 controllers.
+- `dc9419b6b1` — docs(omega): node desk inventory.
+
+### Wave-5 addendum
+
+| Item | Fix | Commit |
+|---|---|---|
+| 19 USETTL members (post-expansion registry) had no DSM desk | `*-agent-node` components added across 5 cluster manifests (eastus/japanwest/uaenorth/westeurope/sa-southafricanorth), Required:false + edgeDeployment:unverified pending deploy verification. All 75 registry members now have desk declarations. | `e62d039fc3` |
+| Residual anonymous controllers after `ebb91bb301` | `[Authorize]` on 24 more controllers; `[AllowAnonymous]` stripped from V1Compatibility real-data reads, TreasuryOps outreach, Unify audit-passport, sovereign-pipeline POSTs, TransactionDisplay mutations. Build 0 errors. | `bf31db7e23` |
+
+### New owner-decision flags (wave-5 residual sweep)
+
+- `BondPortalController` — fully anonymous money actions (call/claim/drawdown/cede/tokenize/trade/cash-out) behind portal-session auth, not JWT. Highest residual risk.
+- `V1UniversalRoutesController` — ~55-action LICK-header facade; topology/sa-topology POSTs appear NOT to call `ValidateLickAuth` (possible gap).
+- `GenesisCelestialPortalController` — ~10 anonymous POSTs documented as cronjob/orchestrator-called; needs service-auth decision.
+- `Sentinel*Controller` (9 files) + internal service-mesh controllers (InternalFabric, FleetHeartbeat, FleetGovernance, QuantumHandshake, KoreChainAnchor, OrchestratorGfo777, GlobalRestrictionsDeploy, InstitutionMesh, UllUpstreamFacade, ApiCompatibility, Tools) — class `[AllowAnonymous]`; several carry state-changing actions; need the service-to-service auth contract decision.
+- `ModulesController` heartbeat + `MobileAppController` APK GETs left anonymous (service-to-service / app distribution) — flagged.
+- `Common.Fabric/SettlementTruth/PaymentTruthGuards.cs` (~1,360 lines: beneficiary-destination invariant, evidence register, outcome projection) remains unwired — no production callers. Wiring it into the payment write/read paths is the largest remaining §2–§4 engineering item; needs an integration-point decision.
+
+## Wave-6 remediation (2026-11-25) — service-auth contract approved + implemented
+
+Owner approved `docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md`
+("confirm approve and continue"). Implementation:
+
+| Item | Fix | Commit |
+|---|---|---|
+| No machine-caller auth scheme existed | `ServiceAuthAuthenticationHandler` — per-service `X-Service-Name`/`X-Service-Key`, keys from `KORENET_SERVICE_KEY_<NAME>` env / `ServiceAuth:Keys` config / Key Vault `SERVICE-KEY-<NAME>` (5-min cache), constant-time compare, `ServiceAuth:Scopes:<name>` scopes. `LickAuthenticationHandler` — body-bound `X-Lick-Sig`/`X-Lick-Ts` via `ILickSigner` with skew check. Both additive (NoResult when headers absent). | `0c88d2c237` |
+| No policy covering machine callers | `MachineOrUser` (Bearer+AgentApiKey+ServiceAuth+Lick) and `ServiceCaller` (ServiceAuth+Lick) authorization policies. | `0c88d2c237` |
+| ~15 anonymous machine surfaces | `MachineOrUser` on GenesisCelestialPortal, 13 Sentinel* controllers, QuantumHandshake, OrchestratorGfo777, GlobalRestrictionsDeploy, ApiCompatibility, Tools, Modules, KoreChainAnchor; `ServiceCaller` on InternalFabric, FleetHeartbeat, FleetGovernance, InstitutionMesh, UllUpstreamFacade. Health probes kept anonymous. | `75a8680e4a` |
+| V1UniversalRoutes topology/sa-topology POSTs skipped `ValidateLickAuth` | `ValidateLickAuth()` gate added to 18 ungated POSTs (transfers, lick/authenticate, uv/visibility, gfo/execute, cross-integration, orchestrator, topology hydrate/sync/mesh/orchestrate). | `75a8680e4a` |
+
+### Remaining owner decisions (wave-6)
+
+- `ToolsController` — Logic Apps callers present only `GENESIS_WEBHOOK_SECRET` signature, not ServiceAuth/Lick/JWT → will 401. Either update Logic Apps to send service creds or add a webhook-signature scheme.
+- `LickAuthenticate` endpoint now LICK-gated — verify it is not the bootstrap path for issuing LICK creds (chicken-and-egg).
+- `BondPortalController` money actions still anonymous — needs portal-session auth handler (class H in proposal).
+- Webhook receivers (Stripe/Wise/Treasury/Linear/KoreBridge) still need per-provider signature verification.
+- `PaymentTruth:StoreDirectory`/`KORENET_PAYMENT_TRUTH_STORE_DIR` must be set in production before SettlementTruth guard stores resolve (fail-closed by design).
+- Service keys must be provisioned (`KORENET_SERVICE_KEY_*` env or `SERVICE-KEY-*` Key Vault secrets) before ServiceCaller/MachineOrUser surfaces pass machine traffic.
+
+## Addendum (2026-11-26) — Node Desk inventory superseded
+
+The "Node Desk inventory" section above (49-member registry, 32 DSM desks,
+member-gap discovery issues) is **superseded**. Per
+`config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` and the post-wave update in
+`docs/OMEGA-NODE-DESK-INVENTORY-2026-11-25.md`:
+
+- USETTL registry stands at **75 members**; **all 75 have a live ready
+  `bank-agent-node` desk — 0 member gap**.
+- **93 live desks** (92 `bank-agent-node` Deployments across DSM manifests +
+  `fnb-agent-node` in `korenet` ns); **16 desks remain unregistered** pending
+  owner admit/retire decisions.
+- Wave-3 also produced: eastus `desks` node pool (Standard_D2s_v6), retirement
+  of 11 duplicate registry-BIC namespaces, an owner-approved TD Bank
+  split-consumer posture (two desks on `td-bank-ledger-sync`), and open BIC/
+  identity flags (~12 member BIC conflicts, BNI, fnb/rmb FIRNZAJJ, Eswatini
+  SBSWSZMB vs SBICSZMX).

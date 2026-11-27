@@ -218,7 +218,7 @@ class ComprehensiveAuthService:
                     status="AUTHENTICATED",
                     signature=signature,
                     timestamp=timestamp,
-                    verified=True,
+                    verified=False,
                 )
             )
 
@@ -240,7 +240,7 @@ class ComprehensiveAuthService:
                     status="AUTHENTICATED",
                     signature=signature,
                     timestamp=timestamp,
-                    verified=True,
+                    verified=False,
                 )
             )
 
@@ -262,7 +262,7 @@ class ComprehensiveAuthService:
                     status="AUTHENTICATED",
                     signature=signature,
                     timestamp=timestamp,
-                    verified=True,
+                    verified=False,
                 )
             )
 
@@ -444,7 +444,7 @@ class ForceLiftExecutor:
         result["steps"].append(
             {
                 "step": "VISIBILITY_FORCE",
-                "status": "VISIBLE_AND_SPENDABLE",
+                "status": "UNCONFIRMED",
                 "apo_state": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -583,7 +583,7 @@ class LedgerProgressionMonitor:
                 "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-        result["core_ledger"]["final_state"] = "SETTLED"
+        result["core_ledger"]["final_state"] = "UNCONFIRMED"
 
         # KoreLedger progression
         print("  KoreLedger Progression:")

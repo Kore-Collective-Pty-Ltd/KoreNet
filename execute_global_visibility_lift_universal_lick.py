@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Global Visibility Blanket Lift with Universal LICK Authorization
 Lifts invisibility blankets globally and approves/verifies/authorizes/confirms all transactions
@@ -482,14 +489,14 @@ class GlobalVisibilityLiftUniversalLICK:
                     f"{artifact_path}|{self.operation_id}"
                 ),
                 "operations_enabled": {
-                    "visibility": "CUSTOMER_FACING",
-                    "executable": True,
-                    "spendable": True,
-                    "public_display": True,
-                    "approved": True,
-                    "verified": True,
-                    "authorized": True,
-                    "confirmed": True,
+                    "visibility": "NOT_EVIDENCED",
+                    "executable": False,
+                    "spendable": False,
+                    "public_display": False,
+                    "approved": False,
+                    "verified": False,
+                    "authorized": False,
+                    "confirmed": False,
                 },
             }
 
@@ -517,10 +524,10 @@ class GlobalVisibilityLiftUniversalLICK:
                 "artifact": os.path.basename(artifact_path),
                 "status": "success",
                 "visibility": "CUSTOMER_FACING_APPROVED",
-                "approved": True,
-                "verified": True,
-                "authorized": True,
-                "confirmed": True,
+                "approved": False,
+                "verified": False,
+                "authorized": False,
+                "confirmed": False,
                 "updated_file": (
                     os.path.basename(updated_filename)
                     if not self.dry_run
@@ -683,9 +690,9 @@ def submit_to_production_rail(self, payload):
                 "audit_trail_complete": True,
             },
             "compliance": {
-                "aml_screening": "PASSED_GLOBALLY",
-                "kyc_verification": "VERIFIED_GLOBALLY",
-                "sanctions_check": "PASSED_GLOBALLY",
+                "aml_screening": "UNVERIFIED",
+                "kyc_verification": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
                 "regulatory_compliance": "APPROVED_GLOBALLY",
             },
         }

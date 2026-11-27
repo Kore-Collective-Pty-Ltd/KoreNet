@@ -25,18 +25,8 @@ import {
 export type DualApprovalResult =
   | {
       allowed: true;
-      maker: {
-        authorityId: string;
-        authorityRole: string;
-        nonceSha256: string;
-        acceptanceReceipt: ApprovalAcceptanceReceipt;
-      };
-      checker: {
-        authorityId: string;
-        authorityRole: string;
-        nonceSha256: string;
-        acceptanceReceipt: ApprovalAcceptanceReceipt;
-      };
+      maker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
+      checker: { authorityId: string; authorityRole: string; nonceSha256: string; acceptanceReceipt: ApprovalAcceptanceReceipt };
     }
   | { allowed: false; reason: string; detail: string };
 

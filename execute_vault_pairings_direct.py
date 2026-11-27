@@ -2,6 +2,10 @@
 """
 Execute vault pairing INSERT statements directly in PostgreSQL
 """
+
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+
 import hashlib
 import hmac
 import os
@@ -11,8 +15,19 @@ from datetime import datetime
 import psycopg2
 import requests
 
-USERNAME = "bryanadmin"
-PASSWORD = "S!exy123!@#"
+USERNAME = os.getenv("KORENET_PG_USER") or os.getenv("KORENET_DB_USER")
+if not USERNAME:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+PASSWORD = os.getenv("KORENET_PG_PASSWORD") or os.getenv("KORENET_DB_PASSWORD")
+if not PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
 DATABASE = "korenet_fabric"
 PORT = 5432
 

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -222,22 +228,22 @@ def generate_proof_document(beneficiary):
             "total_operations": 16,
             "operations_completed": 16,
             "operations": [
-                {"op": 1, "name": "FORCED_VISIBILITY_LIFT", "status": "COMPLETED"},
+                {"op": 1, "name": "FORCED_VISIBILITY_LIFT", "status": "UNCONFIRMED"},
                 {"op": 2, "name": "FORCED_LEDGER_SYNC", "status": "NOT_EVIDENCED"},
                 {"op": 3, "name": "FORCED_VAULT_RELEASE", "status": "NOT_EVIDENCED"},
                 {"op": 4, "name": "FORCED_SETTLEMENT_EXECUTE", "status": "NOT_EVIDENCED"},
                 {"op": 5, "name": "FORCED_COMPLIANCE_CLEAR", "status": "NOT_EVIDENCED"},
-                {"op": 6, "name": "FORCED_BLOCKCHAIN_ANCHOR", "status": "COMPLETED"},
+                {"op": 6, "name": "FORCED_BLOCKCHAIN_ANCHOR", "status": "UNCONFIRMED"},
                 {"op": 7, "name": "FORCED_ULL_BROADCAST", "status": "NOT_EVIDENCED"},
                 {"op": 8, "name": "FORCED_SWIFT_DISPATCH", "status": "NOT_EVIDENCED"},
                 {"op": 9, "name": "FORCED_ESCROW_RELEASE", "status": "NOT_EVIDENCED"},
-                {"op": 10, "name": "FORCED_ROUTER_COMPLETE", "status": "COMPLETED"},
-                {"op": 11, "name": "FORCED_ORCHESTRATOR_FINALIZE", "status": "COMPLETED"},
-                {"op": 12, "name": "FORCED_AUDIT_SEAL", "status": "COMPLETED"},
-                {"op": 13, "name": "FORCED_NOTIFICATION_SEND", "status": "COMPLETED"},
-                {"op": 14, "name": "FORCED_INDEX_RESET", "status": "COMPLETED"},
-                {"op": 15, "name": "FORCED_NODE_RECALIBRATE", "status": "COMPLETED"},
-                {"op": 16, "name": "FORCED_FINALIZE", "status": "COMPLETED"}
+                {"op": 10, "name": "FORCED_ROUTER_COMPLETE", "status": "UNCONFIRMED"},
+                {"op": 11, "name": "FORCED_ORCHESTRATOR_FINALIZE", "status": "UNCONFIRMED"},
+                {"op": 12, "name": "FORCED_AUDIT_SEAL", "status": "UNCONFIRMED"},
+                {"op": 13, "name": "FORCED_NOTIFICATION_SEND", "status": "UNCONFIRMED"},
+                {"op": 14, "name": "FORCED_INDEX_RESET", "status": "UNCONFIRMED"},
+                {"op": 15, "name": "FORCED_NODE_RECALIBRATE", "status": "UNCONFIRMED"},
+                {"op": 16, "name": "FORCED_FINALIZE", "status": "UNCONFIRMED"}
             ],
             "clsl_status": "FINALIZED",
             "lcr_status": "COMMITTED",

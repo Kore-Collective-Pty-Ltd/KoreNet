@@ -27,7 +27,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/korechain")]
     [Route("api/v1/korechain")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class KoreChainController : ControllerBase
     {
         private readonly ILogger<KoreChainController> _logger;

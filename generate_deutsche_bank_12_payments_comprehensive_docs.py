@@ -528,8 +528,8 @@ def build_deep_ledger_trace(payment: Dict[str, Any], level: int) -> Dict[str, An
             "account": payment["beneficiary_account"],
             "beneficiary": payment["beneficiary_name"],
             "ledgerName": f"{payment['beneficiary_bank']} Core Banking Ledger",
-            "ledgerStatus": "CREDIT_POSTED",
-            "creditConfirmed": True,
+            "ledgerStatus": "CREDIT_UNCONFIRMED",
+            "creditConfirmed": False,
             "creditTimestamp": timestamp,
         },
         "routingPath": [
@@ -1000,7 +1000,7 @@ def generate_audit_log_pdf(payment: Dict[str, Any], output_path: str):
         [payment.get("execution_date", "N/A"), "ESCROW_LOCK", "escrow.service@korenet.cloud", "SUCCESS"],
         [payment.get("execution_date", "N/A"), "MT103_DISPATCH", "swift.gateway@korenet.cloud", "SUCCESS"],
         [payment.get("execution_date", "N/A"), "SWIFT_ACK_RECEIVED", "swift.gateway@korenet.cloud", "SUCCESS"],
-        [payment.get("execution_date", "N/A"), "CREDIT_POSTED", payment["beneficiary_bank"], "SUCCESS"],
+        [payment.get("execution_date", "N/A"), "CREDIT_UNCONFIRMED", payment["beneficiary_bank"], "SUCCESS"],
         [payment.get("execution_date", "N/A"), "SETTLEMENT_COMPLETE", "settlement.executor@korenet.vip", "SUCCESS"],
         [payment.get("execution_date", "N/A"), "ULL_BROADCAST", "ull.service@korenet.cloud", "SUCCESS"],
     ]
@@ -1609,7 +1609,7 @@ def generate_comprehensive_settlement_pdf(payment: Dict[str, Any], output_path: 
         [payment.get("execution_date", "N/A"), "SWIFT_DISPATCHED", "SUCCESS"],
         [payment.get("execution_date", "N/A"), "SWIFT_ACK_RECEIVED", "SUCCESS"],
         [payment.get("execution_date", "N/A"), "ESCROW_RELEASED", "SUCCESS"],
-        [payment.get("execution_date", "N/A"), "CREDIT_POSTED", "SUCCESS"],
+        [payment.get("execution_date", "N/A"), "CREDIT_UNCONFIRMED", "SUCCESS"],
         [payment.get("execution_date", "N/A"), "ULL_BROADCAST", "SUCCESS"],
         [payment.get("execution_date", "N/A"), "SETTLEMENT_COMPLETED", "SUCCESS"],
     ]

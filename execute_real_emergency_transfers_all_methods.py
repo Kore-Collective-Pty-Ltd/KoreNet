@@ -156,10 +156,7 @@ def _w10_post(url, _session=None, **kwargs):
                     detail=f"HTTP {_code}")
     return _resp
 
-JWT_SECRET = os.getenv(
-    "JWT_SECRET",
-    "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
-)
+JWT_SECRET = os.environ["JWT_SECRET"]
 API_BASE_URL = "https://api.korenet.cloud/api"
 FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 AZURE_KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"

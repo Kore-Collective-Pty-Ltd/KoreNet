@@ -6,18 +6,17 @@ using KoreNet.API.Services;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/infinity-account")]
+    [Authorize]
     public partial class InfinityAccountController : ControllerBase
         {
             private readonly ILogger<InfinityAccountController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IInfinityAccountDrawdownService _drawdownService;
-
         public InfinityAccountController(IInfinityAccountDrawdownService drawdownService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -36,23 +35,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("drawdown")]
-        [AllowAnonymous] // Auto approval for internal operations as per user notes
         public async Task<IActionResult> ExecuteDrawdown([FromBody] InfinityDrawdownRequest request)
         {
             if (string.IsNullOrEmpty(request.InfinityAccountId))
             {
                 return BadRequest(new { error = "InfinityAccountId is required" });
             }
-
             if (request.Drawdowns == null || request.Drawdowns.Count == 0)
             {
                 return BadRequest(new { error = "At least one drawdown is required" });
             }
-
             var result = await _drawdownService.ExecuteMultiCurrencyDrawdownAsync(
                 request.InfinityAccountId,
                 request.Drawdowns);
-
             if (result.Success)
             {
                 return Ok(new
@@ -197,10 +192,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "InfinityAccount", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "InfinityAccount");
 }
-
     public class InfinityDrawdownRequest
     {
         public string InfinityAccountId { get; set; } = string.Empty;

@@ -9,6 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class TransactionDisplayController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -37,7 +38,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{transactionId}")]
-        [AllowAnonymous]
         public async Task<ActionResult<TransactionDisplay>> GetDisplay(string transactionId)
         {
             _logger.LogInformation("Getting transaction display for {TransactionId}", transactionId);
@@ -61,7 +61,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{transactionId}/swift-view")]
-        [AllowAnonymous]
         public async Task<ActionResult<SwiftCompatibleTransactionView>> GetSwiftView(string transactionId)
         {
             _logger.LogInformation("Getting SWIFT-compatible view for {TransactionId}", transactionId);
@@ -81,7 +80,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPut("{transactionId}")]
-        [AllowAnonymous]
         public async Task<ActionResult<TransactionDisplayResponse>> UpdateDisplay(
             string transactionId,
             [FromBody] TransactionDisplayUpdateRequest request)
@@ -108,7 +106,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{transactionId}/apply-swift-transparency")]
-        [AllowAnonymous]
         public async Task<ActionResult<TransactionDisplayResponse>> ApplySwiftTransparency(string transactionId)
         {
             _logger.LogInformation("Applying SWIFT transparency patch to {TransactionId}", transactionId);
@@ -134,7 +131,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{transactionId}/verify-integrity")]
-        [AllowAnonymous]
         public async Task<ActionResult<object>> VerifyIntegrity(string transactionId)
         {
             _logger.LogInformation("Verifying display integrity for {TransactionId}", transactionId);
@@ -158,7 +154,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("batch-apply-swift-transparency")]
-        [AllowAnonymous]
         public async Task<ActionResult<object>> BatchApplySwiftTransparency([FromBody] List<string> transactionIds)
         {
             _logger.LogInformation("Batch applying SWIFT transparency to {Count} transactions", transactionIds.Count);
@@ -245,7 +240,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("cross-integration/status")]
-        [AllowAnonymous]
         [HttpPost("payment/cross-integration/status")]
     public async Task<IActionResult> GetCrossIntegrationStatus(CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "payment/cross-integration/status", null, ct);

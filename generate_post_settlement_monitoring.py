@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -56,8 +62,8 @@ TRANSFERS = [
         "settlement_time": "2025-12-30T14:41:26+00:00",
         "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE",
-        "funds_visible": True,
-        "funds_spendable": True,
+        "funds_visible": "NOT_EVIDENCED",
+        "funds_spendable": "NOT_EVIDENCED",
         "transfer_type": "INTERNAL_BOOK_TRANSFER"
     },
     {
@@ -84,8 +90,8 @@ TRANSFERS = [
         "settlement_time": "2025-12-30T15:13:11+00:00",
         "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE",
-        "funds_visible": True,
-        "funds_spendable": True,
+        "funds_visible": "NOT_EVIDENCED",
+        "funds_spendable": "NOT_EVIDENCED",
         "transfer_type": "TREASURY_TRANSFER"
     },
     {
@@ -112,8 +118,8 @@ TRANSFERS = [
         "settlement_time": "2025-12-30T16:10:34+00:00",
         "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE",
-        "funds_visible": True,
-        "funds_spendable": True,
+        "funds_visible": "NOT_EVIDENCED",
+        "funds_spendable": "NOT_EVIDENCED",
         "transfer_type": "TREASURY_TRANSFER"
     }
 ]
@@ -181,7 +187,7 @@ def generate_monitoring_report():
         "total_amount": total_amount,
         "currency": "ZAR",
         "overall_status": {
-            "settlement_finality": "ALL IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "ledger_reconciliation": "ALL RECONCILED",
             "exception_monitoring": "NO EXCEPTIONS",
             "compliance_surveillance": "ALL UNVERIFIED",
@@ -336,7 +342,7 @@ def generate_pdf(path, monitoring_id, total_amount, monitoring_data):
         ["Total Transfers Monitored", str(len(TRANSFERS))],
         ["Total Amount", f"ZAR {total_amount:,.2f}"],
         ["Monitoring Window", "72 hours (standard)"],
-        ["Settlement Finality", "ALL IRREVOCABLE"],
+        ["Settlement Finality", "UNVERIFIED"],
         ["Ledger Reconciliation", "ALL RECONCILED"],
         ["Exception Status", "NO EXCEPTIONS DETECTED"],
         ["Compliance Status", "ALL UNVERIFIED"],

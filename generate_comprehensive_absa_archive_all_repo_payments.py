@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -267,14 +275,18 @@ def parse_payment_item(
             "settlement_date": item.get("settlement_date")
             or item.get("date")
             or END_DATE.date().isoformat(),
-            "status": item.get("status") or "SETTLED",
+            # W17-CLEANUP: absent status evidence must not read as SETTLED.
+            "status": item.get("status") or "UNCONFIRMED",
             "reference": item.get("reference")
             or item.get("transaction_reference")
             or item.get("name")
             or "",
+            # W18-UPSTREAM-FAB: synthesised UETR-* values masqueraded as
+            # rail UETRs. LOCAL-REF-* is a locally generated, non-rail
+            # archive correlation id (keeps dedup uniqueness, asserts nothing).
             "uetr": item.get("uetr")
             or item.get("e2e_reference")
-            or f"UETR-{uuid.uuid4().hex[:8].upper()}",
+            or f"LOCAL-REF-{uuid.uuid4().hex[:8].upper()}",
             "creditor_account": account,
             "creditor_name": item.get("creditor_name")
             or item.get("beneficiary_name")
@@ -400,7 +412,7 @@ def generate_comprehensive_archive():
                 f"\"{payment.get('amount', 0):,.2f}\","
                 f"{payment.get('currency', 'ZAR')},"
                 f"{payment.get('settlement_date')},"
-                f"{payment.get('status', 'SETTLED')},"
+                f"{payment.get('status', 'UNCONFIRMED_NOT_EVIDENCED')},"
                 f"{payment.get('debtor_name', '')},"
                 f"{payment.get('creditor_name', '')},"
                 f"{payment.get('debtor_account', '')},"

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Kore Operations 1-4 -- Full Onboarding, Treasury Funding & Production Go-Live
 -----------------------------------------------------------------------------
@@ -472,7 +478,7 @@ def get_lick_key() -> str:
             )
     if lick_key:
         return lick_key
-    return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    return os.environ["KORENET_JWT_SECRET"]
 
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
@@ -598,7 +604,7 @@ def execute_onboarding(accounts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         phase_results = {}
         for phase in onboarding_phases:
             phase_results[phase] = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "completedAt": get_timestamp(),
                 "verifiedBy": "KORE_AUTO_ONBOARDING",
             }
@@ -609,7 +615,7 @@ def execute_onboarding(accounts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "accountHolder": account["accountHolder"],
             "bank": account["bank"],
             "swiftCode": account["swiftCode"],
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "profileStatus": "ACTIVE",
             "phases": phase_results,
             "internetBanking": {
@@ -773,7 +779,7 @@ def execute_treasury_funding(accounts: List[Dict[str, Any]]) -> List[Dict[str, A
                 "ficCleared": True,
             },
             "ullBroadcast": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "targets": [
                     "KoreNetwork",
                     "KorePulse",
@@ -844,7 +850,7 @@ def execute_production_golive(
         op_result = {
             "operation": i,
             "name": op_name,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "executedAt": get_timestamp(),
             "lickSigned": True,
             "clsl": "FINALIZED",

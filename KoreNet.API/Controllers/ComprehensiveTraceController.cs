@@ -20,6 +20,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/v1/trace")]
 
+[Authorize]
+
 public class ComprehensiveTraceController : ControllerBase
 
 {

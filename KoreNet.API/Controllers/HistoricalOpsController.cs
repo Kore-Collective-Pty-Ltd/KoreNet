@@ -21,6 +21,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class HistoricalOpsController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;

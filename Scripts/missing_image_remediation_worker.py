@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Apply a hash-bound, fail-closed multicluster image remediation contract."""
 
 from __future__ import annotations
@@ -409,7 +414,7 @@ def apply(contract: dict[str, Any]) -> dict[str, Any]:
         detail = f"rollout failed: {error}; rollbackErrors={rollback_errors}"
         raise RemediationError(detail) from error
     return {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "targetCount": len(plan),
         "changedCount": len(changed),
         "alreadyCurrentCount": len(plan) - len(changed),

@@ -14,7 +14,6 @@ using System.Threading.Tasks;
 using System.Threading;
 using System.Security.Cryptography;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -27,7 +26,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/sentinel/force-local-posting")]
-    [Authorize]
+    [Authorize(Policy = "MachineOrUser")]
     public partial class SentinelForceLocalPostingController : ControllerBase
         {
             private readonly ILogger<SentinelForceLocalPostingController> _logger;
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly ISystemClearanceCertificateService _sccService;
         private readonly IDistributedCache _cache;
-
         public SentinelForceLocalPostingController(
             IForceLocalPostingService forceLocalPostingService,
             IAuditTrail auditTrail,
@@ -73,7 +71,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.ExecuteRequested", new
                 {
                     request.CertificateId,
@@ -83,7 +80,6 @@ namespace KoreNet.API.Controllers
                     requestedBy = userId,
                     timestamp = DateTime.UtcNow
                 });
-
                 if (string.IsNullOrWhiteSpace(request.CertificateId))
                 {
                     return BadRequest(new ErrorResponse
@@ -93,9 +89,7 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = "CertificateId is required"
                     });
                 }
-
                 var result = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(request, userId, ct);
-
                 if (!result.Success && result.State == ForcePostingExecutionState.PRE_CHECKS_FAILED)
                 {
                     return BadRequest(new ErrorResponse
@@ -105,7 +99,6 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = result.ErrorMessage ?? "Pre-checks failed"
                     });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -130,14 +123,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.ValidateRequested", new
                 {
                     certificateId,
                     requestedBy = userId,
                     timestamp = DateTime.UtcNow
                 });
-
                 if (string.IsNullOrWhiteSpace(certificateId))
                 {
                     return BadRequest(new ErrorResponse
@@ -147,9 +138,7 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = "CertificateId is required"
                     });
                 }
-
                 var result = await _forceLocalPostingService.ValidatePreChecksAsync(certificateId, userId, ct);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -174,16 +163,13 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.AuditRequested", new
                 {
                     executionId,
                     requestedBy = userId,
                     timestamp = DateTime.UtcNow
                 });
-
                 var record = await _forceLocalPostingService.GetAuditRecordAsync(executionId, ct);
-
                 if (string.IsNullOrEmpty(record.ExecutionId) || !record.Success && string.IsNullOrEmpty(record.CertificateId))
                 {
                     return NotFound(new ErrorResponse
@@ -193,7 +179,6 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = $"Audit record not found for execution {executionId}"
                     });
                 }
-
                 return Ok(record);
             }
             catch (Exception ex)
@@ -219,7 +204,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.AckReceived", new
                 {
                     ack.AckId,
@@ -231,7 +215,6 @@ namespace KoreNet.API.Controllers
                     receivedBy = userId,
                     timestamp = DateTime.UtcNow
                 });
-
                 if (string.IsNullOrWhiteSpace(ack.InstructionId))
                 {
                     return BadRequest(new ErrorResponse
@@ -241,7 +224,6 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = "InstructionId is required"
                     });
                 }
-
                 if (_forceLocalPostingService is ForceLocalPostingService service)
                 {
                     ack.ReceivedAt = DateTime.UtcNow;
@@ -249,10 +231,8 @@ namespace KoreNet.API.Controllers
                     {
                         ack.AckId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..32];
                     }
-
                     service.RegisterAcknowledgment(ack);
                 }
-
                 return Ok(new AckRegistrationResult
                 {
                     Success = true,
@@ -275,7 +255,6 @@ namespace KoreNet.API.Controllers
         /// <param name="ct">Cancellation token</param>
         /// <returns>Force ACK all result</returns>
         [HttpPost("internal/force-ack-all")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ForceAckAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 500)]
         public async Task<IActionResult> ForceAckAll(
@@ -288,7 +267,6 @@ namespace KoreNet.API.Controllers
                 ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"[..32],
                 StartedAt = startTime
             };
-
             try
             {
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.ForceAckAllRequested", new
@@ -298,13 +276,10 @@ namespace KoreNet.API.Controllers
                     request.AcknowledgedBy,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Get all pending executions from the service
                 var pendingExecutions = _forceLocalPostingService.GetPendingExecutions();
                 result.TotalPending = pendingExecutions.Count;
-
                 var ackResults = new List<AckRegistrationResult>();
-
                 foreach (var execution in pendingExecutions)
                 {
                     try
@@ -325,9 +300,7 @@ namespace KoreNet.API.Controllers
                                 ["AcknowledgedBy"] = request.AcknowledgedBy ?? "internal-global-release"
                             }
                         };
-
                         _forceLocalPostingService.RegisterAcknowledgment(ack);
-
                         ackResults.Add(new AckRegistrationResult
                         {
                             Success = true,
@@ -336,7 +309,6 @@ namespace KoreNet.API.Controllers
                             RegisteredAt = DateTime.UtcNow,
                             Message = "Force ACK registered successfully"
                         });
-
                         result.AcksRegistered++;
                     }
                     catch (Exception ex)
@@ -348,16 +320,13 @@ namespace KoreNet.API.Controllers
                             RegisteredAt = DateTime.UtcNow,
                             Message = $"Failed: {ex.Message}"
                         });
-
                         result.AcksFailed++;
                     }
                 }
-
                 result.AckResults = ackResults;
                 result.CompletedAt = DateTime.UtcNow;
                 result.Duration = result.CompletedAt - startTime;
                 result.Success = result.AcksRegistered > 0 || result.TotalPending == 0;
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.ForceAckAllCompleted", new
                 {
                     result.ExecutionId,
@@ -367,7 +336,6 @@ namespace KoreNet.API.Controllers
                     result.Duration,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -383,7 +351,6 @@ namespace KoreNet.API.Controllers
         /// <param name="ct">Cancellation token</param>
         /// <returns>Force local posting result</returns>
         [HttpPost("internal/execute")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(ForceLocalPostingResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 500)]
@@ -394,7 +361,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = "internal-cluster-call";
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.InternalExecuteRequested", new
                 {
                     request.CertificateId,
@@ -404,7 +370,6 @@ namespace KoreNet.API.Controllers
                     requestedBy = userId,
                     timestamp = DateTime.UtcNow
                 });
-
                 if (string.IsNullOrWhiteSpace(request.CertificateId))
                 {
                     return BadRequest(new ErrorResponse
@@ -414,9 +379,7 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = "CertificateId is required"
                     });
                 }
-
                 var result = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(request, userId, ct);
-
                 if (!result.Success && result.State == ForcePostingExecutionState.PRE_CHECKS_FAILED)
                 {
                     return BadRequest(new ErrorResponse
@@ -426,7 +389,6 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = result.ErrorMessage ?? "Pre-checks failed"
                     });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -451,9 +413,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-
                 var record = await _forceLocalPostingService.GetAuditRecordAsync(executionId, ct);
-
                 if (string.IsNullOrEmpty(record.ExecutionId) || !record.Success && string.IsNullOrEmpty(record.CertificateId))
                 {
                     return NotFound(new ErrorResponse
@@ -463,7 +423,6 @@ namespace KoreNet.API.Controllers
                         ErrorMessage = $"Execution not found: {executionId}"
                     });
                 }
-
                 return Ok(new ExecutionStatusResponse
                 {
                     ExecutionId = record.ExecutionId,
@@ -482,7 +441,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         // Async execution results stored in distributed cache (key: async-result:{executionId})
         private static readonly DistributedCacheEntryOptions AsyncResultTtl =
             new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
@@ -496,7 +454,6 @@ namespace KoreNet.API.Controllers
         /// <param name="ct">Cancellation token</param>
         /// <returns>Batch execution result or async acknowledgment</returns>
         [HttpPost("internal/global-release-and-post-all")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 400)]
         [ProducesResponseType(typeof(ErrorResponse), 500)]
@@ -511,7 +468,6 @@ namespace KoreNet.API.Controllers
                 ExecutionId = executionId,
                 StartedAt = startTime
             };
-
             // If async mode requested, start background task and return immediately
             if (request.Async == true)
             {
@@ -519,7 +475,6 @@ namespace KoreNet.API.Controllers
                     $"async-result:{executionId}",
                     JsonSerializer.Serialize(result),
                     AsyncResultTtl);
-                
                 _ = Task.Run(async () =>
                 {
                     try
@@ -529,7 +484,6 @@ namespace KoreNet.API.Controllers
                             $"async-result:{executionId}",
                             JsonSerializer.Serialize(asyncResult),
                             AsyncResultTtl);
-                        
                         // Call webhook if provided
                         if (!string.IsNullOrEmpty(request.WebhookUrl))
                         {
@@ -556,7 +510,6 @@ namespace KoreNet.API.Controllers
                         await _cache.SetStringAsync($"async-result:{executionId}", JsonSerializer.Serialize(errorResult), AsyncResultTtl);
                     }
                 });
-
                 return Ok(new
                 {
                     Success = true,
@@ -566,7 +519,6 @@ namespace KoreNet.API.Controllers
                     WebhookConfigured = !string.IsNullOrEmpty(request.WebhookUrl)
                 });
             }
-
             try
             {
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.GlobalReleaseAndPostAllRequested", new
@@ -577,13 +529,10 @@ namespace KoreNet.API.Controllers
                     request.NotifyBank,
                     timestamp = DateTime.UtcNow
                 });
-
                 var positions = request.Positions ?? GetDefaultPositions();
                 result.TotalPositions = positions.Count;
-
                 var certificateResults = new List<CertificateIssuanceResult>();
                 var postingResults = new List<ForceLocalPostingResult>();
-
                 foreach (var position in positions)
                 {
                     var certResult = new CertificateIssuanceResult
@@ -591,7 +540,6 @@ namespace KoreNet.API.Controllers
                         PositionId = position.PositionId,
                         VaultId = position.VaultId
                     };
-
                     try
                     {
                         // Use the exact values required by IsTerminalSuccess() for SCC issuance
@@ -608,7 +556,6 @@ namespace KoreNet.API.Controllers
                             ComplianceHold = "NONE",
                             CreditAuthority = "SATISFIED"
                         };
-
                         var sccRequest = new SccIssuanceRequest
                         {
                             GlobalOperationId = $"GFR-{position.PositionId}-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -626,9 +573,7 @@ namespace KoreNet.API.Controllers
                             LedgerSnapshotJson = "{}",
                             OpsAckJson = "{}"
                         };
-
                         var sccResult = await _sccService.IssueCertificateAsync(sccRequest, ct);
-
                         if (sccResult.Success)
                         {
                             certResult.Success = true;
@@ -636,7 +581,6 @@ namespace KoreNet.API.Controllers
                             certResult.FinalConfirmationHash = sccResult.FinalConfirmationHash;
                             certResult.IssuedAt = sccResult.IssuedAt;
                             result.CertificatesIssued++;
-
                             var postRequest = new ForceLocalPostingRequest
                             {
                                 CertificateId = sccResult.CertificateId,
@@ -644,12 +588,9 @@ namespace KoreNet.API.Controllers
                                 Reason = request.Reason ?? "Global Final Release - Force Local Post All",
                                 SlaMinutes = request.SlaMinutes ?? 30
                             };
-
                             var postResult = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(
                                 postRequest, "internal-global-release", ct);
-
                             postingResults.Add(postResult);
-
                             if (postResult.Success)
                             {
                                 result.PostingsSuccessful++;
@@ -674,16 +615,13 @@ namespace KoreNet.API.Controllers
                         certResult.ErrorMessage = ex.Message;
                         result.CertificatesFailed++;
                     }
-
                     certificateResults.Add(certResult);
                 }
-
                 result.CertificateResults = certificateResults;
                 result.PostingResults = postingResults;
                 result.CompletedAt = DateTime.UtcNow;
                 result.Duration = result.CompletedAt - startTime;
                 result.Success = result.CertificatesIssued > 0 && result.PostingsSuccessful > 0;
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.GlobalReleaseAndPostAllCompleted", new
                 {
                     result.ExecutionId,
@@ -695,7 +633,6 @@ namespace KoreNet.API.Controllers
                     result.Duration,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -703,7 +640,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private List<PositionInfo> GetDefaultPositions()
         {
             return new List<PositionInfo>
@@ -724,7 +660,6 @@ namespace KoreNet.API.Controllers
         /// Get async execution result by executionId.
         /// </summary>
         [HttpGet("internal/async-result/{executionId}")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
         public async Task<IActionResult> GetAsyncResult(string executionId)
@@ -747,7 +682,6 @@ namespace KoreNet.API.Controllers
                 ErrorMessage = $"Async execution not found: {executionId}"
             });
         }
-
         /// <summary>
         /// Helper method to execute global release and post all asynchronously.
         /// </summary>
@@ -762,7 +696,6 @@ namespace KoreNet.API.Controllers
                 ExecutionId = executionId,
                 StartedAt = startTime
             };
-
             try
             {
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.AsyncGlobalReleaseStarted", new
@@ -771,13 +704,10 @@ namespace KoreNet.API.Controllers
                     request.Reason,
                     timestamp = DateTime.UtcNow
                 });
-
                 var positions = request.Positions ?? GetDefaultPositions();
                 result.TotalPositions = positions.Count;
-
                 var certificateResults = new List<CertificateIssuanceResult>();
                 var postingResults = new List<ForceLocalPostingResult>();
-
                 foreach (var position in positions)
                 {
                     var certResult = new CertificateIssuanceResult
@@ -785,7 +715,6 @@ namespace KoreNet.API.Controllers
                         PositionId = position.PositionId,
                         VaultId = position.VaultId
                     };
-
                     try
                     {
                         var terminalState = new GapaTerminalSuccessState
@@ -801,7 +730,6 @@ namespace KoreNet.API.Controllers
                             ComplianceHold = "NONE",
                             CreditAuthority = "SATISFIED"
                         };
-
                         var sccRequest = new SccIssuanceRequest
                         {
                             GlobalOperationId = $"GFR-{position.PositionId}-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -819,9 +747,7 @@ namespace KoreNet.API.Controllers
                             LedgerSnapshotJson = "{}",
                             OpsAckJson = "{}"
                         };
-
                         var sccResult = await _sccService.IssueCertificateAsync(sccRequest, ct);
-
                         if (sccResult.Success)
                         {
                             certResult.Success = true;
@@ -829,7 +755,6 @@ namespace KoreNet.API.Controllers
                             certResult.FinalConfirmationHash = sccResult.FinalConfirmationHash;
                             certResult.IssuedAt = sccResult.IssuedAt;
                             result.CertificatesIssued++;
-
                             var postRequest = new ForceLocalPostingRequest
                             {
                                 CertificateId = sccResult.CertificateId,
@@ -837,12 +762,9 @@ namespace KoreNet.API.Controllers
                                 Reason = request.Reason ?? "Global Final Release - Force Local Post All (Async)",
                                 SlaMinutes = request.SlaMinutes ?? 30
                             };
-
                             var postResult = await _forceLocalPostingService.ExecuteForceLocalPostingAsync(
                                 postRequest, "internal-async-release", ct);
-
                             postingResults.Add(postResult);
-
                             if (postResult.Success)
                             {
                                 result.PostingsSuccessful++;
@@ -867,16 +789,13 @@ namespace KoreNet.API.Controllers
                         certResult.ErrorMessage = ex.Message;
                         result.CertificatesFailed++;
                     }
-
                     certificateResults.Add(certResult);
                 }
-
                 result.CertificateResults = certificateResults;
                 result.PostingResults = postingResults;
                 result.CompletedAt = DateTime.UtcNow;
                 result.Duration = result.CompletedAt - startTime;
                 result.Success = result.CertificatesIssued > 0 && result.PostingsSuccessful > 0;
-
                 await _auditTrail.LogAsync("SentinelForceLocalPosting.AsyncGlobalReleaseCompleted", new
                 {
                     executionId,
@@ -886,7 +805,6 @@ namespace KoreNet.API.Controllers
                     result.Duration,
                     timestamp = DateTime.UtcNow
                 });
-
                 return result;
             }
             catch (Exception ex)
@@ -926,7 +844,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SentinelForceLocalPosting", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "SentinelForceLocalPosting");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -1016,18 +934,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     #region Response Models
-
     public class ErrorResponse
     {
         public bool Success { get; set; }
         public string ErrorCode { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
     }
-
     public class AckRegistrationResult
     {
         public bool Success { get; set; }
@@ -1036,7 +950,6 @@ namespace KoreNet.API.Controllers
         public DateTime RegisteredAt { get; set; }
         public string Message { get; set; } = string.Empty;
     }
-
     public class ExecutionStatusResponse
     {
         public string ExecutionId { get; set; } = string.Empty;
@@ -1049,7 +962,6 @@ namespace KoreNet.API.Controllers
         public DateTime? CompletedAt { get; set; }
         public TimeSpan? Duration { get; set; }
     }
-
     public class GlobalReleaseAndPostAllRequest
     {
         public string? Reason { get; set; }
@@ -1066,7 +978,6 @@ namespace KoreNet.API.Controllers
         /// </summary>
         public string? WebhookUrl { get; set; }
     }
-
     public class PositionInfo
     {
         public string PositionId { get; set; } = string.Empty;
@@ -1080,7 +991,6 @@ namespace KoreNet.API.Controllers
         public string? Correspondent { get; set; }
         public decimal Amount { get; set; }
     }
-
     public class GlobalReleaseAndPostAllResult
     {
         public string ExecutionId { get; set; } = string.Empty;
@@ -1098,7 +1008,6 @@ namespace KoreNet.API.Controllers
         public List<CertificateIssuanceResult>? CertificateResults { get; set; }
         public List<ForceLocalPostingResult>? PostingResults { get; set; }
     }
-
     public class CertificateIssuanceResult
     {
         public string PositionId { get; set; } = string.Empty;
@@ -1110,13 +1019,11 @@ namespace KoreNet.API.Controllers
         public string? ErrorCode { get; set; }
         public string? ErrorMessage { get; set; }
     }
-
     public class ForceAckAllRequest
     {
         public string? Reason { get; set; }
         public string? AcknowledgedBy { get; set; }
     }
-
     public class ForceAckAllResult
     {
         public string ExecutionId { get; set; } = string.Empty;

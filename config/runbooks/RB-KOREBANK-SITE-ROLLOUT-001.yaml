@@ -41,6 +41,32 @@ requiredParameters:
 
 optionalParameters:
   - execute
+  - rolloutScope
+  - helmChartSha256
+
+rolloutScopes:
+  default: canonical
+  intentMustMatch: true
+  canonical:
+    behavior: existingCanonicalIngressConvergence
+  both-sites-images:
+    requiredParameters: [helmChartSha256]
+    chart: Infrastructure/helm/korenet-umbrella
+    chartHash: sha256OfCompactJsonSortedRelativePathAndFileSha256Pairs
+    targets:
+      - namespace: default
+        deployment: banking-portal
+        container: banking-portal
+        operation: imageCompareAndSwap
+      - namespace: korenet
+        deployment: korenet-akskoreneet-banking
+        container: banking
+        helmRelease: korenet-akskoreneet
+        operation: helmUpgradeReuseValuesNoHooks
+    ingressMutation: false
+    planMustChangeOnlyBankingImage: true
+    rollbackRefusesConcurrentRevision: true
+    verification: [bothHostHealthAndReadiness, bothHostCanonicalCapabilities]
 
 verification:
   - immutableBankingImage

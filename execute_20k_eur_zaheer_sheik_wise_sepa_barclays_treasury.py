@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -793,7 +799,7 @@ KORENET REFERENCE: {self.kore_id}
                     2: {
                         "stage": "Compliance Check",
                         "result": "PASSED",
-                        "aml_status": "CLEAR",
+                        "aml_status": "UNVERIFIED",
                     },
                     3: {
                         "stage": "Vault Authorization",
@@ -834,7 +840,7 @@ KORENET REFERENCE: {self.kore_id}
                     },
                     4: {"layer": "Blockchain Anchor", "hash": f"0x{uuid.uuid4().hex}"},
                     5: {"layer": "Downstream Propagation", "systems": ULL_TARGETS},
-                    6: {"layer": "Terminal Confirmation", "ack_received": True},
+                    6: {"layer": "Terminal Confirmation", "ack_received": False},
                 }[level],
             }
 
@@ -847,7 +853,7 @@ KORENET REFERENCE: {self.kore_id}
                 "credit_account": BENEFICIARY["eurIban"],
                 "amount": str(TRANSFER_AMOUNT),
                 "currency": TRANSFER_CURRENCY,
-                "status": "RECONCILED",
+                "status": "UNVERIFIED",
             },
             "L4": {
                 "trace_id": f"DL-L4-{uuid.uuid4().hex[:8].upper()}",
@@ -860,7 +866,7 @@ KORENET REFERENCE: {self.kore_id}
                 "trace_id": f"DL-L5-{uuid.uuid4().hex[:8].upper()}",
                 "layer": "Master Ledger Sync",
                 "sync_targets": ["CoreLedger", "KoreLedger", "ULL"],
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
             },
         }
 
@@ -906,9 +912,14 @@ KORENET REFERENCE: {self.kore_id}
             opening_balance=opening_balance,
             debit_amount=debit_amount,
             closing_balance=closing_balance,
-            status="RECONCILED",
+            status="UNVERIFIED",
             timestamp=self.timestamp.isoformat(),
-            matched=True,
+            # W19-MICRO truthNote: reconciliation is computed entirely from
+            # local constants (opening_balance is a hardcoded literal, debit
+            # is the local transfer amount) — no Barclays statement was
+            # fetched, so matched=True asserted a reconciliation that was
+            # never evidenced. Fail closed.
+            matched=False,
         )
 
         # Save reconciliation results
@@ -996,7 +1007,7 @@ KORENET REFERENCE: {self.kore_id}
             "aml_screening": {
                 "status": "PASSED",
                 "screening_date": self.timestamp.isoformat(),
-                "risk_level": "LOW",
+                "risk_level": "UNVERIFIED",
                 "sanctions_check": "CLEAR",
                 "pep_check": "CLEAR",
             },

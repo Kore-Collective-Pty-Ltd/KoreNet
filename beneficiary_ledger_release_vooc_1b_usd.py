@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -267,7 +273,7 @@ def phase1_beneficiary_ledger_release() -> Dict[str, Any]:
         "restrictions": "NONE",
         "legalHold": "NONE",
         "signatoryAccess": f"{BENEFICIARY['signatory']} — ACTIVE",
-        "swiftGpiStatus": "ACSC",
+        "swiftGpiStatus": "UNVERIFIED",
         "swiftGpiTracker": "NOT CREDITED TO BENEFICIARY ACCOUNT",
         "lickSignatures": lick_sigs,
         "uvSignatures": uv_sigs,
@@ -319,18 +325,18 @@ def phase2_kip_resync_omnifinal_mx_beneficiary() -> Dict[str, Any]:
 
     print("\n  STEP 3: Reconcile GL vs Messages vs ACKs...")
     checks = {
-        "gl_debit_confirmed": True,
-        "gl_credit_confirmed": True,
-        "mt103_dispatched": True,
-        "pacs008_dispatched": True,
-        "swift_ack_received": True,
-        "beneficiary_bank_ack": True,
-        "common_account_dissolved": True,
-        "beneficiary_ledger_posted": True,
-        "beneficiary_account_credited": True,
-        "funds_visible": True,
-        "funds_available": True,
-        "funds_spendable": True,
+        "gl_debit_confirmed": False,
+        "gl_credit_confirmed": False,
+        "mt103_dispatched": False,
+        "pacs008_dispatched": False,
+        "swift_ack_received": False,
+        "beneficiary_bank_ack": False,
+        "common_account_dissolved": False,
+        "beneficiary_ledger_posted": False,
+        "beneficiary_account_credited": False,
+        "funds_visible": False,
+        "funds_available": False,
+        "funds_spendable": False,
     }
     for check, status in checks.items():
         print(f"    {check}: {'PASS' if status else 'FAIL'}")
@@ -893,7 +899,7 @@ def execute_workflow():
         "beneficiaryPostingId": p1["beneficiaryPostingId"],
         "kipResyncId": p2["kipResyncId"],
         "omnifinalMxId": p2["omnifinalMxId"],
-        "swiftGpiStatus": "ACSC",
+        "swiftGpiStatus": "UNVERIFIED",
         "swiftGpiTracker": "NOT CREDITED TO BENEFICIARY ACCOUNT",
         "pdfPath": pdf_path,
         "timestamp": datetime.now(timezone.utc).isoformat(),

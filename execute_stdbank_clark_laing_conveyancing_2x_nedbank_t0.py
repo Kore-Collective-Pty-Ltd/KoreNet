@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 STANDARD BANK OPERATIONAL -> CLARK LAING INC (NEDBANK) - 2x CONVEYANCING INVOICES T+0
 ======================================================================================
@@ -1402,7 +1409,7 @@ def generate_all_uv_acknowledgments_for_payment(payment: dict) -> Dict[str, Any]
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": TIMESTAMP.isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
             "apo_state": "NOT_EVIDENCED",
         }
@@ -1523,7 +1530,7 @@ def execute_gfo_operations(payment: dict, execution_id: str) -> Dict[str, Any]:
             "index": i,
             "hash": op_hash,
             "api_response": resp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         }
     return {
         "gfo_session": GFO_SESSION,
@@ -1554,7 +1561,7 @@ def broadcast_to_ull(payment: dict, execution_id: str) -> Dict[str, Any]:
         broadcast_results[target] = {
             "target": target,
             "api_response": resp,
-            "status": "DELIVERED",
+            "status": "NOT_EVIDENCED",
         }
     return {
         "total_targets": len(ULL_TARGETS),

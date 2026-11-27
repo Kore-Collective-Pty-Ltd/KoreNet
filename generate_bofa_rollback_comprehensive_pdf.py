@@ -2,6 +2,14 @@
 """
 Generate Comprehensive BofA Rollback PDF Documentation
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import json
 import os
@@ -167,7 +175,7 @@ def generate_comprehensive_pdf():
         (
             "Level 7: Bank Confirmation",
             "Bank of America Treasury",
-            f"Status: {audit_pack['bank_completion'].get('settlement_status', 'FINAL AND IRREVOCABLE')}",
+            f"Status: {audit_pack['bank_completion'].get('settlement_status', 'UNCONFIRMED_NOT_EVIDENCED')}",
         ),
         (
             "Level 8: Blockchain Anchoring",

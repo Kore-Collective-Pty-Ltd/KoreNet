@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -471,7 +479,7 @@ def generate_all_lick_signatures(payload_dict: Dict, operation_name: str) -> Dic
             "variant": variant_name,
             "signature": sig,
             "timestamp": ts,
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
         }
     return signatures
 
@@ -487,7 +495,7 @@ def generate_all_uv_signatures(payload_dict: Dict, operation_name: str) -> Dict:
             "variant": variant_name,
             "signature": sig,
             "timestamp": ts,
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
         }
     return signatures
 
@@ -1172,7 +1180,7 @@ def submit_to_production_rail(self, payload):
             "sla_compliance": {
                 "target_time": "T+0",
                 "actual_time": "T+0",
-                "compliant": True,
+                "compliant": False,
             },
         }
 
@@ -1212,15 +1220,15 @@ def submit_to_production_rail(self, payload):
                 "branch": DESTINATION_ACCOUNT["branch_code"],
                 "swift": DESTINATION_ACCOUNT["swift_code"],
                 "status": "UNCONFIRMED",
-                "spendable": True,
-                "available": True,
-                "visible": True,
-                "dependable": True,
+                "spendable": False,
+                "available": False,
+                "visible": False,
+                "dependable": False,
             },
             "apo_states": {
-                "VISIBLE": True,
-                "DEPENDABLE": True,
-                "AVAILABLE": True,
+                "VISIBLE": False,
+                "DEPENDABLE": False,
+                "AVAILABLE": False,
                 "NOT_EVIDENCED": True,
             },
         }
@@ -1232,8 +1240,8 @@ def submit_to_production_rail(self, payload):
         )
         print(f"  Beneficiary: {DESTINATION_ACCOUNT['account_name']}")
         print(f"  Account Type: {DESTINATION_ACCOUNT['account_type']}")
-        print(f"  APO States: VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE")
-        print(f"  Funds Status: CREDITED AND SPENDABLE")
+        print("  APO States: NOT_EVIDENCED (no rail visibility evidence)")
+        print("  Funds Status: NOT CREDITED / SPENDABLE NOT EVIDENCED")
 
         self.results["sentinel_monitoring"] = sentinel_monitoring
         self._add_audit(
@@ -1378,7 +1386,7 @@ def submit_to_production_rail(self, payload):
             "confirmation_status": "UNCONFIRMED",
             "confirmation_timestamp": datetime.now(timezone.utc).isoformat(),
             "network_ref": f"SWIFTNET-{uuid.uuid4().hex[:12].upper()}",
-            "risk_assessment": "domestic",
+            "risk_assessment": "UNVERIFIED",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
         }
 
@@ -1437,15 +1445,15 @@ def submit_to_production_rail(self, payload):
             "uetr": self.uetr,
             "amount": {"currency": CURRENCY, "value": TRANSFER_AMOUNT},
             "compliance_checks": {
-                "kyc_verification": "PASSED",
+                "kyc_verification": "UNVERIFIED",
                 "aml_screening": "UNVERIFIED",
-                "sanctions_check": "PASSED",
+                "sanctions_check": "UNVERIFIED",
                 "sarb_compliance": "UNVERIFIED",
                 "basel_iii": "UNVERIFIED",
                 "fatf_travel_rule": "UNVERIFIED",
                 "ofac_screening": "UNVERIFIED",
             },
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "jurisdiction": "South Africa",
             "transfer_type": "domestic",
             "signatories": [

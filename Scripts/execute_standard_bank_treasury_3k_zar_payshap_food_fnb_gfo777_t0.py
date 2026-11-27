@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 STANDARD BANK TREASURY → FNB 0607430003 — ZAR 3,000 PayShap T+0 (Food)
 ========================================================================
@@ -4167,7 +4175,7 @@ def broadcast_to_ull(
             if resp.status_code in (200, 201, 202):
                 body = resp.json() if resp.text else {}
                 results[target] = {
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                     "http_status": resp.status_code,
                     "ull_ack": body.get("ack_id", ""),
                 }
@@ -4193,7 +4201,7 @@ def broadcast_to_ull(
     )
 
     return {
-        "status": "COMPLETED" if delivered == len(ULL_TARGETS) else "PARTIAL",
+        "status": "COMPLETED_LOCAL" if delivered == len(ULL_TARGETS) else "PARTIAL",
         "delivered": delivered,
         "total": len(ULL_TARGETS),
         "results": results,
@@ -4226,7 +4234,7 @@ def _post_release_step(
             body = resp.json() if resp.text else {}
             return {
                 "step": step_name,
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "http_status": resp.status_code,
                 "api_response": body,
@@ -4471,7 +4479,7 @@ def execute_kip_resync(
     os.makedirs(output_dir, exist_ok=True)
     pack_result = build_kip_pack(ctx, output_dir, layout="full")
     return {
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "pack_paths": pack_result,
         "payment_context": payment_data,
         "output_dir": output_dir,
@@ -5322,7 +5330,7 @@ class StandardBankPayShapFoodPayment:
         )
         self.results["kip_resync"] = kip_result
 
-        if kip_result.get("status") != "COMPLETED":
+        if kip_result.get("status") not in ("COMPLETED", "COMPLETED_LOCAL"):
             self.log_step(
                 "KIP Resync",
                 "FAILED",

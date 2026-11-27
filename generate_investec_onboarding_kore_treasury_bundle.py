@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W24 truthNote: this generator emits fabricated onboarding artifacts —
+# auth-stack descriptors (mTLS cert, quantum handshake, JWT, sovereign seal),
+# KYC linkage, account/card/credit-line records. Unconditional claim literals
+# relabelled fail-safe: uv_broadcast_status/uv_verification ->
+# NOT_EVIDENCED/UNVERIFIED, mtls VALID/verified -> UNVERIFIED/False,
+# handshake COMPLETE/verified -> UNVERIFIED/False, jwt ACTIVE -> UNVERIFIED,
+# seal multi_signature/SEALED -> False/SELF_SEALED, kyc VERIFIED ->
+# UNVERIFIED, APO_SPENDABLE modifier -> env-derived. Generated artifacts are
+# templates/descriptors, NOT evidence of issued credentials, KYC clearance,
+# account activation, card issuance or spendable funds.
 """
 Investec Bank - Kore Collective Treasury Onboarding Bundle Generator
 ====================================================================
@@ -68,6 +78,17 @@ if not LICK_HMAC_SECRET:
     )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
+
+# W24/W20-PAYLOAD-SPENDABLE: funds-state modifier is an operator INSTRUCTION
+# (requested APO target), not evidence. Derived from explicit env flag;
+# default preserves operator-invoked instruction. Set
+# KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold (NOT_EVIDENCED).
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
 
 # =============================================================================
 # AUTHENTICATION STACK CONFIG (mirrors retrieve_investec_statements_*.py)
@@ -517,8 +538,9 @@ def generate_all_uv(payload: str) -> List[Dict[str, Any]]:
                 "uv_variant": v,
                 "uv_reference": uv_ref,
                 "uv_authority": "KoreNet Universal Visibility Service",
-                "uv_broadcast_status": "BROADCAST_COMPLETE",
-                "uv_verification": "VERIFIED",
+                # W24: no UV broadcast was performed or verified.
+                "uv_broadcast_status": "NOT_EVIDENCED",
+                "uv_verification": "UNVERIFIED",
                 "uv_integrity_hash": sha256(f"{v}|{payload}|{TIMESTAMP.isoformat()}"),
                 "uv_scope": OMNIVISION_SCOPES,
                 "uv_timestamp": TIMESTAMP.isoformat(),
@@ -549,8 +571,11 @@ def generate_mtls_superadmin(entity_name: str, account_number: str) -> Dict[str,
             "DNS:coreledger.korenet.cloud",
             f"DNS:{account_number}.onboarding.korenet.cloud",
         ],
-        "status": "VALID",
-        "verified": True,
+        # W24: locally synthesized certificate descriptor — no CA-issued
+        # mTLS cert exists behind it.
+        "status": "UNVERIFIED",
+        "verified": False,
+        "evidence_note": "locally generated descriptor — NOT a CA-issued certificate",
     }
 
 
@@ -603,8 +628,10 @@ def generate_quantum_handshake(
                 "handshake_id": handshake_id,
             },
         },
-        "status": "COMPLETE",
-        "verified": True,
+        # W24: handshake is locally simulated — no remote party verified.
+        "status": "UNVERIFIED",
+        "verified": False,
+        "evidence_note": "locally generated handshake record — no remote party verified",
         "timestamp_utc": TIMESTAMP.isoformat(),
     }
 
@@ -633,7 +660,9 @@ def generate_jwt_superadmin(entity_name: str) -> Dict[str, Any]:
             "superadmin:override",
         ],
         "token_fingerprint": token_hash[:32],
-        "status": "ACTIVE",
+        # W24: descriptor of an intended token — no JWT was signed or issued.
+        "status": "UNVERIFIED",
+        "evidence_note": "locally generated descriptor — NOT an issued/signed JWT",
     }
 
 
@@ -649,15 +678,18 @@ def generate_sovereign_authority_seal(
         "authority": "SOVEREIGN",
         "entity": entity_name,
         "authorized_by": "BW Maiden / General Benjii",
-        "multi_signature": True,
-        "threshold": "2-of-2",
+        # W24: no signatures were collected — the seal is locally computed.
+        "multi_signature": False,
+        "signature_evidence": "NOT_EVIDENCED",
+        "threshold": "2-of-2 (NOT MET — no signatures collected)",
         "signers": [
             "Bryan Wayne Maiden (Governor)",
             "General Benjii (Security Authority)",
         ],
         "seal_hash": seal_hash,
         "timestamp": TIMESTAMP.isoformat(),
-        "status": "SEALED",
+        # W24: locally computed seal — SELF_SEALED, no external authority.
+        "status": "SELF_SEALED",
     }
 
 
@@ -1012,7 +1044,9 @@ def build_available_balance(ent: Entity, core: Dict[str, Any]) -> Dict[str, Any]
 
 
 def build_kyc_linkage(ent: Entity, kyc_json: Dict[str, Any]) -> Dict[str, Any]:
-    kyc_status = "PENDING_DOCUMENTS" if ent.kyc_ref.endswith(".pending") else "VERIFIED"
+    # W24: KYC linkage is derived from a filename heuristic (.pending
+    # suffix) — no KYC evidence exists in this generator.
+    kyc_status = "PENDING_DOCUMENTS" if ent.kyc_ref.endswith(".pending") else "UNVERIFIED"
     base = {
         "entity": ent.entity_name,
         "entity_type": ent.entity_type,
@@ -1198,7 +1232,8 @@ def build_entity_bundle(
             "SOVEREIGN_QUANTUM_QUANTUM_HANDSHAKE",
             "FORCE_VISIBLE_ALL_LEDGERS",
             "FORCE_VISIBLE_ALL_NODES",
-            "APO_SPENDABLE",
+            # W24: was unconditional "APO_SPENDABLE" — env-derived target.
+            f"APO_TARGET_{_OPERATOR_FUNDS_STATE_TARGET}",
             "INFINITY_PLUS_PLUS_PLUS",
             "OMEGA777_DIVINE",
             "GENESIS_PRIMEVAL",

@@ -31,6 +31,11 @@ spec:
     spec:
       restartPolicy: Always
 
+      # Runbook dispatches block the event loop for up to 30 minutes
+      # (MAX_RUNBOOK_EXECUTION_MS). On pod deletion the executor drains the
+      # in-flight dispatch before exiting, so the grace window must cover it.
+      terminationGracePeriodSeconds: 1900
+
       serviceAccountName: mcp-runbook-executor-sa
 
       securityContext:
@@ -47,7 +52,7 @@ spec:
           # RUNBOOK_EXECUTOR_DEFER_PHASE0 is unset (this manifest) and defers
           # Phase-0 artifact construction only when that env is "true"
           # (deployment.deferred.yaml). Includes the institutional-wallet dispatch.
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:91e85345203e79f1700293a1b833fb57a18252e0a97c6c28f344de82fc1907f5"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:129a071e48a3230e5878308c7039866889228100791259c0ae90746497515260"
           imagePullPolicy: Always
 
           ports:
@@ -171,10 +176,14 @@ spec:
             # so losing it takes the executor offline rather than opening a gate.
             - name: PNR_PREFLIGHT_URL
               value: "http://koreops-pnr.korenet.svc.cluster.local.:8080"
-            # Emergency payroll is money movement; keep it closed unless deliberately
-            # re-enabled in a reviewed commit rather than by an apply side effect.
+            # Emergency payroll re-enabled per owner directive 2026-11-26
+            # ("enable all movement, rails, money, treasury payroll estate-wise").
+            # This ENABLES ELIGIBILITY ONLY: every payroll runbook still requires
+            # PNR Armed + kill-switch clear + exact confirmation phrase +
+            # executionIntentObject + RS256 approval envelope from an enrolled
+            # authority. No envelope, no movement.
             - name: RUNBOOK_DISABLE_EMERGENCY_PAYROLL
-              value: "true"
+              value: "false"
             - name: RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001
               value: "true"
             # Trusted approval authorities are provisioned through the governed
@@ -230,11 +239,13 @@ spec:
                   name: runbook-executor-fnb-r1-qa
                   key: auth-code
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: EXECUTOR_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: mcp-postgres-db
-                  key: POSTGRES_CONNECTION_STRING
+                  name: runbook-executor-sql
+                  key: EXECUTOR_SQL_CONNECTION_STRING
+            - name: EXECUTOR_SQL_DATABASE
+              value: KoreNetProd
             # Required non-secret, versioned Key Vault key URI. Populate the
             # ConfigMap from phase0-runbook-executor.bicep output
             # receiptSigningKeyId. Missing config blocks pod startup.
@@ -317,10 +328,50 @@ spec:
                   name: korenet-life-ladder
                   key: STD_BANK_LEDGER_BALANCE_ZAR
                   optional: true
+            # --- RB-KCM1-PAYROLL-READINESS-001 readiness probes ---
+            # Read-only CRM payroll API checks performed by
+            # Scripts/rb_kcm1_payroll_readiness_001.py. The service key is the
+            # same CRM_PAYROLL_SERVICE_KEY the crm-portal validates against,
+            # already present in the pnr-ops-auth secret in this namespace.
+            # optional=true so the pod still starts if the key is not yet
+            # synced; without it the runbook evaluates BLOCKED (fail-closed).
+            - name: CRM_PAYROLL_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
+            - name: CRM_PAYROLL_API_URL
+              value: "http://crm-portal.default.svc.cluster.local:8080/"
             - name: KORENET_SOVEREIGN_EVIDENCE_DIR
               value: "/var/lib/runbook-executor/evidence"
             - name: RUNBOOK_EVIDENCE_DIR
               value: "/var/lib/runbook-executor/evidence"
+            - name: KORENET_EVIDENCE_SP_SYNC
+              value: "true"
+            # RB-KORECHAIN-MONETARY-REDEPLOY-001 eligibility. "false" ENABLES
+            # ELIGIBILITY ONLY (disabledForExecution=false). movesMoney:true —
+            # deploys/binds the M1 monetary contract and executes genesis mints
+            # per the hash-bound supply schedule. Execution STILL requires:
+            # (1) executionIntentObject REDEPLOY_KORECHAIN_MONETARY movesMoney,
+            # (2) signed RS256 approval envelope, (3) PNR preflight (GO-LIVE
+            # Armed, kill-switch clear), (4) exact confirmation phrase,
+            # (5) hash-bound evidence (supply schedule + DEPLOY_JOB manifest),
+            # (6) sovereign window gates — fail-closed at head >= block 7 when
+            # windowCritical. Present on the live deployment (rbe-deploy.json)
+            # but previously undeclared here, so a kubectl apply could have
+            # removed it and silently re-disabled the runbook; this codifies
+            # existing state rather than changing it.
+            - name: RUNBOOK_DISABLE_KORECHAIN_MONETARY_REDEPLOY
+              value: "false"
+            # ELIGIBILITY ONLY. movesMoney:false — registers the hash-bound
+            # reserve-attestation set on ReserveAttestationRegistry via a
+            # korechain-mainnet Job (grantAttestor + registerAttestation x9,
+            # eth_call post-verify). Execution still requires the intent
+            # object, RS256 approval envelope, PNR preflight, kill-switch
+            # clear, exact phrase, and both sha256 bindings.
+            - name: RUNBOOK_DISABLE_RESERVE_ATTESTATION
+              value: "false"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -369,6 +420,9 @@ spec:
               readOnly: true
             - name: sovereign-evidence
               mountPath: /var/lib/runbook-executor/evidence
+            - name: runbook-executor-sql-kv
+              mountPath: /mnt/runbook-executor-sql
+              readOnly: true
             - name: runbook-executor-kv
               mountPath: /mnt/runbook-executor-kv
               readOnly: true
@@ -410,6 +464,12 @@ spec:
               # STD-BANK-LEDGER-BALANCE-ZAR exists, switch this to the comprehensive
               # korenet-life-ladder SPC to activate the full four-secret sync.
               secretProviderClass: runbook-executor-governance
+        - name: runbook-executor-sql-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-sql
 
       topologySpreadConstraints:
         - maxSkew: 1

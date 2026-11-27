@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Omega-Omega-Prime-Infinity+++ Orchestration Runner
 Version: 7.7.7 - Final Cinematic Theatrical Omnivision Edition
@@ -192,8 +198,8 @@ def enhance_module(module_name: str, execution_id: str, mode: str) -> Dict[str, 
             "lick_signature": lick_signature,
             "quantum_proof_hash": quantum_proof[:64],
             "passport_integrated": True,
-            "sovereignty_validated": True,
-            "cross_module_synced": True,
+            "sovereignty_validated": False,
+            "cross_module_synced": False,
             "quantum_signatures_enabled": True,
             "military_grade_security_enabled": True,
             "duration_ms": duration_ms

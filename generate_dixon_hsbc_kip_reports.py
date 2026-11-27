@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -613,7 +621,7 @@ class DixonHSBCKIPReportGenerator:
             ['2', 'Escrow Contract', 'FUND_LOCK', f"ESC-{transaction_data['transfer_id']}"],
             ['3', 'Kore Router', 'ROUTE_SELECTION', 'SWIFT_GPI_ROUTE'],
             ['4', 'Ledger Writer', 'LEDGER_ENTRY', f"LED-{transaction_data['transfer_id']}"],
-            ['5', 'UV Visibility', 'VISIBILITY_SYNC', 'APO_SPENDABLE'],
+            ['5', 'UV Visibility', 'VISIBILITY_SYNC', 'APO_UNCONFIRMED'],
             ['6', 'Omnivision', 'TRACKING_ENABLED', 'REAL_TIME_ACTIVE'],
         ]
         story.append(self._create_trace_table(hb_l3_data))

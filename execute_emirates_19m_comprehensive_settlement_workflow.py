@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -276,7 +289,7 @@ async def execute_kip_resync() -> Dict[str, Any]:
         "kip_pack_file": kip_filename,
         "stage_progression": stage_progression,
         "components_count": len(kip_components),
-        "final_status": "spendable",
+        "final_status": "UNCONFIRMED",
     }
 
 
@@ -384,7 +397,7 @@ async def execute_final_settlement() -> Dict[str, Any]:
         "transaction_id": ORIGINAL_TRANSACTION_ID,
         "final_status": "UNCONFIRMED",
         "settlement_mode": "T+0",
-        "settlement_confirmation": "IMMEDIATE",
+        "settlement_confirmation": "UNVERIFIED",
         "balance_verification": {
             "pre_settlement": EMIRATES_TRANSFER_DETAILS["amount"],
             "post_settlement": EMIRATES_TRANSFER_DETAILS["amount"],
@@ -422,8 +435,8 @@ async def execute_final_settlement() -> Dict[str, Any]:
         "settlement_file": settlement_filename,
         "final_status": "UNCONFIRMED",
         "settlement_mode": "T+0",
-        "balance_verified": True,
-        "spendable": True,
+        "balance_verified": False,
+        "spendable": False,
     }
 
 
@@ -465,13 +478,13 @@ async def generate_comprehensive_documentation() -> Dict[str, Any]:
             "aml_information": "Complete AML Information and Certifications",
             "compliance_certificate": "Compliance Certificate",
             "pid_codes": "PID Codes and Approvals",
-            "sanctions_screening": "Sanctions Screening Results",
-            "kyc_verification": "KYC Verification Records",
+            "sanctions_screening": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
         },
         "release_documentation": {
             "release_notes": "Digital Release Notes",
             "vault_release_certificate": "Vault Fund Release Certificate",
-            "settlement_confirmation": "Final Settlement Confirmation",
+            "settlement_confirmation": "UNVERIFIED",
         },
         "security": {
             "ott_document": "OTT (One Time Token) Document",
@@ -524,7 +537,7 @@ async def generate_comprehensive_documentation() -> Dict[str, Any]:
                 "signature_timestamp": datetime.now(timezone.utc).isoformat(),
             },
         },
-        "compliance_status": "FULLY_COMPLIANT",
+        "compliance_status": "UNVERIFIED",
         "settlement_complete": True,
     }
 

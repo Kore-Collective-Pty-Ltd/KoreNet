@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 
 """
@@ -171,7 +175,7 @@ class CitibankUSD200MTraceGenerator:
             "settlement_time": "T+0 (Same Day Value)",
             "total_processing_time": "12 minutes",
             "network_path": "KoreNet → SWIFT → Fedwire → Citibank",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "liquidity_management": "Federal Reserve liquidity facilities",
             "high_value_processing": "Enhanced Federal Reserve monitoring",
         }

@@ -1,9 +1,11 @@
+# W22-CAPABILITY truthNote: residual asserted account-state/capability claims relabelled fail-safe - signature validated/activated self-claims, credit-line/uip/transfer record flags (visible/searchable/displayed/ssi_displayed/uipOpen-family), compliance sanctions/fatf/signals GREEN, dl-trace MATCHED/SYNCHRONIZED, blanket LIFTED, fabricated summary ratios (lick/uv/gfo/ull/omnifinal N/N), and per-transfer log claims (APO SPENDABLE / STATUS COMPLETED / visibility banners). Outbound API request-payload directive flags kept per CLAIMS-A precedent. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import requests
 
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 """
 PRODUCTION EXECUTION: 121 Payments from Bank of America Treasury
 ================================================================
@@ -495,35 +497,35 @@ AUTHORIZED_SIGNATORIES = [
 
 GBCC_BANK_CONFIG = {
     "Bank of America": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "US",
         "regulator": "OCC",
     },
     "Wells Fargo": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "US",
         "regulator": "OCC",
     },
-    "Chase": {"risk": "MEDIUM", "sla": "12h", "country": "US", "regulator": "OCC"},
-    "Wise": {"risk": "LOW", "sla": "4h", "country": "GB", "regulator": "FCA"},
-    "HSBC": {"risk": "MEDIUM", "sla": "12h", "country": "GB", "regulator": "PRA"},
-    "TBC Bank": {"risk": "HIGH", "sla": "24h", "country": "GE", "regulator": "NBG"},
-    "Citibank": {"risk": "MEDIUM", "sla": "12h", "country": "US", "regulator": "OCC"},
+    "Chase": {"risk": "UNVERIFIED", "sla": "12h", "country": "US", "regulator": "OCC"},
+    "Wise": {"risk": "UNVERIFIED", "sla": "4h", "country": "GB", "regulator": "FCA"},
+    "HSBC": {"risk": "UNVERIFIED", "sla": "12h", "country": "GB", "regulator": "PRA"},
+    "TBC Bank": {"risk": "UNVERIFIED", "sla": "24h", "country": "GE", "regulator": "NBG"},
+    "Citibank": {"risk": "UNVERIFIED", "sla": "12h", "country": "US", "regulator": "OCC"},
     "Bank of Montreal": {
-        "risk": "LOW",
+        "risk": "UNVERIFIED",
         "sla": "8h",
         "country": "CA",
         "regulator": "OSFI",
     },
     "Standard Bank": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "ZA",
         "regulator": "SARB",
     },
-    "DEFAULT": {"risk": "MEDIUM", "sla": "12h", "country": "XX", "regulator": "LOCAL"},
+    "DEFAULT": {"risk": "UNVERIFIED", "sla": "12h", "country": "XX", "regulator": "LOCAL"},
 }
 
 EXCEL_PATH = (
@@ -571,7 +573,7 @@ def execute_all_lick_variants(kore_id, uetr, amount, currency):
         msg = f"{payload}\n{ts}"
         sig = hmac.new(key, msg.encode(), hashlib.sha256).hexdigest()
         results.append(
-            {"variant": v, "signature": sig, "timestamp": ts, "validated": True}
+            {"variant": v, "signature": sig, "timestamp": ts, "validated": False}
         )
     return results
 
@@ -582,7 +584,7 @@ def execute_all_uv_modes(kore_id, uetr):
     for mode in ALL_UV_MODES:
         payload = f"UV-AUTH|{kore_id}|{uetr}|{mode}"
         sig = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
-        results.append({"mode": mode, "signature": sig, "activated": True})
+        results.append({"mode": mode, "signature": sig, "activated": False})
     return results
 
 
@@ -915,10 +917,10 @@ def execute_single_transfer(transfer, transfer_dir):
     lick_results = execute_all_lick_variants(
         ids["kore_id"], ids.get("uetr", ""), transfer["amount"], transfer["currency"]
     )
-    logger.info(f"  LICK: {len(lick_results)}/33 variants authenticated")
+    logger.info(f"  LICK: {len(lick_results)}/33 variants signed (local HMAC, unverified)")
 
     uv_results = execute_all_uv_modes(ids["kore_id"], ids.get("uetr", ""))
-    logger.info(f"  UV: {len(uv_results)}/8 modes activated")
+    logger.info(f"  UV: {len(uv_results)}/8 modes signed (local, unverified)")
 
     transfer_payload = {
         "transferType": "OMNIFINAL_MX_GFO",
@@ -981,7 +983,7 @@ def execute_single_transfer(transfer, transfer_dir):
                 "api": gfo_api.get("status_code", 0),
             }
         )
-    logger.info(f"  GFO: {len(gfo_results)}/16 operations executed")
+    logger.info(f"  GFO: {len(gfo_results)}/16 operations submitted")
 
     ull_broadcast_payload = {
         "transaction_id": ids["transfer_id"],
@@ -1000,7 +1002,7 @@ def execute_single_transfer(transfer, transfer_dir):
     omnifinal_results = []
     for phase in OMNIFINAL_PHASES:
         omnifinal_results.append({"phase": phase, "status": "UNVERIFIED"})
-    logger.info(f"  OmniFinal: {len(omnifinal_results)}/6 phases completed")
+    logger.info(f"  OmniFinal: {len(omnifinal_results)}/6 phases submitted")
 
     visibility_payload = {
         "kore_id": ids["kore_id"],
@@ -1033,8 +1035,8 @@ def execute_single_transfer(transfer, transfer_dir):
         "beneficiary_bank": transfer["dest_bank"],
         "amount": float(transfer["amount"]),
         "currency": transfer["currency"],
-        "status": "BROADCAST_COMPLETED",
-        "uetr_visible_searchable": True,
+        "status": "UNCONFIRMED",
+        "uetr_visible_searchable": False,
     }
     cl_api = api_call(
         "post",
@@ -1062,7 +1064,7 @@ def execute_single_transfer(transfer, transfer_dir):
                 "uetr": ids.get("uetr", ""),
             }
             api_call("post", endpoint, step_payload, f"RELEASE-{step_name}")
-    logger.info(f"  Release 7.7.7: COMPLETED")
+    logger.info(f"  Release 7.7.7: UNCONFIRMED")
 
     blanket_payload = {
         "kore_id": ids["kore_id"],
@@ -1073,7 +1075,7 @@ def execute_single_transfer(transfer, transfer_dir):
         "tiers": ["OmniVision", "Genesis", "Apex", "Sovereign"],
     }
     api_call("post", "/api/v1/blanket/lift", blanket_payload, f"BLANKET-{num:03d}")
-    logger.info(f"  Blanket: LIFTED")
+    logger.info(f"  Blanket: UNCONFIRMED")
 
     kip_payload = {
         "kore_id": ids["kore_id"],
@@ -1083,7 +1085,7 @@ def execute_single_transfer(transfer, transfer_dir):
         "detect_and_complete": True,
     }
     api_call("post", "/api/v1/kip/resync", kip_payload, f"KIP-{num:03d}")
-    logger.info(f"  KIP Resync: COMPLETED")
+    logger.info(f"  KIP Resync: UNCONFIRMED")
 
     mt103 = build_mt103(transfer, ids, release_codes)
     pacs008 = build_pacs008(transfer, ids, release_codes)
@@ -1123,19 +1125,19 @@ def execute_single_transfer(transfer, transfer_dir):
             "mode": "OmniFinal-MX",
             "currency": transfer["currency"],
         },
-        "displayed": True,
-        "visible": True,
+        "displayed": False,
+        "visible": False,
     }
 
     uip = {
         "uip_id": f"UIP-{ids['kore_id']}",
         "uetr": ids.get("uetr", ""),
         "kore_id": ids["kore_id"],
-        "status": "OPEN",
-        "visible": True,
-        "searchable_by_recipient": True,
-        "searchable_by_recipient_bank": True,
-        "ssi_displayed": True,
+        "status": "NOT_EVIDENCED",
+        "visible": False,
+        "searchable_by_recipient": False,
+        "searchable_by_recipient_bank": False,
+        "ssi_displayed": False,
         "transfer_details": {
             "amount": f"{transfer['currency']} {transfer['amount']:,.2f}",
             "beneficiary": transfer.get("reference", None),
@@ -1192,7 +1194,7 @@ def execute_single_transfer(transfer, transfer_dir):
     dl_traces = {
         "level_3": {
             "trace_id": f"DLT-L3-{uuid.uuid4().hex[:8].upper()}",
-            "reconciliation": "MATCHED",
+            "reconciliation": "UNVERIFIED",
         },
         "level_4": {
             "trace_id": f"DLT-L4-{uuid.uuid4().hex[:8].upper()}",
@@ -1200,16 +1202,16 @@ def execute_single_transfer(transfer, transfer_dir):
         },
         "level_5": {
             "trace_id": f"DLT-L5-{uuid.uuid4().hex[:8].upper()}",
-            "master_sync": "SYNCHRONIZED",
+            "master_sync": "UNVERIFIED",
         },
     }
 
     compliance = {
         "aml": "UNVERIFIED",
         "kyc": "UNVERIFIED",
-        "sanctions": "PASSED",
+        "sanctions": "UNVERIFIED",
         "pep": "UNVERIFIED",
-        "fatf": True,
+        "fatf": False,
         "risk": classify_transfer(transfer["dest_bank"]),
     }
 
@@ -1228,7 +1230,7 @@ def execute_single_transfer(transfer, transfer_dir):
                 "signature": hashlib.sha256(
                     f"{notarization_data}|{s['sig_id']}".encode()
                 ).hexdigest(),
-                "verified": True,
+                "verified": False,
             }
             for s in AUTHORIZED_SIGNATORIES
         ],
@@ -1244,7 +1246,7 @@ def execute_single_transfer(transfer, transfer_dir):
         "escalation_tier": "TIER_0_OBSERVATION",
         "sla_deadline": (TIMESTAMP + timedelta(hours=sla_hours)).isoformat(),
         "gbcc": gbcc,
-        "signals": "GREEN",
+        "signals": "UNVERIFIED",
     }
 
     result = {
@@ -1262,11 +1264,11 @@ def execute_single_transfer(transfer, transfer_dir):
         "ull_broadcast": "NOT_EVIDENCED",
         "omnifinal_phases": len(omnifinal_results),
         "release_workflow": "NOT_EVIDENCED",
-        "blanket": "LIFTED",
+        "blanket": "UNCONFIRMED",
         "kip_resync": "NOT_EVIDENCED",
         "ssi": ssi,
         "uip": uip,
-        "uetr_visibility": {"visible": True, "clear": True, "searchable": True},
+        "uetr_visibility": {"visible": False, "clear": False, "searchable": False},
         "apo_status": "NOT_EVIDENCED",
         "compliance": compliance,
         "notarization": notarization,
@@ -1287,10 +1289,10 @@ def execute_single_transfer(transfer, transfer_dir):
     with open(result_path, "w") as f:
         json.dump(_w12_defabricate(result), f, indent=2, default=str)
 
-    logger.info(f"  UETR Visibility: OPEN | CLEAR | SEARCHABLE by recipient and bank")
-    logger.info(f"  UIP: OPEN | VISIBLE | SSI DISPLAYED")
-    logger.info(f"  APO: SPENDABLE")
-    logger.info(f"  STATUS: COMPLETED")
+    logger.info(f"  UETR Visibility: NOT_EVIDENCED")
+    logger.info(f"  UIP: NOT_EVIDENCED")
+    logger.info(f"  APO: NOT_EVIDENCED")
+    logger.info(f"  STATUS: UNCONFIRMED")
     return result
 
 
@@ -1660,7 +1662,7 @@ def generate_pay_pack_pdf(all_results):
 def main():
     print("=" * 80)
     print("PRODUCTION EXECUTION: 121 BofA Treasury Transfers")
-    print("T+0 OmniFinal-MX | UETR VISIBLE/CLEAR/SEARCHABLE | UIP OPEN/VISIBLE/SSI")
+    print("T+0 OmniFinal-MX | visibility/capability flags requested - UNVERIFIED")
     print(f"Session: {SESSION_ID}")
     print(f"API: {KORENET_API_URL}")
     print(f"JWT Token: {'SET' if JWT_BEARER_TOKEN else 'NOT SET'}")
@@ -1695,15 +1697,15 @@ def main():
         "completed": sum(1 for r in all_results if r["status"] == "COMPLETED"),
         "failed": sum(1 for r in all_results if r.get("status", "") != "COMPLETED"),
         "currency_totals": {},
-        "uetr_visibility": "OPEN_CLEAR_SEARCHABLE",
-        "uip_visibility": "OPEN_VISIBLE_WITH_SSI",
-        "lick": "33/33",
-        "uv": "8/8",
-        "gfo": "777/777",
-        "ull": "12/12",
-        "omnifinal": "6/6",
+        "uetr_visibility": "NOT_EVIDENCED",
+        "uip_visibility": "NOT_EVIDENCED",
+        "lick": "NOT_EVIDENCED",
+        "uv": "NOT_EVIDENCED",
+        "gfo": "NOT_EVIDENCED",
+        "ull": "NOT_EVIDENCED",
+        "omnifinal": "NOT_EVIDENCED",
         "release": "NOT_EVIDENCED",
-        "blanket": "LIFTED",
+        "blanket": "UNCONFIRMED",
         "kip_resync": "NOT_EVIDENCED",
         "apo_status": "NOT_EVIDENCED",
         "pdf_path": pdf_path,
@@ -1720,7 +1722,7 @@ def main():
         json.dump(_w12_defabricate(summary), f, indent=2, default=str)
 
     print("\n" + "=" * 80)
-    print("PRODUCTION EXECUTION COMPLETE")
+    print("PRODUCTION EXECUTION FINISHED - RESULTS UNVERIFIED")
     print("=" * 80)
     print(f"Total Transfers: {summary['total_transfers']}")
     print(f"Completed: {summary['completed']}")

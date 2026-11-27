@@ -1,3 +1,21 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """
 KoreNet South Africa Banking Rail Connector
 
@@ -217,6 +235,7 @@ class SARailConnector(BankingRailConnector):
             self._oauth_token = self._authenticate(token_url)
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             logger.info(
                 "Connected to SA rail: %s via %s",
                 self._bank_name,
@@ -243,7 +262,7 @@ class SARailConnector(BankingRailConnector):
             require_live_oauth_or_raise(self._bank_name, exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def _authenticate(self, token_url: str) -> str:
@@ -779,7 +798,7 @@ class SARailConnector(BankingRailConnector):
                 "sarb_reference": payment.sarb_reference,
             },
             "settlement": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "date": payment.settlement_date,
                 "method": (
                     "SAMOS RTGS"
@@ -794,10 +813,10 @@ class SARailConnector(BankingRailConnector):
                 "OrgnlMsgId": f"PACS008-{payment.kore_id}",
                 "OrgnlMsgNmId": "pacs.008.001.08",
                 "OrgnlEndToEndId": payment.uetr,
-                "TxSts": "ACSC",  # AcceptedSettlementCompleted
+                "TxSts": "PDNG",  # Pending - settlement not evidenced (W18-KWARG-CLAIMS)
                 "StsRsnInf": {
                     "Rsn": {"Cd": "NARR"},
-                    "AddtlInf": "Settlement completed",
+                    "AddtlInf": "Settlement pending - not evidenced",
                 },
             },
             "fees": {
