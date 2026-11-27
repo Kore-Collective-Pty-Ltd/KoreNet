@@ -102,6 +102,8 @@ class SecretsInventoryClient:
                 "UPSTREAM_BAD_PAYLOAD", f"inventory API returned non-JSON: {exc}"
             ) from exc
 
+        payload.pop("capturedAt", None)
+        payload.pop("correlationId", None)
         payload.setdefault("generated_at", datetime.now(timezone.utc).isoformat())
         try:
             return SecretsSnapshot.model_validate(payload)

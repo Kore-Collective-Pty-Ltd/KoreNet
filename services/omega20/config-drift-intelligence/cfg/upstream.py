@@ -102,6 +102,8 @@ class ConfigClient:
                 "UPSTREAM_BAD_PAYLOAD", f"config API returned non-JSON: {exc}"
             ) from exc
 
+        payload.pop("capturedAt", None)
+        payload.pop("correlationId", None)
         payload.setdefault("generated_at", datetime.now(timezone.utc).isoformat())
         try:
             return DriftSnapshot.model_validate(payload)

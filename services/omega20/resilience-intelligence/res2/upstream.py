@@ -102,6 +102,8 @@ class TopologyClient:
                 "UPSTREAM_BAD_PAYLOAD", f"topology API returned non-JSON: {exc}"
             ) from exc
 
+        payload.pop("capturedAt", None)
+        payload.pop("correlationId", None)
         payload.setdefault("generated_at", datetime.now(timezone.utc).isoformat())
         try:
             return ResilienceSnapshot.model_validate(payload)
