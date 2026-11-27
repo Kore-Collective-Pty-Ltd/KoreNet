@@ -36,6 +36,17 @@ ingress:
       port:
         number: 8080
 env:
+  - name: REDIS_HOST
+    value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+  - name: REDIS_PORT
+    value: "6380"
+  - name: REDIS_SSL
+    value: "true"
+  - name: REDIS_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_PASSWORD
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

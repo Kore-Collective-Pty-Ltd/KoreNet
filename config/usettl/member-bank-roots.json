@@ -567,11 +567,11 @@
   },
   {
    "bankNodeId": "ithala",
-   "bic": "ITHAZAJJ",
+   "bic": "ITHLZAJJ",
    "bankName": "Ithala",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-ITHAZAJJ-KORE-ZA-001",
+   "pairingId": "BAP-ITHLZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -710,11 +710,11 @@
   },
   {
    "bankNodeId": "postbank",
-   "bic": "SBZAZAJP",
+   "bic": "POSKZAJJ",
    "bankName": "Postbank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-SBZAZAJP-KORE-ZA-001",
+   "pairingId": "BAP-POSKZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -919,11 +919,11 @@
   },
   {
    "bankNodeId": "ubank",
-   "bic": "UBANZAJ1",
+   "bic": "UBANZAJJ",
    "bankName": "Ubank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-UBANZAJ1-KORE-ZA-001",
+   "pairingId": "BAP-UBANZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
