@@ -85,10 +85,10 @@ jobs:
           # enforced outright.
           pytest --collect-only -q
           # The ratchet quarantines the inherited failures and makes any new one
-          # fatal. `--tb=no --disable-warnings` because the ratchet only needs test
-# identities: with the current wave-fallout error volume, full traceback
-# reprs exhaust the 7GB runner before the suite can finish (INTERNALERROR
-# at ~30% / dead runner, no report). Exit status is appended because it distinguishes a run that
+                    # fatal. `--tb=no --disable-warnings` because the ratchet only needs test
+          # identities: with the current wave-fallout error volume, full traceback
+          # reprs exhaust the 7GB runner before the suite can finish (INTERNALERROR
+          # at ~30% / dead runner, no report). Exit status is appended because it distinguishes a run that
           # finished with failures (1) from one killed by the timeout (124).
           set +e
           timeout 45m pytest -rfE --tb=no --disable-warnings -o faulthandler_timeout=300 > pytest-report.txt 2>&1
