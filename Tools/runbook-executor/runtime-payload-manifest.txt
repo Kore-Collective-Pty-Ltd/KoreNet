@@ -1009,7 +1009,6 @@ Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/configmap.yaml|In
 Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/federation-init-job.yaml|Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/federation-init-job.yaml
 Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/fork-spec-configmap.yaml|Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/fork-spec-configmap.yaml
 Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/networkpolicy.yaml|Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/networkpolicy.yaml
-Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/pvc.yaml|Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/pvc.yaml
 Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/service.yaml|Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/service.yaml
 Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/serviceaccount.yaml|Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/serviceaccount.yaml
 Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/statefulset.yaml|Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/statefulset.yaml
@@ -4227,7 +4226,6 @@ config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml|config/runbooks/RB-CSOB-SK-
 config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml|config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
 config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml|config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
 config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml|config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml
-config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml|config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml
 config/runbooks/RB-DEPLOY-001.yaml|config/runbooks/RB-DEPLOY-001.yaml
 config/runbooks/RB-DEX-LIQUIDITY-SEED-001.yaml|config/runbooks/RB-DEX-LIQUIDITY-SEED-001.yaml
 config/runbooks/RB-DEX-LIQUIDITY-USDT-V3-001.yaml|config/runbooks/RB-DEX-LIQUIDITY-USDT-V3-001.yaml
@@ -4882,3 +4880,4 @@ services/shared/benjii_runtime_domain.py|services/shared/benjii_runtime_domain.p
 services/shared/omegafinal_product_fabric.v1.json|services/shared/omegafinal_product_fabric.v1.json
 services/swift-gpi-oracle/k8s.yaml|services/swift-gpi-oracle/k8s.yaml
 symbolic/core/koreid_display_service.py|symbolic/core/koreid_display_service.py
+config/portal/visibility_settlements.json|config/portal/visibility_settlements.json
