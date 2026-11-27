@@ -910,3 +910,13 @@ Five streams; reports `W20-*.md`.
 - **AtomicSwap**: durable persistence added (entity/DbSet/config + PG&SqlServer migrations `20261126000003`); `ExecuteSwapAsync` writes EXECUTING→COMPLETED/FAILED rows; GetSwap/ListActive real queries. Claim/Refund stay honest 409 (no HTLC provider).
 - **QuantumHandshake**: `initiate` → real MPC-mesh `ExecuteQuantumHandshakeAsync` (10-node, 7-of-10 threshold, LICK-signed, honest `keyMaterialReturned:false`); `gfo/execute` → `ProductionEndpointHelper.ResolveAsync` governed path; status → OPERATIONAL. dotnet build 0 errors. Report: `W27-FINAL-STUBS.md`.
 - **STUB FRONTIER CLOSED**: zero NOT_IMPLEMENTED/501 controllers remain in KoreNet.API.
+
+## Deploy wave — production rollout (2026-11-27)
+
+- **SQL migrations applied to KoreNetProd**: PayLocksX store (4 tables + 9 indexes), OnOffRamp quote store, AtomicSwapRecords — all idempotent, verified, evidence JSONs in `deployments/sovereign_evidence/`.
+- **omega-engine** rolled to `0.2.0-full-caps` + scale-control ConfigMap/patch; sea-southeastasia DSM observer SA/RBAC/token deployed + verified; `KORENET_PAYMENT_TRUTH_STORE_DIR` wired with azurefile-csi PVCs.
+- **Monolith fleet**: incident discovered — dependabot dotnet-11 base images vs net10 csprojs CrashLoopBackOffed the fleet; rebuilt net10-pinned (`7.7.7-evidence-9582b23fe0-net10`); **337/337 deployments on correct digest**; Dockerfiles fixed in `1d90ecd713`.
+- **EF migration-lock convoy**: orphaned applock diagnosed via sys.dm_tran_locks; idle holder KILLed; convergence progressing. Durable fix owner decision: per-pod migration check is pointless overhead (`No migrations found in assembly Fabric.Data`) — recommend disabling or moving to init job.
+- **verification-portal** rebuilt + rolled, 3/3 healthy.
+- **Truth-DB**: 0 SPENDABLE rows live; controller column mismatch fixed (`7b05a24674`); kubectl arg-order DSM bug fixed.
+- **Residual**: standalone module images in-flight (DEPLOY-MODULES), ArgoCD appset targetRevision bump needs conflict-resolved merge to main (documented in DEPLOY-CODEFIXES.md), truth-store post-rollout write recheck, PayLockX assembly-in-monolith anomaly (owner confirm).
