@@ -537,7 +537,7 @@ def poll_gl_posted(
         checks.append(check)
         if check["ok"] and check["found"] and check["glPosted"]:
             return {
-                "verified": False,
+                "verified": True,
                 "attempts": idx,
                 "checks": checks,
                 "last": check,
