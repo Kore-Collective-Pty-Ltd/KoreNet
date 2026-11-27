@@ -1,6 +1,3 @@
-# Raw 32-byte key literals already committed in source, one path:line each.
-# Each is a live credential until rotated and sourced from Key Vault.
-# This file is a ratchet: new entries fail CI, and it may only shrink.
 KoreNet.Blockchain/scripts/deploy-dual-master-wallets-tron-api.js:8
 _check_roles.py:11
 _check_roles.py:12
@@ -9,16 +6,12 @@ _grant_operator_role.py:22
 _grant_operator_role.py:29
 _grant_operator_role.py:32
 _withdraw_eth.py:7
-execute_2b_escrow_lick_REAL.py:44
-execute_2b_real_grpc_production.py:63
-execute_3_transfers_with_LICK_auth.py:17
-execute_all_six_correct_lick_key.py:18
-execute_all_six_with_standard_lick.py:24
+execute_2b_escrow_lick_REAL.py:45
+execute_2b_real_grpc_production.py:429
+execute_3_transfers_with_LICK_auth.py:421
+execute_all_six_correct_lick_key.py:337
+execute_all_six_with_standard_lick.py:428
 execute_transfers_internal.py:11
 execute_via_toolbox.py:12
 generate_ethereum_pacs008_alchemy.py:68
-services/customer-portal/orchestrator.py:31
-services/customer-portal/orchestrator.py:34
-services/verification-portal/orchestrator.py:31
-services/verification-portal/orchestrator.py:34
 sign_pacs008_with_tron_key.py:126
